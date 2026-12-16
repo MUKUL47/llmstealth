@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Results mockup</title><link rel="stylesheet" href="ui.css"></head>
+<body><div id="app"></div>
+<script type="module">
+import { loadData, watchInputDevice, focusNav, sendCommand, t, h, icon, glyph, Panel, ListRow, StarRow, Button } from './ui.js';
+import { drawMap } from './map-placeholder.js';
+const d = await loadData(['strings', 'input-map', 'results']);
+const r = d.results, root = document.getElementById('app');
+const total = r.rows.reduce((s, x) => s + x.points, 0);
+const stars = r.starThresholds.filter(x => total >= x).length;
+const newBest = total > r.best;
+watchInputDevice();
+const rowEl = x => ListRow({ icon: x.icon, title: t(`results.row.${x.id}`), sub: t(`results.row.${x.id}.desc`, x.params),
+  state: x.met ? 'done' : 'missed', cls: 'res-row',
+  trailing: [h('span', { class: 'res-status' }, icon(x.met ? 'check' : 'cross'), t(x.met ? 'results.met' : 'results.missed')),
+    ' ', h('span', { class: 'res-pts' }, String(x.points), h('small', {}, ` /${x.max}`))] });
+const hero = h('div', { class: 'res-hero' },
+  h('h1', { id: 'ttl', style: 'margin:0;font-size:var(--fs-lg)' }, t('results.title')),
+  h('div', { class: 'res-sub' }, `${t(r.level.nameKey)} · ${t('pause.level', { ch: r.level.ch, lv: r.level.lv })} · ${t('diff.' + r.level.difficulty)}`),
+  StarRow({ earned: stars, size: 'lg' }),
+  h('div', { class: 'res-sub' }, t('results.stars', { n: stars, max: r.starThresholds.length })),
+  h('div', { class: 'res-score' }, total.toLocaleString('en')),
+  h('div', { class: 'res-sub' }, newBest ? t('results.new_best') : t('results.best', { n: r.best.toLocaleString('en') })));
+const actions = h('div', { class: 'actions' }, r.actions.map(a => Button({ label: t(a.labelKey), primary: a.primary,
+  onActivate: () => sendCommand(a.command, a.arg) })));
+root.append(h('div', { class: 'stage' }, h('canvas', { id: 'map' }), h('div', { class: 'scrim' },
+  h('div', { class: 'dialog results', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'ttl' },
+    h('div', { class: 'res-left' }, hero, actions, h('div', { class: 'footer-hints' }, h('span', {}, glyph('confirm'), t('act.confirm')))),
+    Panel({ title: t('results.score') }, h('ul', { class: 'rows' }, r.rows.map(rowEl)))))));
+drawMap(root.querySelector('#map'));
+focusNav(root);
+</script></body></html>

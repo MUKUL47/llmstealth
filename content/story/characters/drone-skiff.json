@@ -1,0 +1,17 @@
+{
+  "id": "drone-skiff",
+  "name": "Skiff",
+  "role": "drone",
+  "traits": [
+    "patient",
+    "blind-on-one-side",
+    "quiet"
+  ],
+  "bio": "Roof survey drone. Hums a note lower than the wind.",
+  "levels": [
+    "c2-l3"
+  ],
+  "chatterPools": [
+    "ch2-switchboard"
+  ]
+}

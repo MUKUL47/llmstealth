@@ -1,0 +1,17 @@
+{
+  "id": "lantern",
+  "name": "Lantern",
+  "role": "handler",
+  "traits": [
+    "unseen",
+    "calm",
+    "evasive"
+  ],
+  "bio": "Contract officer at {agency}. Sends dossiers, never a face.",
+  "levels": [
+    "c1-l1",
+    "c1-l2",
+    "c1-l3"
+  ],
+  "chatterPools": []
+}

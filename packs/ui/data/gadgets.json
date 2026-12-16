@@ -1,0 +1,6 @@
+[
+  { "id": "noise",    "icon": "waves",   "nameKey": "gadget.noise",    "action": "gadget_1", "charges": 3, "max": 3 },
+  { "id": "lockpick", "icon": "key",     "nameKey": "gadget.lockpick", "action": "gadget_2", "charges": 1, "max": 2 },
+  { "id": "dart",     "icon": "dart",    "nameKey": "gadget.dart",     "action": "gadget_3", "charges": 0, "max": 2 },
+  { "id": null,       "icon": "plus",    "nameKey": "gadget.empty",    "action": "gadget_4", "charges": 0, "max": 0 }
+]

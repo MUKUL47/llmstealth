@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>A flat symbols</title>
+<style>
+html,body{margin:0;background:#171a20}
+canvas{display:block}
+.cap{height:40px;line-height:40px;padding:0 24px;color:#dfe3ea;font:15px/40px 'DejaVu Sans',sans-serif;background:#171a20}
+.cap b{display:inline-block;width:26px;height:26px;line-height:26px;text-align:center;border-radius:4px;background:#ffb400;color:#171a20;margin-right:12px}
+</style></head><body>
+<canvas id="c" width="1400" height="860"></canvas>
+<div class="cap"><b>A</b>Flat plan symbols: strict top-down, one outline weight, one uniform shadow, colour reserved for people, cones and interactables.</div>
+<script type="module">
+import { buildItems, W, H } from './scene2d.js';
+const S = 120, LW = 2.5;
+const PAL = {
+  bg:'#d3d6da', ink:'#2a2f3a', floorO:'#efece5', floorC:'#e3e6ea', wall:'#566170',
+  furn:'#dad5ca', furn2:'#bcb8af', screen:'#4b5360', paper:'#f7f5f0', pot:'#cbbba8', leaf:'#abc0a5',
+  rug:'#ccd6dd', rugLine:'#9eabb5', skin:'#f3d0b0', hair:'#4a4036', under:'#ece7de',
+  player:'#2f6dff', guard:'#e03c31', cap:'#8f1f19', civ:'#16a387', uniform:'#c23329',
+  amber:'#ffb400', amberSoft:'rgba(255,180,0,.22)', cone:'rgba(224,60,49,.32)', coneEdge:'#e03c31'
+};
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const ox = (1400 - W * S) / 2, oy = (860 - H * S) / 2;
+const px = p => [ox + p[0] * S, oy + p[1] * S];
+const path = (c, pts, close = true) => { c.beginPath(); pts.forEach((p, i) => { const [x, y] = px(p); i ? c.lineTo(x, y) : c.moveTo(x, y); }); if (close) c.closePath(); };
+const rectPts = ([x, y, w, h]) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+
+ctx.fillStyle = PAL.bg; ctx.fillRect(0, 0, 1400, 860);
+ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+const off = document.createElement('canvas'); off.width = 1400; off.height = 860;
+const octx = off.getContext('2d');
+const items = buildItems();
+
+// One union shadow per layer so overlapping parts of a figure/object never darken twice.
+function shadowPass(group) {
+  octx.clearRect(0, 0, 1400, 860); octx.fillStyle = '#000'; let any = false;
+  for (const i of group) { if (!i.shadow) continue; any = true;
+    if (i.t === 'walls') i.rects.forEach(r => { path(octx, rectPts(r)); octx.fill(); });
+    else { path(octx, i.pts); octx.fill(); } }
+  if (!any) return;
+  ctx.save(); ctx.globalAlpha = .24; ctx.filter = 'blur(4px)'; ctx.drawImage(off, 5, 6); ctx.restore();
+}
+
+function draw(i) {
+  if (i.t === 'poly') {
+    path(ctx, i.pts); ctx.fillStyle = PAL[i.fill]; ctx.fill();
+    const st = i.stroke ? PAL[i.stroke] : (i.ink === false ? null : PAL.ink);
+    if (st) { ctx.strokeStyle = st; ctx.lineWidth = LW; ctx.stroke(); }
+  } else if (i.t === 'line') {
+    path(ctx, i.pts, false); ctx.strokeStyle = PAL[i.stroke || 'ink']; ctx.lineWidth = LW;
+    ctx.setLineDash(i.dash ? [9, 7] : []); ctx.stroke(); ctx.setLineDash([]);
+  } else if (i.t === 'walls') {
+    ctx.strokeStyle = PAL.ink; ctx.lineWidth = LW * 2; i.rects.forEach(r => { path(ctx, rectPts(r)); ctx.stroke(); });
+    ctx.fillStyle = PAL.wall; i.rects.forEach(r => { path(ctx, rectPts(r)); ctx.fill(); });
+  } else if (i.t === 'cone') {
+    path(ctx, i.pts); ctx.fillStyle = PAL.cone; ctx.fill();
+    ctx.strokeStyle = PAL.coneEdge; ctx.lineWidth = LW; ctx.stroke();
+  } else if (i.t === 'room') {
+    const [x, y] = px([i.x, i.y]); ctx.font = '600 15px "DejaVu Sans"'; ctx.letterSpacing = '5px';
+    ctx.fillStyle = 'rgba(42,47,58,.42)'; ctx.textAlign = i.align; ctx.fillText(i.text, x, y); ctx.letterSpacing = '0px';
+  } else if (i.t === 'prompt') {
+    const [x, y] = px([i.x, i.y]), w = 96, h = 30;
+    ctx.save(); ctx.shadowColor = 'rgba(20,25,35,.24)'; ctx.shadowBlur = 5; ctx.shadowOffsetX = 5; ctx.shadowOffsetY = 6;
+    ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2, w, h, 15); ctx.fillStyle = PAL.paper; ctx.fill(); ctx.restore();
+    ctx.strokeStyle = PAL.ink; ctx.lineWidth = LW; ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2, w, h, 15); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(x - w / 2 + 5, y - 11, 22, 22, 5); ctx.fillStyle = PAL.amber; ctx.fill(); ctx.stroke();
+    ctx.fillStyle = PAL.ink; ctx.font = '700 14px "DejaVu Sans"'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(i.key, x - w / 2 + 16, y + 1); ctx.font = '600 14px "DejaVu Sans"'; ctx.fillText(i.label, x + 17, y + 1); ctx.textBaseline = 'alphabetic';
+  }
+}
+const layers = [...new Set(items.map(i => i.layer))];
+for (const l of layers) { const g = items.filter(i => i.layer === l); shadowPass(g); g.forEach(draw); }
+document.title = 'done';
+</script></body></html>

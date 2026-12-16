@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stealth build design</title>
+<meta name="claude:search" content="System design for a top-down stealth sandbox game: a pure TypeScript ECS core that knows no game words, with assets, actions, senses, renderers, the LLM director and replay verification as plug-in layers. Shows the layer diagram, the per-tick flow, the core boundary rules and a 23-step build plan, one feature per step.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#e9edf2);--mute:light-dark(#55606c,#9aa6b2);--line:light-dark(#d5dbe1,#2c343d);--panel:light-dark(#f4f6f8,#171d23);--y:#ffd84a;--yink:#101418}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 12px;font-weight:800}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 10px}
+p{max-width:70ch;margin:0 0 14px}
+.lead{color:var(--mute);font-size:17px}
+figure{margin:20px 0 0}
+svg{display:block;width:100%;height:auto;color:var(--ink)}
+figcaption{color:var(--mute);font-size:15px;margin-top:10px;max-width:80ch}
+.flow{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:16px 0 0;counter-reset:f}
+.flow li{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;flex:1 1 150px;font-size:15px}
+.flow li b{display:block}
+.flow li.k{background:var(--y);color:var(--yink);border-color:var(--y)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px;margin-top:16px}
+.box{background:var(--panel);border-radius:10px;padding:16px 18px}
+.box h3{margin:0 0 8px;font-size:18px}
+.box ul{margin:0;padding-left:20px}
+.box li{margin:4px 0}
+.ph{margin-top:24px}
+.ph h3{font-size:19px;margin:0 0 8px}
+.steps{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1.3fr);gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.steps .n{font-weight:800;font-variant-numeric:tabular-nums}
+.steps .t{font-weight:700}
+.steps .d{color:var(--mute)}
+.steps li.dir .n{background:var(--y);color:var(--yink);border-radius:6px;text-align:center;height:fit-content}
+@media(max-width:640px){.steps li{grid-template-columns:40px minmax(0,1fr)}.steps .d{grid-column:2}}
+.dec{counter-reset:d;list-style:none;padding:0;margin:16px 0 0;display:grid;gap:12px}
+.dec li{background:var(--panel);border-radius:10px;padding:14px 16px}
+.dec b{display:block;font-size:17px}
+.rec{display:inline-block;background:var(--y);color:var(--yink);font-weight:700;border-radius:4px;padding:0 6px;font-size:14px}
+code{font-size:14px;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header class="band"><div class="in">
+<h1>Stealth build design</h1>
+<p class="lead">One small engine core that knows nothing about guards, guns or doors. Everything you see and play is a plug-in on top of it: assets are data you place on a map, verbs are actions, and the renderer, the LLM director and replay checks all snap on and off.</p>
+
+<figure>
+<svg viewBox="0 0 1000 620" role="img" aria-label="Layer diagram: a pure core in the middle; content packs and gameplay modules register into it; input sends commands in; renderers and HUD only read state; the director listens to events and sends orders as commands; a recorder and verifier replay runs.">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g font-family="Manrope,system-ui,sans-serif" font-size="13" fill="currentColor">
+<rect x="20" y="14" width="960" height="106" rx="10" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="5 4"/>
+<text x="34" y="36" font-weight="700">Client shell: plug-ins</text>
+<g fill="none" stroke="currentColor"><rect x="40" y="50" width="160" height="56" rx="7"/><rect x="220" y="50" width="160" height="56" rx="7" stroke-dasharray="4 3"/><rect x="420" y="50" width="160" height="56" rx="7"/><rect x="620" y="50" width="160" height="56" rx="7"/><rect x="800" y="50" width="160" height="56" rx="7" stroke-dasharray="4 3"/></g>
+<text x="120" y="74" text-anchor="middle" font-weight="700">Flat 2D renderer</text><text x="120" y="93" text-anchor="middle" opacity=".75">+ tints, ambient anims</text>
+<text x="300" y="74" text-anchor="middle" font-weight="700">3D renderer</text><text x="300" y="93" text-anchor="middle" opacity=".75">later, same data</text>
+<text x="500" y="74" text-anchor="middle" font-weight="700">Input</text><text x="500" y="93" text-anchor="middle" opacity=".75">mouse, keys, bot, replay</text>
+<text x="700" y="74" text-anchor="middle" font-weight="700">HUD and log</text><text x="700" y="93" text-anchor="middle" opacity=".75">menus, prompts</text>
+<text x="880" y="74" text-anchor="middle" font-weight="700">Map editor</text><text x="880" y="93" text-anchor="middle" opacity=".75">later</text>
+
+<rect x="260" y="200" width="480" height="160" rx="10" fill="#ffd84a"/>
+<g fill="#101418"><text x="500" y="226" text-anchor="middle" font-weight="800" font-size="15">Core: pure TypeScript, no game words</text>
+<text x="290" y="258">ECS world (entities + components)</text><text x="290" y="282">Fixed-tick scheduler</text><text x="290" y="306">Seeded randomness</text><text x="290" y="330">Brakes: hop limits, cooldowns</text>
+<text x="530" y="258">Event bus (cause + hop)</text><text x="530" y="282">Command queue</text><text x="530" y="306">Registries for plug-ins</text><text x="530" y="330">State hash</text></g>
+
+<rect x="20" y="200" width="200" height="160" rx="10" fill="none" stroke="currentColor"/>
+<text x="34" y="226" font-weight="700">Content packs: data</text><text x="34" y="256">Asset JSON: door, phone,</text><text x="34" y="276">guard, captain, gun, table</text><text x="34" y="304">Art pack: sprite per id</text><text x="34" y="332">Map files</text>
+
+<rect x="780" y="200" width="200" height="160" rx="10" fill="none" stroke="currentColor"/>
+<text x="794" y="226" font-weight="700">Gameplay modules</text><text x="794" y="256">Actions: open, throw,</text><text x="794" y="276">take down, radio call</text><text x="794" y="300">Senses: sight, hearing</text><text x="794" y="322">Behaviours: guard, captain</text><text x="794" y="344">Objectives: take, escape</text>
+
+<rect x="800" y="420" width="180" height="62" rx="10" fill="none" stroke="currentColor" stroke-dasharray="4 3"/>
+<text x="890" y="445" text-anchor="middle" font-weight="700">Director plug-in</text><text x="890" y="465" text-anchor="middle" opacity=".75">shortlist, validator</text>
+<rect x="800" y="540" width="180" height="52" rx="10" fill="none" stroke="currentColor"/>
+<text x="890" y="562" text-anchor="middle" font-weight="700">LLM or tiny model</text><text x="890" y="580" text-anchor="middle" opacity=".75">picks one option</text>
+
+<rect x="260" y="440" width="210" height="72" rx="10" fill="none" stroke="currentColor"/>
+<text x="365" y="468" text-anchor="middle" font-weight="700">Recorder</text><text x="365" y="490" text-anchor="middle" opacity=".75">seed + inputs + LLM answers</text>
+<rect x="530" y="440" width="210" height="72" rx="10" fill="none" stroke="currentColor"/>
+<text x="635" y="468" text-anchor="middle" font-weight="700">Verifier, headless</text><text x="635" y="490" text-anchor="middle" opacity=".75">browser now, server later</text>
+
+<g fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#a)">
+<path d="M500 106V198"/>
+<path d="M320 200V108" stroke-dasharray="5 4"/>
+<path d="M700 200V108" stroke-dasharray="5 4"/>
+<path d="M120 200V108"/>
+<path d="M220 300H258"/>
+<path d="M780 250H742"/>
+<path d="M740 320H770V440H798"/>
+<path d="M800 470H700V362"/>
+<path d="M890 482V538"/>
+<path d="M365 362V438"/>
+<path d="M470 476H528"/>
+<path d="M600 440V362"/>
+</g>
+<text x="508" y="160">commands</text>
+<text x="328" y="160">read-only state</text>
+<text x="708" y="160">events</text>
+<text x="128" y="160">art</text>
+<text x="226" y="290" font-size="12">load</text>
+<text x="744" y="240" font-size="12">register</text>
+<text x="776" y="400" font-size="12">events</text>
+<text x="706" y="410" font-size="12">orders as commands</text>
+<text x="898" y="514" font-size="12">snapshot, pick</text>
+<text x="373" y="410" font-size="12">every command</text>
+<text x="608" y="410" font-size="12">replay, compare hash</text>
+</g>
+</svg>
+<figcaption>The yellow core is the only fixed part. Everything around it plugs in: dashed boxes come later. Renderers and the HUD only read; the only way anything changes the game is a command, whether it comes from the player, a bot, a replay or the director.</figcaption>
+</figure>
+</div></header>
+
+<section class="band" style="background:var(--panel)"><div class="in">
+<h2>One tick of the game</h2>
+<p>The game runs at a fixed 20 steps a second; the screen draws at 60 and smooths between steps. Same map, same seed, same commands always give the same result.</p>
+<ol class="flow">
+<li><b>Input</b>click, key, bot or replay becomes a command</li>
+<li><b>Check</b>the action's canDo: allowed or refused with a reason</li>
+<li class="k"><b>Systems, fixed order</b>intents, actions, movement, world rules, senses, reactions, objectives</li>
+<li><b>Events</b>each tagged with its cause and hop count</li>
+<li><b>Director</b>may answer with an order for a later tick, which is recorded</li>
+<li><b>Draw</b>renderer reads a snapshot, adds tints and animation</li>
+</ol>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>What the core may touch</h2>
+<div class="cols">
+<div class="box"><h3>Core may use</h3><ul><li>Plain TypeScript: maps, arrays, JSON, deterministic maths</li><li>Its own files, nothing else in the repo</li><li>Runs the same in the browser, in Node for bots and server checks, and in a worker</li></ul></div>
+<div class="box"><h3>Core may never use</h3><ul><li>three.js or any engine, the page, canvas, WebGL</li><li>Clock time, <code>Math.random</code>, network, storage</li><li>Any game words: no guard, gun or door code</li><li>Enforced by compiler settings, lint rules and a bare-VM test in CI</li></ul></div>
+<div class="box"><h3>Adding something new</h3><ul><li>A safe, a dog, a second camera: one JSON file if its parts exist</li><li>A new verb like cracking a safe: one Action in a gameplay module</li><li>Flat 2D to 3D: a new renderer and art pack, no game change</li></ul></div>
+</div>
+</div></section>
+
+<section class="band" style="background:var(--panel)"><div class="in">
+<h2>Build plan: one feature per step</h2>
+<p>Each step ends with something that runs. From step 2 on, three checks never turn off: same seed gives the same hash, the core imports nothing, and every test also runs without the director.</p>
+<div id="plan"></div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Your four calls before step 0</h2>
+<ol class="dec">
+<li><b>First renderer</b>Flat canvas first, three.js as a second renderer at step 20 <span class="rec">recommended</span>, or three.js from the start. The interface is the same either way; canvas is faster to get the flat look crisp.</li>
+<li><b>ECS</b>Our own small one, about 200 lines <span class="rec">recommended</span>, with exact iteration order for replays. bitECS is faster but stores only numbers.</li>
+<li><b>Folder name</b><code>game/</code> next to the prototype for now.</li>
+<li><b>Floors</b>Keep a floor number in the data from day one, always 0 until the editor supports floors <span class="rec">recommended</span>.</li>
+</ol>
+<p class="lead" style="margin-top:18px">Full detail with the TypeScript interfaces and example asset files is in <code>docs/ARCHITECTURE.md</code> and <code>docs/PLAN.md</code>.</p>
+</div></section>
+
+<script>
+{
+const P=[
+['Engine skeleton',[[0,'Workspace and empty sim','1000 empty ticks print a stable hash'],[1,'Render a room','browser shows the flat floor plan'],[2,'Plug-in manager and assets','a table placed from JSON, no table code in core'],[3,'Art pack','assets draw with real art; a missing sprite falls back'],[4,'Walls and collision','a test mover bumps walls and the table'],[5,'Player moves by an Action','click to move; the recording replays exactly']]],
+['First asset end to end',[[6,'Door, lock and keycard','added without touching core'],[7,'Tints and ambient animation','game hash identical with visuals on or off'],[8,'Lights and fuse box','rooms go dark; lamps pulse'],[9,'Cabinet, body, uniform, document, exit','take, drag, hide, wear all work']]],
+['NPCs and senses',[[10,'Guard patrol','walks its route and opens doors'],[11,'Vision','four sight scenarios pass headless'],[12,'Hearing and throw','a thrown can draws a guard and it returns'],[13,'Brakes','1000 seeded runs pass every chain limit'],[14,'Replay verify','a browser run verifies in Node; tampering fails']]],
+['Rest of the first set',[[15,'Telephone and radio','ring lures; cut line and jamming stop calls'],[16,'Gun and table','gunshot wakes guards; still no gun word in core'],[17,'CCTV camera and civilian','camera reports; civilian witnesses and tells'],[18,'Captain and disguise','captain questions you; all assets exist as data'],[19,'Objectives and the test map','take the document and escape, verified headless']]],
+['Swappable view',[[20,'three.js renderer','toggle 2D and 3D mid-game, game unchanged']]],
+['Director returns',[[21,'Director plug-in, rules only','remove it and the game is identical'],[22,'LLM and tiny model, one trigger at a time','LLM runs replay offline']]],
+['Later',[['7','Map editor','place assets, routes, objectives, floors'],['8','Beat your own map','server re-runs the recording before publishing'],['9','Accounts and leaderboards','scores only from verified runs'],['10','Tutorials and levels',''],['11','Art upgrade','rendered sprites, more animations']]]
+];
+const e=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('plan').innerHTML=P.map(([h,rows])=>`<div class="ph"><h3>${e(h)}</h3><ol class="steps">${rows.map(([n,t,d])=>`<li class="${n===21||n===22?'dir':''}"><span class="n">${h==='Later'?'P'+e(n):e(n)}</span><span class="t">${e(t)}</span><span class="d">${e(d)}</span></li>`).join('')}</ol></div>`).join('');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+/* Draft tokens. Same names as the art pack should use; swap by changing the one @import in ui.css. */
+:root {
+  /* surface */
+  --c-bg-0: #0a0d13;
+  --c-bg-1: #11161f;
+  --c-bg-2: #19202c;
+  --c-line: #2c364a;
+  --c-scrim: rgba(6, 8, 12, .72);
+  /* text (on --c-bg-1: text 14.6:1, dim 7.4:1) */
+  --c-text: #e8ecf3;
+  --c-text-dim: #a1adc2;
+  --c-text-on-accent: #07141a;
+  /* semantic */
+  --c-accent: #6cc3e0;
+  --c-ok: #62d6a4;
+  --c-warn: #eab14c;
+  --c-alert: #ff6b7d;
+  --c-star: #f3c653;
+  /* actor hues, used by the placeholder map only */
+  --c-player: #4db8ff;
+  --c-guard: #ff6b7d;
+  --c-civ: #4fd8c0;
+
+  /* type */
+  --font-ui: "Inter", "Segoe UI", system-ui, -apple-system, "DejaVu Sans", sans-serif;
+  --font-mono: ui-monospace, "DejaVu Sans Mono", Consolas, monospace;
+  --fs-sm: 14px;   /* floor at 720p */
+  --fs-md: 16px;
+  --fs-lg: 20px;
+  --fs-xl: 32px;
+  --fs-display: 48px;
+  --fw-normal: 400;
+  --fw-bold: 650;
+  --ls-caps: .08em;
+
+  /* space + shape */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 40px;
+  --r-sm: 6px; --r-md: 10px; --r-lg: 16px; --r-round: 999px;
+  --bw: 1px;
+  --hit: 44px;     /* min interactive size */
+
+  /* glow scale: none by default; only alert and focus use it */
+  --glow-0: none;
+  --glow-focus: 0 0 0 3px rgba(108, 195, 224, .45);
+  --glow-alert: 0 0 14px rgba(255, 107, 125, .45);
+  --focus-ring: 2px solid var(--c-accent);
+
+  /* motion */
+  --t-fast: 120ms;
+  --t-med: 220ms;
+}

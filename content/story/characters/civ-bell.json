@@ -1,0 +1,17 @@
+{
+  "id": "civ-bell",
+  "name": "Bell",
+  "role": "civilian",
+  "traits": [
+    "invisible",
+    "observant",
+    "humming"
+  ],
+  "bio": "Night cleaner on the HR floor. Sees all, says nothing, hums.",
+  "levels": [
+    "c2-l2"
+  ],
+  "chatterPools": [
+    "ch2-hr-floor"
+  ]
+}

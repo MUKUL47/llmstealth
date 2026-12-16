@@ -1,0 +1,18 @@
+{
+  "name": "@llmstealth/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@llmstealth/client": "workspace:*",
+    "@llmstealth/render-canvas2d": "workspace:*",
+    "@llmstealth/schema": "workspace:*"
+  },
+  "devDependencies": {
+    "vite": "8.3.8"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "g-ashby",
+  "name": "Ashby",
+  "role": "guard",
+  "traits": [
+    "bored",
+    "punctual",
+    "tidy"
+  ],
+  "bio": "Walks the annex stair twice an hour and straightens every sign.",
+  "levels": [
+    "c2-l1",
+    "c2-l3"
+  ],
+  "chatterPools": [
+    "ch2-hr-floor"
+  ]
+}

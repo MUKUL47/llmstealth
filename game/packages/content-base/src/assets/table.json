@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "table",
+  "label": "Table",
+  "category": "prop",
+  "extends": "furniture.base",
+  "components": {
+    "furniture": { "height": 0.8, "solid": true }
+  },
+  "editor": {
+    "palette": { "group": "Furniture", "order": 10, "icon": "table.basic" },
+    "footprint": { "w": 2, "h": 1 },
+    "rotatable": true,
+    "snap": "tile",
+    "placeable": true,
+    "params": [
+      { "key": "furniture.height", "label": "Height", "type": "number", "min": 0.4, "max": 1.2, "step": 0.1, "default": 0.8 },
+      { "key": "furniture.solid", "label": "Blocks movement", "type": "bool", "default": true }
+    ]
+  }
+}

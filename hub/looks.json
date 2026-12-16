@@ -1,0 +1,134 @@
+[
+ {
+  "title": "Current direction (2026-12-16)",
+  "items": [
+   {
+    "file": "art-map-start.png",
+    "label": "Big map, camera on player (art slice 2)"
+   },
+   {
+    "file": "art-map-moved.png",
+    "label": "After walking, camera followed"
+   },
+   {
+    "file": "ui-hud-720p.png",
+    "label": "HUD mockup"
+   },
+   {
+    "file": "ui-results-720p.png",
+    "label": "Results mockup"
+   }
+  ]
+ },
+ {
+  "title": "Top-down art directions (2026-12-15)",
+  "items": [
+   {
+    "file": "01-flat.png",
+    "label": "Flat floor plan"
+   },
+   {
+    "file": "02-blueprint.png",
+    "label": "Blueprint"
+   },
+   {
+    "file": "03-noir-neon.png",
+    "label": "Noir neon"
+   },
+   {
+    "file": "04-paper-sketch.png",
+    "label": "Paper sketch"
+   },
+   {
+    "file": "05-pixel.png",
+    "label": "Pixel"
+   },
+   {
+    "file": "06-three-quarter.png",
+    "label": "Three-quarter"
+   },
+   {
+    "file": "07-isometric-2d.png",
+    "label": "Isometric 2D"
+   },
+   {
+    "file": "08-monochrome-ink.png",
+    "label": "Monochrome ink"
+   },
+   {
+    "file": "09-tactical-hud.png",
+    "label": "Tactical HUD"
+   }
+  ]
+ },
+ {
+  "title": "First-person directions (2026-12-15)",
+  "items": [
+   {
+    "file": "fpv-01-flat-lowpoly.png",
+    "label": "Flat low-poly"
+   },
+   {
+    "file": "fpv-02-blueprint.png",
+    "label": "Blueprint"
+   },
+   {
+    "file": "fpv-03-noir-neon.png",
+    "label": "Noir neon"
+   },
+   {
+    "file": "fpv-04-paper-sketch.png",
+    "label": "Paper sketch"
+   },
+   {
+    "file": "fpv-05-pixel.png",
+    "label": "Pixel"
+   },
+   {
+    "file": "fpv-06-monochrome-ink.png",
+    "label": "Monochrome ink"
+   },
+   {
+    "file": "fpv-07-tactical-hud.png",
+    "label": "Tactical HUD"
+   },
+   {
+    "file": "fpv-08-hybrid-minimap.png",
+    "label": "Hybrid with minimap"
+   }
+  ]
+ },
+ {
+  "title": "Asset and consistency tests (2026-12-16)",
+  "items": [
+   {
+    "file": "kenney-showcase.png",
+    "label": "Kenney assets, rejected: mixed camera and style"
+   },
+   {
+    "file": "A-flat-symbols.png",
+    "label": "A: flat plan symbols"
+   },
+   {
+    "file": "B-3d-one-camera.png",
+    "label": "B: all 3D, one camera"
+   },
+   {
+    "file": "C-illustrated.png",
+    "label": "C: illustrated"
+   },
+   {
+    "file": "sheet.png",
+    "label": "Six character concepts"
+   },
+   {
+    "file": "night.png",
+    "label": "Neon hint with figures, rejected"
+   },
+   {
+    "file": "caught.png",
+    "label": "Neon with circles, current (too strong)"
+   }
+  ]
+ }
+]

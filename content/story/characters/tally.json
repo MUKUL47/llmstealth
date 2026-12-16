@@ -1,0 +1,17 @@
+{
+  "id": "tally",
+  "name": "Tally",
+  "role": "player",
+  "traits": [
+    "patient",
+    "dry",
+    "ex-auditor"
+  ],
+  "bio": "Operative of {agency}. Ex-auditor. Counts exits before coffee.",
+  "levels": [
+    "c1-l1",
+    "c1-l2",
+    "c1-l3"
+  ],
+  "chatterPools": []
+}

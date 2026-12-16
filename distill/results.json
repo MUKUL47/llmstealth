@@ -1,0 +1,266 @@
+{
+ "counts": {
+  "trainLabelled": 2000,
+  "test": 486
+ },
+ "batching": {
+  "n": 100,
+  "agree": 82
+ },
+ "grid": [
+  {
+   "epochs": 40,
+   "l2": 0.001,
+   "val": 78.5
+  },
+  {
+   "epochs": 80,
+   "l2": 0.001,
+   "val": 78.5
+  },
+  {
+   "epochs": 40,
+   "l2": 0.01,
+   "val": 80.5
+  },
+  {
+   "epochs": 120,
+   "l2": 0.0001,
+   "val": 71
+  }
+ ],
+ "config": {
+  "H": 32,
+  "epochs": 40,
+  "l2": 0.01,
+  "val": 80.5
+ },
+ "curve": [
+  {
+   "n": 500,
+   "mean": 70.8,
+   "seeds": [
+    71.4,
+    69.3,
+    71.8
+   ]
+  },
+  {
+   "n": 1000,
+   "mean": 73.4,
+   "seeds": [
+    73.7,
+    73.7,
+    72.8
+   ]
+  },
+  {
+   "n": 1500,
+   "mean": 73.1,
+   "seeds": [
+    73.3,
+    72.4,
+    73.5
+   ]
+  },
+  {
+   "n": 2000,
+   "mean": 74.5,
+   "seeds": [
+    74.7,
+    73.5,
+    75.3
+   ]
+  }
+ ],
+ "final": {
+  "test": 74.7,
+  "perTrigger": {
+   "power_out": "88.3% (120)",
+   "door_open": "65.5% (113)",
+   "disguise_suspected": "65.6% (64)",
+   "guard_missing": "73.3% (116)",
+   "body_found": "76.7% (73)"
+  }
+ },
+ "baselines": {
+  "alwaysHold": 8.6,
+  "alwaysFirst": 47.3,
+  "ruleVsHaiku": 46.9,
+  "rulePerTrigger": {
+   "power_out": "88.3% (120)",
+   "door_open": "28.3% (113)",
+   "disguise_suspected": "21.9% (64)",
+   "guard_missing": "28.4% (116)",
+   "body_found": "58.9% (73)"
+  }
+ },
+ "haikuMix": {
+  "power_out": {
+   "restore": 106,
+   "post_exit": 7,
+   "post_doc": 1,
+   "sweep_vault": 3,
+   "hold": 3
+  },
+  "door_open": {
+   "lock": 15,
+   "post_exit": 58,
+   "hold": 19,
+   "search": 18,
+   "post_doc": 2,
+   "sweep": 1
+  },
+  "disguise_suspected": {
+   "post_doc": 25,
+   "sweep": 5,
+   "hold": 17,
+   "search": 3,
+   "post_exit": 13,
+   "sweep_vault": 1
+  },
+  "guard_missing": {
+   "sweep": 32,
+   "post_doc": 26,
+   "search": 24,
+   "post_exit": 21,
+   "cabinets": 12,
+   "restore": 1
+  },
+  "body_found": {
+   "cabinets": 7,
+   "post_exit": 20,
+   "post_doc": 19,
+   "sweep": 17,
+   "hold": 3,
+   "restore": 3,
+   "search": 2,
+   "sweep_vault": 2
+  }
+ },
+ "scenarios": [
+  {
+   "name": "power out, nobody alert",
+   "expect": "restore",
+   "tiny": "restore",
+   "tinyOk": true,
+   "haiku": "restore",
+   "haikuOk": true
+  },
+  {
+   "name": "3rd body, document taken",
+   "expect": "post_exit",
+   "tiny": "post_exit",
+   "tinyOk": true,
+   "haiku": "post_exit",
+   "haikuOk": true
+  },
+  {
+   "name": "first door left open, all calm",
+   "expect": "search",
+   "tiny": "search",
+   "tinyOk": true,
+   "haiku": "lock",
+   "haikuOk": false
+  },
+  {
+   "name": "disguise suspected, all calm",
+   "expect": "hold/search",
+   "tiny": "post_doc",
+   "tinyOk": false,
+   "haiku": "hold",
+   "haikuOk": true
+  },
+  {
+   "name": "first missing guard, calm",
+   "expect": "search/cabinets",
+   "tiny": "sweep",
+   "tinyOk": false,
+   "haiku": "search",
+   "haikuOk": true
+  },
+  {
+   "name": "first body, doc in vault, little alert",
+   "expect": "sweep/search/cabinets",
+   "tiny": "sweep",
+   "tinyOk": true,
+   "haiku": "sweep",
+   "haikuOk": true
+  },
+  {
+   "name": "power out while 3 alert",
+   "expect": "restore",
+   "tiny": "restore",
+   "tinyOk": true,
+   "haiku": "restore",
+   "haikuOk": true
+  },
+  {
+   "name": "same area, 3rd door left open",
+   "expect": "lock",
+   "tiny": "search",
+   "tinyOk": false,
+   "haiku": "lock",
+   "haikuOk": true
+  },
+  {
+   "name": "body found, document taken, 2 alert",
+   "expect": "post_exit",
+   "tiny": "sweep",
+   "tinyOk": false,
+   "haiku": "post_exit",
+   "haikuOk": true
+  },
+  {
+   "name": "2nd body, doc still in vault",
+   "expect": "post_doc/sweep_vault",
+   "tiny": "post_doc",
+   "tinyOk": true,
+   "haiku": "post_doc",
+   "haikuOk": true
+  },
+  {
+   "name": "disguise suspected, doc taken, 2 alert",
+   "expect": "post_exit",
+   "tiny": "sweep",
+   "tinyOk": false,
+   "haiku": "post_exit",
+   "haikuOk": true
+  },
+  {
+   "name": "door left open, all 4 alert converging",
+   "expect": "hold",
+   "tiny": "hold",
+   "tinyOk": true,
+   "haiku": "hold",
+   "haikuOk": true
+  },
+  {
+   "name": "body found while guards see the intruder",
+   "expect": "hold",
+   "tiny": "sweep",
+   "tinyOk": false,
+   "haiku": "hold",
+   "haikuOk": true
+  },
+  {
+   "name": "power out, document taken",
+   "expect": "restore/post_exit",
+   "tiny": "restore",
+   "tinyOk": true,
+   "haiku": "post_exit",
+   "haikuOk": true
+  },
+  {
+   "name": "missing guard after a body, doc in vault",
+   "expect": "post_doc/search/cabinets",
+   "tiny": "search",
+   "tinyOk": true,
+   "haiku": "search",
+   "haikuOk": true
+  }
+ ],
+ "inferUs": 9.817574074074075,
+ "params": 1601,
+ "modelBytes": 9910
+}

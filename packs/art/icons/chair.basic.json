@@ -1,0 +1,8 @@
+{
+  "id": "chair.basic", "label": "Chair", "category": "prop", "tags": ["furniture", "seat"],
+  "size": [0.5, 0.5],
+  "prims": [
+    { "t": "rect", "x": -0.2, "y": -0.2, "w": 0.4, "h": 0.4, "r": 0.08, "fill": "furniture.soft", "stroke": "furniture.line", "lw": "thin" },
+    { "t": "rect", "x": -0.26, "y": -0.2, "w": 0.08, "h": 0.4, "r": 0.03, "fill": "furniture.line" }
+  ]
+}

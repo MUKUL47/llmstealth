@@ -1,0 +1,106 @@
+{
+  "lang": "en",
+  "limits": {
+    "briefingLines": [
+      2,
+      4
+    ],
+    "briefingLineChars": 60,
+    "debriefLines": [
+      1,
+      3
+    ],
+    "debriefLineChars": 60,
+    "objectiveChars": 60,
+    "starChars": 50,
+    "itemNoteChars": 80,
+    "chatterChars": 70,
+    "bioChars": 90,
+    "titleChars": 28,
+    "clientNameChars": 28,
+    "clientNoteChars": 60,
+    "summaryChars": 60,
+    "dossierLines": [
+      2,
+      4
+    ],
+    "dossierLineChars": 60,
+    "intelChars": 80
+  },
+  "placeholders": [
+    "company",
+    "other",
+    "room",
+    "name",
+    "seconds",
+    "count",
+    "agency"
+  ],
+  "placeholderSampleChars": 8,
+  "guardStates": [
+    "calm",
+    "suspicious",
+    "alert"
+  ],
+  "events": [
+    "bodyFound",
+    "lightsOut",
+    "noiseHeard",
+    "lostTarget"
+  ],
+  "roles": [
+    "player",
+    "handler",
+    "guard",
+    "captain",
+    "civilian",
+    "vip",
+    "operator",
+    "drone"
+  ],
+  "locationTags": [
+    "any",
+    "office",
+    "corridor",
+    "lounge",
+    "stairs",
+    "server",
+    "records",
+    "vault"
+  ],
+  "starKinds": [
+    "finish",
+    "ghost",
+    "nonLethal",
+    "time",
+    "noAlarm",
+    "allOptional"
+  ],
+  "gadgets": [
+    "lockpick",
+    "knockout",
+    "sleep-dart",
+    "taser",
+    "smoke",
+    "emp",
+    "door-camera",
+    "noise-maker",
+    "radio-jammer",
+    "silenced-pistol",
+    "melee",
+    "loud-gun",
+    "sandbox-kit"
+  ],
+  "contractTypes": [
+    "retrieve",
+    "reach",
+    "sabotage",
+    "target",
+    "rescue"
+  ],
+  "intelSources": [
+    "handler",
+    "client",
+    "field"
+  ]
+}

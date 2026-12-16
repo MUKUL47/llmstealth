@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "door.basic",
+  "label": "Door",
+  "category": "structure",
+  "components": {
+    "lockable": { "locked": false }
+  },
+  "actions": ["open", "close"],
+  "editor": {
+    "palette": { "group": "Doors", "order": 10, "icon": "icon.door" },
+    "footprint": { "w": 1, "h": 1 },
+    "rotatable": true,
+    "snap": "edge",
+    "params": [
+      { "key": "lockable.locked", "label": "Locked", "type": "bool", "default": false },
+      { "key": "lockable.kind", "label": "Lock type", "type": "enum", "options": ["key", "keypad"], "default": "key" },
+      { "key": "lockable.hint", "label": "Hint text", "type": "string", "default": "" },
+      { "key": "lockable.key", "label": "Key item", "type": "entityRef", "target": { "tag": "key" } },
+      { "key": "lockable.opener", "label": "Opened by", "type": "entityRef", "target": { "assetPrefix": "switch." } }
+    ]
+  }
+}

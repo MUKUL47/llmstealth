@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Style test: Kenney sprites</title>
+<style>body{margin:0;background:#1b1a18;color:#ddd;font:14px system-ui;display:grid;place-items:center;min-height:100vh}
+canvas{width:min(96vw,1280px);aspect-ratio:960/600;image-rendering:auto}p{margin:6px;color:#999}</style></head>
+<body><canvas id="cv" width="960" height="600"></canvas>
+<p>Style test only. WASD walks, guards follow their routes. Sprites: Kenney (CC0), see assets/kenney/License.txt.</p>
+<script>
+const A='assets/kenney/';
+const load=s=>{const i=new Image();i.src=A+s;return i};
+const sheet=load('tilesheet_complete.png');
+const chars={player:load('manBlue_stand.png'),guards:['hitman1','soldier1','robot1','manBrown'].map(n=>load(n+'_stand.png'))};
+
+// Map data copied from layer2.html
+const walls=[
+ [0,0,960,12],[0,588,960,12],[0,0,12,600],[948,0,12,600],
+ [0,250,180,12],[240,250,400,12],[700,250,260,12],
+ [0,350,120,12],[180,350,340,12],[580,350,220,12],[860,350,100,12],
+ [470,12,12,88],[470,150,12,100],[340,362,12,226],[660,362,12,98],[660,510,12,78],
+ [90,90,70,40],[260,140,60,30],[600,80,40,100],[780,120,90,30],[450,440,80,60],[740,520,60,40],[60,430,120,30]];
+const FURN=['desk','desk','shelf','crates','bench','safe','sofa'];
+const rooms=[['Office',12,12,458,238],['Storage',482,12,466,238],['Corridor',12,262,936,88],['Lounge',12,362,328,226],['Workshop',352,362,308,226],['Vault',672,362,276,226]];
+const routes=[
+ [[60,60],[420,60],[420,215],[60,215]],
+ [[40,306],[920,306]],
+ [[520,40],[910,40],[910,215],[520,215]],
+ [[380,395],[620,395],[620,485],[910,485],[620,485],[620,395]]];
+const doors=[['D1',180,250,60,12,1],['D2',470,100,12,50,0],['D3',120,350,60,12,0],['D4',520,350,60,12,1],['D5',800,350,60,12,0,1],['D6',660,460,12,50,0]];
+const cabs=[[30,384],[636,570],[926,570]];
+const switches=[[165,236],[200,376],[500,376]], fuse=[932,234], card=[290,124], doc=[900,400], EXIT=[240,560,60,28];
+
+// Source rects (x,y,w,h) in tilesheet_complete.png
+const floorTile={Office:[896,64],Storage:[384,0],Corridor:[704,0],Lounge:[896,128],Workshop:[768,0],Vault:[512,0]};
+const furnSrc={desk:[1282,1026,188,60],shelf:[1538,770,124,190],crates:[1285,262,54,54],bench:[1282,1164,188,40],safe:[1414,1230,52,40],sofa:[900,1090,188,60]};
+
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const spr=(r,dx,dy,dw,dh)=>ctx.drawImage(sheet,r[0],r[1],r[2],r[3],dx,dy,dw,dh);
+function tileRect(src,x,y,w,h){ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+  for(let ty=y;ty<y+h;ty+=64)for(let tx=x;tx<x+w;tx+=64)ctx.drawImage(sheet,src[0],src[1],64,64,tx,ty,64,64);ctx.restore()}
+
+const guards=routes.map(r=>({x:r[0][0],y:r[0][1],i:1,r,a:0}));
+const p={x:200,y:520,a:-Math.PI/2};
+const keys=new Set();
+addEventListener('keydown',e=>keys.add(e.key.toLowerCase()));addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+
+const solid=(x,y)=>walls.some(w=>x>w[0]-6&&x<w[0]+w[2]+6&&y>w[1]-6&&y<w[1]+w[3]+6)&&!doors.some(d=>d[5]&&x>d[1]&&x<d[1]+d[3]&&y>d[2]&&y<d[2]+d[4]);
+function step(dt){
+  const sp=130*dt;let dx=(keys.has('d')?1:0)-(keys.has('a')?1:0),dy=(keys.has('s')?1:0)-(keys.has('w')?1:0);
+  if(dx||dy){const l=Math.hypot(dx,dy);dx/=l;dy/=l;p.a=Math.atan2(dy,dx);
+    if(!solid(p.x+dx*sp,p.y))p.x+=dx*sp;if(!solid(p.x,p.y+dy*sp))p.y+=dy*sp}
+  for(const g of guards){const t=g.r[g.i],d=Math.hypot(t[0]-g.x,t[1]-g.y);
+    if(d<3)g.i=(g.i+1)%g.r.length;else{g.a=Math.atan2(t[1]-g.y,t[0]-g.x);g.x+=Math.cos(g.a)*55*dt;g.y+=Math.sin(g.a)*55*dt}}
+}
+function person(img,o){ctx.save();ctx.translate(o.x,o.y);ctx.rotate(o.a);
+  // Kenney characters face +x with the pivot off-centre (body ~ x 9..)
+  ctx.drawImage(img,-img.width*0.4,-img.height/2);ctx.restore()}
+function cone(g){ctx.save();ctx.translate(g.x,g.y);ctx.rotate(g.a);ctx.fillStyle='rgba(255,230,90,.22)';
+  ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,130,-0.5,0.5);ctx.closePath();ctx.fill();ctx.restore()}
+
+function draw(){
+  ctx.fillStyle='#222';ctx.fillRect(0,0,960,600);
+  for(const [n,x,y,w,h] of rooms)tileRect(floorTile[n],x,y,w,h);
+  // wall gaps hold the doors, so floor them or the background shows through
+  for(const d of doors)tileRect(floorTile.Corridor,d[1],d[2],d[3],d[4]);
+  walls.slice(0,16).forEach(w=>{ctx.fillStyle='#4a4a4a';ctx.fillRect(...w);ctx.strokeStyle='#c98a4a';ctx.lineWidth=2;ctx.strokeRect(w[0]+1,w[1]+1,w[2]-2,w[3]-2)});
+  walls.slice(16).forEach((w,i)=>{const k=FURN[i],s=furnSrc[k];
+    if(k==='crates'){ctx.save();ctx.beginPath();ctx.rect(...w);ctx.clip();for(let tx=w[0];tx<w[0]+w[2];tx+=w[3])spr(s,tx,w[1],w[3],w[3]);ctx.restore()}
+    else spr(s,w[0],w[1],w[2],w[3])});
+  spr([1346,256,54,54],EXIT[0],EXIT[1],EXIT[2],EXIT[3]);
+  ctx.fillStyle='#fff';ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillText('EXIT',EXIT[0]+30,EXIT[1]+18);
+  for(const d of doors){const[,x,y,w,h,open,lock]=d;
+    if(open){ctx.fillStyle='#b98a55';w>h?ctx.fillRect(x,y,8,h):ctx.fillRect(x,y,w,8)}
+    else{ctx.fillStyle=lock?'#8a3a2a':'#a9743f';ctx.fillRect(x,y,w,h);ctx.strokeStyle='#5b3a1c';ctx.strokeRect(x+.5,y+.5,w-1,h-1)}}
+  for(const[x,y]of cabs)spr([1538,1100,62,40],x-14,y-8,28,16);
+  for(const[x,y]of switches)spr([1550,405,36,36],x-7,y-7,14,14);
+  spr([1414,1230,52,40],fuse[0]-12,fuse[1]-9,24,18);
+  ctx.fillStyle='#e8c200';ctx.fillRect(card[0]-9,card[1]-6,18,12);ctx.strokeStyle='#222';ctx.strokeRect(card[0]-8.5,card[1]-5.5,17,11);
+  spr([1550,268,40,40],doc[0]-10,doc[1]-10,20,20);
+  guards.forEach(cone);
+  guards.forEach((g,i)=>person(chars.guards[i],g));
+  person(chars.player,p);
+}
+let last=performance.now();
+(function loop(t){step(Math.min(.05,(t-last)/1000));last=t;draw();requestAnimationFrame(loop)})(last);
+</script></body></html>

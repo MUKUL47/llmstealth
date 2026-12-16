@@ -1,0 +1,110 @@
+{
+  "id": "c2-l1",
+  "chapter": "c2",
+  "title": "Stairwell",
+  "location": "{company} tower, annex, 2 floors",
+  "briefing": [
+    "The annex joins the tower by a service stair.",
+    "Payment slips for Tern Works sit on the upper floor.",
+    "Vents run both floors. Guards use the stairs only.",
+    "Count the exits."
+  ],
+  "objectivesText": {
+    "reach-archive": "Reach the slip archive on the upper floor",
+    "escape": "Leave by the cargo lift"
+  },
+  "optionalText": {
+    "find-vent-plan": "Find the vent plan in the facilities office"
+  },
+  "stars": [
+    {
+      "star": 1,
+      "kind": "finish",
+      "text": "Escape with the payment slips"
+    },
+    {
+      "star": 2,
+      "kind": "time",
+      "params": {
+        "seconds": 150
+      },
+      "text": "Finish in under {seconds} s"
+    },
+    {
+      "star": 3,
+      "kind": "allOptional",
+      "text": "Find the vent plan"
+    }
+  ],
+  "issued": [
+    "sleep-dart"
+  ],
+  "unlocks": {
+    "gadgets": [
+      "sleep-dart"
+    ],
+    "levels": [
+      "c2-l2"
+    ]
+  },
+  "characters": [
+    "lantern",
+    "tally",
+    "g-ashby",
+    "g-corwin"
+  ],
+  "chatterPools": [
+    "ch2-hr-floor"
+  ],
+  "itemNotes": {
+    "payment-slips": "Stamped, never signed. Authorised by a code, SVC-GF-07.",
+    "vent-plan": "Someone drew a smiley in the boiler room. The only warm thing here."
+  },
+  "debrief": [
+    "Forty slips, all stamped. A routing code, no signature.",
+    "Odd, for money this size. Hold on to the code."
+  ],
+  "notes": "Two floors via stair and vents; two guards on stairs. Teaches floors and vents. SVC-GF-07 first appears here.",
+  "contract": {
+    "ref": "HO-0201",
+    "type": "reach",
+    "client": {
+      "name": "Ostrel Freight",
+      "presentedAs": "Rival carrier, needs a name for its lawyers"
+    },
+    "summary": "Reach the slip archive in the annex.",
+    "dossier": [
+      "{company} tower, annex. Two floors, one service stair.",
+      "Slips for Tern Works filed on the upper floor.",
+      "Ashby and Corwin walk the stair. Vents are unwatched."
+    ],
+    "pay": {
+      "fee": 6500,
+      "bonuses": [
+        {
+          "star": 2,
+          "kind": "time",
+          "amount": 1200
+        },
+        {
+          "star": 3,
+          "kind": "allOptional",
+          "amount": 1800
+        }
+      ]
+    },
+    "intel": [
+      {
+        "id": "new-client",
+        "source": "handler",
+        "text": "Ostrel Freight pays well. They did not say what they lose by waiting."
+      },
+      {
+        "id": "vent-route",
+        "source": "field",
+        "text": "A drawn vent route skips both guards on the stair.",
+        "item": "vent-plan"
+      }
+    ]
+  }
+}

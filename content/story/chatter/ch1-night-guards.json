@@ -1,0 +1,247 @@
+{
+ "id": "ch1-night-guards",
+ "description": "Generic night-shift chatter for office, lounge and corridors in chapter 1.",
+ "lang": "en",
+ "lines": [
+  {
+   "id": "calm-01",
+   "text": "Third lap tonight. The carpet is winning.",
+   "when": {
+    "state": [
+     "calm"
+    ]
+   },
+   "weight": 1
+  },
+  {
+   "id": "calm-02",
+   "text": "Who stocks a fridge with oat milk for an empty building?",
+   "when": {
+    "state": [
+     "calm"
+    ],
+    "location": [
+     "office",
+     "lounge"
+    ]
+   },
+   "weight": 1
+  },
+  {
+   "id": "calm-03",
+   "text": "I'd quit, but the lobby chair is really good.",
+   "when": {
+    "state": [
+     "calm"
+    ],
+    "location": [
+     "lounge"
+    ]
+   },
+   "weight": 1
+  },
+  {
+   "id": "calm-04",
+   "text": "{other}, the printer hums when nobody's here. Ever notice?",
+   "when": {
+    "state": [
+     "calm"
+    ],
+    "location": [
+     "office"
+    ]
+   },
+   "weight": 1
+  },
+  {
+   "id": "calm-05",
+   "text": "Shift ends at six. Six is a rumour.",
+   "when": {
+    "state": [
+     "calm"
+    ]
+   },
+   "weight": 1
+  },
+  {
+   "id": "calm-06",
+   "text": "Someone watered the fake plant again.",
+   "when": {
+    "state": [
+     "calm"
+    ],
+    "location": [
+     "office",
+     "lounge"
+    ]
+   },
+   "weight": 1
+  },
+  {
+   "id": "calm-07",
+   "text": "Quiet night. Don't say that. Forget I said that.",
+   "when": {
+    "state": [
+     "calm"
+    ]
+   },
+   "weight": 1
+  },
+  {
+   "id": "calm-08",
+   "text": "{company} pays for security, not for heating.",
+   "when": {
+    "state": [
+     "calm"
+    ]
+   },
+   "weight": 1
+  },
+  {
+   "id": "suspicious-01",
+   "text": "Did you hear that?",
+   "when": {
+    "state": [
+     "suspicious"
+    ]
+   },
+   "weight": 1
+  },
+  {
+   "id": "suspicious-02",
+   "text": "That door was closed before. I think.",
+   "when": {
+    "state": [
+     "suspicious"
+    ],
+    "location": [
+     "corridor",
+     "office"
+    ]
+   },
+   "weight": 1
+  },
+  {
+   "id": "suspicious-03",
+   "text": "Hello? The cleaners left hours ago.",
+   "when": {
+    "state": [
+     "suspicious"
+    ],
+    "location": [
+     "office"
+    ]
+   },
+   "weight": 1
+  },
+  {
+   "id": "suspicious-04",
+   "text": "Probably the pipes. Probably.",
+   "when": {
+    "state": [
+     "suspicious"
+    ]
+   },
+   "weight": 1
+  },
+  {
+   "id": "suspicious-05",
+   "text": "Who touched the lights?",
+   "when": {
+    "state": [
+     "suspicious"
+    ],
+    "event": [
+     "lightsOut"
+    ]
+   },
+   "weight": 1
+  },
+  {
+   "id": "suspicious-06",
+   "text": "Something moved. Tell me it was a chair.",
+   "when": {
+    "state": [
+     "suspicious"
+    ]
+   },
+   "weight": 1
+  },
+  {
+   "id": "suspicious-07",
+   "text": "Checking the {room}. Stay on the radio.",
+   "when": {
+    "state": [
+     "suspicious"
+    ]
+   },
+   "weight": 1
+  },
+  {
+   "id": "alert-01",
+   "text": "Intruder on the floor! Lock it down!",
+   "when": {
+    "state": [
+     "alert"
+    ]
+   },
+   "weight": 1
+  },
+  {
+   "id": "alert-02",
+   "text": "Over here! Quick!",
+   "when": {
+    "state": [
+     "alert"
+    ]
+   },
+   "weight": 1
+  },
+  {
+   "id": "alert-03",
+   "text": "Control, someone's in the building.",
+   "when": {
+    "state": [
+     "alert"
+    ]
+   },
+   "weight": 1
+  },
+  {
+   "id": "alert-04",
+   "text": "Spread out. They can't have gone far.",
+   "when": {
+    "state": [
+     "alert"
+    ],
+    "event": [
+     "lostTarget"
+    ]
+   },
+   "weight": 1
+  },
+  {
+   "id": "alert-05",
+   "text": "Stop right there!",
+   "when": {
+    "state": [
+     "alert"
+    ]
+   },
+   "weight": 1
+  },
+  {
+   "id": "alert-06",
+   "text": "That's a guard down! Call it in, call it in!",
+   "when": {
+    "state": [
+     "alert"
+    ],
+    "event": [
+     "bodyFound"
+    ]
+   },
+   "weight": 1
+  }
+ ]
+}

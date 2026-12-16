@@ -1,0 +1,1 @@
+{ "id": "g-marrow", "name": "Marrow", "role": "guard", "traits": ["veteran", "calm", "dry"], "bio": "Night guard for eleven years. Has seen everything twice.", "levels": ["c1-l2"], "chatterPools": ["ch1-night-guards"] }

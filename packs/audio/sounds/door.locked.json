@@ -1,0 +1,11 @@
+{
+  "id": "door.locked", "category": "foley", "tags": ["door", "interaction", "denied"],
+  "description": "Handle rattle against a locked latch.", "gain": 0.9, "cooldown": 0.3,
+  "layers": [
+    { "type": "osc", "wave": "sine", "freq": 130, "freqEnd": 60, "gain": 0.5, "env": { "a": 0.001, "d": 0.08, "r": 0.02 } },
+    { "type": "noise", "noise": "white", "gain": 0.3, "delay": 0.01, "repeat": { "count": [3, 5], "interval": [0.04, 0.07], "decay": 0.8 },
+      "env": { "a": 0.001, "d": [0.02, 0.03], "r": 0.005 }, "filter": { "type": "bandpass", "freq": [2200, 3600], "q": 5 } },
+    { "type": "osc", "wave": "square", "freq": [170, 230], "gain": 0.08, "delay": 0.01, "repeat": { "count": [3, 5], "interval": [0.04, 0.07], "decay": 0.8 },
+      "env": { "a": 0.001, "d": 0.02, "r": 0.005 }, "filter": { "type": "lowpass", "freq": 1200 } }
+  ]
+}

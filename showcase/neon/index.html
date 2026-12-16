@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Neon hint prototype</title>
+<meta name="claude:search" content="A small living top-down stealth scene in a flat floor-plan style with a subtle neon glow on characters, vision cones and usable objects. Walk the player around an office, watch a guard patrol with its vision cone, toggle day and night and the lights.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font-family:'DejaVu Sans',system-ui,sans-serif}
+body{display:flex;flex-direction:column;background:#d3d6da;transition:background .5s}
+body.night{background:#0b0e14}
+#hud{flex:none;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 12px;background:#171a20;color:#dfe3ea;font-size:13px}
+.seg{display:inline-flex;border:1px solid #3a4150;border-radius:8px;overflow:hidden}
+button{font:inherit;color:#dfe3ea;background:transparent;border:0;padding:6px 12px;cursor:pointer;touch-action:manipulation}
+.seg button[aria-pressed=true]{background:#ffb400;color:#171a20;font-weight:700}
+#lights{border:1px solid #3a4150;border-radius:8px}
+#lights[aria-pressed=true]{border-color:#ffb400;color:#ffcf70}
+button:focus-visible{outline:2px solid #6fa0ff;outline-offset:2px}
+#help{opacity:.7;flex:1 1 220px;min-width:180px}
+kbd{display:inline-block;min-width:18px;padding:0 4px;text-align:center;border-radius:4px;background:#ffb400;color:#171a20;font-weight:700;font-size:12px}
+#stage{flex:1;position:relative;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#pad{position:absolute;right:10px;bottom:10px;display:none;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:6px;user-select:none;-webkit-user-select:none}
+#pad.on{display:grid}
+#pad button{border-radius:10px;background:rgba(23,26,32,.82);border:1px solid #3a4150;font-size:20px;padding:0}
+#pad button:active{background:#ffb400;color:#171a20}
+#pad [data-k=up]{grid-column:2;grid-row:1}#pad [data-k=left]{grid-column:1;grid-row:2}#pad [data-k=down]{grid-column:2;grid-row:2}#pad [data-k=right]{grid-column:3;grid-row:2}
+</style></head><body>
+<div id="hud">
+  <div class="seg" role="group" aria-label="Time of day"><button id="bDay" aria-pressed="true">Day</button><button id="bNight" aria-pressed="false">Night</button></div>
+  <button id="lights" aria-pressed="true">Office lights: on</button>
+  <div id="help">Move <kbd>WASD</kbd>/arrows or click. <kbd>E</kbd> at the wall switch toggles lights. <kbd>N</kbd> day/night.</div>
+</div>
+<div id="stage"><canvas id="c"></canvas>
+  <div id="pad"><button data-k="up" aria-label="up">&#9650;</button><button data-k="left" aria-label="left">&#9664;</button><button data-k="down" aria-label="down">&#9660;</button><button data-k="right" aria-label="right">&#9654;</button></div>
+</div>
+<script>
+'use strict';
+const W = 8.4, H = 6.6, WT = 0.2;
+const TAU = Math.PI * 2;
+const hash = location.hash;
+const rmQuery = matchMedia('(prefers-reduced-motion: reduce)');
+let reduced = rmQuery.matches; rmQuery.addEventListener?.('change', e => reduced = e.matches);
+
+/* ---------- colour ---------- */
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, t) => { const A = hex(a), B = hex(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+const rgba = (h, a) => { const c = hex(h); return `rgba(${c[0]},${c[1]},${c[2]},${a})`; };
+
+const DAY = {
+  bg:'#d3d6da', ink:'#2a2f3a', floorO:'#efece5', floorC:'#e3e6ea', wall:'#566170',
+  furn:'#dad5ca', furn2:'#bcb8af', screen:'#4b5360', paper:'#f7f5f0', pot:'#cbbba8', leaf:'#abc0a5',
+  rug:'#ccd6dd', rugLine:'#9eabb5', skin:'#f3d0b0', hair:'#4a4036', under:'#ece7de',
+  amber:'#ffb400', uniform:'#c23329', lock:'#b8352c', lamp:'#ffcf70', shadowA:.24, label:'rgba(42,47,58,.42)'
+};
+const NIGHT = {
+  bg:'#0b0e14', ink:'#0c0f16', floorO:'#2a2f3b', floorC:'#252a35', wall:'#566173',
+  furn:'#3d424e', furn2:'#31353f', screen:'#1b1f27', paper:'#9d9a92', pot:'#5b5249', leaf:'#4f6652',
+  rug:'#2d3844', rugLine:'#4c5b69', skin:'#e0bb99', hair:'#3a322a', under:'#aaa69e',
+  amber:'#ffb400', uniform:'#a82e26', lock:'#b02a21', lamp:'#ffcf70', shadowA:.4, label:'rgba(200,210,225,.5)'
+};
+const ROLE = { player:['#2f6dff','#74a4ff'], guard:['#e03c31','#ff6e60'], civ:['#16a387','#3ee6c1'] };
+const CAP = '#8f1f19';
+const AMBER = '#ffb400', RED = '#ff4a3d';
+
+/* ---------- geometry (same layout as scene2d.js) ---------- */
+const rotPts = (pts, cx, cy, a) => { const c = Math.cos(a), s = Math.sin(a);
+  return pts.map(([x, y]) => [cx + (x - cx) * c - (y - cy) * s, cy + (x - cx) * s + (y - cy) * c]); };
+function rr(cx, cy, w, h, r = 0.03, a = 0) {
+  r = Math.min(r, w / 2, h / 2); const p = [];
+  for (const [ox, oy, a0] of [[1, -1, -90], [1, 1, 0], [-1, 1, 90], [-1, -1, 180]])
+    for (let i = 0; i <= 4; i++) { const t = (a0 + i * 22.5) * Math.PI / 180;
+      p.push([cx + ox * (w / 2 - r) + Math.cos(t) * r, cy + oy * (h / 2 - r) + Math.sin(t) * r]); }
+  return a ? rotPts(p, cx, cy, a) : p;
+}
+function ell(cx, cy, rx, ry, a = 0, n = 28) {
+  const p = []; for (let i = 0; i < n; i++) { const t = i / n * TAU; p.push([cx + Math.cos(t) * rx, cy + Math.sin(t) * ry]); }
+  return a ? rotPts(p, cx, cy, a) : p;
+}
+function arc(cx, cy, r, a0, a1, n = 14) {
+  const p = []; for (let i = 0; i <= n; i++) { const t = a0 + (a1 - a0) * i / n; p.push([cx + Math.cos(t) * r, cy + Math.sin(t) * r]); }
+  return p;
+}
+const place = (pts, cx, cy, th) => { const c = Math.cos(th), s = Math.sin(th); return pts.map(([u, v]) => [cx + u * c - v * s, cy + u * s + v * c]); };
+
+const WALLS = [[0, 0, W, WT], [0, 0, WT, H], [W - WT, 0, WT, H], [0, H - WT, W, WT],
+  [0.2, 4.4, 1.0, 0.2], [2.1, 4.4, 4.6, 0.2], [7.6, 4.4, 0.6, 0.2]];
+const LOCK = [6.7, 4.4, 0.9, 0.2];
+const SOLID = [...WALLS, LOCK];
+const SEGS = []; // ray-blocking edges
+for (const [x, y, w, h] of SOLID) SEGS.push([x, y, x + w, y], [x + w, y, x + w, y + h], [x + w, y + h, x, y + h], [x, y + h, x, y]);
+
+const SWITCH = { x: 4.6, y: 0.3 }, KEY = { x: 5.95, y: 2.2 }, UNI = { x: 4.6, y: 3.55 }, PHONE = { x: 2.98, y: 0.68 };
+const LAMP = { x: 3.02, y: 0.36 };
+const GUARD_CFG = { range: 3.8, half: 0.56, y: 5.5, x0: 1.7, x1: 7.0, speed: 0.9 };
+
+function staticItems() {
+  const it = [];
+  const P = (pts, fill, layer, o = {}) => it.push({ t: 'poly', pts, fill, layer, ...o });
+  const L = (pts, layer, o = {}) => it.push({ t: 'line', pts, layer, ...o });
+  P(rr(4.2, 2.3, 8, 4.2, 0), 'floorO', -1, { ink: false });
+  P(rr(4.2, 5.5, 8, 1.8, 0), 'floorC', -1, { ink: false });
+  it.push({ t: 'walls', layer: 1, shadow: true });
+  P(rr(2.9, 2.8, 2.6, 1.7, 0.04), 'rug', 0);
+  L([...rr(2.9, 2.8, 2.3, 1.4, 0.03), rr(2.9, 2.8, 2.3, 1.4, 0.03)[0]], 0, { stroke: 'rugLine' });
+  P(rr(2.4, 0.6, 1.5, 0.75, 0.03), 'furn', 1, { shadow: true });
+  P(ell(2.0, 1.3, 0.24, 0.24), 'furn2', 1, { shadow: true });
+  P(rr(2.0, 1.58, 0.42, 0.09, 0.045), 'furn2', 1, { shadow: true });
+  P(rr(2.0, 0.78, 0.42, 0.14, 0.02), 'paper', 2, { shadow: true });
+  P(rr(2.0, 0.43, 0.5, 0.05, 0.01), 'screen', 2, { shadow: true });
+  P(rr(2.0, 0.52, 0.12, 0.1, 0.02), 'screen', 2);
+  P(rr(2.58, 0.70, 0.32, 0.22, 0.02), 'paper', 2, { shadow: true });
+  P(rr(2.58, 0.57, 0.32, 0.04, 0.01), 'screen', 2);
+  P(rr(2.58, 0.73, 0.12, 0.07, 0.01), 'furn', 2, { ink: false });
+  P(rr(PHONE.x, PHONE.y, 0.17, 0.22, 0.04), 'screen', 2, { shadow: true });
+  P(rr(PHONE.x, PHONE.y, 0.05, 0.19, 0.025), 'paper', 2, { ink: false });
+  P(ell(LAMP.x, LAMP.y, 0.075, 0.075, 0, 16), 'furn2', 2, { shadow: true });
+  P(ell(LAMP.x, LAMP.y, 0.04, 0.04, 0, 12), 'lamp', 2.1, { ink: false });
+  P(rr(6.9, 0.4, 1.6, 0.4, 0.02), 'furn', 1, { shadow: true });
+  for (const x of [6.5, 6.9, 7.3]) L([[x, 0.2], [x, 0.6]], 1.1);
+  L([[6.1, 0.4], [7.7, 0.4]], 1.1);
+  P(rr(5.8, 2.2, 1.2, 0.7, 0.03), 'furn', 1, { shadow: true });
+  const leafAt = (cx, cy) => { P(ell(cx, cy, 0.14, 0.14, 0, 18), 'pot', 1, { shadow: true });
+    for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + 0.3;
+      P(ell(cx + Math.cos(a) * 0.12, cy + Math.sin(a) * 0.12, 0.13, 0.055, a, 14), 'leaf', 1.2, { shadow: true }); }
+    P(ell(cx, cy, 0.05, 0.05, 0, 10), 'leaf', 1.3); };
+  leafAt(0.62, 0.62);
+  P(ell(8.0, 3.7, 0.16, 0.16, 0, 20), 'furn2', 1, { shadow: true });
+  P(ell(8.0, 3.7, 0.115, 0.115, 0, 20), 'furn', 1.1);
+  P(rr(SWITCH.x, SWITCH.y, 0.1, 0.14, 0.015), 'amber', 2);
+  P(rr(1.235, 4.95, 0.07, 0.9, 0.015), 'amber', 2, { shadow: true });
+  P(rr(7.15, 4.5, 0.9, 0.12, 0.02), 'lock', 2, { shadow: true });
+  P(ell(7.48, 4.5, 0.035, 0.035, 0, 8), 'paper', 2.1, { ink: false });
+  const lay = pts => place(pts, 3.3, 3.0, 0.08);
+  for (const s of [-1, 1]) P(lay(rr(0.58, s * 0.09, 0.55, 0.15, 0.07)), 'under', 1.5, { shadow: true });
+  for (const s of [-1, 1]) P(lay(rr(-0.05, s * 0.24, 0.5, 0.09, 0.045)), 'skin', 1.5, { shadow: true });
+  P(lay(rr(0, 0, 0.5, 0.34, 0.1)), 'under', 1.5, { shadow: true });
+  P(lay(ell(-0.4, 0, 0.11, 0.11, 0, 16)), 'skin', 1.5);
+  P(lay(ell(-0.43, 0, 0.09, 0.1, 0, 16)), 'hair', 1.55, { ink: false });
+  P(rr(KEY.x, KEY.y, 0.17, 0.11, 0.015, 0.35), 'amber', 2, { shadow: true });
+  P(rr(UNI.x, UNI.y, 0.5, 0.4, 0.04, -0.2), 'uniform', 2, { shadow: true });
+  L([[4.4, 3.5], [4.55, 3.6], [4.7, 3.5]], 2.05);
+  return it.sort((a, b) => a.layer - b.layer);
+}
+const ITEMS = staticItems();
+
+/* ---------- state ---------- */
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+let dpr = 1, S = 100, ox = 0, oy = 0, cw = 0, ch = 0, lwpx = 2.5;
+let bakes = null, dark = null, dctx = null;
+const state = {
+  night: /night/.test(hash), lights: !/dark/.test(hash), nightT: /night/.test(hash) ? 1 : 0, lightT: /dark/.test(hash) ? 0 : 1,
+  t: 0, clickT: -9, alertT: 0
+};
+const player = { x: 6.6, y: 3.4, a: 1.1, phase: 0, moving: 0, target: null };
+const guard = { x: 7.0, y: GUARD_CFG.y, a: Math.PI, dir: -1, wait: 0, phase: 0, moving: 1 };
+if (/caught/.test(hash)) { guard.x = 6.4; player.x = 4.3; player.y = 5.45; player.a = 0; }
+let conePts = [];
+const keys = new Set();
+
+/* ---------- baking the flat plan ---------- */
+function bakeStatic(P, wpx, hpx) {
+  const c = document.createElement('canvas'); c.width = wpx; c.height = hpx;
+  const g = c.getContext('2d'); g.lineJoin = 'round'; g.lineCap = 'round';
+  const off = document.createElement('canvas'); off.width = wpx; off.height = hpx; const o = off.getContext('2d');
+  const k = S * dpr, LW = lwpx / S;
+  const path = (cx, pts, close = true) => { cx.beginPath(); pts.forEach((p, i) => i ? cx.lineTo(p[0], p[1]) : cx.moveTo(p[0], p[1])); if (close) cx.closePath(); };
+  const rect = (cx, [x, y, w, h]) => { cx.beginPath(); cx.rect(x, y, w, h); };
+  for (const l of [...new Set(ITEMS.map(i => i.layer))]) {
+    const grp = ITEMS.filter(i => i.layer === l);
+    if (grp.some(i => i.shadow)) { // one union shadow per layer so overlaps don't darken twice
+      o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, wpx, hpx); o.setTransform(k, 0, 0, k, 0, 0); o.fillStyle = '#000';
+      for (const i of grp) if (i.shadow) { if (i.t === 'walls') WALLS.forEach(r => { rect(o, r); o.fill(); }); else { path(o, i.pts); o.fill(); } }
+      g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = P.shadowA; g.filter = `blur(${4 * dpr}px)`; g.drawImage(off, 5 * dpr, 6 * dpr); g.restore();
+    }
+    g.setTransform(k, 0, 0, k, 0, 0);
+    for (const i of grp) {
+      if (i.t === 'poly') {
+        path(g, i.pts); g.fillStyle = P[i.fill]; g.fill();
+        const st = i.stroke ? P[i.stroke] : (i.ink === false ? null : P.ink);
+        if (st) { g.strokeStyle = st; g.lineWidth = LW; g.stroke(); }
+      } else if (i.t === 'line') { path(g, i.pts, false); g.strokeStyle = P[i.stroke || 'ink']; g.lineWidth = LW; g.stroke(); }
+      else if (i.t === 'walls') {
+        g.strokeStyle = P.ink; g.lineWidth = LW * 2; WALLS.forEach(r => { rect(g, r); g.stroke(); });
+        g.fillStyle = P.wall; WALLS.forEach(r => { rect(g, r); g.fill(); });
+      }
+    }
+  }
+  return c;
+}
+
+function layout() {
+  dpr = Math.min(window.devicePixelRatio || 1, 3);
+  const r = cv.parentElement.getBoundingClientRect(); cw = r.width; ch = r.height;
+  cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
+  const pad = cw < 500 ? 10 : 22;
+  S = Math.max(20, Math.min((cw - pad * 2) / W, (ch - pad * 2) / H));
+  ox = (cw - W * S) / 2; oy = (ch - H * S) / 2;
+  lwpx = Math.max(1.4, Math.min(2.5, S / 48));
+  const wp = Math.round(W * S * dpr), hp = Math.round(H * S * dpr);
+  bakes = { day: bakeStatic(DAY, wp, hp), night: bakeStatic(NIGHT, wp, hp) };
+  dark = document.createElement('canvas'); dark.width = wp; dark.height = hp; dctx = dark.getContext('2d');
+  document.getElementById('pad').classList.toggle('on', matchMedia('(pointer:coarse)').matches || cw < 640);
+}
+
+/* ---------- helpers ---------- */
+const worldTx = () => ctx.setTransform(S * dpr, 0, 0, S * dpr, ox * dpr, oy * dpr);
+const pxTx = () => ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+const toPx = (x, y) => [ox + x * S, oy + y * S];
+const pulse = (t, sp, ph = 0) => reduced ? 0.6 : 0.5 + 0.5 * Math.sin(t * sp + ph);
+const angDiff = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
+const lerp = (a, b, t) => a + (b - a) * t;
+const nearSwitch = () => Math.hypot(player.x - SWITCH.x, player.y - (SWITCH.y + 0.4)) < 0.95;
+
+function rayHit(ox_, oy_, ang, max) {
+  const dx = Math.cos(ang), dy = Math.sin(ang); let best = max;
+  for (const [x1, y1, x2, y2] of SEGS) {
+    const ex = x2 - x1, ey = y2 - y1, den = dx * ey - dy * ex; if (Math.abs(den) < 1e-9) continue;
+    const t = ((x1 - ox_) * ey - (y1 - oy_) * ex) / den, u = ((x1 - ox_) * dy - (y1 - oy_) * dx) / den;
+    if (t > 0 && t < best && u >= 0 && u <= 1) best = t;
+  }
+  return best;
+}
+function buildCone() {
+  const { range, half } = GUARD_CFG, n = 90, pts = [[guard.x, guard.y]];
+  for (let i = 0; i <= n; i++) { const a = guard.a - half + 2 * half * i / n, d = rayHit(guard.x, guard.y, a, range); pts.push([guard.x + Math.cos(a) * d, guard.y + Math.sin(a) * d]); }
+  conePts = pts;
+}
+function inPoly(x, y, pts) {
+  let c = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [xi, yi] = pts[i], [xj, yj] = pts[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c;
+  }
+  return c;
+}
+function pushOut(p, r) {
+  for (const [x, y, w, h] of SOLID) {
+    const cx = Math.max(x, Math.min(p.x, x + w)), cy = Math.max(y, Math.min(p.y, y + h));
+    let dx = p.x - cx, dy = p.y - cy, d = Math.hypot(dx, dy);
+    if (d >= r) continue;
+    if (d < 1e-6) { // centre inside the rect: leave by the nearest face
+      const l = p.x - x, rt = x + w - p.x, tp = p.y - y, bt = y + h - p.y, m = Math.min(l, rt, tp, bt);
+      if (m === l) p.x = x - r; else if (m === rt) p.x = x + w + r; else if (m === tp) p.y = y - r; else p.y = y + h + r;
+    } else { p.x = cx + dx / d * r; p.y = cy + dy / d * r; }
+  }
+}
+
+/* ---------- update ---------- */
+const SPEED = 2.3;
+function update(dt) {
+  state.t += dt;
+  const tgtN = state.night ? 1 : 0; state.nightT = reduced ? tgtN : lerp(state.nightT, tgtN, Math.min(1, dt * 5));
+  const tgtL = state.lights ? 1 : 0; state.lightT = reduced ? tgtL : lerp(state.lightT, tgtL, Math.min(1, dt * 6));
+  if (Math.abs(state.nightT - tgtN) < .003) state.nightT = tgtN;
+  if (Math.abs(state.lightT - tgtL) < .003) state.lightT = tgtL;
+
+  let ix = (keys.has('right') ? 1 : 0) - (keys.has('left') ? 1 : 0), iy = (keys.has('down') ? 1 : 0) - (keys.has('up') ? 1 : 0);
+  let vx = 0, vy = 0;
+  if (ix || iy) { player.target = null; const m = Math.hypot(ix, iy); vx = ix / m; vy = iy / m; }
+  else if (player.target) {
+    const dx = player.target.x - player.x, dy = player.target.y - player.y, d = Math.hypot(dx, dy);
+    if (d < 0.05) player.target = null; else { vx = dx / d; vy = dy / d; }
+  }
+  const px0 = player.x, py0 = player.y;
+  if (vx || vy) {
+    let step = SPEED * dt; if (player.target) step = Math.min(step, Math.hypot(player.target.x - player.x, player.target.y - player.y));
+    player.x += vx * step; player.y += vy * step; pushOut(player, 0.2);
+    const moved = Math.hypot(player.x - px0, player.y - py0);
+    if (player.target && moved < step * 0.35) { player.stuck = (player.stuck || 0) + dt; if (player.stuck > 0.25) { player.target = null; player.stuck = 0; } } else player.stuck = 0;
+    player.phase += moved * 7.5;
+    player.a += angDiff(player.a, Math.atan2(vy, vx)) * Math.min(1, dt * 14);
+    player.moving = Math.min(1, player.moving + dt * 8);
+  } else player.moving = Math.max(0, player.moving - dt * 8);
+
+  // guard: patrol, then turn on the spot at each end so the cone sweeps
+  const gc = GUARD_CFG;
+  if (guard.wait > 0) {
+    guard.wait -= dt; guard.moving = Math.max(0, guard.moving - dt * 6);
+    const want = guard.dir < 0 ? Math.PI : 0, d = angDiff(guard.a, want);
+    guard.a += Math.sign(d) * Math.min(Math.abs(d), dt * 2.6);
+  } else {
+    guard.x += guard.dir * gc.speed * dt; guard.phase += gc.speed * dt * 7.5; guard.moving = Math.min(1, guard.moving + dt * 6);
+    if (guard.dir < 0 && guard.x <= gc.x0) { guard.dir = 1; guard.wait = 0.9; }
+    if (guard.dir > 0 && guard.x >= gc.x1) { guard.dir = -1; guard.wait = 0.9; }
+  }
+  buildCone();
+  const seen = inPoly(player.x, player.y, conePts);
+  const tgt = seen ? 1 : 0; state.alertT = reduced ? tgt : lerp(state.alertT, tgt, Math.min(1, dt * (seen ? 14 : 6)));
+  if (Math.abs(state.alertT - tgt) < .004) state.alertT = tgt;
+}
+
+/* ---------- drawing ---------- */
+function glowDisc(x, y, r, col, a) {
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, rgba(col, a)); g.addColorStop(0.45, rgba(col, a * 0.45)); g.addColorStop(1, rgba(col, 0));
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+}
+function glowStroke(col, a, blur, width) {
+  ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = col; ctx.lineWidth = width / S;
+  ctx.shadowColor = col; ctx.shadowBlur = blur * dpr; ctx.stroke(); ctx.restore();
+}
+const polyPath = pts => { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); };
+
+function drawDarkness() {
+  const k = S * dpr, nT = state.nightT, lit = state.lightT;
+  dctx.setTransform(1, 0, 0, 1, 0, 0); dctx.globalCompositeOperation = 'source-over'; dctx.clearRect(0, 0, dark.width, dark.height);
+  dctx.setTransform(k, 0, 0, k, 0, 0);
+  dctx.fillStyle = 'rgb(4,6,12)'; dctx.fillRect(0, 0, W, H);
+  dctx.globalCompositeOperation = 'destination-out';
+  dctx.fillStyle = 'rgba(0,0,0,.12)'; dctx.fillRect(0.2, 4.6, 8, 1.8); // corridor ambient
+  dctx.fillStyle = `rgba(0,0,0,${0.06 + 0.72 * lit})`; dctx.fillRect(0.2, 0.2, 8, 4.2); // office
+  const pool = (x, y, r, a) => { const g = dctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(0,0,0,${a})`); g.addColorStop(0.55, `rgba(0,0,0,${a * .6})`); g.addColorStop(1, 'rgba(0,0,0,0)'); dctx.fillStyle = g; dctx.fillRect(x - r, y - r, r * 2, r * 2); };
+  pool(2.45, 1.05, 1.5, 0.78); // desk lamp, always on
+  pool(2.3, 5.5, 1.5, 0.5); pool(5.6, 5.5, 1.5, 0.5); // ceiling lights in the corridor
+  dctx.fillStyle = 'rgba(0,0,0,.45)'; dctx.beginPath(); WALLS.forEach(([x, y, w, h]) => dctx.rect(x, y, w, h)); dctx.fill(); // one path so corner overlaps cut once // walls stay readable
+  dctx.globalCompositeOperation = 'source-over';
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 0.9 * nT; ctx.drawImage(dark, Math.round(ox * dpr), Math.round(oy * dpr)); ctx.restore();
+  // warm light tint on top of the cut-outs
+  worldTx(); ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const tint = (x, y, r, a) => { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(255,190,110,${a})`); g.addColorStop(1, 'rgba(255,190,110,0)'); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); };
+  tint(2.45, 1.05, 1.6, 0.11 * nT); tint(2.3, 5.5, 1.5, 0.05 * nT); tint(5.6, 5.5, 1.5, 0.05 * nT);
+  ctx.fillStyle = `rgba(255,190,120,${0.03 * lit * nT})`; ctx.fillRect(0.2, 0.2, 8, 4.2);
+  ctx.restore();
+}
+
+function drawPhoneWaves(g) {
+  ctx.save(); ctx.lineCap = 'round';
+  for (let i = 0; i < 3; i++) {
+    const p = reduced ? 0.25 + i * 0.3 : ((state.t * 0.7 + i / 3) % 1);
+    const r = 0.14 + p * 0.3, a = (1 - p) * (1 - p) * 0.95;
+    for (const [a0, a1] of [[-0.75, 0.75], [Math.PI - 0.75, Math.PI + 0.75]]) {
+      ctx.beginPath(); ctx.arc(PHONE.x, PHONE.y, r, a0, a1);
+      glowStroke(AMBER, a * (0.6 + 0.4 * g), 6 * g + 2, 2.2);
+    }
+  }
+  ctx.restore();
+}
+
+function drawInteractables(g) {
+  const nT = state.nightT, t = state.t;
+  // soft base glows
+  glowDisc(KEY.x, KEY.y, 0.3 + 0.05 * pulse(t, 2.6), AMBER, (0.3 + 0.22 * pulse(t, 2.6)) * g);
+  glowDisc(UNI.x, UNI.y, 0.42, AMBER, 0.3 * g);
+  glowDisc(SWITCH.x, SWITCH.y + 0.04, 0.34, AMBER, (0.3 + 0.12 * pulse(t, 2, 1)) * g);
+  glowDisc(1.235, 4.95, 0.55, AMBER, 0.22 * g);
+  // rings
+  ctx.lineWidth = 1.3 / S;
+  const ring = (x, y, r, col, a) => { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); glowStroke(col, a, 8 * g + 2, 1.4); };
+  ring(KEY.x, KEY.y, 0.2 + 0.02 * pulse(t, 2.6), AMBER, 0.55 + 0.3 * g);
+  ring(UNI.x, UNI.y, 0.3, AMBER, 0.4 + 0.3 * g);
+  ring(SWITCH.x, SWITCH.y, 0.17, AMBER, 0.45 + 0.3 * g);
+  // switch click ripple
+  const ck = state.t - state.clickT; if (ck < 0.6) { const p = ck / 0.6; ring(SWITCH.x, SWITCH.y, 0.17 + p * 0.45, '#ffe08a', (1 - p) * 0.9); }
+  // open door: amber edge and dashed swing
+  ctx.beginPath(); ctx.moveTo(1.235, 4.5); ctx.lineTo(1.235, 5.4); glowStroke(AMBER, 0.55 + 0.4 * g, 8 * g + 2, 2);
+  ctx.save(); ctx.setLineDash([0.09, 0.07]); ctx.beginPath(); ctx.arc(1.2, 4.5, 0.9, 0, Math.PI / 2); glowStroke(AMBER, 0.35 + 0.25 * g, 4, 1.4); ctx.restore();
+  // locked door: red
+  const lp = 0.6 + 0.4 * pulse(t, 1.6);
+  glowDisc(7.15, 4.52, 0.75, RED, 0.2 * g * lp);
+  ctx.beginPath(); ctx.moveTo(6.72, 4.5); ctx.lineTo(7.58, 4.5); glowStroke(RED, 0.5 + 0.45 * g, 9 * g + 2, 2.2);
+  drawPhoneWaves(g);
+  // desk lamp bulb
+  glowDisc(LAMP.x, LAMP.y, 0.3, '#ffcf70', (0.2 + 0.4 * nT));
+}
+
+function drawPerson(p, role, o = {}) {
+  const [col, light] = ROLE[role], nT = state.nightT, g = lerp(0.35, 1, nT);
+  const dim = c => mix(c, '#0a0d14', 0.2 * nT);
+  const body = dim(col), skin = mix('#f3d0b0', '#e0bb99', nT), hair = '#4a4036';
+  const sway = reduced ? 0 : (o.sway || 0), bob = reduced ? 0 : Math.sin(p.phase) * (p.moving || 0);
+  const lw = lwpx / S;
+  const outline = mix(DAY.ink, light, nT * 0.9);
+  ctx.save(); ctx.translate(p.x, p.y + 0); ctx.rotate(p.a + sway);
+  ctx.translate(0, bob * 0.012);
+  const sw = bob * 0.055;
+  const arms = [-1, 1].map(s => [0.07 + sw * s, s * 0.255]);
+  const armPath = () => { ctx.beginPath(); for (const [ax, ay] of arms) ctx.roundRect(ax - 0.14, ay - 0.0475, 0.28, 0.095, 0.047); ctx.ellipse(0, 0, 0.125, 0.235, 0, 0, TAU); };
+  // shadow (fixed screen offset, not rotated)
+  ctx.save(); ctx.shadowColor = `rgba(0,0,0,${0.3 - 0.1 * nT})`; ctx.shadowBlur = 6 * dpr; ctx.shadowOffsetX = 4 * dpr; ctx.shadowOffsetY = 5 * dpr;
+  ctx.fillStyle = '#000'; armPath(); ctx.fill(); ctx.restore();
+  // role-coloured halo under the figure
+  ctx.save(); armPath(); ctx.globalAlpha = 0.28 + 0.62 * nT; ctx.strokeStyle = light; ctx.lineWidth = 2.6 / S;
+  ctx.shadowColor = col; ctx.shadowBlur = (9 + 8 * nT) * dpr; ctx.stroke(); ctx.restore();
+  ctx.lineJoin = 'round'; ctx.lineWidth = lw; ctx.strokeStyle = outline;
+  for (const [ax, ay] of arms) { ctx.beginPath(); ctx.roundRect(ax - 0.14, ay - 0.0475, 0.28, 0.095, 0.047); ctx.fillStyle = body; ctx.fill(); ctx.stroke(); }
+  ctx.beginPath(); ctx.ellipse(0, 0, 0.125, 0.235, 0, 0, TAU); ctx.fillStyle = body; ctx.fill(); ctx.stroke();
+  const circ = (x, y, rx, ry, fill, st = true) => { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, TAU); ctx.fillStyle = fill; ctx.fill(); if (st) ctx.stroke(); };
+  if (o.cap) {
+    circ(0.015, 0, 0.105, 0.105, skin);
+    circ(0, 0, 0.112, 0.112, dim(CAP));
+    ctx.beginPath(); ctx.roundRect(0.08, -0.075, 0.07, 0.15, 0.03); ctx.fillStyle = dim(CAP); ctx.fill(); ctx.stroke();
+  } else {
+    circ(0.115, 0, 0.03, 0.04, skin); // nose bump so facing reads at small sizes
+    circ(0.015, 0, 0.105, 0.105, skin);
+    circ(-0.03, 0, 0.095, 0.1, hair, false);
+  }
+  ctx.restore();
+}
+
+function drawCone(g) {
+  const a = state.alertT, nT = state.nightT;
+  const gx = guard.x, gy = guard.y, R = GUARD_CFG.range;
+  const fill = ctx.createRadialGradient(gx, gy, 0.1, gx, gy, R);
+  const base = lerp(0.28, 0.36, nT) + 0.16 * a;
+  fill.addColorStop(0, rgba('#ff4538', base)); fill.addColorStop(1, rgba('#ff4538', base * 0.18));
+  ctx.save(); polyPath(conePts); ctx.fillStyle = fill; ctx.fill();
+  const edge = ctx.createRadialGradient(gx, gy, 0.1, gx, gy, R);
+  const ec = a > 0.01 ? mix('#ff5a4c', '#ff9a8c', a) : '#ff5a4c';
+  edge.addColorStop(0, rgba(ec, 0.95)); edge.addColorStop(1, rgba(ec, 0.4 + 0.5 * a));
+  ctx.strokeStyle = edge; ctx.lineWidth = (lwpx * (1 + 0.5 * a)) / S; ctx.lineJoin = 'round';
+  ctx.shadowColor = '#ff3b30'; ctx.shadowBlur = (6 + 8 * nT + 10 * a) * dpr; ctx.globalAlpha = lerp(0.8, 1, nT); ctx.stroke();
+  ctx.restore();
+}
+
+function drawBang() {
+  const a = state.alertT; if (a < 0.02) return;
+  const s = reduced ? 1 : (a < 1 ? a * 1.25 : 1) + 0.06 * Math.sin(state.t * 10);
+  const [x, y] = toPx(guard.x, guard.y - 0.6 - 0.06 * a); const r = Math.max(10, S * 0.14);
+  pxTx(); ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.globalAlpha = Math.min(1, a * 1.5);
+  ctx.shadowColor = '#ff3b30'; ctx.shadowBlur = 12; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fillStyle = '#ff4538'; ctx.fill();
+  ctx.shadowBlur = 0; ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.font = `800 ${Math.round(r * 1.25)}px "DejaVu Sans",system-ui,sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('!', 0, r * 0.06);
+  ctx.restore(); worldTx();
+}
+
+function drawPrompt() {
+  if (!nearSwitch()) return;
+  const [x, y] = toPx(SWITCH.x, SWITCH.y + 0.78), w = 104, h = 28;
+  pxTx(); ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 3;
+  ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2, w, h, 14); ctx.fillStyle = '#f7f5f0'; ctx.fill(); ctx.restore();
+  ctx.strokeStyle = DAY.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2, w, h, 14); ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(x - w / 2 + 5, y - 10, 20, 20, 5); ctx.fillStyle = AMBER; ctx.fill(); ctx.stroke();
+  ctx.fillStyle = DAY.ink; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+  ctx.font = '700 13px "DejaVu Sans",system-ui,sans-serif'; ctx.fillText('E', x - w / 2 + 15, y + 1);
+  ctx.font = '600 13px "DejaVu Sans",system-ui,sans-serif'; ctx.fillText('lights', x + 16, y + 1);
+  worldTx();
+}
+
+function drawLabels() {
+  const nT = state.nightT; pxTx();
+  ctx.font = `600 ${cw < 500 ? 10 : 14}px "DejaVu Sans",system-ui,sans-serif`; ctx.letterSpacing = cw < 500 ? '3px' : '5px';
+  ctx.fillStyle = nT > 0.5 ? NIGHT.label : DAY.label; ctx.textBaseline = 'alphabetic';
+  let [x, y] = toPx(0.5, 3.95); ctx.textAlign = 'left'; ctx.fillText('OFFICE', x, y);
+  [x, y] = toPx(7.9, 6.1); ctx.textAlign = 'right'; ctx.fillText('CORRIDOR', x, y);
+  ctx.letterSpacing = '0px'; worldTx();
+}
+
+function frame() {
+  const nT = state.nightT, g = lerp(0.35, 1, nT);
+  document.body.classList.toggle('night', state.night);
+  pxTx(); ctx.clearRect(0, 0, cw, ch);
+  ctx.fillStyle = mix(DAY.bg, NIGHT.bg, nT); ctx.fillRect(0, 0, cw, ch);
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const bx = Math.round(ox * dpr), by = Math.round(oy * dpr);
+  ctx.drawImage(bakes.day, bx, by);
+  if (nT > 0) { ctx.globalAlpha = nT; ctx.drawImage(bakes.night, bx, by); }
+  ctx.restore();
+  worldTx();
+  if (nT > 0.003) drawDarkness();
+  worldTx();
+  drawLabels();
+  drawInteractables(g);
+  drawCone(g);
+  drawPerson({ x: 2.0, y: 1.22, a: -Math.PI / 2, phase: 0, moving: 0 }, 'civ', { sway: Math.sin(state.t * 0.9) * 0.07 });
+  drawPerson(guard, 'guard', { cap: true });
+  drawPerson(player, 'player');
+  drawPrompt();
+  drawBang();
+}
+
+/* ---------- input ---------- */
+const KEYMAP = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
+function toggleLights() {
+  state.lights = !state.lights; state.clickT = state.t; syncHud();
+}
+function syncHud() {
+  document.getElementById('bDay').setAttribute('aria-pressed', !state.night);
+  document.getElementById('bNight').setAttribute('aria-pressed', state.night);
+  const l = document.getElementById('lights'); l.setAttribute('aria-pressed', state.lights); l.textContent = 'Office lights: ' + (state.lights ? 'on' : 'off');
+}
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = KEYMAP[e.code];
+  if (k) { keys.add(k); e.preventDefault(); }
+  else if (e.code === 'KeyE' && !e.repeat) { if (nearSwitch()) toggleLights(); }
+  else if (e.code === 'KeyN' && !e.repeat) { state.night = !state.night; syncHud(); }
+});
+addEventListener('keyup', e => { const k = KEYMAP[e.code]; if (k) keys.delete(k); });
+addEventListener('blur', () => keys.clear());
+cv.addEventListener('pointerdown', e => {
+  const r = cv.getBoundingClientRect(), x = (e.clientX - r.left - ox) / S, y = (e.clientY - r.top - oy) / S;
+  if (x > 0.2 && x < W - 0.2 && y > 0.2 && y < H - 0.2) player.target = { x, y };
+});
+document.getElementById('bDay').onclick = () => { state.night = false; syncHud(); };
+document.getElementById('bNight').onclick = () => { state.night = true; syncHud(); };
+document.getElementById('lights').onclick = toggleLights;
+document.querySelectorAll('#pad button').forEach(b => {
+  const k = b.dataset.k, on = e => { keys.add(k); e.preventDefault(); }, off = () => keys.delete(k);
+  b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off);
+});
+
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(layout, 80); });
+layout(); syncHud();
+let last = performance.now();
+function loop(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; update(dt); frame(); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+</script></body></html>

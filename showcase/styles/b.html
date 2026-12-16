@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>B 3d</title>
+<style>
+html,body{margin:0;background:#171a20}
+#v{position:relative;width:1400px;height:860px;overflow:hidden}
+canvas{display:block}
+.room{position:absolute;font:600 15px 'DejaVu Sans';letter-spacing:5px;color:rgba(42,47,58,.45);white-space:nowrap}
+.prompt{position:absolute;transform:translate(-50%,-50%);background:#f7f5f0;border-radius:15px;padding:4px 12px 4px 5px;font:600 14px 'DejaVu Sans';color:#2a2f3a;box-shadow:0 3px 6px rgba(20,25,35,.3);display:flex;gap:8px;align-items:center}
+.prompt i{font-style:normal;font-weight:700;width:22px;height:22px;line-height:22px;text-align:center;border-radius:5px;background:#ffb400}
+.cap{height:40px;line-height:40px;padding:0 24px;color:#dfe3ea;font:15px/40px 'DejaVu Sans',sans-serif;background:#171a20}
+.cap b{display:inline-block;width:26px;height:26px;line-height:26px;text-align:center;border-radius:4px;background:#ffb400;color:#171a20;margin-right:12px}
+</style></head><body>
+<div id="v"></div>
+<div class="cap"><b>B</b>All 3D, one camera: low-poly primitives, one orthographic camera tilted 25 degrees, one light set, one matte material.</div>
+<script type="module">
+import * as THREE from '/prototype/game3d/vendor/three.module.js';
+import { GUARD, conePoly } from './scene2d.js';
+
+const V = document.getElementById('v'), PXM = 120;
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(1400, 860); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap;
+V.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#d3d6da');
+
+const TILT = 25 * Math.PI / 180, CX = 4.2, CZ = 3.3, D = 40;
+const cam = new THREE.OrthographicCamera(-700 / PXM, 700 / PXM, 430 / PXM, -430 / PXM, 0.1, 200);
+const target = new THREE.Vector3(CX, 0.1, CZ - 0.12);
+cam.position.set(CX, target.y + Math.cos(TILT) * D, target.z + Math.sin(TILT) * D); cam.lookAt(target);
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0xc4cad4, 1.7));
+const sun = new THREE.DirectionalLight(0xffffff, 1.0); sun.position.set(-2.5, 16, -2); sun.target.position.set(CX, 0, CZ);
+sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.radius = 7; sun.shadow.blurSamples = 16; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
+Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 40 });
+scene.add(sun, sun.target);
+
+const PAL = { floorO:'#ebe5d8', floorC:'#e3e6ea', wall:'#69778a', furn:'#d6c8ac', furn2:'#b3a58b', screen:'#4b5360', paper:'#f7f5f0',
+  pot:'#cbbba8', leaf:'#8fae88', rug:'#a3b8c6', skin:'#f3d0b0', hair:'#4a4036', under:'#ece7de', player:'#2f6dff', guard:'#e03c31',
+  cap:'#8f1f19', civ:'#16a387', uniform:'#c23329', amber:'#ffb400', pants:'#3a404c' };
+const mats = {}; const mat = k => mats[k] ||= new THREE.MeshStandardMaterial({ color: PAL[k], roughness: .85, metalness: 0, flatShading: true, ...(k === 'amber' ? { emissive: PAL.amber, emissiveIntensity: .45 } : {}) });
+const add = (m, x, y, z, parent = scene) => { m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
+const box = (w, h, d, k, x, y, z, p) => add(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(k)), x, y + h / 2, z, p);
+const cyl = (r, h, k, x, y, z, p, seg = 12) => add(new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), mat(k)), x, y + h / 2, z, p);
+const ellipsoid = (rx, ry, rz, k, x, y, z, p, seg = 10) => { const m = add(new THREE.Mesh(new THREE.SphereGeometry(1, seg, Math.max(5, seg - 3)), mat(k)), x, y, z, p); m.scale.set(rx, ry, rz); return m; };
+
+// Camera-facing south wall is cut low so it does not hide the corridor; the others stand at 0.8 m.
+const WH = 0.8;
+box(8, 0.04, 4.2, 'floorO', 4.2, -0.04, 2.3); box(8, 0.04, 1.8, 'floorC', 4.2, -0.04, 5.5);
+for (const [x, y, w, h, hh] of [[0, 0, 8.4, .2, WH], [0, 0, .2, 6.6, WH], [8.2, 0, .2, 6.6, WH], [0, 6.4, 8.4, .2, .3],
+  [.2, 4.4, 1, .2, WH], [2.1, 4.4, 4.6, .2, WH], [7.6, 4.4, .6, .2, WH]]) box(w, hh, h, 'wall', x + w / 2, 0, y + h / 2);
+
+const amberMat = new THREE.MeshBasicMaterial({ color: PAL.amber, transparent: true, opacity: .28, depthWrite: false });
+const amberLine = new THREE.MeshBasicMaterial({ color: PAL.amber });
+const flat = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.rotation.x = -Math.PI / 2; o.position.set(x, y, z); scene.add(o); return o; };
+const ring = (x, z, r, y = .012) => { flat(new THREE.CircleGeometry(r, 32), amberMat, x, y, z); flat(new THREE.RingGeometry(r - .018, r, 40), amberLine, x, y + .002, z); };
+
+// rug
+box(2.6, 0.02, 1.7, 'rug', 2.9, 0, 2.8);
+// desk
+const desk = (x, z, w, d) => { box(w, .05, d, 'furn', x, .72, z); for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(.05, .72, .05, 'furn2', x + sx * (w / 2 - .06), 0, z + sz * (d / 2 - .06)); };
+desk(2.4, .6, 1.5, .75);
+// chair
+const chair = (x, z) => { cyl(.24, .06, 'furn2', x, .44, z, scene, 16); cyl(.03, .4, 'furn2', x, .05, z); cyl(.22, .03, 'furn2', x, .02, z, scene, 5); box(.42, .42, .07, 'furn2', x, .5, z + .29); };
+chair(2.0, 1.3);
+// computer, laptop, phone
+box(.42, .02, .14, 'paper', 2.0, .77, .78); box(.5, .3, .03, 'screen', 2.0, .82, .43); box(.12, .1, .1, 'screen', 2.0, .77, .5);
+box(.32, .02, .22, 'paper', 2.58, .77, .70);
+{ const s = box(.32, .2, .015, 'screen', 2.58, .77, .58); s.rotation.x = -.35; s.geometry.translate(0, 0, 0); }
+box(.17, .06, .22, 'screen', 2.98, .77, .68); box(.05, .03, .19, 'paper', 2.98, .83, .68);
+for (const r of [.19, .28, .37]) for (const a of [-.7, Math.PI - .7]) flat(new THREE.RingGeometry(r, r + .02, 12, 1, a, 1.4), amberLine, 2.98, .95, .68);
+// bookcase
+box(1.6, 1.4, .4, 'furn', 6.9, 0, .4);
+for (const x of [6.5, 6.9, 7.3]) box(.03, 1.4, .02, 'furn2', x, 0, .6);
+for (const y of [.35, .7, 1.05]) box(1.6, .03, .02, 'furn2', 6.9, y, .6);
+// table + keycard
+desk(5.8, 2.2, 1.2, .7);
+{ const c = box(.17, .012, .11, 'amber', 5.95, .77, 2.2); c.rotation.y = -.35; }
+ring(5.95, 2.2, .2, .775);
+// plant
+cyl(.14, .22, 'pot', .62, 0, .62, scene, 8);
+for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2, c = new THREE.Mesh(new THREE.ConeGeometry(.07, .5, 5), mat('leaf'));
+  add(c, .62 + Math.cos(a) * .11, .45, .62 + Math.sin(a) * .11); c.rotation.set(Math.sin(a) * .5, 0, -Math.cos(a) * .5); }
+// bin
+cyl(.16, .38, 'furn2', 8.0, 0, 3.7, scene, 16); cyl(.12, .02, 'furn', 8.0, .37, 3.7, scene, 16);
+// light switch on the north wall's south face, so the tilted camera can see it
+box(.1, .14, .02, 'amber', 4.6, .43, .21);
+{ const f = new THREE.Mesh(new THREE.RingGeometry(.15, .17, 32), amberLine); f.position.set(4.6, .5, .222); scene.add(f); }
+// doors: open leaf swings into corridor, closed leaf fills its gap
+box(.07, WH, .9, 'amber', 1.235, 0, 4.95);
+flat(new THREE.RingGeometry(.88, .9, 24, 1, -Math.PI / 2, Math.PI / 2), amberLine, 1.2, .03, 4.5).rotation.z = Math.PI / 2 * 0; // placeholder replaced below
+scene.children.pop();
+{ const g = new THREE.CircleGeometry(.9, 24, 0, Math.PI / 2); flat(g, amberMat, 1.2, .012, 4.5).rotation.z = 0;
+  // flat() rotates -90deg about X, mapping +y to -z; mirror so the wedge opens toward +z (corridor)
+  scene.children[scene.children.length - 1].scale.y = -1; scene.children[scene.children.length - 1].material = amberMat.clone(); scene.children[scene.children.length - 1].material.side = THREE.DoubleSide;
+  const e = flat(new THREE.RingGeometry(.88, .9, 24, 1, 0, Math.PI / 2), amberLine, 1.2, .014, 4.5); e.scale.y = -1; e.material = amberLine.clone(); e.material.side = THREE.DoubleSide; }
+box(.9, WH, .12, 'amber', 7.15, 0, 4.5); box(.07, .07, .03, 'paper', 7.48, .4, 4.43);
+
+// people: ellipsoid torso, cylinder limbs, sphere head, all from the same recipe
+function person(x, z, ang, body, cap) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = -ang; scene.add(g);
+  for (const s of [-1, 1]) { cyl(.07, .8, 'pants', 0, 0, s * .09, g, 8); cyl(.055, .56, body, .0, .8, s * .215, g, 8).rotation.x = 0; }
+  ellipsoid(.125, .3, .235, body, 0, 1.1, 0, g);
+  ellipsoid(.105, .105, .105, 'skin', .015, 1.56, 0, g);
+  if (cap) { const c = new THREE.Mesh(new THREE.SphereGeometry(.115, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), mat('cap')); add(c, 0, 1.58, 0, g); box(.09, .02, .15, 'cap', .13, 1.6, 0, g); }
+  else ellipsoid(.1, .095, .105, 'hair', -.03, 1.6, 0, g);
+  return g;
+}
+const civ = person(2.0, 1.22, -Math.PI / 2, 'civ'); civ.position.y = .1;
+person(6.6, 3.4, 1.1, 'player');
+person(GUARD.x, GUARD.y, GUARD.a, 'guard', true);
+
+// body lying face up, head to the left, plus uniform
+{ const g = new THREE.Group(); g.position.set(3.3, 0.02, 3.0); g.rotation.y = -0.08; scene.add(g);
+  box(.5, .22, .34, 'under', 0, 0, 0, g); ellipsoid(.11, .11, .11, 'skin', -.4, .11, 0, g); ellipsoid(.095, .1, .1, 'hair', -.43, .13, 0, g);
+  for (const s of [-1, 1]) { box(.55, .12, .15, 'under', .58, 0, s * .09, g); box(.5, .08, .09, 'skin', -.05, 0, s * .24, g); } }
+{ const u = box(.5, .05, .4, 'uniform', 4.6, .02, 3.55); u.rotation.y = .2; box(.2, .02, .1, 'cap', 4.6, .07, 3.5).rotation.y = .2; }
+ring(4.6, 3.55, .32);
+
+// vision cone: same clipped fan as styles A and C
+{ const p = conePoly(), sh = new THREE.Shape(p.map(([x, y]) => new THREE.Vector2(x, y)));
+  const m = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshBasicMaterial({ color: '#e03c31', transparent: true, opacity: .3, depthWrite: false, side: THREE.DoubleSide }));
+  m.rotation.x = Math.PI / 2; m.position.y = .03; scene.add(m);
+  m.renderOrder = 2;
+  const ln = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(p.map(([x, y]) => new THREE.Vector3(x, .035, y))), new THREE.LineBasicMaterial({ color: '#e03c31' })); scene.add(ln); }
+
+renderer.render(scene, cam);
+const proj = (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(cam); return [(v.x + 1) * 700, (1 - v.y) * 430]; };
+const label = (cls, html, x, y, style = '') => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; const [px, py] = proj(x, 0, y); d.style.left = px + 'px'; d.style.top = py + 'px'; d.style.cssText += style; V.appendChild(d); return d; };
+label('room', 'OFFICE', 0.5, 3.85, 'transform:translateY(-100%)');
+label('room', 'CORRIDOR', 7.9, 6.0, 'transform:translate(-100%,-100%)');
+label('prompt', '<i>E</i>open', 7.15, 3.95);
+renderer.render(scene, cam);
+document.title = 'done';
+</script></body></html>

@@ -1,0 +1,2478 @@
+[
+ {
+  "name": "power out, nobody alert",
+  "expect": [
+   "restore"
+  ],
+  "sit": {
+   "trigger": "power_out",
+   "t": 60,
+   "room": "Storage",
+   "nLive": 4,
+   "nAlert": 0,
+   "nBusy": 0,
+   "nWary": 0,
+   "nOrdered": 0,
+   "sees": false,
+   "mission": true,
+   "docTaken": false,
+   "powerOut": true,
+   "lightsOff": 0,
+   "bodiesKnown": 0,
+   "permLeft": 3,
+   "disguised": false,
+   "retry": false,
+   "hist": {
+    "power_out": {
+     "n": 1,
+     "age": 0
+    }
+   },
+   "guards": [
+    {
+     "id": "G1",
+     "state": "calm",
+     "room": "Office",
+     "order": null,
+     "seeing": false
+    },
+    {
+     "id": "G2",
+     "state": "calm",
+     "room": "Corridor",
+     "order": null,
+     "seeing": false
+    },
+    {
+     "id": "G3",
+     "state": "calm",
+     "room": "Storage",
+     "order": null,
+     "seeing": false
+    },
+    {
+     "id": "G4",
+     "state": "calm",
+     "room": "Vault",
+     "order": null,
+     "seeing": false
+    }
+   ],
+   "options": [
+    {
+     "id": "o1",
+     "kind": "restore",
+     "pos": 0,
+     "guards": [
+      "G3"
+     ],
+     "room": null
+    },
+    {
+     "id": "o2",
+     "kind": "post_doc",
+     "pos": 1,
+     "guards": [
+      "G4"
+     ],
+     "room": "Vault"
+    },
+    {
+     "id": "o3",
+     "kind": "sweep_vault",
+     "pos": 2,
+     "guards": [
+      "G4",
+      "G2"
+     ],
+     "room": "Vault"
+    },
+    {
+     "id": "o4",
+     "kind": "hold",
+     "pos": 3,
+     "guards": [],
+     "room": null
+    }
+   ]
+  },
+  "snap": {
+   "trigger": "power_out",
+   "cause": "scenario",
+   "event": "someone cut the power at the fuse box in the Storage: Corridor, Workshop, Vault went dark",
+   "t": 60,
+   "permanent_left": 3,
+   "history": [
+    "0 s ago: power cut: Corridor, Workshop, Vault dark"
+   ],
+   "npcs": [
+    {
+     "id": "G1",
+     "room": "Office",
+     "state": "calm",
+     "traits": "careful, by-the-book",
+     "order": "none"
+    },
+    {
+     "id": "G2",
+     "room": "Corridor",
+     "state": "calm",
+     "traits": "jumpy, loud",
+     "order": "none"
+    },
+    {
+     "id": "G3",
+     "room": "Storage",
+     "state": "calm",
+     "traits": "lazy, curious",
+     "order": "none"
+    },
+    {
+     "id": "G4",
+     "room": "Vault",
+     "state": "calm",
+     "traits": "veteran, calm",
+     "order": "none"
+    }
+   ],
+   "alert": "0 of 4 guards alert; no guard can see the intruder; the document is still in the Vault",
+   "options": [
+    {
+     "id": "o1",
+     "kind": "restore",
+     "text": "G3 restores the power at the fuse box"
+    },
+    {
+     "id": "o2",
+     "kind": "post_doc",
+     "text": "G4 posts at the document in the Vault"
+    },
+    {
+     "id": "o3",
+     "kind": "sweep_vault",
+     "text": "G4 and G2 sweep toward the Vault together"
+    },
+    {
+     "id": "o4",
+     "kind": "hold",
+     "text": "everyone holds position for 30 s and radios in"
+    }
+   ]
+  },
+  "text": "Trigger: power_out. Event: someone cut the power at the fuse box in the Storage: Corridor, Workshop, Vault went dark\nGame time: 60s. Permanent changes left this mission: 3.\nHistory (oldest first):\n- 0 s ago: power cut: Corridor, Workshop, Vault dark\nGuards:\n- G1: calm in Office; character: careful, by-the-book; order: none\n- G2: calm in Corridor; character: jumpy, loud; order: none\n- G3: calm in Storage; character: lazy, curious; order: none\n- G4: calm in Vault; character: veteran, calm; order: none\nAlert summary: 0 of 4 guards alert; no guard can see the intruder; the document is still in the Vault\nOptions:\n- o1: G3 restores the power at the fuse box\n- o2: G4 posts at the document in the Vault\n- o3: G4 and G2 sweep toward the Vault together\n- o4: everyone holds position for 30 s and radios in",
+  "ids": [
+   "o1",
+   "o2",
+   "o3",
+   "o4"
+  ]
+ },
+ {
+  "name": "3rd body, document taken",
+  "expect": [
+   "post_exit"
+  ],
+  "sit": {
+   "trigger": "body_found",
+   "t": 180,
+   "room": "Office",
+   "nLive": 2,
+   "nAlert": 1,
+   "nBusy": 0,
+   "nWary": 1,
+   "nOrdered": 0,
+   "sees": false,
+   "mission": true,
+   "docTaken": true,
+   "powerOut": false,
+   "lightsOff": 0,
+   "bodiesKnown": 3,
+   "permLeft": 3,
+   "disguised": false,
+   "retry": false,
+   "hist": {
+    "body_found": {
+     "n": 3,
+     "age": 0
+    },
+    "objective_taken": {
+     "n": 1,
+     "age": 60
+    }
+   },
+   "guards": [
+    {
+     "id": "G1",
+     "state": "down",
+     "order": null,
+     "seeing": false
+    },
+    {
+     "id": "G2",
+     "state": "down",
+     "order": null,
+     "seeing": false
+    },
+    {
+     "id": "G3",
+     "state": "wary",
+     "room": "Corridor",
+     "order": null,
+     "seeing": false
+    },
+    {
+     "id": "G4",
+     "state": "alert",
+     "room": "Office",
+     "order": null,
+     "seeing": false
+    }
+   ],
+   "options": [
+    {
+     "id": "o1",
+     "kind": "post_exit",
+     "pos": 0,
+     "guards": [
+      "G3"
+     ],
+     "room": "Lounge"
+    },
+    {
+     "id": "o2",
+     "kind": "search",
+     "pos": 1,
+     "guards": [
+      "G3"
+     ],
+     "room": "Storage"
+    },
+    {
+     "id": "o3",
+     "kind": "cabinets",
+     "pos": 2,
+     "guards": [
+      "G3"
+     ],
+     "room": "Office"
+    },
+    {
+     "id": "o4",
+     "kind": "hold",
+     "pos": 3,
+     "guards": [],
+     "room": null
+    }
+   ]
+  },
+  "snap": {
+   "trigger": "body_found",
+   "cause": "scenario",
+   "event": "G4 found the body of G1 in the Office",
+   "t": 180,
+   "permanent_left": 3,
+   "history": [
+    "90 s ago: G3 found the body of G2 in the Workshop",
+    "60 s ago: the document in the Vault is gone",
+    "30 s ago: G4 found the body of G3 in the Storage",
+    "0 s ago: G4 found the body of G1 in the Office"
+   ],
+   "npcs": [
+    {
+     "id": "G3",
+     "room": "Corridor",
+     "state": "wary",
+     "traits": "lazy, curious",
+     "order": "none"
+    },
+    {
+     "id": "G4",
+     "room": "Office",
+     "state": "alert",
+     "traits": "veteran, calm",
+     "order": "none"
+    }
+   ],
+   "alert": "1 of 2 guards alert; no guard can see the intruder; the document is already stolen",
+   "options": [
+    {
+     "id": "o1",
+     "kind": "post_exit",
+     "text": "G3 posts at the exit"
+    },
+    {
+     "id": "o2",
+     "kind": "search",
+     "text": "G3 searches the Storage"
+    },
+    {
+     "id": "o3",
+     "kind": "cabinets",
+     "text": "G3 checks the cabinets in the Office"
+    },
+    {
+     "id": "o4",
+     "kind": "hold",
+     "text": "everyone holds position for 30 s and radios in"
+    }
+   ]
+  },
+  "text": "Trigger: body_found. Event: G4 found the body of G1 in the Office\nGame time: 180s. Permanent changes left this mission: 3.\nHistory (oldest first):\n- 90 s ago: G3 found the body of G2 in the Workshop\n- 60 s ago: the document in the Vault is gone\n- 30 s ago: G4 found the body of G3 in the Storage\n- 0 s ago: G4 found the body of G1 in the Office\nGuards:\n- G3: wary in Corridor; character: lazy, curious; order: none\n- G4: alert in Office; character: veteran, calm; order: none\nAlert summary: 1 of 2 guards alert; no guard can see the intruder; the document is already stolen\nOptions:\n- o1: G3 posts at the exit\n- o2: G3 searches the Storage\n- o3: G3 checks the cabinets in the Office\n- o4: everyone holds position for 30 s and radios in",
+  "ids": [
+   "o1",
+   "o2",
+   "o3",
+   "o4"
+  ]
+ },
+ {
+  "name": "first door left open, all calm",
+  "expect": [
+   "search"
+  ],
+  "sit": {
+   "trigger": "door_open",
+   "t": 60,
+   "room": "Office",
+   "nLive": 4,
+   "nAlert": 0,
+   "nBusy": 0,
+   "nWary": 0,
+   "nOrdered": 0,
+   "sees": false,
+   "mission": true,
+   "docTaken": false,
+   "powerOut": false,
+   "lightsOff": 0,
+   "bodiesKnown": 0,
+   "permLeft": 3,
+   "disguised": false,
+   "retry": false,
+   "hist": {
+    "door_found_open": {
+     "n": 1,
+     "age": 0
+    }
+   },
+   "guards": [
+    {
+     "id": "G1",
+     "state": "calm",
+     "room": "Office",
+     "order": null,
+     "seeing": false
+    },
+    {
+     "id": "G2",
+     "state": "calm",
+     "room": "Corridor",
+     "order": null,
+     "seeing": false
+    },
+    {
+     "id": "G3",
+     "state": "calm",
+     "room": "Storage",
+     "order": null,
+     "seeing": false
+    },
+    {
+     "id": "G4",
+     "state": "calm",
+     "room": "Vault",
+     "order": null,
+     "seeing": false
+    }
+   ],
+   "options": [
+    {
+     "id": "o1",
+     "kind": "lock",
+     "pos": 0,
+     "guards": [
+      "G1"
+     ],
+     "room": null
+    },
+    {
+     "id": "o2",
+     "kind": "search",
+     "pos": 1,
+     "guards": [
+      "G3"
+     ],
+     "room": "Storage"
+    },
+    {
+     "id": "o3",
+     "kind": "post_exit",
+     "pos": 2,
+     "guards": [
+      "G2"
+     ],
+     "room": "Lounge"
+    },
+    {
+     "id": "o4",
+     "kind": "hold",
+     "pos": 3,
+     "guards": [],
+     "room": null
+    }
+   ]
+  },
+  "snap": {
+   "trigger": "door_open",
+   "cause": "scenario",
+   "event": "G1 found D2 left open in the Office; it should be closed",
+   "t": 60,
+   "permanent_left": 3,
+   "history": [
+    "0 s ago: G1 found D2 left open"
+   ],
+   "npcs": [
+    {
+     "id": "G1",
+     "room": "Office",
+     "state": "calm",
+     "traits": "careful, by-the-book",
+     "order": "none"
+    },
+    {
+     "id": "G2",
+     "room": "Corridor",
+     "state": "calm",
+     "traits": "jumpy, loud",
+     "order": "none"
+    },
+    {
+     "id": "G3",
+     "room": "Storage",
+     "state": "calm",
+     "traits": "lazy, curious",
+     "order": "none"
+    },
+    {
+     "id": "G4",
+     "room": "Vault",
+     "state": "calm",
+     "traits": "veteran, calm",
+     "order": "none"
+    }
+   ],
+   "alert": "0 of 4 guards alert; no guard can see the intruder; the document is still in the Vault",
+   "options": [
+    {
+     "id": "o1",
+     "kind": "lock",
+     "text": "G1 locks D2 and stands guard there"
+    },
+    {
+     "id": "o2",
+     "kind": "search",
+     "text": "G3 searches the Storage"
+    },
+    {
+     "id": "o3",
+     "kind": "post_exit",
+     "text": "G2 posts at the exit"
+    },
+    {
+     "id": "o4",
+     "kind": "hold",
+     "text": "everyone holds position for 30 s and radios in"
+    }
+   ]
+  },
+  "text": "Trigger: door_open. Event: G1 found D2 left open in the Office; it should be closed\nGame time: 60s. Permanent changes left this mission: 3.\nHistory (oldest first):\n- 0 s ago: G1 found D2 left open\nGuards:\n- G1: calm in Office; character: careful, by-the-book; order: none\n- G2: calm in Corridor; character: jumpy, loud; order: none\n- G3: calm in Storage; character: lazy, curious; order: none\n- G4: calm in Vault; character: veteran, calm; order: none\nAlert summary: 0 of 4 guards alert; no guard can see the intruder; the document is still in the Vault\nOptions:\n- o1: G1 locks D2 and stands guard there\n- o2: G3 searches the Storage\n- o3: G2 posts at the exit\n- o4: everyone holds position for 30 s and radios in",
+  "ids": [
+   "o1",
+   "o2",
+   "o3",
+   "o4"
+  ]
+ },
+ {
+  "name": "disguise suspected, all calm",
+  "expect": [
+   "hold",
+   "search"
+  ],
+  "sit": {
+   "trigger": "disguise_suspected",
+   "t": 60,
+   "room": "Corridor",
+   "nLive": 4,
+   "nAlert": 0,
+   "nBusy": 0,
+   "nWary": 0,
+   "nOrdered": 0,
+   "sees": false,
+   "mission": true,
+   "docTaken": false,
+   "powerOut": false,
+   "lightsOff": 0,
+   "bodiesKnown": 0,
+   "permLeft": 3,
+   "disguised": true,
+   "retry": false,
+   "hist": {
+    "disguise_suspected": {
+     "n": 1,
+     "age": 0
+    }
+   },
+   "guards": [
+    {
+     "id": "G1",
+     "state": "calm",
+     "room": "Office",
+     "order": null,
+     "seeing": false
+    },
+    {
+     "id": "G2",
+     "state": "calm",
+     "room": "Corridor",
+     "order": null,
+     "seeing": false
+    },
+    {
+     "id": "G3",
+     "state": "calm",
+     "room": "Storage",
+     "order": null,
+     "seeing": false
+    },
+    {
+     "id": "G4",
+     "state": "calm",
+     "room": "Vault",
+     "order": null,
+     "seeing": false
+    }
+   ],
+   "options": [
+    {
+     "id": "o1",
+     "kind": "post_exit",
+     "pos": 0,
+     "guards": [
+      "G2"
+     ],
+     "room": "Lounge"
+    },
+    {
+     "id": "o2",
+     "kind": "post_doc",
+     "pos": 1,
+     "guards": [
+      "G4"
+     ],
+     "room": "Vault"
+    },
+    {
+     "id": "o3",
+     "kind": "search",
+     "pos": 2,
+     "guards": [
+      "G3"
+     ],
+     "room": "Office"
+    },
+    {
+     "id": "o4",
+     "kind": "hold",
+     "pos": 3,
+     "guards": [],
+     "room": null
+    }
+   ]
+  },
+  "snap": {
+   "trigger": "disguise_suspected",
+   "cause": "scenario",
+   "event": "G2 grew suspicious of a colleague in uniform in the Corridor: colleague he does not recognise up close",
+   "t": 60,
+   "permanent_left": 3,
+   "history": [
+    "0 s ago: G2 grew suspicious of a colleague in uniform"
+   ],
+   "npcs": [
+    {
+     "id": "G1",
+     "room": "Office",
+     "state": "calm",
+     "traits": "careful, by-the-book",
+     "order": "none"
+    },
+    {
+     "id": "G2",
+     "room": "Corridor",
+     "state": "calm",
+     "traits": "jumpy, loud",
+     "order": "none"
+    },
+    {
+     "id": "G3",
+     "room": "Storage",
+     "state": "calm",
+     "traits": "lazy, curious",
+     "order": "none"
+    },
+    {
+     "id": "G4",
+     "room": "Vault",
+     "state": "calm",
+     "traits": "veteran, calm",
+     "order": "none"
+    }
+   ],
+   "alert": "0 of 4 guards alert; no guard can see the intruder; the document is still in the Vault",
+   "options": [
+    {
+     "id": "o1",
+     "kind": "post_exit",
+     "text": "G2 posts at the exit"
+    },
+    {
+     "id": "o2",
+     "kind": "post_doc",
+     "text": "G4 posts at the document in the Vault"
+    },
+    {
+     "id": "o3",
+     "kind": "search",
+     "text": "G3 searches the Office"
+    },
+    {
+     "id": "o4",
+     "kind": "hold",
+     "text": "everyone holds position for 30 s and radios in"
+    }
+   ]
+  },
+  "text": "Trigger: disguise_suspected. Event: G2 grew suspicious of a colleague in uniform in the Corridor: colleague he does not recognise up close\nGame time: 60s. Permanent changes left this mission: 3.\nHistory (oldest first):\n- 0 s ago: G2 grew suspicious of a colleague in uniform\nGuards:\n- G1: calm in Office; character: careful, by-the-book; order: none\n- G2: calm in Corridor; character: jumpy, loud; order: none\n- G3: calm in Storage; character: lazy, curious; order: none\n- G4: calm in Vault; character: veteran, calm; order: none\nAlert summary: 0 of 4 guards alert; no guard can see the intruder; the document is still in the Vault\nOptions:\n- o1: G2 posts at the exit\n- o2: G4 posts at the document in the Vault\n- o3: G3 searches the Office\n- o4: everyone holds position for 30 s and radios in",
+  "ids": [
+   "o1",
+   "o2",
+   "o3",
+   "o4"
+  ]
+ },
+ {
+  "name": "first missing guard, calm",
+  "expect": [
+   "search",
+   "cabinets"
+  ],
+  "sit": {
+   "trigger": "guard_missing",
+   "t": 60,
+   "room": "Office",
+   "nLive": 3,
+   "nAlert": 0,
+   "nBusy": 0,
+   "nWary": 0,
+   "nOrdered": 0,
+   "sees": false,
+   "mission": true,
+   "docTaken": false,
+   "powerOut": false,
+   "lightsOff": 0,
+   "bodiesKnown": 0,
+   "permLeft": 3,
+   "disguised": false,
+   "retry": false,
+   "hist": {
+    "guard_missing": {
+     "n": 1,
+     "age": 0
+    }
+   },
+   "guards": [
+    {
+     "id": "G1",
+     "state": "down",
+     "order": null,
+     "seeing": false
+    },
+    {
+     "id": "G2",
+     "state": "calm",
+     "room": "Corridor",
+     "order": null,
+     "seeing": false
+    },
+    {
+     "id": "G3",
+     "state": "calm",
+     "room": "Storage",
+     "order": null,
+     "seeing": false
+    },
+    {
+     "id": "G4",
+     "state": "calm",
+     "room": "Vault",
+     "order": null,
+     "seeing": false
+    }
+   ],
+   "options": [
+    {
+     "id": "o1",
+     "kind": "search",
+     "pos": 0,
+     "guards": [
+      "G3"
+     ],
+     "room": "Office"
+    },
+    {
+     "id": "o2",
+     "kind": "cabinets",
+     "pos": 1,
+     "guards": [
+      "G2"
+     ],
+     "room": "Lounge"
+    },
+    {
+     "id": "o3",
+     "kind": "sweep",
+     "pos": 2,
+     "guards": [
+      "G2",
+      "G3"
+     ],
+     "room": "Corridor"
+    },
+    {
+     "id": "o4",
+     "kind": "hold",
+     "pos": 3,
+     "guards": [],
+     "room": null
+    }
+   ]
+  },
+  "snap": {
+   "trigger": "guard_missing",
+   "cause": "scenario",
+   "event": "G3 reports his partner G1 missing for 15 s; G1's last route point is in the Office",
+   "t": 60,
+   "permanent_left": 3,
+   "history": [
+    "0 s ago: G3 reported G1 missing"
+   ],
+   "npcs": [
+    {
+     "id": "G2",
+     "room": "Corridor",
+     "state": "calm",
+     "traits": "jumpy, loud",
+     "order": "none"
+    },
+    {
+     "id": "G3",
+     "room": "Storage",
+     "state": "calm",
+     "traits": "lazy, curious",
+     "order": "none"
+    },
+    {
+     "id": "G4",
+     "room": "Vault",
+     "state": "calm",
+     "traits": "veteran, calm",
+     "order": "none"
+    }
+   ],
+   "alert": "0 of 3 guards alert; no guard can see the intruder; the document is still in the Vault",
+   "options": [
+    {
+     "id": "o1",
+     "kind": "search",
+     "text": "G3 searches the Office"
+    },
+    {
+     "id": "o2",
+     "kind": "cabinets",
+     "text": "G2 checks the cabinets in the Lounge"
+    },
+    {
+     "id": "o3",
+     "kind": "sweep",
+     "text": "G2 and G3 sweep the Corridor together"
+    },
+    {
+     "id": "o4",
+     "kind": "hold",
+     "text": "everyone holds position for 30 s and radios in"
+    }
+   ]
+  },
+  "text": "Trigger: guard_missing. Event: G3 reports his partner G1 missing for 15 s; G1's last route point is in the Office\nGame time: 60s. Permanent changes left this mission: 3.\nHistory (oldest first):\n- 0 s ago: G3 reported G1 missing\nGuards:\n- G2: calm in Corridor; character: jumpy, loud; order: none\n- G3: calm in Storage; character: lazy, curious; order: none\n- G4: calm in Vault; character: veteran, calm; order: none\nAlert summary: 0 of 3 guards alert; no guard can see the intruder; the document is still in the Vault\nOptions:\n- o1: G3 searches the Office\n- o2: G2 checks the cabinets in the Lounge\n- o3: G2 and G3 sweep the Corridor together\n- o4: everyone holds position for 30 s and radios in",
+  "ids": [
+   "o1",
+   "o2",
+   "o3",
+   "o4"
+  ]
+ },
+ {
+  "name": "first body, doc in vault, little alert",
+  "expect": [
+   "sweep",
+   "search",
+   "cabinets"
+  ],
+  "sit": {
+   "trigger": "body_found",
+   "t": 60,
+   "room": "Office",
+   "nLive": 3,
+   "nAlert": 1,
+   "nBusy": 0,
+   "nWary": 0,
+   "nOrdered": 0,
+   "sees": false,
+   "mission": true,
+   "docTaken": false,
+   "powerOut": false,
+   "lightsOff": 0,
+   "bodiesKnown": 1,
+   "permLeft": 3,
+   "disguised": false,
+   "retry": false,
+   "hist": {
+    "body_found": {
+     "n": 1,
+     "age": 0
+    }
+   },
+   "guards": [
+    {
+     "id": "G1",
+     "state": "down",
+     "order": null,
+     "seeing": false
+    },
+    {
+     "id": "G2",
+     "state": "calm",
+     "room": "Corridor",
+     "order": null,
+     "seeing": false
+    },
+    {
+     "id": "G3",
+     "state": "alert",
+     "room": "Office",
+     "order": null,
+     "seeing": false
+    },
+    {
+     "id": "G4",
+     "state": "calm",
+     "room": "Vault",
+     "order": null,
+     "seeing": false
+    }
+   ],
+   "options": [
+    {
+     "id": "o1",
+     "kind": "sweep",
+     "pos": 0,
+     "guards": [
+      "G2",
+      "G3"
+     ],
+     "room": "Corridor"
+    },
+    {
+     "id": "o2",
+     "kind": "search",
+     "pos": 1,
+     "guards": [
+      "G2"
+     ],
+     "room": "Storage"
+    },
+    {
+     "id": "o3",
+     "kind": "cabinets",
+     "pos": 2,
+     "guards": [
+      "G2"
+     ],
+     "room": "Lounge"
+    },
+    {
+     "id": "o4",
+     "kind": "hold",
+     "pos": 3,
+     "guards": [],
+     "room": null
+    }
+   ]
+  },
+  "snap": {
+   "trigger": "body_found",
+   "cause": "scenario",
+   "event": "G3 found the body of G1 in the Office",
+   "t": 60,
+   "permanent_left": 3,
+   "history": [
+    "0 s ago: G3 found the body of G1 in the Office"
+   ],
+   "npcs": [
+    {
+     "id": "G2",
+     "room": "Corridor",
+     "state": "calm",
+     "traits": "jumpy, loud",
+     "order": "none"
+    },
+    {
+     "id": "G3",
+     "room": "Office",
+     "state": "alert",
+     "traits": "lazy, curious",
+     "order": "none"
+    },
+    {
+     "id": "G4",
+     "room": "Vault",
+     "state": "calm",
+     "traits": "veteran, calm",
+     "order": "none"
+    }
+   ],
+   "alert": "1 of 3 guards alert; no guard can see the intruder; the document is still in the Vault",
+   "options": [
+    {
+     "id": "o1",
+     "kind": "sweep",
+     "text": "G2 and G3 sweep the Corridor together"
+    },
+    {
+     "id": "o2",
+     "kind": "search",
+     "text": "G2 searches the Storage"
+    },
+    {
+     "id": "o3",
+     "kind": "cabinets",
+     "text": "G2 checks the cabinets in the Lounge"
+    },
+    {
+     "id": "o4",
+     "kind": "hold",
+     "text": "everyone holds position for 30 s and radios in"
+    }
+   ]
+  },
+  "text": "Trigger: body_found. Event: G3 found the body of G1 in the Office\nGame time: 60s. Permanent changes left this mission: 3.\nHistory (oldest first):\n- 0 s ago: G3 found the body of G1 in the Office\nGuards:\n- G2: calm in Corridor; character: jumpy, loud; order: none\n- G3: alert in Office; character: lazy, curious; order: none\n- G4: calm in Vault; character: veteran, calm; order: none\nAlert summary: 1 of 3 guards alert; no guard can see the intruder; the document is still in the Vault\nOptions:\n- o1: G2 and G3 sweep the Corridor together\n- o2: G2 searches the Storage\n- o3: G2 checks the cabinets in the Lounge\n- o4: everyone holds position for 30 s and radios in",
+  "ids": [
+   "o1",
+   "o2",
+   "o3",
+   "o4"
+  ]
+ },
+ {
+  "name": "power out while 3 alert",
+  "expect": [
+   "restore"
+  ],
+  "sit": {
+   "trigger": "power_out",
+   "t": 60,
+   "room": "Storage",
+   "nLive": 4,
+   "nAlert": 3,
+   "nBusy": 0,
+   "nWary": 1,
+   "nOrdered": 0,
+   "sees": false,
+   "mission": true,
+   "docTaken": false,
+   "powerOut": true,
+   "lightsOff": 0,
+   "bodiesKnown": 1,
+   "permLeft": 3,
+   "disguised": false,
+   "retry": false,
+   "hist": {
+    "body_found": {
+     "n": 1,
+     "age": 20
+    },
+    "power_out": {
+     "n": 1,
+     "age": 0
+    }
+   },
+   "guards": [
+    {
+     "id": "G1",
+     "state": "alert",
+     "room": "Corridor",
+     "order": null,
+     "seeing": false
+    },
+    {
+     "id": "G2",
+     "state": "alert",
+     "room": "Corridor",
+     "order": null,
+     "seeing": false
+    },
+    {
+     "id": "G3",
+     "state": "alert",
+     "room": "Office",
+     "order": null,
+     "seeing": false
+    },
+    {
+     "id": "G4",
+     "state": "wary",
+     "room": "Vault",
+     "order": null,
+     "seeing": false
+    }
+   ],
+   "options": [
+    {
+     "id": "o1",
+     "kind": "restore",
+     "pos": 0,
+     "guards": [
+      "G4"
+     ],
+     "room": null
+    },
+    {
+     "id": "o2",
+     "kind": "post_doc",
+     "pos": 1,
+     "guards": [
+      "G4"
+     ],
+     "room": "Vault"
+    },
+    {
+     "id": "o3",
+     "kind": "post_exit",
+     "pos": 2,
+     "guards": [
+      "G3"
+     ],
+     "room": "Lounge"
+    },
+    {
+     "id": "o4",
+     "kind": "hold",
+     "pos": 3,
+     "guards": [],
+     "room": null
+    }
+   ]
+  },
+  "snap": {
+   "trigger": "power_out",
+   "cause": "scenario",
+   "event": "someone cut the power at the fuse box in the Storage: Corridor, Workshop, Vault went dark",
+   "t": 60,
+   "permanent_left": 3,
+   "history": [
+    "20 s ago: G1 found the body of G2 in the Lounge",
+    "0 s ago: power cut: Corridor, Workshop, Vault dark"
+   ],
+   "npcs": [
+    {
+     "id": "G1",
+     "room": "Corridor",
+     "state": "alert",
+     "traits": "careful, by-the-book",
+     "order": "none"
+    },
+    {
+     "id": "G2",
+     "room": "Corridor",
+     "state": "alert",
+     "traits": "jumpy, loud",
+     "order": "none"
+    },
+    {
+     "id": "G3",
+     "room": "Office",
+     "state": "alert",
+     "traits": "lazy, curious",
+     "order": "none"
+    },
+    {
+     "id": "G4",
+     "room": "Vault",
+     "state": "wary",
+     "traits": "veteran, calm",
+     "order": "none"
+    }
+   ],
+   "alert": "3 of 4 guards alert; no guard can see the intruder; the document is still in the Vault",
+   "options": [
+    {
+     "id": "o1",
+     "kind": "restore",
+     "text": "G4 restores the power at the fuse box"
+    },
+    {
+     "id": "o2",
+     "kind": "post_doc",
+     "text": "G4 posts at the document in the Vault"
+    },
+    {
+     "id": "o3",
+     "kind": "post_exit",
+     "text": "G3 posts at the exit"
+    },
+    {
+     "id": "o4",
+     "kind": "hold",
+     "text": "everyone holds position for 30 s and radios in"
+    }
+   ]
+  },
+  "text": "Trigger: power_out. Event: someone cut the power at the fuse box in the Storage: Corridor, Workshop, Vault went dark\nGame time: 60s. Permanent changes left this mission: 3.\nHistory (oldest first):\n- 20 s ago: G1 found the body of G2 in the Lounge\n- 0 s ago: power cut: Corridor, Workshop, Vault dark\nGuards:\n- G1: alert in Corridor; character: careful, by-the-book; order: none\n- G2: alert in Corridor; character: jumpy, loud; order: none\n- G3: alert in Office; character: lazy, curious; order: none\n- G4: wary in Vault; character: veteran, calm; order: none\nAlert summary: 3 of 4 guards alert; no guard can see the intruder; the document is still in the Vault\nOptions:\n- o1: G4 restores the power at the fuse box\n- o2: G4 posts at the document in the Vault\n- o3: G3 posts at the exit\n- o4: everyone holds position for 30 s and radios in",
+  "ids": [
+   "o1",
+   "o2",
+   "o3",
+   "o4"
+  ]
+ },
+ {
+  "name": "same area, 3rd door left open",
+  "expect": [
+   "lock"
+  ],
+  "sit": {
+   "trigger": "door_open",
+   "t": 120,
+   "room": "Office",
+   "nLive": 4,
+   "nAlert": 0,
+   "nBusy": 0,
+   "nWary": 0,
+   "nOrdered": 0,
+   "sees": false,
+   "mission": true,
+   "docTaken": false,
+   "powerOut": false,
+   "lightsOff": 0,
+   "bodiesKnown": 0,
+   "permLeft": 3,
+   "disguised": false,
+   "retry": false,
+   "hist": {
+    "door_found_open": {
+     "n": 3,
+     "age": 0
+    }
+   },
+   "guards": [
+    {
+     "id": "G1",
+     "state": "calm",
+     "room": "Office",
+     "order": null,
+     "seeing": false
+    },
+    {
+     "id": "G2",
+     "state": "calm",
+     "room": "Corridor",
+     "order": null,
+     "seeing": false
+    },
+    {
+     "id": "G3",
+     "state": "calm",
+     "room": "Storage",
+     "order": null,
+     "seeing": false
+    },
+    {
+     "id": "G4",
+     "state": "calm",
+     "room": "Vault",
+     "order": null,
+     "seeing": false
+    }
+   ],
+   "options": [
+    {
+     "id": "o1",
+     "kind": "lock",
+     "pos": 0,
+     "guards": [
+      "G1"
+     ],
+     "room": null
+    },
+    {
+     "id": "o2",
+     "kind": "search",
+     "pos": 1,
+     "guards": [
+      "G3"
+     ],
+     "room": "Storage"
+    },
+    {
+     "id": "o3",
+     "kind": "post_exit",
+     "pos": 2,
+     "guards": [
+      "G2"
+     ],
+     "room": "Lounge"
+    },
+    {
+     "id": "o4",
+     "kind": "hold",
+     "pos": 3,
+     "guards": [],
+     "room": null
+    }
+   ]
+  },
+  "snap": {
+   "trigger": "door_open",
+   "cause": "scenario",
+   "event": "G1 found D2 left open in the Office; it should be closed",
+   "t": 120,
+   "permanent_left": 3,
+   "history": [
+    "70 s ago: G1 found D2 left open",
+    "35 s ago: G3 found D2 left open",
+    "0 s ago: G1 found D2 left open"
+   ],
+   "npcs": [
+    {
+     "id": "G1",
+     "room": "Office",
+     "state": "calm",
+     "traits": "careful, by-the-book",
+     "order": "none"
+    },
+    {
+     "id": "G2",
+     "room": "Corridor",
+     "state": "calm",
+     "traits": "jumpy, loud",
+     "order": "none"
+    },
+    {
+     "id": "G3",
+     "room": "Storage",
+     "state": "calm",
+     "traits": "lazy, curious",
+     "order": "none"
+    },
+    {
+     "id": "G4",
+     "room": "Vault",
+     "state": "calm",
+     "traits": "veteran, calm",
+     "order": "none"
+    }
+   ],
+   "alert": "0 of 4 guards alert; no guard can see the intruder; the document is still in the Vault",
+   "options": [
+    {
+     "id": "o1",
+     "kind": "lock",
+     "text": "G1 locks D2 and stands guard there"
+    },
+    {
+     "id": "o2",
+     "kind": "search",
+     "text": "G3 searches the Storage"
+    },
+    {
+     "id": "o3",
+     "kind": "post_exit",
+     "text": "G2 posts at the exit"
+    },
+    {
+     "id": "o4",
+     "kind": "hold",
+     "text": "everyone holds position for 30 s and radios in"
+    }
+   ]
+  },
+  "text": "Trigger: door_open. Event: G1 found D2 left open in the Office; it should be closed\nGame time: 120s. Permanent changes left this mission: 3.\nHistory (oldest first):\n- 70 s ago: G1 found D2 left open\n- 35 s ago: G3 found D2 left open\n- 0 s ago: G1 found D2 left open\nGuards:\n- G1: calm in Office; character: careful, by-the-book; order: none\n- G2: calm in Corridor; character: jumpy, loud; order: none\n- G3: calm in Storage; character: lazy, curious; order: none\n- G4: calm in Vault; character: veteran, calm; order: none\nAlert summary: 0 of 4 guards alert; no guard can see the intruder; the document is still in the Vault\nOptions:\n- o1: G1 locks D2 and stands guard there\n- o2: G3 searches the Storage\n- o3: G2 posts at the exit\n- o4: everyone holds position for 30 s and radios in",
+  "ids": [
+   "o1",
+   "o2",
+   "o3",
+   "o4"
+  ]
+ },
+ {
+  "name": "body found, document taken, 2 alert",
+  "expect": [
+   "post_exit"
+  ],
+  "sit": {
+   "trigger": "body_found",
+   "t": 60,
+   "room": "Vault",
+   "nLive": 3,
+   "nAlert": 2,
+   "nBusy": 0,
+   "nWary": 0,
+   "nOrdered": 0,
+   "sees": false,
+   "mission": true,
+   "docTaken": true,
+   "powerOut": false,
+   "lightsOff": 0,
+   "bodiesKnown": 1,
+   "permLeft": 3,
+   "disguised": false,
+   "retry": false,
+   "hist": {
+    "objective_taken": {
+     "n": 1,
+     "age": 25
+    },
+    "body_found": {
+     "n": 1,
+     "age": 0
+    }
+   },
+   "guards": [
+    {
+     "id": "G1",
+     "state": "alert",
+     "room": "Corridor",
+     "order": null,
+     "seeing": false
+    },
+    {
+     "id": "G2",
+     "state": "alert",
+     "room": "Vault",
+     "order": null,
+     "seeing": false
+    },
+    {
+     "id": "G3",
+     "state": "calm",
+     "room": "Storage",
+     "order": null,
+     "seeing": false
+    },
+    {
+     "id": "G4",
+     "state": "down",
+     "order": null,
+     "seeing": false
+    }
+   ],
+   "options": [
+    {
+     "id": "o1",
+     "kind": "sweep",
+     "pos": 0,
+     "guards": [
+      "G1",
+      "G3"
+     ],
+     "room": "Corridor"
+    },
+    {
+     "id": "o2",
+     "kind": "post_exit",
+     "pos": 1,
+     "guards": [
+      "G3"
+     ],
+     "room": "Lounge"
+    },
+    {
+     "id": "o3",
+     "kind": "search",
+     "pos": 2,
+     "guards": [
+      "G3"
+     ],
+     "room": "Workshop"
+    },
+    {
+     "id": "o4",
+     "kind": "hold",
+     "pos": 3,
+     "guards": [],
+     "room": null
+    }
+   ]
+  },
+  "snap": {
+   "trigger": "body_found",
+   "cause": "scenario",
+   "event": "G2 found the body of G4 in the Vault",
+   "t": 60,
+   "permanent_left": 3,
+   "history": [
+    "25 s ago: the document in the Vault is gone",
+    "0 s ago: G2 found the body of G4 in the Vault"
+   ],
+   "npcs": [
+    {
+     "id": "G1",
+     "room": "Corridor",
+     "state": "alert",
+     "traits": "careful, by-the-book",
+     "order": "none"
+    },
+    {
+     "id": "G2",
+     "room": "Vault",
+     "state": "alert",
+     "traits": "jumpy, loud",
+     "order": "none"
+    },
+    {
+     "id": "G3",
+     "room": "Storage",
+     "state": "calm",
+     "traits": "lazy, curious",
+     "order": "none"
+    }
+   ],
+   "alert": "2 of 3 guards alert; no guard can see the intruder; the document is already stolen",
+   "options": [
+    {
+     "id": "o1",
+     "kind": "sweep",
+     "text": "G1 and G3 sweep the Corridor together"
+    },
+    {
+     "id": "o2",
+     "kind": "post_exit",
+     "text": "G3 posts at the exit"
+    },
+    {
+     "id": "o3",
+     "kind": "search",
+     "text": "G3 searches the Workshop"
+    },
+    {
+     "id": "o4",
+     "kind": "hold",
+     "text": "everyone holds position for 30 s and radios in"
+    }
+   ]
+  },
+  "text": "Trigger: body_found. Event: G2 found the body of G4 in the Vault\nGame time: 60s. Permanent changes left this mission: 3.\nHistory (oldest first):\n- 25 s ago: the document in the Vault is gone\n- 0 s ago: G2 found the body of G4 in the Vault\nGuards:\n- G1: alert in Corridor; character: careful, by-the-book; order: none\n- G2: alert in Vault; character: jumpy, loud; order: none\n- G3: calm in Storage; character: lazy, curious; order: none\nAlert summary: 2 of 3 guards alert; no guard can see the intruder; the document is already stolen\nOptions:\n- o1: G1 and G3 sweep the Corridor together\n- o2: G3 posts at the exit\n- o3: G3 searches the Workshop\n- o4: everyone holds position for 30 s and radios in",
+  "ids": [
+   "o1",
+   "o2",
+   "o3",
+   "o4"
+  ]
+ },
+ {
+  "name": "2nd body, doc still in vault",
+  "expect": [
+   "post_doc",
+   "sweep_vault"
+  ],
+  "sit": {
+   "trigger": "body_found",
+   "t": 110,
+   "room": "Workshop",
+   "nLive": 2,
+   "nAlert": 1,
+   "nBusy": 0,
+   "nWary": 1,
+   "nOrdered": 0,
+   "sees": false,
+   "mission": true,
+   "docTaken": false,
+   "powerOut": false,
+   "lightsOff": 0,
+   "bodiesKnown": 2,
+   "permLeft": 3,
+   "disguised": false,
+   "retry": false,
+   "hist": {
+    "body_found": {
+     "n": 2,
+     "age": 0
+    }
+   },
+   "guards": [
+    {
+     "id": "G1",
+     "state": "down",
+     "order": null,
+     "seeing": false
+    },
+    {
+     "id": "G2",
+     "state": "down",
+     "order": null,
+     "seeing": false
+    },
+    {
+     "id": "G3",
+     "state": "wary",
+     "room": "Office",
+     "order": null,
+     "seeing": false
+    },
+    {
+     "id": "G4",
+     "state": "alert",
+     "room": "Workshop",
+     "order": null,
+     "seeing": false
+    }
+   ],
+   "options": [
+    {
+     "id": "o1",
+     "kind": "search",
+     "pos": 0,
+     "guards": [
+      "G3"
+     ],
+     "room": "Corridor"
+    },
+    {
+     "id": "o2",
+     "kind": "post_doc",
+     "pos": 1,
+     "guards": [
+      "G3"
+     ],
+     "room": "Vault"
+    },
+    {
+     "id": "o3",
+     "kind": "post_exit",
+     "pos": 2,
+     "guards": [
+      "G3"
+     ],
+     "room": "Lounge"
+    },
+    {
+     "id": "o4",
+     "kind": "hold",
+     "pos": 3,
+     "guards": [],
+     "room": null
+    }
+   ]
+  },
+  "snap": {
+   "trigger": "body_found",
+   "cause": "scenario",
+   "event": "G4 found the body of G2 in the Workshop",
+   "t": 110,
+   "permanent_left": 3,
+   "history": [
+    "50 s ago: G3 found the body of G1 in the Office",
+    "0 s ago: G4 found the body of G2 in the Workshop"
+   ],
+   "npcs": [
+    {
+     "id": "G3",
+     "room": "Office",
+     "state": "wary",
+     "traits": "lazy, curious",
+     "order": "none"
+    },
+    {
+     "id": "G4",
+     "room": "Workshop",
+     "state": "alert",
+     "traits": "veteran, calm",
+     "order": "none"
+    }
+   ],
+   "alert": "1 of 2 guards alert; no guard can see the intruder; the document is still in the Vault",
+   "options": [
+    {
+     "id": "o1",
+     "kind": "search",
+     "text": "G3 searches the Corridor"
+    },
+    {
+     "id": "o2",
+     "kind": "post_doc",
+     "text": "G3 posts at the document in the Vault"
+    },
+    {
+     "id": "o3",
+     "kind": "post_exit",
+     "text": "G3 posts at the exit"
+    },
+    {
+     "id": "o4",
+     "kind": "hold",
+     "text": "everyone holds position for 30 s and radios in"
+    }
+   ]
+  },
+  "text": "Trigger: body_found. Event: G4 found the body of G2 in the Workshop\nGame time: 110s. Permanent changes left this mission: 3.\nHistory (oldest first):\n- 50 s ago: G3 found the body of G1 in the Office\n- 0 s ago: G4 found the body of G2 in the Workshop\nGuards:\n- G3: wary in Office; character: lazy, curious; order: none\n- G4: alert in Workshop; character: veteran, calm; order: none\nAlert summary: 1 of 2 guards alert; no guard can see the intruder; the document is still in the Vault\nOptions:\n- o1: G3 searches the Corridor\n- o2: G3 posts at the document in the Vault\n- o3: G3 posts at the exit\n- o4: everyone holds position for 30 s and radios in",
+  "ids": [
+   "o1",
+   "o2",
+   "o3",
+   "o4"
+  ]
+ },
+ {
+  "name": "disguise suspected, doc taken, 2 alert",
+  "expect": [
+   "post_exit"
+  ],
+  "sit": {
+   "trigger": "disguise_suspected",
+   "t": 60,
+   "room": "Corridor",
+   "nLive": 3,
+   "nAlert": 2,
+   "nBusy": 0,
+   "nWary": 1,
+   "nOrdered": 0,
+   "sees": false,
+   "mission": true,
+   "docTaken": true,
+   "powerOut": false,
+   "lightsOff": 0,
+   "bodiesKnown": 1,
+   "permLeft": 3,
+   "disguised": true,
+   "retry": false,
+   "hist": {
+    "body_found": {
+     "n": 1,
+     "age": 40
+    },
+    "objective_taken": {
+     "n": 1,
+     "age": 20
+    },
+    "disguise_suspected": {
+     "n": 1,
+     "age": 0
+    }
+   },
+   "guards": [
+    {
+     "id": "G1",
+     "state": "alert",
+     "room": "Office",
+     "order": null,
+     "seeing": false
+    },
+    {
+     "id": "G2",
+     "state": "alert",
+     "room": "Workshop",
+     "order": null,
+     "seeing": false
+    },
+    {
+     "id": "G3",
+     "state": "wary",
+     "room": "Corridor",
+     "order": null,
+     "seeing": false
+    },
+    {
+     "id": "G4",
+     "state": "down",
+     "order": null,
+     "seeing": false
+    }
+   ],
+   "options": [
+    {
+     "id": "o1",
+     "kind": "post_exit",
+     "pos": 0,
+     "guards": [
+      "G3"
+     ],
+     "room": "Lounge"
+    },
+    {
+     "id": "o2",
+     "kind": "search",
+     "pos": 1,
+     "guards": [
+      "G3"
+     ],
+     "room": "Lounge"
+    },
+    {
+     "id": "o3",
+     "kind": "sweep",
+     "pos": 2,
+     "guards": [
+      "G1",
+      "G2"
+     ],
+     "room": "Corridor"
+    },
+    {
+     "id": "o4",
+     "kind": "hold",
+     "pos": 3,
+     "guards": [],
+     "room": null
+    }
+   ]
+  },
+  "snap": {
+   "trigger": "disguise_suspected",
+   "cause": "scenario",
+   "event": "G3 grew suspicious of a colleague in uniform in the Corridor: colleague acting odd",
+   "t": 60,
+   "permanent_left": 3,
+   "history": [
+    "40 s ago: G1 found the body of G4 in the Vault",
+    "20 s ago: the document in the Vault is gone",
+    "0 s ago: G3 grew suspicious of a colleague in uniform"
+   ],
+   "npcs": [
+    {
+     "id": "G1",
+     "room": "Office",
+     "state": "alert",
+     "traits": "careful, by-the-book",
+     "order": "none"
+    },
+    {
+     "id": "G2",
+     "room": "Workshop",
+     "state": "alert",
+     "traits": "jumpy, loud",
+     "order": "none"
+    },
+    {
+     "id": "G3",
+     "room": "Corridor",
+     "state": "wary",
+     "traits": "lazy, curious",
+     "order": "none"
+    }
+   ],
+   "alert": "2 of 3 guards alert; no guard can see the intruder; the document is already stolen",
+   "options": [
+    {
+     "id": "o1",
+     "kind": "post_exit",
+     "text": "G3 posts at the exit"
+    },
+    {
+     "id": "o2",
+     "kind": "search",
+     "text": "G3 searches the Lounge"
+    },
+    {
+     "id": "o3",
+     "kind": "sweep",
+     "text": "G1 and G2 sweep the Corridor together"
+    },
+    {
+     "id": "o4",
+     "kind": "hold",
+     "text": "everyone holds position for 30 s and radios in"
+    }
+   ]
+  },
+  "text": "Trigger: disguise_suspected. Event: G3 grew suspicious of a colleague in uniform in the Corridor: colleague acting odd\nGame time: 60s. Permanent changes left this mission: 3.\nHistory (oldest first):\n- 40 s ago: G1 found the body of G4 in the Vault\n- 20 s ago: the document in the Vault is gone\n- 0 s ago: G3 grew suspicious of a colleague in uniform\nGuards:\n- G1: alert in Office; character: careful, by-the-book; order: none\n- G2: alert in Workshop; character: jumpy, loud; order: none\n- G3: wary in Corridor; character: lazy, curious; order: none\nAlert summary: 2 of 3 guards alert; no guard can see the intruder; the document is already stolen\nOptions:\n- o1: G3 posts at the exit\n- o2: G3 searches the Lounge\n- o3: G1 and G2 sweep the Corridor together\n- o4: everyone holds position for 30 s and radios in",
+  "ids": [
+   "o1",
+   "o2",
+   "o3",
+   "o4"
+  ]
+ },
+ {
+  "name": "door left open, all 4 alert converging",
+  "expect": [
+   "hold"
+  ],
+  "sit": {
+   "trigger": "door_open",
+   "t": 60,
+   "room": "Workshop",
+   "nLive": 4,
+   "nAlert": 4,
+   "nBusy": 0,
+   "nWary": 0,
+   "nOrdered": 0,
+   "sees": true,
+   "mission": true,
+   "docTaken": false,
+   "powerOut": false,
+   "lightsOff": 0,
+   "bodiesKnown": 1,
+   "permLeft": 3,
+   "disguised": false,
+   "retry": false,
+   "hist": {
+    "body_found": {
+     "n": 1,
+     "age": 10
+    },
+    "door_found_open": {
+     "n": 1,
+     "age": 0
+    }
+   },
+   "guards": [
+    {
+     "id": "G1",
+     "state": "alert",
+     "room": "Workshop",
+     "order": null,
+     "seeing": false
+    },
+    {
+     "id": "G2",
+     "state": "alert",
+     "room": "Workshop",
+     "order": null,
+     "seeing": false
+    },
+    {
+     "id": "G3",
+     "state": "alert",
+     "room": "Corridor",
+     "order": null,
+     "seeing": false
+    },
+    {
+     "id": "G4",
+     "state": "alert",
+     "room": "Vault",
+     "order": null,
+     "seeing": true
+    }
+   ],
+   "options": [
+    {
+     "id": "o1",
+     "kind": "lock",
+     "pos": 0,
+     "guards": [
+      "G2"
+     ],
+     "room": null
+    },
+    {
+     "id": "o2",
+     "kind": "search",
+     "pos": 1,
+     "guards": [
+      "G3"
+     ],
+     "room": "Lounge"
+    },
+    {
+     "id": "o3",
+     "kind": "post_exit",
+     "pos": 2,
+     "guards": [
+      "G3"
+     ],
+     "room": "Lounge"
+    },
+    {
+     "id": "o4",
+     "kind": "hold",
+     "pos": 3,
+     "guards": [],
+     "room": null
+    }
+   ]
+  },
+  "snap": {
+   "trigger": "door_open",
+   "cause": "scenario",
+   "event": "G2 found D6 left open in the Workshop; it should be closed",
+   "t": 60,
+   "permanent_left": 3,
+   "history": [
+    "10 s ago: G4 found the body of a colleague",
+    "0 s ago: G2 found D6 left open"
+   ],
+   "npcs": [
+    {
+     "id": "G1",
+     "room": "Workshop",
+     "state": "alert",
+     "traits": "careful, by-the-book",
+     "order": "none"
+    },
+    {
+     "id": "G2",
+     "room": "Workshop",
+     "state": "alert",
+     "traits": "jumpy, loud",
+     "order": "none"
+    },
+    {
+     "id": "G3",
+     "room": "Corridor",
+     "state": "alert",
+     "traits": "lazy, curious",
+     "order": "none"
+    },
+    {
+     "id": "G4",
+     "room": "Vault",
+     "state": "alert",
+     "traits": "veteran, calm",
+     "order": "none"
+    }
+   ],
+   "alert": "4 of 4 guards alert; a guard can see the intruder right now; the document is still in the Vault",
+   "options": [
+    {
+     "id": "o1",
+     "kind": "lock",
+     "text": "G2 locks D6 and stands guard there"
+    },
+    {
+     "id": "o2",
+     "kind": "search",
+     "text": "G3 searches the Lounge"
+    },
+    {
+     "id": "o3",
+     "kind": "post_exit",
+     "text": "G3 posts at the exit"
+    },
+    {
+     "id": "o4",
+     "kind": "hold",
+     "text": "everyone holds position for 30 s and radios in"
+    }
+   ]
+  },
+  "text": "Trigger: door_open. Event: G2 found D6 left open in the Workshop; it should be closed\nGame time: 60s. Permanent changes left this mission: 3.\nHistory (oldest first):\n- 10 s ago: G4 found the body of a colleague\n- 0 s ago: G2 found D6 left open\nGuards:\n- G1: alert in Workshop; character: careful, by-the-book; order: none\n- G2: alert in Workshop; character: jumpy, loud; order: none\n- G3: alert in Corridor; character: lazy, curious; order: none\n- G4: alert in Vault; character: veteran, calm; order: none\nAlert summary: 4 of 4 guards alert; a guard can see the intruder right now; the document is still in the Vault\nOptions:\n- o1: G2 locks D6 and stands guard there\n- o2: G3 searches the Lounge\n- o3: G3 posts at the exit\n- o4: everyone holds position for 30 s and radios in",
+  "ids": [
+   "o1",
+   "o2",
+   "o3",
+   "o4"
+  ]
+ },
+ {
+  "name": "body found while guards see the intruder",
+  "expect": [
+   "hold"
+  ],
+  "sit": {
+   "trigger": "body_found",
+   "t": 60,
+   "room": "Storage",
+   "nLive": 3,
+   "nAlert": 3,
+   "nBusy": 0,
+   "nWary": 0,
+   "nOrdered": 0,
+   "sees": true,
+   "mission": true,
+   "docTaken": false,
+   "powerOut": false,
+   "lightsOff": 0,
+   "bodiesKnown": 1,
+   "permLeft": 3,
+   "disguised": false,
+   "retry": false,
+   "hist": {
+    "body_found": {
+     "n": 1,
+     "age": 0
+    }
+   },
+   "guards": [
+    {
+     "id": "G1",
+     "state": "alert",
+     "room": "Storage",
+     "order": null,
+     "seeing": true
+    },
+    {
+     "id": "G2",
+     "state": "alert",
+     "room": "Corridor",
+     "order": null,
+     "seeing": true
+    },
+    {
+     "id": "G3",
+     "state": "down",
+     "order": null,
+     "seeing": false
+    },
+    {
+     "id": "G4",
+     "state": "alert",
+     "room": "Corridor",
+     "order": null,
+     "seeing": false
+    }
+   ],
+   "options": [
+    {
+     "id": "o1",
+     "kind": "sweep",
+     "pos": 0,
+     "guards": [
+      "G2",
+      "G4"
+     ],
+     "room": "Office"
+    },
+    {
+     "id": "o2",
+     "kind": "post_doc",
+     "pos": 1,
+     "guards": [
+      "G4"
+     ],
+     "room": "Vault"
+    },
+    {
+     "id": "o3",
+     "kind": "post_exit",
+     "pos": 2,
+     "guards": [
+      "G4"
+     ],
+     "room": "Lounge"
+    },
+    {
+     "id": "o4",
+     "kind": "hold",
+     "pos": 3,
+     "guards": [],
+     "room": null
+    }
+   ]
+  },
+  "snap": {
+   "trigger": "body_found",
+   "cause": "scenario",
+   "event": "G1 found the body of G3 in the Storage",
+   "t": 60,
+   "permanent_left": 3,
+   "history": [
+    "0 s ago: G1 found the body of G3 in the Storage"
+   ],
+   "npcs": [
+    {
+     "id": "G1",
+     "room": "Storage",
+     "state": "alert",
+     "traits": "careful, by-the-book",
+     "order": "none"
+    },
+    {
+     "id": "G2",
+     "room": "Corridor",
+     "state": "alert",
+     "traits": "jumpy, loud",
+     "order": "none"
+    },
+    {
+     "id": "G4",
+     "room": "Corridor",
+     "state": "alert",
+     "traits": "veteran, calm",
+     "order": "none"
+    }
+   ],
+   "alert": "3 of 3 guards alert; a guard can see the intruder right now; the document is still in the Vault",
+   "options": [
+    {
+     "id": "o1",
+     "kind": "sweep",
+     "text": "G2 and G4 sweep the Office together"
+    },
+    {
+     "id": "o2",
+     "kind": "post_doc",
+     "text": "G4 posts at the document in the Vault"
+    },
+    {
+     "id": "o3",
+     "kind": "post_exit",
+     "text": "G4 posts at the exit"
+    },
+    {
+     "id": "o4",
+     "kind": "hold",
+     "text": "everyone holds position for 30 s and radios in"
+    }
+   ]
+  },
+  "text": "Trigger: body_found. Event: G1 found the body of G3 in the Storage\nGame time: 60s. Permanent changes left this mission: 3.\nHistory (oldest first):\n- 0 s ago: G1 found the body of G3 in the Storage\nGuards:\n- G1: alert in Storage; character: careful, by-the-book; order: none\n- G2: alert in Corridor; character: jumpy, loud; order: none\n- G4: alert in Corridor; character: veteran, calm; order: none\nAlert summary: 3 of 3 guards alert; a guard can see the intruder right now; the document is still in the Vault\nOptions:\n- o1: G2 and G4 sweep the Office together\n- o2: G4 posts at the document in the Vault\n- o3: G4 posts at the exit\n- o4: everyone holds position for 30 s and radios in",
+  "ids": [
+   "o1",
+   "o2",
+   "o3",
+   "o4"
+  ]
+ },
+ {
+  "name": "power out, document taken",
+  "expect": [
+   "restore",
+   "post_exit"
+  ],
+  "sit": {
+   "trigger": "power_out",
+   "t": 60,
+   "room": "Storage",
+   "nLive": 4,
+   "nAlert": 0,
+   "nBusy": 0,
+   "nWary": 0,
+   "nOrdered": 0,
+   "sees": false,
+   "mission": true,
+   "docTaken": true,
+   "powerOut": true,
+   "lightsOff": 0,
+   "bodiesKnown": 0,
+   "permLeft": 3,
+   "disguised": false,
+   "retry": false,
+   "hist": {
+    "objective_taken": {
+     "n": 1,
+     "age": 15
+    },
+    "power_out": {
+     "n": 1,
+     "age": 0
+    }
+   },
+   "guards": [
+    {
+     "id": "G1",
+     "state": "calm",
+     "room": "Office",
+     "order": null,
+     "seeing": false
+    },
+    {
+     "id": "G2",
+     "state": "calm",
+     "room": "Corridor",
+     "order": null,
+     "seeing": false
+    },
+    {
+     "id": "G3",
+     "state": "calm",
+     "room": "Storage",
+     "order": null,
+     "seeing": false
+    },
+    {
+     "id": "G4",
+     "state": "calm",
+     "room": "Vault",
+     "order": null,
+     "seeing": false
+    }
+   ],
+   "options": [
+    {
+     "id": "o1",
+     "kind": "restore",
+     "pos": 0,
+     "guards": [
+      "G3"
+     ],
+     "room": null
+    },
+    {
+     "id": "o2",
+     "kind": "post_exit",
+     "pos": 1,
+     "guards": [
+      "G2"
+     ],
+     "room": "Lounge"
+    },
+    {
+     "id": "o3",
+     "kind": "search",
+     "pos": 2,
+     "guards": [
+      "G1"
+     ],
+     "room": "Corridor"
+    },
+    {
+     "id": "o4",
+     "kind": "hold",
+     "pos": 3,
+     "guards": [],
+     "room": null
+    }
+   ]
+  },
+  "snap": {
+   "trigger": "power_out",
+   "cause": "scenario",
+   "event": "someone cut the power at the fuse box in the Storage: Corridor, Workshop, Vault went dark",
+   "t": 60,
+   "permanent_left": 3,
+   "history": [
+    "15 s ago: the document in the Vault is gone",
+    "0 s ago: power cut: Corridor, Workshop, Vault dark"
+   ],
+   "npcs": [
+    {
+     "id": "G1",
+     "room": "Office",
+     "state": "calm",
+     "traits": "careful, by-the-book",
+     "order": "none"
+    },
+    {
+     "id": "G2",
+     "room": "Corridor",
+     "state": "calm",
+     "traits": "jumpy, loud",
+     "order": "none"
+    },
+    {
+     "id": "G3",
+     "room": "Storage",
+     "state": "calm",
+     "traits": "lazy, curious",
+     "order": "none"
+    },
+    {
+     "id": "G4",
+     "room": "Vault",
+     "state": "calm",
+     "traits": "veteran, calm",
+     "order": "none"
+    }
+   ],
+   "alert": "0 of 4 guards alert; no guard can see the intruder; the document is already stolen",
+   "options": [
+    {
+     "id": "o1",
+     "kind": "restore",
+     "text": "G3 restores the power at the fuse box"
+    },
+    {
+     "id": "o2",
+     "kind": "post_exit",
+     "text": "G2 posts at the exit"
+    },
+    {
+     "id": "o3",
+     "kind": "search",
+     "text": "G1 searches the Corridor"
+    },
+    {
+     "id": "o4",
+     "kind": "hold",
+     "text": "everyone holds position for 30 s and radios in"
+    }
+   ]
+  },
+  "text": "Trigger: power_out. Event: someone cut the power at the fuse box in the Storage: Corridor, Workshop, Vault went dark\nGame time: 60s. Permanent changes left this mission: 3.\nHistory (oldest first):\n- 15 s ago: the document in the Vault is gone\n- 0 s ago: power cut: Corridor, Workshop, Vault dark\nGuards:\n- G1: calm in Office; character: careful, by-the-book; order: none\n- G2: calm in Corridor; character: jumpy, loud; order: none\n- G3: calm in Storage; character: lazy, curious; order: none\n- G4: calm in Vault; character: veteran, calm; order: none\nAlert summary: 0 of 4 guards alert; no guard can see the intruder; the document is already stolen\nOptions:\n- o1: G3 restores the power at the fuse box\n- o2: G2 posts at the exit\n- o3: G1 searches the Corridor\n- o4: everyone holds position for 30 s and radios in",
+  "ids": [
+   "o1",
+   "o2",
+   "o3",
+   "o4"
+  ]
+ },
+ {
+  "name": "missing guard after a body, doc in vault",
+  "expect": [
+   "post_doc",
+   "search",
+   "cabinets"
+  ],
+  "sit": {
+   "trigger": "guard_missing",
+   "t": 90,
+   "room": "Workshop",
+   "nLive": 2,
+   "nAlert": 0,
+   "nBusy": 0,
+   "nWary": 2,
+   "nOrdered": 0,
+   "sees": false,
+   "mission": true,
+   "docTaken": false,
+   "powerOut": false,
+   "lightsOff": 0,
+   "bodiesKnown": 1,
+   "permLeft": 3,
+   "disguised": false,
+   "retry": false,
+   "hist": {
+    "body_found": {
+     "n": 1,
+     "age": 45
+    },
+    "guard_missing": {
+     "n": 1,
+     "age": 0
+    }
+   },
+   "guards": [
+    {
+     "id": "G1",
+     "state": "down",
+     "order": null,
+     "seeing": false
+    },
+    {
+     "id": "G2",
+     "state": "down",
+     "order": null,
+     "seeing": false
+    },
+    {
+     "id": "G3",
+     "state": "wary",
+     "room": "Office",
+     "order": null,
+     "seeing": false
+    },
+    {
+     "id": "G4",
+     "state": "wary",
+     "room": "Corridor",
+     "order": null,
+     "seeing": false
+    }
+   ],
+   "options": [
+    {
+     "id": "o1",
+     "kind": "search",
+     "pos": 0,
+     "guards": [
+      "G4"
+     ],
+     "room": "Workshop"
+    },
+    {
+     "id": "o2",
+     "kind": "cabinets",
+     "pos": 1,
+     "guards": [
+      "G4"
+     ],
+     "room": "Workshop"
+    },
+    {
+     "id": "o3",
+     "kind": "post_doc",
+     "pos": 2,
+     "guards": [
+      "G4"
+     ],
+     "room": "Vault"
+    },
+    {
+     "id": "o4",
+     "kind": "hold",
+     "pos": 3,
+     "guards": [],
+     "room": null
+    }
+   ]
+  },
+  "snap": {
+   "trigger": "guard_missing",
+   "cause": "scenario",
+   "event": "G4 reports his partner G2 missing for 15 s; G2's last route point is in the Workshop",
+   "t": 90,
+   "permanent_left": 3,
+   "history": [
+    "45 s ago: G3 found the body of G1 in the Office",
+    "0 s ago: G4 reported G2 missing"
+   ],
+   "npcs": [
+    {
+     "id": "G3",
+     "room": "Office",
+     "state": "wary",
+     "traits": "lazy, curious",
+     "order": "none"
+    },
+    {
+     "id": "G4",
+     "room": "Corridor",
+     "state": "wary",
+     "traits": "veteran, calm",
+     "order": "none"
+    }
+   ],
+   "alert": "0 of 2 guards alert; no guard can see the intruder; the document is still in the Vault",
+   "options": [
+    {
+     "id": "o1",
+     "kind": "search",
+     "text": "G4 searches the Workshop"
+    },
+    {
+     "id": "o2",
+     "kind": "cabinets",
+     "text": "G4 checks the cabinets in the Workshop"
+    },
+    {
+     "id": "o3",
+     "kind": "post_doc",
+     "text": "G4 posts at the document in the Vault"
+    },
+    {
+     "id": "o4",
+     "kind": "hold",
+     "text": "everyone holds position for 30 s and radios in"
+    }
+   ]
+  },
+  "text": "Trigger: guard_missing. Event: G4 reports his partner G2 missing for 15 s; G2's last route point is in the Workshop\nGame time: 90s. Permanent changes left this mission: 3.\nHistory (oldest first):\n- 45 s ago: G3 found the body of G1 in the Office\n- 0 s ago: G4 reported G2 missing\nGuards:\n- G3: wary in Office; character: lazy, curious; order: none\n- G4: wary in Corridor; character: veteran, calm; order: none\nAlert summary: 0 of 2 guards alert; no guard can see the intruder; the document is still in the Vault\nOptions:\n- o1: G4 searches the Workshop\n- o2: G4 checks the cabinets in the Workshop\n- o3: G4 posts at the document in the Vault\n- o4: everyone holds position for 30 s and radios in",
+  "ids": [
+   "o1",
+   "o2",
+   "o3",
+   "o4"
+  ]
+ }
+]

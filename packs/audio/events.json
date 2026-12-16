@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "note": "Game event type -> rules. All rules whose \"when\" matches fire. Event names are the frozen layer-0/1 set (DESIGN.md step 2) plus PROPOSED ones marked in SOUNDS.md. Payload x,y (or rule.pos) gives the source position for distance falloff.",
+  "events": {
+    "footstep": [
+      { "when": { "mode": "walk" }, "play": "footstep.walk" },
+      { "when": { "mode": "crouch" }, "play": "footstep.crouch" },
+      { "when": { "mode": "run" }, "play": "footstep.run" }
+    ],
+    "door_opened": [{ "play": "door.open" }],
+    "door_locked": [{ "play": "door.locked" }],
+    "lockpick_tick": [{ "play": "lockpick.tick" }],
+    "kill": [{ "play": "takedown.thud" }],
+    "takedown": [{ "play": "takedown.thud" }],
+    "body_drag": [{ "play": "body.drag" }],
+    "cabinet_hide": [{ "play": "cabinet.hide" }],
+    "state": [
+      { "when": { "to": "suspicious" }, "play": "blip.suspicious", "tension": { "floor": 0.4, "hold": 6 } },
+      { "when": { "to": "alert" }, "play": "sting.alert", "tension": { "floor": 0.7, "hold": 10 } }
+    ],
+    "caught": [{ "tension": { "floor": 1, "hold": 10 } }],
+    "ui_click": [{ "play": "ui.click" }]
+  }
+}

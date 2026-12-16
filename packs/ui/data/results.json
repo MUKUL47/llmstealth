@@ -1,0 +1,17 @@
+{
+  "level": { "ch": 2, "lv": 1, "nameKey": "level.name", "difficulty": "normal" },
+  "starThresholds": [1000, 2200, 3400],
+  "best": 3150,
+  "rows": [
+    { "id": "base",      "icon": "check", "met": true,  "points": 1000, "max": 1000 },
+    { "id": "ghost",     "icon": "ghost", "met": false, "points": 0,    "max": 1000 },
+    { "id": "nonlethal", "icon": "heart", "met": true,  "points": 800,  "max": 800 },
+    { "id": "time",      "icon": "clock", "met": true,  "points": 620,  "max": 800, "params": { "value": "03:12", "par": "03:00" } },
+    { "id": "noalarm",   "icon": "bell",  "met": true,  "points": 600,  "max": 600, "params": { "n": 0 } }
+  ],
+  "actions": [
+    { "id": "next",   "labelKey": "results.next",   "command": "ui.open", "arg": "level:2-2", "primary": true },
+    { "id": "retry",  "labelKey": "results.retry",  "command": "level.restart" },
+    { "id": "levels", "labelKey": "results.levels", "command": "ui.open", "arg": "level-select" }
+  ]
+}

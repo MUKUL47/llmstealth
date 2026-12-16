@@ -1,0 +1,1164 @@
+{
+ "updated": "2026-12-16",
+ "chapters": [
+  {
+   "id": "C00",
+   "title": "Fundamentals",
+   "layer": "0 Fundamentals",
+   "goal": "Deterministic engine-free core: workspace, ECS, fixed tick, RNG, event bus, commands, state hash.",
+   "playerLesson": "Engine / no player-facing chapter.",
+   "size": "L",
+   "status": "done",
+   "lessons": [
+    {
+     "id": "C00.L1",
+     "title": "Workspace and tooling",
+     "goal": "A pnpm workspace that builds, typechecks and tests.",
+     "check": "`pnpm test` and `pnpm typecheck` pass from a clean checkout.",
+     "status": "done",
+     "subs": [
+      {
+       "id": "C00.L1.S1",
+       "title": "pnpm workspace with 25-day release age and no install scripts",
+       "status": "done"
+      },
+      {
+       "id": "C00.L1.S2",
+       "title": "TypeScript project references, strict",
+       "status": "done"
+      },
+      {
+       "id": "C00.L1.S3",
+       "title": "Vitest set up",
+       "status": "done"
+      },
+      {
+       "id": "C00.L1.S4",
+       "title": "Scripts: typecheck, test, sim",
+       "status": "done"
+      }
+     ]
+    },
+    {
+     "id": "C00.L2",
+     "title": "ECS world",
+     "goal": "Own small ECS with stable iteration order.",
+     "check": "Tests: ascending query order, deferred destroy.",
+     "status": "done",
+     "subs": [
+      {
+       "id": "C00.L2.S1",
+       "title": "Entity create and destroy (deferred to end of phase)",
+       "status": "done"
+      },
+      {
+       "id": "C00.L2.S2",
+       "title": "Component stores with defaults",
+       "status": "done"
+      },
+      {
+       "id": "C00.L2.S3",
+       "title": "Query returns ids in ascending order",
+       "status": "done"
+      }
+     ]
+    },
+    {
+     "id": "C00.L3",
+     "title": "Fixed-tick scheduler",
+     "goal": "A fixed 20 Hz tick with 7 ordered phases.",
+     "check": "1000 empty ticks run and hash stably.",
+     "status": "done",
+     "subs": [
+      {
+       "id": "C00.L3.S1",
+       "title": "Scheduler with phases intent, action, move, rules, sense, react, objective",
+       "status": "done"
+      },
+      {
+       "id": "C00.L3.S2",
+       "title": "System registration per phase",
+       "status": "done"
+      },
+      {
+       "id": "C00.L3.S3",
+       "title": "Tick counter owned by the world",
+       "status": "done"
+      }
+     ]
+    },
+    {
+     "id": "C00.L4",
+     "title": "Seeded RNG",
+     "goal": "One random source with named streams.",
+     "check": "Streams are independent; same seed same numbers.",
+     "status": "done",
+     "subs": [
+      {
+       "id": "C00.L4.S1",
+       "title": "mulberry32 core",
+       "status": "done"
+      },
+      {
+       "id": "C00.L4.S2",
+       "title": "Named streams so a new consumer does not shift old numbers",
+       "status": "done"
+      },
+      {
+       "id": "C00.L4.S3",
+       "title": "Test: stream independence",
+       "status": "done"
+      }
+     ]
+    },
+    {
+     "id": "C00.L5",
+     "title": "Event bus",
+     "goal": "Queued events with cause id and hop count.",
+     "check": "Delivery order test; hop copied from parent plus one.",
+     "status": "done",
+     "subs": [
+      {
+       "id": "C00.L5.S1",
+       "title": "emit with cause and hop",
+       "status": "done"
+      },
+      {
+       "id": "C00.L5.S2",
+       "title": "Queued delivery at end of tick, listeners in registration order",
+       "status": "done"
+      },
+      {
+       "id": "C00.L5.S3",
+       "title": "Wildcard listener",
+       "status": "done"
+      }
+     ]
+    },
+    {
+     "id": "C00.L6",
+     "title": "Command queue",
+     "goal": "The only way anything changes from outside the sim.",
+     "check": "Commands drain in tick order.",
+     "status": "done",
+     "subs": [
+      {
+       "id": "C00.L6.S1",
+       "title": "Command type with tick, actor, action, target, source",
+       "status": "done"
+      },
+      {
+       "id": "C00.L6.S2",
+       "title": "Queue drained per tick",
+       "status": "done"
+      }
+     ]
+    },
+    {
+     "id": "C00.L7",
+     "title": "Registry and manifest types",
+     "goal": "Typed registries and the PluginManifest shape (no manager yet).",
+     "check": "Types compile; registry rejects nothing yet by design.",
+     "status": "done",
+     "subs": [
+      {
+       "id": "C00.L7.S1",
+       "title": "Registry for components, systems, actions",
+       "status": "done"
+      },
+      {
+       "id": "C00.L7.S2",
+       "title": "PluginManifest interface",
+       "status": "done"
+      }
+     ]
+    },
+    {
+     "id": "C00.L8",
+     "title": "State hash and headless runner",
+     "goal": "A hash of the world that proves determinism.",
+     "check": "Seed 1 hash 85702291960afb58 stable; seed 2 differs; 11 core tests green.",
+     "status": "done",
+     "subs": [
+      {
+       "id": "C00.L8.S1",
+       "title": "State hash over components in id order",
+       "status": "done"
+      },
+      {
+       "id": "C00.L8.S2",
+       "title": "Headless script ticks 1000 ticks and prints the hash",
+       "status": "done"
+      },
+      {
+       "id": "C00.L8.S3",
+       "title": "Determinism test",
+       "status": "done"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "C01",
+   "title": "Data and Map",
+   "layer": "1 Data and map",
+   "goal": "JSON schemas and the map format: tiles, walls, entities, zones, routes, floors, objectives, hashes, migration.",
+   "playerLesson": "Engine / no player-facing chapter.",
+   "size": "M",
+   "status": "done",
+   "lessons": [
+    {
+     "id": "C01.L1",
+     "title": "Map schema v1",
+     "goal": "Map JSON for tiles and walls.",
+     "check": "Valid map loads; invalid map gives a clear error.",
+     "status": "done",
+     "subs": [
+      {
+       "id": "C01.L1.S1",
+       "title": "12 px tiles, 80x50 grid",
+       "status": "done"
+      },
+      {
+       "id": "C01.L1.S2",
+       "title": "Walls as tile runs",
+       "status": "done"
+      },
+      {
+       "id": "C01.L1.S3",
+       "title": "Schema types shared by client and tools",
+       "status": "done"
+      }
+     ]
+    },
+    {
+     "id": "C01.L2",
+     "title": "Map validator",
+     "goal": "Reject bad maps early.",
+     "check": "Unit tests for out-of-range runs and bad sizes.",
+     "status": "done",
+     "subs": [
+      {
+       "id": "C01.L2.S1",
+       "title": "Bounds checks",
+       "status": "done"
+      },
+      {
+       "id": "C01.L2.S2",
+       "title": "Readable error messages with path",
+       "status": "done"
+      }
+     ]
+    },
+    {
+     "id": "C01.L3",
+     "title": "Map loaded into the world",
+     "goal": "A map becomes world data and draws.",
+     "check": "Browser shows the test room (step 1 done).",
+     "status": "done",
+     "subs": [
+      {
+       "id": "C01.L3.S1",
+       "title": "Tile grid into world",
+       "status": "done"
+      },
+      {
+       "id": "C01.L3.S2",
+       "title": "Client loads map JSON",
+       "status": "done"
+      }
+     ]
+    },
+    {
+     "id": "C01.L4",
+     "title": "Map entities list",
+     "goal": "Maps place assets by id with position, rotation and overrides.",
+     "check": "A map with two entities validates; bad asset id is reported later by C02.",
+     "status": "done",
+     "subs": [
+      {
+       "id": "C01.L4.S1",
+       "title": "Schema for `entities[]` (asset, at, rot, overrides, id)",
+       "status": "done"
+      },
+      {
+       "id": "C01.L4.S2",
+       "title": "Unique-id check for named entities",
+       "status": "done"
+      },
+      {
+       "id": "C01.L4.S3",
+       "title": "Override keys validated against the asset in C02",
+       "status": "doing"
+      }
+     ]
+    },
+    {
+     "id": "C01.L5",
+     "title": "Zones and rooms",
+     "goal": "Named rooms with rules.",
+     "check": "Zone lookup by tile works; overlapping zone error.",
+     "status": "done",
+     "subs": [
+      {
+       "id": "C01.L5.S1",
+       "title": "Zone schema: name, rect or tile set, public or restricted, light level, roles allowed",
+       "status": "done"
+      },
+      {
+       "id": "C01.L5.S2",
+       "title": "Tile-to-zone lookup",
+       "status": "done"
+      },
+      {
+       "id": "C01.L5.S3",
+       "title": "Validator: overlaps and uncovered tiles warning",
+       "status": "done"
+      }
+     ]
+    },
+    {
+     "id": "C01.L6",
+     "title": "Routes",
+     "goal": "Patrol waypoints as data.",
+     "check": "Route with pauses validates; unreachable waypoint flagged by C15 later.",
+     "status": "done",
+     "subs": [
+      {
+       "id": "C01.L6.S1",
+       "title": "Route schema: waypoints, pause ticks, loop or ping-pong, floor per waypoint",
+       "status": "done"
+      },
+      {
+       "id": "C01.L6.S2",
+       "title": "Routes referenced by id from NPC overrides",
+       "status": "done"
+      }
+     ]
+    },
+    {
+     "id": "C01.L7",
+     "title": "Objectives and level manifest",
+     "goal": "Level data beyond the map.",
+     "check": "Manifest with objectives and star criteria validates.",
+     "status": "done",
+     "subs": [
+      {
+       "id": "C01.L7.S1",
+       "title": "Objective list schema `{type, params, requires}`",
+       "status": "done"
+      },
+      {
+       "id": "C01.L7.S2",
+       "title": "Level manifest: map, par time, star criteria, issued gadgets, unlocks",
+       "status": "done"
+      },
+      {
+       "id": "C01.L7.S3",
+       "title": "Campaign manifest: chapters, order, unlocks",
+       "status": "done"
+      }
+     ]
+    },
+    {
+     "id": "C01.L8",
+     "title": "Floors in the schema",
+     "goal": "Several floors per map from day one of the format.",
+     "check": "Two-floor map validates; dangling connector is rejected.",
+     "status": "done",
+     "subs": [
+      {
+       "id": "C01.L8.S1",
+       "title": "`floors[]` with a tile layer each",
+       "status": "done"
+      },
+      {
+       "id": "C01.L8.S2",
+       "title": "Connector links (stairs, vents, shafts, elevators) by id",
+       "status": "done"
+      },
+      {
+       "id": "C01.L8.S3",
+       "title": "Validator for dangling and one-way links",
+       "status": "done"
+      }
+     ]
+    },
+    {
+     "id": "C01.L9",
+     "title": "Versions, hashes and migration",
+     "goal": "Stable content hash and schema versions.",
+     "check": "Same map gives the same hash; v1 map migrates to v2 in a test.",
+     "status": "done",
+     "subs": [
+      {
+       "id": "C01.L9.S1",
+       "title": "Canonical JSON and content hash",
+       "status": "done"
+      },
+      {
+       "id": "C01.L9.S2",
+       "title": "`schemaVersion` field and migration functions",
+       "status": "done"
+      },
+      {
+       "id": "C01.L9.S3",
+       "title": "Fixture test v1 to latest",
+       "status": "done"
+      }
+     ]
+    },
+    {
+     "id": "C01.L10",
+     "title": "Other schemas",
+     "goal": "Recording and save formats defined early.",
+     "check": "Round-trip tests for both.",
+     "status": "done",
+     "subs": [
+      {
+       "id": "C01.L10.S1",
+       "title": "Recording schema: engine version, map hash, seed, commands",
+       "status": "done"
+      },
+      {
+       "id": "C01.L10.S2",
+       "title": "Save file schema skeleton with version",
+       "status": "done"
+      }
+     ]
+    },
+    {
+     "id": "C01.L11",
+     "title": "Test maps",
+     "goal": "Small maps used by tests only.",
+     "check": "Maps load in tests.",
+     "status": "done",
+     "subs": [
+      {
+       "id": "C01.L11.S1",
+       "title": "Test room",
+       "status": "done"
+      },
+      {
+       "id": "C01.L11.S2",
+       "title": "Collision map: walls, table, doorway",
+       "status": "done"
+      },
+      {
+       "id": "C01.L11.S3",
+       "title": "Two-floor map",
+       "status": "done"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "C02",
+   "title": "Plugin and Assets",
+   "layer": "2 Plugin and asset",
+   "goal": "Plugin manager and AssetDef registry so content is registered data, not hard-coded.",
+   "playerLesson": "Engine / no player-facing chapter.",
+   "size": "M",
+   "status": "doing",
+   "lessons": [
+    {
+     "id": "C02.L1",
+     "title": "Plugin manager",
+     "goal": "Install plugins in dependency order.",
+     "check": "Tests: bad manifest, missing dependency, duplicate id.",
+     "status": "done",
+     "subs": [
+      {
+       "id": "C02.L1.S1",
+       "title": "Manifest validation",
+       "status": "done"
+      },
+      {
+       "id": "C02.L1.S2",
+       "title": "Dependency sort by `requires` with semver range",
+       "status": "done"
+      },
+      {
+       "id": "C02.L1.S3",
+       "title": "Duplicate-id rejection",
+       "status": "done"
+      },
+      {
+       "id": "C02.L1.S4",
+       "title": "Clear error messages",
+       "status": "done"
+      }
+     ]
+    },
+    {
+     "id": "C02.L2",
+     "title": "System ordering",
+     "goal": "`System.after` inside a phase (deferred from step 0).",
+     "check": "Cycle detected; order stable across runs.",
+     "status": "done",
+     "subs": [
+      {
+       "id": "C02.L2.S1",
+       "title": "Resolve `after` once at startup",
+       "status": "done"
+      },
+      {
+       "id": "C02.L2.S2",
+       "title": "Cycle detection with readable error",
+       "status": "done"
+      }
+     ]
+    },
+    {
+     "id": "C02.L3",
+     "title": "Component registry with schemas",
+     "goal": "Every component has defaults and a JSON schema.",
+     "check": "Unknown component in an asset gives a clear error.",
+     "status": "done",
+     "subs": [
+      {
+       "id": "C02.L3.S1",
+       "title": "ComponentType with id, defaults, schema",
+       "status": "done"
+      },
+      {
+       "id": "C02.L3.S2",
+       "title": "Schema validation function",
+       "status": "done"
+      },
+      {
+       "id": "C02.L3.S3",
+       "title": "Optional serialize (diff from defaults)",
+       "status": "done"
+      }
+     ]
+    },
+    {
+     "id": "C02.L4",
+     "title": "AssetDef format and loader",
+     "goal": "Assets are JSON and validated.",
+     "check": "Bad asset fails with file and field name.",
+     "status": "done",
+     "subs": [
+      {
+       "id": "C02.L4.S1",
+       "title": "AssetDef types and JSON schema",
+       "status": "done"
+      },
+      {
+       "id": "C02.L4.S2",
+       "title": "Loader for asset files",
+       "status": "done"
+      },
+      {
+       "id": "C02.L4.S3",
+       "title": "`extends` inheritance with override rules",
+       "status": "done"
+      }
+     ]
+    },
+    {
+     "id": "C02.L5",
+     "title": "Spawn from a map",
+     "goal": "Map entities become world entities.",
+     "check": "A map places a `table` asset from JSON; no table code in core.",
+     "status": "done",
+     "subs": [
+      {
+       "id": "C02.L5.S1",
+       "title": "Spawn system from `entities[]`",
+       "status": "done"
+      },
+      {
+       "id": "C02.L5.S2",
+       "title": "Apply overrides over asset defaults",
+       "status": "done"
+      },
+      {
+       "id": "C02.L5.S3",
+       "title": "Unknown asset id error names the map entry",
+       "status": "done"
+      }
+     ]
+    },
+    {
+     "id": "C02.L6",
+     "title": "Editor metadata on assets",
+     "goal": "Palette, footprint, rotatable and param forms are data.",
+     "check": "Every asset in the test pack passes the editor-metadata schema.",
+     "status": "done",
+     "subs": [
+      {
+       "id": "C02.L6.S1",
+       "title": "Validate `editor` block",
+       "status": "done"
+      },
+      {
+       "id": "C02.L6.S2",
+       "title": "Param types: number, string, bool, entityRef, enum",
+       "status": "done"
+      }
+     ]
+    },
+    {
+     "id": "C02.H1",
+     "title": "Test hardening (from the QA audit)",
+     "goal": "Tests always run the current source; the sim is proven deterministic by a test; the hash covers all state; banned APIs are caught; plugin installs roll back cleanly.",
+     "check": "A stale .js file or a Math.random call makes a test fail; same seed twice gives the same pinned hash.",
+     "status": "done",
+     "subs": [
+      {
+       "id": "C02.H1.S1",
+       "title": "Fail on compiled files in src; tests import .ts; alias packages to src",
+       "status": "done"
+      },
+      {
+       "id": "C02.H1.S2",
+       "title": "Determinism test: same seed same hash, different seed different hash, pinned golden",
+       "status": "done"
+      },
+      {
+       "id": "C02.H1.S3",
+       "title": "Hash covers the root RNG state and next entity id (new golden)",
+       "status": "done"
+      },
+      {
+       "id": "C02.H1.S4",
+       "title": "Source scan bans Math.random, Date.now, new Date, performance.now outside the client",
+       "status": "done"
+      },
+      {
+       "id": "C02.H1.S5",
+       "title": "Plugin install rollback when a plugin throws",
+       "status": "done"
+      }
+     ]
+    },
+    {
+     "id": "C02.L7",
+     "title": "Content pack skeleton",
+     "goal": "`content-base` package with first assets.",
+     "check": "Pack loads through the plugin manager.",
+     "status": "doing",
+     "subs": [
+      {
+       "id": "C02.L7.S1",
+       "title": "`content-base` package and manifest",
+       "status": "todo"
+      },
+      {
+       "id": "C02.L7.S2",
+       "title": "First asset JSON: table",
+       "status": "todo"
+      },
+      {
+       "id": "C02.L7.S3",
+       "title": "Asset catalog CLI that prints all assets",
+       "status": "todo"
+      }
+     ]
+    },
+    {
+     "id": "C02.L8",
+     "title": "Plugin on and off",
+     "goal": "A feature is switched off by not installing it.",
+     "check": "Control run without a plugin matches the pre-plugin hash.",
+     "status": "todo",
+     "subs": [
+      {
+       "id": "C02.L8.S1",
+       "title": "Install list config",
+       "status": "todo"
+      },
+      {
+       "id": "C02.L8.S2",
+       "title": "Test: run with and without a sample plugin",
+       "status": "todo"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "C03",
+   "title": "Entities and Components",
+   "layer": "3 Entity and component",
+   "goal": "Shared data components, occupancy and collision; no behaviour yet.",
+   "playerLesson": "Engine / no player-facing chapter.",
+   "size": "M",
+   "status": "doing",
+   "lessons": [
+    {
+     "id": "C03.L1",
+     "title": "Transform and numeric rules",
+     "goal": "Positions and speeds that stay deterministic.",
+     "check": "Lint bans `sin`, `cos`, `pow` in sim code; fixed-point helpers tested.",
+     "status": "doing",
+     "subs": [
+      {
+       "id": "C03.L1.S1",
+       "title": "`transform` with floor (done in step 1)",
+       "status": "done"
+      },
+      {
+       "id": "C03.L1.S2",
+       "title": "Integer or fixed-point position and speed helpers",
+       "status": "todo"
+      },
+      {
+       "id": "C03.L1.S3",
+       "title": "Lint rule against non-deterministic math in sim packages",
+       "status": "todo"
+      }
+     ]
+    },
+    {
+     "id": "C03.L2",
+     "title": "Solid and occupancy",
+     "goal": "Who blocks movement.",
+     "check": "Occupancy grid matches the map walls and solid entities.",
+     "status": "todo",
+     "subs": [
+      {
+       "id": "C03.L2.S1",
+       "title": "`solid` component",
+       "status": "todo"
+      },
+      {
+       "id": "C03.L2.S2",
+       "title": "Occupancy grid built from the map",
+       "status": "todo"
+      },
+      {
+       "id": "C03.L2.S3",
+       "title": "Grid updates when a solid entity moves or a door changes",
+       "status": "todo"
+      }
+     ]
+    },
+    {
+     "id": "C03.L3",
+     "title": "Collision movement",
+     "goal": "Movers slide along walls without sticking.",
+     "check": "Test: mover cannot cross a wall or a table; replays identical.",
+     "status": "todo",
+     "subs": [
+      {
+       "id": "C03.L3.S1",
+       "title": "Circle against tile collision",
+       "status": "todo"
+      },
+      {
+       "id": "C03.L3.S2",
+       "title": "Slide along walls",
+       "status": "todo"
+      },
+      {
+       "id": "C03.L3.S3",
+       "title": "Collision system in the `move` phase",
+       "status": "todo"
+      }
+     ]
+    },
+    {
+     "id": "C03.L4",
+     "title": "Role and faction data",
+     "goal": "Data components with no behaviour.",
+     "check": "Components validate and round-trip.",
+     "status": "todo",
+     "subs": [
+      {
+       "id": "C03.L4.S1",
+       "title": "`role`, `faction`, `rank`",
+       "status": "todo"
+      },
+      {
+       "id": "C03.L4.S2",
+       "title": "`traits` (vigilance, curiosity, courage, discipline, chattiness)",
+       "status": "todo"
+      },
+      {
+       "id": "C03.L4.S3",
+       "title": "`health` (alive, knocked out, dead)",
+       "status": "todo"
+      }
+     ]
+    },
+    {
+     "id": "C03.L5",
+     "title": "Object data components",
+     "goal": "Data used by later world-rule systems.",
+     "check": "Components validate and round-trip.",
+     "status": "todo",
+     "subs": [
+      {
+       "id": "C03.L5.S1",
+       "title": "`interactable` (range, offered actions)",
+       "status": "todo"
+      },
+      {
+       "id": "C03.L5.S2",
+       "title": "`inventory` (items, keys)",
+       "status": "todo"
+      },
+      {
+       "id": "C03.L5.S3",
+       "title": "`visible` and `noisy`",
+       "status": "todo"
+      },
+      {
+       "id": "C03.L5.S4",
+       "title": "`container`, `wearable`, `pickup`",
+       "status": "todo"
+      }
+     ]
+    },
+    {
+     "id": "C03.L6",
+     "title": "Entity lookup",
+     "goal": "Find entities by name and by tag.",
+     "check": "Named id lookup and tag query tested.",
+     "status": "todo",
+     "subs": [
+      {
+       "id": "C03.L6.S1",
+       "title": "Map-given ids to entity ids",
+       "status": "todo"
+      },
+      {
+       "id": "C03.L6.S2",
+       "title": "`entityRef` resolution after spawn",
+       "status": "todo"
+      },
+      {
+       "id": "C03.L6.S3",
+       "title": "Tag index",
+       "status": "todo"
+      }
+     ]
+    },
+    {
+     "id": "C03.L7",
+     "title": "Component tests",
+     "goal": "One test kit for every component.",
+     "check": "Defaults fresh per entity; schema rejects bad values.",
+     "status": "todo",
+     "subs": [
+      {
+       "id": "C03.L7.S1",
+       "title": "Shared test helper for defaults and schema",
+       "status": "todo"
+      },
+      {
+       "id": "C03.L7.S2",
+       "title": "Serialization size test",
+       "status": "todo"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "C04",
+   "title": "Render",
+   "layer": "4 Render",
+   "goal": "Renderer interface, Canvas2D renderer, art pack and palette, dark neon circle-character look, visual layer (tint, ambient), camera. Canvas2D and render-api exist; art pack and visual layer to do.",
+   "playerLesson": "Engine / no player-facing chapter. Visible result: the neon floor plan.",
+   "size": "L",
+   "status": "doing",
+   "lessons": []
+  },
+  {
+   "id": "C05",
+   "title": "Input",
+   "layer": "5 Input",
+   "goal": "Keyboard and mouse and gamepad adapters, quantized into commands, device glyphs.",
+   "playerLesson": "Controls (WASD, stick, run, crouch, interact).",
+   "size": "S",
+   "status": "todo",
+   "lessons": []
+  },
+  {
+   "id": "C06",
+   "title": "Actions",
+   "layer": "6 Action",
+   "goal": "Action interface and registry, move actions, interaction prompt, pathfinding.",
+   "playerLesson": "Move and interact.",
+   "size": "M",
+   "status": "todo",
+   "lessons": []
+  },
+  {
+   "id": "C07",
+   "title": "Replay, Bots and Guard Rails",
+   "layer": "7 Test harness",
+   "goal": "Recorder, replay verifier, bot player, soak runner, scenario kit, layering lint and bare-VM load test.",
+   "playerLesson": "Engine / no player-facing chapter.",
+   "size": "L",
+   "status": "todo",
+   "lessons": []
+  },
+  {
+   "id": "C08",
+   "title": "World Rules",
+   "layer": "8 World rules",
+   "goal": "Systems for doors, locks, keys, lights, power, containers, bodies, uniforms, floors, stairs, vents, terminals, alarms and lockdown.",
+   "playerLesson": "Doors, keys, lights, hiding, floors, vents, alarms.",
+   "size": "L",
+   "status": "todo",
+   "lessons": []
+  },
+  {
+   "id": "C09",
+   "title": "Senses",
+   "layer": "9 Senses",
+   "goal": "Vision, hearing, suspicion, camera feeds, scent; light and door effects.",
+   "playerLesson": "Vision cones, noise, being seen.",
+   "size": "M",
+   "status": "todo",
+   "lessons": []
+  },
+  {
+   "id": "C10",
+   "title": "NPC Behaviour",
+   "layer": "10 NPC behaviour",
+   "goal": "Guard, civilian, captain, VIP with schedule, camera operator, drones or dogs, crowds, comms, brakes, pacing.",
+   "playerLesson": "How guards and civilians think and react.",
+   "size": "L",
+   "status": "todo",
+   "lessons": []
+  },
+  {
+   "id": "C11",
+   "title": "Gadgets and Combat",
+   "layer": "11 Gadgets and combat",
+   "goal": "Gadget framework and all four gadget groups; take-down, weapons, lethal and non-lethal tracking.",
+   "playerLesson": "Tools: basic, ranged non-lethal, tech, weapons.",
+   "size": "L",
+   "status": "todo",
+   "lessons": []
+  },
+  {
+   "id": "C12",
+   "title": "Objectives and Missions",
+   "layer": "12 Objectives and mission",
+   "goal": "Objective types, level state machine, restart on fail, run stats, star evaluator, scripted events, caught rule.",
+   "playerLesson": "Goals, failing, stars.",
+   "size": "M",
+   "status": "todo",
+   "lessons": []
+  },
+  {
+   "id": "C13",
+   "title": "Audio",
+   "layer": "13 Audio",
+   "goal": "Sound effects and alert-reactive music as a listener layer.",
+   "playerLesson": "Hearing the game.",
+   "size": "M",
+   "status": "todo",
+   "lessons": []
+  },
+  {
+   "id": "C14",
+   "title": "UI, Menus, Saves and Settings",
+   "layer": "14 UI and persistence",
+   "goal": "Menus, chapter select, settings, saves, difficulty, loadout, results, accessibility options, credits.",
+   "playerLesson": "Menus, difficulty, loadout, saving.",
+   "size": "L",
+   "status": "todo",
+   "lessons": []
+  },
+  {
+   "id": "C15",
+   "title": "Map Editor",
+   "layer": "15 Editor",
+   "goal": "Local editor on the same map JSON: tiles, assets, zones, routes, floors, objectives, validation, test-play, verified badge.",
+   "playerLesson": "Optional editor tour.",
+   "size": "L",
+   "status": "todo",
+   "lessons": []
+  },
+  {
+   "id": "C16",
+   "title": "Campaign 1: Night Shift",
+   "layer": "16 Content",
+   "goal": "Three levels: office after hours; steal and escape.",
+   "playerLesson": "Campaign chapter 1.",
+   "size": "M",
+   "status": "todo",
+   "lessons": []
+  },
+  {
+   "id": "C17",
+   "title": "Campaign 2: Glass Tower",
+   "layer": "16 Content",
+   "goal": "Three levels: floors, vents, disguise, captain, comms; reach and escape.",
+   "playerLesson": "Campaign chapter 2.",
+   "size": "M",
+   "status": "todo",
+   "lessons": []
+  },
+  {
+   "id": "C18",
+   "title": "Campaign 3: Deep Grid",
+   "layer": "16 Content",
+   "goal": "Three levels: cameras, alarms, lockdown, tech; sabotage.",
+   "playerLesson": "Campaign chapter 3.",
+   "size": "M",
+   "status": "todo",
+   "lessons": []
+  },
+  {
+   "id": "C19",
+   "title": "Campaign 4: Gala Night",
+   "layer": "16 Content",
+   "goal": "Three levels: crowds, VIP schedule, weapons; target.",
+   "playerLesson": "Campaign chapter 4.",
+   "size": "M",
+   "status": "todo",
+   "lessons": []
+  },
+  {
+   "id": "C20",
+   "title": "Campaign 5: Last Signal",
+   "layer": "16 Content",
+   "goal": "Three levels: drones, rescue, finale.",
+   "playerLesson": "Campaign chapter 5.",
+   "size": "M",
+   "status": "todo",
+   "lessons": []
+  },
+  {
+   "id": "C21",
+   "title": "Polish, QA and Accessibility",
+   "layer": "17 Polish",
+   "goal": "Final art and UI pass, performance, balance, bot and human QA, accessibility, cross-browser.",
+   "playerLesson": "Smoother, fairer game.",
+   "size": "L",
+   "status": "todo",
+   "lessons": []
+  },
+  {
+   "id": "C22",
+   "title": "Release",
+   "layer": "18 Release",
+   "goal": "Name, legal and credits audit, hosting, release candidate, changelog.",
+   "playerLesson": "Free browser release.",
+   "size": "M",
+   "status": "todo",
+   "lessons": []
+  },
+  {
+   "id": "C23",
+   "title": "Online Sharing and Accounts",
+   "layer": "19 Post-v1",
+   "goal": "Accounts, map publishing, server replay verify.",
+   "playerLesson": "Post-v1.",
+   "size": "L",
+   "status": "todo",
+   "lessons": []
+  },
+  {
+   "id": "C24",
+   "title": "Leaderboards",
+   "layer": "19 Post-v1",
+   "goal": "Per-map leaderboards with verified runs.",
+   "playerLesson": "Post-v1.",
+   "size": "L",
+   "status": "todo",
+   "lessons": []
+  },
+  {
+   "id": "C25",
+   "title": "LLM Director",
+   "layer": "19 Post-v1",
+   "goal": "Removable director plugin: rules backend first, then local LLM, one trigger at a time. POST-V1.",
+   "playerLesson": "Post-v1.",
+   "size": "L",
+   "status": "todo",
+   "lessons": []
+  },
+  {
+   "id": "C26",
+   "title": "Local Model and Training Data",
+   "layer": "19 Post-v1",
+   "goal": "100K-500K situations from the sim and a tiny local net. POST-V1.",
+   "playerLesson": "Post-v1.",
+   "size": "L",
+   "status": "todo",
+   "lessons": []
+  },
+  {
+   "id": "C27",
+   "title": "Three.js Renderer",
+   "layer": "19 Post-v1",
+   "goal": "Second renderer behind the same interface (PLAN step 20).",
+   "playerLesson": "Post-v1.",
+   "size": "M",
+   "status": "todo",
+   "lessons": []
+  },
+  {
+   "id": "C28",
+   "title": "Steam Option",
+   "layer": "19 Post-v1",
+   "goal": "Decide free or paid; desktop wrapper, Steam features, legal review.",
+   "playerLesson": "Post-v1.",
+   "size": "L",
+   "status": "todo",
+   "lessons": []
+  },
+  {
+   "id": "C29",
+   "title": "Mobile and Touch",
+   "layer": "19 Post-v1",
+   "goal": "Touch input and small-screen UI.",
+   "playerLesson": "Post-v1.",
+   "size": "M",
+   "status": "todo",
+   "lessons": []
+  },
+  {
+   "id": "C30",
+   "title": "Click-to-Move and Isometric",
+   "layer": "19 Post-v1",
+   "goal": "Tactics-style input and isometric view.",
+   "playerLesson": "Post-v1.",
+   "size": "M",
+   "status": "todo",
+   "lessons": []
+  },
+  {
+   "id": "C31",
+   "title": "Line-of-Sight Difficulty",
+   "layer": "19 Post-v1",
+   "goal": "Hide information as a hard mode.",
+   "playerLesson": "Post-v1.",
+   "size": "M",
+   "status": "todo",
+   "lessons": []
+  },
+  {
+   "id": "C32",
+   "title": "Voice and Story",
+   "layer": "19 Post-v1",
+   "goal": "Voiced briefings, fuller story, localisation.",
+   "playerLesson": "Post-v1.",
+   "size": "L",
+   "status": "todo",
+   "lessons": []
+  },
+  {
+   "id": "C33",
+   "title": "Multiplayer",
+   "layer": "19 Post-v1",
+   "goal": "Server-authoritative shared world.",
+   "playerLesson": "Post-v1.",
+   "size": "L",
+   "status": "todo",
+   "lessons": []
+  }
+ ]
+}

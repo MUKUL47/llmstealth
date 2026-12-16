@@ -1,0 +1,299 @@
+# LLM Stealth: design so far
+
+Started 2026-12-14. An original top-down / isometric stealth game where an LLM "director" makes guards and other NPCs react in unscripted ways. Not a clone of any existing game.
+
+## Product vision (user, 2026-12-15)
+
+A free online web game, built layer by layer from the prototype:
+- Sandbox: play freely with the systems.
+- Levels and tutorials.
+- Accounts: create a map in an editor, save it, publish it; others play it.
+- Leaderboard per map: rating proportional to how much of the map a player completes within a time window.
+Still prototyping; this is the direction, not a commitment to build order.
+
+Map editor and play style (user, 2026-12-15):
+- Creators place items, NPCs and guards on a map, pick from a variety of objectives, and can stack floors.
+- Isometric, click-to-move play (tactics-game feel: click a spot, the character goes there), but real-time and more dynamic. Genre inspiration only; nothing copied from any existing game.
+- No dead levels: a creator must complete their own level before it can be submitted to the sandbox. Because the sim is deterministic per seed, the winning run can be stored as inputs + seed and replayed on the server to verify it; the reachability validator and the planner bot can add automatic checks.
+
+
+## Real build: decisions (user, 2026-12-15)
+
+- **View:** top-down, flat floor-plan style (mockup 01 "flat"). It is clearest and scales; the map is data, so a 3D renderer can be added later without changing the game.
+- **Architecture:** ECS core. Everything modular and layered: the core knows nothing about guns, tables or guards. Entity types are sandbox assets: data definitions you pick and place on the map, not code in the core. Gameplay verbs implement one Action interface; assets, actions, systems and renderers plug in as modules.
+- **Rendering:** three.js allowed; must stay swappable (2D top-down now, 3D later).
+- **First entity set:** what the prototype has (player, guards, doors, keycard, light switches, fuse box, cabinets, bodies, uniform, document, exit) plus telephone, radio, gun, table, CCTV camera, civilian and captain. Gossip later.
+- **Look:** no raw dots; real top-down art for characters and objects. Placement and art of objects in the flat style still to be improved.
+- **Process:** system design diagram and implementation plan first, shown to the user, before code.
+
+- **Design written (2026-12-15):** `docs/ARCHITECTURE.md` (layers, boundary rules, interfaces, example assets) and `docs/PLAN.md` (23 steps, one feature each; director returns at steps 21-22). Visual page: https://claude.ai/artifact/34kqka3odPC5XA9vj7Y2pK (source `docs/design.html`). Open user calls: Canvas2D first vs three.js first; own ECS vs bitECS; folder name (`game/`); floor field from day one.
+- **Steam vs free browser (user, 2026-12-15, open):** considering a paid Steam release instead of free/open source, guessing 3-4 months. The core stays pure TypeScript, so both stay possible.
+
+- **LLM is always local (user, 2026-12-15):** no cloud LLM at runtime, ever. Much later: generate about 100K-500K labelled situations from the sim to train the game's own local model; the distilled client-side net is the path. Not now.
+- **Language:** full TypeScript.
+
+- **Decisions taken (user, 2026-12-15):** Canvas2D renderer first (three.js second at step 20), own small ECS, folder `game/`, `floor` field in data from day one (always 0 for now). Step 0 started.
+
+- **Step 0 done (2026-12-15):** `game/` pnpm workspace, `packages/core` (ECS, scheduler, RNG streams, bus, commands, registry, state hash) and `packages/headless`; 11 tests green; seed 1 hash `85702291960afb58` stable, seed 2 differs. Deferred to later steps: plugin manager (step 2), `floor` field (with the first transform component), `System.after` ordering.
+
+- **Step 1 done (2026-12-15):** flat floor-plan renderer (`render-canvas2d`, cached static layer), map schema + validator (12 px tiles, 80x50 grid, walls as tile runs), `transform` with `floor` in `gameplay-base`, shared types in new `render-api`, Vite app on 127.0.0.1:8830 (`pnpm dev` in `game/`). 27 tests green; sim hash unchanged.
+
+- **Art direction (user, 2026-12-16):** style A "flat plan symbols" (strict top-down, one outline weight, uniform soft shadow, quiet furniture, colour only for people, cones and interactables) with the original shoulders-and-head characters, plus a neon hint: subtle role-coloured glow on characters, cones and usable objects only. Rejected: mixed Kenney baked furniture + sprites (mixed camera, style, scale), all-3D tilted camera, token/chunky/capsule characters. Tests in `showcase/styles/`, `showcase/chars/`, `showcase/neon/`.
+
+## Version 1 brief (user answers, 2026-12-16)
+
+- **No LLM in v1.** Classic rules-based NPCs; the director comes after v1.
+- **Roadmap:** the whole game, start to finish, step by step, in chapters; each chapter is a lesson (build it, then a game chapter that teaches it).
+- **Setting/tone:** a mix: modern corporate heist, near-future facility, light spy story between chapters; abstract puzzle levels allowed.
+- **Violence:** everything allowed (non-lethal and lethal); scoring rewards ghost and non-lethal play.
+- **Objectives:** steal and escape, reach and escape, target/VIP, rescue/sabotage.
+- **Controls:** keyboard WASD (+ mouse) and gamepad. Click-to-move and touch not in v1.
+- **Failure:** restart the level, for now.
+- **Progression:** star ratings per level, gadgets unlock per chapter, loadout choice before a level. (User also ticked "no progression": read as sandbox/editor maps have everything available.)
+- **V1 scope:** campaign + local map editor. Online sharing, accounts, leaderboards after v1.
+- **Length:** 5 chapters x 3 levels (about 1-2 hours).
+- **Visibility:** see everything (full map and cones visible), puzzle style.
+- **Map features:** multiple floors, vents and shortcuts, cameras and alarms, crowds.
+- **Audio:** sound effects and music (alert-reactive). No voice, no story text required.
+- **Release:** free in the browser.
+- **NPCs:** guard, captain, civilian, VIP target, camera operator, dogs or drones.
+- **Gadgets:** basic (throw noise, lockpick, knockout, carry body), ranged non-lethal (sleep dart, taser, smoke), tech (EMP, door camera, noise maker, radio jammer), weapons (silenced pistol, loud gun, melee).
+- **Difficulty:** easy / normal / hard modes; progress saved locally.
+- **Look:** dark neon floor plan (mockup 03 mood) with circle characters and soft glows (user, 2026-12-16; replaces the shoulders-and-head figures).
+
+## The idea
+
+Classic stealth AI is a rubber band: trigger, investigate, return, reset. Here the world stays changed. Player actions create side effects (events); a filter passes the ones that matter to an LLM director; the director orders specific NPCs; their actions create new events; chain reactions follow. Unpredictable but readable, never random and never a dead end.
+
+Mission types: reach a point, kill a target, rescue someone, escape. Later: several players in one shared world.
+
+## Working method
+
+Build in layers, like image layers. Each layer sits on the one below and can be switched off, changed and switched back on. Play each layer, cut what doesn't work, then build the next.
+
+The one base rule: **everything is an event.** Player actions and NPC perceptions are events on one bus. Later layers only listen and emit; they never reach into another layer.
+
+## Roadmap agreed 2026-12-14
+
+The system is fragile because of chain reactions, so the order is: one fixed level, a frozen small event set, brakes and automated tests, and only then the LLM, one event at a time.
+
+1. **Freeze the playground.** The current map is the one static test level: fixed rooms, doors, objects, routes and guard pairs. No new level until the LLM works here.
+2. **Freeze the event set at about 15** that layer 0 + layer 1 already emit (noise, heard, sight, spot, body_found, call, door_opened, door_locked, lights_off, power_out, body_hidden, cabinet_searched, guard_missing, disguise_suspected, disguise_blown). Add no new event types until step 5.
+3. **Brakes** (see Chain-reaction brakes): cause id + hop count on every event, one reaction per cause, decay, cooldowns, caps, final states.
+4. **Seeded soak tests** with a bot player and invariants, plus a few fixed replay scenarios as regression tests. Fix until clean with no LLM.
+5. **LLM, one event at a time.** Event filter + director + validator + fallback for one event first (body_found), measured (calls, latency, validator rejects). Then add the next event to the director's list, rerun the soak tests, repeat. Chains through the director grow one link at a time.
+6. Only then: more event types, more levels, personality, memory.
+
+## Test mission (agreed 2026-12-14)
+
+Objective on the static playground: **steal the document from the Vault and escape through the Lounge exit.** Main way in: keycard from the Office for the locked Vault door; alternative via the Workshop-to-Vault door. Win: reach the exit with the document. Lose: caught. Run stats (time, times spotted, take-downs, bodies found) compare runs. Chosen because it uses every built feature, adds no new reaction events (event set stays frozen), and the escape leg is where chain reactions bite. Alongside it, a graphics pass (floors, darkness, room labels, distinct object icons, guard state markers, legend), flat floor-plan style, all drawn in code. Speech bubbles not approved yet.
+
+Built 2026-12-14 in `prototype/layer1.html` ("Mission" checkbox). Document in the Vault; exit is a green floor zone in the Lounge bottom wall (wall not cut, so layer 0 stays identical). Win freezes the game with stats; caught stays the only lose state. Only new events: `objective_taken`, `mission_won`. Gaps: you reach the exit zone rather than walk out; legend "?"/"!" small; guard labels can overlap a wall switch.
+
+## Layer 2 director, first cut (agreed 2026-12-14)
+
+LLM director for one event only (`body_found`), in `prototype/layer2.html` plus a local Node server in `director/` (the API key never goes in the page). The game writes the history from bus events; code builds a 3 to 4 option shortlist; the LLM only picks one (structured output: pick, radio line, reason); the validator dry-runs it; fail twice, timeout or server down means the hard-coded default. Minimal brakes for this event only: one call per body, about 20 s cooldown, one call in flight. Mock mode for free testing. Model: **`claude-haiku-5-5`**, the cheapest, chosen by the user because the context is tiny; it is one env var (`DIRECTOR_MODEL`) to compare others later. This runs ahead of the full brakes and soak tests, which still come before more events go to the director.
+
+Built 2026-12-14. Files: `prototype/layer2.html` (checkbox "Layer 2 (director)", Director panel), `director/` (`server.mjs` on 127.0.0.1, `lib.mjs`, `test.mjs`). Run: `npm run mock` (free) or `npm start` (real, needs `ANTHROPIC_API_KEY` or `ant auth login`). Traits as fixed words: G1 careful, by-the-book; G2 jumpy, loud; G3 lazy, curious; G4 veteran, calm. Shortlist: restore lights/power, one guard searches the next room, lock nearest door + post a guard, two guards sweep; "everyone holds and radios" always last. Player position is never sent. A director lock uses a guard-only key. Tested only against the mock; the real API path and prompt caching are unmeasured. Gaps: posted guard stays posted all mission; sweep pair can include the finder.
+
+Backend (2026-12-14): `npm start` now uses the user's logged-in Claude Code (one long-lived `claude -p` process, Haiku, no tools, recycled every 20 turns) so no API key is needed; `npm run start:api` keeps the SDK path. Measured warm calls 1.35 to 2.5 s, clean JSON 8/8. Finding: in both real game runs the director picked "everyone holds" because base rules had already put every guard on alert, which removes most options. The shortlist needs options that make sense for alert guards.
+
+Layer 2, second build (2026-12-14): director orders stick (driven by layer 2 through `hook.drive`; post 60 s, hold 30 s, sweep/search until the room is covered, restore until fixed, 90 s cap; only seeing the player or a new body interrupts, then the order resumes). Once any body is known, guards end in a lasting `wary` state (magenta, 1.5x suspicion, no route pauses) instead of calm. "Known" is a property of the body, so one body gives one alarm. Five director triggers: body found, guard missing, power out (fuse box), door left open, disguise suspected; one call per cause, shared 15 s cooldown, one in flight, skipped ones logged. New options: post at exit, post at document, pair sweep toward the Vault, check cabinets in a room; positional options come first when 2+ guards are alert. "Director decisions" list in the panel. Real Haiku (4 calls, 2.5 to 3.6 s): body found -> pair sweep; power cut -> restore; door left open -> single search; disguise suspected -> hold.
+
+Next (agreed 2026-12-14): distill the director into a tiny client-side model. Bot plays headless and logs situations; rule labels first to prove the pipeline; then 2,000 Haiku labels (effort medium, 25 per batch, through the CLI) plus a 100-situation single-vs-batch check; small net trained on CPU; agreement measured on held-out data and on hand-made scenarios; "tiny model" option in the game.
+
+Distillation result (2026-12-14, `distill/`): bot made 4,822 situations from 1,331 headless games in 68 s; 2,486 kept (2,000 train, 486 held out). Rule labels: tiny net 98% (pipeline sound). Haiku labels (medium, 25 per call, 208 CLI calls, about $0.48 at list price): batching costs nothing (82% batch vs single, same as Haiku's own 81% run-to-run agreement). Tiny net (48 inputs, 32 hidden, 1,601 params, 9.9 KB, ~10 µs/decision) agrees with Haiku 74.7% on held-out data (500 lines 70.8%, 2,000 lines 74.5%); baselines: first option 47%, rule labeler 47%, always hold 9%. Hand-made scenarios: tiny 9/15, Haiku 14/15; the tiny net fails on combinations the bot rarely makes. Playable in the game via "Answers from: tiny model", no server. Limit is label noise and data coverage, not model size.
+
+Difficulty tune (layer 1 and 2, only with Layer 1 on): vision x1.1, suspicion x1.2, G2 pauses 4 s at the Vault door D5 each lap. A scripted win still works (take G2 down during the pause).
+
+## Planner playtest (2026-12-14, `playtest/`)
+
+Bot with full knowledge and time-aware A* (avoids predicted cones) played 8 strategies x 5 seeds on layer 1 and on layer 2 with the tiny model, plus 1 seed each with real Haiku (about 5 calls). The game has no randomness, so seeds only shift start timing.
+- Win rate layer 1 vs layer 2 tiny: ghost 100/100, back door 80/20, distraction 80/80, take-downs 60/20, hidden bodies 20/80, lights 20/40, disguise 100/80, reckless 0/0. Haiku seed 1: 7 of 8 won (reckless caught).
+- The director changed the outcome in 12 of 40 tiny-model runs (both directions): a post at the exit caught a back-door player; a post at the document pulled a patrol away and let a hidden-bodies player escape. 15 runs had no decision.
+- No stuck guards, softlocks or unreachable exits; at most 3 decisions per run.
+- All 4 suspected bugs confirmed: (a) guard_missing fires for a body already known (check only looks at the partner's own knowledge); (b) the shared cooldown drops power_out, body_found and disguise_suspected for good (cause id stays used); (c) post ends at exactly 60 s and hold at exactly 30 s; (d) history keeps resolved lines (door closed again, power restored).
+- The ghost route is solved 100% with or without the director: the mission is too easy for a careful player.
+
+## Bug fixes + seeded randomness (2026-12-14)
+
+All 4 playtest bugs fixed: (a) no guard_missing once anyone knows the body (layer 1 and 2); (b) a pending queue of max 3 triggers ordered body_found > disguise_suspected > power_out > guard_missing > door_open, sent after the cooldown if still relevant, else dropped with a reason; (c) posts 45 to 80 s, holds 20 to 40 s, +15 s per new trigger, 90 s cap; (d) resolved history lines dropped from the snapshot. Seeded RNG (mulberry32, `?seed=N`, Reset keeps the seed, only with Layer 1 on): guard pauses +-30%, guard speed +-8%, G2 Vault-door pause 3 to 5 s, order lengths. Determinism verified (same seed replays exactly; Layer 1 off unaffected).
+
+Playtest v2 (`playtest/results/v2*.jsonl`): win rates dropped (ghost 80% on layer 1, 60% with the tiny director) because patrols now vary; the old fixed patrols overstated how easy the mission is. The director still flips the outcome in 10 of 40 tiny-model runs, both ways (posts at the document or exit hurt the player; restores and pulled patrols help). Skipped triggers fell from 6 to 1. The tiny model's inputs are unchanged (still counts resolved history), so no retrain; it now also sees late queued triggers it was never trained on.
+
+## 3D version (2026-12-14, `prototype/game3d/`)
+
+Run `cd prototype/game3d && node serve.mjs`, open http://127.0.0.1:8812/. Same sim as `layer2.html` (logic copied unchanged; only drawing and input mapping replaced), three.js r187, orthographic camera at exactly 45 degrees so screen WASD maps to the sim's 8 key directions, click raycast to the floor for throws. Assets: Quaternius Modular SciFi MegaKit, Universal Base Characters, Universal Animation Library (all CC0; skeletons match by bone name, no retargeting). The view only reads sim state, so determinism holds across renderers (9 scripted runs and a 3600-tick trajectory identical to the 2D page). Gaps: base characters are in underwear, so suits are a one-colour shader repaint; bald heads; no sofa/desk in the kit (stretched chests); Lounge floor pale; markers small at default zoom; only tested in headless SwiftShader, not on a real GPU.
+
+## First-person test (2026-12-14, `prototype/game3d-fpv/`)
+
+Run `cd prototype/game3d-fpv && node serve.mjs`, open http://127.0.0.1:8813/game3d-fpv/. Same sim; view and input only (about 200 lines). Head-height camera, pointer-lock mouse look, WASD relative to view snapped to the sim's 8 directions with error carry-over, crosshair interaction by raycast, throw at the crosshair floor point, exposure meter, guard markers hidden behind walls, edge arrows, minimap on M. Off: 8-direction movement dithers off-axis (true analog needs a sim change), dark rooms only dimmed, plain ceiling plane, guards small at distance, pointer lock untested headless.
+
+## Look tests (2026-12-14)
+
+- Art direction mockups (2026-12-15): nine top-down styles of the same moment, drawn in code (generator `artifact/designs/gen.html`, notes `artifact/designs/notes.json`): flat, blueprint, noir neon, paper sketch, pixel, three-quarter, isometric 2D, monochrome ink, tactical HUD. Published as the "Designs" tab of the private artifact https://claude.ai/artifact/PzP6cqGexocvHmarrtkwv2 (page source: `artifact/index.html`, which is layer 0 plus the tab). Strongest by the agent's eye: noir neon, blueprint, paper sketch, monochrome ink, tactical HUD; isometric 2D weakest without cut-away walls.
+- First-person mockups (2026-12-15): eight looks from the player's eyes (`artifact/designs-fpv/`, generator `gen.html`), added under the Designs tab. Read best: tactical HUD (labels), paper sketch, monochrome ink, noir neon; pixel weakest. In plain first person nothing behind or beside you is visible; only labels or a minimap show where a guard looks.
+- User verdict (2026-12-15): isometric is more confusing than top-down; top-down is clearest but feels like cheating because you see everything. Direction under discussion: keep top-down, take away information instead (player line of sight hides rooms and guards, remembered layout, sound ripples for unseen guards, close camera, fewer hints on harder difficulty).
+
+- `prototype/style-kenney.html`: current map with the Kenney top-down shooter sprites (CC0). Verdict: meh (orange on orange, no thin walls, tiny objects).
+- `prototype/style-3d/` (run `node serve.mjs`, port 8810): three.js, orthographic isometric-like camera, Quaternius Modular SciFi MegaKit + Kenney Furniture Kit (both CC0), cut-away walls, shadows, a lamp-lit dark Vault, capsule placeholders for characters. Waiting on Quaternius Universal Base Characters + Universal Animation Library for animated people. Rendering only; no game logic.
+
+## Layers
+
+| # | Layer | Status |
+|---|---|---|
+| 0 | Map, player, 4 guards, vision and hearing, event bus, classic states (calm, suspicious, investigating, alert, returning) | prototype done: `prototype/index.html` |
+| 1 | Objects and more side effects, one feature at a time. Doors first; lights, bodies, missing people, disguises later | first cut done: `prototype/layer1.html` (doors, lock+keycard, lights, bodies+cabinets, missing guard, disguise) |
+| 2 | Event filter + LLM director giving orders from a small action list, through the validator | |
+| 3 | Chain reactions with limits, pacing meter | |
+| 4 | Per-NPC memory | |
+| 5 | Multiplayer (server-authoritative) | |
+
+## Base layer prototype (layer 0)
+
+- File: `prototype/index.html`, single file, no libraries. Published as a private artifact: https://claude.ai/artifact/PzP6cqGexocvHmarrtkwv2 (the original copy also sits in `../stealth-proto/`).
+- Controls: WASD/arrows walk, Shift run (loud), C crouch (silent), click inside the dashed ring to throw, E/Space next to an unaware guard to take down. Speed 0.25x / 0.5x / 1x, Pause, Step, Reset; toggles for cones, hearing, noise rings. Side panel: auto-ticking checklist and event log.
+- Bus: `window.stealthBus.on(type, fn)`, `.emit(type, payload)`, `on('*', fn)` for everything. Event types: `noise`, `heard`, `sight`, `spot`, `lost_sight`, `state`, `kill`, `kill_witnessed`, `body_found`, `call`, `respond`, `arrived`, `throw`, `caught`, `tick`, `check`, `reset`.
+- The 6 base behaviours all work: walk behind a guard (nothing), run nearby (heard, turns), stand in a cone (suspicious then alert), throw (guard checks the spot), take-down seen (alert, calls others), take-down unseen (nothing until the body is found).
+- Known gaps, some on purpose: throws behind walls often unheard; a seen take-down only ticks if a third guard is in call range; Workshop bodies need a lure; called guards don't call others; noise alone never causes full alert; phone layout unconfirmed.
+
+## Layer 1, step 1: doors
+
+- File: `prototype/layer1.html` (copy of layer 0 plus doors; `index.html` untouched). Checkbox "Layer 1 (doors)" switches the layer off live and gives back layer-0 behaviour. Scope cut by the user on 2026-12-14: one minimal feature per step, no LLM work yet.
+- Six doors in existing wall gaps. Normally open: D1 (Office to Corridor), D4 (Workshop). Normally closed: D2 (Office to Storage), D3 (Lounge, player start), D5 (Vault from Corridor), D6 (Workshop to Vault, on G4's route). No locks or keycards yet.
+- A closed door blocks movement and sight and muffles sound. E/Space next to a door opens or closes it (a take-down in reach wins). A door won't close on someone standing in it.
+- Guards open a door when their path crosses it and shut a normally closed door behind them. A calm guard who sees a normally closed door left open gets suspicious, checks it and shuts it.
+- New events: `door_opened`, `door_closed`, `door_refused`, `notice` (generic "go look at this spot" order for upper layers). Own checklist L1.1 to L1.5.
+- Known gaps: "sight blocked by door" check not hit in automated tests; take-downs ignore doors; guard walking away from an occupied doorway leaves it open and it then counts as left open.
+
+## Layer 1, step 2: the rest of the first brief (2026-12-14)
+
+Same file, each feature with its own checkbox, checklist group and help line; master "Layer 1" off gives pure layer 0.
+
+- **Lock and keycard:** D5 (Vault from Corridor) locked; keycard by the Office desk (walk over or E). Player relocks D5 on close while holding the card. Guards carry all keys and relock behind them.
+- **Lights:** switches in Office, Lounge, Workshop; fuse box in Storage cuts Corridor, Workshop, Vault. Guards see 40% as far into a dark room. A calm guard nearby goes to fix it (suspicious/investigating, never alert).
+- **Bodies and cabinets:** hold F to drag (45% speed, drag noise even when crouched). E at an empty cabinet hides the body (C1 Lounge, C2 Workshop, C3 Vault). Investigating guards search the nearest cabinet within 170px (each cabinet once per 20 s); a body found there alerts as normal.
+- **Missing guard:** partners G1+G3, G2+G4. 15 s after a take-down the partner reports `guard_missing`, walks to the victim's route point and stays warier for good (hearing +25%).
+- **Disguise:** E at an unhidden body takes the uniform. Guards ignore the disguised player at a distance; suspicion builds within 80px or when running/crouching, 0.5 = comes to look, 1.0 = blown, alert. A seen take-down blows it at once. Finding a stripped body makes guards stricter for the rest of the run.
+- Known gaps: "sight blocked by door" check still not scripted; dark cone drawing stops early (display only); alert guards ignore a disguised player; player can't hide in cabinets; fixed partner pairs (if both are down nobody notices); "sees player" log lines still show while disguised.
+
+## Chain-reaction brakes (2026-12-14)
+
+The user's worry: even a tiny scenario sets off endless chains (door open, guard suspicious, tells others, more doors, more alert). Brakes, all in plain rules, built before any LLM:
+
+1. **Every reaction carries a cause id and a hop count.** An event caused by an event caused by ... stops spreading after 2 to 3 hops (gossip of gossip dies).
+2. **One reaction per cause.** A guard reacts to the same cause (this door, this missing guard) only once; repeats are dropped.
+3. **Everything decays.** Suspicion, alert level and rumours fade over time; nothing only goes up.
+4. **Cooldowns.** An NPC who just reacted ignores new minor events for a while.
+5. **Caps.** At most N NPCs react to one event; at most N active investigations at once; the pacing meter (0 to 3) blocks escalation when high.
+6. **Hard stop states.** A guard who finishes checking something reaches a final state ("checked, nothing") and the chain ends there.
+
+Bugs from runaway chains are expected; the checklist and event log (with cause ids) are how we spot them.
+
+**Testing chains (soak runs).** Event combinations grow too fast to test by hand. Run the game headless thousands of times with a seeded random bot player and check invariants after each run: no chain deeper than the hop limit, alert always decays back to calm within a set time, no guard stuck in one state, events per second stay under a cap, the player can still reach the objective and an exit. Any failure prints its seed, and the same seed replays the exact run.
+
+## Architecture decisions
+
+1. **LLM as director, not per-NPC brain, never frame-by-frame.** Hard-coded rules run every tick (perception, movement, reflexes). The director picks from a fixed list of hard-coded actions for specific NPCs, with a one-line reason per order. LLM answers take 0.5 to 3 s; the game ticks 10 to 60 times a second.
+2. **Validator before every order.** It does not judge whether the move is good, only that it breaks no fixed rule:
+   1. Shape: action exists, the NPC's role allows it, the target exists.
+   2. Preconditions in the current state: reachable, object usable.
+   3. Dry run on a copy of the world, then invariants: the player can still reach the objective and at least one exit (pathfinding, locked doors as walls, keys and vents count); pacing budget holds; at most about 3 permanent changes per mission.
+   4. Pass: execute. Fail: reason back to the LLM. Two fails: the NPC uses its hard-coded default.
+3. **No dead ends:**
+   - Pacing meter above the director (alert level 0 to 3, always decays; calm phases allow only calming actions).
+   - Temporary changes expire (a lockdown lasts about 2 minutes); permanent ones are rationed.
+   - Every director action has a player counter (lock door / keycard or vent; extra guard / distraction; guard on body / bigger distraction elsewhere; question disguise / switch or avoid). No counter, not in the list.
+   - Pseudo-random: low LLM temperature, code shortlists 3 to 5 valid actions, a seeded RNG picks. Same seed and inputs replay the same game.
+   - The endgame is the mission (success, escape, failure); only a few consequences carry to the next mission.
+4. **Readable surprises.** No reset to normal; the director reads each event with its history; big changes are telegraphed (radio line, regrouping, door locking).
+5. **LLM budget.** Call only on filtered events that matter, only for NPCs near a player, one call per squad, fixed rules and action list as a cached prompt prefix, short ranked memory summary, small model for routine and big model for rare plans, hard cap per tick, events fade with distance and time, NPC cooldowns. Rough estimate: naive 40 NPCs every 3 s is about 13 calls/s per match; with these rules about 0.5 to 1/s. Measure calls per match per minute in the layer-2 prototype.
+6. **Stack.** Simulation in engine-free TypeScript (ECS with `bitecs` or `miniplex`), Phaser only for drawing, input, tile maps and camera, a pathfinding library (`easystarjs` or a navmesh plugin). For multiplayer the server is authoritative: world, brains and LLM calls run in Node; clients get only what they can see. Plain canvas is fine for throwaway layer tests. Godot only if it later becomes a standalone desktop game.
+7. **Context is pushed, not looked up.** The game server owns all state and sends each director call a compact snapshot (event, nearby NPCs, traits as words, short memory, 3 to 5 shortlisted actions). One stateless request, one answer, done. No MCP or tools for the LLM to query the world, no agent loop, no open socket or chat session per NPC. Tool lookups would add 0.5 to 3 s each and can loop; the shortlist, validator and hard-coded fallback stop repeats.
+8. **Stages as context zones (user idea, 2026-12-14).** One map, split into stages (areas). Like camera culling in rendering, only the stage the player is in plus its neighbours (the buffer) is "hot": its NPCs can get director calls and its events go into the snapshot. Far stages run cheap hard-coded rules only (or freeze) and get no LLM calls. Things that cross a boundary (alarm, gossip, a guard walking over) pass as a one-line summary event. When the player enters a stage, its NPCs get a short catch-up summary of what changed. The stage is also the natural unit for the snapshot size and the call budget.
+
+## Entity model
+
+Everything is an entity: an id plus components. Systems run each tick over entities with certain components.
+
+**Map (layer 0):** tiles (walkable or wall, loud or quiet floor), doors (open, closed, locked, key id), zones (public or restricted, light level, roles allowed), hiding spots (capacity), exits.
+
+**Components:** Transform, Interactable (actions others can do with it), Perceivable (visibility, noise), Vision/Hearing, Inventory, Health (alive, knocked out, dead), Role, Personality, Memory.
+
+**Objects:**
+
+| Object | Attributes | Actions (P player, N NPC) | Events |
+|---|---|---|---|
+| Door | open/closed/locked, key id | open, close, lock, unlock, peek (P, N) | `door_opened`, `door_locked` |
+| Light switch / bulb | on/off, zone | switch, break (P, N) | `lights_off` |
+| Fuse box | zone | cut power (P), repair (N) | `power_out` |
+| Telephone | ringing | call (N), ring as lure (P), cut line (P) | `phone_ring`, `call_made` |
+| Radio | channel | call (N), jam (P) | `radio_call` |
+| Can / bottle | throwable | pick up, throw (P) | `noise` |
+| Gun | ammo, loudness | aim, shoot, pick up (P, N) | `gunshot` |
+| Cabinet / closet | capacity 1 | hide, hide body (P), search (N) | `hidden`, `body_hidden` |
+| Table | | hide under (P), place item (P, N) | |
+| Body | who, found | drag, hide (P), search (N) | `body_found` |
+| CCTV camera | cone, on/off | watch (Watcher), disable (P) | `sight` to Watcher |
+| Keycard | door id | use, pick up (P, N) | |
+| Uniform | role | wear (P) | |
+
+**NPC roles:**
+
+| Role | Routine | Sees | Can do | Reports to | Goal |
+|---|---|---|---|---|---|
+| Civilian / worker | work loop | normal | notice, gossip, flee, report | nearest guard | do the job, stay safe |
+| Guard | patrol route | normal | investigate, chase, call, lock, search | captain | protect zone |
+| Captain | supervises | normal | command guards, lockdown, question disguises | Director | protect VIP |
+| Target / VIP | own schedule | normal | flee to safe room, call guards | captain | survive |
+| Watcher (camera operator) | at monitors | all camera feeds | report, raise alarm | captain | spot intruders |
+| Gossip / informant | wanders | normal | spread rumours fast, report | anyone | talk |
+| Director ("god") | none, no body | filtered events | orders to any NPC, only through the validator | | tense but solvable game |
+| Protagonist | | normal | almost every action | | objective, then escape |
+
+**Personality traits (0 to 1 per NPC):** vigilance (suspicion speed), curiosity (investigate or ignore), courage (fight, or flee and call), discipline (follow orders or slack), chattiness (info spread), grudge (memory length). Code uses the numbers; the LLM reads them as text.
+
+**Action set:** about 40 to 50 stealth actions per guard is the sweet spot; start with 12: patrol, idle, turn to sound, step closer, go to noise, search area, check body, call nearby guard, radio report, chase, raise alarm, return to route. Groups: routine (~7), noticing (~5), investigating (~8), communicating (~6), responding (~8), social/disguise (~6), recovering (~4). Per event usually 1 to 3 NPCs react with 1 to 2 actions each; chains run 2 to 5 steps.
+
+## Legal (not legal advice)
+
+Mechanics and genre are free to use. Stay away from other studios' names, character looks, art, levels, music, story and code. Before selling: have a games/IP lawyer check NPC memory against Warner Bros.' "Nemesis system" patent.
+
+## Prior art (2026-12-14 search)
+
+Nobody found doing LLM-directed guards in a stealth game with multiplayer and chain reactions. Closest: NVIDIA/Inworld Covert Protocol demo, NVIDIA ACE autonomous characters (inZOI, NARAKA), Personica AI Unreal plugin (LLM suggests, developer layer applies), Life of an NPC, Wanderfolk, AliveNpcs (Stardew mod). Their lessons: memory/context is the first limit on NPC count; small models work with good prompts; latency and keeping the LLM inside game rules are the other big problems.
+
+## Related records
+
+software-learnings: L-GAME-01 to L-GAME-20 (`references/13-game-npc-llm.md`), L-LAW-05 (NPC-memory patent).
+
+## Parallel content tracks (user, 2026-12-16)
+
+Four tracks run next to the engine chapters: art and visual style (`packs/art`), sound and music (`packs/audio`), UI and menus (`packs/ui`), story and level briefs (`content/story`). The user's main requirement: it must scale. So every track writes data, never per-item code: a manifest, one file per item with a stable id that matches asset, level and objective ids, one generic player/drawer per track, and a plain node validator that rebuilds the manifest. Adding an icon, sound, level brief or chatter line means adding one file. The engine plugs these packs in later (art pack in C04, audio in C13, UI in C14, levels in C16–C20). Each track delivers a first slice for review before going on.
+
+## Art feedback, slice 1 (user, 2026-12-16)
+
+- Vision cones: translucent fill only, no outline.
+- Player is green; civilians get another colour.
+- Maps are bigger than one screen; the camera follows the player, centred on them. This lets maps grow much larger.
+- Guard states idle, suspicious, alert, knocked out and hidden are approved as drawn. Default glow stays 0.5.
+
+## Team and story direction (user, 2026-12-16)
+
+- The project runs as a team of manager agents under the orchestrator (see team/TEAM.md): producer, tech lead, game designer, level designer, art, UX and audio directors, narrative lead, QA lead. Own light team; role ideas borrowed from the BMAD method, nothing installed. Managers decide small things in their area; anything the player sees or feels goes to the user. At most 3 agents run at once.
+- Story: a real background story. The player is an operative of a private agency who receives contracts; each level is a contract; each chapter revolves around a task and ends with a twist. Structure only is borrowed from the genre; all names and content stay original.
+
+## Orchestrator rulings (2026-12-16)
+
+- The frozen event set above applies to the prototype's LLM-director plan only. In the real build, each new event type is added in the chapter that builds the system emitting it, with a schema entry and a test.
+- Per-level star variants (noAlarm "allow", a capture flag on nonLethal and ghost, at most 2 extra stars per level) are approved and scheduled for C12 Objectives and Missions.
+- QA audit (team/qa/AUDIT-2026-12-16.md) findings F1–F5 and F7 are fixed in a hardening lesson C02.H1 right after C02.L6, before C02.L7, because every later chapter builds on the test and hash guarantees. The state hash will gain the root RNG state and the next entity id, so the golden sim hash changes once, on purpose.
+
+## Owner answers (2026-12-16)
+
+- Story: go with the narrative lead's recommendations (agency Halyard Office, the player chooses the ending, Lantern an ally who leaves things out); the narrative lead picks the final title and company name. The story must have soul and never be bland.
+- Rules: all recommended options. Caught = an alerted guard touches you or keeps sight past a grace time (3 s easy, 1.5 s normal, 0 hard). Knocked-out guards wake after about 90 s unless hidden, then search. One best-stars record per level plus a "hard clear" badge. Kills cost only the ghost and non-lethal bonuses. Contract fees count for score only (no shop). Drones, not dogs. All of it stays configurable.
+- Default glow 0.2: a little glow, no more. Vent icon becomes a grille with diagonal slats. Gamepad prompts use neutral shapes. No coverage tool for now.
+- The project will go to git: a root .gitignore covers dependencies, build output, compiled files next to sources, secrets and caches.
+- C02.H1 done: the golden sim hash is now 95abae818554ce40 for seed 1 and 4307f4685fa8d9e9 for seed 2 (the hash now covers the root RNG state and the next entity id). Tests use Node 22 (game/.nvmrc) and run the TypeScript sources only.
+- Excluded from git (local only): distill/*.jsonl and the 3D test assets and vendor libs in prototype/game3d and prototype/style-3d.

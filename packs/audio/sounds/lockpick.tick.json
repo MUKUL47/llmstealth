@@ -1,0 +1,9 @@
+{
+  "id": "lockpick.tick", "category": "gadget", "tags": ["lockpick", "interaction", "quiet"],
+  "description": "One tiny pin click; the game plays it repeatedly while picking.", "gain": [0.45, 0.6], "pitchSemis": [-3, 3], "maxVoices": 3,
+  "layers": [
+    { "type": "osc", "wave": "square", "freq": [2200, 3200], "freqEnd": 1600, "gain": 0.3, "pan": [-0.2, 0.2], "env": { "a": 0.0005, "d": 0.008, "r": 0.004 } },
+    { "type": "noise", "noise": "white", "gain": 0.3, "env": { "a": 0.0005, "d": 0.012, "r": 0.004 }, "filter": { "type": "highpass", "freq": 4000 } },
+    { "type": "osc", "wave": "sine", "freq": [900, 1100], "gain": 0.12, "delay": 0.006, "env": { "a": 0.001, "d": 0.03, "r": 0.01 } }
+  ]
+}

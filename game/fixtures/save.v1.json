@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "kind": "save",
+  "campaignProgress": {
+    "campaignId": "test-campaign",
+    "levels": {
+      "test-level": {"bestStars": ["ghost"], "bestScore": 1200, "bestTimeTicks": 5400, "completedAt": "2026-12-16T10:05:00.000Z"}
+    }
+  },
+  "unlockedGadgets": ["smoke", "coin"],
+  "loadout": ["smoke"],
+  "settings": {
+    "audio": {"master": 0.8, "music": 0.5, "sfx": 1},
+    "glow": 0.6,
+    "inputMode": "keyboard",
+    "difficulty": "normal",
+    "language": "en"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "llm-stealth-director",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Local director server for the stealth prototype layer 2",
+  "scripts": {
+    "start": "node server.mjs",
+    "start:api": "DIRECTOR_BACKEND=api node server.mjs",
+    "mock": "DIRECTOR_MOCK=1 node server.mjs",
+    "test": "node test.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0"
+  }
+}

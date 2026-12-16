@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>C illustrated</title>
+<style>
+html,body{margin:0;background:#2a211d}
+canvas{display:block}
+.cap{height:40px;line-height:40px;padding:0 24px;color:#f1e6d0;font:italic 16px/40px 'Z003','URW Bookman',serif;background:#2a211d}
+.cap b{display:inline-block;width:26px;height:26px;line-height:26px;text-align:center;border-radius:4px;background:#f0a81c;color:#2a211d;margin-right:12px;font-style:normal;font-family:'DejaVu Sans',sans-serif;font-size:15px}
+</style></head><body>
+<canvas id="c" width="1400" height="860"></canvas>
+<div class="cap"><b>C</b>Illustrated: ink line of varied width, gouache washes with grain, one light from the top left, straight-down view.</div>
+<script type="module">
+import { buildItems, W, H } from './scene2d.js';
+const S = 120;
+const PAL = {
+  ink:'#2b2220', floorO:'#ecd8b0', floorC:'#d6d3bd', wall:'#76604f',
+  furn:'#cdb48f', furn2:'#a89073', screen:'#4a4a52', paper:'#f6efde', pot:'#b5694a', leaf:'#7f9a62',
+  rug:'#9bb0b0', rugLine:'#6f8a8c', skin:'#efc5a0', hair:'#4a3426', under:'#eadfc9',
+  player:'#2c64c8', guard:'#c8372d', cap:'#7a1f1a', civ:'#2e9a7c', uniform:'#a82f27',
+  amber:'#f0a81c', amberSoft:'rgba(240,168,28,.25)', cone:'rgba(200,55,45,.3)', coneEdge:'#c8372d'
+};
+// Seeded so every render is identical; draw order is fixed, so the sequence is stable.
+let seed = 20240611;
+const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const R = (a, b) => a + (b - a) * rnd();
+
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const ox = (1400 - W * S) / 2, oy = (860 - H * S) / 2;
+const px = p => [ox + p[0] * S, oy + p[1] * S];
+const mix = (hex, k) => { const n = parseInt(hex.slice(1), 16); const f = v => Math.max(0, Math.min(255, Math.round(v * k)));
+  return `rgb(${f(n >> 16)},${f(n >> 8 & 255)},${f(n & 255)})`; };
+
+// Wobble: subdivide edges and nudge points so straight edges read as hand-drawn.
+function wobble(pts, closed = true, amt = 1.1) {
+  const out = [], n = pts.length, m = closed ? n : n - 1;
+  for (let i = 0; i < m; i++) {
+    const a = px(pts[i]), b = px(pts[(i + 1) % n]), len = Math.hypot(b[0] - a[0], b[1] - a[1]), k = Math.max(1, Math.ceil(len / 28));
+    for (let j = 0; j < k; j++) { const t = j / k; out.push([a[0] + (b[0] - a[0]) * t + R(-amt, amt), a[1] + (b[1] - a[1]) * t + R(-amt, amt)]); }
+  }
+  if (!closed) out.push(px(pts[n - 1]));
+  return out;
+}
+const trace = (c, p, close = true) => { c.beginPath(); p.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); if (close) c.closePath(); };
+
+function ink(p, close, col = PAL.ink, w = 2.7) {
+  ctx.strokeStyle = col; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  // Width varies per segment (pressure); second faint pass offsets slightly like a re-traced line.
+  let width = w;
+  for (let pass = 0; pass < 2; pass++) {
+    ctx.globalAlpha = pass ? .35 : .95; const dx = pass ? R(-.8, .8) : 0, dy = pass ? R(-.8, .8) : 0;
+    const q = close ? [...p, p[0]] : p;
+    for (let i = 1; i < q.length; i++) {
+      width += R(-.35, .35); width = Math.max(w * .65, Math.min(w * 1.35, width));
+      ctx.lineWidth = pass ? width * .6 : width; ctx.beginPath(); ctx.moveTo(q[i - 1][0] + dx, q[i - 1][1] + dy); ctx.lineTo(q[i][0] + dx, q[i][1] + dy); ctx.stroke();
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+function wash(p, col) {
+  const isRgba = col.startsWith('rgba');
+  trace(ctx, p); ctx.save();
+  if (isRgba) { ctx.fillStyle = col; ctx.fill(); ctx.restore(); return; }
+  ctx.fillStyle = mix(col, .8); ctx.fill(); ctx.clip();
+  // Light from top-left: lighter wash shifted up-left leaves a darker rim on the lower-right edges.
+  ctx.translate(-3.2, -3.2); trace(ctx, p); ctx.fillStyle = col; ctx.fill(); ctx.translate(3.2, 3.2);
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const [x, y] of p) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  const area = (x1 - x0) * (y1 - y0);
+  for (let i = 0; i < Math.min(14, 2 + area / 5000); i++) { // uneven pigment blotches
+    ctx.fillStyle = rnd() < .5 ? 'rgba(255,255,255,.10)' : 'rgba(60,35,20,.07)';
+    ctx.beginPath(); ctx.ellipse(R(x0, x1), R(y0, y1), R(8, 40), R(6, 30), R(0, 3), 0, 7); ctx.fill();
+  }
+  for (let i = 0; i < Math.min(260, area / 90); i++) { // paper grain
+    ctx.fillStyle = rnd() < .5 ? 'rgba(255,250,235,.28)' : 'rgba(70,45,30,.16)';
+    ctx.fillRect(R(x0, x1), R(y0, y1), R(.8, 2), R(.8, 2));
+  }
+  ctx.restore();
+}
+
+// paper
+ctx.fillStyle = '#f2e9d6'; ctx.fillRect(0, 0, 1400, 860);
+for (let i = 0; i < 26; i++) { ctx.fillStyle = `rgba(${rnd() < .5 ? '190,160,110' : '255,255,245'},.03)`;
+  ctx.beginPath(); ctx.ellipse(R(0, 1400), R(0, 860), R(60, 200), R(40, 140), R(0, 3), 0, 7); ctx.fill(); }
+for (let i = 0; i < 5000; i++) { ctx.fillStyle = rnd() < .5 ? 'rgba(120,90,60,.10)' : 'rgba(255,255,255,.35)'; ctx.fillRect(R(0, 1400), R(0, 860), R(.8, 1.8), R(.8, 1.8)); }
+
+const off = document.createElement('canvas'); off.width = 1400; off.height = 860; const octx = off.getContext('2d');
+const items = buildItems();
+const rectPts = ([x, y, w, h]) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+
+function shadowPass(group) {
+  octx.clearRect(0, 0, 1400, 860); octx.fillStyle = '#000'; let any = false;
+  for (const i of group) { if (!i.shadow) continue; any = true;
+    (i.t === 'walls' ? i.rects.map(rectPts) : [i.pts]).forEach(p => { trace(octx, p.map(px)); octx.fill(); }); }
+  if (!any) return;
+  // Tinted brown wash instead of grey, soft but not as blurry as a render.
+  const t = document.createElement('canvas'); t.width = 1400; t.height = 860; const tc = t.getContext('2d');
+  tc.drawImage(off, 0, 0); tc.globalCompositeOperation = 'source-in'; tc.fillStyle = '#4b2f22'; tc.fillRect(0, 0, 1400, 860);
+  ctx.save(); ctx.globalAlpha = .3; ctx.filter = 'blur(2.5px)'; ctx.drawImage(t, 5, 6); ctx.restore();
+}
+
+function draw(i) {
+  if (i.t === 'poly') {
+    const p = wobble(i.pts, true, i.ink === false ? .6 : 1.1); wash(p, PAL[i.fill]);
+    if (i.fill === 'floorO' || i.fill === 'floorC') { // faint pencil floorboards
+      ctx.save(); trace(ctx, p); ctx.clip(); ctx.strokeStyle = 'rgba(90,60,35,.13)'; ctx.lineWidth = 1.3;
+      for (let y = oy; y < oy + H * S; y += 0.45 * S) { ctx.beginPath(); ctx.moveTo(ox, y + R(-1, 1)); ctx.lineTo(ox + W * S, y + R(-2, 2)); ctx.stroke(); }
+      ctx.restore(); }
+    if (i.stroke) ink(p, true, PAL[i.stroke], 2.3); else if (i.ink !== false) ink(p, true);
+  } else if (i.t === 'line') {
+    const col = PAL[i.stroke || 'ink'];
+    if (i.dash) { ctx.save(); ctx.setLineDash([11, 8]); const p = wobble(i.pts, false, .8); ctx.strokeStyle = col; ctx.lineWidth = 2.4; trace(ctx, p, false); ctx.stroke(); ctx.restore(); }
+    else ink(wobble(i.pts, false, .8), false, col, i.stroke ? 2.6 : 2.2);
+  } else if (i.t === 'walls') {
+    const polys = i.rects.map(r => wobble(rectPts(r), true, 1.3));
+    ctx.strokeStyle = PAL.ink; ctx.lineWidth = 6; ctx.lineJoin = 'round'; polys.forEach(p => { trace(ctx, p); ctx.stroke(); });
+    polys.forEach(p => wash(p, PAL.wall));
+  } else if (i.t === 'cone') {
+    const p = wobble(i.pts, true, 1.2); wash(p, PAL.cone);
+    ctx.save(); trace(ctx, p); ctx.clip(); ctx.strokeStyle = 'rgba(200,55,45,.28)'; ctx.lineWidth = 1.6; // pencil hatching
+    for (let x = -900; x < 1500; x += 14) { ctx.beginPath(); ctx.moveTo(x + R(-1, 1), 0); ctx.lineTo(x + 560 + R(-3, 3), 860); ctx.stroke(); }
+    ctx.restore(); ink(p, true, PAL.coneEdge, 2.4);
+  } else if (i.t === 'room') {
+    const [x, y] = px([i.x, i.y]); ctx.font = 'italic 22px "Z003","URW Bookman",serif'; ctx.letterSpacing = '4px';
+    ctx.fillStyle = 'rgba(80,50,30,.55)'; ctx.textAlign = i.align; ctx.fillText(i.text.charAt(0) + i.text.slice(1).toLowerCase(), x, y); ctx.letterSpacing = '0px';
+  } else if (i.t === 'prompt') {
+    const [x, y] = px([i.x, i.y]), w = 98, h = 32;
+    const pts = [[x - w / 2, y - h / 2], [x + w / 2, y - h / 2], [x + w / 2, y + h / 2], [x - w / 2, y + h / 2]].map(([a, b]) => [(a - ox) / S, (b - oy) / S]);
+    const pill = wobble(pts, true, 1.2); wash(pill, PAL.paper); ink(pill, true);
+    const k = wobble([[x - w / 2 + 5, y - 11], [x - w / 2 + 27, y - 11], [x - w / 2 + 27, y + 11], [x - w / 2 + 5, y + 11]].map(([a, b]) => [(a - ox) / S, (b - oy) / S]), true, .8);
+    wash(k, PAL.amber); ink(k, true, PAL.ink, 2);
+    ctx.fillStyle = PAL.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold italic 17px "Z003","URW Bookman",serif';
+    ctx.fillText(i.key, x - w / 2 + 16, y + 1); ctx.fillText(i.label, x + 17, y + 1); ctx.textBaseline = 'alphabetic';
+  }
+}
+const layers = [...new Set(items.map(i => i.layer))];
+for (const l of layers) { const g = items.filter(i => i.layer === l); shadowPass(g); g.forEach(draw); }
+document.title = 'done';
+</script></body></html>

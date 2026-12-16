@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "furniture.base",
+  "label": "Furniture (abstract)",
+  "category": "prop",
+  "components": {
+    "furniture": { "height": 1 }
+  },
+  "tags": ["furniture"],
+  "editor": {
+    "palette": { "group": "Furniture", "order": 100 },
+    "footprint": { "w": 1, "h": 1 },
+    "rotatable": true,
+    "placeable": false
+  }
+}

@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stealth 3D look test</title>
+<style>
+html,body{margin:0;height:100%;background:#14161b;overflow:hidden;font:14px/1.4 system-ui,sans-serif}
+canvas{display:block}
+#hud{position:fixed;left:12px;top:10px;color:#e8e6e1;background:rgba(15,17,22,.7);padding:8px 12px;border-radius:8px;pointer-events:none;max-width:420px}
+#hud b{color:#7be0d4}
+</style>
+</head>
+<body>
+<div id="hud"><b>3D look test</b> &middot; WASD move, Shift run, E door<br><span id="info">loading...</span></div>
+<script type="importmap">
+{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {clone as cloneSkinned} from 'three/addons/utils/SkeletonUtils.js';
+
+/* ---- Map data copied from prototype/layer2.html (world 960x600 units; 30 units = 1 m) ---- */
+const U = 1 / 30;
+const walls = [
+ [0,0,960,12],[0,588,960,12],[0,0,12,600],[948,0,12,600],
+ [0,250,180,12],[240,250,400,12],[700,250,260,12],
+ [0,350,120,12],[180,350,340,12],[580,350,220,12],[860,350,100,12],
+ [470,12,12,88],[470,150,12,100],[340,362,12,226],[660,362,12,98],[660,510,12,78],
+ [90,90,70,40],[260,140,60,30],[600,80,40,100],[780,120,90,30],[450,440,80,60],[740,520,60,40],[60,430,120,30]];
+const STRUCT = 16;
+const FURN = ['desk','desk','shelf','crates','bench','safe','sofa'];
+const rooms = [['Office',12,12,458,238],['Storage',482,12,466,238],['Corridor',12,262,936,88],['Lounge',12,362,328,226],['Workshop',352,362,308,226],['Vault',672,362,276,226]];
+const floorKind = {Office:'Platform_Metal',Storage:'Platform_DarkPlates',Corridor:'Platform_Simple',Lounge:'Platform_Metal',Workshop:'Platform_DarkPlates',Vault:'Platform_Simple'};
+const routes = [
+ [[60,60],[420,60],[420,215],[60,215]],
+ [[40,306],[920,306]],
+ [[520,40],[910,40],[910,215],[520,215]],
+ [[380,395],[620,395],[620,485],[910,485],[620,485],[620,395]]];
+const doorDefs = [
+ ['D1',180,250,60,12,true],['D2',470,100,12,50,false],['D3',120,350,60,12,false],
+ ['D4',520,350,60,12,true],['D5',800,350,60,12,false],['D6',660,460,12,50,false]];
+const DARK_ROOM = 'Vault';
+const WALL_H = 3, CUT_H = 0.3;
+
+const params = new URLSearchParams(location.search);
+const startPos = (params.get('p') || '200,520').split(',').map(Number);
+
+const hitT = (x1,y1,x2,y2,r) => {
+  let t0 = 0, t1 = 1; const dx = x2-x1, dy = y2-y1;
+  for (const [p,d,lo,hi] of [[x1,dx,r[0],r[0]+r[2]],[y1,dy,r[1],r[1]+r[3]]]) {
+    if (Math.abs(d) < 1e-9) { if (p < lo || p > hi) return null; }
+    else { let a=(lo-p)/d, b=(hi-p)/d; if (a>b) [a,b]=[b,a]; t0=Math.max(t0,a); t1=Math.min(t1,b); if (t0>t1) return null; }
+  }
+  return t0;
+};
+const wrapAngle = a => ((a + Math.PI) % (2*Math.PI) + 2*Math.PI) % (2*Math.PI) - Math.PI;
+
+/* ---- Renderer / camera / lights ---- */
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x101218);
+
+const VIEW_H = 17; // visible metres vertically
+const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 120);
+const CAM_OFF = new THREE.Vector3(-9, 17, 15);
+function resize() {
+  const w = innerWidth, h = innerHeight, a = w / h;
+  renderer.setSize(w, h);
+  camera.left = -VIEW_H*a/2; camera.right = VIEW_H*a/2; camera.top = VIEW_H/2; camera.bottom = -VIEW_H/2;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+
+scene.add(new THREE.HemisphereLight(0xcfd8ff, 0x3a3228, 1.7));
+const sun = new THREE.DirectionalLight(0xfff0dc, 2.4);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, {left:-18, right:18, top:18, bottom:-18, near:1, far:80});
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
+const SUN_OFF = new THREE.Vector3(-14, 30, 18);
+scene.add(sun, sun.target);
+
+/* ---- Asset loading ---- */
+const loader = new GLTFLoader();
+const cache = {};
+// Kit ORM maps drive metalness; with no environment map full metal renders black, so tone it down.
+const load = async url => {
+  if (cache[url]) return cache[url];
+  const sc = (await loader.loadAsync(url)).scene;
+  sc.traverse(m => { if (m.isMesh) m.material.metalness = Math.min(m.material.metalness, 0.25); });
+  return cache[url] = sc;
+};
+const sci = n => load(`assets/scifi/${n}.gltf`);
+const fur = n => load(`assets/furniture/${n}.glb`);
+const inst = o => cloneSkinned(o);
+const shade = o => o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+const bbox = o => new THREE.Box3().setFromObject(o);
+
+// three has no per-room ambient, so a dark room gets darker materials and relies on its lamp for light.
+function darken(o, k = 0.3) {
+  o.traverse(m => {
+    if (!m.isMesh) return;
+    m.material = m.material.clone();
+    m.material.color.multiplyScalar(k);
+  });
+}
+const inRoom = (name, x, y, pad = 0) => { const r = rooms.find(r => r[0] === name); return x >= r[1]-pad && x <= r[1]+r[3]+pad && y >= r[2]-pad && y <= r[2]+r[4]+pad; };
+
+// Fit a model into a world-unit rect: footprint matched (turned 90 degrees when the rect is the other way round), grounded at y=0.
+function place(o, rect, {stretch = 1.5} = {}) {
+  const [rx, ry, rw, rh] = rect;
+  const b = bbox(o), bw = b.max.x-b.min.x, bd = b.max.z-b.min.z;
+  const wantW = rw*U, wantD = rh*U;
+  const turn = (bw >= bd) !== (wantW >= wantD);
+  const mw = turn ? bd : bw, md = turn ? bw : bd;
+  const s = Math.min(wantW/mw, wantD/md);
+  o.position.set(-(b.min.x+b.max.x)/2, -b.min.y, -(b.min.z+b.max.z)/2);
+  const inner = new THREE.Group(); inner.add(o);
+  inner.scale.setScalar(s);
+  const longX = wantW >= wantD;
+  const f = Math.min(stretch, (longX ? wantW/(mw*s) : wantD/(md*s)));
+  if (f > 1) inner.scale[(longX !== turn) ? 'x' : 'z'] *= f;
+  inner.rotation.y = turn ? Math.PI/2 : 0;
+  const g = new THREE.Group(); g.add(inner);
+  g.position.set((rx+rw/2)*U, 0, (ry+rh/2)*U);
+  return g;
+}
+
+/* ---- Build the level ---- */
+const level = new THREE.Group(); scene.add(level);
+const wallSegs = [];
+const doors = [];
+
+async function buildLevel() {
+  const floorNames = [...new Set(Object.values(floorKind))];
+  const [wallM, doorFrame, doorLeaf, ...floorMs] = await Promise.all([
+    sci('WallBand_Straight'), sci('Door_Frame_Square'), sci('Door_Simple'), ...floorNames.map(sci)]);
+  const floorByName = Object.fromEntries(floorNames.map((n,i) => [n, floorMs[i]]));
+
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({color:0x0c0e12, roughness:1}));
+  ground.rotation.x = -Math.PI/2; ground.position.y = -0.03; ground.receiveShadow = true; level.add(ground);
+
+  // Kit floor tile is 4x4 m; stretched slightly so a whole number of tiles fills each room.
+  for (const [name, x, y, w, h] of rooms) {
+    const nx = Math.ceil(w*U/4), nz = Math.ceil(h*U/4);
+    for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
+      const t = inst(floorByName[floorKind[name]]);
+      t.scale.set(w*U/nx/4, 1, h*U/nz/4);
+      t.position.set((x + (i+.5)*w/nx)*U, 0, (y + (j+.5)*h/nz)*U);
+      shade(t); if (name === DARK_ROOM) darken(t, 0.2);
+      level.add(t);
+    }
+  }
+
+  // The kit wall is one-sided and 4 m long: each rect gets two back-to-back copies stretched to its length, plus a cap hiding the gap between them.
+  const capMat = new THREE.MeshStandardMaterial({color:0x2b303b, roughness:0.8});
+  walls.slice(0, STRUCT).forEach(([x,y,w,h]) => {
+    const horiz = w >= h, L = (horiz ? w : h)*U, t = (horiz ? h : w)*U;
+    const fade = new THREE.Group(), rot = new THREE.Group();
+    for (const side of [1, -1]) {
+      const m = inst(wallM); m.position.x = 2.1; m.scale.z = L/4;
+      const pivot = new THREE.Group(); pivot.add(m);
+      pivot.position.x = side*(t/2 - 0.1); pivot.rotation.y = side === 1 ? 0 : Math.PI;
+      rot.add(pivot);
+    }
+    rot.rotation.y = horiz ? Math.PI/2 : 0;
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(horiz ? L : t, 0.1, horiz ? t : L), capMat);
+    cap.position.y = WALL_H + 0.05;
+    fade.add(rot, cap); shade(fade);
+    fade.position.set((x+w/2)*U, 0, (y+h/2)*U);
+    if (inRoom(DARK_ROOM, x+w/2, y+h/2, 8)) darken(fade, 0.25);
+    level.add(fade);
+    wallSegs.push({g:fade, rect:[x*U, y*U, (x+w)*U, (y+h)*U], cur:1});
+  });
+
+  for (const [id,x,y,w,h,open] of doorDefs) {
+    const horiz = w > h, g = new THREE.Group();
+    const f = inst(doorFrame); f.scale.set(0.5, 0.6, 0.8);
+    const leaves = [1, -1].map(sgn => { const l = inst(doorLeaf); l.scale.set(0.5*sgn, 0.6, 0.8); g.add(l); return l; });
+    g.add(f); shade(g);
+    g.rotation.y = horiz ? 0 : Math.PI/2;
+    g.position.set((x+w/2)*U, 0, (y+h/2)*U);
+    if (inRoom(DARK_ROOM, x+w/2, y+h/2, 8)) darken(g, 0.25);
+    level.add(g);
+    doors.push({id, rect:[x,y,w,h], cx:x+w/2, cy:y+h/2, leaves, open, k: open ? 1 : 0});
+  }
+
+  // Furniture where the 2D map has blocks.
+  const put = async (name, rect, opt) => {
+    const g = place(inst(await fur(name)), rect, opt); shade(g);
+    if (inRoom(DARK_ROOM, rect[0]+rect[2]/2, rect[1]+rect[3]/2)) darken(g, 0.25);
+    level.add(g); return g;
+  };
+  for (let i = 0; i < FURN.length; i++) {
+    const r = walls[STRUCT+i], [rx,ry,rw,rh] = r;
+    switch (FURN[i]) {
+      case 'desk': {
+        const d = await put('desk', r, {stretch:1.2});
+        const top = bbox(d).max.y;
+        const scr = place(inst(await fur('computerScreen')), [rx+rw/2-12, ry+rh/2-12, 24, 20], {}); shade(scr); scr.position.y = top; level.add(scr);
+        const ch = place(inst(await fur('chairDesk')), [rx+rw/2-15, ry+rh+2, 30, 30], {}); shade(ch); ch.rotation.y = Math.PI; level.add(ch);
+        break; }
+      case 'shelf':
+        await put('bookcaseClosed', [rx, ry, rw, rh/2], {stretch:1.3});
+        await put('bookcaseClosed', [rx, ry+rh/2, rw, rh/2], {stretch:1.3});
+        break;
+      case 'crates': {
+        const s = await sci('Prop_Crate3'), sz = rh*U*0.95;
+        for (let k = 0; k < 3; k++) {
+          const c = inst(s); shade(c); c.scale.setScalar(sz);
+          c.position.set((rx + rw*(k+.5)/3)*U, sz/2, (ry+rh/2)*U); c.rotation.y = k*0.4;
+          level.add(c);
+        }
+        const top = inst(s); shade(top); top.scale.setScalar(sz*0.8);
+        top.position.set((rx+rw/2)*U, sz + sz*0.4, (ry+rh/2)*U); top.rotation.y = 0.3; level.add(top);
+        break; }
+      case 'bench': await put('table', r, {stretch:1.3}); break;
+      case 'safe': {
+        const c = place(inst(await sci('Prop_Chest')), r, {stretch:1}); shade(c); darken(c, 0.25); level.add(c); break; }
+      case 'sofa': await put('loungeSofa', r, {stretch:1.5}); break;
+    }
+  }
+  await put('pottedPlant', [24, 374, 30, 30], {});
+  await put('pottedPlant', [24, 290, 28, 28], {});
+  await put('trashcan', [430, 20, 20, 20], {});
+  await put('cardboardBoxClosed', [620, 400, 36, 30], {});
+  await put('cardboardBoxClosed', [370, 560, 36, 30], {});
+
+  await put('lampSquareFloor', [690, 380, 12, 12], {});
+  const lamp = new THREE.PointLight(0xffb867, 55, 16, 1.6);
+  lamp.position.set(703*U, 1.9, 393*U); lamp.castShadow = true; lamp.shadow.mapSize.set(1024, 1024); lamp.shadow.bias = -0.002;
+  scene.add(lamp);
+}
+
+/* ---- Characters: capsule placeholder, replaced by an animated GLB when the file exists ---- */
+const CLIP_RE = {idle:/idle|stand/i, walk:/walk/i, run:/run|jog|sprint/i};
+class Character {
+  constructor(color, glbUrl) {
+    this.root = new THREE.Group(); this.mixer = null; this.actions = {}; this.cur = null; this.bobT = 0;
+    this.body = new THREE.Group(); this.root.add(this.body);
+    this.glbUrl = glbUrl;
+    const mat = new THREE.MeshStandardMaterial({color, roughness:0.6});
+    const cap = new THREE.Mesh(new THREE.CapsuleGeometry(0.3, 0.85, 6, 14), mat); cap.position.y = 0.72;
+    const nose = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, 0.3), new THREE.MeshStandardMaterial({color:0xf2e6d0}));
+    nose.position.set(0, 1.15, 0.3);
+    this.cap = new THREE.Group(); this.cap.add(cap, nose); this.body.add(this.cap); shade(this.cap);
+  }
+  // Clips are matched by name, so any rig with idle/walk/run clips works.
+  async tryGLB() {
+    try {
+      const gltf = await loader.loadAsync(this.glbUrl);
+      const m = cloneSkinned(gltf.scene); shade(m);
+      const b = bbox(m), s = 1.75/(b.max.y - b.min.y);
+      m.scale.setScalar(s); m.position.y = -b.min.y*s;
+      this.body.remove(this.cap); this.body.add(m); this.cap = null;
+      this.mixer = new THREE.AnimationMixer(m);
+      for (const [k, re] of Object.entries(CLIP_RE)) {
+        const clip = gltf.animations.find(c => re.test(c.name));
+        if (clip) this.actions[k] = this.mixer.clipAction(clip);
+      }
+      this.play(this.actions.idle ? 'idle' : Object.keys(this.actions)[0]);
+      return true;
+    } catch { return false; }
+  }
+  play(k) {
+    const next = this.actions[k]; if (!next || this.cur === next) return;
+    next.reset().fadeIn(0.25).play();
+    if (this.cur) this.cur.fadeOut(0.25);
+    this.cur = next;
+  }
+  update(dt, speed, heading) {
+    this.root.rotation.y = Math.PI/2 - heading;
+    if (this.mixer) {
+      const k = speed < 8 ? 'idle' : speed < 95 ? 'walk' : 'run';
+      this.play(this.actions[k] ? k : (speed >= 8 && this.actions.walk ? 'walk' : 'idle'));
+      if (this.cur && k !== 'idle') this.cur.timeScale = Math.max(0.5, speed / (k === 'walk' ? 70 : 130));
+      this.mixer.update(dt);
+    } else if (this.cap) {
+      this.bobT += dt * speed * 0.09;
+      this.cap.position.y = Math.abs(Math.sin(this.bobT)) * 0.06 * Math.min(1, speed/60);
+      this.cap.rotation.x = Math.min(0.25, speed/500);
+    }
+  }
+}
+
+const player = {x:startPos[0], y:startPos[1], vx:0, vy:0, a:-Math.PI/2, r:9};
+const pChar = new Character(0x1ea99b, 'assets/chars/player.glb');
+const guards = routes.map((r, i) => ({
+  x:r[0][0], y:r[0][1], a:Math.atan2(r[1][1]-r[0][1], r[1][0]-r[0][0]), sp:0, wp:1, wait:0, route:r,
+  ch:new Character(0x44577a, 'assets/chars/guard.glb'), cone:null}));
+scene.add(pChar.root); guards.forEach(g => scene.add(g.ch.root));
+
+const CONE_RANGE = 200, CONE_HALF = 0.6, CONE_N = 28;
+function makeCone() {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array((CONE_N+2)*3), 3));
+  const idx = []; for (let i = 1; i <= CONE_N; i++) idx.push(0, i, i+1);
+  geo.setIndex(idx);
+  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({color:0xffd24a, transparent:true, opacity:0.3, side:THREE.DoubleSide, depthWrite:false}));
+  m.frustumCulled = false; m.renderOrder = 2; scene.add(m); return m;
+}
+guards.forEach(g => g.cone = makeCone());
+
+const solids = () => [...walls, ...doors.filter(d => d.k < 0.5).map(d => d.rect)];
+function updateCone(g, blockers) {
+  const p = g.cone.geometry.attributes.position, y = 0.06;
+  p.setXYZ(0, g.x*U, y, g.y*U);
+  for (let i = 0; i <= CONE_N; i++) {
+    const a = g.a - CONE_HALF + 2*CONE_HALF*i/CONE_N;
+    const ex = g.x + Math.cos(a)*CONE_RANGE, ey = g.y + Math.sin(a)*CONE_RANGE;
+    let t = 1; for (const r of blockers) { const h = hitT(g.x, g.y, ex, ey, r); if (h !== null && h < t) t = h; }
+    p.setXYZ(i+1, (g.x + (ex-g.x)*t)*U, y, (g.y + (ey-g.y)*t)*U);
+  }
+  p.needsUpdate = true;
+}
+
+function collide(o, blockers) {
+  for (let it = 0; it < 2; it++) for (const [rx,ry,rw,rh] of blockers) {
+    const cx = Math.max(rx, Math.min(o.x, rx+rw)), cy = Math.max(ry, Math.min(o.y, ry+rh));
+    const dx = o.x-cx, dy = o.y-cy, d2 = dx*dx+dy*dy;
+    if (d2 < o.r*o.r) {
+      if (d2 > 1e-6) { const d = Math.sqrt(d2), k = (o.r-d)/d; o.x += dx*k; o.y += dy*k; }
+      else o.y -= o.r;
+    }
+  }
+}
+
+/* ---- Input ---- */
+const keys = {};
+addEventListener('keydown', e => {
+  keys[e.code] = true;
+  if (e.code === 'KeyE') {
+    let best = null, bd = 80;
+    for (const d of doors) { const dd = Math.hypot(d.cx-player.x, d.cy-player.y); if (dd < bd) { bd = dd; best = d; } }
+    if (best) best.open = !best.open;
+  }
+});
+addEventListener('keyup', e => keys[e.code] = false);
+
+/* ---- Update ---- */
+const WALK = 70, RUN = 135, ACC = 520;
+function stepPlayer(dt) {
+  const ix = (keys.KeyD||keys.ArrowRight ? 1:0) - (keys.KeyA||keys.ArrowLeft ? 1:0);
+  const iy = (keys.KeyS||keys.ArrowDown ? 1:0) - (keys.KeyW||keys.ArrowUp ? 1:0);
+  const len = Math.hypot(ix, iy) || 1;
+  const top = (keys.ShiftLeft || keys.ShiftRight) ? RUN : WALK;
+  const tvx = ix/len*top, tvy = iy/len*top;
+  const k = Math.min(1, ACC*dt/Math.max(1, Math.hypot(tvx-player.vx, tvy-player.vy)));
+  player.vx += (tvx-player.vx)*k; player.vy += (tvy-player.vy)*k;
+  player.x += player.vx*dt; player.y += player.vy*dt;
+  collide(player, solids());
+  const sp = Math.hypot(player.vx, player.vy);
+  if (sp > 8) player.a += wrapAngle(Math.atan2(player.vy, player.vx) - player.a) * Math.min(1, 12*dt);
+  return sp;
+}
+function stepGuard(g, dt) {
+  const [tx, ty] = g.route[g.wp];
+  const dx = tx-g.x, dy = ty-g.y, d = Math.hypot(dx, dy);
+  const err = wrapAngle(Math.atan2(dy, dx)-g.a);
+  const maxTurn = 3.2*dt;
+  g.a += Math.max(-maxTurn, Math.min(maxTurn, err));
+  let target = g.wait > 0 ? 0 : 62 * Math.max(0.1, Math.cos(Math.min(Math.abs(err), 1.4)));
+  if (d < 70) target = Math.min(target, Math.max(18, d));
+  g.sp += Math.max(-170*dt, Math.min(110*dt, target - g.sp));
+  g.x += Math.cos(g.a)*g.sp*dt; g.y += Math.sin(g.a)*g.sp*dt;
+  if (g.wait > 0) g.wait -= dt;
+  if (d < 10) { g.wp = (g.wp+1) % g.route.length; g.wait = 0.8; }
+}
+
+function updateWalls(dt) {
+  const px = player.x*U, pz = player.y*U;
+  // Anything on the line from the player toward the camera drops to a low cut-away.
+  const cd = new THREE.Vector3(CAM_OFF.x, 0, CAM_OFF.z).normalize();
+  for (const w of wallSegs) {
+    const [x0,z0,x1,z1] = w.rect;
+    let hit = false;
+    for (let t = 0.3; t <= 11 && !hit; t += 0.8) {
+      const sx = px + cd.x*t, sz = pz + cd.z*t, r = 1.3 + t*0.12;
+      hit = sx+r > x0 && sx-r < x1 && sz+r > z0 && sz-r < z1;
+    }
+    w.cur += ((hit ? CUT_H/WALL_H : 1) - w.cur) * Math.min(1, 8*dt);
+    w.g.scale.y = Math.max(0.02, w.cur);
+  }
+  for (const d of doors) {
+    d.k += ((d.open ? 1 : 0) - d.k) * Math.min(1, 6*dt);
+    d.leaves[0].position.x = -d.k; d.leaves[1].position.x = d.k;
+  }
+}
+
+/* ---- Main loop ---- */
+const camPos = new THREE.Vector3(), focus = new THREE.Vector3(), clock = new THREE.Clock(); let frames = 0;
+function frame() {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const psp = stepPlayer(dt);
+  pChar.root.position.set(player.x*U, 0, player.y*U); pChar.update(dt, psp, player.a);
+  const blockers = solids();
+  for (const g of guards) {
+    stepGuard(g, dt);
+    g.ch.root.position.set(g.x*U, 0, g.y*U); g.ch.update(dt, g.sp, g.a);
+    updateCone(g, blockers);
+  }
+  updateWalls(dt);
+
+  focus.set(player.x*U, 0, player.y*U);
+  camPos.lerp(focus, frames === 0 ? 1 : Math.min(1, 4*dt));
+  camera.position.copy(camPos).add(CAM_OFF); camera.lookAt(camPos);
+  sun.position.copy(camPos).add(SUN_OFF); sun.target.position.copy(camPos);
+  renderer.render(scene, camera);
+  if (++frames === 40) window.__ready = true;
+  requestAnimationFrame(frame);
+}
+
+const info = document.getElementById('info');
+try {
+  await buildLevel();
+  const gl = await Promise.all([pChar.tryGLB(), ...guards.map(g => g.ch.tryGLB())]);
+  info.textContent = gl.some(Boolean) ? 'animated GLB characters loaded' : 'capsule placeholders (drop player.glb / guard.glb into assets/chars/)';
+  frame();
+} catch (e) { info.textContent = 'error: ' + e.message; window.__err = String(e.stack || e); throw e; }
+</script>
+</body>
+</html>

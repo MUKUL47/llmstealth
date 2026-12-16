@@ -1,0 +1,148 @@
+{
+ "updated": "2026-12-16",
+ "limit": 3,
+ "root": {
+  "id": "owner",
+  "name": "You (owner)",
+  "owns": "Direction, everything the player sees or feels, chapter go-aheads",
+  "status": "active",
+  "now": "Reviewing art slice 2, story picks open",
+  "next": "",
+  "last": "",
+  "workers": [],
+  "questions": [],
+  "children": [
+   {
+    "id": "orchestrator",
+    "name": "Orchestrator (main Claude session)",
+    "owns": "Runs the team, keeps DESIGN.md, the hub, skills and memory, checks every report before it counts",
+    "status": "active",
+    "now": "Checking reports, keeping the hub current",
+    "next": "Start the first three manager slices",
+    "last": "C02.L3 component schemas checked: 259 tests green",
+    "workers": [],
+    "questions": [],
+    "children": [
+     {
+      "id": "relay",
+      "name": "Relay (message router)",
+      "owns": "Routes messages between managers into their inboxes, answers only what the records already settle, sends decisions up to the orchestrator",
+      "status": "idle",
+      "now": "\u2014",
+      "next": "Runs after every batch of reports",
+      "last": "Routed 8 messages, answered 2 from the records, sent 2 up (both settled or asked)",
+      "workers": [],
+      "questions": []
+     },
+     {
+      "id": "producer",
+      "name": "Producer",
+      "owns": "Roadmap order, status, risks",
+      "status": "idle",
+      "now": "\u2014",
+      "next": "Weekly picture: what is done, next, at risk",
+      "last": "Roadmap first slice (34 chapters)",
+      "workers": [],
+      "questions": []
+     },
+     {
+      "id": "tech",
+      "name": "Tech lead",
+      "owns": "Engine chapters, code review, determinism, performance",
+      "status": "active",
+      "now": "C02.L7 content pack: first real asset package and catalog",
+      "next": "C02.L8 plugin on and off, then the chapter wrap-up",
+      "last": "C02.H1 test hardening (317 tests, new golden hash)",
+      "workers": [
+       {
+        "id": "w-c02l7",
+        "name": "Worker: C02.L7 content pack",
+        "status": "active"
+       }
+      ],
+      "questions": []
+     },
+     {
+      "id": "design",
+      "name": "Game designer",
+      "owns": "Mechanics, rules, gadgets, scoring and stars, difficulty",
+      "status": "idle",
+      "now": "\u2014",
+      "next": "Gadget list with rules (rules answered)",
+      "last": "Scoring and star rules: SCORING.md, scoring.json, validator",
+      "workers": [],
+      "questions": []
+     },
+     {
+      "id": "levels",
+      "name": "Level designer",
+      "owns": "The 15 campaign levels as maps, editor needs",
+      "status": "idle",
+      "now": "Waiting for C02 to finish (assets on maps)",
+      "next": "Level 1 layout draft",
+      "last": "",
+      "workers": [],
+      "questions": []
+     },
+     {
+      "id": "art",
+      "name": "Art director",
+      "owns": "Art pack: tokens, icons, states, effects",
+      "status": "active",
+      "now": "Glow 0.2, vent grille, editor palette icons (incl. drone)",
+      "next": "Action effects: drag, hide, take-down",
+      "last": "Slice 2: borderless cones, green player, follow camera",
+      "workers": [],
+      "questions": []
+     },
+     {
+      "id": "ux",
+      "name": "UX director",
+      "owns": "UI pack: HUD, menus, prompts, accessibility",
+      "status": "waiting",
+      "now": "Queued: neutral gamepad shapes, results screen per scoring rules, token alias layer",
+      "next": "Level select and loadout screens",
+      "last": "HUD, pause and results mockups",
+      "workers": [],
+      "questions": []
+     },
+     {
+      "id": "audio",
+      "name": "Audio director",
+      "owns": "Sound pack: recipes, music, event map, mix",
+      "status": "waiting",
+      "now": "Waiting for you to listen to the test page",
+      "next": "Gadget and alarm sounds",
+      "last": "12 sounds and the tension music loop",
+      "workers": [],
+      "questions": []
+     },
+     {
+      "id": "story",
+      "name": "Narrative lead",
+      "owns": "World, agency and contracts, twists, briefings, chatter",
+      "status": "active",
+      "now": "Soul pass (theme, motif, what Tally and Lantern want), final title and company, chapter 2 as contracts",
+      "next": "Chapter 2 contracts (Glass Tower)",
+      "last": "Agency and contracts rework: world, 5 chapters with twists, contract format, chapter 1 as 3 contracts",
+      "workers": [],
+      "questions": []
+     },
+     {
+      "id": "qa",
+      "name": "QA lead",
+      "owns": "Checks on every lesson, playtest bots, bug list",
+      "status": "idle",
+      "now": "\u2014",
+      "next": "Re-run the suite after the cleanup and triage anything newly failing",
+      "last": "Audit done; your cleanup worked: 294 tests now run on the real code, all green",
+      "workers": [],
+      "questions": [
+       "Install a coverage tool (@vitest/coverage-v8)? Optional"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

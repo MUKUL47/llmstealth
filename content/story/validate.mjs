@@ -1,0 +1,280 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.dirname(fileURLToPath(import.meta.url));
+const write = process.argv.includes('--write');
+const errors = [];
+const warnings = [];
+const err = (f, m) => errors.push(`${f}: ${m}`);
+const warn = (f, m) => warnings.push(`${f}: ${m}`);
+
+const readJson = (rel) => {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8'));
+  } catch (e) {
+    err(rel, `cannot read or parse (${e.message})`);
+    return null;
+  }
+};
+const listJson = (dir) => {
+  const full = path.join(root, dir);
+  return fs.existsSync(full) ? fs.readdirSync(full).filter((f) => f.endsWith('.json')).sort() : [];
+};
+
+const cfg = readJson('config.json');
+const strings = readJson('strings/en.json');
+const campaign = readJson('campaign.json');
+if (!cfg || !strings || !campaign) finish();
+
+const idRe = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const tokens = strings.tokens || {};
+const allowed = new Set(cfg.placeholders);
+
+const resolved = (text) =>
+  text.replace(/\{(\w+)\}/g, (_, k) => tokens[k] ?? 'x'.repeat(cfg.placeholderSampleChars));
+
+function checkText(f, where, text, max) {
+  if (typeof text !== 'string' || !text.trim()) return err(f, `${where}: empty or not a string`);
+  for (const m of text.matchAll(/\{(\w+)\}/g)) {
+    if (!allowed.has(m[1])) err(f, `${where}: unknown placeholder {${m[1]}}`);
+  }
+  if (/[{}]/.test(text.replace(/\{\w+\}/g, ''))) err(f, `${where}: stray brace`);
+  const len = resolved(text).length;
+  if (len > max) err(f, `${where}: ${len} chars, max ${max}`);
+}
+
+const checkLines = (f, where, arr, [min, max], maxChars) => {
+  if (!Array.isArray(arr) || arr.length < min || arr.length > max) {
+    return err(f, `${where}: needs ${min} to ${max} lines`);
+  }
+  arr.forEach((t, i) => checkText(f, `${where}[${i}]`, t, maxChars));
+};
+
+for (const c of campaign.chapters) {
+  for (const k of ['task', 'twist']) if (typeof c[k] !== 'string' || !c[k].trim()) err('campaign.json', `chapter ${c.id} needs ${k}`);
+}
+const chapterIds = new Set(campaign.chapters.map((c) => c.id));
+const campaignLevelIds = new Set(campaign.chapters.flatMap((c) => c.levels));
+const levelChapter = new Map(campaign.chapters.flatMap((c) => c.levels.map((l) => [l, c.id])));
+for (const c of campaign.chapters) {
+  c.levels.forEach((l) => idRe.test(l) || err('campaign.json', `bad level id ${l}`));
+}
+
+const poolFiles = listJson('chatter');
+const charFiles = listJson('characters');
+const levelFiles = listJson('levels');
+const poolIds = new Set(poolFiles.map((f) => f.slice(0, -5)));
+const charIds = new Set(charFiles.map((f) => f.slice(0, -5)));
+const levelIds = new Set(levelFiles.map((f) => f.slice(0, -5)));
+
+const seenRefs = new Set();
+const levels = [];
+const characters = [];
+const pools = [];
+const usedPools = new Set();
+
+for (const file of levelFiles) {
+  const rel = `levels/${file}`;
+  const l = readJson(rel);
+  if (!l) continue;
+  const id = file.slice(0, -5);
+  if (l.id !== id) err(rel, `id "${l.id}" must match filename`);
+  if (!campaignLevelIds.has(id)) err(rel, 'id not in campaign.json');
+  if (l.chapter !== levelChapter.get(id)) err(rel, `chapter "${l.chapter}" does not match campaign.json`);
+  if (!chapterIds.has(l.chapter)) err(rel, `unknown chapter ${l.chapter}`);
+  checkText(rel, 'title', l.title, cfg.limits.titleChars);
+  checkText(rel, 'location', l.location, cfg.limits.titleChars + 20);
+  checkLines(rel, 'briefing', l.briefing, cfg.limits.briefingLines, cfg.limits.briefingLineChars);
+  checkLines(rel, 'debrief', l.debrief, cfg.limits.debriefLines, cfg.limits.debriefLineChars);
+
+  const objIds = Object.keys(l.objectivesText || {});
+  if (!objIds.length) err(rel, 'objectivesText needs at least one objective');
+  const optIds = Object.keys(l.optionalText || {});
+  for (const k of [...objIds, ...optIds]) if (!idRe.test(k)) err(rel, `bad objective id "${k}"`);
+  for (const k of objIds) if (optIds.includes(k)) err(rel, `objective "${k}" is both main and optional`);
+  for (const k of objIds) checkText(rel, `objectivesText.${k}`, l.objectivesText[k], cfg.limits.objectiveChars);
+  for (const k of optIds) checkText(rel, `optionalText.${k}`, l.optionalText[k], cfg.limits.objectiveChars);
+
+  if (!Array.isArray(l.stars) || l.stars.length !== 3) err(rel, 'stars needs exactly 3 entries');
+  else {
+    l.stars.forEach((s, i) => {
+      if (s.star !== i + 1) err(rel, `stars[${i}].star must be ${i + 1}`);
+      if (!cfg.starKinds.includes(s.kind)) err(rel, `stars[${i}] unknown kind "${s.kind}"`);
+      if (i === 0 && s.kind !== 'finish') err(rel, 'star 1 must be kind "finish"');
+      if (i > 0 && s.kind === 'finish') err(rel, `stars[${i}] cannot be "finish"`);
+      if (s.kind === 'time' && !(s.params && s.params.seconds > 0)) err(rel, `stars[${i}] time needs params.seconds`);
+      if (s.kind === 'allOptional' && !optIds.length) err(rel, `stars[${i}] allOptional but no optional objectives`);
+      checkText(rel, `stars[${i}].text`, s.text, cfg.limits.starChars);
+      for (const m of String(s.text).matchAll(/\{(\w+)\}/g)) {
+        if (!(s.params && m[1] in s.params)) err(rel, `stars[${i}] placeholder {${m[1]}} has no params value`);
+      }
+    });
+    const kinds = l.stars.map((s) => s.kind);
+    if (new Set(kinds).size !== kinds.length) warn(rel, 'duplicate star kinds');
+  }
+
+  if (!l.contract) err(rel, 'contract block missing');
+  else checkContract(rel, l, optIds);
+
+  for (const [k, t] of Object.entries(l.itemNotes || {})) {
+    if (!idRe.test(k)) err(rel, `bad item id "${k}"`);
+    checkText(rel, `itemNotes.${k}`, t, cfg.limits.itemNoteChars);
+  }
+  for (const g of [...(l.issued || []), ...((l.unlocks || {}).gadgets || [])]) {
+    if (!cfg.gadgets.includes(g)) err(rel, `unknown gadget "${g}"`);
+  }
+  for (const u of (l.unlocks || {}).levels || []) {
+    if (!campaignLevelIds.has(u)) err(rel, `unlocks unknown level "${u}"`);
+  }
+  for (const c of l.characters || []) {
+    if (!charIds.has(c)) err(rel, `unknown character "${c}"`);
+    else {
+      const cj = readJson(`characters/${c}.json`);
+      if (cj && !(cj.levels || []).includes(id)) warn(rel, `character "${c}" does not list this level`);
+    }
+  }
+  for (const p of l.chatterPools || []) {
+    usedPools.add(p);
+    if (!poolIds.has(p)) err(rel, `unknown chatter pool "${p}"`);
+  }
+  levels.push({
+    id,
+    chapter: l.chapter,
+    title: l.title,
+    contract: l.contract && { ref: l.contract.ref, client: l.contract.client.name, type: l.contract.type, fee: l.contract.pay.fee },
+    file: rel,
+  });
+}
+
+for (const file of charFiles) {
+  const rel = `characters/${file}`;
+  const c = readJson(rel);
+  if (!c) continue;
+  const id = file.slice(0, -5);
+  if (c.id !== id) err(rel, `id "${c.id}" must match filename`);
+  if (!cfg.roles.includes(c.role)) err(rel, `unknown role "${c.role}"`);
+  checkText(rel, 'name', c.name, 20);
+  checkText(rel, 'bio', c.bio, cfg.limits.bioChars);
+  if (!Array.isArray(c.traits) || !c.traits.length) err(rel, 'traits needs at least one entry');
+  for (const l of c.levels || []) {
+    if (!campaignLevelIds.has(l)) err(rel, `unknown level "${l}"`);
+    else if (!levelIds.has(l) && campaign.chapters.find((x) => x.levels.includes(l)).status === 'written') {
+      err(rel, `level "${l}" has no file`);
+    }
+  }
+  for (const p of c.chatterPools || []) {
+    if (!poolIds.has(p)) err(rel, `unknown chatter pool "${p}"`);
+  }
+  characters.push({ id, name: c.name, role: c.role, file: rel });
+}
+
+for (const file of poolFiles) {
+  const rel = `chatter/${file}`;
+  const p = readJson(rel);
+  if (!p) continue;
+  const id = file.slice(0, -5);
+  if (p.id !== id) err(rel, `id "${p.id}" must match filename`);
+  if (!Array.isArray(p.lines) || !p.lines.length) {
+    err(rel, 'lines needs at least one entry');
+    continue;
+  }
+  const seen = new Set();
+  const perState = Object.fromEntries(cfg.guardStates.map((s) => [s, 0]));
+  for (const line of p.lines) {
+    const w = `line "${line.id}"`;
+    if (!idRe.test(line.id || '')) err(rel, `bad line id "${line.id}"`);
+    if (seen.has(line.id)) err(rel, `duplicate line id "${line.id}"`);
+    seen.add(line.id);
+    checkText(rel, w, line.text, cfg.limits.chatterChars);
+    const when = line.when || {};
+    const states = when.state || [];
+    if (!states.length) err(rel, `${w}: when.state is required`);
+    for (const s of states) {
+      if (!cfg.guardStates.includes(s)) err(rel, `${w}: unknown state "${s}"`);
+      else perState[s]++;
+    }
+    for (const r of when.role || []) if (!cfg.roles.includes(r)) err(rel, `${w}: unknown role "${r}"`);
+    for (const t of when.location || []) if (!cfg.locationTags.includes(t)) err(rel, `${w}: unknown location tag "${t}"`);
+    for (const e of when.event || []) if (!cfg.events.includes(e)) err(rel, `${w}: unknown event "${e}"`);
+    if (line.weight !== undefined && !(line.weight > 0)) err(rel, `${w}: weight must be positive`);
+  }
+  for (const s of cfg.guardStates) if (!perState[s]) warn(rel, `no lines for state "${s}"`);
+  if (!usedPools.has(id)) warn(rel, 'pool not used by any level');
+  pools.push({ id, lines: p.lines.length, file: rel });
+}
+
+for (const ch of campaign.chapters) {
+  if (ch.status !== 'written') continue;
+  for (const l of ch.levels) if (!levelIds.has(l)) err('campaign.json', `chapter ${ch.id} is written but "${l}" has no file`);
+}
+
+const manifest = {
+  version: 1,
+  lang: cfg.lang,
+  chapters: campaign.chapters.map((c) => ({
+    id: c.id,
+    title: c.title,
+    task: c.task,
+    status: c.status,
+    levels: c.levels.map((l) => ({ id: l, written: levelIds.has(l) })),
+  })),
+  levels,
+  characters,
+  chatter: pools,
+};
+const manifestText = JSON.stringify(manifest, null, 2) + '\n';
+const manifestPath = path.join(root, 'manifest.json');
+if (write) fs.writeFileSync(manifestPath, manifestText);
+else if (!fs.existsSync(manifestPath) || fs.readFileSync(manifestPath, 'utf8') !== manifestText) {
+  err('manifest.json', 'stale or missing, run: node validate.mjs --write');
+}
+
+finish();
+
+function checkContract(rel, l, optIds) {
+  const c = l.contract;
+  const L = cfg.limits;
+  if (!/^[A-Z]{2}-\d{4}$/.test(c.ref || '')) err(rel, 'contract.ref must look like HO-0101');
+  else if (seenRefs.has(c.ref)) err(rel, `duplicate contract ref ${c.ref}`);
+  else seenRefs.add(c.ref);
+  if (!cfg.contractTypes.includes(c.type)) err(rel, `contract.type unknown "${c.type}"`);
+  checkText(rel, 'contract.client.name', (c.client || {}).name, L.clientNameChars);
+  checkText(rel, 'contract.client.presentedAs', (c.client || {}).presentedAs, L.clientNoteChars);
+  checkText(rel, 'contract.summary', c.summary, L.summaryChars);
+  checkLines(rel, 'contract.dossier', c.dossier, L.dossierLines, L.dossierLineChars);
+  const pay = c.pay || {};
+  if (!Number.isInteger(pay.fee) || pay.fee <= 0) err(rel, 'contract.pay.fee must be a positive integer');
+  const bonusStars = new Set();
+  for (const b of pay.bonuses || []) {
+    const s = (l.stars || [])[b.star - 1];
+    if (!s || b.star < 2) err(rel, `bonus star ${b.star} must be 2 or 3 and exist`);
+    else if (s.kind !== b.kind) err(rel, `bonus star ${b.star} kind "${b.kind}" does not match star kind "${s.kind}"`);
+    if (!Number.isInteger(b.amount) || b.amount <= 0) err(rel, `bonus star ${b.star} amount must be a positive integer`);
+    if (bonusStars.has(b.star)) err(rel, `duplicate bonus for star ${b.star}`);
+    bonusStars.add(b.star);
+  }
+  (l.stars || []).forEach((s) => {
+    if (s.star > 1 && !bonusStars.has(s.star)) warn(rel, `star ${s.star} has no bonus`);
+  });
+  const ids = new Set();
+  for (const n of c.intel || []) {
+    if (!idRe.test(n.id || '') || ids.has(n.id)) err(rel, `intel id "${n.id}" bad or duplicate`);
+    ids.add(n.id);
+    if (!cfg.intelSources.includes(n.source)) err(rel, `intel "${n.id}" unknown source "${n.source}"`);
+    checkText(rel, `intel.${n.id}`, n.text, L.intelChars);
+    if (n.source === 'field') {
+      if (!n.item || !(n.item in (l.itemNotes || {}) || optIds.includes(n.item))) {
+        err(rel, `intel "${n.id}" field source needs item in itemNotes or optionalText`);
+      }
+    } else if (n.item) err(rel, `intel "${n.id}" item only allowed for field source`);
+  }
+  if (!ids.size) err(rel, 'contract.intel needs at least one note');
+}
+
+function finish() {
+  warnings.forEach((w) => console.warn(`warn  ${w}`));
+  errors.forEach((e) => console.error(`error ${e}`));
+  console.log(`${errors.length} errors, ${warnings.length} warnings`);
+  process.exit(errors.length ? 1 : 0);
+}

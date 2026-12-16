@@ -1,0 +1,7 @@
+node_modules
+dist
+*.tsbuildinfo
+packages/*/src/**/*.js
+packages/*/src/**/*.d.ts
+apps/*/dist-types
+apps/*/dist

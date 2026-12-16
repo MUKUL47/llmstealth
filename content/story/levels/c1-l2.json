@@ -1,0 +1,104 @@
+{
+  "id": "c1-l2",
+  "chapter": "c1",
+  "title": "Dead Hours",
+  "location": "Harbour Street office, server floor",
+  "briefing": [
+    "The server floor holds the access log we need.",
+    "Two guards walk it. They have a rhythm. Learn it.",
+    "The fuse box is by the stairs. Dark helps. So do cans.",
+    "Count the exits."
+  ],
+  "objectivesText": {
+    "take-log": "Take the access log from the server rack",
+    "escape": "Leave by the service stairs"
+  },
+  "optionalText": {},
+  "stars": [
+    {
+      "star": 1,
+      "kind": "finish",
+      "text": "Escape with the log"
+    },
+    {
+      "star": 2,
+      "kind": "nonLethal",
+      "text": "Nobody gets hurt"
+    },
+    {
+      "star": 3,
+      "kind": "ghost",
+      "text": "Never spotted, no alarm"
+    }
+  ],
+  "issued": [
+    "knockout"
+  ],
+  "unlocks": {
+    "gadgets": [
+      "knockout"
+    ],
+    "levels": [
+      "c1-l3"
+    ]
+  },
+  "characters": [
+    "lantern",
+    "tally",
+    "g-marrow",
+    "g-pike"
+  ],
+  "chatterPools": [
+    "ch1-night-guards"
+  ],
+  "itemNotes": {
+    "fuse-box": "Labelled 'Do not touch'. Naturally.",
+    "access-log": "Every badge swipe for a year. Boring, until you read who swiped."
+  },
+  "debrief": [
+    "You were never there. The logs will say so too."
+  ],
+  "notes": "Two guards (marrow calm veteran, pike jumpy rookie). Teaches fuse box and lights, vision cones, throwing noise. Knockout issued here as a tool, not required.",
+  "contract": {
+    "ref": "HO-0102",
+    "type": "retrieve",
+    "client": {
+      "name": "Pellam & Strand",
+      "presentedAs": "Audit firm acting for minority shareholders"
+    },
+    "summary": "Copy the access log from the server rack.",
+    "dossier": [
+      "Server floor. Two guards walk a fixed loop.",
+      "Marrow is calm and by the book. Pike is new and jumpy.",
+      "Fuse box by the stairs. Exit by the service stairs."
+    ],
+    "pay": {
+      "fee": 4200,
+      "bonuses": [
+        {
+          "star": 2,
+          "kind": "nonLethal",
+          "amount": 1000
+        },
+        {
+          "star": 3,
+          "kind": "ghost",
+          "amount": 2000
+        }
+      ]
+    },
+    "intel": [
+      {
+        "id": "names-not-data",
+        "source": "handler",
+        "text": "The client wants names on the log, not the data."
+      },
+      {
+        "id": "swipe-trail",
+        "source": "field",
+        "text": "Every badge swipe for a year. Read who swiped.",
+        "item": "access-log"
+      }
+    ]
+  }
+}

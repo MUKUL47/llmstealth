@@ -1,0 +1,9 @@
+{
+  "id": "blip.suspicious", "category": "alert", "tags": ["guard", "suspicious", "question", "state"],
+  "description": "Short rising two-note blip for a guard's \"?\".", "gain": 0.7, "pitchSemis": [-1, 1], "cooldown": 0.25, "maxVoices": 3,
+  "layers": [
+    { "type": "osc", "wave": "triangle", "freq": 440, "freqEnd": 500, "gain": 0.5, "env": { "a": 0.008, "d": 0.1, "r": 0.03 } },
+    { "type": "osc", "wave": "triangle", "freq": 700, "freqEnd": 940, "gain": 0.5, "delay": 0.12, "env": { "a": 0.008, "d": 0.16, "r": 0.05 } },
+    { "type": "osc", "wave": "sine", "freq": 1400, "freqEnd": 1880, "gain": 0.12, "delay": 0.12, "env": { "a": 0.008, "d": 0.14, "r": 0.04 } }
+  ]
+}

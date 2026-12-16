@@ -1,0 +1,21 @@
+{
+  "name": "llm-stealth-game",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.29.1",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -b --force && tsc -p packages/core/tsconfig.test.json && tsc -p tsconfig.test.json && tsc -p apps/web/tsconfig.json --noEmit",
+    "build": "tsc -b && pnpm --filter @llmstealth/web build",
+    "sim": "tsc -b && node packages/headless/dist/main.js",
+    "dev": "pnpm --filter @llmstealth/web dev"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.1"
+  }
+}

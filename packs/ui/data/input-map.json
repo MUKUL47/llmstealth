@@ -1,0 +1,12 @@
+{
+  "_doc": "action -> glyph label per device. Rebinding later only rewrites this map (or a saved override of it).",
+  "interact":  { "kbd": "E",   "pad": "A" },
+  "gadget_1":  { "kbd": "1",   "pad": "↑" },
+  "gadget_2":  { "kbd": "2",   "pad": "→" },
+  "gadget_3":  { "kbd": "3",   "pad": "↓" },
+  "gadget_4":  { "kbd": "4",   "pad": "←" },
+  "pause":     { "kbd": "Esc", "pad": "☰" },
+  "confirm":   { "kbd": "Enter", "pad": "A" },
+  "back":      { "kbd": "Esc", "pad": "B" },
+  "nav":       { "kbd": "↑↓", "pad": "D-pad" }
+}

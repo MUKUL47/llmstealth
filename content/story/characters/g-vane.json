@@ -1,0 +1,17 @@
+{
+  "id": "g-vane",
+  "name": "Vane",
+  "role": "guard",
+  "traits": [
+    "sharp",
+    "quiet",
+    "suspicious"
+  ],
+  "bio": "Guards the switch room door. Counts calls as they ring.",
+  "levels": [
+    "c2-l3"
+  ],
+  "chatterPools": [
+    "ch2-switchboard"
+  ]
+}

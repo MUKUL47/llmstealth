@@ -1,0 +1,294 @@
+{
+  "version": 1,
+  "lang": "en",
+  "chapters": [
+    {
+      "id": "c1",
+      "title": "Night Shift",
+      "task": "Take the off-book records from the Harbour Street office for Pellam & Strand.",
+      "status": "written",
+      "levels": [
+        {
+          "id": "c1-l1",
+          "written": true
+        },
+        {
+          "id": "c1-l2",
+          "written": true
+        },
+        {
+          "id": "c1-l3",
+          "written": true
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "title": "Glass Tower",
+      "task": "Get into headquarters and learn who signs for Tern Works.",
+      "status": "written",
+      "levels": [
+        {
+          "id": "c2-l1",
+          "written": true
+        },
+        {
+          "id": "c2-l2",
+          "written": true
+        },
+        {
+          "id": "c2-l3",
+          "written": true
+        }
+      ]
+    },
+    {
+      "id": "c3",
+      "title": "Deep Grid",
+      "task": "Sabotage the machine's cooling and take its logs.",
+      "status": "planned",
+      "levels": [
+        {
+          "id": "c3-l1",
+          "written": false
+        },
+        {
+          "id": "c3-l2",
+          "written": false
+        },
+        {
+          "id": "c3-l3",
+          "written": false
+        }
+      ]
+    },
+    {
+      "id": "c4",
+      "title": "Gala Night",
+      "task": "Get the order signer, Ansel Veyne, alone at the gala, ideally alive.",
+      "status": "planned",
+      "levels": [
+        {
+          "id": "c4-l1",
+          "written": false
+        },
+        {
+          "id": "c4-l2",
+          "written": false
+        },
+        {
+          "id": "c4-l3",
+          "written": false
+        }
+      ]
+    },
+    {
+      "id": "c5",
+      "title": "Last Signal",
+      "task": "Free designer Odile Fenn, take the master key, put the proof on air.",
+      "status": "planned",
+      "levels": [
+        {
+          "id": "c5-l1",
+          "written": false
+        },
+        {
+          "id": "c5-l2",
+          "written": false
+        },
+        {
+          "id": "c5-l3",
+          "written": false
+        }
+      ]
+    }
+  ],
+  "levels": [
+    {
+      "id": "c1-l1",
+      "chapter": "c1",
+      "title": "Open Plan",
+      "contract": {
+        "ref": "HO-0101",
+        "client": "Pellam & Strand",
+        "type": "retrieve",
+        "fee": 3000
+      },
+      "file": "levels/c1-l1.json"
+    },
+    {
+      "id": "c1-l2",
+      "chapter": "c1",
+      "title": "Dead Hours",
+      "contract": {
+        "ref": "HO-0102",
+        "client": "Pellam & Strand",
+        "type": "retrieve",
+        "fee": 4200
+      },
+      "file": "levels/c1-l2.json"
+    },
+    {
+      "id": "c1-l3",
+      "chapter": "c1",
+      "title": "Records Vault",
+      "contract": {
+        "ref": "HO-0103",
+        "client": "Pellam & Strand",
+        "type": "retrieve",
+        "fee": 5500
+      },
+      "file": "levels/c1-l3.json"
+    },
+    {
+      "id": "c2-l1",
+      "chapter": "c2",
+      "title": "Stairwell",
+      "contract": {
+        "ref": "HO-0201",
+        "client": "Ostrel Freight",
+        "type": "reach",
+        "fee": 6500
+      },
+      "file": "levels/c2-l1.json"
+    },
+    {
+      "id": "c2-l2",
+      "chapter": "c2",
+      "title": "Dress Code",
+      "contract": {
+        "ref": "HO-0202",
+        "client": "Ostrel Freight",
+        "type": "reach",
+        "fee": 7800
+      },
+      "file": "levels/c2-l2.json"
+    },
+    {
+      "id": "c2-l3",
+      "chapter": "c2",
+      "title": "Switchboard",
+      "contract": {
+        "ref": "HO-0203",
+        "client": "Ostrel Freight",
+        "type": "reach",
+        "fee": 9500
+      },
+      "file": "levels/c2-l3.json"
+    }
+  ],
+  "characters": [
+    {
+      "id": "cap-rudd",
+      "name": "Captain Rudd",
+      "role": "captain",
+      "file": "characters/cap-rudd.json"
+    },
+    {
+      "id": "civ-bell",
+      "name": "Bell",
+      "role": "civilian",
+      "file": "characters/civ-bell.json"
+    },
+    {
+      "id": "civ-quill",
+      "name": "Dena Quill",
+      "role": "civilian",
+      "file": "characters/civ-quill.json"
+    },
+    {
+      "id": "drone-skiff",
+      "name": "Skiff",
+      "role": "drone",
+      "file": "characters/drone-skiff.json"
+    },
+    {
+      "id": "g-ashby",
+      "name": "Ashby",
+      "role": "guard",
+      "file": "characters/g-ashby.json"
+    },
+    {
+      "id": "g-corwin",
+      "name": "Corwin",
+      "role": "guard",
+      "file": "characters/g-corwin.json"
+    },
+    {
+      "id": "g-lowell",
+      "name": "Lowell",
+      "role": "guard",
+      "file": "characters/g-lowell.json"
+    },
+    {
+      "id": "g-marrow",
+      "name": "Marrow",
+      "role": "guard",
+      "file": "characters/g-marrow.json"
+    },
+    {
+      "id": "g-pike",
+      "name": "Pike",
+      "role": "guard",
+      "file": "characters/g-pike.json"
+    },
+    {
+      "id": "g-sable",
+      "name": "Sable",
+      "role": "guard",
+      "file": "characters/g-sable.json"
+    },
+    {
+      "id": "g-teague",
+      "name": "Teague",
+      "role": "guard",
+      "file": "characters/g-teague.json"
+    },
+    {
+      "id": "g-vane",
+      "name": "Vane",
+      "role": "guard",
+      "file": "characters/g-vane.json"
+    },
+    {
+      "id": "lantern",
+      "name": "Lantern",
+      "role": "handler",
+      "file": "characters/lantern.json"
+    },
+    {
+      "id": "op-merrin",
+      "name": "Merrin",
+      "role": "operator",
+      "file": "characters/op-merrin.json"
+    },
+    {
+      "id": "tally",
+      "name": "Tally",
+      "role": "player",
+      "file": "characters/tally.json"
+    }
+  ],
+  "chatter": [
+    {
+      "id": "ch1-night-guards",
+      "lines": 21,
+      "file": "chatter/ch1-night-guards.json"
+    },
+    {
+      "id": "ch1-server-vault",
+      "lines": 21,
+      "file": "chatter/ch1-server-vault.json"
+    },
+    {
+      "id": "ch2-hr-floor",
+      "lines": 20,
+      "file": "chatter/ch2-hr-floor.json"
+    },
+    {
+      "id": "ch2-switchboard",
+      "lines": 20,
+      "file": "chatter/ch2-switchboard.json"
+    }
+  ]
+}

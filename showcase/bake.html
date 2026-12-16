@@ -1,0 +1,61 @@
+<!DOCTYPE html><meta charset="utf-8"><title>bake</title>
+<script type="importmap">{"imports":{"three":"/vendor/three.module.js","three/addons/":"/vendor/addons/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const PPU = 220; // oversampled so downscaling stays crisp
+const OUT = 3;   // outline thickness in px
+const loader = new GLTFLoader();
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setClearColor(0x000000, 0);
+
+const TILT = 30 * Math.PI / 180; // slight oblique so shelves, plants and sofas read as objects, not blobs
+async function bake(name, rotDeg) {
+  const gltf = await loader.loadAsync(`/furn/${name}.glb`);
+  const obj = gltf.scene;
+  obj.rotation.y = rotDeg * Math.PI / 180;
+  obj.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(obj);
+  const ctr = box.getCenter(new THREE.Vector3());
+  const S = Math.sin(TILT), C = Math.cos(TILT);
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) {
+    const sx = x - ctr.x, sy = (y - ctr.y) * S - (z - ctr.z) * C;
+    x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
+  }
+  const W = Math.ceil((x1 - x0) * PPU), H = Math.ceil((y1 - y0) * PPU);
+  renderer.setSize(W, H);
+  const scene = new THREE.Scene();
+  scene.add(obj);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x9a9288, 0.9));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.3);
+  sun.position.set(-3, 6, 2);
+  scene.add(sun);
+  const cam = new THREE.OrthographicCamera(x0, x1, y1, y0, 0.01, 100);
+  cam.position.set(ctr.x, ctr.y + C * 20, ctr.z + S * 20);
+  cam.up.set(0, S, -C);
+  cam.lookAt(ctr);
+  renderer.render(scene, cam);
+  const pad = OUT + 2;
+  const c = document.createElement('canvas');
+  c.width = W + pad * 2; c.height = H + pad * 2;
+  const g = c.getContext('2d');
+  const tmp = document.createElement('canvas'); tmp.width = c.width; tmp.height = c.height;
+  const t = tmp.getContext('2d');
+  t.drawImage(renderer.domElement, pad, pad);
+  t.globalCompositeOperation = 'source-in';
+  t.fillStyle = '#1e242d'; t.fillRect(0, 0, tmp.width, tmp.height);
+  for (let i = 0; i < 16; i++) {
+    const a = i / 16 * Math.PI * 2;
+    g.drawImage(tmp, Math.cos(a) * OUT, Math.sin(a) * OUT);
+  }
+  g.drawImage(renderer.domElement, pad, pad);
+  // anchor: footprint centre (on the floor) relative to image centre, in model units, positive = lower
+  const footSy = (box.min.y - ctr.y) * S;
+  return { url: c.toDataURL('image/png'), pw: c.width, ph: c.height, ay: (y0 + y1) / 2 - footSy };
+}
+window.bake = bake;
+window.ready = true;
+</script>

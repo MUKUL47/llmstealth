@@ -1,0 +1,622 @@
+{
+ "desk@0": {
+  "pw": 172,
+  "ph": 128,
+  "ay": 0.0961
+ },
+ "desk@90": {
+  "pw": 97,
+  "ph": 193,
+  "ay": 0.0961
+ },
+ "desk@180": {
+  "pw": 172,
+  "ph": 128,
+  "ay": 0.0961
+ },
+ "desk@270": {
+  "pw": 97,
+  "ph": 193,
+  "ay": 0.0961
+ },
+ "deskCorner@0": {
+  "pw": 225,
+  "ph": 238,
+  "ay": 0.0961
+ },
+ "deskCorner@90": {
+  "pw": 225,
+  "ph": 238,
+  "ay": 0.0961
+ },
+ "deskCorner@180": {
+  "pw": 225,
+  "ph": 238,
+  "ay": 0.0961
+ },
+ "deskCorner@270": {
+  "pw": 225,
+  "ph": 238,
+  "ay": 0.0961
+ },
+ "table@0": {
+  "pw": 196,
+  "ph": 132,
+  "ay": 0.0817
+ },
+ "table@90": {
+  "pw": 109,
+  "ph": 207,
+  "ay": 0.0817
+ },
+ "table@180": {
+  "pw": 196,
+  "ph": 132,
+  "ay": 0.0817
+ },
+ "table@270": {
+  "pw": 109,
+  "ph": 207,
+  "ay": 0.0817
+ },
+ "tableRound@0": {
+  "pw": 163,
+  "ph": 203,
+  "ay": 0.0917
+ },
+ "tableRound@90": {
+  "pw": 187,
+  "ph": 183,
+  "ay": 0.0917
+ },
+ "tableRound@180": {
+  "pw": 163,
+  "ph": 203,
+  "ay": 0.0917
+ },
+ "tableRound@270": {
+  "pw": 187,
+  "ph": 183,
+  "ay": 0.0917
+ },
+ "chairDesk@0": {
+  "pw": 84,
+  "ph": 137,
+  "ay": 0.1519
+ },
+ "chairDesk@90": {
+  "pw": 80,
+  "ph": 141,
+  "ay": 0.1519
+ },
+ "chairDesk@180": {
+  "pw": 84,
+  "ph": 137,
+  "ay": 0.1519
+ },
+ "chairDesk@270": {
+  "pw": 80,
+  "ph": 141,
+  "ay": 0.1519
+ },
+ "chair@0": {
+  "pw": 54,
+  "ph": 100,
+  "ay": 0.1175
+ },
+ "chair@90": {
+  "pw": 55,
+  "ph": 100,
+  "ay": 0.1175
+ },
+ "chair@180": {
+  "pw": 55,
+  "ph": 100,
+  "ay": 0.1175
+ },
+ "chair@270": {
+  "pw": 55,
+  "ph": 100,
+  "ay": 0.1175
+ },
+ "bookcaseClosedDoors@0": {
+  "pw": 98,
+  "ph": 152,
+  "ay": 0.2125
+ },
+ "bookcaseClosedDoors@90": {
+  "pw": 66,
+  "ph": 180,
+  "ay": 0.2125
+ },
+ "bookcaseClosedDoors@180": {
+  "pw": 99,
+  "ph": 152,
+  "ay": 0.2125
+ },
+ "bookcaseClosedDoors@270": {
+  "pw": 66,
+  "ph": 180,
+  "ay": 0.2125
+ },
+ "bookcaseOpen@0": {
+  "pw": 98,
+  "ph": 155,
+  "ay": 0.22
+ },
+ "bookcaseOpen@90": {
+  "pw": 66,
+  "ph": 184,
+  "ay": 0.22
+ },
+ "bookcaseOpen@180": {
+  "pw": 99,
+  "ph": 155,
+  "ay": 0.22
+ },
+ "bookcaseOpen@270": {
+  "pw": 66,
+  "ph": 184,
+  "ay": 0.22
+ },
+ "kitchenCabinet@0": {
+  "pw": 105,
+  "ph": 146,
+  "ay": 0.1125
+ },
+ "kitchenCabinet@90": {
+  "pw": 110,
+  "ph": 142,
+  "ay": 0.1125
+ },
+ "kitchenCabinet@180": {
+  "pw": 105,
+  "ph": 146,
+  "ay": 0.1125
+ },
+ "kitchenCabinet@270": {
+  "pw": 110,
+  "ph": 142,
+  "ay": 0.1125
+ },
+ "radio@0": {
+  "pw": 80,
+  "ph": 54,
+  "ay": 0.057
+ },
+ "radio@90": {
+  "pw": 32,
+  "ph": 96,
+  "ay": 0.057
+ },
+ "radio@180": {
+  "pw": 80,
+  "ph": 54,
+  "ay": 0.057
+ },
+ "radio@270": {
+  "pw": 32,
+  "ph": 96,
+  "ay": 0.057
+ },
+ "computerScreen@0": {
+  "pw": 97,
+  "ph": 63,
+  "ay": 0.0736
+ },
+ "computerScreen@90": {
+  "pw": 33,
+  "ph": 118,
+  "ay": 0.0736
+ },
+ "computerScreen@180": {
+  "pw": 97,
+  "ph": 63,
+  "ay": 0.0736
+ },
+ "computerScreen@270": {
+  "pw": 33,
+  "ph": 118,
+  "ay": 0.0736
+ },
+ "laptop@0": {
+  "pw": 69,
+  "ph": 74,
+  "ay": 0.0405
+ },
+ "laptop@90": {
+  "pw": 63,
+  "ph": 79,
+  "ay": 0.0405
+ },
+ "laptop@180": {
+  "pw": 69,
+  "ph": 74,
+  "ay": 0.0405
+ },
+ "laptop@270": {
+  "pw": 63,
+  "ph": 79,
+  "ay": 0.0405
+ },
+ "loungeSofa@0": {
+  "pw": 226,
+  "ph": 139,
+  "ay": 0.115
+ },
+ "loungeSofa@90": {
+  "pw": 101,
+  "ph": 248,
+  "ay": 0.115
+ },
+ "loungeSofa@180": {
+  "pw": 226,
+  "ph": 139,
+  "ay": 0.115
+ },
+ "loungeSofa@270": {
+  "pw": 101,
+  "ph": 248,
+  "ay": 0.115
+ },
+ "loungeSofaLong@0": {
+  "pw": 226,
+  "ph": 217,
+  "ay": 0.115
+ },
+ "loungeSofaLong@90": {
+  "pw": 191,
+  "ph": 248,
+  "ay": 0.115
+ },
+ "loungeSofaLong@180": {
+  "pw": 226,
+  "ph": 217,
+  "ay": 0.115
+ },
+ "loungeSofaLong@270": {
+  "pw": 191,
+  "ph": 248,
+  "ay": 0.115
+ },
+ "loungeChair@0": {
+  "pw": 118,
+  "ph": 139,
+  "ay": 0.115
+ },
+ "loungeChair@90": {
+  "pw": 101,
+  "ph": 154,
+  "ay": 0.115
+ },
+ "loungeChair@180": {
+  "pw": 118,
+  "ph": 139,
+  "ay": 0.115
+ },
+ "loungeChair@270": {
+  "pw": 101,
+  "ph": 154,
+  "ay": 0.115
+ },
+ "lampRoundFloor@0": {
+  "pw": 44,
+  "ph": 139,
+  "ay": 0.215
+ },
+ "lampRoundFloor@90": {
+  "pw": 49,
+  "ph": 134,
+  "ay": 0.215
+ },
+ "lampRoundFloor@180": {
+  "pw": 44,
+  "ph": 139,
+  "ay": 0.215
+ },
+ "lampRoundFloor@270": {
+  "pw": 49,
+  "ph": 134,
+  "ay": 0.215
+ },
+ "lampRoundTable@0": {
+  "pw": 44,
+  "ph": 79,
+  "ay": 0.0786
+ },
+ "lampRoundTable@90": {
+  "pw": 49,
+  "ph": 74,
+  "ay": 0.0786
+ },
+ "lampRoundTable@180": {
+  "pw": 44,
+  "ph": 79,
+  "ay": 0.0786
+ },
+ "lampRoundTable@270": {
+  "pw": 49,
+  "ph": 74,
+  "ay": 0.0786
+ },
+ "pottedPlant@0": {
+  "pw": 57,
+  "ph": 128,
+  "ay": 0.1635
+ },
+ "pottedPlant@90": {
+  "pw": 64,
+  "ph": 123,
+  "ay": 0.1635
+ },
+ "pottedPlant@180": {
+  "pw": 57,
+  "ph": 128,
+  "ay": 0.1635
+ },
+ "pottedPlant@270": {
+  "pw": 64,
+  "ph": 123,
+  "ay": 0.1635
+ },
+ "cardboardBoxClosed@0": {
+  "pw": 57,
+  "ph": 82,
+  "ay": 0.0702
+ },
+ "cardboardBoxClosed@90": {
+  "pw": 57,
+  "ph": 82,
+  "ay": 0.0702
+ },
+ "cardboardBoxClosed@180": {
+  "pw": 57,
+  "ph": 82,
+  "ay": 0.0702
+ },
+ "cardboardBoxClosed@270": {
+  "pw": 57,
+  "ph": 82,
+  "ay": 0.0702
+ },
+ "cardboardBoxOpen@0": {
+  "pw": 92,
+  "ph": 82,
+  "ay": 0.0702
+ },
+ "cardboardBoxOpen@90": {
+  "pw": 57,
+  "ph": 112,
+  "ay": 0.0702
+ },
+ "cardboardBoxOpen@180": {
+  "pw": 92,
+  "ph": 82,
+  "ay": 0.0702
+ },
+ "cardboardBoxOpen@270": {
+  "pw": 57,
+  "ph": 112,
+  "ay": 0.0702
+ },
+ "rugRectangle@0": {
+  "pw": 356,
+  "ph": 187,
+  "ay": 0.0025
+ },
+ "rugRectangle@90": {
+  "pw": 213,
+  "ph": 311,
+  "ay": 0.0025
+ },
+ "rugRectangle@180": {
+  "pw": 356,
+  "ph": 187,
+  "ay": 0.0025
+ },
+ "rugRectangle@270": {
+  "pw": 213,
+  "ph": 311,
+  "ay": 0.0025
+ },
+ "rugRound@0": {
+  "pw": 213,
+  "ph": 187,
+  "ay": 0.0025
+ },
+ "rugRound@90": {
+  "pw": 213,
+  "ph": 187,
+  "ay": 0.0025
+ },
+ "rugRound@180": {
+  "pw": 213,
+  "ph": 187,
+  "ay": 0.0025
+ },
+ "rugRound@270": {
+  "pw": 213,
+  "ph": 187,
+  "ay": 0.0025
+ },
+ "trashcan@0": {
+  "pw": 56,
+  "ph": 102,
+  "ay": 0.107
+ },
+ "trashcan@90": {
+  "pw": 62,
+  "ph": 97,
+  "ay": 0.107
+ },
+ "trashcan@180": {
+  "pw": 56,
+  "ph": 102,
+  "ay": 0.107
+ },
+ "trashcan@270": {
+  "pw": 62,
+  "ph": 97,
+  "ay": 0.107
+ },
+ "doorway@0": {
+  "pw": 117,
+  "ph": 143,
+  "ay": 0.2524
+ },
+ "doorway@90": {
+  "pw": 35,
+  "ph": 214,
+  "ay": 0.2524
+ },
+ "doorway@180": {
+  "pw": 117,
+  "ph": 143,
+  "ay": 0.2524
+ },
+ "doorway@270": {
+  "pw": 35,
+  "ph": 214,
+  "ay": 0.2524
+ },
+ "doorwayOpen@0": {
+  "pw": 117,
+  "ph": 139,
+  "ay": 0.2524
+ },
+ "doorwayOpen@90": {
+  "pw": 30,
+  "ph": 214,
+  "ay": 0.2524
+ },
+ "doorwayOpen@180": {
+  "pw": 117,
+  "ph": 139,
+  "ay": 0.2524
+ },
+ "doorwayOpen@270": {
+  "pw": 30,
+  "ph": 214,
+  "ay": 0.2524
+ },
+ "coatRack@0": {
+  "pw": 109,
+  "ph": 67,
+  "ay": 0.07
+ },
+ "coatRack@90": {
+  "pw": 40,
+  "ph": 127,
+  "ay": 0.07
+ },
+ "coatRack@180": {
+  "pw": 109,
+  "ph": 67,
+  "ay": 0.07
+ },
+ "coatRack@270": {
+  "pw": 40,
+  "ph": 127,
+  "ay": 0.07
+ },
+ "tableCoffee@0": {
+  "pw": 156,
+  "ph": 112,
+  "ay": 0.0575
+ },
+ "tableCoffee@90": {
+  "pw": 99,
+  "ph": 162,
+  "ay": 0.0575
+ },
+ "tableCoffee@180": {
+  "pw": 156,
+  "ph": 112,
+  "ay": 0.0575
+ },
+ "tableCoffee@270": {
+  "pw": 99,
+  "ph": 162,
+  "ay": 0.0575
+ },
+ "bench@0": {
+  "pw": 98,
+  "ph": 100,
+  "ay": 0.1175
+ },
+ "bench@90": {
+  "pw": 55,
+  "ph": 138,
+  "ay": 0.1175
+ },
+ "bench@180": {
+  "pw": 98,
+  "ph": 100,
+  "ay": 0.1175
+ },
+ "bench@270": {
+  "pw": 55,
+  "ph": 138,
+  "ay": 0.1175
+ },
+ "sideTable@0": {
+  "pw": 128,
+  "ph": 95,
+  "ay": 0.0961
+ },
+ "sideTable@90": {
+  "pw": 59,
+  "ph": 155,
+  "ay": 0.0961
+ },
+ "sideTable@180": {
+  "pw": 128,
+  "ph": 95,
+  "ay": 0.0961
+ },
+ "sideTable@270": {
+  "pw": 59,
+  "ph": 155,
+  "ay": 0.0961
+ },
+ "books@0": {
+  "pw": 44,
+  "ph": 40,
+  "ay": 0.026
+ },
+ "books@90": {
+  "pw": 31,
+  "ph": 51,
+  "ay": 0.026
+ },
+ "books@180": {
+  "pw": 44,
+  "ph": 40,
+  "ay": 0.026
+ },
+ "books@270": {
+  "pw": 31,
+  "ph": 51,
+  "ay": 0.026
+ },
+ "computerKeyboard@0": {
+  "pw": 73,
+  "ph": 36,
+  "ay": 0.0069
+ },
+ "computerKeyboard@90": {
+  "pw": 37,
+  "ph": 67,
+  "ay": 0.0069
+ },
+ "computerKeyboard@180": {
+  "pw": 73,
+  "ph": 36,
+  "ay": 0.0069
+ },
+ "computerKeyboard@270": {
+  "pw": 37,
+  "ph": 67,
+  "ay": 0.0069
+ }
+}

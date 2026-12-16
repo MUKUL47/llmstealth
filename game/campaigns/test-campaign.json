@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "test-campaign",
+  "chapters": [
+    {"id": "ch-test", "title": "Test chapter", "levels": ["test-level"], "unlock": {}}
+  ]
+}

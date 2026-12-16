@@ -1,0 +1,12 @@
+{
+  "id": "vent.floor", "label": "Floor vent", "category": "structure", "tags": ["vent", "shortcut", "interactive"],
+  "size": [0.8, 0.8],
+  "prims": [
+    { "t": "rect", "x": -0.36, "y": -0.36, "w": 0.72, "h": 0.72, "r": 0.04, "fill": "char.fill", "stroke": "interactive.use", "lw": "thin", "glow": "interactive" },
+    { "t": "line", "x1": -0.26, "y1": -0.26, "x2": 0.26, "y2": 0.26, "stroke": "furniture.line", "lw": "normal" },
+    { "t": "line", "x1": -0.26, "y1": -0.1, "x2": 0.1, "y2": 0.26, "stroke": "furniture.line", "lw": "normal" },
+    { "t": "line", "x1": -0.1, "y1": -0.26, "x2": 0.26, "y2": 0.1, "stroke": "furniture.line", "lw": "normal" },
+    { "t": "line", "x1": -0.26, "y1": 0.06, "x2": -0.06, "y2": 0.26, "stroke": "furniture.line", "lw": "normal" },
+    { "t": "line", "x1": 0.06, "y1": -0.26, "x2": 0.26, "y2": -0.06, "stroke": "furniture.line", "lw": "normal" }
+  ]
+}

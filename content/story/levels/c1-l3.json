@@ -1,0 +1,106 @@
+{
+  "id": "c1-l3",
+  "chapter": "c1",
+  "title": "Records Vault",
+  "location": "Harbour Street office, records wing",
+  "briefing": [
+    "The ledger is in the vault. Three guards stand between us.",
+    "Sleeping guards are quiet guards. Hide them well.",
+    "Found bodies make loud mornings. Plan around that.",
+    "Count the exits."
+  ],
+  "objectivesText": {
+    "take-ledger": "Take the ledger from the vault",
+    "escape": "Leave through the loading dock"
+  },
+  "optionalText": {
+    "find-memo": "Find the memo in the manager's desk"
+  },
+  "stars": [
+    {
+      "star": 1,
+      "kind": "finish",
+      "text": "Escape with the ledger"
+    },
+    {
+      "star": 2,
+      "kind": "nonLethal",
+      "text": "Nobody gets hurt"
+    },
+    {
+      "star": 3,
+      "kind": "ghost",
+      "text": "Never spotted, no body found"
+    }
+  ],
+  "issued": [],
+  "unlocks": {
+    "gadgets": [],
+    "levels": [
+      "c2-l1"
+    ]
+  },
+  "characters": [
+    "lantern",
+    "tally",
+    "g-sable",
+    "g-teague",
+    "g-lowell"
+  ],
+  "chatterPools": [
+    "ch1-night-guards",
+    "ch1-server-vault"
+  ],
+  "itemNotes": {
+    "ledger": "Two columns of numbers. One of them is not meant to exist.",
+    "guard-uniform": "Slightly too big. Smells of coffee and regret.",
+    "memo": "'Move the Tern Works payments before the audit.' Underlined twice."
+  },
+  "debrief": [
+    "The ledger names a shell firm: Tern Works. Remember it.",
+    "Its biggest payer is Pellam & Strand. Our client."
+  ],
+  "notes": "Three guards (sable supervisor on the vault, teague roaming, lowell at the desk). Teaches take-down, carry and hide body, uniform. Tern Works hook leads into chapter 2.",
+  "contract": {
+    "ref": "HO-0103",
+    "type": "retrieve",
+    "client": {
+      "name": "Pellam & Strand",
+      "presentedAs": "Audit firm acting for minority shareholders"
+    },
+    "summary": "Take the ledger from the vault.",
+    "dossier": [
+      "Records wing. Three guards on the wing.",
+      "Sable holds the vault, Teague roams, Lowell sits the desk.",
+      "Exit through the loading dock."
+    ],
+    "pay": {
+      "fee": 5500,
+      "bonuses": [
+        {
+          "star": 2,
+          "kind": "nonLethal",
+          "amount": 1500
+        },
+        {
+          "star": 3,
+          "kind": "ghost",
+          "amount": 2500
+        }
+      ]
+    },
+    "intel": [
+      {
+        "id": "dock-detail",
+        "source": "handler",
+        "text": "The client was oddly specific about the dock. Noted."
+      },
+      {
+        "id": "audit-memo",
+        "source": "field",
+        "text": "A memo may name who moves the money.",
+        "item": "memo"
+      }
+    ]
+  }
+}

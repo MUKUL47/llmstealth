@@ -1,0 +1,14 @@
+{
+  "id": "door.basic", "label": "Door", "category": "structure", "tags": ["door", "interactive"],
+  "size": [1, 0.25],
+  "prims": [
+    { "t": "rect", "x": -0.5, "y": -0.07, "w": 1, "h": 0.14, "r": 0.02, "fill": "door.fill", "stroke": "interactive.use", "lw": "thin", "glow": "interactive" },
+    { "t": "circle", "x": -0.46, "y": 0, "r": 0.03, "fill": "interactive.use" }
+  ],
+  "states": {
+    "open": [
+      { "t": "line", "x1": -0.5, "y1": 0, "x2": -0.5, "y2": -0.95, "stroke": "interactive.use", "lw": "thick", "glow": "interactive" },
+      { "t": "arc", "x": -0.5, "y": 0, "r": 0.95, "a0": -90, "a1": 0, "stroke": "interactive.use", "lw": "hair", "dash": [0.06, 0.05], "a": 0.45 }
+    ]
+  }
+}

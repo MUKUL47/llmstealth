@@ -1,0 +1,222 @@
+[
+ {
+  "date": "2026-12-14",
+  "tag": "Prototype",
+  "text": "Layer 0 stealth sim, layer 1 objects (doors, lights, bodies, disguise, mission), layer 2 LLM director with Haiku and a distilled tiny model, planner playtest bot, 2D sprite and 3D look tests."
+ },
+ {
+  "date": "2026-12-15",
+  "tag": "Product",
+  "text": "Vision: free browser stealth sandbox with campaign, map editor, beat-your-own-map before sharing, per-map leaderboards."
+ },
+ {
+  "date": "2026-12-15",
+  "tag": "Look",
+  "text": "Nine top-down and eight first-person art directions compared. Top-down chosen: clearest and scales; 3D can come later as a renderer plug-in."
+ },
+ {
+  "date": "2026-12-15",
+  "tag": "Architecture",
+  "text": "Pure TypeScript deterministic ECS core; assets are JSON; every verb is an Action; renderers, input, editor and director are plug-ins. Design: docs/ARCHITECTURE.md, docs/PLAN.md."
+ },
+ {
+  "date": "2026-12-15",
+  "tag": "Build",
+  "text": "Step 0 done: workspace, ECS, tick, RNG, bus, commands, state hash (11 tests). Step 1 done: map schema and flat floor-plan renderer (27 tests)."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Look",
+  "text": "Kenney asset showcase rejected (mixed camera, style, scale). Consistent styles A/B/C tested; flat plan A preferred. Character concepts tested."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Look",
+  "text": "Neon prototypes: shoulders-and-head figures rejected; circle characters in a dark neon plan accepted, but too strong. Next: tone it down."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Brief",
+  "text": "Version 1 brief agreed: no LLM, free in browser, 5 chapters x 3 levels plus local editor, WASD and gamepad, stars, gadgets, loadout, difficulty modes, floors, vents, cameras, crowds, all NPC types and gadgets."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Roadmap",
+  "text": "Full roadmap being written layer by layer from the bottom: chapters, lessons, submodules, each with status."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Roadmap",
+  "text": "First slice of the roadmap: 34 chapters bottom-up (C00 fundamentals to C22 release, C23-C33 after v1). Lessons and tasks detailed for C00-C03 only; the rest waits for your review. 20 open questions in docs/ROADMAP.md."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Process",
+  "text": "Agents now deliver a first slice, stop and report for review before continuing."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Decision",
+  "text": "Top-down stays for v1: core logic never depends on the view, so later animation or 3D only changes the renderer. Build goes chapter by chapter in order, starting where we are, no jumping ahead."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "C01.L4 done: maps list entities per floor (asset id, tile position, rotation, optional name, overrides like lockable.locked). Names unique across the map. Asset-specific override check waits for C02. 40 tests green, sim hash unchanged."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Research",
+  "text": "Similar top-down stealth games for reference: HEIST (top-down, 3-gadget non-lethal loadout), Spirited Thief (turn-based heist scouting, cones and next moves shown), Shadowlift: Zero Trace (top-down stealth roguelite heists, coming soon), Walking Heavy (top-down, pulsing detection circle instead of cones), Light (minimalist top-down), BT Nightshade and Ghost Agent (browser, red cone zones, shadow hides you). None use an LLM."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "C01.L5 done: zones per floor (one or more rects, public or restricted, light 0-1, allowed roles); fast tile-to-zone lookup; overlapping zones are errors, unzoned room tiles are warnings. Test map: Vault restricted to guard and captain, Storage dark. 49 tests green, sim hash unchanged."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "C01.L6 done: patrol routes as map data (loop or ping-pong, pauses, facing, across floors), checked against floors and walls; a guard names its route by id. 63 tests green, sim hash unchanged."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Process",
+  "text": "Four parallel tracks started next to the engine: art and visual style, sound and music, story and level briefs, UI and menus. Each writes a data pack (manifest + one file per item, stable ids) so hundreds of items plug in later without code changes. Each delivers a first slice for review."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "C01.L7 done: level files separate from maps (objectives with dependencies, stars, par time, gadgets, unlocks, difficulty overrides) and a campaign file (chapters, unlock rules). New objective or star types are one table entry. 88 tests green, sim hash unchanged."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Story",
+  "text": "Story first slice: world, 5-chapter arc, 15-level table, chapter 1 written as data (briefs, characters, chatter). Waiting for your picks: title, company name, ending, dogs or drones."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "C01.L8 done: multi-floor maps with connectors (stairs, ladder, shaft, vent incl. same-floor crawl vents, elevators with many stops), checks for broken links, unreachable floors and one-way traps; tested up to 300 floors. 105 tests green, sim hash unchanged."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Art",
+  "text": "Art first slice: neon toned down (glow only on characters, cones, interactables, alerts), one global glow setting, tokens, 10 icons and 7 guard states as data. See Tracks."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "UI",
+  "text": "UI first slice: HUD, pause and results mockups built from JSON, strings in one file, keyboard and gamepad prompts and focus. See Tracks."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Audio",
+  "text": "Sound first slice: 12 sounds made in code, adaptive tension music, event-to-sound table, full list of about 100 v1 sounds. Live test page in Tracks."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "C01.L9 done: every map, level and campaign has a schemaVersion and a content hash (key order and missing-vs-empty lists do not change it), and old files migrate to the latest version step by step. Leaderboards can pin the exact map played. 121 tests green, sim hash unchanged."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "C01.L10 done: replay recording format (header with map and level hashes, seed, commands per tick, checkpoints, final result, a reserved slot for later LLM answers) and save file format (progress, gadgets, loadout, settings). About 2 MB per hour of play before compression. 137 tests green, sim hash unchanged."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "C01.L11 done: small test maps (one room, collision map with one-tile doorway and L corridor, two-floor map with stairs, vent and a cross-floor route) and a test that every data file loads. Chapter 1 Data and Map is complete: versioned, hashed, migrating formats for map, level, campaign, recording and save. 159 tests green, sim hash unchanged."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Look",
+  "text": "Your art feedback: cones become soft translucent fills with no outline; the player is green (civilians get another colour); maps grow beyond one screen with a camera centred on the player. Guard states approved. Art slice 2 is being made."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "Chapter 2 Plugin and Assets started (your go). C02.L1 plugin manager: plugins declare id, version and dependencies; installed in a fixed dependency order; all errors reported at once."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Art",
+  "text": "Art slice 2: borderless see-through cones, green player, lavender civilians, a 44x28-tile test map with a camera that follows the player. Live preview in Tracks."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "C02.L1 done: plugin manager in the core. Plugins declare id, version, needed plugins (with version ranges) and what they provide; installed in a fixed order whatever order they are given in; every error reported at once. Base gameplay is now the first plugin. 223 tests green, sim hash unchanged."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "C02.L2 done: systems declare which systems they run after; the order is worked out once at startup, identical every run; cycles and typos are reported clearly; a plugin must register exactly the systems it declares. 241 tests green, sim hash unchanged."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Cleanup",
+  "text": "Old compiled .js files next to the TypeScript sources in core and headless make one older test file check old code (the sim and typecheck use the real code). Please run the delete command; tests then cover the current sources."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "C02.L3 done: every component has defaults and a checked data shape (numbers with limits, flags, text choices, references, positions, lists); map settings like lockable.locked are checked against the real component; plugins install all-or-nothing. 259 tests green, sim hash unchanged."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Team",
+  "text": "Team set up (your answers): our own light team, role ideas borrowed from the BMAD method, nothing installed. Managers: producer, tech lead, game designer, level designer, art, UX and audio directors, narrative lead, QA lead. They decide small things in their area; anything the player sees goes to you. At most 3 agents at once. See the Team tab."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Story",
+  "text": "Your direction: a real background story where the player is an operative of a private agency taking contracts; each chapter is a task that ends in a twist. Narrative lead is reworking the world and chapter 1 into contracts (original names only)."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Design",
+  "text": "Game designer: scoring and star rules proposed (table and 3 worked examples in Tracks). Five questions for you: what counts as caught, do knocked-out guards wake, stars per difficulty, kill penalty, spot penalty."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "C02.L4 done: assets are JSON files, checked against component shapes, with inheritance (a locked door extends a door); 500 assets load in a test; the map's entities are checked against real assets. 273 tests green, sim hash unchanged."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Story",
+  "text": "Narrative lead: story reworked around a private agency and contracts; 5 chapters, each ending in a twist, building to the agency itself. Chapter 1 written as 3 contracts. Your picks needed (see Tracks)."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Team",
+  "text": "Your request: a Relay role added. Managers never talk directly; their reports carry 'to <role>' lines. The Relay (a small, cheap agent) files them into each role's inbox, answers only what DESIGN.md and the docs already settle, and sends decisions to the orchestrator, who asks you what it cannot answer."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "C02.L5 done: maps now spawn real entities from asset files (position and rotation from the map, settings applied, all-or-nothing on errors). A table placed from JSON works with no table code in the engine. 283 tests green, sim hash unchanged."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "QA",
+  "text": "QA audit: 12 findings. Biggest: old compiled files make several core tests check yesterday's code; nothing yet proves determinism with a test; the state hash misses the root random stream and next entity id; no automatic ban on Math.random/Date.now; a crashing plugin skips rollback. Orchestrator ruling: a hardening lesson C02.H1 runs right after C02.L6, before L7. Two steps need you: delete the old files, switch to Node 22."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "C02.L6 done: assets carry editor info as data (palette group, footprint, rotation, wall-edge snapping, form fields checked against component shapes); abstract parents cannot be placed. After your cleanup, all 294 tests run on the current code and pass; Node 22 is installed. C02.H1 hardening started."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Decision",
+  "text": "Your answers: story goes with the narrative lead's picks and must have soul; all recommended rules (configurable); glow 0.2; vent grille; neutral gamepad shapes; no coverage tool. Root .gitignore added for git. pnpm enabled on Node 22."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "C02.H1 done: tests run only the current TypeScript; a test fails if old compiled files return or if Math.random, Date.now and similar appear in the engine; a determinism test pins the hash; the hash now also covers the main random stream and the next entity id (new golden 95abae818554ce40); a crashing plugin rolls back cleanly. 317 tests green on Node 22."
+ }
+]

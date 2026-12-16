@@ -1,0 +1,12 @@
+{
+  "id": "cabinet.hide", "label": "Cabinet (hide spot)", "category": "prop", "tags": ["hide", "furniture", "interactive"],
+  "size": [1, 0.6],
+  "prims": [
+    { "t": "rect", "x": -0.5, "y": -0.3, "w": 1, "h": 0.6, "r": 0.04, "fill": "furniture.fill", "stroke": "interactive.hide", "lw": "thin", "glow": "interactive" },
+    { "t": "line", "x1": 0, "y1": -0.3, "x2": 0, "y2": 0.3, "stroke": "furniture.line", "lw": "hair" },
+    { "t": "circle", "x": -0.08, "y": 0, "r": 0.025, "fill": "furniture.line" },
+    { "t": "circle", "x": 0.08, "y": 0, "r": 0.025, "fill": "furniture.line" },
+    { "t": "circle", "x": 0.25, "y": -0.07, "r": 0.06, "stroke": "interactive.hide", "lw": "hair", "a": 0.7 },
+    { "t": "arc", "x": 0.25, "y": 0.12, "r": 0.1, "a0": 200, "a1": 340, "stroke": "interactive.hide", "lw": "hair", "a": 0.7 }
+  ]
+}

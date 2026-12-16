@@ -1,0 +1,9 @@
+{
+  "name": "@llmstealth/client",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "dependencies": { "@llmstealth/core": "workspace:*", "@llmstealth/schema": "workspace:*", "@llmstealth/gameplay-base": "workspace:*", "@llmstealth/render-api": "workspace:*" }
+}

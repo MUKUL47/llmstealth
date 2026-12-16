@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stealth layer 1: objects and side effects</title>
+<meta name="claude:search" content="A top-down stealth game prototype drawn as a floor plan, with four patrolling guard dots, vision cones, hearing radii and noise rings. You sneak, run, crouch, throw objects and take guards down from behind while a live event log and a behaviour checklist show how the guards react. Runs in slow motion with pause, single-step and reset, like a stealth sandbox or AI test bench.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e7e4df;--panel:#fff;--floor:#f7f5f1;--floor2:#eeebe5;--wall:#141414;--ink:#141414;--mute:#5d5852;--line:#cfc9c0;--acc:#c8371e;--calm:#2a64c8;--sus:#b98a00;--inv:#d86400;--alert:#c8371e;--ret:#7650c0;--you:#0a8a7e;--body:#8a837a;--door:#9a6a3a;--guard:#33415c;--skin:#e2c2a2}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#171513;--panel:#1f1d1a;--floor:#26231f;--floor2:#2d2a26;--wall:#d6d0c6;--ink:#eeeae3;--mute:#a69f95;--line:#3b3732;--acc:#ec5a40;--calm:#6c9cff;--sus:#f0c43a;--inv:#ff9040;--alert:#ff5a43;--ret:#b596ff;--you:#36d1bf;--body:#8f887e;--door:#c9955c;--guard:#9fb2d6;--skin:#b89778}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#171513;--panel:#1f1d1a;--floor:#26231f;--floor2:#2d2a26;--wall:#d6d0c6;--ink:#eeeae3;--mute:#a69f95;--line:#3b3732;--acc:#ec5a40;--calm:#6c9cff;--sus:#f0c43a;--inv:#ff9040;--alert:#ff5a43;--ret:#b596ff;--you:#36d1bf;--body:#8f887e;--door:#c9955c;--guard:#9fb2d6;--skin:#b89778}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+header,main{padding-inline:max(3vw,16px);max-width:1400px;margin:0 auto}
+header{padding-block:20px 8px;display:flex;flex-wrap:wrap;gap:4px 20px;align-items:baseline}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0;font-weight:700}
+header p{margin:0;color:var(--mute);max-width:70ch}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:20px;padding-bottom:32px}
+@media(max-width:920px){main{grid-template-columns:minmax(0,1fr)}}
+.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;cursor:pointer}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg{display:flex}.seg button{border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:8px 0 0 8px;margin:0}.seg button:last-child{border-radius:0 8px 8px 0}
+label{display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer;font-size:15px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+#stat{font-variant-numeric:tabular-nums;color:var(--mute);font-size:15px;margin-left:auto}
+.wrap{position:relative;border-radius:10px;overflow:hidden;background:var(--floor);box-shadow:0 1px 0 var(--line),0 10px 30px -18px rgba(0,0,0,.5)}
+canvas{display:block;width:100%;height:auto;aspect-ratio:960/600;touch-action:none;cursor:crosshair}
+.help{color:var(--mute);font-size:15px;margin:10px 0 0}
+.help kbd{font:inherit;font-weight:600;color:var(--ink)}
+.pad{display:none;margin-top:12px;gap:8px;grid-template-columns:repeat(3,56px) 1fr;grid-template-rows:repeat(2,52px)}
+@media (pointer:coarse){.pad{display:grid}}
+.pad .acts{grid-column:4;grid-row:1/3;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-content:center}
+aside{display:flex;flex-direction:column;gap:20px}
+aside section{background:var(--panel);border-radius:10px;padding:16px}
+h2{font-size:18px;margin:0 0 10px;display:flex;justify-content:space-between;gap:8px}
+h2 small{font-weight:400;color:var(--mute);font-size:15px}
+#checks,.cl1{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#checks li,.cl1 li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;font-size:15px;line-height:1.35}
+#checks li::before,.cl1 li::before{content:"";width:20px;height:20px;border:2px solid var(--line);border-radius:5px;margin-top:1px}
+#checks li.ok::before,.cl1 li.ok::before{background:var(--you);border-color:var(--you);box-shadow:inset 0 0 0 3px var(--panel)}
+#checks li span,.cl1 li span{color:var(--mute);display:block;font-size:13px}
+#log{list-style:none;margin:0;padding:0;max-height:420px;overflow-y:auto;font-size:13px;line-height:1.35;font-variant-numeric:tabular-nums}
+#log li{display:grid;grid-template-columns:48px 8px minmax(0,1fr);gap:8px;padding:4px 0;border-top:1px solid var(--line);align-items:baseline}
+#log b{font-weight:600;color:var(--mute)}
+#log i{width:8px;height:8px;border-radius:50%;align-self:center}
+#log span{overflow-wrap:anywhere}
+.note{color:var(--mute);font-size:13px;margin:10px 0 0}
+.feats{display:contents}
+#legend{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 10px;font-size:13px;line-height:1.25}
+#legend li{display:flex;align-items:center;gap:6px}#legend canvas{flex:none}
+.obj .goal{margin:0 0 10px;font-weight:600}
+#objsteps{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:15px}
+#objsteps li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;color:var(--mute)}
+#objsteps li::before{content:"";width:18px;height:18px;border:2px solid var(--line);border-radius:50%}
+#objsteps li.ok::before{background:var(--you);border-color:var(--you)}
+#objsteps li.now{color:var(--ink);font-weight:600}#objsteps li.now::before{border-color:var(--acc)}
+#objrun{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:12px 0 0;font-variant-numeric:tabular-nums}
+#objrun div{background:var(--bg);border-radius:6px;padding:6px 8px}#objrun dt{font-size:12px;color:var(--mute)}#objrun dd{margin:0;font-weight:700;font-size:17px}.feats[hidden]{display:none}
+#l1groups h3{font-size:15px;margin:14px 0 8px;color:var(--mute)}#l1groups h3:first-child{margin-top:0}
+</style>
+</head>
+<body>
+<header>
+<h1>Stealth layer 1</h1>
+<p>Everything is an event: steps, throws and kills become noise or sight events, and guards change state only by reacting to them. Layer 1 adds doors, locks, lights, bodies, missing guards and disguises on top; each has its own switch, and unticking Layer 1 gives the base layer back.</p>
+</header>
+<main>
+<section aria-label="Simulation">
+<div class="bar">
+<div class="seg" role="group" aria-label="Simulation speed">
+<button data-s="0.25" aria-pressed="true">0.25x</button><button data-s="0.5" aria-pressed="false">0.5x</button><button data-s="1" aria-pressed="false">1x</button>
+</div>
+<button id="bPause" aria-pressed="false">Pause</button>
+<button id="bStep">Step</button>
+<button id="bReset">Reset</button>
+<label>Seed <input type="number" id="seedbox" min="1" step="1" value="1" style="width:7em"></label><button id="bSeed">New seed</button>
+<label><input type="checkbox" id="tCones" checked> Vision cones</label>
+<label><input type="checkbox" id="tHear" checked> Hearing</label>
+<label><input type="checkbox" id="tRings" checked> Noise rings</label>
+<label><input type="checkbox" id="tL1" checked> Layer 1</label>
+<span id="l1feats" class="feats" role="group" aria-label="Layer 1 features"></span>
+<span id="stat"></span>
+</div>
+<div class="wrap" id="wrap"><canvas id="cv" tabindex="0" aria-label="Top-down map of the building with the player and four guards"></canvas></div>
+<p class="help"><kbd>WASD</kbd> or arrows walk, hold <kbd>Shift</kbd> to run (loud), hold <kbd>C</kbd> to crouch (silent). Click inside the dashed ring to throw. <kbd>E</kbd> or <kbd>Space</kbd> beside a guard who can't see you takes him down. The dashed circle round each guard is how far he hears you run.</p>
+<p class="help" id="help1"></p>
+<div class="pad" id="pad">
+<span></span><button data-k="ArrowUp" aria-label="Up">&#8593;</button><span></span>
+<div class="acts"><button id="pRun" aria-pressed="false">Run</button><button id="pCrouch" aria-pressed="false">Crouch</button><button id="pKill">Take down</button></div>
+<button data-k="ArrowLeft" aria-label="Left">&#8592;</button><button data-k="ArrowDown" aria-label="Down">&#8595;</button><button data-k="ArrowRight" aria-label="Right">&#8594;</button>
+</div>
+</section>
+<aside>
+<section id="objsec" class="obj">
+<h2>Objective <small id="objstat"></small></h2>
+<p class="goal">Steal the document from the Vault and escape through the Lounge exit.</p>
+<ol id="objsteps"></ol>
+<dl id="objrun"></dl>
+</section>
+<section>
+<h2>Expected behaviours <small id="ccount">0 of 6</small></h2>
+<ol id="checks"></ol>
+<p class="note">Ticks itself when the behaviour happens in play. Ticks stay through Reset.</p>
+</section>
+<section id="l1sec">
+<h2>Layer 1 <small id="ccount1"></small></h2>
+<div id="l1groups"></div>
+<p class="note">One group per layer-1 feature; switched-off features are hidden. Ticks stay through Reset.</p>
+</section>
+<section>
+<h2>Legend</h2>
+<ul id="legend"></ul>
+</section>
+<section>
+<h2>Event log <small>newest first, sim time</small></h2>
+<ul id="log"></ul>
+</section>
+</aside>
+</main>
+<script>
+{
+const W=960,H=600,DT=1/30,C=15,GW=W/C,GH=H/C,TAU=Math.PI*2;
+const THROW_R=260,CALL_R=380,KILL_R=27;
+
+const bus={h:{},
+  on(t,f){(this.h[t]??=[]).push(f);return()=>{this.h[t]=this.h[t].filter(x=>x!==f)}},
+  // '*' listeners run first so the log reads in causal order when nested events fire inside handlers
+  emit(t,p={}){const e={type:t,t:S?S.t:0,...p};for(const f of[...(this.h['*']||[]),...(this.h[t]||[])])f(e);return e}};
+window.stealthBus=bus;
+// L1 HOOK: the only places upper layers reach into layer 0. Defaults give pure layer-0 behaviour.
+const hook={frozen:()=>false,playerSkin:()=>null,bodyLook:()=>null,drawOver(){},solids:[],interact:()=>false,fmt:()=>null,visRange:(g,pt,r)=>r,coneLen:(g,a,r)=>r,sightMul:()=>1,speedMul:()=>1,playerAlpha:()=>1,pause:g=>1.4,gSpd:g=>1,
+  drawFloor(){},drawShade(){},drawWalls(){},drawTop(){}};
+
+const walls=[
+ [0,0,960,12],[0,588,960,12],[0,0,12,600],[948,0,12,600],
+ [0,250,180,12],[240,250,400,12],[700,250,260,12],
+ [0,350,120,12],[180,350,340,12],[580,350,220,12],[860,350,100,12],
+ [470,12,12,88],[470,150,12,100],[340,362,12,226],[660,362,12,98],[660,510,12,78],
+ [90,90,70,40],[260,140,60,30],[600,80,40,100],[780,120,90,30],[450,440,80,60],[740,520,60,40],[60,430,120,30]];
+const rooms=[['Office',12,12,458,238,1],['Storage',482,12,466,238,0],['Corridor',12,262,936,88,1],['Lounge',12,362,328,226,0],['Workshop',352,362,308,226,1],['Vault',672,362,276,226,0]];
+const routes=[
+ [[60,60],[420,60],[420,215],[60,215]],
+ [[40,306],[920,306]],
+ [[520,40],[910,40],[910,215],[520,215]],
+ [[380,395],[620,395],[620,485],[910,485],[620,485],[620,395]]];
+const stVar={calm:'calm',suspicious:'sus',investigating:'inv',alert:'alert',returning:'ret'};
+
+const diff=(a,b)=>((b-a+Math.PI)%TAU+TAU)%TAU-Math.PI;
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const R=Math.round;
+
+function hitT(x1,y1,x2,y2,r){
+  let t0=0,t1=1;const dx=x2-x1,dy=y2-y1;
+  for(const[p,d,lo,hi]of[[x1,dx,r[0],r[0]+r[2]],[y1,dy,r[1],r[1]+r[3]]]){
+    if(Math.abs(d)<1e-9){if(p<lo||p>hi)return null}
+    else{let a=(lo-p)/d,b=(hi-p)/d;if(a>b)[a,b]=[b,a];t0=Math.max(t0,a);t1=Math.min(t1,b);if(t0>t1)return null}
+  }
+  return t0;
+}
+function firstHit(x1,y1,x2,y2){let m=1;for(const r of walls){const t=hitT(x1,y1,x2,y2,r);if(t!==null&&t<m)m=t}
+  for(const r of hook.solids){const t=hitT(x1,y1,x2,y2,r);if(t!==null&&t<m)m=t}// L1 HOOK
+  return m}
+function blocked(x,y,r){
+  if(x<r||y<r||x>W-r||y>H-r)return true;
+  for(const[rx,ry,rw,rh]of walls){const cx=Math.max(rx,Math.min(x,rx+rw)),cy=Math.max(ry,Math.min(y,ry+rh));if((x-cx)**2+(y-cy)**2<r*r)return true}
+  for(const[rx,ry,rw,rh]of hook.solids){const cx=Math.max(rx,Math.min(x,rx+rw)),cy=Math.max(ry,Math.min(y,ry+rh));if((x-cx)**2+(y-cy)**2<r*r)return true}// L1 HOOK
+  return false;
+}
+function clearWide(a,b){const n=Math.ceil(dist(a,b)/5);for(let i=1;i<=n;i++){const t=i/n;if(blocked(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,8))return false}return true}
+
+const free=new Uint8Array(GW*GH);
+for(let j=0;j<GH;j++)for(let i=0;i<GW;i++)free[j*GW+i]=blocked(i*C+C/2,j*C+C/2,10)?0:1;
+const cellOf=(x,y)=>Math.max(0,Math.min(GH-1,Math.floor(y/C)))*GW+Math.max(0,Math.min(GW-1,Math.floor(x/C)));
+const cx=i=>(i%GW)*C+C/2,cy=i=>Math.floor(i/GW)*C+C/2;
+function nearestFree(i){
+  if(free[i])return i;const seen=new Uint8Array(GW*GH),q=[i];seen[i]=1;
+  for(let h=0;h<q.length;h++){const k=q[h];if(free[k])return k;const x=k%GW,y=(k/GW)|0;
+    for(const n of[x>0?k-1:-1,x<GW-1?k+1:-1,y>0?k-GW:-1,y<GH-1?k+GW:-1])if(n>=0&&!seen[n]){seen[n]=1;q.push(n)}}
+  return i;
+}
+function astar(a,b){
+  const s=nearestFree(cellOf(a.x,a.y)),t=nearestFree(cellOf(b.x,b.y)),N=GW*GH;
+  const gs=new Float32Array(N).fill(1e9),from=new Int32Array(N).fill(-1),closed=new Uint8Array(N),hp=[];
+  const push=(f,i)=>{hp.push([f,i]);let c=hp.length-1;while(c>0){const p=(c-1)>>1;if(hp[p][0]<=hp[c][0])break;[hp[p],hp[c]]=[hp[c],hp[p]];c=p}};
+  const pop=()=>{const top=hp[0],last=hp.pop();if(hp.length){hp[0]=last;let c=0;for(;;){const l=2*c+1,r=l+1;let m=c;if(l<hp.length&&hp[l][0]<hp[m][0])m=l;if(r<hp.length&&hp[r][0]<hp[m][0])m=r;if(m===c)break;[hp[m],hp[c]]=[hp[c],hp[m]];c=m}}return top};
+  const tx=t%GW,ty=(t/GW)|0;
+  const hf=i=>{const dx=Math.abs(i%GW-tx),dy=Math.abs(((i/GW)|0)-ty);return dx+dy+(Math.SQRT2-2)*Math.min(dx,dy)};
+  gs[s]=0;push(hf(s),s);
+  while(hp.length){
+    const k=pop()[1];if(closed[k])continue;closed[k]=1;if(k===t)break;
+    const x=k%GW,y=(k/GW)|0;
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+      if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=GW||ny>=GH)continue;
+      const n=ny*GW+nx;if(!free[n]||closed[n])continue;
+      if(dx&&dy&&(!free[y*GW+nx]||!free[ny*GW+x]))continue;
+      const g2=gs[k]+(dx&&dy?Math.SQRT2:1);if(g2<gs[n]){gs[n]=g2;from[n]=k;push(g2+hf(n),n)}
+    }
+  }
+  if(t!==s&&from[t]<0)return[];
+  const pts=[];for(let k=t;k!==s;k=from[k])pts.push({x:cx(k),y:cy(k)});pts.reverse();
+  if(!blocked(b.x,b.y,9)){if(pts.length)pts[pts.length-1]={x:b.x,y:b.y};else pts.push({x:b.x,y:b.y})}
+  const out=[];let cur=a,i=0;
+  while(i<pts.length){let j=pts.length-1;while(j>i&&!clearWide(cur,pts[j]))j--;out.push(pts[j]);cur=pts[j];i=j+1}
+  return out;
+}
+
+let S=null;
+const cfg={speed:0.25,paused:false,cones:true,hear:true,rings:true};
+const G=id=>S.guards.find(g=>g.id===id);
+
+function reset(){
+  S={t:0,tick:0,caught:null,bodies:[],items:[],proj:[],rings:[],
+    p:{x:200,y:520,mode:'walk',moving:false,stepT:0,cd:0},
+    guards:routes.map((r,i)=>({id:'G'+(i+1),x:r[0][0],y:r[0][1],a:Math.atan2(r[1][1]-r[0][1],r[1][0]-r[0][0]),want:0,
+      route:r,wi:1,state:'calm',sus:0,path:[],goal:null,repath:0,hear:150,alive:true,known:new Set(),
+      seeTick:-9,seeing:false,timer:0,wait:0,waitA:0,look:0,lookA:0,lost:0,arrived:false,stim:null,lastSeen:null}))};
+  S.guards.forEach(g=>g.want=g.a);
+  log.length=0;for(const k in thr)delete thr[k];logDirty=true;
+  bus.emit('reset');
+}
+
+function vis(g){return g.state==='alert'?[260,0.95]:g.state==='calm'||g.state==='returning'?[200,0.65]:[220,0.8]}
+function seesPt(g,pt){
+  const[Rg0,half]=vis(g),Rg=hook.visRange(g,pt,Rg0),dx=pt.x-g.x,dy=pt.y-g.y,d=Math.hypot(dx,dy);
+  if(d>Rg||Math.abs(diff(g.a,Math.atan2(dy,dx)))>half)return 0;
+  return firstHit(g.x,g.y,pt.x,pt.y)>=1?Math.max(d,1):0;
+}
+
+function setState(g,to,why){
+  if(g.state===to)return;const from=g.state;
+  g.state=to;g.arrived=false;g.goal=null;g.path=[];
+  if(to==='suspicious')g.timer=1.4;
+  if(to==='returning'){let b=0,bd=1e9;g.route.forEach((w,i)=>{const d=Math.hypot(w[0]-g.x,w[1]-g.y);if(d<bd){bd=d;b=i}});g.wi=b}
+  bus.emit('state',{g:g.id,from,to,why});
+}
+function alarm(g,why,pos,called){
+  g.sus=1;g.lastSeen={x:pos.x,y:pos.y};g.lost=0;g.arrived=false;g.goal=null;
+  if(g.state==='alert')return;
+  setState(g,'alert',why);
+  if(!called)bus.emit('call',{g:g.id,x:R(pos.x),y:R(pos.y),reason:why});
+}
+
+// Perception systems: turn world facts into events. Nothing here changes guard state.
+bus.on('noise',e=>{
+  S.rings.push({x:e.x,y:e.y,r:150*e.loud/3,t:S.t});
+  for(const g of S.guards){if(!g.alive)continue;
+    const d=Math.hypot(g.x-e.x,g.y-e.y),r=g.hear*e.loud/3*(firstHit(g.x,g.y,e.x,e.y)>=1?1:0.55);
+    if(d<=r)bus.emit('heard',{g:g.id,kind:e.kind,x:e.x,y:e.y,loud:e.loud,d:R(d)})}
+});
+bus.on('kill',e=>{
+  const b=S.bodies.find(b=>b.id===e.body);
+  for(const g of S.guards)if(g.alive&&(seesPt(g,S.p)||seesPt(g,b))){g.known.add(b.id);b.witnessed=true;bus.emit('kill_witnessed',{g:g.id,victim:e.victim})}
+});
+function perceive(){
+  for(const g of S.guards){if(!g.alive)continue;
+    const d=S.caught?0:seesPt(g,S.p);
+    if(d){if(!g.seeing)bus.emit('spot',{g:g.id,d:R(d)});g.seeing=true;bus.emit('sight',{g:g.id,d,range:hook.visRange(g,S.p,vis(g)[0])})}
+    else if(g.seeing){g.seeing=false;bus.emit('lost_sight',{g:g.id})}
+    for(const b of S.bodies)if(!g.known.has(b.id)&&seesPt(g,b)){g.known.add(b.id);bus.emit('body_found',{g:g.id,body:b.id,victim:b.victim,x:R(b.x),y:R(b.y)})}
+  }
+}
+
+// Guard brain: reacts only to events, plus its own timers in think().
+bus.on('sight',e=>{
+  const sm=hook.sightMul(e);if(!sm)return;// L1 HOOK: 0 = not read as a threat, else scales how fast suspicion fills
+  const g=G(e.g),p=S.p;g.seeTick=S.tick;g.lastSeen={x:p.x,y:p.y};
+  if(g.state==='alert'){g.lost=0;g.arrived=false;return}
+  const rate=0.6*sm*(e.d<70?2.2:0.5+1.4*(1-e.d/e.range))*(p.mode==='crouch'?0.6:p.mode==='run'?1.3:1);
+  g.sus=Math.min(1,g.sus+rate*DT);
+  if(g.sus>=1)return alarm(g,'saw player clearly',p);
+  g.stim={x:p.x,y:p.y,kind:'sight'};
+  if(g.state!=='suspicious')setState(g,'suspicious','glimpsed player');
+  g.timer=Math.max(g.timer,1.2);
+});
+bus.on('heard',e=>{
+  const g=G(e.g);
+  if(g.state==='alert'){if(S.tick-g.seeTick>2){g.lastSeen={x:e.x,y:e.y};g.lost=0;g.arrived=false}return}
+  // Hearing alone caps at 0.7 so only sight or a body can push a guard to full alert.
+  g.sus=Math.min(Math.max(g.sus,0.7),g.sus+Math.min(0.35,e.loud*0.12));
+  g.stim={x:e.x,y:e.y,kind:e.kind};
+  if(g.state==='investigating'){g.arrived=false;return}
+  if(g.state!=='suspicious')setState(g,'suspicious','heard '+e.kind);
+  g.timer=Math.max(g.timer,1.4);
+});
+bus.on('kill_witnessed',e=>alarm(G(e.g),'saw '+e.victim+' killed',S.p));
+bus.on('body_found',e=>alarm(G(e.g),'found body of '+e.victim,e));
+bus.on('call',e=>{
+  const c=G(e.g);
+  for(const o of S.guards){
+    if(!o.alive||o===c||o.state==='alert'||dist(o,c)>CALL_R)continue;
+    bus.emit('respond',{g:o.id,from:c.id,reason:e.reason});
+    alarm(o,'called by '+c.id,e,true);
+  }
+});
+bus.on('caught',e=>{S.caught=e.g});
+// L1 HOOK: lets an upper layer send a guard to look at a spot without faking a sense event.
+bus.on('notice',e=>{
+  const g=G(e.g);if(!g||!g.alive||g.state==='alert')return;
+  g.sus=Math.min(1,Math.max(g.sus,e.sus??0.4));
+  if(g.sus>=1)return alarm(g,e.why,e);
+  g.stim={x:e.x,y:e.y,kind:e.kind};
+  if(g.state==='investigating'){g.arrived=false;return}
+  setState(g,'suspicious',e.why);
+  g.timer=Math.max(g.timer,1.4);
+});
+
+function follow(g,spd,dt){
+  if(!g.path.length)return true;
+  const n=g.path[0],dx=n.x-g.x,dy=n.y-g.y,d=Math.hypot(dx,dy),s=spd*hook.gSpd(g)*dt;
+  if(d>0.01)g.want=Math.atan2(dy,dx);
+  if(d<=s){g.x=n.x;g.y=n.y;g.path.shift();return!g.path.length}
+  g.x+=dx/d*s;g.y+=dy/d*s;return false;
+}
+function moveTo(g,t,spd,dt){
+  g.repath-=dt;
+  if(!g.goal||Math.hypot(g.goal.x-t.x,g.goal.y-t.y)>10||(g.repath<=0&&g.path.length)){g.path=astar(g,t);g.goal={x:t.x,y:t.y};g.repath=1}
+  return follow(g,spd,dt);
+}
+function think(g,dt){
+  const sees=g.seeTick===S.tick,p=S.p;
+  switch(g.state){
+  case'calm':{
+    g.sus=Math.max(0,g.sus-0.1*dt);
+    if(g.wait>0){g.wait-=dt;g.want=g.waitA+Math.sin(g.wait*1.5)*0.5;if(g.wait<=0)g.wi=(g.wi+1)%g.route.length}
+    else{const w=g.route[g.wi];if(moveTo(g,{x:w[0],y:w[1]},42,dt)){g.wait=hook.pause(g);g.waitA=g.a}}
+    break}
+  case'suspicious':{
+    g.want=Math.atan2(g.stim.y-g.y,g.stim.x-g.x);
+    if(!sees)g.sus=Math.max(0,g.sus-0.06*dt);
+    g.timer-=dt;
+    if(g.timer<=0){if(g.sus>=0.2)setState(g,'investigating','checking '+g.stim.kind);else setState(g,'returning','nothing there')}
+    break}
+  case'investigating':{
+    if(!sees)g.sus=Math.max(0,g.sus-0.03*dt);
+    if(!g.arrived){if(moveTo(g,g.stim,58,dt)){g.arrived=true;g.look=3.5;g.lookA=g.a;bus.emit('arrived',{g:g.id,kind:g.stim.kind,x:R(g.stim.x),y:R(g.stim.y)})}}
+    else{g.look-=dt;g.want=g.lookA+Math.sin((3.5-g.look)*1.8)*1.4;if(g.look<=0)setState(g,'returning','found nothing')}
+    break}
+  case'alert':{
+    if(sees){
+      const t={x:p.x,y:p.y};
+      if(clearWide(g,t)){g.path=[t];g.goal=t;follow(g,95,dt)}else moveTo(g,t,95,dt);
+      if(dist(g,p)<17&&!S.caught)bus.emit('caught',{g:g.id});
+    }else{
+      g.lost+=dt;
+      if(!g.arrived){if(moveTo(g,g.lastSeen,90,dt)){g.arrived=true;g.lookA=g.a;g.look=0}}
+      else{g.look+=dt;g.want=g.lookA+Math.sin(g.look*2)*1.6}
+      if(g.lost>9){setState(g,'returning','lost the trail');g.sus=0.3}
+    }
+    break}
+  case'returning':{
+    g.sus=Math.max(0,g.sus-0.08*dt);
+    const w=g.route[g.wi];if(moveTo(g,{x:w[0],y:w[1]},48,dt))setState(g,'calm','back on route');
+    break}
+  }
+  const rate=g.state==='alert'?6:3.5,d=diff(g.a,g.want);
+  g.a+=Math.max(-rate*dt,Math.min(rate*dt,d));
+}
+
+const keys=new Set(),pad={run:false,crouch:false};
+const has=(...c)=>c.some(k=>keys.has(k));
+function updatePlayer(dt){
+  const p=S.p;p.cd=Math.max(0,p.cd-dt);
+  if(S.caught){p.moving=false;return}
+  let dx=(has('KeyD','ArrowRight')?1:0)-(has('KeyA','ArrowLeft')?1:0),dy=(has('KeyS','ArrowDown')?1:0)-(has('KeyW','ArrowUp')?1:0);
+  p.mode=has('KeyC')||pad.crouch?'crouch':has('ShiftLeft','ShiftRight')||pad.run?'run':'walk';
+  p.moving=!!(dx||dy);
+  if(!p.moving)return;
+  const l=Math.hypot(dx,dy),s={walk:70,run:140,crouch:32}[p.mode]*hook.speedMul()*dt;// L1 HOOK
+  dx=dx/l*s;dy=dy/l*s;
+  if(!blocked(p.x+dx,p.y,7))p.x+=dx;
+  if(!blocked(p.x,p.y+dy,7))p.y+=dy;
+  p.stepT-=dt;
+  if(p.stepT<=0){p.stepT=p.mode==='run'?0.28:0.45;if(p.mode!=='crouch')bus.emit('noise',{x:R(p.x),y:R(p.y),loud:p.mode==='run'?3:0.4,kind:p.mode})}
+}
+function updateProj(dt){
+  for(const o of S.proj){o.t+=dt;
+    if(o.t>=o.dur){o.done=true;S.items.push({x:o.x1,y:o.y1});bus.emit('noise',{x:R(o.x1),y:R(o.y1),loud:4,kind:'throw'})}}
+  S.proj=S.proj.filter(o=>!o.done);
+}
+function step(){
+  if(hook.frozen())return;// L1 HOOK: mission won
+  S.tick++;S.t+=DT;
+  updatePlayer(DT);updateProj(DT);perceive();
+  for(const g of S.guards)if(g.alive)think(g,DT);
+  S.rings=S.rings.filter(r=>S.t-r.t<2);
+  bus.emit('tick');
+}
+
+function throwAt(x,y){
+  const p=S.p;if(S.caught)return;
+  const d=Math.hypot(x-p.x,y-p.y);
+  if(d>THROW_R)return bus.emit('throw_refused',{why:'out of range'});
+  if(p.cd>0)return bus.emit('throw_refused',{why:'still recovering'});
+  const m=firstHit(p.x,p.y,x,y),k=m<1?Math.max(0,m-8/d):1,x1=p.x+(x-p.x)*k,y1=p.y+(y-p.y)*k;
+  p.cd=1.2;
+  S.proj.push({x0:p.x,y0:p.y,x1,y1,t:0,dur:Math.max(0.15,Math.hypot(x1-p.x,y1-p.y)/300)});
+  bus.emit('throw',{x:R(x1),y:R(y1)});
+}
+function takeDown(){
+  const p=S.p;if(S.caught)return;
+  let best=null,bd=KILL_R;
+  for(const g of S.guards)if(g.alive){const d=dist(g,p);if(d<bd){bd=d;best=g}}
+  if(!best)return bus.emit('kill_attempt',{ok:false,why:'no guard in reach'});
+  if(seesPt(best,p))return bus.emit('kill_attempt',{ok:false,why:best.id+' is looking at you'});
+  best.alive=false;
+  const b={id:'B'+(S.bodies.length+1),x:best.x,y:best.y,victim:best.id,witnessed:false};S.bodies.push(b);
+  bus.emit('kill',{victim:best.id,body:b.id,x:R(b.x),y:R(b.y)});
+  bus.emit('noise',{x:R(b.x),y:R(b.y),loud:1,kind:'struggle'});
+}
+
+// Checklist observers: plain bus subscribers, same as any later layer would be.
+const checks=[
+ ['Walk slowly behind a guard','nothing happens'],
+ ['Run nearby','a guard hears and turns to look'],
+ ['Stand in a vision cone','suspicious, then alert'],
+ ['Throw an object','noise where it lands, a guard goes to check'],
+ ['Take a guard down in view of another','alert, and he calls the others'],
+ ['Take a guard down unseen','nothing until his body is found, then alert']];
+const done=[];
+function tick(i){if(done[i])return;done[i]=S.t;bus.emit('check',{i:i+1,what:checks[i][0]});renderChecks()}
+const behind={},sawFirst={};
+bus.on('reset',()=>{for(const k in behind)delete behind[k];for(const k in sawFirst)delete sawFirst[k]});
+bus.on('tick',()=>{
+  const p=S.p;
+  for(const g of S.guards){
+    if(!g.alive||g.state!=='calm'){behind[g.id]=0;continue}
+    const d=dist(g,p),back=Math.abs(diff(g.a,Math.atan2(p.y-g.y,p.x-g.x)))>1.9;
+    if(p.moving&&p.mode!=='run'&&d<110&&back)behind[g.id]=(behind[g.id]||0)+DT;else if(d>=140)behind[g.id]=0;
+    if(behind[g.id]>=2.5)tick(0);
+  }
+});
+bus.on('heard',e=>{if(e.kind==='run'&&G(e.g).state!=='alert')tick(1)});
+bus.on('state',e=>{
+  if(e.to==='suspicious'&&e.why==='glimpsed player')sawFirst[e.g]=true;
+  if(e.to==='alert'&&e.why==='saw player clearly'&&sawFirst[e.g])tick(2);
+  if(e.to==='calm')sawFirst[e.g]=false;
+});
+bus.on('arrived',e=>{if(e.kind==='throw')tick(3)});
+bus.on('respond',e=>{if(/killed$/.test(e.reason))tick(4)});
+bus.on('body_found',e=>{const b=S.bodies.find(b=>b.id===e.body);if(b&&!b.witnessed)tick(5)});
+
+const log=[],thr={};let logDirty=true;
+function fmt(e){
+  switch(e.type){
+  case'noise':if(e.kind==='walk'||e.kind==='run'){const k='n'+e.kind;if(e.t-(thr[k]??-9)<(e.kind==='walk'?2:1))return null;thr[k]=e.t}
+    return[`noise (${e.x},${e.y}) loud=${e.loud} ${e.kind}`,'mute'];
+  case'heard':{const k='h'+e.g+e.kind;if(e.t-(thr[k]??-9)<1.5)return null;thr[k]=e.t;return[`${e.g} heard ${e.kind} noise (d=${e.d})`,'mute']}
+  case'state':return[`${e.g} ${e.from} -> ${e.to}: ${e.why}`,stVar[e.to]];
+  case'spot':return[`${e.g} sees player (d=${e.d})`,'sus'];
+  case'lost_sight':return[`${e.g} lost sight of player`,'mute'];
+  case'throw':return[`player throws object -> (${e.x},${e.y})`,'you'];
+  case'throw_refused':return[`throw refused: ${e.why}`,'mute'];
+  case'kill':return[`player takes down ${e.victim} at (${e.x},${e.y})`,'alert'];
+  case'kill_attempt':return e.ok?null:[`take-down failed: ${e.why}`,'mute'];
+  case'kill_witnessed':return[`${e.g} witnessed ${e.victim} go down`,'alert'];
+  case'body_found':return[`body of ${e.victim} found by ${e.g}`,'alert'];
+  case'call':return[`${e.g} calls for help (radius ${CALL_R}): ${e.reason}`,'alert'];
+  case'respond':return[`${e.g} responds to ${e.from}`,'alert'];
+  case'arrived':return[`${e.g} reached the ${e.kind} spot, looking around`,'inv'];
+  case'caught':return[`${e.g} caught the player`,'alert'];
+  case'check':return[`checklist ${e.i} observed: ${e.what}`,'you'];
+  }
+  return hook.fmt(e);// L1 HOOK
+}
+bus.on('*',e=>{const f=fmt(e);if(!f)return;log.unshift({t:e.t,s:f[0],c:f[1]});if(log.length>150)log.length=150;logDirty=true});
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const $=id=>document.getElementById(id);
+function renderLog(){
+  if(!logDirty)return;logDirty=false;
+  $('log').innerHTML=log.length?log.map(l=>`<li><b>${l.t.toFixed(1)}s</b><i style="background:var(--${l.c})"></i><span>${esc(l.s)}</span></li>`).join(''):'<li><b></b><i></i><span>Nothing yet. Move, throw or wait for a guard.</span></li>';
+}
+function renderChecks(){
+  $('checks').innerHTML=checks.map((c,i)=>`<li class="${done[i]!==undefined?'ok':''}"><div>${esc(c[0])}: ${esc(c[1])}<span>${done[i]!==undefined?'observed at '+done[i].toFixed(1)+'s':'not seen yet'}</span></div></li>`).join('');
+  $('ccount').textContent=done.filter(x=>x!==undefined).length+' of 6';
+}
+
+const cv=$('cv'),ctx=cv.getContext('2d');let col={},hover=null;
+function readCols(){const cs=getComputedStyle(document.documentElement);for(const k of['bg','floor','floor2','wall','ink','mute','line','acc','calm','sus','inv','alert','ret','you','body','panel','door','guard','skin'])col[k]=cs.getPropertyValue('--'+k).trim();renderLegend()}
+const themeObs=new MutationObserver(readCols);themeObs.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readCols);
+const sizeObs=new ResizeObserver(()=>{const dpr=devicePixelRatio||1;cv.width=R(cv.clientWidth*dpr);cv.height=R(cv.width*H/W)});sizeObs.observe(cv);
+
+function circle(x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,TAU)}
+function circ(c,x,y,r){c.beginPath();c.arc(x,y,r,0,TAU)}
+function rrect(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r)}
+const isDark=()=>parseInt((col.bg||'#fff').slice(1,3),16)<100;
+const ink=a=>isDark()?`rgba(255,255,255,${a})`:`rgba(0,0,0,${a})`;
+
+/* ---- Graphics: flat floor plan. Floors and walls never change, so they are painted once per size/theme into
+   offscreen canvases; only people, objects and effects are drawn every frame. ---- */
+const STRUCT=16;// walls[0..15] are building walls, the rest are furniture in this order:
+const FURN=['desk','desk','shelf','crates','bench','safe','sofa'];
+const FLOOR={Office:'tile',Storage:'plank',Corridor:'plain',Lounge:'carpet',Workshop:'concrete',Vault:'plate'};
+const TINT={light:{Office:'#f5f1e9',Storage:'#efe8da',Corridor:'#f8f6f2',Lounge:'#f2e6e2',Workshop:'#e8e7e3',Vault:'#e3e8ec'},
+  dark:{Office:'#2c2924',Storage:'#2f2a23',Corridor:'#25221e',Lounge:'#2f2526',Workshop:'#292927',Vault:'#232a31'}};
+let bgFloor=null,bgWalls=null,bgKey='';
+function paintFloor(c,n,x,y,w,h){
+  c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
+  c.fillStyle=TINT[isDark()?'dark':'light'][n];c.fillRect(x,y,w,h);
+  c.strokeStyle=ink(0.07);c.fillStyle=ink(0.07);c.lineWidth=1;
+  const kind=FLOOR[n];
+  if(kind==='tile'){c.beginPath();for(let i=x;i<x+w;i+=30){c.moveTo(i,y);c.lineTo(i,y+h)}for(let j=y;j<y+h;j+=30){c.moveTo(x,j);c.lineTo(x+w,j)}c.stroke()}
+  if(kind==='plank'){c.beginPath();for(let j=y,r=0;j<y+h;j+=18,r++){c.moveTo(x,j);c.lineTo(x+w,j);for(let i=x+(r%2)*45;i<x+w;i+=90){c.moveTo(i,j);c.lineTo(i,j+18)}}c.stroke()}
+  if(kind==='plain'){c.setLineDash([14,12]);c.beginPath();c.moveTo(x,y+h/2);c.lineTo(x+w,y+h/2);c.stroke();c.setLineDash([])}
+  if(kind==='carpet')for(let j=y+4;j<y+h;j+=8)for(let i=x+4+(j/8%2)*4;i<x+w;i+=8)c.fillRect(i,j,1.2,1.2);
+  if(kind==='concrete'){let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+    for(let i=0;i<w*h/180;i++)c.fillRect(x+rnd()*w,y+rnd()*h,1.5,1.5);
+    c.beginPath();for(let i=x+100;i<x+w;i+=100){c.moveTo(i,y);c.lineTo(i,y+h)}for(let j=y+110;j<y+h;j+=110){c.moveTo(x,j);c.lineTo(x+w,j)}c.stroke()}
+  if(kind==='plate'){c.beginPath();for(let j=y+5;j<y+h;j+=10)for(let i=x+5;i<x+w;i+=10){const d=((i+j)/10)%2?1:-1;c.moveTo(i-2,j-2*d);c.lineTo(i+2,j+2*d)}c.stroke();
+    c.strokeStyle=ink(0.12);c.beginPath();for(let i=x+60;i<x+w;i+=60){c.moveTo(i,y);c.lineTo(i,y+h)}for(let j=y+60;j<y+h;j+=60){c.moveTo(x,j);c.lineTo(x+w,j)}c.stroke()}
+  c.restore();
+}
+function paintFurn(c,kind,[x,y,w,h]){
+  const dk=isDark(),edge=dk?'#0f0e0c':'#2a2622';
+  const fill={desk:dk?'#6b5640':'#c9a77c',shelf:dk?'#4f5964':'#9aa4ae',crates:dk?'#6d5536':'#c39a62',bench:dk?'#5a6168':'#a2a9b0',safe:dk?'#48525d':'#7d8894',sofa:dk?'#6e4444':'#b57b74'}[kind];
+  c.lineWidth=1.5;c.strokeStyle=edge;c.fillStyle=fill;
+  if(kind==='desk'){
+    // Chair drawn inside the 7px no-walk margin so it never looks walkable when it isn't.
+    rrect(c,x+w/2-7,y+h-2,14,8,3);c.fillStyle=dk?'#3d3a36':'#77706a';c.fill();c.stroke();
+    rrect(c,x,y,w,h,3);c.fillStyle=fill;c.fill();c.stroke();
+    c.fillStyle=edge;c.fillRect(x+w/2-10,y+5,20,4);c.strokeRect(x+6,y+h-12,14,7);
+  }else if(kind==='shelf'){
+    c.fillRect(x,y,w,h);c.strokeRect(x,y,w,h);c.beginPath();
+    if(h>w){for(let j=y+h/5;j<y+h;j+=h/5){c.moveTo(x,j);c.lineTo(x+w,j)}c.moveTo(x+w/2,y);c.lineTo(x+w/2,y+h)}
+    else{for(let i=x+w/5;i<x+w;i+=w/5){c.moveTo(i,y);c.lineTo(i,y+h)}c.moveTo(x,y+h/2);c.lineTo(x+w,y+h/2)}
+    c.stroke();
+  }else if(kind==='crates'){
+    const n=Math.max(1,Math.round(w/h)),s=w/n;
+    for(let i=0;i<n;i++){const cx=x+i*s;c.fillStyle=fill;c.fillRect(cx,y,s,h);c.strokeRect(cx+0.5,y+0.5,s-1,h-1);c.beginPath();c.moveTo(cx+3,y+3);c.lineTo(cx+s-3,y+h-3);c.moveTo(cx+s-3,y+3);c.lineTo(cx+3,y+h-3);c.stroke()}
+  }else if(kind==='bench'){
+    rrect(c,x,y,w,h,2);c.fill();c.stroke();
+    c.fillStyle=edge;c.fillRect(x+w-16,y+4,10,12);c.fillRect(x+8,y+h-10,22,3);c.fillRect(x+8,y+h-18,14,3);
+    circ(c,x+w/2,y+h/2,5);c.stroke();
+  }else if(kind==='safe'){
+    c.fillRect(x,y,w,h);c.strokeRect(x,y,w,h);
+    for(let i=0;i<4;i++)for(let j=0;j<3;j++){c.strokeRect(x+3+i*(w-6)/4,y+3+j*(h-6)/3,(w-6)/4,(h-6)/3);c.fillStyle=edge;c.fillRect(x+3+i*(w-6)/4+(w-6)/8-1,y+3+j*(h-6)/3+(h-6)/6-1,2,2)}
+  }else if(kind==='sofa'){
+    rrect(c,x,y,w,h,6);c.fill();c.stroke();
+    c.fillStyle=ink(0.12);c.fillRect(x+3,y+3,w-6,7);
+    c.beginPath();c.moveTo(x+10,y+10);c.lineTo(x+10,y+h);c.moveTo(x+w-10,y+10);c.lineTo(x+w-10,y+h);
+    for(let i=x+10+(w-20)/3;i<x+w-10;i+=(w-20)/3){c.moveTo(i,y+10);c.lineTo(i,y+h-3)}c.stroke();
+  }
+}
+function buildBg(){
+  const k=cv.width/W,mk=()=>{const o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;const c=o.getContext('2d');c.setTransform(k,0,0,k,0,0);return[o,c]};
+  let c;[bgFloor,c]=mk();c.fillStyle=col.floor;c.fillRect(0,0,W,H);
+  for(const[n,x,y,w,h]of rooms)paintFloor(c,n,x,y,w,h);
+  [bgWalls,c]=mk();c.fillStyle=col.wall;for(const w of walls.slice(0,STRUCT))c.fillRect(...w);
+  walls.slice(STRUCT).forEach((w,i)=>paintFurn(c,FURN[i],w));
+}
+function roomLabels(fs){
+  ctx.font=`700 ${fs*0.8}px "Schibsted Grotesk",sans-serif`;ctx.textBaseline='middle';
+  for(const[n,x,y,w,h]of rooms){
+    const t=n.toUpperCase(),tw=ctx.measureText(t).width+12,rt=n==='Corridor',lx=rt?x+w-8-tw:x+8,ly=y+h-8-fs;
+    ctx.fillStyle=col.panel;ctx.globalAlpha=0.85;rrect(ctx,lx,ly,tw,fs,fs/2);ctx.fill();ctx.globalAlpha=1;
+    ctx.fillStyle=col.mute;ctx.textAlign='left';ctx.fillText(t,lx+6,ly+fs/2+1);
+  }
+  ctx.textBaseline='alphabetic';
+}
+function drawGuardAt(c,g,fs){
+  const sc=col[stVar[g.state]],ca=Math.cos(g.a),sa=Math.sin(g.a);
+  c.fillStyle=sc;c.beginPath();c.moveTo(g.x+ca*17,g.y+sa*17);c.lineTo(g.x+Math.cos(g.a+0.5)*10,g.y+Math.sin(g.a+0.5)*10);c.lineTo(g.x+Math.cos(g.a-0.5)*10,g.y+Math.sin(g.a-0.5)*10);c.fill();
+  c.strokeStyle=sc;c.lineWidth=3;circ(c,g.x,g.y,10);c.stroke();
+  c.fillStyle=col.guard;circ(c,g.x,g.y,8.5);c.fill();
+  if(g.sus>0.01&&g.state!=='alert'){c.strokeStyle=sc;c.lineWidth=2;c.beginPath();c.arc(g.x,g.y,14.5,-Math.PI/2,-Math.PI/2+TAU*g.sus);c.stroke()}
+  if(!fs)return;
+  c.textAlign='center';c.fillStyle=col.ink;c.font=`700 ${fs}px "Schibsted Grotesk",sans-serif`;c.fillText(g.id,g.x,g.y-19);
+  const mark=g.state==='alert'?'!':g.state==='suspicious'||g.state==='investigating'?'?':'';
+  if(mark){c.fillStyle=sc;c.font=`800 ${fs*1.35}px "Schibsted Grotesk",sans-serif`;c.fillText(mark,g.x,g.y-19-fs*1.05)}
+  c.fillStyle=sc;c.font=`600 ${fs*0.85}px "Schibsted Grotesk",sans-serif`;c.fillText(g.state,g.x,g.y+18+fs*0.7);
+}
+function drawPlayerAt(c,x,y,mode,skin){
+  if(skin==='guard'){c.fillStyle=col.guard;circ(c,x,y,8.5);c.fill();c.strokeStyle=col.you;c.lineWidth=2;circ(c,x,y,9.5);c.stroke();return}
+  const r=mode==='crouch'?7:9.5;
+  c.fillStyle=col.you;c.strokeStyle=col.panel;c.lineWidth=1.5;
+  c.beginPath();c.moveTo(x,y-r);c.lineTo(x+r,y);c.lineTo(x,y+r);c.lineTo(x-r,y);c.closePath();c.fill();c.stroke();
+  if(mode==='crouch'){c.strokeStyle=col.you;c.setLineDash([2,2]);c.beginPath();c.moveTo(x,y-12);c.lineTo(x+12,y);c.lineTo(x,y+12);c.lineTo(x-12,y);c.closePath();c.stroke();c.setLineDash([])}
+}
+function drawBodyAt(c,x,y,look){
+  c.fillStyle=look==='stripped'?col.skin:col.guard;c.strokeStyle=col.panel;c.lineWidth=1.5;
+  c.beginPath();c.ellipse(x,y,12,6.5,0.35,0,TAU);c.fill();c.stroke();
+  c.fillStyle=col.skin;circ(c,x+Math.cos(0.35)*11,y+Math.sin(0.35)*11,4);c.fill();c.stroke();
+}
+// Legend entries: [label, draw(c, x, y), visible?]. Upper layers push their own.
+const legend=[
+ ['You',(c,x,y)=>drawPlayerAt(c,x,y,'walk')],
+ ['You, crouching (silent)',(c,x,y)=>drawPlayerAt(c,x,y,'crouch')],
+ ['Guard, calm (notch = facing)',(c,x,y)=>drawGuardAt(c,{x,y,a:0,state:'calm',sus:0})],
+ ['Guard, suspicious or investigating: ?',(c,x,y)=>{drawGuardAt(c,{x,y:y+3,a:0,state:'suspicious',sus:0.5});c.fillStyle=col.sus;c.font='800 13px sans-serif';c.textAlign='center';c.fillText('?',x+15,y-3)}],
+ ['Guard, alert: !',(c,x,y)=>{drawGuardAt(c,{x,y:y+3,a:0,state:'alert',sus:1});c.fillStyle=col.alert;c.font='800 13px sans-serif';c.textAlign='center';c.fillText('!',x+15,y-3)}],
+ ['Guard taken down',(c,x,y)=>drawBodyAt(c,x-3,y)],
+ ['Thrown object',(c,x,y)=>{c.fillStyle=col.panel;c.strokeStyle=col.ink;c.lineWidth=1.5;circ(c,x,y,4);c.fill();c.stroke()}],
+ ['Noise ring',(c,x,y)=>{c.strokeStyle=col.acc;c.lineWidth=2;circ(c,x,y,9);c.stroke()}],
+ ['Vision cone',(c,x,y)=>{c.fillStyle=col.calm;c.globalAlpha=0.25;c.beginPath();c.moveTo(x-12,y);c.arc(x-12,y,26,-0.5,0.5);c.fill();c.globalAlpha=1}]];
+function renderLegend(){
+  const el=$('legend');if(!el)return;const dpr=devicePixelRatio||1;
+  el.innerHTML='';
+  for(const[label,fn,show]of legend){
+    if(show&&!show())continue;
+    const li=document.createElement('li'),c=document.createElement('canvas');
+    c.width=44*dpr;c.height=30*dpr;c.style.width='44px';c.style.height='30px';
+    const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);fn(x,22,15);
+    li.append(c,document.createTextNode(label));el.append(li);
+  }
+}
+function draw(){
+  const k=cv.width/W;if(!k)return;
+  const scale=cv.clientWidth/W,fs=Math.min(26,Math.max(12,11/scale));
+  const key=cv.width+'|'+col.bg;if(key!==bgKey){bgKey=key;buildBg()}
+  ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.setLineDash([]);ctx.drawImage(bgFloor,0,0);
+  ctx.setTransform(k,0,0,k,0,0);
+  hook.drawFloor();// L1 HOOK
+  // Furniture before the dark shade so dark rooms dim it too; cones after the shade so they stay readable.
+  ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(bgWalls,0,0);ctx.setTransform(k,0,0,k,0,0);
+  hook.drawShade();// L1 HOOK
+  const live=S.guards.filter(g=>g.alive);
+  if(cfg.hear){ctx.setLineDash([5,6]);ctx.lineWidth=1.2;for(const g of live){ctx.strokeStyle=col[stVar[g.state]];ctx.globalAlpha=0.55;circle(g.x,g.y,g.hear);ctx.stroke()}ctx.setLineDash([]);ctx.globalAlpha=1}
+  if(cfg.cones)for(const g of live){
+    const[Rg,half]=vis(g),n=36;ctx.beginPath();ctx.moveTo(g.x,g.y);
+    for(let i=0;i<=n;i++){const a=g.a-half+2*half*i/n,L=hook.coneLen(g,a,Rg),ex=g.x+Math.cos(a)*L,ey=g.y+Math.sin(a)*L,t=firstHit(g.x,g.y,ex,ey);ctx.lineTo(g.x+(ex-g.x)*t,g.y+(ey-g.y)*t)}
+    ctx.closePath();ctx.fillStyle=col[stVar[g.state]];ctx.globalAlpha=g.seeing?0.32:0.18;ctx.fill();ctx.globalAlpha=1;
+  }
+  if(cfg.rings)for(const r of S.rings){const a=(S.t-r.t)/2;ctx.globalAlpha=(1-a)*0.8;ctx.strokeStyle=r.r>=100?col.acc:col.mute;ctx.lineWidth=2;circle(r.x,r.y,Math.max(3,r.r*(0.25+0.75*Math.min(1,a*2))));ctx.stroke()}
+  ctx.globalAlpha=1;
+  hook.drawWalls();// L1 HOOK
+  roomLabels(fs);
+  ctx.fillStyle=col.panel;ctx.strokeStyle=col.ink;ctx.lineWidth=1.5;for(const o of S.items){circle(o.x,o.y,4);ctx.fill();ctx.stroke()}
+  ctx.textAlign='center';
+  for(const b of S.bodies){drawBodyAt(ctx,b.x,b.y,hook.bodyLook(b));ctx.fillStyle=col.mute;ctx.font=`600 ${fs*0.85}px "Schibsted Grotesk",sans-serif`;ctx.textAlign='center';ctx.fillText(b.victim+' down',b.x,b.y+12+fs)}
+  for(const o of S.proj){const t=o.t/o.dur,x=o.x0+(o.x1-o.x0)*t,y=o.y0+(o.y1-o.y0)*t-Math.sin(t*Math.PI)*20;ctx.fillStyle=col.panel;ctx.strokeStyle=col.ink;circle(x,y,4);ctx.fill();ctx.stroke()}
+  for(const g of live)drawGuardAt(ctx,g,fs);
+  const p=S.p;
+  if(hover&&!S.caught){ctx.setLineDash([4,6]);ctx.strokeStyle=col.you;ctx.lineWidth=1.2;ctx.globalAlpha=0.7;circle(p.x,p.y,THROW_R);ctx.stroke();
+    if(Math.hypot(hover.x-p.x,hover.y-p.y)<=THROW_R){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(hover.x,hover.y);ctx.stroke()}ctx.setLineDash([]);ctx.globalAlpha=1}
+  ctx.globalAlpha=hook.playerAlpha();// L1 HOOK
+  drawPlayerAt(ctx,p.x,p.y,p.mode,hook.playerSkin());// L1 HOOK
+  ctx.globalAlpha=1;hook.drawTop();// L1 HOOK
+  ctx.fillStyle=col.ink;ctx.font=`700 ${fs}px "Schibsted Grotesk",sans-serif`;ctx.textAlign='center';ctx.fillText('you',p.x,p.y-15);
+  if(S.caught){ctx.fillStyle=col.panel;ctx.globalAlpha=0.9;ctx.fillRect(W/2-220,H/2-40,440,80);ctx.globalAlpha=1;ctx.fillStyle=col.alert;ctx.font=`700 ${Math.max(26,fs*1.6)}px "Schibsted Grotesk",sans-serif`;ctx.fillText('Caught by '+S.caught,W/2,H/2+2);ctx.fillStyle=col.mute;ctx.font=`${fs}px "Schibsted Grotesk",sans-serif`;ctx.fillText('Press Reset to start again',W/2,H/2+26)}
+  hook.drawOver();// L1 HOOK
+}
+
+let lastStat='';
+function stat(){const s=`t ${S.t.toFixed(1)}s · ${cfg.speed}x · ${cfg.paused?'paused':{walk:'walking',run:'running',crouch:'crouching'}[S.p.mode]}`;if(s!==lastStat){$('stat').textContent=s;lastStat=s}}
+let last=performance.now(),acc=0;
+function frame(now){
+  const real=Math.min(0.1,(now-last)/1000);last=now;
+  if(!cfg.paused){acc+=real*cfg.speed;while(acc>=DT){step();acc-=DT}}
+  draw();renderLog();stat();requestAnimationFrame(frame);
+}
+
+function syncUI(){
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.s===cfg.speed)));
+  $('bPause').setAttribute('aria-pressed',String(cfg.paused));$('bPause').textContent=cfg.paused?'Resume':'Pause';
+  $('tCones').checked=cfg.cones;$('tHear').checked=cfg.hear;$('tRings').checked=cfg.rings;
+}
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{cfg.speed=+b.dataset.s;syncUI()}));
+$('bPause').addEventListener('click',()=>{cfg.paused=!cfg.paused;syncUI()});
+$('bStep').addEventListener('click',()=>{cfg.paused=true;syncUI();step()});
+$('bReset').addEventListener('click',()=>{reset();acc=0});
+for(const[id,k]of[['tCones','cones'],['tHear','hear'],['tRings','rings']])$(id).addEventListener('change',e=>{cfg[k]=e.target.checked});
+
+const GAME=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight','KeyC','KeyE','Space']);
+addEventListener('keydown',e=>{
+  if(!GAME.has(e.code)||e.ctrlKey||e.metaKey||e.altKey)return;
+  e.preventDefault();
+  if((e.code==='KeyE'||e.code==='Space')&&!e.repeat&&!hook.interact())takeDown();// L1 HOOK: interact first
+  keys.add(e.code);
+});
+addEventListener('keyup',e=>keys.delete(e.code));
+addEventListener('blur',()=>keys.clear());
+const toWorld=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}};
+cv.addEventListener('pointermove',e=>{hover=toWorld(e)});
+cv.addEventListener('pointerleave',()=>{hover=null});
+cv.addEventListener('pointerdown',e=>{if(e.button)return;const w=toWorld(e);hover=w;throwAt(w.x,w.y)});
+document.querySelectorAll('#pad [data-k]').forEach(b=>{
+  const k=b.dataset.k,off=()=>keys.delete(k);
+  b.addEventListener('pointerdown',e=>{e.preventDefault();keys.add(k)});
+  for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,off);
+});
+for(const[id,k]of[['pRun','run'],['pCrouch','crouch']])$(id).addEventListener('click',()=>{pad[k]=!pad[k];if(pad[k]){const o=k==='run'?'crouch':'run';pad[o]=false;$(o==='run'?'pRun':'pCrouch').setAttribute('aria-pressed','false')}$(id).setAttribute('aria-pressed',String(pad[k]))});
+$('pKill').addEventListener('click',()=>{if(!hook.interact())takeDown()});// L1 HOOK
+
+/* ===================== LAYER 1: objects and side effects =====================
+   Listens and emits on the bus; touches layer 0 only through the `hook` points marked "L1 HOOK".
+   Each feature below is its own section with its own switch. Master switch off = every hook
+   at its default = layer 0. */
+const LAYER1_ENABLED=true;
+const L1={on:LAYER1_ENABLED,keys:new Set()};
+const feats=[],F={};
+function feature(id,label,help,checks){const f={id,label,help,checks,done:[],on:true};feats.push(f);F[id]=f;return f}
+const on=id=>L1.on&&F[id].on;
+const rectDist=(pt,[x,y,w,h])=>Math.hypot(Math.max(x-pt.x,0,pt.x-x-w),Math.max(y-pt.y,0,pt.y-y-h));
+const roomAt=pt=>rooms.find(([,x,y,w,h])=>pt.x>=x&&pt.x<=x+w&&pt.y>=y&&pt.y<=y+h)?.[0];
+const fsz=()=>Math.min(26,Math.max(12,11/(cv.clientWidth/W)));
+function tag(t,x,y,c,wt=600){ctx.fillStyle=c||col.mute;ctx.font=`${wt} ${fsz()*0.85}px "Schibsted Grotesk",sans-serif`;ctx.textAlign='center';ctx.fillText(t,x,y)}
+
+// Icons take a context and a point so the same code draws the map and the legend.
+const pulse=()=>0.5+0.5*Math.sin(performance.now()/380);
+function padlock(c,x,y){c.strokeStyle=col.ink;c.lineWidth=1.8;c.beginPath();c.arc(x,y-2.5,3,Math.PI,0);c.stroke();c.fillStyle=col.sus;c.fillRect(x-4.5,y-2.5,9,7);c.lineWidth=1.2;c.strokeRect(x-4.5,y-2.5,9,7)}
+function paintDoor(c,d,st){
+  const[x,y,w,h]=d.r;
+  if(st==='closed'||st==='locked'){
+    c.fillStyle=col.door;c.fillRect(x,y,w,h);c.strokeStyle=ink(0.35);c.lineWidth=1;c.strokeRect(x+2.5,y+2.5,w-5,h-5);
+    if(st==='locked'){c.strokeStyle=col.alert;c.lineWidth=2;c.strokeRect(x+1,y+1,w-2,h-2);padlock(c,d.c.x,d.c.y)}
+    return;
+  }
+  const len=d.horiz?w:h,hx=d.horiz?x:x+w/2,hy=d.horiz?y+h/2:y,a=d.horiz?-Math.PI/2:0;
+  if(st==='leftopen'){c.save();c.shadowColor=col.inv;c.shadowBlur=14;c.strokeStyle=col.inv;c.globalAlpha=0.55;c.lineWidth=5;c.strokeRect(x-2,y-2,w+4,h+4);c.restore()}
+  c.strokeStyle=ink(0.35);c.lineWidth=1;c.setLineDash([3,4]);c.beginPath();c.arc(hx,hy,len,a,a+Math.PI/2);c.stroke();c.setLineDash([]);
+  c.strokeStyle=st==='leftopen'?col.inv:col.door;c.lineWidth=4;c.lineCap='round';
+  c.beginPath();c.moveTo(hx,hy);c.lineTo(hx+Math.cos(a)*len,hy+Math.sin(a)*len);c.stroke();c.lineCap='butt';
+  c.fillStyle=col.ink;circ(c,hx,hy,2.2);c.fill();
+}
+function iconCard(c,x,y,glow){
+  if(glow){const p=pulse();c.strokeStyle=col.calm;c.globalAlpha=0.6*(1-p);c.lineWidth=2;circ(c,x,y,9+6*p);c.stroke();c.globalAlpha=1}
+  c.fillStyle=col.calm;rrect(c,x-7,y-4.5,14,9,2);c.fill();c.fillStyle='#fff';c.fillRect(x-7,y-2.5,14,2);c.fillStyle=col.sus;c.fillRect(x-5,y+0.5,4,3);
+}
+function iconDoc(c,x,y,glow){
+  if(glow){const p=pulse();c.strokeStyle=col.sus;c.globalAlpha=0.7*(1-p);c.lineWidth=2.5;circ(c,x,y,11+7*p);c.stroke();c.globalAlpha=1}
+  c.strokeStyle='#6b4f12';c.lineWidth=1.2;
+  c.fillStyle='#c9952e';c.beginPath();c.moveTo(x-9,y-7);c.lineTo(x-3,y-7);c.lineTo(x-1,y-5);c.lineTo(x+9,y-5);c.lineTo(x+9,y+7);c.lineTo(x-9,y+7);c.closePath();c.fill();c.stroke();
+  c.fillStyle='#fffdf6';c.fillRect(x-6,y-6,12,9);c.strokeRect(x-6,y-6,12,9);
+  c.fillStyle='#e8bd55';c.beginPath();c.moveTo(x-9,y-2);c.lineTo(x+9,y-2);c.lineTo(x+9,y+7);c.lineTo(x-9,y+7);c.closePath();c.fill();c.stroke();
+}
+function iconSwitch(c,x,y,lit){
+  if(lit){c.fillStyle=col.sus;c.globalAlpha=0.25;circ(c,x,y,10);c.fill();c.globalAlpha=1}
+  c.fillStyle='#dedad2';c.strokeStyle='#55514b';c.lineWidth=1.2;rrect(c,x-4.5,y-6.5,9,13,2);c.fill();c.stroke();
+  c.fillStyle=lit?col.sus:'#8f8a83';c.fillRect(x-2,lit?y-4.5:y+0.5,4,4);
+}
+function iconFuse(c,x,y,cut){
+  c.fillStyle='#8b9096';c.strokeStyle='#33373c';c.lineWidth=1.5;rrect(c,x-9,y-10,18,20,2);c.fill();c.stroke();
+  c.fillStyle=cut?col.alert:col.sus;c.beginPath();c.moveTo(x+2,y-8);c.lineTo(x-4,y+1);c.lineTo(x,y+1);c.lineTo(x-2,y+8);c.lineTo(x+4,y-1);c.lineTo(x,y-1);c.closePath();c.fill();
+}
+function iconCabinet(c,x,y,face,open,body){
+  const dk=isDark(),fy=y+face*9;
+  c.fillStyle='rgba(0,0,0,0.25)';c.fillRect(x-11,y-7,26,18);
+  c.fillStyle=dk?'#6a6158':'#4a433c';c.strokeStyle=dk?'#1b1916':'#1f1b18';c.lineWidth=1.5;c.fillRect(x-13,y-9,26,18);c.strokeRect(x-13,y-9,26,18);
+  c.strokeStyle=dk?'#a39888':'#8a8076';c.lineWidth=1;c.beginPath();c.moveTo(x,y-8);c.lineTo(x,y+8);c.stroke();
+  c.fillStyle='#d8d2c8';c.fillRect(x-3,y-1.5,2,3);c.fillRect(x+1,y-1.5,2,3);
+  if(open){c.strokeStyle=dk?'#a39888':'#4a433c';c.lineWidth=2.5;c.beginPath();c.moveTo(x-13,fy);c.lineTo(x-9,fy+face*12);c.moveTo(x+13,fy);c.lineTo(x+9,fy+face*12);c.stroke()}
+  if(body){c.fillStyle=col.alert;circ(c,x+12,y-8,4.5);c.fill();c.strokeStyle=col.panel;c.lineWidth=1.5;c.stroke();c.fillStyle=col.panel;circ(c,x+12,y-8,1.5);c.fill()}
+}
+function iconExit(c,x,y,w,h){
+  const g=isDark()?'#4cc47e':'#2a8f52';
+  c.fillStyle=g;c.globalAlpha=0.14;c.fillRect(x,y,w,h);c.globalAlpha=1;
+  c.strokeStyle=g;c.lineWidth=2;c.setLineDash([5,4]);c.strokeRect(x+1,y+1,w-2,h-2);c.setLineDash([]);
+  const cx=x+w/2,cy=y+h/2;c.fillStyle=g;c.beginPath();c.moveTo(cx-7,cy-4);c.lineTo(cx+7,cy-4);c.lineTo(cx,cy+7);c.closePath();c.fill();c.fillRect(cx-2.5,cy-11,5,8);
+}
+const legend1=(label,feat,fn)=>legend.push([label,fn,()=>on(feat)]);
+
+// E/Space: every feature offers candidates; the nearest wins. A guard in reach always means take-down.
+const actors=[];
+hook.interact=()=>{
+  if(!L1.on||S.caught)return false;
+  const p=S.p;
+  if(S.guards.some(g=>g.alive&&dist(g,p)<KILL_R))return false;
+  let best=null;for(const a of actors)for(const c of a(p))if(!best||c.d<best.d)best=c;
+  if(!best)return false;
+  best.run();return true;
+};
+const fmts=[e=>e.type==='notice'?[`${e.g} notices: ${e.why}`,e.sus>=1?'alert':'sus']:null];
+hook.fmt=e=>{if(!L1.on)return null;for(const f of fmts){const r=f(e);if(r)return r}return null};
+const draws={floor:[],shade:[],walls:[],top:[]};
+hook.drawFloor=()=>{if(L1.on)for(const f of draws.floor)f()};
+hook.drawShade=()=>{if(L1.on)for(const f of draws.shade)f()};
+hook.drawWalls=()=>{if(L1.on)for(const f of draws.walls)f()};
+hook.drawTop=()=>{if(L1.on)for(const f of draws.top)f()};
+function tick1(id,i){const f=F[id];if(!on(id)||f.done[i]!==undefined)return;f.done[i]=S.t;bus.emit('check',{i:`${id}.${i+1}`,what:f.checks[i][0]});renderL1()}
+bus.on('reset',()=>{L1.keys=new Set()});
+// Difficulty tuning, only while Layer 1 is on so the layer-0 numbers stay untouched.
+// One seeded stream drives every run-to-run variation; it is only read while Layer 1 is on, so layer 0 stays exact.
+const TUNE={vis:1.1,sus:1.2,postGuard:'G2',postX:830,postWaitMin:3,postWaitMax:5,postGap:8,pauseVar:0.3,speedVar:0.08};
+const RNG={seed:1,a:1};
+function mulberry32(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let rngNext=mulberry32(1);
+const rand=()=>rngNext();
+const randIn=(lo,hi)=>lo+(hi-lo)*rand();
+function setSeed(n){RNG.seed=(Math.floor(+n)||1)>>>0;$('seedbox').value=RNG.seed}
+{const q=+new URLSearchParams(location.search).get('seed');if(q)RNG.seed=Math.floor(q)>>>0}
+// Seeded at reset after the guards exist, so a reset replays the same run; guard speeds are drawn in a fixed order.
+bus.on('reset',()=>{
+  rngNext=mulberry32(RNG.seed);
+  for(const g of S.guards)g.spd=L1.on?1+(rand()*2-1)*TUNE.speedVar:1;
+});
+hook.gSpd=g=>g.spd??1;
+hook.pause=g=>L1.on?1.4*(1+(rand()*2-1)*TUNE.pauseVar):1.4;
+const tv=()=>L1.on?TUNE.vis:1;
+const postT={};
+bus.on('reset',()=>{for(const k in postT)delete postT[k]});
+bus.on('tick',()=>{
+  if(!L1.on)return;
+  const g=G(TUNE.postGuard);
+  if(!g?.alive||g.state!=='calm'||g.wait>0||Math.abs(g.x-TUNE.postX)>2||Math.abs(g.y-306)>4||S.t-(postT[g.id]??-99)<TUNE.postGap)return;
+  postT[g.id]=S.t;
+  // Reuses layer 0's waypoint wait; wi steps back one because the wait advances it when it ends.
+  g.wi=(g.wi-1+g.route.length)%g.route.length;g.wait=randIn(TUNE.postWaitMin,TUNE.postWaitMax);g.waitA=g.a;
+});
+
+/* ---------- 1. Doors ---------- */
+feature('doors','Doors','<kbd>E</kbd> beside a door opens or closes it. Closed doors block movement and sight and muffle sound. Guards open doors on their way and shut the normally closed ones behind them; a normally closed door left open glows orange, and a guard who sees it comes to shut it.',[
+ ['Open a closed door','E beside it; the leaf swings open'],
+ ['Stand behind a closed door in a guard\'s cone','he sees nothing through it'],
+ ['Make noise behind a closed door','a guard hears it muffled, at about half range'],
+ ['Watch a guard reach a closed door','he opens it, walks through and shuts it behind him'],
+ ['Leave a normally closed door open','a guard who sees it gets suspicious, checks it and shuts it']]);
+const DOOR_R=22;
+// Doors sit in the existing wall gaps, so the layer-0 map stays untouched when the layer is off.
+const doorDefs=[
+ ['D1',180,250,60,12,'open'],
+ ['D2',470,100,12,50,'closed'],
+ ['D3',120,350,60,12,'closed'],
+ ['D4',520,350,60,12,'open'],
+ ['D5',800,350,60,12,'closed'],
+ ['D6',660,460,12,50,'closed']];
+let doors=[];
+function syncSolids(){hook.solids=on('doors')?doors.filter(d=>!d.open).map(d=>d.r):[]}
+bus.on('reset',()=>{
+  doors=on('doors')?doorDefs.map(([id,x,y,w,h,normal])=>{
+    const horiz=w>h,c={x:x+w/2,y:y+h/2},o=22+(horiz?h:w)/2;
+    // key/locked are filled in by the lock section; doors only honour them.
+    return{id,r:[x,y,w,h],horiz,normal,open:normal==='open',heldBy:null,checker:null,c,key:null,locked:false,relock:false,
+      sides:horiz?[{x:c.x,y:c.y-o},{x:c.x,y:c.y+o}]:[{x:c.x-o,y:c.y},{x:c.x+o,y:c.y}]}}):[];
+  syncSolids();
+});
+function doorwayClear(d){
+  if(rectDist(S.p,d.r)<7)return false;
+  for(const g of S.guards)if(g.alive&&rectDist(g,d.r)<9)return false;
+  for(const b of S.bodies)if(rectDist(b,d.r)<9)return false;
+  return true;
+}
+function setDoor(d,open,by,why){
+  d.open=open;syncSolids();
+  bus.emit(open?'door_opened':'door_closed',{door:d.id,by,why,x:R(d.c.x),y:R(d.c.y)});
+}
+function guardShut(d,g,why){
+  setDoor(d,false,g.id,why);
+  if(d.key){d.locked=true;bus.emit('door_locked',{door:d.id,by:g.id,why:'locked it again'})}
+}
+const leftOpen=d=>d.open&&d.normal==='closed'&&!d.heldBy;
+// Guards are not collision-checked in layer 0, so "passing a door" = his next path legs cross the door rect.
+function pathCrosses(g,d){
+  const[x,y,w,h]=d.r,r=[x-2,y-2,w+4,h+4],pts=[g,...g.path.slice(0,2)];
+  for(let i=1;i<pts.length;i++)if(hitT(pts[i-1].x,pts[i-1].y,pts[i].x,pts[i].y,r)!==null)return true;
+  return false;
+}
+function useDoor(d){
+  if(d.open){
+    if(!doorwayClear(d))return bus.emit('door_refused',{door:d.id,why:'doorway not clear'});
+    d.heldBy=null;setDoor(d,false,'player');
+    if(d.key&&L1.keys.has(d.key)){d.locked=true;bus.emit('door_locked',{door:d.id,by:'player',why:'locked with the keycard'})}
+    return;
+  }
+  if(d.locked){
+    if(!L1.keys.has(d.key))return bus.emit('door_locked',{door:d.id,by:'player',refused:true,why:`needs the ${d.key} keycard`});
+    d.locked=false;d.heldBy=null;return setDoor(d,true,'player','unlocked with the keycard');
+  }
+  d.heldBy=null;setDoor(d,true,'player');
+}
+actors.push(p=>on('doors')?doors.map(d=>({d:rectDist(p,d.r),run:()=>useDoor(d)})).filter(c=>c.d<DOOR_R):[]);
+bus.on('tick',()=>{
+  if(!on('doors'))return;
+  for(const d of doors){
+    for(const g of S.guards){
+      if(!g.alive||d.open||rectDist(g,d.r)>=DOOR_R||!pathCrosses(g,d))continue;
+      // Guards carry every key.
+      d.relock=d.locked;d.locked=false;d.heldBy=g.id;setDoor(d,true,g.id,'passing through');
+    }
+    if(d.heldBy){
+      const g=G(d.heldBy);
+      if(!g.alive)d.heldBy=null;
+      else if(rectDist(g,d.r)>30&&!pathCrosses(g,d)){
+        if(d.normal==='open')d.heldBy=null;
+        else if(doorwayClear(d)){d.heldBy=null;guardShut(d,g,'closed behind him')}
+        // Someone stands in the doorway and he has walked on: the door stays open and counts as left open.
+        else if(rectDist(g,d.r)>120)d.heldBy=null;
+      }
+    }
+    if(d.checker){
+      const g=G(d.checker);
+      if(!g.alive||!d.open||!((g.state==='suspicious'||g.state==='investigating')&&g.stim?.kind==='door'))d.checker=null;
+    }
+    if(leftOpen(d)&&!d.checker)for(const g of S.guards){
+      if(!g.alive||(g.state!=='calm'&&g.state!=='returning')||!seesPt(g,d.c))continue;
+      d.checker=g.id;
+      const side=dist(g,d.sides[0])<dist(g,d.sides[1])?d.sides[0]:d.sides[1];
+      bus.emit('notice',{g:g.id,kind:'door',door:d.id,x:side.x,y:side.y,sus:0.45,why:d.id+' left open'});
+      break;
+    }
+  }
+});
+bus.on('arrived',e=>{
+  if(!on('doors')||e.kind!=='door')return;
+  const g=G(e.g),d=doors.find(d=>d.checker===e.g);
+  if(!d||!d.open||dist(g,d.c)>50||!doorwayClear(d))return;
+  d.checker=null;guardShut(d,g,'found it open');
+});
+fmts.push(e=>{
+  if(!on('doors'))return null;
+  const who=e.by;
+  switch(e.type){
+  case'door_opened':return[`${who} opens ${e.door}${e.why?': '+e.why:''}`,who==='player'?'you':'calm'];
+  case'door_closed':return[`${who} closes ${e.door}${e.why?': '+e.why:''}`,who==='player'?'you':e.why==='found it open'?'inv':'calm'];
+  case'door_refused':return[`${e.door} won't close: ${e.why}`,'mute'];
+  }
+  return null;
+});
+draws.walls.push(()=>{
+  if(!on('doors'))return;
+  const fs=fsz();
+  for(const d of doors){
+    const[x,y,w,h]=d.r;
+    paintDoor(ctx,d,!d.open?(d.locked?'locked':'closed'):leftOpen(d)?'leftopen':'open');
+    tag(d.id,d.horiz?x+w/2:x-fs,d.horiz?y+h+fs:y+h/2+fs*0.3);
+  }
+});
+legend1('Door, closed','doors',(c,x,y)=>paintDoor(c,{r:[x-12,y+4,24,6],horiz:true,c:{x,y:y+7}},'closed'));
+legend1('Door, open (leaf and swing)','doors',(c,x,y)=>paintDoor(c,{r:[x-10,y+9,20,6],horiz:true,c:{x,y:y+12}},'open'));
+legend1('Door left open: a guard will come','doors',(c,x,y)=>paintDoor(c,{r:[x-10,y+9,20,6],horiz:true,c:{x,y:y+12}},'leftopen'));
+const wallsOnlyClear=(a,b)=>walls.every(r=>{const t=hitT(a.x,a.y,b.x,b.y,r);return t===null||t>=1});
+const hidT={};
+bus.on('reset',()=>{for(const k in hidT)delete hidT[k]});
+bus.on('door_opened',e=>{if(e.by==='player')tick1('doors',0)});
+bus.on('tick',()=>{
+  if(!on('doors')||S.caught)return;
+  const p=S.p;
+  for(const g of S.guards){
+    if(!g.alive)continue;
+    const[Rg0,half]=vis(g),Rg=Rg0*tv(),d=dist(g,p);
+    const byDoor=d<=Rg&&Math.abs(diff(g.a,Math.atan2(p.y-g.y,p.x-g.x)))<=half&&wallsOnlyClear(g,p)&&doors.some(o=>!o.open&&hitT(g.x,g.y,p.x,p.y,o.r)!==null);
+    hidT[g.id]=byDoor?(hidT[g.id]||0)+DT:0;
+    if(hidT[g.id]>=1)tick1('doors',1);
+  }
+});
+bus.on('heard',e=>{if(on('doors')){const g=G(e.g);if(doors.some(d=>!d.open&&hitT(g.x,g.y,e.x,e.y,d.r)!==null))tick1('doors',2)}});
+bus.on('door_closed',e=>{if(e.why==='closed behind him')tick1('doors',3);if(e.why==='found it open')tick1('doors',4)});
+
+/* ---------- 2. Lock and keycard (needs doors) ---------- */
+feature('lock','Lock and keycard','D5 (Vault, from the Corridor) is locked. Walk over the keycard in the Office, or press <kbd>E</kbd> beside it. With it, <kbd>E</kbd> unlocks D5, and closing D5 locks it again. Guards carry every key.',[
+ ['Try the locked door','it stays shut without the keycard'],
+ ['Pick up the keycard','in the Office, by the desk'],
+ ['Open the locked door with the keycard','it unlocks and swings open']]);
+let card=null;
+bus.on('reset',()=>{
+  card=null;if(!on('lock')||!on('doors'))return;
+  const d=doors.find(d=>d.id==='D5');d.key='vault';d.locked=true;
+  card={x:290,y:124,key:'vault'};
+});
+function takeCard(){L1.keys.add(card.key);bus.emit('key_picked',{key:card.key,x:R(card.x),y:R(card.y)});card=null}
+actors.push(p=>on('lock')&&card&&dist(p,card)<26?[{d:dist(p,card),run:takeCard}]:[]);
+bus.on('tick',()=>{if(on('lock')&&card&&!S.caught&&dist(S.p,card)<12)takeCard()});
+fmts.push(e=>{
+  if(!on('lock'))return null;
+  if(e.type==='door_locked')return e.refused?[`${e.door} is locked: ${e.why}`,'mute']:[`${e.by} locks ${e.door}: ${e.why}`,e.by==='player'?'you':'calm'];
+  if(e.type==='key_picked')return[`player picks up the ${e.key} keycard`,'you'];
+  return null;
+});
+draws.floor.push(()=>{if(on('lock')&&card)iconCard(ctx,card.x,card.y,true)});
+// Carried items ride beside the player as small icons rather than text, so they don't cover the floor below.
+function carried(c,i,fn){c.save();c.translate(S.p.x+16+i*15,S.p.y-12);c.scale(0.7,0.7);fn(c,0,0,false);c.restore()}
+draws.top.push(()=>{if(on('lock')&&L1.keys.size)carried(ctx,0,iconCard)});
+legend1('Door, locked (needs keycard)','lock',(c,x,y)=>paintDoor(c,{r:[x-14,y-4,28,9],horiz:true,c:{x,y}},'locked'));
+legend1('Keycard','lock',(c,x,y)=>iconCard(c,x,y,false));
+bus.on('door_locked',e=>{if(e.refused)tick1('lock',0)});
+bus.on('key_picked',()=>tick1('lock',1));
+bus.on('door_opened',e=>{if(e.why==='unlocked with the keycard')tick1('lock',2)});
+
+/* ---------- 3. Lights ---------- */
+const DARK_VIS=0.4;
+feature('lights','Lights',`<kbd>E</kbd> at a light switch (Office, Lounge, Workshop) darkens or lights that room; <kbd>E</kbd> at the fuse box in Storage cuts the Corridor, Workshop and Vault. Guards see only ${DARK_VIS*100}% as far into a dark room and you are drawn dimmer there. A guard who notices comes to switch it back on.`,[
+ ['Switch a room\'s lights off','the room goes dark'],
+ ['Cut the power at the fuse box','three areas go dark at once'],
+ ['Stand in the dark inside a guard\'s cone','he would see you in the light, but not in the dark'],
+ ['A guard puts the lights back on','he investigates the switch or fuse box, not alert']]);
+const switchDefs=[['Office',165,236],['Lounge',200,376],['Workshop',500,376]];
+let lights=null;
+bus.on('reset',()=>{
+  lights=on('lights')?{
+    sw:switchDefs.map(([zone,x,y])=>({id:'switch:'+zone,zone,x,y,lit:true,repairer:null})),
+    fuse:{id:'fuse',x:932,y:234,zones:['Corridor','Workshop','Vault'],cut:false,repairer:null}}:null;
+});
+const srcOff=s=>s.zones?s.cut:!s.lit;
+const srcZones=s=>s.zones||[s.zone];
+const darkRoom=n=>!!(lights&&n&&(lights.sw.some(s=>s.zone===n&&!s.lit)||(lights.fuse.cut&&lights.fuse.zones.includes(n))));
+const dark=pt=>darkRoom(roomAt(pt));
+hook.visRange=(g,pt,r)=>(r*=tv(),on('lights')&&dark(pt)?r*DARK_VIS:r);
+// Display only: the ray stops at the first dark point beyond dark range, though lit floor past it is still seen.
+hook.coneLen=(g,a,r)=>{r*=tv();if(!on('lights'))return r;for(let s=r*DARK_VIS;s<r;s+=8)if(dark({x:g.x+Math.cos(a)*s,y:g.y+Math.sin(a)*s}))return s;return r};
+hook.playerAlpha=()=>on('lights')&&dark(S.p)?0.4:1;
+function useSource(s,by){
+  s.repairer=null;
+  if(s.zones){s.cut=!s.cut;bus.emit(s.cut?'power_out':'lights_on',{zone:s.zones.join(', '),zones:s.zones,by,power:true})}
+  else{s.lit=!s.lit;bus.emit(s.lit?'lights_on':'lights_off',{zone:s.zone,by})}
+}
+actors.push(p=>on('lights')?[...lights.sw,lights.fuse].map(s=>({d:dist(p,s),run:()=>useSource(s,'player')})).filter(c=>c.d<26):[]);
+bus.on('tick',()=>{
+  if(!on('lights'))return;
+  for(const s of[...lights.sw,lights.fuse]){
+    if(!srcOff(s))continue;
+    if(s.repairer){const g=G(s.repairer);if(g.alive&&(g.state==='suspicious'||g.state==='investigating')&&g.stim?.kind==='lights')continue;s.repairer=null}
+    let best=null,bd=1e9;
+    for(const g of S.guards){
+      if(!g.alive||(g.state!=='calm'&&g.state!=='returning'))continue;
+      const d=dist(g,s);
+      if((srcZones(s).includes(roomAt(g))||(d<180&&firstHit(g.x,g.y,s.x,s.y)>=1))&&d<bd){bd=d;best=g}
+    }
+    if(!best)continue;
+    s.repairer=best.id;
+    bus.emit('notice',{g:best.id,kind:'lights',x:s.x,y:s.y,sus:0.35,why:s.zones?'the power is out':s.zone+' went dark'});
+  }
+});
+bus.on('arrived',e=>{
+  if(!on('lights')||e.kind!=='lights')return;
+  const g=G(e.g),s=[...lights.sw,lights.fuse].find(s=>s.repairer===g.id);
+  if(s&&srcOff(s)&&dist(g,s)<40)useSource(s,g.id);
+});
+fmts.push(e=>{
+  if(!on('lights'))return null;
+  switch(e.type){
+  case'lights_off':return[`${e.by} switches the ${e.zone} lights off`,e.by==='player'?'you':'mute'];
+  case'power_out':return[`${e.by} cuts the power: ${e.zone} dark`,e.by==='player'?'you':'mute'];
+  case'lights_on':return[`${e.by} ${e.power?'restores the power':'switches the lights on'}: ${e.zone}`,e.by==='player'?'you':'inv'];
+  }
+  return null;
+});
+const SHADE=()=>isDark()?'rgba(0,0,0,0.66)':'rgba(10,12,24,0.62)';
+draws.shade.push(()=>{
+  if(!on('lights'))return;
+  ctx.fillStyle=SHADE();
+  for(const[n,x,y,w,h]of rooms)if(darkRoom(n))ctx.fillRect(x,y,w,h);
+});
+draws.floor.push(()=>{
+  if(!on('lights'))return;
+  for(const s of lights.sw)iconSwitch(ctx,s.x,s.y,s.lit);
+  iconFuse(ctx,lights.fuse.x,lights.fuse.y,lights.fuse.cut);
+});
+legend1('Light switch, on','lights',(c,x,y)=>iconSwitch(c,x,y,true));
+legend1('Light switch, off','lights',(c,x,y)=>iconSwitch(c,x,y,false));
+legend1('Fuse box','lights',(c,x,y)=>iconFuse(c,x,y,false));
+legend1('Fuse box, power cut','lights',(c,x,y)=>iconFuse(c,x,y,true));
+legend1('Dark room: short vision','lights',(c,x,y)=>{c.fillStyle=TINT[isDark()?'dark':'light'].Office;c.fillRect(x-18,y-11,36,22);c.fillStyle=SHADE();c.fillRect(x-18,y-11,36,22)});
+const darkT={};
+bus.on('reset',()=>{for(const k in darkT)delete darkT[k]});
+bus.on('lights_off',e=>{if(e.by==='player')tick1('lights',0)});
+bus.on('power_out',e=>{if(e.by==='player')tick1('lights',1)});
+bus.on('lights_on',e=>{if(e.by!=='player')tick1('lights',3)});
+bus.on('tick',()=>{
+  if(!on('lights')||S.caught)return;
+  const p=S.p;if(!dark(p))return;
+  for(const g of S.guards){
+    if(!g.alive)continue;
+    const[Rg0,half]=vis(g),Rg=Rg0*tv(),d=dist(g,p);
+    const missed=d<=Rg&&d>Rg*DARK_VIS&&Math.abs(diff(g.a,Math.atan2(p.y-g.y,p.x-g.x)))<=half&&firstHit(g.x,g.y,p.x,p.y)>=1;
+    darkT[g.id]=missed?(darkT[g.id]||0)+DT:0;
+    if(darkT[g.id]>=1)tick1('lights',2);
+  }
+});
+
+/* ---------- 4. Bodies and cabinets ---------- */
+feature('bodies','Bodies and cabinets','Hold <kbd>F</kbd> beside a body to drag it: slow, and the scraping is louder than walking, even crouched. <kbd>E</kbd> beside an empty cabinet while dragging hides the body. A hidden body is never seen; a guard investigating near a cabinet may open it.',[
+ ['Drag a body','slow, and guards nearby hear the scraping'],
+ ['Hide a body in a cabinet','guards can no longer see it'],
+ ['A guard searches a cabinet','while investigating nearby'],
+ ['A guard finds a hidden body','he opens the cabinet: alert, as if found in the open']]);
+GAME.add('KeyF');
+const cabDefs=[['C1',30,384,1],['C2',636,570,-1],['C3',926,570,-1]];
+let cabs=[],drag=null;
+bus.on('reset',()=>{cabs=on('bodies')?cabDefs.map(([id,x,y,face])=>({id,x,y,face,body:null,searched:-99,searcher:null})):[];drag=null});
+hook.speedMul=()=>on('bodies')&&drag?0.45:1;
+function stopDrag(){
+  const d=drag;drag=null;d.b.dragged=false;
+  if(d.moved>2)bus.emit('body_dragged',{body:d.b.id,victim:d.b.victim,moved:R(d.moved),x:R(d.b.x),y:R(d.b.y)});
+}
+function hideIn(c){
+  const b=drag.b;stopDrag();
+  S.bodies.splice(S.bodies.indexOf(b),1);
+  c.body=b;b.x=c.x;b.y=c.y;
+  bus.emit('body_hidden',{body:b.id,victim:b.victim,cabinet:c.id});
+}
+actors.push(p=>on('bodies')&&drag?cabs.filter(c=>!c.body&&dist(p,c)<34).map(c=>({d:dist(p,c)-100,run:()=>hideIn(c)})):[]);
+bus.on('tick',()=>{
+  if(!on('bodies'))return;
+  const p=S.p;
+  if(!drag&&keys.has('KeyF')&&!S.caught){const b=S.bodies.find(b=>dist(b,p)<24);if(b){drag={b,moved:0,noise:0,lx:p.x,ly:p.y};b.dragged=true}}
+  if(drag){
+    if(!keys.has('KeyF')||S.caught)return stopDrag();
+    const b=drag.b,moved=Math.hypot(p.x-drag.lx,p.y-drag.ly),d=dist(b,p);drag.lx=p.x;drag.ly=p.y;
+    if(d>16){
+      const nx=p.x+(b.x-p.x)/d*16,ny=p.y+(b.y-p.y)/d*16;
+      if(!blocked(nx,ny,5)){drag.moved+=Math.hypot(nx-b.x,ny-b.y);b.x=nx;b.y=ny}
+      else if(d>40)return stopDrag();
+    }
+    if(moved>0.01){drag.noise-=DT;if(drag.noise<=0){drag.noise=0.5;bus.emit('noise',{x:R(b.x),y:R(b.y),loud:1.5,kind:'drag'})}}
+  }
+  for(const c of cabs)if(c.searcher){const g=G(c.searcher);if(!g.alive||!((g.state==='suspicious'||g.state==='investigating')&&g.stim?.kind==='cabinet'))c.searcher=null}
+});
+bus.on('arrived',e=>{
+  if(!on('bodies'))return;
+  const g=G(e.g);
+  if(e.kind==='cabinet'){
+    const c=cabs.find(c=>c.searcher===g.id);if(!c||dist(g,c)>40)return;
+    c.searcher=null;c.searched=S.t;const b=c.body;
+    bus.emit('cabinet_searched',{g:g.id,cabinet:c.id,found:!!b});
+    if(b){c.body=null;S.bodies.push(b);g.known.add(b.id);bus.emit('body_found',{g:g.id,body:b.id,victim:b.victim,x:R(b.x),y:R(b.y),where:c.id})}
+    return;
+  }
+  if(e.kind==='lights'||e.kind==='door'||e.kind==='disguise'||g.state!=='investigating')return;
+  // One search per cabinet per 20 s, so a single lure can't keep every cabinet under watch.
+  const c=cabs.filter(c=>!c.searcher&&S.t-c.searched>20&&dist(c,g)<170).sort((a,b)=>dist(a,g)-dist(b,g))[0];
+  if(!c)return;
+  c.searcher=g.id;
+  bus.emit('notice',{g:g.id,kind:'cabinet',x:c.x,y:c.y,sus:0.4,why:'checks cabinet '+c.id});
+});
+fmts.push(e=>{
+  if(!on('bodies'))return null;
+  switch(e.type){
+  case'body_dragged':return[`player drags ${e.victim}'s body ${e.moved}px`,'you'];
+  case'body_hidden':return[`player hides ${e.victim}'s body in ${e.cabinet}`,'you'];
+  case'cabinet_searched':return[`${e.g} opens ${e.cabinet}: ${e.found?'a body!':'empty'}`,e.found?'alert':'inv'];
+  }
+  return null;
+});
+draws.floor.push(()=>{
+  if(!on('bodies'))return;
+  for(const c of cabs){
+    const sg=c.searcher&&G(c.searcher),open=S.t-c.searched<2.5||(sg&&dist(sg,c)<35);
+    iconCabinet(ctx,c.x,c.y,c.face,open,!!c.body);tag(c.id,c.x<100?c.x+24:c.x-24,c.y+4);
+  }
+});
+legend1('Cabinet (hide a body, capacity 1)','bodies',(c,x,y)=>iconCabinet(c,x,y,1,false,false));
+legend1('Cabinet with a body inside','bodies',(c,x,y)=>iconCabinet(c,x,y,1,false,true));
+legend1('Cabinet being searched','bodies',(c,x,y)=>iconCabinet(c,x,y-4,1,true,false));
+legend1('Dragging a body','bodies',(c,x,y)=>{drawBodyAt(c,x-8,y+3,null);c.strokeStyle=col.you;c.lineWidth=2;c.beginPath();c.moveTo(x-8,y+3);c.lineTo(x+12,y-4);c.stroke();drawPlayerAt(c,x+12,y-4,'walk')});
+draws.top.push(()=>{
+  if(!on('bodies')||!drag)return;
+  ctx.strokeStyle=col.you;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(S.p.x,S.p.y);ctx.lineTo(drag.b.x,drag.b.y);ctx.stroke();
+});
+bus.on('body_dragged',e=>{if(e.moved>40)tick1('bodies',0)});
+bus.on('body_hidden',()=>tick1('bodies',1));
+bus.on('cabinet_searched',e=>{tick1('bodies',2);if(e.found)tick1('bodies',3)});
+
+/* ---------- 5. Missing guard ---------- */
+const MISSING_AFTER=15;
+feature('missing','Missing guard',`Patrol partners: G1 with G3, G2 with G4. ${MISSING_AFTER}s after a guard goes down (even hidden), his partner notices, walks to the missing guard's last route point, and stays warier for good: hearing +25%.`,[
+ ['Take a guard down and wait','his partner reports him missing'],
+ ['The partner checks the last route point','walks there and looks around']]);
+const partners={G1:'G3',G3:'G1',G2:'G4',G4:'G2'};
+let absent=[];
+bus.on('reset',()=>{absent=[]});
+bus.on('kill',e=>{
+  if(!on('missing'))return;
+  const v=G(e.victim),w=v.route[v.wi];
+  absent.push({victim:v.id,partner:partners[v.id],body:e.body,t:S.t,x:w[0],y:w[1],done:false});
+});
+bus.on('tick',()=>{
+  if(!on('missing'))return;
+  for(const a of absent){
+    if(a.done||S.t-a.t<MISSING_AFTER)continue;
+    const g=G(a.partner);
+    if(!g.alive||S.guards.some(x=>x.known.has(a.body))){a.done=true;continue}
+    // A busy partner notices later rather than never.
+    if(g.state==='alert'||g.state==='investigating')continue;
+    a.done=true;g.hear*=1.25;
+    bus.emit('guard_missing',{g:g.id,missing:a.victim,after:R(S.t-a.t),x:a.x,y:a.y});
+    bus.emit('notice',{g:g.id,kind:'missing',x:a.x,y:a.y,sus:0.5,why:a.victim+' is missing'});
+  }
+});
+bus.on('guard_missing',()=>tick1('missing',0));
+bus.on('arrived',e=>{if(on('missing')&&e.kind==='missing')tick1('missing',1)});
+fmts.push(e=>on('missing')&&e.type==='guard_missing'?[`${e.g}: ${e.missing} missing for ${e.after}s, checking his last point (${e.x},${e.y})`,'sus']:null);
+
+/* ---------- 6. Disguise ---------- */
+const CLOSE=80;
+feature('disguise','Disguise','<kbd>E</kbd> beside a body still in the open takes his uniform. Guards then take you for a colleague at a distance; suspicion (dashed ring) builds only when you stay close, run, crouch or take someone down. Finding a stripped body makes every guard warier.',[
+ ['Take a uniform from a body','you are drawn in uniform'],
+ ['Walk past a guard in uniform','he sees you for 2 s and carries on'],
+ ['Linger close or act odd','he gets suspicious and comes to look'],
+ ['Get the disguise blown','he sees through it: alert, and he calls for help']]);
+let dg=null;
+bus.on('reset',()=>{dg={on:false,sus:{},flag:{},raised:{},pass:{},compromised:false}});
+hook.sightMul=()=>on('disguise')&&dg.on?0:L1.on?TUNE.sus:1;
+function takeUniform(b){b.stripped=true;dg.on=true;bus.emit('disguise_on',{from:b.victim,body:b.id})}
+function blow(gid,why){
+  if(!dg.on)return;dg.on=false;const p=S.p;
+  bus.emit('disguise_blown',{g:gid,why});
+  bus.emit('notice',{g:gid,kind:'sight',x:p.x,y:p.y,sus:1,why:'saw through the disguise'});
+}
+actors.push(p=>on('disguise')&&!dg.on?S.bodies.filter(b=>!b.stripped&&!b.dragged&&dist(p,b)<24).map(b=>({d:dist(p,b),run:()=>takeUniform(b)})):[]);
+bus.on('sight',e=>{
+  if(!on('disguise')||!dg.on)return;
+  const p=S.p,odd=(p.mode==='run'&&p.moving)||p.mode==='crouch';
+  let r=(e.d<(dg.compromised?130:CLOSE)?0.3:0)+(odd?0.6:0);
+  if(dg.compromised)r*=2;
+  dg.raised[e.g]=S.tick;
+  if(!r){dg.pass[e.g]=(dg.pass[e.g]||0)+DT;if(dg.pass[e.g]>=2)tick1('disguise',1);return}
+  const s=dg.sus[e.g]=Math.min(1,(dg.sus[e.g]||0)+r*DT);
+  if(s>=1)return blow(e.g,odd?'acting odd in uniform':'stood too close too long');
+  if(s>=0.5&&!dg.flag[e.g]){
+    dg.flag[e.g]=true;
+    bus.emit('disguise_suspected',{g:e.g,why:odd?'colleague acting odd':'colleague he does not recognise up close'});
+    bus.emit('notice',{g:e.g,kind:'disguise',x:p.x,y:p.y,sus:0.5,why:'colleague acting odd'});
+  }
+});
+bus.on('tick',()=>{
+  if(!on('disguise'))return;
+  for(const g of S.guards){
+    if(dg.raised[g.id]===S.tick)continue;
+    dg.pass[g.id]=0;
+    dg.sus[g.id]=Math.max(0,(dg.sus[g.id]||0)-0.05*DT);
+    if(dg.sus[g.id]<0.2)dg.flag[g.id]=false;
+  }
+});
+bus.on('kill_witnessed',e=>{if(on('disguise'))blow(e.g,'saw you take someone down')});
+bus.on('body_found',e=>{
+  if(!on('disguise'))return;
+  const b=S.bodies.find(b=>b.id===e.body);
+  if(!b?.stripped||dg.compromised)return;
+  dg.compromised=true;
+  if(dg.on)bus.emit('disguise_suspected',{g:e.g,why:'found a stripped body: everyone is warier of uniforms'});
+});
+fmts.push(e=>{
+  if(!on('disguise'))return null;
+  switch(e.type){
+  case'disguise_on':return[`player puts on ${e.from}'s uniform`,'you'];
+  case'disguise_suspected':return[`${e.g} suspects the disguise: ${e.why}`,'sus'];
+  case'disguise_blown':return[`${e.g} sees through the disguise: ${e.why}`,'alert'];
+  }
+  return null;
+});
+hook.playerSkin=()=>on('disguise')&&dg.on?'guard':null;
+hook.bodyLook=b=>on('disguise')&&b.stripped?'stripped':null;
+draws.top.push(()=>{
+  if(!on('disguise')||!dg.on)return;
+  for(const g of S.guards){const s=dg.sus[g.id]||0;if(!g.alive||s<0.01)continue;
+    ctx.strokeStyle=col.sus;ctx.lineWidth=2;ctx.setLineDash([3,3]);ctx.beginPath();ctx.arc(g.x,g.y,19,-Math.PI/2,-Math.PI/2+TAU*s);ctx.stroke();ctx.setLineDash([])}
+});
+legend1('You in uniform','disguise',(c,x,y)=>drawPlayerAt(c,x,y,'walk','guard'));
+legend1('Body without uniform','disguise',(c,x,y)=>drawBodyAt(c,x-3,y,'stripped'));
+legend1('Disguise suspicion','disguise',(c,x,y)=>{drawGuardAt(c,{x,y,a:0,state:'calm',sus:0});c.strokeStyle=col.sus;c.lineWidth=2;c.setLineDash([3,3]);c.beginPath();c.arc(x,y,13.5,-Math.PI/2,Math.PI*0.8);c.stroke();c.setLineDash([])});
+bus.on('disguise_on',()=>tick1('disguise',0));
+bus.on('disguise_suspected',()=>tick1('disguise',2));
+bus.on('disguise_blown',()=>tick1('disguise',3));
+
+/* ---------- 7. Mission ---------- */
+feature('mission','Mission','Steal the document from the Vault and escape through the Lounge exit (bottom wall). D5 needs the keycard; D6 from the Workshop is the other way in. Walk over the document or press <kbd>E</kbd> beside it.',[
+ ['Take the document','from the Vault'],
+ ['Escape with the document','through the Lounge exit']]);
+// Exit is a floor zone against the outer wall; the wall itself is untouched so layer 0 stays identical with the layer off.
+const EXIT=[240,560,60,28];
+let ms=null;
+bus.on('reset',()=>{ms={doc:on('mission')?{x:900,y:400}:null,has:false,won:false,spotted:0,downs:0,found:new Set()};renderObj()});
+const inExit=p=>p.x>=EXIT[0]&&p.x<=EXIT[0]+EXIT[2]&&p.y>=EXIT[1];
+function takeDoc(){ms.doc=null;ms.has=true;bus.emit('objective_taken',{item:'document',x:R(S.p.x),y:R(S.p.y)})}
+actors.push(p=>on('mission')&&ms.doc&&dist(p,ms.doc)<26?[{d:dist(p,ms.doc),run:takeDoc}]:[]);
+// Run stats count raw layer-0 events; a disguised player being looked at is not "spotted".
+bus.on('spot',()=>{if(ms&&!(on('disguise')&&dg.on))ms.spotted++});
+bus.on('kill',()=>{if(ms)ms.downs++});
+bus.on('body_found',e=>{if(ms)ms.found.add(e.body)});
+bus.on('caught',()=>renderObj());
+bus.on('tick',()=>{
+  if(!on('mission')||S.caught||ms.won)return;
+  if(ms.doc&&dist(S.p,ms.doc)<12)takeDoc();
+  if(ms.has&&inExit(S.p)){ms.won=true;bus.emit('mission_won',{time:+S.t.toFixed(1),spotted:ms.spotted,takedowns:ms.downs,bodies_found:ms.found.size})}
+  renderObj();
+});
+hook.frozen=()=>on('mission')&&ms.won;
+bus.on('objective_taken',()=>tick1('mission',0));
+bus.on('mission_won',()=>tick1('mission',1));
+fmts.push(e=>{
+  if(!on('mission'))return null;
+  if(e.type==='objective_taken')return['player takes the document','you'];
+  if(e.type==='mission_won')return[`mission won in ${e.time}s: spotted ${e.spotted}, take-downs ${e.takedowns}, bodies found ${e.bodies_found}`,'you'];
+  return null;
+});
+draws.floor.push(()=>{
+  if(!on('mission'))return;
+  iconExit(ctx,...EXIT);
+  if(ms.doc)iconDoc(ctx,ms.doc.x,ms.doc.y,true);
+});
+draws.walls.push(()=>{
+  if(!on('mission'))return;
+  ctx.fillStyle=isDark()?'#4cc47e':'#2a8f52';ctx.fillRect(EXIT[0],588,EXIT[2],12);
+  ctx.fillStyle='#fff';ctx.font=`800 ${fsz()*0.7}px "Schibsted Grotesk",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('EXIT',EXIT[0]+EXIT[2]/2,594.5);ctx.textBaseline='alphabetic';
+});
+draws.top.push(()=>{if(on('mission')&&ms.has)carried(ctx,on('lock')&&L1.keys.size?1:0,iconDoc)});
+const statLine=()=>`${S.t.toFixed(1)}s · spotted ${ms.spotted} · take-downs ${ms.downs} · bodies found ${ms.found.size}`;
+hook.drawOver=()=>{
+  if(!L1.on||!on('mission'))return;
+  const fs=fsz();ctx.textAlign='center';
+  if(ms.won){
+    ctx.fillStyle=col.panel;ctx.globalAlpha=0.94;rrect(ctx,W/2-240,H/2-58,480,116,10);ctx.fill();ctx.globalAlpha=1;
+    ctx.strokeStyle=col.you;ctx.lineWidth=3;ctx.stroke();
+    ctx.fillStyle=col.you;ctx.font=`700 ${Math.max(26,fs*1.6)}px "Schibsted Grotesk",sans-serif`;ctx.fillText('Escaped with the document',W/2,H/2-14);
+    ctx.fillStyle=col.ink;ctx.font=`600 ${fs}px "Schibsted Grotesk",sans-serif`;ctx.fillText(statLine(),W/2,H/2+14);
+    ctx.fillStyle=col.mute;ctx.font=`${fs}px "Schibsted Grotesk",sans-serif`;ctx.fillText('Press Reset to play again',W/2,H/2+38);
+  }else if(S.caught){
+    ctx.fillStyle=col.panel;ctx.globalAlpha=0.9;ctx.fillRect(W/2-220,H/2+44,440,34);ctx.globalAlpha=1;
+    ctx.fillStyle=col.ink;ctx.font=`600 ${fs}px "Schibsted Grotesk",sans-serif`;ctx.fillText(statLine(),W/2,H/2+66);
+  }
+};
+legend1('Document (the objective)','mission',(c,x,y)=>iconDoc(c,x,y,false));
+legend1('Exit (bring the document here)','mission',(c,x,y)=>iconExit(c,x-14,y-11,28,22));
+let objLast='';
+function renderObj(){
+  const show=L1.on&&F.mission.on;$('objsec').hidden=!show;
+  if(!show||!ms)return;
+  const keyNeeded=on('lock')&&on('doors');
+  const steps=[[keyNeeded?'Get the keycard (Office)':'Keycard not needed (lock switched off)',!keyNeeded||L1.keys.has('vault')],['Take the document (Vault)',ms.has],['Reach the Lounge exit',ms.won]];
+  const now=steps.findIndex(x=>!x[1]);
+  const st=ms.won?'escaped':S.caught?'caught':`step ${now+1} of 3`;
+  const html=steps.map((x,i)=>`<li class="${x[1]?'ok':i===now?'now':''}">${esc(x[0])}</li>`).join('')+'|'+
+    [['Time',S.t.toFixed(1)+'s'],['Spotted',ms.spotted],['Take-downs',ms.downs],['Bodies found',ms.found.size]].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')+'|'+st;
+  if(html===objLast)return;objLast=html;
+  const[a,b,c]=html.split('|');$('objsteps').innerHTML=a;$('objrun').innerHTML=b;$('objstat').textContent=c;
+}
+bus.on('key_picked',()=>renderObj());
+
+/* ---------- Layer-1 panel: switches, checklist groups, help ---------- */
+function renderL1(){
+  let n=0,m=0;
+  $('l1groups').innerHTML=feats.filter(f=>f.on).map(f=>{
+    const k=f.done.filter(x=>x!==undefined).length;n+=k;m+=f.checks.length;
+    return`<h3>${esc(f.label)}: ${k} of ${f.checks.length}</h3><ol class="cl1">`+f.checks.map((c,i)=>`<li class="${f.done[i]!==undefined?'ok':''}"><div>${esc(c[0])}: ${esc(c[1])}<span>${f.done[i]!==undefined?'observed at '+f.done[i].toFixed(1)+'s':'not seen yet'}</span></div></li>`).join('')+'</ol>';
+  }).join('');
+  $('ccount1').textContent=n+' of '+m;
+  // Help strings are fixed text in this file, so they go in as HTML for the <kbd> tags.
+  $('help1').innerHTML='<b>Layer 1.</b> '+feats.filter(f=>f.on).map(f=>`<b>${esc(f.label)}:</b> ${f.help}`).join(' ');
+}
+function syncL1UI(){
+  $('tL1').checked=L1.on;$('l1sec').hidden=!L1.on;$('help1').hidden=!L1.on;$('l1feats').hidden=!L1.on;
+  for(const f of feats)$('tf-'+f.id).checked=f.on;
+  $('tf-lock').disabled=!F.doors.on;
+  renderL1();renderLegend();renderObj();
+}
+$('l1feats').innerHTML=feats.map(f=>`<label><input type="checkbox" id="tf-${f.id}" checked> ${esc(f.label)}</label>`).join('');
+for(const f of feats)$('tf-'+f.id).addEventListener('change',e=>{f.on=e.target.checked;syncL1UI();reset();acc=0});
+$('seedbox').value=RNG.seed;
+$('seedbox').addEventListener('change',e=>{setSeed(e.target.value);reset();acc=0});
+$('bSeed').addEventListener('click',()=>{setSeed(1+Math.floor(Math.random()*999999));reset();acc=0});
+$('tL1').addEventListener('change',e=>{L1.on=e.target.checked;syncL1UI();reset();acc=0});
+syncL1UI();
+/* =================== end of LAYER 1 =================== */
+
+// Playtester bot. Injected into the game's own block scope in a generated copy (run.cjs), so it reads internals
+// (guards, doors, lights) like a player with full knowledge, but moves only through real key input and step().
+(() => {
+window.__eval = s => eval(s);
+const L2on = () => typeof L2 !== 'undefined' && L2.on;
+const SPEED = { walk: 70, crouch: 32, run: 140 };
+let rnd = Math.random;
+
+/* ---------- input ---------- */
+const held = new Set();
+function hold(codes) {
+  for (const c of [...held]) if (!codes.has(c)) { dispatchEvent(new KeyboardEvent('keyup', { code: c })); held.delete(c); }
+  for (const c of codes) if (!held.has(c)) { dispatchEvent(new KeyboardEvent('keydown', { code: c })); held.add(c); }
+}
+function tapE() { dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyE' })); dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyE' })); held.delete('KeyE'); }
+
+/* ---------- player grid and A* ---------- */
+function pmask() {
+  const m = new Uint8Array(GW * GH);
+  for (let i = 0; i < m.length; i++) m[i] = free[i];
+  // A door the player can't open is a wall for planning; other closed doors he opens with E on the way.
+  for (const d of doors) if (d.locked && !(d.key && L1.keys.has(d.key)))
+    for (let i = 0; i < m.length; i++) if (m[i] && rectDist({ x: cx(i), y: cy(i) }, d.r) < 10) m[i] = 0;
+  return m;
+}
+function nearCell(m, x, y) {
+  const s = cellOf(x, y); if (m[s]) return s;
+  let best = -1, bd = 1e9;
+  for (let i = 0; i < m.length; i++) if (m[i]) { const d = Math.hypot(cx(i) - x, cy(i) - y); if (d < bd) { bd = d; best = i; } }
+  return best;
+}
+function pathTo(m, from, to) {
+  const s = nearCell(m, from.x, from.y), t = nearCell(m, to.x, to.y);
+  if (s < 0 || t < 0) return null;
+  const g = new Float32Array(m.length).fill(1e9), prev = new Int32Array(m.length).fill(-1), done = new Uint8Array(m.length);
+  const h = i => Math.hypot(cx(i) - cx(t), cy(i) - cy(t)) / C;
+  const open = [[h(s), s]]; g[s] = 0;
+  while (open.length) {
+    let bi = 0; for (let i = 1; i < open.length; i++) if (open[i][0] < open[bi][0]) bi = i;
+    const [, k] = open[bi]; open[bi] = open[open.length - 1]; open.pop();
+    if (done[k]) continue; done[k] = 1;
+    if (k === t) break;
+    const x = k % GW, y = (k / GW) | 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      if (!dx && !dy) continue;
+      const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= GW || ny >= GH) continue;
+      const n = ny * GW + nx; if (!m[n] || done[n]) continue;
+      if (dx && dy && (!m[y * GW + nx] || !m[ny * GW + x])) continue;
+      const c = g[k] + (dx && dy ? 1.414 : 1);
+      if (c < g[n]) { g[n] = c; prev[n] = k; open.push([c + h(n), n]); }
+    }
+  }
+  if (!done[t]) return null;
+  const out = []; for (let k = t; k !== -1; k = prev[k]) out.push({ x: cx(k), y: cy(k) });
+  out.reverse(); out.push({ x: to.x, y: to.y });
+  return out;
+}
+
+/* ---------- guard prediction and space-time planner ---------- */
+// g.spd is the guard's seeded speed factor from the sim; his current pause (g.wait) is read as is, later pauses use their mean.
+const gSpeed = g => (g.spd ?? 1) * (g.l2 && !g.l2.suspended ? (g.state === 'alert' ? 85 : 65) : ({ calm: 42, wary: 42, returning: 48, investigating: 58, suspicious: 0, alert: 92 })[g.state] ?? 40);
+const HORIZON = 21; // seconds the planner looks ahead
+let PDT = 0.3, HS = 70, PRED = [];
+// Guards are simulated along their patrol route, including the 1.4 s waypoint pauses and G2's post pause at D5.
+function predict(g) {
+  const poses = [];
+  const calmish = ['calm', 'wary', 'returning'].includes(g.state) && !(g.l2 && !g.l2.suspended);
+  const pause = g.state === 'wary' ? 0 : 1.4;
+  let x = g.x, y = g.y, a = g.a, v = gSpeed(g), wait = g.state === 'calm' ? Math.max(0, g.wait || 0) : 0;
+  const pts = (g.path || []).map(p => ({ x: p.x, y: p.y }));
+  if (calmish) {
+    const waiting = g.state === 'calm' && g.wait > 0;
+    let prev = pts.length ? pts[pts.length - 1] : { x, y };
+    for (let k = waiting ? 1 : 0; k < 40; k++) {
+      const w = g.route[(g.wi + k) % g.route.length], to = { x: w[0], y: w[1], pause };
+      if (g.id === TUNE.postGuard && L1.on && g.state === 'calm' && Math.abs(prev.y - 306) < 4 && Math.abs(to.y - 306) < 4 && (prev.x - TUNE.postX) * (to.x - TUNE.postX) < 0)
+        pts.push({ x: TUNE.postX, y: 306, pause: (TUNE.postWaitMin + TUNE.postWaitMax) / 2 });
+      pts.push(to); prev = to;
+    }
+  }
+  let i = 0;
+  for (let k = 0; k <= HS; k++) {
+    poses.push({ x, y, a, state: g.state, still: v === 0 || i >= pts.length || wait > 0 });
+    let budget = v * PDT;
+    if (wait > 0) { wait -= PDT; if (wait > 0) continue; budget = Math.min(budget, -wait * v); wait = 0; }
+    while (budget > 0 && i < pts.length) {
+      const p = pts[i], dx = p.x - x, dy = p.y - y, d = Math.hypot(dx, dy);
+      if (d > 0.01) a = Math.atan2(dy, dx);
+      if (d <= budget) { x = p.x; y = p.y; budget -= d; i++; if (p.pause) { wait = p.pause; break; } }
+      else { x += dx / d * budget; y += dy / d * budget; budget = 0; }
+    }
+  }
+  return poses;
+}
+function refreshPred() { PRED = S.guards.filter(g => g.alive).map(g => ({ g, poses: predict(g) })); }
+function dangerAt(pt, k, ignore) {
+  k = Math.max(0, Math.min(HS, k));
+  for (const { g, poses } of PRED) {
+    const q = poses[k], dx = pt.x - q.x, dy = pt.y - q.y, d = Math.hypot(dx, dy);
+    if (d < 30 && g !== ignore) return g;
+    let [r0, half] = vis(q); const r = (on('disguise') && dg.on ? 95 : hook.visRange(q, pt, r0) + 25);
+    // A standing guard sweeps his gaze; a walking one looks where he goes.
+    half += q.still ? (q.state === 'calm' ? 0.6 : 1.4) : 0.2;
+    if (d > r || Math.abs(diff(q.a, Math.atan2(dy, dx))) > half) continue;
+    // A patrolling guard opens a closed door as he reaches it, so a door next to his predicted spot no longer blocks his view.
+    const sv = hook.solids; hook.solids = sv.filter(r => !doors.some(dd => dd.r === r && rectDist(q, dd.r) < 45));
+    const clear = firstHit(q.x, q.y, pt.x, pt.y) >= 1; hook.solids = sv;
+    if (clear) return g;
+  }
+  return null;
+}
+
+// Binary heap on parallel arrays: the search pushes hundreds of thousands of nodes per replan.
+class Heap {
+  constructor() { this.f = []; this.v = []; }
+  get size() { return this.f.length; }
+  push(f, v) {
+    const F = this.f, V = this.v; let c = F.length; F.push(f); V.push(v);
+    while (c > 0) { const p = (c - 1) >> 1; if (F[p] <= f) break; F[c] = F[p]; V[c] = V[p]; c = p; }
+    F[c] = f; V[c] = v;
+  }
+  pop() {
+    const F = this.f, V = this.v, top = V[0], lf = F.pop(), lv = V.pop(), n = F.length;
+    if (n) { let c = 0; for (;;) { let m = 2 * c + 1; if (m >= n) break; if (m + 1 < n && F[m + 1] < F[m]) m++; if (F[m] >= lf) break; F[c] = F[m]; V[c] = V[m]; c = m; } F[c] = lf; V[c] = lv; }
+    return top;
+  }
+}
+const NC = GW * GH, MAXS = 80;
+function bfs(m, from) {
+  const hd = new Int16Array(NC).fill(9999); hd[from] = 0;
+  for (let q = [from], i = 0; i < q.length; i++) {
+    const c = q[i], x = c % GW, y = (c / GW) | 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const nx = x + dx, ny = y + dy; if ((!dx && !dy) || nx < 0 || ny < 0 || nx >= GW || ny >= GH) continue;
+      const nc = ny * GW + nx; if (!m[nc] || hd[nc] < 9999) continue;
+      if (dx && dy && (!m[y * GW + nx] || !m[ny * GW + x])) continue;
+      hd[nc] = hd[c] + 1; q.push(nc);
+    }
+  }
+  return hd;
+}
+// Nearest cell from which the player can throw at `at` and stay unseen for the next few seconds.
+function standSpot(m, at, ignore) {
+  refreshPred(); PDT = 0.3;
+  const hp = bfs(m, nearCell(m, S.p.x, S.p.y)); let best = null, bs = 1e9;
+  for (let c = 0; c < NC; c++) {
+    if (!m[c] || hp[c] > 200) continue;
+    const pt = { x: cx(c), y: cy(c) }, d = Math.hypot(pt.x - at.x, pt.y - at.y);
+    if (d < 70 || d > THROW_R - 30 || hp[c] >= bs) continue;
+    let ok = true; for (let k = 0; k <= 16 && ok; k++) if (dangerAt(pt, k, ignore)) ok = false;
+    if (ok) { bs = hp[c]; best = pt; }
+  }
+  return best;
+}
+
+const gCost = new Float32Array(NC * (MAXS + 1)), parent = new Int32Array(NC * (MAXS + 1)), dmemo = new Int8Array(NC * (MAXS + 1));
+let EXPANDED = 0;
+// A* over (cell, time step): moving or waiting both cost one step, a step inside a predicted cone costs 80 more,
+// so the cheapest plan hides or waits rather than crosses a cone, and only crosses when nothing else exists.
+function plan(m, goal, speed, ignore) {
+  PDT = 21 / speed; HS = Math.min(MAXS, Math.round(HORIZON / PDT));
+  refreshPred();
+  const s0 = nearCell(m, S.p.x, S.p.y), tc = nearCell(m, goal.x, goal.y), tx = tc % GW, ty = (tc / GW) | 0;
+  const n1 = HS + 1; gCost.fill(1e9, 0, NC * n1); dmemo.fill(0, 0, NC * n1);
+  const danger = (c, k) => {
+    const id = k * NC + c; let r = dmemo[id]; if (r) return r === 2;
+    let bad = false; const pt = { x: cx(c), y: cy(c) };
+    for (let j = k - 1; j <= k + 1 && !bad; j++) bad = !!dangerAt(pt, j, ignore);
+    // Opening a normally-closed door puts it in view: a calm guard who sees it open comes to check.
+    if (!bad) for (const d of doors) if (d.normal === 'closed' && !d.open && rectDist(pt, d.r) < DOOR_R + 8) {
+      const sv = hook.solids; hook.solids = sv.filter(r => r !== d.r);
+      for (let j = k - 1; j <= k + 1 && !bad; j++) bad = !!dangerAt(d.c, j, ignore);
+      hook.solids = sv;
+    }
+    dmemo[id] = bad ? 2 : 1; return bad;
+  };
+  // Real walking distance in steps (walls respected): a straight-line heuristic parks the plan against a wall.
+  const hd = bfs(m, tc);
+  const h = c => hd[c];
+  const heap = new Heap(), start = s0; gCost[start] = 0; parent[start] = -1; heap.push(1.3 * h(s0), start);
+  let end = -1, bestH = 1e9;
+  while (heap.size) {
+    const id = heap.pop(), k = (id / NC) | 0, c = id - k * NC; EXPANDED++;
+    if (c === tc) { end = id; break; }
+    if (k === HS) { end = id; break; }
+    const x = c % GW, y = (c / GW) | 0, g0 = gCost[id];
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= GW || ny >= GH) continue;
+      const nc = ny * GW + nx; if (!m[nc]) continue;
+      if (dx && dy && (!m[y * GW + nx] || !m[ny * GW + x])) continue;
+      const nid = (k + 1) * NC + nc;
+      const g2 = g0 + 1 + (danger(nc, k + 1) ? 80 : 0) + (dx || dy ? 0 : 0.02);
+      if (g2 < gCost[nid]) { gCost[nid] = g2; parent[nid] = id; heap.push(g2 + 1.3 * h(nc), nid); }
+    }
+  }
+  if (end < 0) return null;
+  const nodes = []; let risk = 0;
+  for (let id = end; id >= 0; id = parent[id]) { const k = (id / NC) | 0, c = id - k * NC; nodes.push({ x: cx(c), y: cy(c), k, c }); }
+  nodes.reverse();
+  for (const nd of nodes) if (nd.k > 0 && danger(nd.c, nd.k)) risk++;
+  return { nodes, dt: PDT, t0: S.t, risk, reached: nodes[nodes.length - 1].c === tc };
+}
+
+/* ---------- strategies ---------- */
+const DOC = { x: 900, y: 400 }, EXITP = { x: 270, y: 576 }, FUSE = { x: 932, y: 246 };
+const STRATS = {
+  S1: { name: 'ghost', goals: [['card'], ['go', 210, 236], ['doc'], ['exit']], close: true },
+  S2: { name: 'back door', goals: [['go', 420, 420], ['doc'], ['exit']], close: true, noCard: true },
+  S3: { name: 'distraction', goals: [['card'], ['lure', 'G2', 90, 306], ['doc'], ['lure', 'G4', 620, 440], ['exit']], close: true },
+  S4: { name: 'takedowns', goals: [['card'], ['go', 210, 236], ['down', 'G2'], ['doc'], ['exit']], kill: true, close: true },
+  S5: { name: 'hide bodies', goals: [['card'], ['go', 210, 236], ['down', 'G2'], ['doc'], ['exit']], kill: true, hide: true, close: true },
+  S6: { name: 'lights', goals: [['fuse'], ['card'], ['go', 210, 236], ['doc'], ['exit']], close: true },
+  S7: { name: 'disguise', goals: [['down', 'G1'], ['uniform'], ['card'], ['go', 210, 236], ['doc'], ['exit']], close: true },
+  S8: { name: 'reckless', goals: [['card'], ['doc'], ['exit']], reckless: true },
+};
+
+/* ---------- one run ---------- */
+window.__play = async (sid, seed, opt = {}) => {
+  let a = seed >>> 0; rnd = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const st = STRATS[sid];
+  setSeed(seed); reset(); hold(new Set());
+  if (typeof L2 !== 'undefined') { L2.on = !!opt.layer2; if (opt.mode) L2.mode = opt.mode; if (opt.url) L2.url = opt.url; }
+  const R = { sid, name: st.name, seed, layer: opt.layer2 ? 'L2' : 'L1', mode: opt.mode || null, tl: [], decisions: [], skipped: [], bugs: { a: [], c: [], d: [] }, orders: [], goals: [], stuckGuards: [], waits: 0, risky: 0, notes: [] };
+  const known = {}, orderT = {};
+  const T = () => +S.t.toFixed(1);
+  const lg = s => R.tl.push(T() + ' ' + s);
+  const off = bus.on('*', e => {
+    if (opt.trace && !['tick', 'sight', 'check'].includes(e.type)) R.ev = (R.ev || []).concat(`${T()} ${e.type} ${JSON.stringify({ ...e, type: undefined, t: undefined })}`);
+    switch (e.type) {
+      case 'body_found': if (!e.known) lg(`body ${e.victim} found by ${e.g}${e.where ? ' in ' + e.where : ''}`); if (!(e.body in known)) known[e.body] = T(); break;
+      case 'kill_witnessed': { const b = S.bodies.find(b => b.victim === e.victim); if (b && !(b.id in known)) known[b.id] = T(); lg(`${e.g} saw the take-down of ${e.victim}`); break; }
+      case 'kill': lg(`player takes down ${e.victim}`); break;
+      case 'guard_missing': {
+        const b = S.bodies.find(b => b.victim === e.missing) || cabs.map(c => c.body).find(b => b && b.victim === e.missing);
+        lg(`${e.g} reports ${e.missing} missing`);
+        if (b && b.id in known) R.bugs.a.push({ t: T(), g: e.g, missing: e.missing, knownSince: known[b.id] });
+        break; }
+      case 'power_out': case 'lights_on': lg(e.type + ' by ' + e.by); break;
+      case 'caught': lg('caught by ' + e.g); break;
+      case 'mission_won': lg('mission won'); break;
+      case 'objective_taken': lg('document taken'); break;
+      case 'key_picked': lg('keycard picked up'); break;
+      case 'disguise_on': lg('uniform on'); break;
+      case 'disguise_blown': lg('disguise blown by ' + e.g); break;
+      case 'director_call': {
+        const s = L2.lastSnap; if (!s) break;
+        for (const h of s.history) {
+          let stale = null;
+          if (/power cut/.test(h) && !lights.fuse.cut) stale = 'power is back on';
+          const lo = h.match(/(\w+) lights went off/); if (lo && lights.sw.find(x => x.zone === lo[1])?.lit) stale = lo[1] + ' lights are back on';
+          const dm = h.match(/found (D\d) left open/); if (dm && !doors.find(d => d.id === dm[1]).open) stale = dm[1] + ' is closed again';
+          if (stale) R.bugs.d.push({ t: T(), trigger: s.trigger, line: h, why: stale });
+        }
+        break; }
+      case 'director_order': {
+        R.decisions.push({ t: T(), trigger: e.trigger, pick: e.kind, order: e.order, result: 'executed', latency: e.latency });
+        lg(`DIRECTOR ${e.trigger} -> ${e.order}`);
+        for (const g of S.guards) if (g.l2 && g.l2.t0 === S.t) orderT[g.id] = { kind: g.l2.kind, t0: T(), until: +g.l2.until.toFixed(1) };
+        break; }
+      case 'director_fallback': R.decisions.push({ t: T(), trigger: L2.dec[0]?.trigger, pick: null, result: 'fallback: ' + e.why }); break;
+      case 'director_skipped': R.skipped.push({ t: T(), trigger: e.trigger, why: e.why.replace(/, [\d.]+ s left/, '') }); break;
+      case 'state':
+        if (orderT[e.g] && /order time is up|swept|restored|checked|lights are back/.test(e.why || '')) {
+          const o = orderT[e.g]; R.orders.push({ g: e.g, kind: o.kind, dur: +(S.t - o.t0).toFixed(1), why: e.why }); delete orderT[e.g];
+        }
+        break;
+    }
+  });
+
+  const goals = st.goals.map(x => x.slice());
+  // The only per-seed variation: how long the bot idles first, which shifts every guard's patrol phase.
+  goals.unshift(['wait', 1 + rnd() * 39]);
+  let path = null, pl = null, pmode = 'go', target = null, gT0 = 0, waited = 0, lastE = -9, lastPos = { x: S.p.x, y: S.p.y, t: 0 }, nudge = 0, firstWait = 0;
+  const gpos = {}; const flagged = new Set();
+  const maxT = opt.maxT || 300;
+  const near = (pt, r) => Math.hypot(S.p.x - pt.x, S.p.y - pt.y) < r;
+  let tick = 0;
+  while (!S.caught && !ms.won && S.t < maxT) {
+    // A real model answers in real time: while a call is in flight, run the game at real speed.
+    if (L2on() && L2.inflight) await new Promise(r => setTimeout(r, 1000 / 30));
+    else if (tick % 60 === 0) await new Promise(r => setTimeout(r, 0));
+    tick++;
+    const m = pmask(), p = S.p;
+    let gl = goals[0];
+    const codes = new Set();
+    // ---- goal bookkeeping ----
+    const doneGoal = why => { R.goals.push(`${T()} ${gl[0]}${gl[1] && typeof gl[1] === 'string' ? ' ' + gl[1] : ''}: ${why}`); goals.shift(); gT0 = S.t; waited = 0; path = null; };
+    if (!gl) break;
+    if (gl[0] === 'wait') { if (S.t - gT0 >= gl[1]) doneGoal('done'); hold(codes); step(); continue; }
+    if (gl[0] === 'card' && (L1.keys.has('vault') || !card)) { doneGoal('done'); continue; }
+    if (gl[0] === 'doc' && ms.has) { doneGoal('done'); continue; }
+    if (gl[0] === 'fuse' && lights.fuse.cut) { doneGoal('done'); continue; }
+    if (gl[0] === 'uniform' && dg.on) { doneGoal('done'); continue; }
+    if (gl[0] === 'down' && !G(gl[1]).alive) {
+      if (st.hide && !gl.hidden) { gl.hidden = 1; goals.splice(1, 0, ['hide', gl[1]]); }
+      doneGoal('done'); continue;
+    }
+    if (gl[0] === 'hide') { const b = S.bodies.find(b => b.victim === gl[1]); if (!b) { doneGoal('hidden'); hold(codes); continue; } }
+    if (gl[0] === 'go' && near({ x: gl[1], y: gl[2] }, 12)) { doneGoal('done'); continue; }
+    if (gl[0] === 'lure' && gl.thrown && (S.t - gl.thrown > 6 || ['investigating', 'suspicious'].includes(G(gl[1]).state))) { doneGoal(`thrown, ${gl[1]} ${G(gl[1]).state}`); continue; }
+    if ((gl[0] === 'down' || gl[0] === 'lure' || gl[0] === 'uniform' || gl[0] === 'hide') && S.t - gT0 > 70) { doneGoal('gave up'); continue; }
+    // ---- target point ----
+    let tgt = null, ignore = null;
+    switch (gl[0]) {
+      case 'card': tgt = card; break;
+      case 'doc': tgt = ms.doc; break;
+      case 'exit': tgt = EXITP; break;
+      case 'fuse': tgt = FUSE; break;
+      case 'go': tgt = { x: gl[1], y: gl[2] }; break;
+      case 'down': { const g = G(gl[1]); tgt = { x: g.x - Math.cos(g.a) * 16, y: g.y - Math.sin(g.a) * 16 }; ignore = g;
+        if (near(g, KILL_R - 4) && !seesPt(g, p) && S.t - lastE > 0.3) { tapE(); lastE = S.t; } break; }
+      case 'uniform': { const b = S.bodies.find(b => !b.stripped && !b.dragged); if (!b) { doneGoal('no body'); continue; } tgt = b;
+        if (near(b, 20) && S.t - lastE > 0.3) { tapE(); lastE = S.t; } break; }
+      case 'hide': {
+        const b = S.bodies.find(b => b.victim === gl[1]);
+        if (!b.dragged) { tgt = b; if (near(b, 20)) codes.add('KeyF'); }
+        else { codes.add('KeyF'); const c = cabs.filter(c => !c.body).sort((x, y) => dist(x, b) - dist(y, b))[0]; tgt = c;
+          if (c && near(c, 30) && S.t - lastE > 0.3) { tapE(); lastE = S.t; } }
+        break; }
+      case 'lure': {
+        const at = { x: gl[2], y: gl[3] }, g = G(gl[1]);
+        if (!gl.thrown && (!gl.stand || tick % 15 === 1)) gl.stand = standSpot(m, at, null) || gl.stand;
+        tgt = gl.stand || at;
+        if (!gl.thrown && near(tgt, 16) && dist(g, at) < 170 && firstHit(g.x, g.y, at.x, at.y) >= 1 && p.cd <= 0) {
+          let safe = true; for (let k = 0; k <= 8 && safe; k++) if (dangerAt(p, k, null)) safe = false;
+          if (safe) { throwAt(at.x, at.y); gl.thrown = S.t; lg(`throws at (${at.x},${at.y}) to lure ${g.id}`); }
+        }
+        break; }
+    }
+    if (!tgt) { doneGoal('no target'); continue; }
+    if (gl[0] === 'fuse' && near(FUSE, 24) && S.t - lastE > 0.3) { tapE(); lastE = S.t; }
+    if (gl[0] === 'doc' && ms.doc && near(ms.doc, 24) && S.t - lastE > 0.3) { tapE(); lastE = S.t; }
+    // ---- replan every 0.5 s ----
+    const slow = gl[0] === 'hide' && S.bodies.some(b => b.dragged);
+    const vmove = st.reckless ? SPEED.run : slow ? SPEED.walk * 0.45 : SPEED.walk;
+    if (tick % 15 === 1 || !path) {
+      if (st.reckless) { path = pathTo(m, p, tgt); pmode = 'go'; pl = null; }
+      else {
+        pl = plan(m, tgt, vmove, ignore);
+        pmode = 'go';
+        if (pl) {
+          const n = pl.nodes;
+          // Standing still for the first steps of a plan is the "wait or hide" case.
+          pmode = n.length > 2 && n[1].c === n[0].c && n[2].c === n[0].c ? 'wait' : 'go';
+          if (pl.risk) { R.risky++; }
+          if (pmode === 'wait' && !pl.reached) waited += 0.5; else waited = 0;
+          if (waited > 8 && st.kill && gl[0] !== 'down') {
+            const blocker = S.guards.filter(g => g.alive && g.state === 'calm' && dist(g, p) < 400 && !goals.some(x => x[0] === 'down' && x[1] === g.id)).sort((x, y) => dist(x, p) - dist(y, p))[0];
+            if (blocker) { goals.unshift(['down', blocker.id]); gT0 = S.t; waited = 0; R.notes.push(`${T()} blocked: take down ${blocker.id}`); }
+          }
+        } else { pmode = 'wait'; waited += 0.5; }
+        if (pmode === 'wait') R.waits += 0.5;
+        path = pl ? pl.nodes : null;
+      }
+      if (opt.trace) R.trace = (R.trace || []).concat(`${T()} ${gl[0]} p(${Math.round(p.x)},${Math.round(p.y)}) ${pmode}${pl ? ' r' + pl.risk + ' [' + pl.nodes.filter((_, i) => i % 6 === 0).map(n => (n.x | 0) + ',' + (n.y | 0)).join(' ') + ']' : ''} ${S.guards.filter(g => g.alive).map(g => `${g.id}:${g.state[0]}(${Math.round(g.x)},${Math.round(g.y)})${g.seeing ? '!' : ''}`).join(' ')}`);
+    }
+    // Position the plan wants us at now.
+    let aim = tgt, ahead = [], doorOk = true;
+    if (pl && pl.nodes.length && !st.reckless) {
+      const idx = Math.min(pl.nodes.length - 1, Math.floor((S.t - pl.t0) / pl.dt) + 1);
+      aim = idx >= pl.nodes.length - 1 && pl.reached ? tgt : pl.nodes[idx];
+      ahead = pl.nodes.slice(idx, idx + 4);
+      // A door opens only on a step that really moves toward it, never while the plan is waiting for a guard to pass.
+      doorOk = idx + 1 < pl.nodes.length && pl.nodes[idx + 1].c !== pl.nodes[idx].c;
+    } else if (path) ahead = path.slice(0, 4);
+    // ---- doors: open closed ones on the path, close normally-closed ones behind ----
+    if (S.t - lastE > 0.4) {
+      const d = doorOk && doors.find(d => !d.open && rectDist(p, d.r) < DOOR_R - 2 && (ahead.some(q => rectDist(q, d.r) < 12) || rectDist(aim, d.r) < 12));
+      if (d && (!d.locked || L1.keys.has(d.key))) { tapE(); lastE = S.t; if (opt.trace) R.notes.push(`${T()} E on ${d.id} p(${p.x | 0},${p.y | 0}) aim(${aim.x | 0},${aim.y | 0}) ahead ${ahead.map(q => (q.x | 0) + ',' + (q.y | 0)).join(' ')} ${pmode}`); }
+      else if (st.close) {
+        const b = doors.find(d => d.open && d.normal === 'closed' && rectDist(p, d.r) > 12 && rectDist(p, d.r) < DOOR_R - 2 && !ahead.some(q => rectDist(q, d.r) < 14) && doorwayClear(d) && !(gl[0] === 'hide'));
+        if (b) { tapE(); lastE = S.t; }
+      }
+    }
+    // ---- movement ----
+    if (st.reckless && path) {
+      while (path.length > 1 && Math.hypot(path[0].x - p.x, path[0].y - p.y) < 6) path.shift();
+      aim = path[0];
+    }
+    if ((pmode !== 'wait' || st.reckless) && aim) {
+      let vx = aim.x - p.x, vy = aim.y - p.y; const l = Math.hypot(vx, vy);
+      if (l > 3) {
+        if (nudge > 0) { nudge--; [vx, vy] = [-vy, vx]; }
+        if (Math.abs(vx) > 0.38 * l) codes.add(vx > 0 ? 'KeyD' : 'KeyA');
+        if (Math.abs(vy) > 0.38 * l) codes.add(vy > 0 ? 'KeyS' : 'KeyW');
+      }
+      const close = S.guards.some(g => g.alive && dist(g, p) < 50);
+      if (st.reckless) codes.add('ShiftLeft');
+      else if (close && !(on('disguise') && dg.on) && gl[0] !== 'down') codes.add('KeyC');
+    }
+    if (slow) codes.add('KeyF');
+    hold(codes);
+    step();
+    // ---- stuck detection (player and guards) ----
+    if (tick % 30 === 0) {
+      if (pmode === 'go' && Math.hypot(p.x - lastPos.x, p.y - lastPos.y) < 1) nudge = 12;
+      lastPos = { x: p.x, y: p.y };
+      for (const g of S.guards) {
+        if (!g.alive) continue;
+        const h = gpos[g.id] ??= []; h.push({ t: S.t, x: g.x, y: g.y, st: g.state, o: !!g.l2 });
+        if (h.length > 20) h.shift();
+        const moving = h.length === 20 && h.every(s => !s.o && ['calm', 'wary', 'returning', 'investigating'].includes(s.st));
+        // Every sample must sit within 3 px: a patrol that happens to loop back to the same spot is not stuck.
+        if (moving && h.every(q => Math.hypot(h[0].x - q.x, h[0].y - q.y) < 3) && !flagged.has(g.id)) { flagged.add(g.id); R.stuckGuards.push({ g: g.id, t: T(), state: g.state, x: Math.round(g.x), y: Math.round(g.y) }); }
+      }
+    }
+  }
+  hold(new Set());
+  off?.();
+  Object.assign(R, { won: !!ms.won, caught: S.caught || null, time: T(), spotted: ms.spotted, downs: ms.downs, found: ms.found.size,
+    goalsLeft: goals.map(x => x[0]), calls: typeof L2 !== 'undefined' ? L2.calls : 0 });
+  for (const [g, o] of Object.entries(orderT)) R.orders.push({ g, kind: o.kind, dur: null, why: 'still running at end', planned: +(o.until - o.t0).toFixed(1) });
+  return R;
+};
+})();
+
+window.claude?.hot?.snapshot?.(()=>({cfg:{speed:cfg.speed,cones:cfg.cones,hear:cfg.hear,rings:cfg.rings}}));
+function start(d){
+  if(d&&d.cfg)Object.assign(cfg,d.cfg);
+  readCols();reset();syncUI();renderChecks();requestAnimationFrame(t=>{last=t;frame(t)});
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

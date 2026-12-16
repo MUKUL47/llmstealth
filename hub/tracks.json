@@ -1,0 +1,271 @@
+{
+ "tracks": [
+  {
+   "id": "design",
+   "title": "Game design: scoring and stars",
+   "status": "first slice, waiting for your answers",
+   "blocks": [
+    {
+     "p": "Stars are clear yes/no goals shown before the level: finishing is star 1, and each level picks 2 more (ghost, non-lethal, time, no alarm, all optional). The score is for leaderboards and comes only from what happened in the run, so replays can verify it."
+    },
+    {
+     "table": {
+      "head": [
+       "Row",
+       "Points"
+      ],
+      "rows": [
+       [
+        "Finish",
+        "+1000"
+       ],
+       [
+        "Ghost (never spotted, no alarm, no body found, no kills)",
+        "+1000"
+       ],
+       [
+        "Non-lethal (no kills)",
+        "+800"
+       ],
+       [
+        "Time (full at par, zero at twice par)",
+        "up to +800"
+       ],
+       [
+        "No alarm",
+        "+600"
+       ],
+       [
+        "Each optional objective",
+        "+200"
+       ],
+       [
+        "Body found",
+        "-100 (max 3)"
+       ],
+       [
+        "Spotted",
+        "-50 (max 4)"
+       ],
+       [
+        "Alarm",
+        "-150 (max 3)"
+       ],
+       [
+        "Civilian harmed / killed",
+        "-300 / -600 (max 3)"
+       ],
+       [
+        "Difficulty",
+        "easy x0.8, normal x1, hard x1.25"
+       ]
+      ]
+     }
+    },
+    {
+     "table": {
+      "head": [
+       "Example run (par 3 min)",
+       "Score",
+       "Stars"
+      ],
+      "rows": [
+       [
+        "Ghost, 2:30, both optionals",
+        "4600",
+        "3"
+       ],
+       [
+        "Messy non-lethal, 4:30",
+        "1700",
+        "2"
+       ],
+       [
+        "Lethal and fast, hard mode",
+        "2812",
+        "1"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Spotted means a guard, captain, camera or drone fully detects you (the third pip) or your disguise is blown. Suspicion and noises do not count. Kills cost only the ghost and non-lethal bonuses; harming civilians costs points."
+    },
+    {
+     "h": "Questions (recommended first)"
+    },
+    {
+     "list": [
+      "Caught: an alerted guard touches you or keeps full sight past a grace time (3 s easy, 1.5 s normal, none on hard). Or: one grace time for all; or caught only by touch.",
+      "Knocked-out guards wake after about 90 s unless hidden or locked away (sleep dart about 180 s), then search. Or: never wake.",
+      "Stars: one best record per level plus a 'hard clear' badge; leaderboards per difficulty. Or: stars kept per difficulty.",
+      "Kills: no extra penalty beyond losing the bonuses. Or: a small penalty per kill.",
+      "Spotted: -50 each (recommended), or only loses the ghost bonus."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "story",
+   "title": "Story and level briefs",
+   "status": "agency and contracts rework, waiting for your picks",
+   "blocks": [
+    {
+     "p": "You are Tally, an ex-auditor working as an operative for a private bureau (working name Halyard Office). Contracts arrive as dossier cards in a drop from Lantern, your contract officer, who never lies on a card but leaves things out. Each level is a contract with a client, a fee and bonus pay for the star goals. Each chapter is one task and ends with a twist that changes what the next contracts mean."
+    },
+    {
+     "h": "The arc"
+    },
+    {
+     "table": {
+      "head": [
+       "Chapter",
+       "Task",
+       "Twist at the end"
+      ],
+      "rows": [
+       [
+        "1 Night Shift",
+        "Take off-book records from an office, for an audit firm",
+        "The ledger's biggest payer is your own client"
+       ],
+       [
+        "2 Glass Tower",
+        "Find out who signs for the shell firm (a freight rival pays)",
+        "Nobody signs: it is a machine account of the city's power grid system"
+       ],
+       [
+        "3 Deep Grid",
+        "Sabotage the machine's cooling and take its logs",
+        "It schedules the city's blackouts, and each cut is bought on an order sheet"
+       ],
+       [
+        "4 Gala Night",
+        "Get the man who signs the orders alone, ideally alive",
+        "He signs under pressure, and the buyer account pays your own fee"
+       ],
+       [
+        "5 Last Signal",
+        "Free the machine's designer, take the master key, broadcast the proof",
+        "Your agency owns the shell firm, sells the blackouts and then the clean-up, and built the trail to end on you. Lantern picked an auditor on purpose."
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Chapter 1 is written as 3 contracts (HO-0101 to HO-0103), fees 3000, 4200 and 5500. The last debrief delivers the first twist."
+    },
+    {
+     "h": "Pick one"
+    },
+    {
+     "list": [
+      "Agency: Halyard Office (recommended) / The Ninth Desk / Quorrel Bureau",
+      "Title: Quiet Hours / Off the Books / Ghost Ledger",
+      "Company: Meridian Hale / Vantry Group / Orrin & Pell / Sallow Dyne",
+      "Ending: broadcast everything including the agency / trade the key for a clean name / hand it to the compliance board / let the player choose",
+      "Lantern: an ally who leaves things out, or a pure villain?",
+      "Should contract fees buy gadgets or upgrades?",
+      "Dogs or drones (drones assumed)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "art",
+   "title": "Art and visual style",
+   "status": "slice 2 (your feedback applied), waiting for review",
+   "blocks": [
+    {
+     "p": "Your feedback applied: cones are a soft see-through fill with no border; the player is green, civilians lavender, VIP pink. The test map is about 6.5 times bigger and the camera follows the player; walk with WASD or arrow keys in the live preview."
+    },
+    {
+     "link": "live/art/preview.html",
+     "text": "Open the live art preview (walk with WASD, glow slider)"
+    },
+    {
+     "img": "looks/art-map-start.png",
+     "alt": "Start position"
+    },
+    {
+     "img": "looks/art-map-moved.png",
+     "alt": "After walking east, camera followed"
+    },
+    {
+     "p": "Cones in this preview ignore walls; the game's own line of sight will cut them at walls later."
+    }
+   ]
+  },
+  {
+   "id": "audio",
+   "title": "Sound and music",
+   "status": "first slice, waiting for review",
+   "blocks": [
+    {
+     "p": "All sounds are made in code (Web Audio): no samples, no licences. Each sound is one data file with random variation, so footsteps never repeat exactly. Game events map to sounds through a table. Music is one adaptive loop driven by a tension value: calm pad, then heartbeat when suspicious, bass and kick on alert, arp and snare in a chase."
+    },
+    {
+     "link": "live/audio/test.html",
+     "text": "Open the sound test page (12 sounds, tension slider, volume sliders)"
+    },
+    {
+     "p": "I cannot hear, so nothing is tuned by ear yet: please listen and say which sounds feel wrong."
+    },
+    {
+     "h": "Questions"
+    },
+    {
+     "list": [
+      "Which sounds feel off (footsteps, door, take-down thud, drag, alert sting)?",
+      "Music: should tension follow the most alert guard, or only events?"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ui",
+   "title": "UI and menus",
+   "status": "first slice, waiting for review",
+   "blocks": [
+    {
+     "p": "Calm, readable UI; glow only on focus and alert. All text, gadgets, objectives and menu items come from JSON; key prompts switch to gamepad glyphs automatically; everything works with keyboard and gamepad focus."
+    },
+    {
+     "link": "live/ui/index.html",
+     "text": "Open the live UI mockups"
+    },
+    {
+     "img": "looks/ui-hud-720p.png",
+     "alt": "In-game HUD"
+    },
+    {
+     "img": "looks/ui-hud-pad-720p.png",
+     "alt": "HUD with gamepad prompts"
+    },
+    {
+     "img": "looks/ui-pause-720p.png",
+     "alt": "Pause menu"
+    },
+    {
+     "img": "looks/ui-results-720p.png",
+     "alt": "Results with stars and score breakdown"
+    },
+    {
+     "img": "looks/ui-hud-mobile.png",
+     "alt": "HUD on a narrow screen"
+    },
+    {
+     "h": "Questions"
+    },
+    {
+     "list": [
+      "Scoring: points per category and star thresholds are placeholders. How should stars be earned?",
+      "Loadout greyed out in pause (chosen only before a level). OK?",
+      "Gamepad glyphs as Xbox letters (A/B) or neutral shapes?",
+      "UI icons: keep these simple ones or take them from the art pack?"
+     ]
+    }
+   ]
+  }
+ ]
+}

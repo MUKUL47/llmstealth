@@ -1,0 +1,10 @@
+{
+  "id": "cabinet.hide", "category": "foley", "tags": ["cabinet", "hide", "interaction", "metal"],
+  "description": "Metal locker door pulled shut, small latch after.", "gain": 0.9, "pitchSemis": [-2, 2],
+  "layers": [
+    { "type": "osc", "wave": "sine", "freq": [180, 220], "freqEnd": 80, "gain": 0.6, "env": { "a": 0.001, "d": 0.12, "r": 0.03 } },
+    { "type": "noise", "noise": "white", "gain": 0.4, "env": { "a": 0.0005, "d": 0.06, "r": 0.01 }, "filter": { "type": "bandpass", "freq": [1000, 1500], "q": 2.5 } },
+    { "type": "osc", "wave": "triangle", "freq": [410, 450], "gain": 0.12, "fm": { "ratio": 1.52, "depth": 120 }, "env": { "a": 0.001, "d": 0.3, "r": 0.1 } },
+    { "type": "noise", "noise": "white", "gain": 0.28, "delay": [0.11, 0.15], "env": { "a": 0.0005, "d": 0.012, "r": 0.005 }, "filter": { "type": "highpass", "freq": 2500 } }
+  ]
+}

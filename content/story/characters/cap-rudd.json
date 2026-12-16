@@ -1,0 +1,17 @@
+{
+  "id": "cap-rudd",
+  "name": "Captain Rudd",
+  "role": "captain",
+  "traits": [
+    "stern",
+    "fair",
+    "methodical"
+  ],
+  "bio": "Patrols the HR floor. Asks one question too many.",
+  "levels": [
+    "c2-l2"
+  ],
+  "chatterPools": [
+    "ch2-hr-floor"
+  ]
+}

@@ -1,0 +1,1 @@
+{ "id": "g-lowell", "name": "Lowell", "role": "guard", "traits": ["nervous", "new", "afraid-of-dark"], "bio": "Desk duty at the vault door. Hates it when lights go out.", "levels": ["c1-l3"], "chatterPools": ["ch1-server-vault"] }

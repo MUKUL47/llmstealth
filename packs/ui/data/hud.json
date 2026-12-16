@@ -1,0 +1,22 @@
+{
+  "level": { "ch": 2, "lv": 1, "nameKey": "level.name", "difficulty": "normal", "floor": 1, "time": "02:41" },
+  "objectives": [
+    { "id": "reach_vault", "nameKey": "obj.reach_vault", "state": "done" },
+    { "id": "steal_drive", "nameKey": "obj.steal_drive", "state": "active" },
+    { "id": "escape",      "nameKey": "obj.escape",      "state": "locked" },
+    { "id": "photo_ceo",   "nameKey": "obj.photo_ceo",   "state": "active", "optional": true }
+  ],
+  "detection": {
+    "current": "suspicious",
+    "states": [
+      { "id": "unseen",     "icon": "eye-off", "labelKey": "hud.detect.unseen" },
+      { "id": "suspicious", "icon": "help",    "labelKey": "hud.detect.suspicious" },
+      { "id": "alert",      "icon": "alert",   "labelKey": "hud.detect.alert" }
+    ]
+  },
+  "prompt": { "action": "interact", "labelKey": "prompt.hide" },
+  "toasts": [
+    { "kind": "ok",   "icon": "check", "textKey": "toast.objective_done", "params": { "nameKey": "obj.reach_vault" } },
+    { "kind": "info", "icon": "waves", "textKey": "toast.guard_noise" }
+  ]
+}

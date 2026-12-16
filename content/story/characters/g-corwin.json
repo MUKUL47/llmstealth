@@ -1,0 +1,18 @@
+{
+  "id": "g-corwin",
+  "name": "Corwin",
+  "role": "guard",
+  "traits": [
+    "gruff",
+    "sleepy",
+    "loyal"
+  ],
+  "bio": "Eleven years on the tower. Knows which lifts lie.",
+  "levels": [
+    "c2-l1",
+    "c2-l2"
+  ],
+  "chatterPools": [
+    "ch2-hr-floor"
+  ]
+}

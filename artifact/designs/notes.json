@@ -1,0 +1,182 @@
+[
+ {
+  "file": "01-flat.png",
+  "name": "Flat floor plan",
+  "oneLine": "Clean colour-coded rooms with simple icons, like the current prototype.",
+  "pros": [
+   "Readable instantly",
+   "Cheapest to build and iterate"
+  ],
+  "cons": [
+   "Generic look, little mood",
+   "Needs good icon design to stand out"
+  ],
+  "effort": "hours",
+  "assets": "none"
+ },
+ {
+  "file": "02-blueprint.png",
+  "name": "Blueprint",
+  "oneLine": "White technical line drawing on blue paper with dashed vision cones and door swings.",
+  "pros": [
+   "Strong identity and very readable",
+   "Fits a planning/infiltration theme"
+  ],
+  "cons": [
+   "Can feel cold",
+   "Line work needs care at small sizes"
+  ],
+  "effort": "hours",
+  "assets": "none"
+ },
+ {
+  "file": "03-noir-neon.png",
+  "name": "Noir neon",
+  "oneLine": "Near-black map, glowing outlines, coloured light pools, dark rooms truly black.",
+  "pros": [
+   "Dark rooms and lights are the visual language",
+   "Striking in screenshots"
+  ],
+  "cons": [
+   "Needs glow performance tuning on weak GPUs",
+   "Lower readability if overdone"
+  ],
+  "effort": "1-2 days",
+  "assets": "none"
+ },
+ {
+  "file": "04-paper-sketch.png",
+  "name": "Paper sketch",
+  "oneLine": "Hand-drawn wobbly ink on off-white paper, pencil hatching for dark rooms.",
+  "pros": [
+   "Unique, friendly feel",
+   "Hatching reads well as darkness"
+  ],
+  "cons": [
+   "Wobble needs seeded jitter to avoid flicker",
+   "Fine detail is harder to read"
+  ],
+  "effort": "1-2 days",
+  "assets": "none"
+ },
+ {
+  "file": "05-pixel.png",
+  "name": "Pixel art",
+  "oneLine": "Low-resolution render scaled up with nearest-neighbour and a fixed palette.",
+  "pros": [
+   "Charming and forgiving of simple art",
+   "Cheap sprites, small files"
+  ],
+  "cons": [
+   "Needs a pixel font and sprite work",
+   "Cones and light effects need dithering"
+  ],
+  "effort": "1-2 days",
+  "assets": "none"
+ },
+ {
+  "file": "06-three-quarter.png",
+  "name": "Three-quarter",
+  "oneLine": "Oblique view: floors from above, walls with a visible front face and height.",
+  "pros": [
+   "Adds depth and character with little cost",
+   "Same grid and controls as top-down"
+  ],
+  "cons": [
+   "Tall walls hide floor behind them",
+   "Needs depth sorting for actors"
+  ],
+  "effort": "1-2 days",
+  "assets": "none"
+ },
+ {
+  "file": "07-isometric-2d.png",
+  "name": "Isometric 2D",
+  "oneLine": "2:1 isometric projection with extruded walls, depth-sorted.",
+  "pros": [
+   "Looks like a real 3D world",
+   "Good for building levels in an editor"
+  ],
+  "cons": [
+   "Walls occlude rooms; needs cutaway or fade",
+   "Mouse picking and sorting are harder"
+  ],
+  "effort": "week+",
+  "assets": "none"
+ },
+ {
+  "file": "08-monochrome-ink.png",
+  "name": "Monochrome ink",
+  "oneLine": "Black and white bold shapes with one red accent for danger.",
+  "pros": [
+   "Highest contrast and clarity",
+   "Danger is unmistakable"
+  ],
+  "cons": [
+   "Less atmosphere",
+   "Many items need distinct silhouettes"
+  ],
+  "effort": "hours",
+  "assets": "none"
+ },
+ {
+  "file": "09-tactical-hud.png",
+  "name": "Tactical HUD",
+  "oneLine": "Security-monitor look: grid, scanlines, labels, green and amber UI.",
+  "pros": [
+   "Explains the LLM director state naturally (labels, alerts)",
+   "Cheap to make look polished"
+  ],
+  "cons": [
+   "Scanlines and glow tire the eyes",
+   "Strong sci-fi tone limits other themes"
+  ],
+  "effort": "1-2 days",
+  "assets": "none"
+ },
+ {
+  "file": "10-kenney-sprites.png",
+  "name": "Kenney sprites",
+  "oneLine": "Top-down sprite tiles and characters from a free CC0 asset pack.",
+  "pros": [
+   "Looks finished quickly",
+   "Consistent look across tiles and characters"
+  ],
+  "cons": [
+   "Recognisable stock look",
+   "Limited to what the pack offers"
+  ],
+  "effort": "1-2 days",
+  "assets": "free CC0"
+ },
+ {
+  "file": "11-lowpoly-3d.png",
+  "name": "Low-poly 3D",
+  "oneLine": "Real 3D scene with low-poly models viewed from above or at an angle.",
+  "pros": [
+   "Real lighting and shadows for free",
+   "Camera can later tilt or go first person"
+  ],
+  "cons": [
+   "Needs a 3D engine and model pipeline",
+   "Heavier for web and for map editing"
+  ],
+  "effort": "week+",
+  "assets": "free CC0"
+ },
+ {
+  "file": "12-first-person.png",
+  "name": "First person",
+  "oneLine": "Eye-level 3D view through the player's eyes.",
+  "pros": [
+   "Most immersive",
+   "Guards' sight is felt directly"
+  ],
+  "cons": [
+   "Hard to read the whole map and the director's state",
+   "Largest rewrite of controls, camera and editor"
+  ],
+  "effort": "week+",
+  "assets": "free CC0"
+ }
+]

@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stealth base layer</title>
+<meta name="claude:search" content="A top-down stealth game prototype drawn as a floor plan, with four patrolling guard dots, vision cones, hearing radii and noise rings. You sneak, run, crouch, throw objects and take guards down from behind while a live event log and a behaviour checklist show how the guards react. Runs in slow motion with pause, single-step and reset, like a stealth sandbox or AI test bench. A Designs tab shows the same map in nine art directions plus eight first-person versions, with pros, cons and effort for each.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e7e4df;--panel:#fff;--floor:#f7f5f1;--floor2:#eeebe5;--wall:#141414;--ink:#141414;--mute:#5d5852;--line:#cfc9c0;--acc:#c8371e;--calm:#2a64c8;--sus:#b98a00;--inv:#d86400;--alert:#c8371e;--ret:#7650c0;--you:#0a8a7e;--body:#8a837a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#171513;--panel:#1f1d1a;--floor:#26231f;--floor2:#2d2a26;--wall:#d6d0c6;--ink:#eeeae3;--mute:#a69f95;--line:#3b3732;--acc:#ec5a40;--calm:#6c9cff;--sus:#f0c43a;--inv:#ff9040;--alert:#ff5a43;--ret:#b596ff;--you:#36d1bf;--body:#8f887e}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#171513;--panel:#1f1d1a;--floor:#26231f;--floor2:#2d2a26;--wall:#d6d0c6;--ink:#eeeae3;--mute:#a69f95;--line:#3b3732;--acc:#ec5a40;--calm:#6c9cff;--sus:#f0c43a;--inv:#ff9040;--alert:#ff5a43;--ret:#b596ff;--you:#36d1bf;--body:#8f887e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+header,main{padding-inline:max(3vw,16px);max-width:1400px;margin:0 auto}
+header{padding-block:20px 8px;display:flex;flex-wrap:wrap;gap:4px 20px;align-items:baseline}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0;font-weight:700}
+header p{margin:0;color:var(--mute);max-width:70ch}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:20px;padding-bottom:32px}
+@media(max-width:920px){main{grid-template-columns:minmax(0,1fr)}}
+.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;cursor:pointer}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg{display:flex}.seg button{border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:8px 0 0 8px;margin:0}.seg button:last-child{border-radius:0 8px 8px 0}
+label{display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer;font-size:15px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+#stat{font-variant-numeric:tabular-nums;color:var(--mute);font-size:15px;margin-left:auto}
+.wrap{position:relative;border-radius:10px;overflow:hidden;background:var(--floor);box-shadow:0 1px 0 var(--line),0 10px 30px -18px rgba(0,0,0,.5)}
+canvas{display:block;width:100%;height:auto;aspect-ratio:960/600;touch-action:none;cursor:crosshair}
+.help{color:var(--mute);font-size:15px;margin:10px 0 0}
+.help kbd{font:inherit;font-weight:600;color:var(--ink)}
+.pad{display:none;margin-top:12px;gap:8px;grid-template-columns:repeat(3,56px) 1fr;grid-template-rows:repeat(2,52px)}
+@media (pointer:coarse){.pad{display:grid}}
+.pad .acts{grid-column:4;grid-row:1/3;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-content:center}
+aside{display:flex;flex-direction:column;gap:20px}
+aside section{background:var(--panel);border-radius:10px;padding:16px}
+h2{font-size:18px;margin:0 0 10px;display:flex;justify-content:space-between;gap:8px}
+h2 small{font-weight:400;color:var(--mute);font-size:15px}
+#checks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#checks li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;font-size:15px;line-height:1.35}
+#checks li::before{content:"";width:20px;height:20px;border:2px solid var(--line);border-radius:5px;margin-top:1px}
+#checks li.ok::before{background:var(--you);border-color:var(--you);box-shadow:inset 0 0 0 3px var(--panel)}
+#checks li span{color:var(--mute);display:block;font-size:13px}
+#log{list-style:none;margin:0;padding:0;max-height:420px;overflow-y:auto;font-size:13px;line-height:1.35;font-variant-numeric:tabular-nums}
+#log li{display:grid;grid-template-columns:48px 8px minmax(0,1fr);gap:8px;padding:4px 0;border-top:1px solid var(--line);align-items:baseline}
+#log b{font-weight:600;color:var(--mute)}
+#log i{width:8px;height:8px;border-radius:50%;align-self:center}
+#log span{overflow-wrap:anywhere}
+.note{color:var(--mute);font-size:13px;margin:10px 0 0}
+nav.tabs{display:flex;gap:8px;padding:0 max(3vw,16px) 12px;max-width:1400px;margin:0 auto}
+nav.tabs a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:8px;color:var(--ink);text-decoration:none;background:var(--panel);font-weight:600}
+nav.tabs a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav.tabs a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#designs{padding:0 max(3vw,16px) 40px;max-width:1400px;margin:0 auto}
+#designs>p{color:var(--mute);max-width:75ch;margin:0 0 18px}
+.dzs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:22px}
+.dz{margin:0;background:var(--panel);border-radius:10px;overflow:hidden;box-shadow:0 1px 0 var(--line)}
+.dz img{display:block;width:100%;height:auto}
+.dz figcaption{padding:14px 16px 16px}
+.dz h3{margin:0 0 4px;font-size:19px}
+.dz p{margin:0 0 10px;color:var(--mute)}
+.dz dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:0;font-size:15px}
+.dz dt{font-weight:600}.dz dd{margin:0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+<h1>Stealth base layer</h1>
+<p>Everything is an event: steps, throws and kills become noise or sight events, and guards change state only by reacting to them.</p>
+</header>
+<nav class="tabs" aria-label="Views"><a href="#prototype" id="tabP">Prototype</a><a href="#designs" id="tabD">Designs</a></nav>
+<main>
+<section aria-label="Simulation">
+<div class="bar">
+<div class="seg" role="group" aria-label="Simulation speed">
+<button data-s="0.25" aria-pressed="true">0.25x</button><button data-s="0.5" aria-pressed="false">0.5x</button><button data-s="1" aria-pressed="false">1x</button>
+</div>
+<button id="bPause" aria-pressed="false">Pause</button>
+<button id="bStep">Step</button>
+<button id="bReset">Reset</button>
+<label><input type="checkbox" id="tCones" checked> Vision cones</label>
+<label><input type="checkbox" id="tHear" checked> Hearing</label>
+<label><input type="checkbox" id="tRings" checked> Noise rings</label>
+<span id="stat"></span>
+</div>
+<div class="wrap" id="wrap"><canvas id="cv" tabindex="0" aria-label="Top-down map of the building with the player and four guards"></canvas></div>
+<p class="help"><kbd>WASD</kbd> or arrows walk, hold <kbd>Shift</kbd> to run (loud), hold <kbd>C</kbd> to crouch (silent). Click inside the dashed ring to throw. <kbd>E</kbd> or <kbd>Space</kbd> beside a guard who can't see you takes him down. The dashed circle round each guard is how far he hears you run.</p>
+<div class="pad" id="pad">
+<span></span><button data-k="ArrowUp" aria-label="Up">&#8593;</button><span></span>
+<div class="acts"><button id="pRun" aria-pressed="false">Run</button><button id="pCrouch" aria-pressed="false">Crouch</button><button id="pKill">Take down</button></div>
+<button data-k="ArrowLeft" aria-label="Left">&#8592;</button><button data-k="ArrowDown" aria-label="Down">&#8595;</button><button data-k="ArrowRight" aria-label="Right">&#8594;</button>
+</div>
+</section>
+<aside>
+<section>
+<h2>Expected behaviours <small id="ccount">0 of 6</small></h2>
+<ol id="checks"></ol>
+<p class="note">Ticks itself when the behaviour happens in play. Ticks stay through Reset.</p>
+</section>
+<section>
+<h2>Event log <small>newest first, sim time</small></h2>
+<ul id="log"></ul>
+</section>
+</aside>
+</main>
+<section id="designs" hidden aria-labelledby="dzh">
+<h2 id="dzh">Top-down art directions</h2>
+<p>The same moment on the same map in nine looks: player in the Lounge, G2 watching the Corridor, G4 suspicious in the Workshop, a body in the Office, Storage dark, the Vault door locked. All are drawn in code with no outside assets; the game logic stays the same whichever one is picked.</p>
+<div class="dzs"><figure class="dz"><img src="designs/01-flat.png" alt="Flat floor plan style mockup of the same map" loading="lazy" width="1200" height="750"><figcaption><h3>Flat floor plan</h3><p>Clean colour-coded rooms with simple icons, like the current prototype.</p><dl><dt>Good</dt><dd>Readable instantly; Cheapest to build and iterate</dd><dt>Watch</dt><dd>Generic look, little mood; Needs good icon design to stand out</dd><dt>Effort</dt><dd>hours, assets: none</dd></dl></figcaption></figure><figure class="dz"><img src="designs/02-blueprint.png" alt="Blueprint style mockup of the same map" loading="lazy" width="1200" height="750"><figcaption><h3>Blueprint</h3><p>White technical line drawing on blue paper with dashed vision cones and door swings.</p><dl><dt>Good</dt><dd>Strong identity and very readable; Fits a planning/infiltration theme</dd><dt>Watch</dt><dd>Can feel cold; Line work needs care at small sizes</dd><dt>Effort</dt><dd>hours, assets: none</dd></dl></figcaption></figure><figure class="dz"><img src="designs/03-noir-neon.png" alt="Noir neon style mockup of the same map" loading="lazy" width="1200" height="750"><figcaption><h3>Noir neon</h3><p>Near-black map, glowing outlines, coloured light pools, dark rooms truly black.</p><dl><dt>Good</dt><dd>Dark rooms and lights are the visual language; Striking in screenshots</dd><dt>Watch</dt><dd>Needs glow performance tuning on weak GPUs; Lower readability if overdone</dd><dt>Effort</dt><dd>1-2 days, assets: none</dd></dl></figcaption></figure><figure class="dz"><img src="designs/04-paper-sketch.png" alt="Paper sketch style mockup of the same map" loading="lazy" width="1200" height="750"><figcaption><h3>Paper sketch</h3><p>Hand-drawn wobbly ink on off-white paper, pencil hatching for dark rooms.</p><dl><dt>Good</dt><dd>Unique, friendly feel; Hatching reads well as darkness</dd><dt>Watch</dt><dd>Wobble needs seeded jitter to avoid flicker; Fine detail is harder to read</dd><dt>Effort</dt><dd>1-2 days, assets: none</dd></dl></figcaption></figure><figure class="dz"><img src="designs/05-pixel.png" alt="Pixel art style mockup of the same map" loading="lazy" width="1200" height="750"><figcaption><h3>Pixel art</h3><p>Low-resolution render scaled up with nearest-neighbour and a fixed palette.</p><dl><dt>Good</dt><dd>Charming and forgiving of simple art; Cheap sprites, small files</dd><dt>Watch</dt><dd>Needs a pixel font and sprite work; Cones and light effects need dithering</dd><dt>Effort</dt><dd>1-2 days, assets: none</dd></dl></figcaption></figure><figure class="dz"><img src="designs/06-three-quarter.png" alt="Three-quarter style mockup of the same map" loading="lazy" width="1200" height="750"><figcaption><h3>Three-quarter</h3><p>Oblique view: floors from above, walls with a visible front face and height.</p><dl><dt>Good</dt><dd>Adds depth and character with little cost; Same grid and controls as top-down</dd><dt>Watch</dt><dd>Tall walls hide floor behind them; Needs depth sorting for actors</dd><dt>Effort</dt><dd>1-2 days, assets: none</dd></dl></figcaption></figure><figure class="dz"><img src="designs/07-isometric-2d.png" alt="Isometric 2D style mockup of the same map" loading="lazy" width="1200" height="750"><figcaption><h3>Isometric 2D</h3><p>2:1 isometric projection with extruded walls, depth-sorted.</p><dl><dt>Good</dt><dd>Looks like a real 3D world; Good for building levels in an editor</dd><dt>Watch</dt><dd>Walls occlude rooms; needs cutaway or fade; Mouse picking and sorting are harder</dd><dt>Effort</dt><dd>week+, assets: none</dd></dl></figcaption></figure><figure class="dz"><img src="designs/08-monochrome-ink.png" alt="Monochrome ink style mockup of the same map" loading="lazy" width="1200" height="750"><figcaption><h3>Monochrome ink</h3><p>Black and white bold shapes with one red accent for danger.</p><dl><dt>Good</dt><dd>Highest contrast and clarity; Danger is unmistakable</dd><dt>Watch</dt><dd>Less atmosphere; Many items need distinct silhouettes</dd><dt>Effort</dt><dd>hours, assets: none</dd></dl></figcaption></figure><figure class="dz"><img src="designs/09-tactical-hud.png" alt="Tactical HUD style mockup of the same map" loading="lazy" width="1200" height="750"><figcaption><h3>Tactical HUD</h3><p>Security-monitor look: grid, scanlines, labels, green and amber UI.</p><dl><dt>Good</dt><dd>Explains the LLM director state naturally (labels, alerts); Cheap to make look polished</dd><dt>Watch</dt><dd>Scanlines and glow tire the eyes; Strong sci-fi tone limits other themes</dd><dt>Effort</dt><dd>1-2 days, assets: none</dd></dl></figcaption></figure></div>
+<h2 id="fph" style="margin-top:40px">First-person art directions</h2>
+<p>The same looks from the player's eyes: standing at the Corridor mouth, G2 six metres ahead facing away, the locked Vault door at the far end, dark Storage through an opening. In plain first person nothing behind or beside you is visible; only the labelled and minimap versions show where a guard is looking.</p>
+<div class="dzs"><figure class="dz"><img src="designs-fpv/01-flat-lowpoly.png" alt="Flat low-poly first-person mockup" loading="lazy" width="1200" height="750"><figcaption><h3>Flat low-poly</h3><p>Plain shaded boxes, soft light, yellow floor cone: the baseline.</p><dl><dt>Good</dt><dd>Fastest to build and iterate; easy to tell shapes, doors and the guard apart; Floor cone in yellow is readable and the dark Storage gap shows as a black slot</dd><dt>Watch</dt><dd>Corridor is a bland grey tube; little to tell one room from another; The cone is a flat colour on the floor, so you only see it when you look down and it hides behind the guard</dd><dt>Effort</dt><dd>hours, assets: none</dd></dl></figcaption></figure><figure class="dz"><img src="designs-fpv/02-blueprint.png" alt="Blueprint first-person mockup" loading="lazy" width="1200" height="750"><figcaption><h3>Blueprint</h3><p>Blue paper, white wire edges, dashed cone outline, dimension labels.</p><dl><dt>Good</dt><dd>Edges and a dashed cone outline make geometry and guard reach very clear; Annotation labels (distance, LOCKED, UNLIT) give awareness without a HUD map</dd><dt>Watch</dt><dd>Everything is one colour, so depth and which wall is near are harder to read; fills run together; Labels over a big wall area get busy fast with several guards</dd><dt>Effort</dt><dd>1-2 days, assets: none</dd></dl></figcaption></figure><figure class="dz"><img src="designs-fpv/03-noir-neon.png" alt="Noir neon first-person mockup" loading="lazy" width="1200" height="750"><figcaption><h3>Noir neon</h3><p>Near-black world, glowing edges, coloured light pools, truly black Storage.</p><dl><dt>Good</dt><dd>Strongest mood; dark rooms are genuinely black so light and shadow are the stealth language; Red glowing cone and orange guard outline pop against the dark</dd><dt>Watch</dt><dd>Dark side walls lose detail, so you can hardly see what is beside or behind you; Glow lines cost a post pass and can tire eyes; needs careful brightness for accessibility</dd><dt>Effort</dt><dd>1-2 days, assets: none</dd></dl></figcaption></figure><figure class="dz"><img src="designs-fpv/04-paper-sketch.png" alt="Paper sketch first-person mockup" loading="lazy" width="1200" height="750"><figcaption><h3>Paper sketch</h3><p>Off-white page, wobbly ink edges, hatching in shadow, marker-pink cone.</p><dl><dt>Good</dt><dd>Most distinctive and original look; cheap to keep readable because values are simple; Hatching makes the black Storage doorway and shadows obvious</dd><dt>Watch</dt><dd>Cone is a pale wash, easy to miss at distance; Per-pixel hatch pass is a custom shader and the wobble can shimmer in motion</dd><dt>Effort</dt><dd>1-2 days, assets: none</dd></dl></figcaption></figure><figure class="dz"><img src="designs-fpv/05-pixel.png" alt="Pixel 320x200 first-person mockup" loading="lazy" width="1200" height="750"><figcaption><h3>Pixel 320x200</h3><p>Low-res render, fixed 24-colour palette, ordered dither, nearest-neighbour upscale.</p><dl><dt>Good</dt><dd>Hides crude models and art gaps; cheap to render; Strong consistent look from the fixed palette</dd><dt>Watch</dt><dd>Guard is only a few pixels at 6 m and far guards vanish, so you cannot see where they look; Dithered cone and walls look noisy; the distant Storage gap is unreadable</dd><dt>Effort</dt><dd>hours, assets: none</dd></dl></figcaption></figure><figure class="dz"><img src="designs-fpv/06-monochrome-ink.png" alt="Monochrome ink first-person mockup" loading="lazy" width="1200" height="750"><figcaption><h3>Monochrome ink</h3><p>Black and white stipple, red only for guard, cone and locked door.</p><dl><dt>Good</dt><dd>Best at telling threats from the rest: only red matters; Very clean and fast to scan, strong identity</dd><dt>Watch</dt><dd>Red guard is a solid blob, so facing direction is not visible; Grey values collapse to dots; Storage and depth rely on outlines only</dd><dt>Effort</dt><dd>hours, assets: none</dd></dl></figcaption></figure><figure class="dz"><img src="designs-fpv/07-tactical-hud.png" alt="Tactical HUD first-person mockup" loading="lazy" width="1200" height="750"><figcaption><h3>Tactical HUD</h3><p>Dark green wireframe world, amber guard brackets, labels over guards and doors, scanlines.</p><dl><dt>Good</dt><dd>Labels and brackets answer &#x27;who, how far, locked?&#x27; without guessing; Reads near-instantly, including the dark Storage and the locked door</dd><dt>Watch</dt><dd>Labels over every object clutter the view with more guards; reads as a tool, less as a place; Only as good as the label system you must build and keep tidy</dd><dt>Effort</dt><dd>1-2 days, assets: none</dd></dl></figcaption></figure><figure class="dz"><img src="designs-fpv/08-hybrid-minimap.png" alt="Hybrid: first person + minimap first-person mockup" loading="lazy" width="1200" height="750"><figcaption><h3>Hybrid: first person + minimap</h3><p>Flat low-poly view with a top-down corner map showing player arrow, view wedge and guard cone.</p><dl><dt>Good</dt><dd>Corner map shows where the guard faces and what is behind and beside you, which first person cannot; Easy to add to any of the other looks</dd><dt>Watch</dt><dd>Eyes keep jumping to the map, which can undercut the first-person feel; A free always-on map removes some tension; may need to be limited or earned</dd><dt>Effort</dt><dd>1-2 days, assets: none</dd></dl></figcaption></figure></div>
+</section>
+<script>
+{
+const W=960,H=600,DT=1/30,C=15,GW=W/C,GH=H/C,TAU=Math.PI*2;
+const THROW_R=260,CALL_R=380,KILL_R=27;
+
+const bus={h:{},
+  on(t,f){(this.h[t]??=[]).push(f);return()=>{this.h[t]=this.h[t].filter(x=>x!==f)}},
+  // '*' listeners run first so the log reads in causal order when nested events fire inside handlers
+  emit(t,p={}){const e={type:t,t:S?S.t:0,...p};for(const f of[...(this.h['*']||[]),...(this.h[t]||[])])f(e);return e}};
+window.stealthBus=bus;
+
+const walls=[
+ [0,0,960,12],[0,588,960,12],[0,0,12,600],[948,0,12,600],
+ [0,250,180,12],[240,250,400,12],[700,250,260,12],
+ [0,350,120,12],[180,350,340,12],[580,350,220,12],[860,350,100,12],
+ [470,12,12,88],[470,150,12,100],[340,362,12,226],[660,362,12,98],[660,510,12,78],
+ [90,90,70,40],[260,140,60,30],[600,80,40,100],[780,120,90,30],[450,440,80,60],[740,520,60,40],[60,430,120,30]];
+const rooms=[['Office',12,12,458,238,1],['Storage',482,12,466,238,0],['Corridor',12,262,936,88,1],['Lounge',12,362,328,226,0],['Workshop',352,362,308,226,1],['Vault',672,362,276,226,0]];
+const routes=[
+ [[60,60],[420,60],[420,215],[60,215]],
+ [[40,306],[920,306]],
+ [[520,40],[910,40],[910,215],[520,215]],
+ [[380,395],[620,395],[620,485],[910,485],[620,485],[620,395]]];
+const stVar={calm:'calm',suspicious:'sus',investigating:'inv',alert:'alert',returning:'ret'};
+
+const diff=(a,b)=>((b-a+Math.PI)%TAU+TAU)%TAU-Math.PI;
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const R=Math.round;
+
+function hitT(x1,y1,x2,y2,r){
+  let t0=0,t1=1;const dx=x2-x1,dy=y2-y1;
+  for(const[p,d,lo,hi]of[[x1,dx,r[0],r[0]+r[2]],[y1,dy,r[1],r[1]+r[3]]]){
+    if(Math.abs(d)<1e-9){if(p<lo||p>hi)return null}
+    else{let a=(lo-p)/d,b=(hi-p)/d;if(a>b)[a,b]=[b,a];t0=Math.max(t0,a);t1=Math.min(t1,b);if(t0>t1)return null}
+  }
+  return t0;
+}
+function firstHit(x1,y1,x2,y2){let m=1;for(const r of walls){const t=hitT(x1,y1,x2,y2,r);if(t!==null&&t<m)m=t}return m}
+function blocked(x,y,r){
+  if(x<r||y<r||x>W-r||y>H-r)return true;
+  for(const[rx,ry,rw,rh]of walls){const cx=Math.max(rx,Math.min(x,rx+rw)),cy=Math.max(ry,Math.min(y,ry+rh));if((x-cx)**2+(y-cy)**2<r*r)return true}
+  return false;
+}
+function clearWide(a,b){const n=Math.ceil(dist(a,b)/5);for(let i=1;i<=n;i++){const t=i/n;if(blocked(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,8))return false}return true}
+
+const free=new Uint8Array(GW*GH);
+for(let j=0;j<GH;j++)for(let i=0;i<GW;i++)free[j*GW+i]=blocked(i*C+C/2,j*C+C/2,10)?0:1;
+const cellOf=(x,y)=>Math.max(0,Math.min(GH-1,Math.floor(y/C)))*GW+Math.max(0,Math.min(GW-1,Math.floor(x/C)));
+const cx=i=>(i%GW)*C+C/2,cy=i=>Math.floor(i/GW)*C+C/2;
+function nearestFree(i){
+  if(free[i])return i;const seen=new Uint8Array(GW*GH),q=[i];seen[i]=1;
+  for(let h=0;h<q.length;h++){const k=q[h];if(free[k])return k;const x=k%GW,y=(k/GW)|0;
+    for(const n of[x>0?k-1:-1,x<GW-1?k+1:-1,y>0?k-GW:-1,y<GH-1?k+GW:-1])if(n>=0&&!seen[n]){seen[n]=1;q.push(n)}}
+  return i;
+}
+function astar(a,b){
+  const s=nearestFree(cellOf(a.x,a.y)),t=nearestFree(cellOf(b.x,b.y)),N=GW*GH;
+  const gs=new Float32Array(N).fill(1e9),from=new Int32Array(N).fill(-1),closed=new Uint8Array(N),hp=[];
+  const push=(f,i)=>{hp.push([f,i]);let c=hp.length-1;while(c>0){const p=(c-1)>>1;if(hp[p][0]<=hp[c][0])break;[hp[p],hp[c]]=[hp[c],hp[p]];c=p}};
+  const pop=()=>{const top=hp[0],last=hp.pop();if(hp.length){hp[0]=last;let c=0;for(;;){const l=2*c+1,r=l+1;let m=c;if(l<hp.length&&hp[l][0]<hp[m][0])m=l;if(r<hp.length&&hp[r][0]<hp[m][0])m=r;if(m===c)break;[hp[m],hp[c]]=[hp[c],hp[m]];c=m}}return top};
+  const tx=t%GW,ty=(t/GW)|0;
+  const hf=i=>{const dx=Math.abs(i%GW-tx),dy=Math.abs(((i/GW)|0)-ty);return dx+dy+(Math.SQRT2-2)*Math.min(dx,dy)};
+  gs[s]=0;push(hf(s),s);
+  while(hp.length){
+    const k=pop()[1];if(closed[k])continue;closed[k]=1;if(k===t)break;
+    const x=k%GW,y=(k/GW)|0;
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+      if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=GW||ny>=GH)continue;
+      const n=ny*GW+nx;if(!free[n]||closed[n])continue;
+      if(dx&&dy&&(!free[y*GW+nx]||!free[ny*GW+x]))continue;
+      const g2=gs[k]+(dx&&dy?Math.SQRT2:1);if(g2<gs[n]){gs[n]=g2;from[n]=k;push(g2+hf(n),n)}
+    }
+  }
+  if(t!==s&&from[t]<0)return[];
+  const pts=[];for(let k=t;k!==s;k=from[k])pts.push({x:cx(k),y:cy(k)});pts.reverse();
+  if(!blocked(b.x,b.y,9)){if(pts.length)pts[pts.length-1]={x:b.x,y:b.y};else pts.push({x:b.x,y:b.y})}
+  const out=[];let cur=a,i=0;
+  while(i<pts.length){let j=pts.length-1;while(j>i&&!clearWide(cur,pts[j]))j--;out.push(pts[j]);cur=pts[j];i=j+1}
+  return out;
+}
+
+let S=null;
+const cfg={speed:0.25,paused:false,cones:true,hear:true,rings:true};
+const G=id=>S.guards.find(g=>g.id===id);
+
+function reset(){
+  S={t:0,tick:0,caught:null,bodies:[],items:[],proj:[],rings:[],
+    p:{x:200,y:520,mode:'walk',moving:false,stepT:0,cd:0},
+    guards:routes.map((r,i)=>({id:'G'+(i+1),x:r[0][0],y:r[0][1],a:Math.atan2(r[1][1]-r[0][1],r[1][0]-r[0][0]),want:0,
+      route:r,wi:1,state:'calm',sus:0,path:[],goal:null,repath:0,hear:150,alive:true,known:new Set(),
+      seeTick:-9,seeing:false,timer:0,wait:0,waitA:0,look:0,lookA:0,lost:0,arrived:false,stim:null,lastSeen:null}))};
+  S.guards.forEach(g=>g.want=g.a);
+  log.length=0;for(const k in thr)delete thr[k];logDirty=true;
+  bus.emit('reset');
+}
+
+function vis(g){return g.state==='alert'?[260,0.95]:g.state==='calm'||g.state==='returning'?[200,0.65]:[220,0.8]}
+function seesPt(g,pt){
+  const[Rg,half]=vis(g),dx=pt.x-g.x,dy=pt.y-g.y,d=Math.hypot(dx,dy);
+  if(d>Rg||Math.abs(diff(g.a,Math.atan2(dy,dx)))>half)return 0;
+  return firstHit(g.x,g.y,pt.x,pt.y)>=1?Math.max(d,1):0;
+}
+
+function setState(g,to,why){
+  if(g.state===to)return;const from=g.state;
+  g.state=to;g.arrived=false;g.goal=null;g.path=[];
+  if(to==='suspicious')g.timer=1.4;
+  if(to==='returning'){let b=0,bd=1e9;g.route.forEach((w,i)=>{const d=Math.hypot(w[0]-g.x,w[1]-g.y);if(d<bd){bd=d;b=i}});g.wi=b}
+  bus.emit('state',{g:g.id,from,to,why});
+}
+function alarm(g,why,pos,called){
+  g.sus=1;g.lastSeen={x:pos.x,y:pos.y};g.lost=0;g.arrived=false;g.goal=null;
+  if(g.state==='alert')return;
+  setState(g,'alert',why);
+  if(!called)bus.emit('call',{g:g.id,x:R(pos.x),y:R(pos.y),reason:why});
+}
+
+// Perception systems: turn world facts into events. Nothing here changes guard state.
+bus.on('noise',e=>{
+  S.rings.push({x:e.x,y:e.y,r:150*e.loud/3,t:S.t});
+  for(const g of S.guards){if(!g.alive)continue;
+    const d=Math.hypot(g.x-e.x,g.y-e.y),r=g.hear*e.loud/3*(firstHit(g.x,g.y,e.x,e.y)>=1?1:0.55);
+    if(d<=r)bus.emit('heard',{g:g.id,kind:e.kind,x:e.x,y:e.y,loud:e.loud,d:R(d)})}
+});
+bus.on('kill',e=>{
+  const b=S.bodies.find(b=>b.id===e.body);
+  for(const g of S.guards)if(g.alive&&(seesPt(g,S.p)||seesPt(g,b))){g.known.add(b.id);b.witnessed=true;bus.emit('kill_witnessed',{g:g.id,victim:e.victim})}
+});
+function perceive(){
+  for(const g of S.guards){if(!g.alive)continue;
+    const d=S.caught?0:seesPt(g,S.p);
+    if(d){if(!g.seeing)bus.emit('spot',{g:g.id,d:R(d)});g.seeing=true;bus.emit('sight',{g:g.id,d,range:vis(g)[0]})}
+    else if(g.seeing){g.seeing=false;bus.emit('lost_sight',{g:g.id})}
+    for(const b of S.bodies)if(!g.known.has(b.id)&&seesPt(g,b)){g.known.add(b.id);bus.emit('body_found',{g:g.id,body:b.id,victim:b.victim,x:R(b.x),y:R(b.y)})}
+  }
+}
+
+// Guard brain: reacts only to events, plus its own timers in think().
+bus.on('sight',e=>{
+  const g=G(e.g),p=S.p;g.seeTick=S.tick;g.lastSeen={x:p.x,y:p.y};
+  if(g.state==='alert'){g.lost=0;g.arrived=false;return}
+  const rate=0.6*(e.d<70?2.2:0.5+1.4*(1-e.d/e.range))*(p.mode==='crouch'?0.6:p.mode==='run'?1.3:1);
+  g.sus=Math.min(1,g.sus+rate*DT);
+  if(g.sus>=1)return alarm(g,'saw player clearly',p);
+  g.stim={x:p.x,y:p.y,kind:'sight'};
+  if(g.state!=='suspicious')setState(g,'suspicious','glimpsed player');
+  g.timer=Math.max(g.timer,1.2);
+});
+bus.on('heard',e=>{
+  const g=G(e.g);
+  if(g.state==='alert'){if(S.tick-g.seeTick>2){g.lastSeen={x:e.x,y:e.y};g.lost=0;g.arrived=false}return}
+  // Hearing alone caps at 0.7 so only sight or a body can push a guard to full alert.
+  g.sus=Math.min(Math.max(g.sus,0.7),g.sus+Math.min(0.35,e.loud*0.12));
+  g.stim={x:e.x,y:e.y,kind:e.kind};
+  if(g.state==='investigating'){g.arrived=false;return}
+  if(g.state!=='suspicious')setState(g,'suspicious','heard '+e.kind);
+  g.timer=Math.max(g.timer,1.4);
+});
+bus.on('kill_witnessed',e=>alarm(G(e.g),'saw '+e.victim+' killed',S.p));
+bus.on('body_found',e=>alarm(G(e.g),'found body of '+e.victim,e));
+bus.on('call',e=>{
+  const c=G(e.g);
+  for(const o of S.guards){
+    if(!o.alive||o===c||o.state==='alert'||dist(o,c)>CALL_R)continue;
+    bus.emit('respond',{g:o.id,from:c.id,reason:e.reason});
+    alarm(o,'called by '+c.id,e,true);
+  }
+});
+bus.on('caught',e=>{S.caught=e.g});
+
+function follow(g,spd,dt){
+  if(!g.path.length)return true;
+  const n=g.path[0],dx=n.x-g.x,dy=n.y-g.y,d=Math.hypot(dx,dy),s=spd*dt;
+  if(d>0.01)g.want=Math.atan2(dy,dx);
+  if(d<=s){g.x=n.x;g.y=n.y;g.path.shift();return!g.path.length}
+  g.x+=dx/d*s;g.y+=dy/d*s;return false;
+}
+function moveTo(g,t,spd,dt){
+  g.repath-=dt;
+  if(!g.goal||Math.hypot(g.goal.x-t.x,g.goal.y-t.y)>10||(g.repath<=0&&g.path.length)){g.path=astar(g,t);g.goal={x:t.x,y:t.y};g.repath=1}
+  return follow(g,spd,dt);
+}
+function think(g,dt){
+  const sees=g.seeTick===S.tick,p=S.p;
+  switch(g.state){
+  case'calm':{
+    g.sus=Math.max(0,g.sus-0.1*dt);
+    if(g.wait>0){g.wait-=dt;g.want=g.waitA+Math.sin(g.wait*1.5)*0.5;if(g.wait<=0)g.wi=(g.wi+1)%g.route.length}
+    else{const w=g.route[g.wi];if(moveTo(g,{x:w[0],y:w[1]},42,dt)){g.wait=1.4;g.waitA=g.a}}
+    break}
+  case'suspicious':{
+    g.want=Math.atan2(g.stim.y-g.y,g.stim.x-g.x);
+    if(!sees)g.sus=Math.max(0,g.sus-0.06*dt);
+    g.timer-=dt;
+    if(g.timer<=0){if(g.sus>=0.2)setState(g,'investigating','checking '+g.stim.kind);else setState(g,'returning','nothing there')}
+    break}
+  case'investigating':{
+    if(!sees)g.sus=Math.max(0,g.sus-0.03*dt);
+    if(!g.arrived){if(moveTo(g,g.stim,58,dt)){g.arrived=true;g.look=3.5;g.lookA=g.a;bus.emit('arrived',{g:g.id,kind:g.stim.kind,x:R(g.stim.x),y:R(g.stim.y)})}}
+    else{g.look-=dt;g.want=g.lookA+Math.sin((3.5-g.look)*1.8)*1.4;if(g.look<=0)setState(g,'returning','found nothing')}
+    break}
+  case'alert':{
+    if(sees){
+      const t={x:p.x,y:p.y};
+      if(clearWide(g,t)){g.path=[t];g.goal=t;follow(g,95,dt)}else moveTo(g,t,95,dt);
+      if(dist(g,p)<17&&!S.caught)bus.emit('caught',{g:g.id});
+    }else{
+      g.lost+=dt;
+      if(!g.arrived){if(moveTo(g,g.lastSeen,90,dt)){g.arrived=true;g.lookA=g.a;g.look=0}}
+      else{g.look+=dt;g.want=g.lookA+Math.sin(g.look*2)*1.6}
+      if(g.lost>9){setState(g,'returning','lost the trail');g.sus=0.3}
+    }
+    break}
+  case'returning':{
+    g.sus=Math.max(0,g.sus-0.08*dt);
+    const w=g.route[g.wi];if(moveTo(g,{x:w[0],y:w[1]},48,dt))setState(g,'calm','back on route');
+    break}
+  }
+  const rate=g.state==='alert'?6:3.5,d=diff(g.a,g.want);
+  g.a+=Math.max(-rate*dt,Math.min(rate*dt,d));
+}
+
+const keys=new Set(),pad={run:false,crouch:false};
+const has=(...c)=>c.some(k=>keys.has(k));
+function updatePlayer(dt){
+  const p=S.p;p.cd=Math.max(0,p.cd-dt);
+  if(S.caught){p.moving=false;return}
+  let dx=(has('KeyD','ArrowRight')?1:0)-(has('KeyA','ArrowLeft')?1:0),dy=(has('KeyS','ArrowDown')?1:0)-(has('KeyW','ArrowUp')?1:0);
+  p.mode=has('KeyC')||pad.crouch?'crouch':has('ShiftLeft','ShiftRight')||pad.run?'run':'walk';
+  p.moving=!!(dx||dy);
+  if(!p.moving)return;
+  const l=Math.hypot(dx,dy),s={walk:70,run:140,crouch:32}[p.mode]*dt;dx=dx/l*s;dy=dy/l*s;
+  if(!blocked(p.x+dx,p.y,7))p.x+=dx;
+  if(!blocked(p.x,p.y+dy,7))p.y+=dy;
+  p.stepT-=dt;
+  if(p.stepT<=0){p.stepT=p.mode==='run'?0.28:0.45;if(p.mode!=='crouch')bus.emit('noise',{x:R(p.x),y:R(p.y),loud:p.mode==='run'?3:0.4,kind:p.mode})}
+}
+function updateProj(dt){
+  for(const o of S.proj){o.t+=dt;
+    if(o.t>=o.dur){o.done=true;S.items.push({x:o.x1,y:o.y1});bus.emit('noise',{x:R(o.x1),y:R(o.y1),loud:4,kind:'throw'})}}
+  S.proj=S.proj.filter(o=>!o.done);
+}
+function step(){
+  S.tick++;S.t+=DT;
+  updatePlayer(DT);updateProj(DT);perceive();
+  for(const g of S.guards)if(g.alive)think(g,DT);
+  S.rings=S.rings.filter(r=>S.t-r.t<2);
+  bus.emit('tick');
+}
+
+function throwAt(x,y){
+  const p=S.p;if(S.caught)return;
+  const d=Math.hypot(x-p.x,y-p.y);
+  if(d>THROW_R)return bus.emit('throw_refused',{why:'out of range'});
+  if(p.cd>0)return bus.emit('throw_refused',{why:'still recovering'});
+  const m=firstHit(p.x,p.y,x,y),k=m<1?Math.max(0,m-8/d):1,x1=p.x+(x-p.x)*k,y1=p.y+(y-p.y)*k;
+  p.cd=1.2;
+  S.proj.push({x0:p.x,y0:p.y,x1,y1,t:0,dur:Math.max(0.15,Math.hypot(x1-p.x,y1-p.y)/300)});
+  bus.emit('throw',{x:R(x1),y:R(y1)});
+}
+function takeDown(){
+  const p=S.p;if(S.caught)return;
+  let best=null,bd=KILL_R;
+  for(const g of S.guards)if(g.alive){const d=dist(g,p);if(d<bd){bd=d;best=g}}
+  if(!best)return bus.emit('kill_attempt',{ok:false,why:'no guard in reach'});
+  if(seesPt(best,p))return bus.emit('kill_attempt',{ok:false,why:best.id+' is looking at you'});
+  best.alive=false;
+  const b={id:'B'+(S.bodies.length+1),x:best.x,y:best.y,victim:best.id,witnessed:false};S.bodies.push(b);
+  bus.emit('kill',{victim:best.id,body:b.id,x:R(b.x),y:R(b.y)});
+  bus.emit('noise',{x:R(b.x),y:R(b.y),loud:1,kind:'struggle'});
+}
+
+// Checklist observers: plain bus subscribers, same as any later layer would be.
+const checks=[
+ ['Walk slowly behind a guard','nothing happens'],
+ ['Run nearby','a guard hears and turns to look'],
+ ['Stand in a vision cone','suspicious, then alert'],
+ ['Throw an object','noise where it lands, a guard goes to check'],
+ ['Take a guard down in view of another','alert, and he calls the others'],
+ ['Take a guard down unseen','nothing until his body is found, then alert']];
+const done=[];
+function tick(i){if(done[i])return;done[i]=S.t;bus.emit('check',{i:i+1,what:checks[i][0]});renderChecks()}
+const behind={},sawFirst={};
+bus.on('reset',()=>{for(const k in behind)delete behind[k];for(const k in sawFirst)delete sawFirst[k]});
+bus.on('tick',()=>{
+  const p=S.p;
+  for(const g of S.guards){
+    if(!g.alive||g.state!=='calm'){behind[g.id]=0;continue}
+    const d=dist(g,p),back=Math.abs(diff(g.a,Math.atan2(p.y-g.y,p.x-g.x)))>1.9;
+    if(p.moving&&p.mode!=='run'&&d<110&&back)behind[g.id]=(behind[g.id]||0)+DT;else if(d>=140)behind[g.id]=0;
+    if(behind[g.id]>=2.5)tick(0);
+  }
+});
+bus.on('heard',e=>{if(e.kind==='run'&&G(e.g).state!=='alert')tick(1)});
+bus.on('state',e=>{
+  if(e.to==='suspicious'&&e.why==='glimpsed player')sawFirst[e.g]=true;
+  if(e.to==='alert'&&e.why==='saw player clearly'&&sawFirst[e.g])tick(2);
+  if(e.to==='calm')sawFirst[e.g]=false;
+});
+bus.on('arrived',e=>{if(e.kind==='throw')tick(3)});
+bus.on('respond',e=>{if(/killed$/.test(e.reason))tick(4)});
+bus.on('body_found',e=>{const b=S.bodies.find(b=>b.id===e.body);if(b&&!b.witnessed)tick(5)});
+
+const log=[],thr={};let logDirty=true;
+function fmt(e){
+  switch(e.type){
+  case'noise':if(e.kind==='walk'||e.kind==='run'){const k='n'+e.kind;if(e.t-(thr[k]??-9)<(e.kind==='walk'?2:1))return null;thr[k]=e.t}
+    return[`noise (${e.x},${e.y}) loud=${e.loud} ${e.kind}`,'mute'];
+  case'heard':{const k='h'+e.g+e.kind;if(e.t-(thr[k]??-9)<1.5)return null;thr[k]=e.t;return[`${e.g} heard ${e.kind} noise (d=${e.d})`,'mute']}
+  case'state':return[`${e.g} ${e.from} -> ${e.to}: ${e.why}`,stVar[e.to]];
+  case'spot':return[`${e.g} sees player (d=${e.d})`,'sus'];
+  case'lost_sight':return[`${e.g} lost sight of player`,'mute'];
+  case'throw':return[`player throws object -> (${e.x},${e.y})`,'you'];
+  case'throw_refused':return[`throw refused: ${e.why}`,'mute'];
+  case'kill':return[`player takes down ${e.victim} at (${e.x},${e.y})`,'alert'];
+  case'kill_attempt':return e.ok?null:[`take-down failed: ${e.why}`,'mute'];
+  case'kill_witnessed':return[`${e.g} witnessed ${e.victim} go down`,'alert'];
+  case'body_found':return[`body of ${e.victim} found by ${e.g}`,'alert'];
+  case'call':return[`${e.g} calls for help (radius ${CALL_R}): ${e.reason}`,'alert'];
+  case'respond':return[`${e.g} responds to ${e.from}`,'alert'];
+  case'arrived':return[`${e.g} reached the ${e.kind} spot, looking around`,'inv'];
+  case'caught':return[`${e.g} caught the player`,'alert'];
+  case'check':return[`checklist ${e.i} observed: ${e.what}`,'you'];
+  }
+  return null;
+}
+bus.on('*',e=>{const f=fmt(e);if(!f)return;log.unshift({t:e.t,s:f[0],c:f[1]});if(log.length>150)log.length=150;logDirty=true});
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const $=id=>document.getElementById(id);
+function renderLog(){
+  if(!logDirty)return;logDirty=false;
+  $('log').innerHTML=log.length?log.map(l=>`<li><b>${l.t.toFixed(1)}s</b><i style="background:var(--${l.c})"></i><span>${esc(l.s)}</span></li>`).join(''):'<li><b></b><i></i><span>Nothing yet. Move, throw or wait for a guard.</span></li>';
+}
+function renderChecks(){
+  $('checks').innerHTML=checks.map((c,i)=>`<li class="${done[i]!==undefined?'ok':''}"><div>${esc(c[0])}: ${esc(c[1])}<span>${done[i]!==undefined?'observed at '+done[i].toFixed(1)+'s':'not seen yet'}</span></div></li>`).join('');
+  $('ccount').textContent=done.filter(x=>x!==undefined).length+' of 6';
+}
+
+const cv=$('cv'),ctx=cv.getContext('2d');let col={},hover=null;
+function readCols(){const cs=getComputedStyle(document.documentElement);for(const k of['bg','floor','floor2','wall','ink','mute','line','acc','calm','sus','inv','alert','ret','you','body','panel'])col[k]=cs.getPropertyValue('--'+k).trim()}
+const themeObs=new MutationObserver(readCols);themeObs.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readCols);
+const sizeObs=new ResizeObserver(()=>{const dpr=devicePixelRatio||1;cv.width=R(cv.clientWidth*dpr);cv.height=R(cv.width*H/W)});sizeObs.observe(cv);
+
+function circle(x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,TAU)}
+function draw(){
+  const k=cv.width/W;if(!k)return;
+  const scale=cv.clientWidth/W,fs=Math.min(26,Math.max(12,11/scale));
+  ctx.setTransform(k,0,0,k,0,0);ctx.globalAlpha=1;ctx.setLineDash([]);
+  ctx.fillStyle=col.floor;ctx.fillRect(0,0,W,H);
+  for(const[n,x,y,w,h,alt]of rooms){ctx.fillStyle=alt?col.floor2:col.floor;ctx.fillRect(x,y,w,h);
+    ctx.fillStyle=col.mute;ctx.font=`600 ${fs}px "Schibsted Grotesk",sans-serif`;const rt=n==='Corridor';ctx.textAlign=rt?'right':'left';ctx.fillText(n,rt?x+w-10:x+10,y+h-10)}
+  const live=S.guards.filter(g=>g.alive);
+  if(cfg.hear){ctx.setLineDash([5,6]);ctx.lineWidth=1.2;for(const g of live){ctx.strokeStyle=col[stVar[g.state]];ctx.globalAlpha=0.55;circle(g.x,g.y,g.hear);ctx.stroke()}ctx.setLineDash([]);ctx.globalAlpha=1}
+  if(cfg.cones)for(const g of live){
+    const[Rg,half]=vis(g),n=36;ctx.beginPath();ctx.moveTo(g.x,g.y);
+    for(let i=0;i<=n;i++){const a=g.a-half+2*half*i/n,ex=g.x+Math.cos(a)*Rg,ey=g.y+Math.sin(a)*Rg,t=firstHit(g.x,g.y,ex,ey);ctx.lineTo(g.x+(ex-g.x)*t,g.y+(ey-g.y)*t)}
+    ctx.closePath();ctx.fillStyle=col[stVar[g.state]];ctx.globalAlpha=g.seeing?0.3:0.16;ctx.fill();ctx.globalAlpha=1;
+  }
+  if(cfg.rings)for(const r of S.rings){const a=(S.t-r.t)/2;ctx.globalAlpha=(1-a)*0.8;ctx.strokeStyle=r.r>=100?col.acc:col.mute;ctx.lineWidth=2;circle(r.x,r.y,Math.max(3,r.r*(0.25+0.75*Math.min(1,a*2))));ctx.stroke()}
+  ctx.globalAlpha=1;
+  ctx.fillStyle=col.wall;for(const w of walls)ctx.fillRect(...w);
+  ctx.fillStyle=col.ink;for(const o of S.items)ctx.fillRect(o.x-3,o.y-3,6,6);
+  ctx.font=`${fs}px "Schibsted Grotesk",sans-serif`;ctx.textAlign='center';
+  for(const b of S.bodies){ctx.fillStyle=col.body;circle(b.x,b.y,8);ctx.fill();ctx.strokeStyle=col.bg;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(b.x-4,b.y-4);ctx.lineTo(b.x+4,b.y+4);ctx.moveTo(b.x+4,b.y-4);ctx.lineTo(b.x-4,b.y+4);ctx.stroke();ctx.fillStyle=col.mute;ctx.fillText(b.victim+' down',b.x,b.y+12+fs)}
+  for(const o of S.proj){const t=o.t/o.dur,x=o.x0+(o.x1-o.x0)*t,y=o.y0+(o.y1-o.y0)*t-Math.sin(t*Math.PI)*20;ctx.fillStyle=col.ink;circle(x,y,3.5);ctx.fill()}
+  for(const g of live){
+    const c=col[stVar[g.state]];
+    if(g.sus>0.01&&g.state!=='alert'){ctx.strokeStyle=c;ctx.lineWidth=3;ctx.beginPath();ctx.arc(g.x,g.y,13,-Math.PI/2,-Math.PI/2+TAU*g.sus);ctx.stroke()}
+    ctx.fillStyle=c;circle(g.x,g.y,8);ctx.fill();
+    ctx.strokeStyle=col.ink;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(g.x,g.y);ctx.lineTo(g.x+Math.cos(g.a)*15,g.y+Math.sin(g.a)*15);ctx.stroke();
+    ctx.fillStyle=col.ink;ctx.font=`700 ${fs}px "Schibsted Grotesk",sans-serif`;ctx.fillText(g.id,g.x,g.y-17);
+    ctx.fillStyle=c;ctx.font=`600 ${fs}px "Schibsted Grotesk",sans-serif`;ctx.fillText(g.state,g.x,g.y+17+fs*0.8);
+  }
+  const p=S.p;
+  if(hover&&!S.caught){ctx.setLineDash([4,6]);ctx.strokeStyle=col.you;ctx.lineWidth=1.2;ctx.globalAlpha=0.7;circle(p.x,p.y,THROW_R);ctx.stroke();
+    if(Math.hypot(hover.x-p.x,hover.y-p.y)<=THROW_R){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(hover.x,hover.y);ctx.stroke()}ctx.setLineDash([]);ctx.globalAlpha=1}
+  ctx.fillStyle=col.you;circle(p.x,p.y,p.mode==='crouch'?5.5:7);ctx.fill();
+  if(p.mode==='crouch'){ctx.strokeStyle=col.you;ctx.lineWidth=1.5;circle(p.x,p.y,9);ctx.stroke()}
+  ctx.fillStyle=col.ink;ctx.font=`700 ${fs}px "Schibsted Grotesk",sans-serif`;ctx.fillText('you',p.x,p.y-14);
+  if(S.caught){ctx.fillStyle=col.panel;ctx.globalAlpha=0.9;ctx.fillRect(W/2-220,H/2-40,440,80);ctx.globalAlpha=1;ctx.fillStyle=col.alert;ctx.font=`700 ${Math.max(26,fs*1.6)}px "Schibsted Grotesk",sans-serif`;ctx.fillText('Caught by '+S.caught,W/2,H/2+2);ctx.fillStyle=col.mute;ctx.font=`${fs}px "Schibsted Grotesk",sans-serif`;ctx.fillText('Press Reset to start again',W/2,H/2+26)}
+}
+
+let lastStat='';
+function stat(){const s=`t ${S.t.toFixed(1)}s · ${cfg.speed}x · ${cfg.paused?'paused':{walk:'walking',run:'running',crouch:'crouching'}[S.p.mode]}`;if(s!==lastStat){$('stat').textContent=s;lastStat=s}}
+let last=performance.now(),acc=0;
+function frame(now){
+  const real=Math.min(0.1,(now-last)/1000);last=now;
+  if(!cfg.paused){acc+=real*cfg.speed;while(acc>=DT){step();acc-=DT}}
+  draw();renderLog();stat();requestAnimationFrame(frame);
+}
+
+function syncUI(){
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.s===cfg.speed)));
+  $('bPause').setAttribute('aria-pressed',String(cfg.paused));$('bPause').textContent=cfg.paused?'Resume':'Pause';
+  $('tCones').checked=cfg.cones;$('tHear').checked=cfg.hear;$('tRings').checked=cfg.rings;
+}
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{cfg.speed=+b.dataset.s;syncUI()}));
+$('bPause').addEventListener('click',()=>{cfg.paused=!cfg.paused;syncUI()});
+$('bStep').addEventListener('click',()=>{cfg.paused=true;syncUI();step()});
+$('bReset').addEventListener('click',()=>{reset();acc=0});
+for(const[id,k]of[['tCones','cones'],['tHear','hear'],['tRings','rings']])$(id).addEventListener('change',e=>{cfg[k]=e.target.checked});
+
+const GAME=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight','KeyC','KeyE','Space']);
+addEventListener('keydown',e=>{
+  if(!GAME.has(e.code)||e.ctrlKey||e.metaKey||e.altKey)return;
+  e.preventDefault();
+  if((e.code==='KeyE'||e.code==='Space')&&!e.repeat)takeDown();
+  keys.add(e.code);
+});
+addEventListener('keyup',e=>keys.delete(e.code));
+addEventListener('blur',()=>keys.clear());
+const toWorld=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}};
+cv.addEventListener('pointermove',e=>{hover=toWorld(e)});
+cv.addEventListener('pointerleave',()=>{hover=null});
+cv.addEventListener('pointerdown',e=>{if(e.button)return;const w=toWorld(e);hover=w;throwAt(w.x,w.y)});
+document.querySelectorAll('#pad [data-k]').forEach(b=>{
+  const k=b.dataset.k,off=()=>keys.delete(k);
+  b.addEventListener('pointerdown',e=>{e.preventDefault();keys.add(k)});
+  for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,off);
+});
+for(const[id,k]of[['pRun','run'],['pCrouch','crouch']])$(id).addEventListener('click',()=>{pad[k]=!pad[k];if(pad[k]){const o=k==='run'?'crouch':'run';pad[o]=false;$(o==='run'?'pRun':'pCrouch').setAttribute('aria-pressed','false')}$(id).setAttribute('aria-pressed',String(pad[k]))});
+$('pKill').addEventListener('click',takeDown);
+
+window.claude?.hot?.snapshot?.(()=>({cfg:{speed:cfg.speed,cones:cfg.cones,hear:cfg.hear,rings:cfg.rings}}));
+function start(d){
+  if(d&&d.cfg)Object.assign(cfg,d.cfg);
+  readCols();reset();syncUI();renderChecks();requestAnimationFrame(t=>{last=t;frame(t)});
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+<script>
+{
+const P=document.querySelector('main'),D=document.getElementById('designs'),tP=document.getElementById('tabP'),tD=document.getElementById('tabD');
+function show(){const d=location.hash==='#designs';P.hidden=d;D.hidden=!d;tP.toggleAttribute('aria-current',!d);tD.toggleAttribute('aria-current',d);if(d){tD.setAttribute('aria-current','page')}else{tP.setAttribute('aria-current','page');window.dispatchEvent(new Event('resize'))}}
+addEventListener('hashchange',show);show();
+}
+</script>
+</body>
+</html>

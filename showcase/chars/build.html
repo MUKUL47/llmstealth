@@ -1,0 +1,75 @@
+<!DOCTYPE html><meta charset="utf-8"><title>build</title>
+<body style="margin:0;background:#d9dcdf"><canvas id="cv"></canvas>
+<script type="module">
+import { CONCEPTS, PAL, drawChar, shade } from './chars.js';
+const W = 1600, ROWH = 214, HEAD = 96, TOP = HEAD;
+const cv = document.getElementById('cv'); cv.width = W; cv.height = TOP + ROWH * CONCEPTS.length + 20;
+const c = cv.getContext('2d'); const F = "'DejaVu Sans', sans-serif";
+c.fillStyle = '#d9dcdf'; c.fillRect(0, 0, W, cv.height);
+const A = PAL.A, ZS = 168, GS = 56, D = Math.PI / 180;
+const cols = [
+  { key: 'player', t: 'Player', x: 170, w: 150, ang: -50 * D },
+  { key: 'guard', t: 'Guard', x: 320, w: 150, ang: 0 },
+  { key: 'captain', t: 'Captain', x: 470, w: 150, ang: 140 * D },
+  { key: 'civ', t: 'Civilian', x: 620, w: 150, ang: 90 * D },
+  { key: 'body', t: 'Body (downed)', x: 770, w: 150, ang: -20 * D, po: { lying: true } },
+  { key: 'player', t: 'Player crouching', x: 920, w: 150, ang: -50 * D, po: { crouch: true } },
+  { key: 'player', t: 'Player walking (2 frames)', x: 1070, w: 240, ang: -90 * D, walk: true },
+];
+c.fillStyle = '#1b1f27'; c.font = `bold 30px ${F}`; c.fillText('Top-down character concepts', 24, 40);
+c.font = `14px ${F}`; c.fillStyle = '#4a5160';
+c.fillText('Strict straight-down view. Zoomed cells are 3x game size (168 px/m); the right panel is true game size (56 px/m, 0.5 m shoulders = 28 px). Style A palette.', 24, 62);
+c.font = `bold 13px ${F}`; c.fillStyle = '#2a2f3a';
+for (const col of cols) { c.textAlign = 'center'; c.fillText(col.t, col.x + col.w / 2, HEAD - 8); }
+c.textAlign = 'left'; c.fillText('Game scale vs desk 1.5 x 0.75 m (A)  /  style C swatch', 1330, HEAD - 8);
+
+function desk(x, y, S, k) { // x,y = top-left px; matches scene2d: desk 1.5 x 0.75
+  c.save(); c.shadowColor = k.shadow; c.shadowBlur = 5; c.shadowOffsetY = 2; c.fillStyle = k.furn; c.strokeStyle = k.ink; c.lineWidth = 2;
+  c.beginPath(); c.roundRect(x, y, 1.5 * S, .75 * S, .03 * S); c.fill(); c.restore(); c.stroke();
+  c.fillStyle = k.paper; c.beginPath(); c.roundRect(x + .12 * S, y + .3 * S, .42 * S, .28 * S, 2); c.fill(); c.stroke();
+  c.fillStyle = k.screen; c.beginPath(); c.roundRect(x + .62 * S, y + .12 * S, .5 * S, .06 * S, 1); c.fill();
+}
+CONCEPTS.forEach((cn, i) => {
+  const y0 = TOP + i * ROWH;
+  c.fillStyle = i % 2 ? '#e1e4e7' : '#dadde1'; c.fillRect(0, y0, W, ROWH);
+  c.fillStyle = '#1b1f27'; c.textAlign = 'left'; c.font = `bold 16px ${F}`; c.fillText(`${cn.id}. ${cn.name}`, 24, y0 + 40);
+  c.font = `12px ${F}`; c.fillStyle = '#4a5160';
+  const words = cn.blurb.split(' '); let line = '', ly = y0 + 62;
+  for (const w of words) { if (c.measureText(line + w).width > 126) { c.fillText(line, 24, ly); ly += 16; line = ''; } line += w + ' '; }
+  c.fillText(line, 24, ly);
+  for (const col of cols) {
+    c.save(); c.beginPath(); c.roundRect(col.x + 4, y0 + 6, col.w - 8, ROWH - 12, 6); c.clip(); c.fillStyle = A.floor; c.fill();
+    const cy = y0 + ROWH / 2 + 4, cx = col.x + col.w / 2;
+    if (col.walk) {
+      drawChar(c, cn, col.key, { st: 1 }, A, cx - 58, cy, col.ang, ZS);
+      drawChar(c, cn, col.key, { st: -1 }, A, cx + 58, cy, col.ang, ZS);
+    } else if (col.po?.lying) drawChar(c, cn, 'body', col.po, A, cx + 24, cy + 6, col.ang, 98);
+    else drawChar(c, cn, col.key, col.po || {}, A, cx, cy, col.ang, ZS);
+    c.restore();
+  }
+  const px = 1330, pw = 246, ph = 146;
+  c.save(); c.beginPath(); c.roundRect(px, y0 + 6, pw, ph, 6); c.clip();
+  c.fillStyle = A.floor; c.fillRect(px, y0 + 6, pw, ph);
+  const ox = px, oy = y0 + 6;
+  desk(ox + .3 * GS, oy + .2 * GS, GS, A);
+  const at = (mx, my) => [ox + mx * GS, oy + my * GS];
+  const put = (role, mx, my, a, po) => drawChar(c, cn, role, po || {}, A, ...at(mx, my), a * D, GS, 2);
+  put('civ', 1.05, 1.2, -90);
+  put('guard', 3.3, .6, 180);
+  put('captain', 3.95, 1.45, 150);
+  put('player', 1.95, 1.6, -35);
+  put('player', 2.75, 1.15, 200, { crouch: true });
+  put('body', 3.15, 2.2, 0, { lying: true });
+  c.restore();
+  c.fillStyle = '#4a5160'; c.font = `10px ${F}`; c.textAlign = 'left';
+  c.fillText('1.5 x 0.75 m desk, 56 px/m', px + 2, y0 + 164);
+  c.strokeStyle = '#2a2f3a'; c.lineWidth = 2; c.beginPath(); c.moveTo(px + pw - 58, y0 + 160); c.lineTo(px + pw - 58 + GS, y0 + 160); c.stroke();
+  c.fillText('1 m', px + pw - 58 + 20, y0 + 172);
+  const K = PAL.C;
+  c.save(); c.beginPath(); c.roundRect(px, y0 + 172, pw, 38, 6); c.clip(); c.fillStyle = K.floor; c.fillRect(px, y0 + 172, pw, 38);
+  [['player', -50 * D], ['guard', 0], ['captain', 140 * D], ['civ', 90 * D]].forEach(([r, a], j) => drawChar(c, cn, r, {}, K, px + 26 + j * 50, y0 + 191, a, 56, 1.8));
+  drawChar(c, cn, 'body', { lying: true }, K, px + 226, y0 + 191, -20 * D, 40, 1.6);
+  c.restore();
+});
+document.title = 'done';
+</script>

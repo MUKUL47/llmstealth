@@ -1,0 +1,268 @@
+{
+  "id": "ch2-switchboard",
+  "description": "Switch room, roof pad and phone chatter in chapter 2: operator, guards, the survey drone.",
+  "lang": "en",
+  "lines": [
+    {
+      "id": "calm-01",
+      "text": "Check-in at the quarter hour. The tower runs on lies told on time.",
+      "when": {
+        "state": [
+          "calm"
+        ],
+        "location": [
+          "office"
+        ]
+      },
+      "weight": 1
+    },
+    {
+      "id": "calm-02",
+      "text": "Line nine rings and nobody speaks. Every night.",
+      "when": {
+        "state": [
+          "calm"
+        ],
+        "location": [
+          "office"
+        ]
+      },
+      "weight": 1
+    },
+    {
+      "id": "calm-03",
+      "text": "Switch room smells of hot dust and old tea.",
+      "when": {
+        "state": [
+          "calm"
+        ],
+        "location": [
+          "office"
+        ]
+      },
+      "weight": 1
+    },
+    {
+      "id": "calm-04",
+      "text": "Roof drone is idling. So am I.",
+      "when": {
+        "state": [
+          "calm"
+        ],
+        "location": [
+          "any"
+        ]
+      },
+      "weight": 1
+    },
+    {
+      "id": "calm-05",
+      "text": "If I log it, it happened. That is the job.",
+      "when": {
+        "state": [
+          "calm"
+        ],
+        "location": [
+          "office"
+        ]
+      },
+      "weight": 1
+    },
+    {
+      "id": "calm-06",
+      "text": "Thirty-eighth floor and the view is the car park.",
+      "when": {
+        "state": [
+          "calm"
+        ],
+        "location": [
+          "corridor"
+        ]
+      },
+      "weight": 1
+    },
+    {
+      "id": "calm-07",
+      "text": "Check-in, check-in, coffee. Repeat until retirement.",
+      "when": {
+        "state": [
+          "calm"
+        ],
+        "location": [
+          "any"
+        ]
+      },
+      "weight": 1
+    },
+    {
+      "id": "suspicious-01",
+      "text": "The check-in came in late. Who was that?",
+      "when": {
+        "state": [
+          "suspicious"
+        ],
+        "location": [
+          "office"
+        ]
+      },
+      "weight": 1
+    },
+    {
+      "id": "suspicious-02",
+      "text": "That line has a click on it. Somebody is listening.",
+      "when": {
+        "state": [
+          "suspicious"
+        ],
+        "location": [
+          "office"
+        ]
+      },
+      "weight": 1
+    },
+    {
+      "id": "suspicious-03",
+      "text": "Roof drone twitched. It does not twitch.",
+      "when": {
+        "state": [
+          "suspicious"
+        ],
+        "location": [
+          "any"
+        ]
+      },
+      "weight": 1
+    },
+    {
+      "id": "suspicious-04",
+      "text": "Door was shut a minute ago. I shut it.",
+      "when": {
+        "state": [
+          "suspicious"
+        ],
+        "location": [
+          "corridor"
+        ]
+      },
+      "weight": 1
+    },
+    {
+      "id": "suspicious-05",
+      "text": "Vane, check the switch room. Slowly.",
+      "when": {
+        "state": [
+          "suspicious"
+        ],
+        "location": [
+          "corridor"
+        ]
+      },
+      "weight": 1
+    },
+    {
+      "id": "suspicious-06",
+      "text": "No answer on the check-in. Call again.",
+      "when": {
+        "state": [
+          "suspicious"
+        ],
+        "location": [
+          "any"
+        ]
+      },
+      "weight": 1
+    },
+    {
+      "id": "suspicious-07",
+      "text": "Hello? Hello? That was not a wrong number.",
+      "when": {
+        "state": [
+          "suspicious"
+        ],
+        "location": [
+          "office"
+        ]
+      },
+      "weight": 1
+    },
+    {
+      "id": "alert-01",
+      "text": "Switch room breach. Pull the lines, call the captain.",
+      "when": {
+        "state": [
+          "alert"
+        ],
+        "location": [
+          "office"
+        ]
+      },
+      "weight": 1
+    },
+    {
+      "id": "alert-02",
+      "text": "Drone, sweep the roof. All of it.",
+      "when": {
+        "state": [
+          "alert"
+        ],
+        "location": [
+          "any"
+        ]
+      },
+      "weight": 1
+    },
+    {
+      "id": "alert-03",
+      "text": "No check-in means no friend. Alarm. Now.",
+      "when": {
+        "state": [
+          "alert"
+        ],
+        "location": [
+          "any"
+        ]
+      },
+      "weight": 1
+    },
+    {
+      "id": "alert-04",
+      "text": "Lock the roof pad door. They are going up.",
+      "when": {
+        "state": [
+          "alert"
+        ],
+        "location": [
+          "corridor",
+          "stairs"
+        ]
+      },
+      "weight": 1
+    },
+    {
+      "id": "alert-05",
+      "text": "Operator to security: someone is in the room with me.",
+      "when": {
+        "state": [
+          "alert"
+        ],
+        "location": [
+          "office"
+        ]
+      },
+      "weight": 1
+    },
+    {
+      "id": "alert-06",
+      "text": "They tapped the line. Trace it, trace it.",
+      "when": {
+        "state": [
+          "alert"
+        ],
+        "location": [
+          "office"
+        ]
+      },
+      "weight": 1
+    }
+  ]
+}

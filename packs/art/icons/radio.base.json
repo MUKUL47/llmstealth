@@ -1,0 +1,11 @@
+{
+  "id": "radio.base", "label": "Radio base", "category": "device", "tags": ["device", "tech", "radio", "noise"],
+  "size": [0.7, 0.45],
+  "prims": [
+    { "t": "rect", "x": -0.3, "y": -0.18, "w": 0.6, "h": 0.36, "r": 0.04, "fill": "furniture.fill", "stroke": "interactive.tech", "lw": "thin", "glow": "interactive" },
+    { "t": "circle", "x": -0.14, "y": 0.02, "r": 0.1, "stroke": "interactive.tech", "lw": "hair" },
+    { "t": "rect", "x": 0.04, "y": -0.1, "w": 0.2, "h": 0.08, "fill": "device.screen", "stroke": "interactive.tech", "lw": "hair" },
+    { "t": "line", "x1": 0.06, "y1": 0.08, "x2": 0.24, "y2": 0.08, "stroke": "interactive.tech", "lw": "hair", "a": 0.7 },
+    { "t": "line", "x1": 0.24, "y1": -0.18, "x2": 0.3, "y2": -0.38, "stroke": "interactive.tech", "lw": "hair" }
+  ]
+}

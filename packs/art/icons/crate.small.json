@@ -1,0 +1,10 @@
+{
+  "id": "crate.small", "label": "Small crate", "category": "prop", "tags": ["furniture", "cover", "storage"],
+  "size": [0.7, 0.7],
+  "prims": [
+    { "t": "rect", "x": -0.32, "y": -0.32, "w": 0.64, "h": 0.64, "r": 0.03, "fill": "furniture.fill", "stroke": "furniture.line", "lw": "thin" },
+    { "t": "rect", "x": -0.22, "y": -0.22, "w": 0.44, "h": 0.44, "stroke": "furniture.wood", "lw": "hair" },
+    { "t": "line", "x1": -0.22, "y1": -0.22, "x2": 0.22, "y2": 0.22, "stroke": "furniture.wood", "lw": "hair" },
+    { "t": "line", "x1": -0.22, "y1": 0.22, "x2": 0.22, "y2": -0.22, "stroke": "furniture.wood", "lw": "hair" }
+  ]
+}

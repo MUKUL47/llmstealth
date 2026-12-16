@@ -1,0 +1,1 @@
+{ "id": "g-pike", "name": "Pike", "role": "guard", "traits": ["rookie", "jumpy", "chatty"], "bio": "Third week on the job. Jumps at the air conditioning.", "levels": ["c1-l2"], "chatterPools": ["ch1-night-guards"] }

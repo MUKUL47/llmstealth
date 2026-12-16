@@ -1,0 +1,106 @@
+{
+ "lines": 4822,
+ "episodes": 1331,
+ "caught": 349,
+ "won": 595,
+ "styles": {
+  "disguise": 255,
+  "reckless": 50,
+  "mixed": 46,
+  "doors": 53,
+  "sneaky": 58,
+  "killer": 821,
+  "power": 48
+ },
+ "perTrigger": {
+  "body_found": {
+   "n": 369,
+   "kinds": {
+    "sweep": 127,
+    "post_exit": 91,
+    "post_doc": 48,
+    "search": 22,
+    "cabinets": 45,
+    "hold": 36
+   }
+  },
+  "guard_missing": {
+   "n": 1037,
+   "kinds": {
+    "search": 741,
+    "cabinets": 296
+   }
+  },
+  "door_open": {
+   "n": 1109,
+   "kinds": {
+    "search": 412,
+    "lock": 235,
+    "post_exit": 270,
+    "hold": 192
+   }
+  },
+  "power_out": {
+   "n": 1987,
+   "kinds": {
+    "restore": 1987
+   }
+  },
+  "disguise_suspected": {
+   "n": 320,
+   "kinds": {
+    "hold": 254,
+    "post_exit": 65,
+    "post_doc": 1
+   }
+  }
+ },
+ "offered": {
+  "body_found": {
+   "sweep": 152,
+   "post_doc": 182,
+   "post_exit": 226,
+   "hold": 369,
+   "cabinets": 252,
+   "restore": 87,
+   "sweep_vault": 57,
+   "search": 116
+  },
+  "guard_missing": {
+   "search": 741,
+   "cabinets": 1034,
+   "sweep": 539,
+   "hold": 1037,
+   "post_exit": 324,
+   "restore": 52,
+   "post_doc": 378,
+   "lock": 1
+  },
+  "door_open": {
+   "lock": 650,
+   "search": 647,
+   "post_exit": 1093,
+   "hold": 1109,
+   "post_doc": 95,
+   "sweep": 13,
+   "sweep_vault": 1
+  },
+  "power_out": {
+   "restore": 1987,
+   "post_doc": 892,
+   "sweep_vault": 997,
+   "hold": 1987,
+   "post_exit": 1228,
+   "search": 775
+  },
+  "disguise_suspected": {
+   "post_exit": 315,
+   "post_doc": 233,
+   "search": 233,
+   "hold": 320,
+   "sweep": 65,
+   "sweep_vault": 17
+  }
+ },
+ "errors": []
+}

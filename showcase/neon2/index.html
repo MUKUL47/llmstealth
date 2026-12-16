@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neon prototype</title>
+<meta name="claude:search" content="A small living top-down stealth scene in a dark neon floor-plan style: glowing room outlines, coloured light pools, circle characters with soft glows, a guard patrolling with a glowing vision cone. Walk around, switch the lights, get spotted.">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font-family:'DejaVu Sans Mono',ui-monospace,monospace;background:#02030a}
+body{display:flex;flex-direction:column}
+#hud{flex:none;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 12px;background:#06080f;border-bottom:1px solid #16203a;color:#9fb2d8;font-size:12px}
+button{font:inherit;color:#cfe0ff;background:transparent;border:0;padding:6px 12px;cursor:pointer;touch-action:manipulation}
+#lights{border:1px solid #2a3556;border-radius:8px}
+#lights[aria-pressed=true]{border-color:#ffb347;color:#ffcf8a;box-shadow:0 0 10px rgba(255,179,71,.3)}
+button:focus-visible{outline:2px solid #35e0ff;outline-offset:2px}
+#help{opacity:.75;flex:1 1 220px;min-width:180px}
+kbd{display:inline-block;min-width:18px;padding:0 4px;text-align:center;border-radius:4px;border:1px solid #ffb347;color:#ffcf8a;font-size:11px}
+#stage{flex:1;position:relative;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#pad{position:absolute;right:10px;bottom:10px;display:none;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:6px;user-select:none;-webkit-user-select:none}
+#pad.on{display:grid}
+#pad button{border-radius:10px;background:rgba(6,8,15,.8);border:1px solid #2a3556;font-size:18px;padding:0}
+#pad button:active{background:#12304a;border-color:#35e0ff}
+#pad [data-k=up]{grid-column:2;grid-row:1}#pad [data-k=left]{grid-column:1;grid-row:2}#pad [data-k=down]{grid-column:2;grid-row:2}#pad [data-k=right]{grid-column:3;grid-row:2}
+</style></head><body>
+<div id="hud">
+  <button id="lights" aria-pressed="true">Office lights: on</button>
+  <div id="help">Move <kbd>WASD</kbd>/arrows or click. <kbd>E</kbd> at the wall switch toggles the office lights.</div>
+</div>
+<div id="stage"><canvas id="c"></canvas>
+  <div id="pad"><button data-k="up" aria-label="up">&#9650;</button><button data-k="left" aria-label="left">&#9664;</button><button data-k="down" aria-label="down">&#9660;</button><button data-k="right" aria-label="right">&#9654;</button></div>
+</div>
+<script>
+'use strict';
+const W = 8.4, H = 6.6, WT = 0.2, PADW = 0.35; // PADW: world margin baked around the plan so outer glow isn't cut
+const TAU = Math.PI * 2;
+const hash = location.hash;
+const rmQuery = matchMedia('(prefers-reduced-motion: reduce)');
+let reduced = rmQuery.matches; rmQuery.addEventListener?.('change', e => reduced = e.matches);
+const MONO = '"DejaVu Sans Mono",ui-monospace,monospace';
+
+/* ---------- colour ---------- */
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, t) => { const A = hex(a), B = hex(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+const rgba = (h, a) => { const c = hex(h); return `rgba(${c[0]},${c[1]},${c[2]},${a})`; };
+const C = {
+  wallO: '#7388ff', wallC: '#35e0ff', cor: '#35e0ff', furn: '#e0914a', amber: '#ffd23d', door: '#ffb347',
+  lock: '#ff3b4e', green: '#4dffa0', body: '#8a8f99', paper: '#e8ecff',
+  player: '#4db8ff', playerFill: '#071a2c', guard: '#ff4660', guardFill: '#14080c', sus: '#ffa028', alert: '#ff2f5f',
+  civ: '#2fe6c4', civFill: '#041a18'
+};
+
+/* ---------- geometry ---------- */
+const rotPts = (pts, cx, cy, a) => { const c = Math.cos(a), s = Math.sin(a);
+  return pts.map(([x, y]) => [cx + (x - cx) * c - (y - cy) * s, cy + (x - cx) * s + (y - cy) * c]); };
+function rr(cx, cy, w, h, r = 0.03, a = 0) {
+  r = Math.min(r, w / 2, h / 2); const p = [];
+  for (const [ox, oy, a0] of [[1, -1, -90], [1, 1, 0], [-1, 1, 90], [-1, -1, 180]])
+    for (let i = 0; i <= 4; i++) { const t = (a0 + i * 22.5) * Math.PI / 180;
+      p.push([cx + ox * (w / 2 - r) + Math.cos(t) * r, cy + oy * (h / 2 - r) + Math.sin(t) * r]); }
+  return a ? rotPts(p, cx, cy, a) : p;
+}
+function ell(cx, cy, rx, ry, a = 0, n = 28) {
+  const p = []; for (let i = 0; i < n; i++) { const t = i / n * TAU; p.push([cx + Math.cos(t) * rx, cy + Math.sin(t) * ry]); }
+  return a ? rotPts(p, cx, cy, a) : p;
+}
+
+const WALLS = [[0, 0, W, WT], [0, 0, WT, H], [W - WT, 0, WT, H], [0, H - WT, W, WT],
+  [0.2, 4.4, 1.0, 0.2], [2.1, 4.4, 4.6, 0.2], [7.6, 4.4, 0.6, 0.2]];
+const LOCK = [6.7, 4.4, 0.9, 0.2];
+const SOLID = [...WALLS, LOCK];
+const SEGS = [];
+for (const [x, y, w, h] of SOLID) SEGS.push([x, y, x + w, y], [x + w, y, x + w, y + h], [x + w, y + h, x, y + h], [x, y + h, x, y]);
+const OFFICE = [0.2, 0.2, 8, 4.2], CORR = [0.2, 4.6, 8, 1.8];
+
+const SWITCH = { x: 4.6, y: 0.3 }, KEY = { x: 5.95, y: 2.2 }, UNI = { x: 4.6, y: 3.55 }, PHONE = { x: 2.98, y: 0.68 };
+const LAMP = { x: 3.02, y: 0.36 }, CIV = { x: 2.0, y: 1.22 };
+const GUARD_CFG = { range: 3.8, half: 0.56, y: 5.5, x0: 1.7, x1: 7.0, speed: 0.9 };
+const CHAR_R = 0.24;
+
+/* ---------- state ---------- */
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+let dpr = 1, S = 100, ox = 0, oy = 0, cw = 0, ch = 0, lwpx = 1.6;
+let layers = null, mask = null, mctx = null, tmp = null, tctx = null;
+const state = { lights: !/dark/.test(hash), lightT: /dark/.test(hash) ? 0 : 1, t: 0, clickT: -9, alertT: 0, susT: 0 };
+const player = { x: 6.6, y: 3.4, a: 1.1, vx: 0, vy: 0, moving: 0, target: null, stuck: 0 };
+const guard = { x: 7.0, y: GUARD_CFG.y, a: Math.PI, dir: -1, wait: 0, v: GUARD_CFG.speed, moving: 1 };
+if (/caught/.test(hash)) { guard.x = 6.4; player.x = 4.3; player.y = 5.45; player.a = 0; }
+let conePts = [];
+const keys = new Set();
+
+/* ---------- baking the static glow layers ---------- */
+function bakeLayers() {
+  const wp = Math.round((W + 2 * PADW) * S * dpr), hp = Math.round((H + 2 * PADW) * S * dpr);
+  const mk = () => { const c = document.createElement('canvas'); c.width = wp; c.height = hp; const g = c.getContext('2d');
+    g.setTransform(S * dpr, 0, 0, S * dpr, PADW * S * dpr, PADW * S * dpr); g.lineJoin = 'round'; g.lineCap = 'round'; return [c, g]; };
+  const [base, g] = mk(), [off, o] = mk();
+  const BL = Math.max(5, S * 0.09) * dpr; // shadowBlur is in device px, not world units
+  const path = (c, pts, close = true) => { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); if (close) c.closePath(); };
+  // one neon stroke: blurred pass for the glow, crisp pass on top
+  const neon = (c, col, { w = 1, blur = 1, a = 1, fill = 'rgba(4,6,12,.7)', dash = null } = {}) => {
+    c.save(); if (fill) { c.fillStyle = fill; c.fill(); }
+    if (dash) c.setLineDash(dash);
+    c.lineWidth = lwpx * w / S; c.strokeStyle = col; c.shadowColor = col; c.shadowBlur = BL * blur; c.globalAlpha = a; c.stroke();
+    c.shadowBlur = 0; c.globalAlpha = a * 0.85; c.stroke(); c.restore();
+  };
+  const shape = (c, pts, col, opt = {}) => { path(c, pts, opt.open ? false : true); neon(c, col, opt.open ? { ...opt, fill: null } : opt); };
+  const line = (c, pts, col, opt = {}) => { path(c, pts, false); neon(c, col, { ...opt, fill: null }); };
+
+  // floors and faint grid
+  for (const [rect, col] of [[OFFICE, C.furn], [CORR, C.cor]]) {
+    g.fillStyle = '#04060c'; g.fillRect(...rect);
+    g.save(); g.beginPath(); g.rect(...rect); g.clip(); g.strokeStyle = rgba(col, 0.05); g.lineWidth = 1 / S;
+    g.beginPath(); for (let x = 0.2; x < W; x += 0.4) { g.moveTo(x, 0.2); g.lineTo(x, H); } for (let y = 0.2; y < H; y += 0.4) { g.moveTo(0.2, y); g.lineTo(W, y); } g.stroke(); g.restore();
+  }
+  // walls: violet-blue on the office side, cyan on the corridor side
+  for (const wl of WALLS) {
+    const [x, y, w, h] = wl; g.fillStyle = '#070914'; g.fillRect(x, y, w, h);
+    for (const [y0, y1, col] of [[-1, 4.5, C.wallO], [4.5, H + 1, C.wallC]]) {
+      g.save(); g.beginPath(); g.rect(-1, y0, W + 2, y1 - y0); g.clip();
+      g.beginPath(); g.rect(x + 0.02, y + 0.02, w - 0.04, h - 0.04); neon(g, col, { fill: null, blur: 1.2 }); g.restore();
+    }
+  }
+  // open door: amber leaf and swing arc
+  g.beginPath(); g.moveTo(1.235, 4.5); g.lineTo(1.235, 5.4); neon(g, C.door, { w: 1.4, blur: 1.2, fill: null });
+  g.beginPath(); g.arc(1.2, 4.5, 0.9, 0, Math.PI / 2); neon(g, C.door, { w: 0.7, blur: 0.5, a: 0.55, fill: null, dash: [0.08, 0.07] });
+  // locked door: red bar
+  shape(g, rr(7.15, 4.5, 0.9, 0.12, 0.02), C.lock, { w: 1.3, blur: 1.4, fill: rgba(C.lock, 0.28) });
+  // wall switch
+  shape(g, rr(SWITCH.x, SWITCH.y, 0.1, 0.14, 0.015), C.amber, { w: 1.1, blur: 1.2 });
+  // corridor fixtures and label
+  for (const x of [2.3, 5.6]) { g.beginPath(); g.arc(x, 5.5, 0.05, 0, TAU); neon(g, C.cor, { w: 0.8, blur: 0.8, a: 0.7, fill: null }); }
+  const label = (c, txt, x, y, col, align) => { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.font = `600 ${Math.max(10, S * 0.12)}px ${MONO}`; c.letterSpacing = Math.max(2, S * 0.035) + 'px';
+    c.textAlign = align; c.fillStyle = col; c.globalAlpha = 0.8; c.shadowColor = col; c.shadowBlur = 8 * dpr;
+    c.fillText(txt, (x + PADW) * S * dpr, (y + PADW) * S * dpr); c.restore(); };
+  label(g, 'CORRIDOR', 7.9, 6.1, C.cor, 'right');
+
+  // office furniture
+  const F = C.furn, A = C.amber;
+  o.save(); o.beginPath(); o.rect(...OFFICE); o.clip(); // keep rug/glow inside the room
+  shape(o, rr(2.9, 2.8, 2.6, 1.7, 0.04), F, { w: 0.6, blur: 0.3, a: 0.35, fill: null, dash: [0.1, 0.08] });
+  o.restore();
+  for (const [x, y] of [[3.0, 2.2], [5.9, 1.3]]) { o.beginPath(); o.arc(x, y, 0.05, 0, TAU); neon(o, F, { w: 0.8, blur: 0.8, a: 0.7, fill: null }); }
+  shape(o, rr(2.4, 0.6, 1.5, 0.75, 0.03), F);
+  line(o, [[1.85, 0.43], [2.15, 0.43]], F, { w: 1.2 });
+  shape(o, rr(2.0, 0.76, 0.34, 0.1, 0.02), F, { w: 0.8, a: 0.8 });
+  shape(o, rr(2.58, 0.70, 0.3, 0.2, 0.02), F, { w: 0.8, a: 0.8 });
+  o.beginPath(); o.arc(CIV.x, CIV.y + 0.06, 0.31, 0.15 * Math.PI, 0.85 * Math.PI); neon(o, F, { w: 0.9, blur: 0.4, a: 0.6, fill: null });
+  shape(o, rr(PHONE.x, PHONE.y, 0.17, 0.22, 0.04), A, { w: 1, blur: 1 });
+  o.beginPath(); o.arc(LAMP.x, LAMP.y, 0.075, 0, TAU); neon(o, '#ffcf70', { w: 1, blur: 1.2 });
+  shape(o, rr(6.9, 0.4, 1.6, 0.4, 0.02), F);
+  for (const x of [6.5, 6.9, 7.3]) line(o, [[x, 0.2], [x, 0.6]], F, { w: 0.7, a: 0.6 });
+  shape(o, rr(5.8, 2.2, 1.2, 0.7, 0.03), F);
+  o.beginPath(); o.arc(0.62, 0.62, 0.15, 0, TAU); neon(o, C.green, { w: 1, blur: 0.8 });
+  for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + 0.3; line(o, [[0.62, 0.62], [0.62 + Math.cos(a) * 0.12, 0.62 + Math.sin(a) * 0.12]], C.green, { w: 0.7, a: 0.7 }); }
+  o.beginPath(); o.arc(7.74, 3.7, 0.16, 0, TAU); neon(o, F, { w: 1, blur: 0.6 });
+  // interactables
+  shape(o, rr(KEY.x, KEY.y, 0.17, 0.11, 0.015, 0.35), A, { w: 1.2, blur: 1.4 });
+  shape(o, rr(UNI.x, UNI.y, 0.5, 0.4, 0.04, -0.2), A, { w: 1.2, blur: 1.2 });
+  line(o, rotPts([[4.4, 3.5], [4.55, 3.6], [4.7, 3.5]], UNI.x, UNI.y, -0.2), A, { w: 0.9, a: 0.8 });
+  // body on the rug: dim grey circle, X, slumped head ring
+  { const bx = 3.3, by = 3.0, r = 0.22;
+    o.beginPath(); o.arc(bx, by, r, 0, TAU); neon(o, C.body, { w: 1, blur: 0.4, a: 0.7, fill: 'rgba(12,13,18,.85)' });
+    line(o, [[bx - 0.09, by - 0.09], [bx + 0.09, by + 0.09]], C.body, { w: 0.9, a: 0.8 }); line(o, [[bx + 0.09, by - 0.09], [bx - 0.09, by + 0.09]], C.body, { w: 0.9, a: 0.8 });
+    o.beginPath(); o.arc(bx - 0.33, by + 0.05, 0.085, 0, TAU); neon(o, C.body, { w: 0.9, blur: 0.3, a: 0.6, fill: 'rgba(12,13,18,.85)' }); }
+  label(o, 'OFFICE', 0.5, 3.95, C.furn, 'left');
+
+  mask = document.createElement('canvas'); mask.width = wp; mask.height = hp; mctx = mask.getContext('2d');
+  tmp = document.createElement('canvas'); tmp.width = wp; tmp.height = hp; tctx = tmp.getContext('2d');
+  return { base, off };
+}
+
+function layout() {
+  dpr = Math.min(window.devicePixelRatio || 1, 3);
+  const r = cv.parentElement.getBoundingClientRect(); cw = r.width; ch = r.height;
+  cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
+  const pad = cw < 500 ? 6 : 14;
+  S = Math.max(20, Math.min((cw - pad * 2) / (W + 2 * PADW), (ch - pad * 2) / (H + 2 * PADW)));
+  ox = (cw - W * S) / 2; oy = (ch - H * S) / 2;
+  lwpx = Math.max(1.3, Math.min(2.2, S / 50));
+  layers = bakeLayers();
+  document.getElementById('pad').classList.toggle('on', matchMedia('(pointer:coarse)').matches || cw < 640);
+}
+
+/* ---------- helpers ---------- */
+const worldTx = () => ctx.setTransform(S * dpr, 0, 0, S * dpr, ox * dpr, oy * dpr);
+const pxTx = () => ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+const toPx = (x, y) => [ox + x * S, oy + y * S];
+const pulse = (t, sp, ph = 0) => reduced ? 0.6 : 0.5 + 0.5 * Math.sin(t * sp + ph);
+const angDiff = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
+const lerp = (a, b, t) => a + (b - a) * t;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const nearSwitch = () => Math.hypot(player.x - SWITCH.x, player.y - (SWITCH.y + 0.4)) < 0.95;
+
+function rayHit(ox_, oy_, ang, max) {
+  const dx = Math.cos(ang), dy = Math.sin(ang); let best = max;
+  for (const [x1, y1, x2, y2] of SEGS) {
+    const ex = x2 - x1, ey = y2 - y1, den = dx * ey - dy * ex; if (Math.abs(den) < 1e-9) continue;
+    const t = ((x1 - ox_) * ey - (y1 - oy_) * ex) / den, u = ((x1 - ox_) * dy - (y1 - oy_) * dx) / den;
+    if (t > 0 && t < best && u >= 0 && u <= 1) best = t;
+  }
+  return best;
+}
+function buildCone() {
+  const { range, half } = GUARD_CFG, n = 90, pts = [[guard.x, guard.y]];
+  for (let i = 0; i <= n; i++) { const a = guard.a - half + 2 * half * i / n, d = rayHit(guard.x, guard.y, a, range); pts.push([guard.x + Math.cos(a) * d, guard.y + Math.sin(a) * d]); }
+  conePts = pts;
+}
+function inPoly(x, y, pts) {
+  let c = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [xi, yi] = pts[i], [xj, yj] = pts[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c;
+  }
+  return c;
+}
+function pushOut(p, r) {
+  for (const [x, y, w, h] of SOLID) {
+    const cx = Math.max(x, Math.min(p.x, x + w)), cy = Math.max(y, Math.min(p.y, y + h));
+    let dx = p.x - cx, dy = p.y - cy, d = Math.hypot(dx, dy);
+    if (d >= r) continue;
+    if (d < 1e-6) {
+      const l = p.x - x, rt = x + w - p.x, tp = p.y - y, bt = y + h - p.y, m = Math.min(l, rt, tp, bt);
+      if (m === l) p.x = x - r; else if (m === rt) p.x = x + w + r; else if (m === tp) p.y = y - r; else p.y = y + h + r;
+    } else { p.x = cx + dx / d * r; p.y = cy + dy / d * r; }
+  }
+}
+
+/* ---------- update ---------- */
+const SPEED = 2.3;
+function update(dt) {
+  state.t += dt;
+  const tgtL = state.lights ? 1 : 0; state.lightT = reduced ? tgtL : lerp(state.lightT, tgtL, Math.min(1, dt * 6));
+  if (Math.abs(state.lightT - tgtL) < .003) state.lightT = tgtL;
+
+  const ix = (keys.has('right') ? 1 : 0) - (keys.has('left') ? 1 : 0), iy = (keys.has('down') ? 1 : 0) - (keys.has('up') ? 1 : 0);
+  let dx = 0, dy = 0, want = 0;
+  if (ix || iy) { player.target = null; const m = Math.hypot(ix, iy); dx = ix / m; dy = iy / m; want = SPEED; }
+  else if (player.target) {
+    const tx = player.target.x - player.x, ty = player.target.y - player.y, d = Math.hypot(tx, ty);
+    if (d < 0.05) player.target = null; else { dx = tx / d; dy = ty / d; want = Math.min(SPEED, 0.15 + d * 5); } // ease out into the click target
+  }
+  const k = 1 - Math.exp(-dt * (want > 0 ? 11 : 15));
+  player.vx += (dx * want - player.vx) * k; player.vy += (dy * want - player.vy) * k;
+  const px0 = player.x, py0 = player.y, sp = Math.hypot(player.vx, player.vy);
+  player.x += player.vx * dt; player.y += player.vy * dt; pushOut(player, 0.2);
+  const moved = Math.hypot(player.x - px0, player.y - py0);
+  if (moved < sp * dt * 0.7) { player.vx = (player.x - px0) / dt; player.vy = (player.y - py0) / dt; } // slide along walls instead of keeping speed into them
+  if (player.target && sp > 0.4 && moved < sp * dt * 0.35) { player.stuck += dt; if (player.stuck > 0.25) { player.target = null; player.stuck = 0; } } else player.stuck = 0;
+  if (sp > 0.25) player.a += angDiff(player.a, Math.atan2(player.vy, player.vx)) * (1 - Math.exp(-dt * 9));
+  player.moving = clamp(sp / SPEED, 0, 1);
+
+  // guard: eases out and in at each end, then turns on the spot so the cone sweeps
+  const gc = GUARD_CFG;
+  if (guard.wait > 0) {
+    guard.wait -= dt; guard.v = 0; guard.moving = Math.max(0, guard.moving - dt * 5);
+    const want2 = guard.dir < 0 ? Math.PI : 0, d = angDiff(guard.a, want2);
+    guard.a += d * (1 - Math.exp(-dt * 4));
+  } else {
+    const dist = guard.dir < 0 ? guard.x - gc.x0 : gc.x1 - guard.x;
+    const desired = gc.speed * clamp(0.14 + dist / 0.9, 0.14, 1);
+    guard.v += (desired - guard.v) * (1 - Math.exp(-dt * 5));
+    guard.x += guard.dir * guard.v * dt; guard.moving = guard.v / gc.speed;
+    if (guard.dir < 0 && guard.x <= gc.x0) { guard.x = gc.x0; guard.dir = 1; guard.wait = 0.9; }
+    if (guard.dir > 0 && guard.x >= gc.x1) { guard.x = gc.x1; guard.dir = -1; guard.wait = 0.9; }
+  }
+  buildCone();
+  const seen = inPoly(player.x, player.y, conePts);
+  const tgt = seen ? 1 : 0; state.alertT = reduced ? tgt : lerp(state.alertT, tgt, Math.min(1, dt * (seen ? 14 : 6)));
+  if (Math.abs(state.alertT - tgt) < .004) state.alertT = tgt;
+  // heard something: close to the guard, moving, but out of the cone
+  const heard = !seen && Math.hypot(player.x - guard.x, player.y - guard.y) < 1.8 && player.moving > 0.3 ? 1 : 0;
+  state.susT = reduced ? heard : lerp(state.susT, heard, Math.min(1, dt * (heard ? 8 : 4)));
+  if (Math.abs(state.susT - heard) < .004) state.susT = heard;
+}
+
+/* ---------- drawing ---------- */
+function glowDisc(x, y, r, col, a) {
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, rgba(col, a)); g.addColorStop(0.45, rgba(col, a * 0.4)); g.addColorStop(1, rgba(col, 0));
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+}
+// cheap neon: a wide faint stroke under a thin bright one, no shadowBlur
+function softStroke(col, a, w) {
+  ctx.save(); ctx.strokeStyle = col; ctx.globalAlpha = a * 0.18; ctx.lineWidth = w * 4 / S; ctx.stroke();
+  ctx.globalAlpha = a * 0.9; ctx.lineWidth = w / S; ctx.stroke(); ctx.restore();
+}
+const polyPath = pts => { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); };
+
+function lampFlicker() {
+  if (reduced) return 1;
+  const t = state.t;
+  return 1 + 0.05 * Math.sin(t * 23) * Math.sin(t * 7.3) - Math.max(0, Math.sin(t * 0.9 + 1) * Math.sin(t * 2.3) - 0.82) * 1.6;
+}
+const lampReach = (x, y) => clamp(1 - Math.hypot(x - 2.7, y - 0.8) / 1.9, 0, 1) * 0.9;
+const visibleAt = (x, y) => 1 - (1 - state.lightT) * (1 - lampReach(x, y));
+
+function pool(rect, x, y, r, col, a) {
+  if (a < 0.003) return;
+  ctx.save(); ctx.beginPath(); ctx.rect(...rect); ctx.clip();
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, rgba(col, a)); g.addColorStop(0.5, rgba(col, a * 0.45)); g.addColorStop(1, rgba(col, 0));
+  ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); ctx.restore();
+}
+
+function drawPools(fl) {
+  const lit = state.lightT, t = state.t;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  pool(OFFICE, 3.0, 2.2, 3.3, '#ff9a3c', 0.24 * lit);
+  pool(OFFICE, 5.9, 1.4, 2.5, '#ff8a4c', 0.18 * lit);
+  pool(OFFICE, 2.7, 0.8, 1.9, '#ffb050', 0.34 * fl);
+  ctx.fillStyle = rgba('#35e0ff', 0.025); ctx.fillRect(...CORR);
+  pool(CORR, 2.3, 5.5, 2.3, '#18c8e8', 0.3);
+  pool(CORR, 5.6, 5.5, 2.3, '#18c8e8', 0.3);
+  pool(CORR, 7.15, 4.9, 1.1, C.lock, 0.2 * (0.6 + 0.4 * pulse(t, 1.6)));
+  ctx.restore();
+}
+
+function drawOfficeLayer(fl) {
+  const bx = Math.round((ox - PADW * S) * dpr), by = Math.round((oy - PADW * S) * dpr), lit = state.lightT;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (lit >= 0.995) ctx.drawImage(layers.off, bx, by);
+  else { // lamp reveals a soft patch of the dark office; mask composited offscreen so edges stay soft
+    const kk = S * dpr;
+    mctx.setTransform(1, 0, 0, 1, 0, 0); mctx.globalCompositeOperation = 'source-over'; mctx.clearRect(0, 0, mask.width, mask.height);
+    mctx.fillStyle = `rgba(0,0,0,${lit})`; mctx.fillRect(0, 0, mask.width, mask.height);
+    mctx.setTransform(kk, 0, 0, kk, PADW * kk, PADW * kk);
+    const g = mctx.createRadialGradient(2.7, 0.8, 0, 2.7, 0.8, 1.9 * fl);
+    g.addColorStop(0, 'rgba(0,0,0,.9)'); g.addColorStop(0.6, 'rgba(0,0,0,.4)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    mctx.fillStyle = g; mctx.fillRect(0, 0, W, H);
+    tctx.setTransform(1, 0, 0, 1, 0, 0); tctx.globalCompositeOperation = 'source-over'; tctx.clearRect(0, 0, tmp.width, tmp.height);
+    tctx.drawImage(layers.off, 0, 0); tctx.globalCompositeOperation = 'destination-in'; tctx.drawImage(mask, 0, 0);
+    ctx.drawImage(tmp, bx, by);
+  }
+  ctx.restore();
+}
+
+function drawPhoneWaves(v) {
+  ctx.save(); ctx.lineCap = 'round';
+  for (let i = 0; i < 3; i++) {
+    const p = reduced ? 0.25 + i * 0.3 : ((state.t * 0.7 + i / 3) % 1);
+    const r = 0.14 + p * 0.3, a = (1 - p) * (1 - p) * v;
+    for (const [a0, a1] of [[-0.75, 0.75], [Math.PI - 0.75, Math.PI + 0.75]]) { ctx.beginPath(); ctx.arc(PHONE.x, PHONE.y, r, a0, a1); softStroke(C.amber, a, 1.6); }
+  }
+  ctx.restore();
+}
+
+function drawInteractables() {
+  const t = state.t, lit = state.lightT, v = 0.35 + 0.65 * lit;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  glowDisc(KEY.x, KEY.y, 0.32 + 0.05 * pulse(t, 2.6), C.amber, (0.18 + 0.16 * pulse(t, 2.6)) * v);
+  glowDisc(UNI.x, UNI.y, 0.45, C.amber, 0.16 * v);
+  glowDisc(PHONE.x, PHONE.y, 0.3, C.amber, 0.14 * v);
+  glowDisc(SWITCH.x, SWITCH.y + 0.04, 0.38, C.amber, 0.2 + 0.1 * pulse(t, 2, 1));
+  glowDisc(1.235, 4.95, 0.55, C.door, 0.12);
+  ctx.restore();
+  const ck = t - state.clickT;
+  if (ck < 0.6) { const p = ck / 0.6; ctx.beginPath(); ctx.arc(SWITCH.x, SWITCH.y, 0.17 + p * 0.45, 0, TAU); softStroke('#ffe08a', (1 - p) * 0.9, 1.6); }
+  drawPhoneWaves(v);
+  const fl = lampFlicker();
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowDisc(LAMP.x, LAMP.y, 0.28, '#ffcf70', 0.5 * fl); ctx.restore();
+}
+
+function person(x, y, a, col, fill, o = {}) {
+  const r = o.r || CHAR_R, al = o.alpha ?? 1, gl = o.glow ?? 1, br = reduced ? 0 : (o.breath || 0) * Math.sin(state.t * 2.1 + (o.ph || 0));
+  ctx.save(); ctx.globalAlpha = al;
+  ctx.globalCompositeOperation = 'lighter'; glowDisc(x, y, r * (3.4 + 0.35 * br), col, 0.36 * gl * (1 + 0.18 * br));
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.lineWidth = lwpx * 1.7 / S; ctx.strokeStyle = col;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = fill; ctx.fill();
+  ctx.save(); ctx.globalAlpha = al * 0.16; ctx.lineWidth = r * 0.9; ctx.stroke(); ctx.globalAlpha = al * 0.3; ctx.lineWidth = r * 0.42; ctx.stroke(); ctx.restore();
+  ctx.stroke();
+  if (o.notch !== false) { ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r * 0.3, y + Math.sin(a) * r * 0.3); ctx.lineTo(x + Math.cos(a) * (r + 0.11), y + Math.sin(a) * (r + 0.11)); ctx.stroke(); }
+  ctx.restore();
+}
+
+function drawCone() {
+  const a = state.alertT, sus = state.susT, gx = guard.x, gy = guard.y, R = GUARD_CFG.range;
+  const col = a > 0.01 ? mix(mix('#ff5a62', C.sus, sus), '#ff8a7a', a) : mix('#ff5a62', C.sus, sus);
+  const base = 0.4 + 0.22 * a;
+  const fill = ctx.createRadialGradient(gx, gy, 0.1, gx, gy, R);
+  fill.addColorStop(0, rgba(col, base)); fill.addColorStop(0.55, rgba(col, base * 0.32)); fill.addColorStop(1, rgba(col, 0));
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; polyPath(conePts); ctx.fillStyle = fill; ctx.fill();
+  // feathered edge: a faint wide stroke makes the beam fall off softly instead of ending on a hard line
+  const edge = ctx.createRadialGradient(gx, gy, 0.1, gx, gy, R);
+  edge.addColorStop(0, rgba(col, 0.5)); edge.addColorStop(1, rgba(col, 0));
+  ctx.lineJoin = 'round'; ctx.strokeStyle = edge; ctx.lineWidth = 0.1; ctx.globalAlpha = 0.35; ctx.stroke();
+  ctx.lineWidth = lwpx / S; ctx.globalAlpha = 0.5 + 0.4 * a; ctx.stroke();
+  ctx.restore();
+}
+
+function drawMark() {
+  const a = state.alertT, s2 = state.susT, m = a > 0.02 ? '!' : s2 > 0.02 ? '?' : null; if (!m) return;
+  const k = m === '!' ? a : s2, col = m === '!' ? C.alert : C.sus;
+  const sc = reduced ? 1 : (k < 1 ? 0.7 + k * 0.4 : 1) + (m === '!' ? 0.05 * Math.sin(state.t * 10) : 0);
+  const [x, y] = toPx(guard.x, guard.y - 0.62);
+  pxTx(); ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc); ctx.globalAlpha = Math.min(1, k * 1.5);
+  const fs = Math.round(Math.max(22, S * 0.42));
+  ctx.font = `800 ${fs}px ${MONO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 14; ctx.fillText(m, 0, 0); ctx.shadowBlur = 0; ctx.fillText(m, 0, 0);
+  ctx.restore(); worldTx();
+}
+
+function drawPrompt() {
+  if (!nearSwitch()) return;
+  const [x, y] = toPx(SWITCH.x, SWITCH.y + 0.78), w = 104, h = 28;
+  pxTx(); ctx.save();
+  ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2, w, h, 14); ctx.fillStyle = 'rgba(5,7,14,.92)'; ctx.fill();
+  ctx.strokeStyle = C.amber; ctx.lineWidth = 1.5; ctx.shadowColor = C.amber; ctx.shadowBlur = 8; ctx.stroke(); ctx.shadowBlur = 0;
+  ctx.beginPath(); ctx.roundRect(x - w / 2 + 5, y - 10, 20, 20, 5); ctx.stroke();
+  ctx.fillStyle = C.amber; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+  ctx.font = `700 13px ${MONO}`; ctx.fillText('E', x - w / 2 + 15, y + 1);
+  ctx.font = `600 13px ${MONO}`; ctx.fillText('lights', x + 16, y + 1);
+  ctx.restore(); worldTx();
+}
+
+function frame() {
+  const fl = lampFlicker();
+  pxTx(); ctx.fillStyle = '#02030a'; ctx.fillRect(0, 0, cw, ch);
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(layers.base, Math.round((ox - PADW * S) * dpr), Math.round((oy - PADW * S) * dpr));
+  ctx.restore();
+  worldTx();
+  drawPools(fl);
+  drawOfficeLayer(fl); worldTx();
+  drawInteractables();
+  drawCone();
+  const civVis = visibleAt(CIV.x, CIV.y);
+  person(CIV.x, CIV.y, -Math.PI / 2 + (reduced ? 0 : Math.sin(state.t * 0.9) * 0.18), C.civ, C.civFill, { alpha: civVis, breath: 1, ph: 1.7, glow: 0.8 });
+  const gc = state.alertT > 0.01 ? mix(mix(C.guard, C.sus, state.susT), C.alert, state.alertT) : mix(C.guard, C.sus, state.susT);
+  person(guard.x, guard.y, guard.a, gc, C.guardFill, { breath: 1 - guard.moving, glow: 1 + 0.5 * state.alertT });
+  person(player.x, player.y, player.a, C.player, C.playerFill, { breath: 1 - player.moving, ph: 0.6, glow: 1.1 });
+  drawPrompt();
+  drawMark();
+}
+
+/* ---------- input ---------- */
+const KEYMAP = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
+function toggleLights() { state.lights = !state.lights; state.clickT = state.t; syncHud(); }
+function syncHud() {
+  const l = document.getElementById('lights'); l.setAttribute('aria-pressed', state.lights); l.textContent = 'Office lights: ' + (state.lights ? 'on' : 'off');
+}
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = KEYMAP[e.code];
+  if (k) { keys.add(k); e.preventDefault(); }
+  else if (e.code === 'KeyE' && !e.repeat) { if (nearSwitch()) toggleLights(); }
+});
+addEventListener('keyup', e => { const k = KEYMAP[e.code]; if (k) keys.delete(k); });
+addEventListener('blur', () => keys.clear());
+cv.addEventListener('pointerdown', e => {
+  const r = cv.getBoundingClientRect(), x = (e.clientX - r.left - ox) / S, y = (e.clientY - r.top - oy) / S;
+  if (x > 0.2 && x < W - 0.2 && y > 0.2 && y < H - 0.2) player.target = { x, y };
+});
+document.getElementById('lights').onclick = toggleLights;
+document.querySelectorAll('#pad button').forEach(b => {
+  const k = b.dataset.k, on = e => { keys.add(k); e.preventDefault(); }, off = () => keys.delete(k);
+  b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off);
+});
+
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(layout, 80); });
+layout(); syncHud();
+let last = performance.now();
+function loop(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; update(dt); frame(); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+</script></body></html>

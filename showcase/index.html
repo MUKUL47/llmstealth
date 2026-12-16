@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Asset showcase</title>
+<meta name="claude:search" content="A static top-down floor plan of a stealth game level with every placeable asset shown in its room: player, guards with vision cones, captain, civilians, a body, doors, keycard, light switches, fuse box, cabinets, telephone, radio, gun, CCTV camera, document and exit, plus office furniture. Labels can be turned on and off.">
+<style>
+html,body{margin:0;height:100%;background:#1b222b;overflow:hidden;font-family:"DejaVu Sans",system-ui,sans-serif}
+canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+#t{position:fixed;right:10px;top:10px;padding:6px 12px;border:1px solid #5a6878;border-radius:6px;background:rgba(27,34,43,.85);color:#e8eef5;font:600 12px "DejaVu Sans",sans-serif;cursor:pointer}
+.shot #t{display:none}
+</style></head>
+<body>
+<canvas id="c"></canvas>
+<button id="t" type="button">Labels: on</button>
+<script>
+const Q = new URLSearchParams(location.search);
+if (Q.has('shot')) document.body.classList.add('shot');
+let labels = Q.get('labels') !== '0';
+
+const WW = 960, WH = 600;
+const U = 110;   // world units per Kenney model unit (a doorway ~ one 60-unit door gap)
+const PPU = 220; // bake resolution, must match bake.html
+const CHAR = 0.85;
+
+const WALLS = [
+ [0,0,960,12],[0,588,960,12],[0,0,12,600],[948,0,12,600],
+ [0,250,180,12],[240,250,400,12],[700,250,260,12],
+ [0,350,120,12],[180,350,340,12],[580,350,220,12],[860,350,100,12],
+ [470,12,12,88],[470,150,12,100],[340,362,12,226],[660,362,12,98],[660,510,12,78]];
+const ROOMS = {
+ Office:[12,12,458,238], Storage:[482,12,466,238], Corridor:[12,262,936,88],
+ Lounge:[12,362,328,226], Workshop:[352,362,308,226], Vault:[672,362,276,226]};
+const FLOOR = {Office:'#c9d3dc',Storage:'#c3c7cc',Corridor:'#d6dce2',Lounge:'#d9cdb6',Workshop:'#c6cfc5',Vault:'#cdc6d4'};
+const DOORS = [
+ {x:180,y:250,w:60,h:12,s:'open'},{x:470,y:100,w:12,h:50,s:'closed'},{x:120,y:350,w:60,h:12,s:'open'},
+ {x:520,y:350,w:60,h:12,s:'open'},{x:800,y:350,w:60,h:12,s:'locked'},{x:660,y:460,w:12,h:50,s:'closed'}];
+
+const NAMES = ['desk','table','chairDesk','chair','bookcaseClosedDoors','bookcaseOpen','kitchenCabinet','radio','computerScreen','laptop',
+ 'loungeSofa','loungeChair','lampRoundFloor','lampRoundTable','pottedPlant','cardboardBoxClosed','cardboardBoxOpen','rugRectangle','rugRound','tableRound',
+ 'trashcan','tableCoffee','bench','sideTable','books','computerKeyboard','coatRack'];
+const CHARS = ['soldier1_gun','soldier1_stand','hitman1_gun','manBlue_stand','manBrown_stand','womanGreen_stand','weapon_gun'];
+const IMG = {}, SIZE = {};
+
+const load = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error(src)); i.src = src; });
+
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+let K = 1; // device pixels per world unit
+
+const rr = (x,y,w,h,r) => { ctx.beginPath(); ctx.roundRect(x,y,w,h,r); };
+const circ = (x,y,r) => { ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); };
+const shadow = (on=true, dx=2.5, dy=3.5, b=4, a=.28) => {
+  ctx.shadowColor = on ? `rgba(10,14,20,${a})` : 'transparent';
+  ctx.shadowBlur = b*K; ctx.shadowOffsetX = dx*K; ctx.shadowOffsetY = dy*K;
+};
+
+const FQ = []; // furniture queue, drawn back to front so tall pieces overlap what is behind them
+function spr(name, x, y, rot=0, sc=1, o={}) {
+  FQ.push({ y: y + (o.top ? 500 : 0), fn: () => sprNow(name, x, y - (o.lift||0), rot, sc, o) });
+}
+function sprNow(name, x, y, rot=0, sc=1, o={}) {
+  const q = ((Math.round(rot/90) % 4) + 4) % 4 * 90, rem = rot - Math.round(rot/90)*90;
+  const key = `${name}@${q}`, s = SIZE[key];
+  const w = s.pw/PPU*U*sc, h = s.ph/PPU*U*sc;
+  const img = o.tint ? tinted(key, o.tint[0], o.tint[1]) : IMG[key];
+  ctx.save(); ctx.translate(x, y - s.ay*U*sc); ctx.rotate(rem*Math.PI/180);
+  shadow(); ctx.drawImage(img, -w/2, -h/2, w, h); ctx.restore();
+}
+function flush() { FQ.sort((a,b) => a.y-b.y).forEach(e => e.fn()); FQ.length = 0; }
+
+// Tint a character sprite by colour-blending, keeping its alpha.
+const tintCache = {};
+function tinted(name, col, mode, key) {
+  const k = key || name+col+mode;
+  if (tintCache[k]) return tintCache[k];
+  const i = IMG[name], c = document.createElement('canvas'); c.width = i.width; c.height = i.height;
+  const g = c.getContext('2d'); g.drawImage(i,0,0);
+  g.globalCompositeOperation = mode; g.fillStyle = col; g.fillRect(0,0,c.width,c.height);
+  g.globalCompositeOperation = 'destination-in'; g.drawImage(i,0,0);
+  return tintCache[k] = c;
+}
+
+function person(name, x, y, rot, o={}) {
+  const i = o.tint ? tinted(name, o.tint[0], o.tint[1]) : IMG[name];
+  const w = IMG[name].width*CHAR, h = IMG[name].height*CHAR;
+  ctx.save(); ctx.translate(x,y); ctx.rotate(rot*Math.PI/180);
+  if (o.ring) { ctx.save(); ctx.rotate(-rot*Math.PI/180); ctx.globalAlpha = .9; ctx.lineWidth = 2; ctx.strokeStyle = o.ring; ctx.fillStyle = o.ring+'33'; ctx.beginPath(); ctx.ellipse(0,1,w*.62,h*.52,0,0,7); ctx.fill(); ctx.stroke(); ctx.restore(); }
+  shadow(true,1.5,2.5,3,.3);
+  if (o.flat) ctx.scale(1, .82);
+  ctx.drawImage(i, -w/2, -h/2, w, h);
+  ctx.restore();
+}
+
+// ---------- vector icons (palette matches the flat plan) ----------
+const INKC = '#2a3340';
+function icoSwitch(x,y,rot=0) {
+  ctx.save(); ctx.translate(x,y); ctx.rotate(rot);
+  ctx.fillStyle = 'rgba(255,214,90,.30)'; circ(0,0,11); ctx.fill();
+  shadow(true,1,1.5,2,.3); ctx.fillStyle = '#f4f1e8'; rr(-4.5,-6.5,9,13,1.5); ctx.fill(); shadow(false);
+  ctx.strokeStyle = INKC; ctx.lineWidth = 1; ctx.stroke();
+  ctx.fillStyle = '#f2c230'; rr(-2,-4,4,5.5,1); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+function icoFuse(x,y,k=1) {
+  ctx.save(); ctx.translate(x,y); ctx.scale(k,k);
+  shadow(true,1.5,2,2.5,.3); ctx.fillStyle = '#d9792f'; rr(-9,-12,18,24,2); ctx.fill(); shadow(false);
+  ctx.strokeStyle = INKC; ctx.lineWidth = 1.4; ctx.stroke();
+  ctx.fillStyle = '#b8601f'; rr(-6.5,-9.5,13,19,1); ctx.fill();
+  ctx.fillStyle = '#fff4cc'; ctx.beginPath(); ctx.moveTo(1.5,-7); ctx.lineTo(-4,1); ctx.lineTo(-.5,1); ctx.lineTo(-1.5,7); ctx.lineTo(4,-1.5); ctx.lineTo(.5,-1.5); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = INKC; circ(7,-9,1); ctx.fill();
+  ctx.restore();
+}
+function icoPhone(x,y,rot=0,k=1) {
+  ctx.save(); ctx.translate(x,y); ctx.rotate(rot*Math.PI/180); ctx.scale(k,k);
+  shadow(true,1.2,1.8,2.5,.3); ctx.fillStyle = '#dfe4ec'; rr(-9,-7,18,14,3); ctx.fill(); shadow(false);
+  ctx.strokeStyle = '#11161d'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.fillStyle = '#2d3642'; circ(0,1.5,4.2); ctx.fill();
+  ctx.fillStyle = '#dfe4ec'; circ(0,1.5,1.6); ctx.fill();
+  ctx.fillStyle = '#2d3642'; rr(-11,-8.5,22,4.6,2.3); ctx.fill(); ctx.strokeStyle = '#11161d'; ctx.stroke();
+  ctx.restore();
+  ctx.save(); ctx.strokeStyle = '#e8a620'; ctx.lineCap = 'round';
+  for (let i=1;i<=3;i++) { ctx.globalAlpha = .75 - i*.18; ctx.lineWidth = 1.4; circ(x,y,8*k+i*6); ctx.stroke(); }
+  ctx.restore();
+}
+function icoKeycard(x,y,rot=-12) {
+  ctx.save(); ctx.translate(x,y); ctx.rotate(rot*Math.PI/180);
+  ctx.fillStyle = 'rgba(255,214,60,.35)'; circ(0,0,13); ctx.fill();
+  shadow(true,1.2,1.8,2,.35); ctx.fillStyle = '#f2c230'; rr(-10,-6.5,20,13,2); ctx.fill(); shadow(false);
+  ctx.strokeStyle = '#7a5d00'; ctx.lineWidth = 1.2; ctx.stroke();
+  ctx.fillStyle = '#7a5d00'; ctx.fillRect(-10,-3.6,20,2.2);
+  ctx.fillStyle = '#fff3b0'; rr(-7,.5,6,4,1); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+function icoDoc(x,y,rot=8) {
+  ctx.save(); ctx.translate(x,y); ctx.rotate(rot*Math.PI/180);
+  ctx.fillStyle = 'rgba(160,190,255,.30)'; circ(0,0,15); ctx.fill();
+  shadow(true,1.2,1.8,2,.3); ctx.fillStyle = '#fbfbf6'; ctx.beginPath(); ctx.moveTo(-8,-10); ctx.lineTo(4,-10); ctx.lineTo(8,-6); ctx.lineTo(8,10); ctx.lineTo(-8,10); ctx.closePath(); ctx.fill(); shadow(false);
+  ctx.strokeStyle = '#59606c'; ctx.lineWidth = 1.1; ctx.stroke();
+  ctx.fillStyle = '#c9ced8'; ctx.beginPath(); ctx.moveTo(4,-10); ctx.lineTo(4,-6); ctx.lineTo(8,-6); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#7c8696'; for (let i=0;i<4;i++) ctx.fillRect(-5,-4+i*3.6,i===3?6:10,1.3);
+  ctx.fillStyle = '#c0392b'; ctx.fillRect(-5,-8,5,1.6);
+  ctx.restore();
+}
+function icoUniform(x,y,rot=15) {
+  ctx.save(); ctx.translate(x,y); ctx.rotate(rot*Math.PI/180);
+  shadow(true,1.5,2,2.5,.3); ctx.fillStyle = '#6f86a6';
+  ctx.beginPath(); ctx.moveTo(-6,-9); ctx.lineTo(-3,-10); ctx.lineTo(0,-7); ctx.lineTo(3,-10); ctx.lineTo(6,-9); ctx.lineTo(13,-3); ctx.lineTo(10,2); ctx.lineTo(6,-1); ctx.lineTo(6,10); ctx.lineTo(-6,10); ctx.lineTo(-6,-1); ctx.lineTo(-10,2); ctx.lineTo(-13,-3); ctx.closePath(); ctx.fill(); shadow(false);
+  ctx.strokeStyle = INKC; ctx.lineWidth = 1.2; ctx.stroke();
+  ctx.strokeStyle = '#475a75'; ctx.beginPath(); ctx.moveTo(0,-7); ctx.lineTo(0,10); ctx.stroke();
+  ctx.fillStyle = '#e8c850'; circ(-3.5,1,1); ctx.fill(); circ(-3.5,5,1); ctx.fill(); circ(3.5,-3,1.6); ctx.fill();
+  ctx.restore();
+}
+function icoCamera(x,y,ang,k=1) {
+  ctx.save(); ctx.translate(x,y); ctx.scale(k,k);
+  shadow(true,1.5,2,2.5,.35); ctx.fillStyle = '#4a5666'; rr(-5,-9,8,18,2); ctx.fill(); shadow(false);
+  ctx.strokeStyle = INKC; ctx.lineWidth = 1.2; ctx.stroke();
+  ctx.rotate(ang);
+  shadow(true,1.5,2,2.5,.35); ctx.fillStyle = '#2d3642'; rr(-4,-6,17,12,3); ctx.fill(); shadow(false); ctx.stroke();
+  ctx.fillStyle = '#5ab0ff'; circ(12,0,3.4); ctx.fill(); ctx.strokeStyle = '#cfe8ff'; ctx.lineWidth = .8; ctx.stroke();
+  ctx.fillStyle = '#ff4a4a'; circ(-1,-3.2,1.3); ctx.fill();
+  ctx.restore();
+}
+function icoPadlock(x,y,s=1) {
+  ctx.save(); ctx.translate(x,y); ctx.scale(s,s);
+  ctx.fillStyle = '#fff'; rr(-5.5,-1,11,8.5,1.5); ctx.fill();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0,-1,3.6,Math.PI,0); ctx.stroke();
+  ctx.fillStyle = '#9b2a22'; circ(0,3.3,1.3); ctx.fill();
+  ctx.restore();
+}
+
+function door(d) {
+  const horiz = d.w > d.h, cx = d.x + d.w/2, cy = d.y + d.h/2;
+  ctx.save();
+  if (d.s === 'open') {
+    // leaf swung 90 degrees into the lower room, with the swing arc
+    const hx = horiz ? d.x : d.x + d.w/2, hy = horiz ? d.y + d.h/2 : d.y;
+    ctx.fillStyle = '#6c8097'; ctx.fillRect(d.x, d.y, d.w, d.h);
+    ctx.fillStyle = '#e6dcc8'; ctx.fillRect(d.x, d.y+1, d.w, d.h-2);
+    ctx.fillStyle = '#38424f'; horiz ? (ctx.fillRect(d.x-1,d.y,3,d.h), ctx.fillRect(d.x+d.w-2,d.y,3,d.h)) : (ctx.fillRect(d.x,d.y-1,d.w,3), ctx.fillRect(d.x,d.y+d.h-2,d.w,3));
+    ctx.strokeStyle = 'rgba(60,40,20,.45)'; ctx.lineWidth = 1; ctx.setLineDash([3,3]);
+    ctx.beginPath();
+    if (horiz) ctx.arc(hx, hy, d.w, 0, Math.PI/2); else ctx.arc(hx, hy, d.h, 0, Math.PI/2);
+    ctx.stroke(); ctx.setLineDash([]);
+    shadow(true,1.5,2,2.5,.3); ctx.fillStyle = '#a77a49';
+    if (horiz) rr(hx, hy, 4.5, d.w, 1.5); else rr(hx, hy, d.h, 4.5, 1.5);
+    ctx.fill(); shadow(false); ctx.strokeStyle = '#3a2a1a'; ctx.lineWidth = 1.2; ctx.stroke();
+  } else {
+    const col = d.s === 'locked' ? '#c0392f' : '#a77a49';
+    shadow(true,1.5,2,2.5,.3); ctx.fillStyle = col; rr(d.x,d.y,d.w,d.h,1.5); ctx.fill(); shadow(false);
+    ctx.strokeStyle = '#2a2018'; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 1;
+    ctx.beginPath(); horiz ? (ctx.moveTo(d.x+5,cy), ctx.lineTo(d.x+d.w-5,cy)) : (ctx.moveTo(cx,d.y+5), ctx.lineTo(cx,d.y+d.h-5)); ctx.stroke();
+    ctx.fillStyle = '#f2d98a'; circ(horiz ? d.x+d.w-9 : cx, horiz ? cy : d.y+d.h-9, 1.8); ctx.fill();
+    if (d.s === 'locked') {
+      ctx.fillStyle = 'rgba(255,60,50,.28)'; circ(cx,cy,17); ctx.fill();
+      icoPadlock(cx,cy,1.05);
+    }
+  }
+  ctx.restore();
+}
+
+// ---------- vision cones ----------
+const BLOCK = [...WALLS, ...DOORS.filter(d => d.s !== 'open').map(d => [d.x,d.y,d.w,d.h])];
+function rayT(ox,oy,dx,dy,r) {
+  let t0 = 0, t1 = 1e9;
+  for (const [o,d,lo,hi] of [[ox,dx,r[0],r[0]+r[2]],[oy,dy,r[1],r[1]+r[3]]]) {
+    if (Math.abs(d) < 1e-9) { if (o < lo || o > hi) return null; continue; }
+    let a = (lo-o)/d, b = (hi-o)/d; if (a > b) [a,b] = [b,a];
+    t0 = Math.max(t0,a); t1 = Math.min(t1,b); if (t0 > t1) return null;
+  }
+  return t0;
+}
+function cone(x,y,ang,half,range,fill,stroke) {
+  const pts = [[x,y]];
+  for (let i=0;i<=44;i++) {
+    const a = ang-half+2*half*i/44, dx = Math.cos(a), dy = Math.sin(a); let m = range;
+    for (const r of BLOCK) { const t = rayT(x,y,dx,dy,r); if (t !== null && t < m) m = t; }
+    pts.push([x+dx*m, y+dy*m]);
+  }
+  const g = ctx.createRadialGradient(x,y,4,x,y,range);
+  g.addColorStop(0,fill+'.55)'); g.addColorStop(1,fill+'.10)');
+  ctx.fillStyle = g; ctx.beginPath(); pts.forEach((p,i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = stroke; ctx.lineWidth = 1.2; ctx.stroke();
+}
+
+// ---------- labels ----------
+const LAB = [];
+const lab = (t,x,y) => LAB.push([t,x,y]);
+function drawLabels(show, items) {
+  ctx.save(); ctx.font = '600 8px "DejaVu Sans",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  shadow(false);
+  if (!show) { ctx.restore(); return; }
+  if (items) for (const [t,x,y] of LAB) {
+    const w = ctx.measureText(t).width + 7;
+    ctx.fillStyle = 'rgba(22,28,36,.80)'; rr(x-w/2,y-6,w,12,3); ctx.fill();
+    ctx.fillStyle = '#f1f5f9'; ctx.fillText(t,x,y+.5);
+  }
+  ctx.restore();
+}
+
+// ---------- scene ----------
+function glow(x,y,r,col) {
+  const g = ctx.createRadialGradient(x,y,2,x,y,r);
+  g.addColorStop(0,col+'55'); g.addColorStop(1,col+'00');
+  ctx.fillStyle = g; ctx.fillRect(x-r,y-r,r*2,r*2);
+}
+
+const GREY = ['#5d6978','color'];
+const FABRIC = ['#6d86a8','color'];
+
+function scene(show, items) {
+  LAB.length = 0;
+  ctx.fillStyle = '#2b3440'; ctx.fillRect(0,0,WW,WH);
+
+  for (const [n,[x,y,w,h]] of Object.entries(ROOMS)) {
+    ctx.fillStyle = FLOOR[n]; ctx.fillRect(x,y,w,h);
+    ctx.save(); ctx.beginPath(); ctx.rect(x,y,w,h); ctx.clip();
+    ctx.strokeStyle = 'rgba(0,0,0,.06)'; ctx.lineWidth = 1;
+    if (n === 'Lounge') { for (let yy=y; yy<=y+h; yy+=18) { ctx.beginPath(); ctx.moveTo(x,yy); ctx.lineTo(x+w,yy); ctx.stroke(); } ctx.strokeStyle = 'rgba(80,50,20,.07)'; for (let yy=y,r=0; yy<=y+h; yy+=18,r++) for (let xx=x+(r%3)*37; xx<=x+w; xx+=110) { ctx.beginPath(); ctx.moveTo(xx,yy); ctx.lineTo(xx,yy+18); ctx.stroke(); } }
+    else { for (let xx=x; xx<=x+w; xx+=40) { ctx.beginPath(); ctx.moveTo(xx,y); ctx.lineTo(xx,y+h); ctx.stroke(); } for (let yy=y; yy<=y+h; yy+=40) { ctx.beginPath(); ctx.moveTo(x,yy); ctx.lineTo(x+w,yy); ctx.stroke(); } }
+    ctx.restore();
+  }
+  ctx.save();
+  for (const [x,y,r,c] of [[450,226,110,'#ffd27a'],[40,32,90,'#ffd27a'],[30,560,100,'#ffb98a'],[630,388,100,'#ffd27a'],[692,388,90,'#c8b0ff'],[200,306,110,'#fff1c0'],[520,306,110,'#fff1c0'],[780,306,110,'#fff1c0'],[724,34,90,'#ffd27a']]) glow(x,y,r,c);
+  ctx.restore();
+
+  // room names are painted on the floor so furniture can sit on top of them
+  if (show) {
+    ctx.save(); ctx.font = '700 12px "DejaVu Sans",sans-serif'; ctx.fillStyle = 'rgba(40,52,68,.5)';
+    for (const [n,x,y] of [['Office',26,243],['Storage',494,238],['Corridor',60,338],['Lounge',48,580],['Workshop',366,580],['Vault',686,580]])
+      ctx.fillText(n.toUpperCase().split('').join(' '), x, y);
+    ctx.restore();
+  }
+
+  // exit zone
+  {
+    const x=256,y=546,w=72,h=38;
+    ctx.fillStyle = '#2f9e5b'; ctx.fillRect(x,y,w,h);
+    ctx.save(); ctx.beginPath(); ctx.rect(x,y,w,h); ctx.clip(); ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = 5;
+    for (let i=-h;i<w;i+=14) { ctx.beginPath(); ctx.moveTo(x+i,y+h); ctx.lineTo(x+i+h,y); ctx.stroke(); } ctx.restore();
+    ctx.strokeStyle = '#eaffef'; ctx.lineWidth = 1.5; ctx.setLineDash([5,3]); ctx.strokeRect(x+2,y+2,w-4,h-4); ctx.setLineDash([]);
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(x+10,y+16); ctx.lineTo(x+37,y+16); ctx.lineTo(x+37,y+9); ctx.lineTo(x+52,y+22); ctx.lineTo(x+37,y+35); ctx.lineTo(x+37,y+28); ctx.lineTo(x+10,y+28); ctx.closePath(); ctx.fill();
+    lab('exit zone', x+w/2, y-9);
+  }
+
+  // rugs lie flat: drawn immediately, under everything
+  sprNow('rugRectangle', 186, 150, 0, .95, {tint:['#6b86a3','color']});
+  sprNow('rugRound', 128, 468, 0, 1.0, {tint:['#b4755c','color']});
+  sprNow('rugRectangle', 442, 490, 0, .95, {tint:['#7d8f6c','color']});
+  sprNow('rugRectangle', 812, 490, 0, .8, {tint:['#8a76a8','color']});
+  lab('rug', 186, 190);
+
+  // walls
+  for (const w of WALLS) { ctx.fillStyle = '#38424f'; ctx.fillRect(...w); }
+  ctx.fillStyle = 'rgba(255,255,255,.07)';
+  for (const [x,y,w,h] of Object.values(ROOMS)) { ctx.fillRect(x,y,w,1.5); ctx.fillRect(x,y,1.5,h); }
+  ctx.fillStyle = 'rgba(0,0,0,.10)';
+  for (const [x,y,w,h] of WALLS) ctx.fillRect(x+w, y+2, 3, h);
+
+  // ---- furniture (queued) ----
+  // Office
+  spr('desk', 108, 66); spr('computerScreen', 108, 60, 180, .95, {top:1, lift:7}); spr('computerKeyboard', 108, 72, 0, .9, {top:1, lift:7});
+  spr('chairDesk', 112, 102, 180, 1, {tint:GREY});
+  spr('desk', 262, 66); spr('laptop', 232, 68, 0, .9, {top:1, lift:7});
+  spr('chairDesk', 262, 106, 180, 1, {tint:GREY});
+  spr('bookcaseClosedDoors', 352, 48); spr('bookcaseOpen', 402, 48);
+  spr('lampRoundFloor', 450, 224, 0, .8); spr('pottedPlant', 32, 52, 0, 1);
+  spr('trashcan', 300, 232, 0, .8);
+  spr('table', 330, 150);
+  lab('desk', 108, 26); lab('laptop', 222, 90); lab('civilian', 112, 128); lab('bookcase', 352, 66); lab('shelf', 402, 66);
+  lab('lamp', 450, 242); lab('plant', 32, 72); lab('trash can', 300, 250); lab('table', 322, 178);
+  // Storage
+  for (let i=0;i<3;i++) spr(i%2 ? 'bookcaseClosedDoors' : 'bookcaseOpen', 540+i*52, 48);
+  spr('bookcaseOpen', 790, 48); spr('bookcaseClosedDoors', 842, 48);
+  spr('sideTable', 700, 44, 0, 1.2); spr('radio', 700, 40, 0, 1.2, {top:1, lift:6}); spr('lampRoundTable', 736, 42);
+  spr('cardboardBoxClosed', 852, 200); spr('cardboardBoxClosed', 882, 200); spr('cardboardBoxOpen', 866, 172); spr('cardboardBoxClosed', 912, 204, 12); spr('cardboardBoxClosed', 522, 200); spr('cardboardBoxClosed', 550, 206, 18);
+  spr('table', 690, 150, 0, 1.1);
+  spr('pottedPlant', 926, 52, 0, 1);
+  lab('shelving', 592, 66); lab('radio', 700, 66); lab('boxes', 880, 222); lab('box', 536, 226); lab('table', 690, 182); lab('plant', 926, 72);
+  // Corridor
+  spr('pottedPlant', 32, 322, 0, 1); spr('lampRoundFloor', 924, 334, 0, .8);
+  spr('bench', 380, 332, 0, 1.0); spr('trashcan', 700, 336, 0, .8);
+  lab('plant', 32, 292); lab('lamp', 888, 340); lab('bench', 380, 308); lab('trash can', 700, 318);
+  // Lounge
+  spr('kitchenCabinet', 38, 404, 0, .95); spr('loungeSofa', 128, 552, 180, 1, {tint:FABRIC}); spr('tableCoffee', 128, 468);
+  spr('loungeChair', 226, 468, 270, 1, {tint:FABRIC}); spr('lampRoundFloor', 30, 558, 0, .8); spr('pottedPlant', 318, 400, 0, 1.1);
+  lab('cabinet', 38, 428); lab('sofa', 128, 556); lab('coffee table', 128, 498); lab('armchair', 226, 440); lab('lamp', 62, 550);
+  // Workshop
+  spr('table', 442, 490); spr('laptop', 412, 488, 0, .9, {top:1, lift:7});
+  spr('bench', 520, 570, 0, 1.3); spr('radio', 506, 566, 0, .9, {top:1, lift:5});
+  spr('kitchenCabinet', 632, 566, 0, .95);
+  spr('cardboardBoxClosed', 376, 548); spr('cardboardBoxClosed', 402, 554, 10); spr('cardboardBoxOpen', 389, 524);
+  spr('lampRoundFloor', 634, 392, 0, .8); spr('trashcan', 372, 398, 0, .8);
+  lab('table', 442, 526); lab('radio', 520, 548); lab('cabinet', 632, 540); lab('boxes', 430, 540); lab('lamp', 634, 412); lab('trash can', 372, 418);
+  // Vault
+  spr('desk', 905, 414); spr('computerScreen', 928, 404, 180, .9, {top:1, lift:7}); spr('chairDesk', 905, 454, 180, 1, {tint:GREY});
+  spr('kitchenCabinet', 926, 566, 0, .95); spr('lampRoundFloor', 694, 394, 0, .8);
+  spr('cardboardBoxClosed', 704, 548); spr('cardboardBoxClosed', 732, 552, 8); spr('cardboardBoxClosed', 716, 526, -6);
+  spr('bookcaseClosedDoors', 800, 572); spr('bookcaseOpen', 852, 572);
+  spr('pottedPlant', 926, 505, 0, 1);
+  lab('desk', 928, 430); lab('cabinet', 926, 540); lab('crates', 726, 514); lab('shelves', 826, 548); lab('lamp', 694, 414); lab('plant', 930, 522);
+  flush();
+
+  // ---- items ----
+  icoSwitch(166, 241); lab('light switch', 134, 220);
+  icoSwitch(212, 340); lab('light switch', 258, 340);
+  icoSwitch(206, 376); lab('light switch', 248, 376);
+  icoSwitch(500, 376); lab('light switch', 500, 392);
+  icoKeycard(342, 144); lab('keycard', 360, 126);
+  icoPhone(284, 52, 0, 1.2); lab('telephone', 296, 86);
+  icoFuse(931, 130, 1.1); lab('fuse box', 908, 152);
+  icoDoc(884, 408, 8); lab('document', 872, 436);
+  { const img = IMG.weapon_gun, w = img.width*1.35, h = img.height*1.35; ctx.save(); ctx.translate(470,490); ctx.rotate(-.35); shadow(true,1.5,2,2,.35); ctx.drawImage(img,-w/2,-h/2,w,h); ctx.restore(); lab('gun', 482, 508); }
+  icoCamera(936, 272, Math.PI * 0.97, 1.3); lab('CCTV', 905, 290);
+
+  // body + uniform
+  { const g = ctx.createRadialGradient(410,200,2,410,200,28); g.addColorStop(0,'rgba(120,20,20,.30)'); g.addColorStop(1,'rgba(120,20,20,0)'); ctx.fillStyle = g; ctx.fillRect(375,165,70,70); }
+  person('soldier1_stand', 410, 200, 35, {tint:['#6c7a8e','color'], flat:true});
+  icoUniform(366, 218, 20); lab('body', 408, 230); lab('uniform', 350, 240);
+
+  DOORS.forEach(door);
+  lab('door (open)', 150, 272); lab('door (closed)', 436, 125); lab('door (locked)', 830, 337); lab('door (open)', 550, 372);
+
+  cone(610, 306, Math.PI, .5, 235, 'rgba(255,225,80,', 'rgba(230,190,40,.8)');
+  cone(936, 272, Math.PI*0.97, .42, 200, 'rgba(255,90,90,', 'rgba(255,90,90,.7)');
+  lab('vision cone', 500, 290); lab('camera view', 800, 296);
+
+  const GUARD = {tint:['#7d93b2','color'], ring:'#7d93b2'};
+  person('soldier1_gun', 610, 306, 180, GUARD); lab('guard', 610, 330);
+  person('soldier1_gun', 430, 418, 150, GUARD); lab('guard', 430, 442);
+  person('hitman1_gun', 795, 118, 200, {tint:['#4a5366','multiply'], ring:'#f2c230'});
+  ctx.save(); ctx.translate(795,118); ctx.rotate(200*Math.PI/180); ctx.fillStyle = '#f2c230'; ctx.strokeStyle = '#7a5d00'; ctx.lineWidth = .8; rr(-2.5,-10,5,5,1); ctx.fill(); ctx.stroke(); ctx.restore();
+  lab('captain', 795, 142);
+  person('manBrown_stand', 112, 92, -90, {ring:'#d9993a'});
+  person('womanGreen_stand', 575, 510, 190, {ring:'#d9993a'}); lab('civilian', 575, 534);
+  person('manBlue_stand', 250, 505, -30, {ring:'#4aa3ff'}); lab('player', 250, 530);
+
+  drawLabels(show, items);
+}
+
+// ---------- fit + draw ----------
+function draw() {
+  const vw = innerWidth, vh = innerHeight, dpr = devicePixelRatio || 1;
+  const s = Math.min(vw/WW, vh/WH);
+  cv.style.width = WW*s+'px'; cv.style.height = WH*s+'px';
+  cv.width = Math.round(WW*s*dpr); cv.height = Math.round(WH*s*dpr);
+  K = cv.width/WW;
+  ctx.setTransform(K,0,0,K,0,0);
+  ctx.imageSmoothingQuality = 'high';
+  scene(labels, s >= 0.75); // item labels are unreadable below this scale; room names stay
+}
+
+const btn = document.getElementById('t');
+btn.onclick = () => { labels = !labels; btn.textContent = 'Labels: ' + (labels ? 'on' : 'off'); draw(); };
+btn.textContent = 'Labels: ' + (labels ? 'on' : 'off');
+
+Promise.all([
+  ...NAMES.flatMap(n => [0,90,180,270].map(r => load(`sprites/${n}@${r}.png`).then(i => IMG[`${n}@${r}`] = i))),
+  ...CHARS.map(n => load(`sprites/${n}.png`).then(i => IMG[n] = i)),
+  fetch('sprites/sizes.json').then(r => r.json()).then(j => Object.assign(SIZE, j)),
+]).then(() => { window.addEventListener('resize', draw); draw(); document.documentElement.dataset.ready = '1'; }).catch(e => { document.documentElement.dataset.err = e.stack; console.error(e.stack); });
+</script>
+</body></html>

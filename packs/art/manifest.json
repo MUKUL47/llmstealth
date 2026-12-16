@@ -1,0 +1,367 @@
+{
+  "version": 1,
+  "icons": [
+    {
+      "id": "alarm.panel",
+      "label": "Alarm panel",
+      "category": "device",
+      "tags": [
+        "device",
+        "interactive",
+        "alarm",
+        "security"
+      ],
+      "size": [
+        0.5,
+        0.5
+      ],
+      "file": "icons/alarm.panel.json"
+    },
+    {
+      "id": "cabinet.hide",
+      "label": "Cabinet (hide spot)",
+      "category": "prop",
+      "tags": [
+        "hide",
+        "furniture",
+        "interactive"
+      ],
+      "size": [
+        1,
+        0.6
+      ],
+      "file": "icons/cabinet.hide.json"
+    },
+    {
+      "id": "camera.cctv",
+      "label": "Security camera",
+      "category": "device",
+      "tags": [
+        "device",
+        "camera",
+        "sees"
+      ],
+      "size": [
+        0.5,
+        0.5
+      ],
+      "file": "icons/camera.cctv.json"
+    },
+    {
+      "id": "chair.basic",
+      "label": "Chair",
+      "category": "prop",
+      "tags": [
+        "furniture",
+        "seat"
+      ],
+      "size": [
+        0.5,
+        0.5
+      ],
+      "file": "icons/chair.basic.json"
+    },
+    {
+      "id": "civilian.basic",
+      "label": "Civilian",
+      "category": "character",
+      "tags": [
+        "npc",
+        "civilian",
+        "unarmed"
+      ],
+      "size": [
+        0.6,
+        0.6
+      ],
+      "file": "icons/civilian.basic.json"
+    },
+    {
+      "id": "crate.small",
+      "label": "Small crate",
+      "category": "prop",
+      "tags": [
+        "furniture",
+        "cover",
+        "storage"
+      ],
+      "size": [
+        0.7,
+        0.7
+      ],
+      "file": "icons/crate.small.json"
+    },
+    {
+      "id": "desk.basic",
+      "label": "Desk",
+      "category": "prop",
+      "tags": [
+        "furniture",
+        "office",
+        "cover"
+      ],
+      "size": [
+        1.6,
+        0.9
+      ],
+      "file": "icons/desk.basic.json"
+    },
+    {
+      "id": "door.basic",
+      "label": "Door",
+      "category": "structure",
+      "tags": [
+        "door",
+        "interactive"
+      ],
+      "size": [
+        1,
+        0.25
+      ],
+      "file": "icons/door.basic.json"
+    },
+    {
+      "id": "door.locked",
+      "label": "Locked door",
+      "category": "structure",
+      "tags": [
+        "door",
+        "locked",
+        "interactive"
+      ],
+      "size": [
+        1,
+        0.25
+      ],
+      "file": "icons/door.locked.json"
+    },
+    {
+      "id": "drone.basic",
+      "label": "Drone",
+      "category": "character",
+      "tags": [
+        "npc",
+        "drone",
+        "machine",
+        "patrol"
+      ],
+      "size": [
+        0.8,
+        0.8
+      ],
+      "file": "icons/drone.basic.json"
+    },
+    {
+      "id": "fuse.box",
+      "label": "Fuse box",
+      "category": "device",
+      "tags": [
+        "device",
+        "interactive",
+        "power",
+        "sabotage"
+      ],
+      "size": [
+        0.5,
+        0.6
+      ],
+      "file": "icons/fuse.box.json"
+    },
+    {
+      "id": "guard.basic",
+      "label": "Guard",
+      "category": "character",
+      "tags": [
+        "npc",
+        "guard",
+        "armed"
+      ],
+      "size": [
+        0.6,
+        0.6
+      ],
+      "file": "icons/guard.basic.json"
+    },
+    {
+      "id": "keycard.reader",
+      "label": "Keycard reader",
+      "category": "device",
+      "tags": [
+        "device",
+        "tech",
+        "interactive",
+        "access"
+      ],
+      "size": [
+        0.3,
+        0.45
+      ],
+      "file": "icons/keycard.reader.json"
+    },
+    {
+      "id": "light.switch",
+      "label": "Light switch",
+      "category": "device",
+      "tags": [
+        "device",
+        "interactive",
+        "light"
+      ],
+      "size": [
+        0.3,
+        0.3
+      ],
+      "file": "icons/light.switch.json"
+    },
+    {
+      "id": "phone.desk",
+      "label": "Desk phone",
+      "category": "prop",
+      "tags": [
+        "device",
+        "office",
+        "noise"
+      ],
+      "size": [
+        0.4,
+        0.35
+      ],
+      "file": "icons/phone.desk.json"
+    },
+    {
+      "id": "plant.pot",
+      "label": "Potted plant",
+      "category": "prop",
+      "tags": [
+        "decoration",
+        "furniture"
+      ],
+      "size": [
+        0.6,
+        0.6
+      ],
+      "file": "icons/plant.pot.json"
+    },
+    {
+      "id": "player.basic",
+      "label": "Player",
+      "category": "character",
+      "tags": [
+        "player"
+      ],
+      "size": [
+        0.6,
+        0.6
+      ],
+      "file": "icons/player.basic.json"
+    },
+    {
+      "id": "radio.base",
+      "label": "Radio base",
+      "category": "device",
+      "tags": [
+        "device",
+        "tech",
+        "radio",
+        "noise"
+      ],
+      "size": [
+        0.7,
+        0.45
+      ],
+      "file": "icons/radio.base.json"
+    },
+    {
+      "id": "server.rack",
+      "label": "Server rack",
+      "category": "device",
+      "tags": [
+        "device",
+        "tech",
+        "cover",
+        "server"
+      ],
+      "size": [
+        0.8,
+        1.2
+      ],
+      "file": "icons/server.rack.json"
+    },
+    {
+      "id": "stairs.basic",
+      "label": "Stairs",
+      "category": "structure",
+      "tags": [
+        "stairs",
+        "floor-change",
+        "interactive"
+      ],
+      "size": [
+        2,
+        3
+      ],
+      "file": "icons/stairs.basic.json"
+    },
+    {
+      "id": "table.basic",
+      "label": "Table",
+      "category": "prop",
+      "tags": [
+        "furniture",
+        "cover"
+      ],
+      "size": [
+        1.8,
+        1
+      ],
+      "file": "icons/table.basic.json"
+    },
+    {
+      "id": "terminal.basic",
+      "label": "Terminal",
+      "category": "device",
+      "tags": [
+        "device",
+        "tech",
+        "interactive",
+        "hackable"
+      ],
+      "size": [
+        0.8,
+        0.6
+      ],
+      "file": "icons/terminal.basic.json"
+    },
+    {
+      "id": "vent.floor",
+      "label": "Floor vent",
+      "category": "structure",
+      "tags": [
+        "vent",
+        "shortcut",
+        "interactive"
+      ],
+      "size": [
+        0.8,
+        0.8
+      ],
+      "file": "icons/vent.floor.json"
+    },
+    {
+      "id": "vent.wall",
+      "label": "Wall vent",
+      "category": "structure",
+      "tags": [
+        "vent",
+        "shortcut",
+        "interactive",
+        "wall"
+      ],
+      "size": [
+        0.9,
+        0.25
+      ],
+      "file": "icons/vent.wall.json"
+    }
+  ]
+}

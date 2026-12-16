@@ -1,0 +1,9 @@
+{
+  "id": "door.locked", "label": "Locked door", "category": "structure", "tags": ["door", "locked", "interactive"],
+  "size": [1, 0.25],
+  "prims": [
+    { "t": "rect", "x": -0.5, "y": -0.07, "w": 1, "h": 0.14, "r": 0.02, "fill": "door.fill", "stroke": "interactive.locked", "lw": "thin", "glow": "interactive" },
+    { "t": "arc", "x": 0, "y": -0.03, "r": 0.05, "a0": 180, "a1": 360, "stroke": "interactive.locked", "lw": "thin" },
+    { "t": "rect", "x": -0.08, "y": -0.03, "w": 0.16, "h": 0.12, "r": 0.02, "fill": "char.fill", "stroke": "interactive.locked", "lw": "thin" }
+  ]
+}

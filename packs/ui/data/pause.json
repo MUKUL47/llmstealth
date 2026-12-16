@@ -1,0 +1,11 @@
+{
+  "titleKey": "pause.title",
+  "items": [
+    { "id": "resume",   "icon": "play",    "labelKey": "pause.resume",   "command": "ui.resume" },
+    { "id": "restart",  "icon": "restart", "labelKey": "pause.restart",  "command": "level.restart" },
+    { "id": "loadout",  "icon": "kit",     "labelKey": "pause.loadout",  "command": "ui.open", "arg": "loadout", "enabled": false },
+    { "id": "settings", "icon": "gear",    "labelKey": "pause.settings", "command": "ui.open", "arg": "settings" },
+    { "id": "controls", "icon": "pad",     "labelKey": "pause.controls", "command": "ui.open", "arg": "controls" },
+    { "id": "quit",     "icon": "exit",    "labelKey": "pause.quit",     "command": "ui.open", "arg": "level-select" }
+  ]
+}

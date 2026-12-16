@@ -1,0 +1,8 @@
+{
+  "id": "table.basic", "label": "Table", "category": "prop", "tags": ["furniture", "cover"],
+  "size": [1.8, 1],
+  "prims": [
+    { "t": "rect", "x": -0.9, "y": -0.5, "w": 1.8, "h": 1, "r": 0.06, "fill": "furniture.fill", "stroke": "furniture.line", "lw": "thin" },
+    { "t": "rect", "x": -0.8, "y": -0.4, "w": 1.6, "h": 0.8, "r": 0.04, "stroke": "furniture.wood", "lw": "hair", "a": 0.8 }
+  ]
+}

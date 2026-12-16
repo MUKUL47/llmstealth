@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "test-level",
+  "title": "Test level",
+  "map": "test-map",
+  "objectives": [
+    {"id": "steal-crate", "type": "steal", "params": {"item": "crate-storage"}},
+    {"id": "reach-vault", "type": "reach", "params": {"zone": "vault", "floor": 0}, "requires": ["steal-crate"]},
+    {"id": "escape", "type": "escape", "params": {"zone": "office"}, "requires": ["reach-vault"]},
+    {"id": "sleep-guard", "type": "neutralise", "params": {"target": "guard-corridor", "lethalAllowed": false}, "optional": true},
+    {"id": "sabotage-door", "type": "sabotage", "params": {"target": "door-office"}, "optional": true}
+  ],
+  "parTimeSeconds": 180,
+  "stars": [
+    {"id": "star-ghost", "kind": "ghost", "params": {}},
+    {"id": "star-time", "kind": "time", "params": {"seconds": 180}},
+    {"id": "star-optional", "kind": "allOptional", "params": {}}
+  ],
+  "issuedGadgets": ["lockpick", "throw-noise"],
+  "unlocks": ["sleep-dart"],
+  "difficulty": {
+    "hard": {"routine.speed": 1.5},
+    "easy": {"routine.speed": 0.75}
+  }
+}

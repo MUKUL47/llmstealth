@@ -1,0 +1,1864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stealth layer 2: director</title>
+<meta name="claude:search" content="A top-down stealth game prototype drawn as a floor plan, with four patrolling guard dots, vision cones, hearing radii and noise rings. You sneak, run, crouch, throw objects and take guards down from behind while a live event log and a behaviour checklist show how the guards react. Runs in slow motion with pause, single-step and reset, like a stealth sandbox or AI test bench.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e7e4df;--panel:#fff;--floor:#f7f5f1;--floor2:#eeebe5;--wall:#141414;--ink:#141414;--mute:#5d5852;--line:#cfc9c0;--acc:#c8371e;--calm:#2a64c8;--sus:#b98a00;--inv:#d86400;--alert:#c8371e;--ret:#7650c0;--you:#0a8a7e;--body:#8a837a;--door:#9a6a3a;--guard:#33415c;--skin:#e2c2a2;--wary:#a3367a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#171513;--panel:#1f1d1a;--floor:#26231f;--floor2:#2d2a26;--wall:#d6d0c6;--ink:#eeeae3;--mute:#a69f95;--line:#3b3732;--acc:#ec5a40;--calm:#6c9cff;--sus:#f0c43a;--inv:#ff9040;--alert:#ff5a43;--ret:#b596ff;--you:#36d1bf;--body:#8f887e;--door:#c9955c;--guard:#9fb2d6;--skin:#b89778;--wary:#e27ab8}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#171513;--panel:#1f1d1a;--floor:#26231f;--floor2:#2d2a26;--wall:#d6d0c6;--ink:#eeeae3;--mute:#a69f95;--line:#3b3732;--acc:#ec5a40;--calm:#6c9cff;--sus:#f0c43a;--inv:#ff9040;--alert:#ff5a43;--ret:#b596ff;--you:#36d1bf;--body:#8f887e;--door:#c9955c;--guard:#9fb2d6;--skin:#b89778;--wary:#e27ab8}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+header,main{padding-inline:max(3vw,16px);max-width:1400px;margin:0 auto}
+header{padding-block:20px 8px;display:flex;flex-wrap:wrap;gap:4px 20px;align-items:baseline}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0;font-weight:700}
+header p{margin:0;color:var(--mute);max-width:70ch}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:20px;padding-bottom:32px}
+@media(max-width:920px){main{grid-template-columns:minmax(0,1fr)}}
+.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;cursor:pointer}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg{display:flex}.seg button{border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:8px 0 0 8px;margin:0}.seg button:last-child{border-radius:0 8px 8px 0}
+label{display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer;font-size:15px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+#stat{font-variant-numeric:tabular-nums;color:var(--mute);font-size:15px;margin-left:auto}
+.wrap{position:relative;border-radius:10px;overflow:hidden;background:var(--floor);box-shadow:0 1px 0 var(--line),0 10px 30px -18px rgba(0,0,0,.5)}
+canvas{display:block;width:100%;height:auto;aspect-ratio:960/600;touch-action:none;cursor:crosshair}
+.help{color:var(--mute);font-size:15px;margin:10px 0 0}
+.help kbd{font:inherit;font-weight:600;color:var(--ink)}
+.pad{display:none;margin-top:12px;gap:8px;grid-template-columns:repeat(3,56px) 1fr;grid-template-rows:repeat(2,52px)}
+@media (pointer:coarse){.pad{display:grid}}
+.pad .acts{grid-column:4;grid-row:1/3;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-content:center}
+aside{display:flex;flex-direction:column;gap:20px}
+aside section{background:var(--panel);border-radius:10px;padding:16px}
+h2{font-size:18px;margin:0 0 10px;display:flex;justify-content:space-between;gap:8px}
+h2 small{font-weight:400;color:var(--mute);font-size:15px}
+#checks,.cl1{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#checks li,.cl1 li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;font-size:15px;line-height:1.35}
+#checks li::before,.cl1 li::before{content:"";width:20px;height:20px;border:2px solid var(--line);border-radius:5px;margin-top:1px}
+#checks li.ok::before,.cl1 li.ok::before{background:var(--you);border-color:var(--you);box-shadow:inset 0 0 0 3px var(--panel)}
+#checks li span,.cl1 li span{color:var(--mute);display:block;font-size:13px}
+#log{list-style:none;margin:0;padding:0;max-height:420px;overflow-y:auto;font-size:13px;line-height:1.35;font-variant-numeric:tabular-nums}
+#log li{display:grid;grid-template-columns:48px 8px minmax(0,1fr);gap:8px;padding:4px 0;border-top:1px solid var(--line);align-items:baseline}
+#log b{font-weight:600;color:var(--mute)}
+#log i{width:8px;height:8px;border-radius:50%;align-self:center}
+#log span{overflow-wrap:anywhere}
+.note{color:var(--mute);font-size:13px;margin:10px 0 0}
+.feats{display:contents}
+.dirctl{display:grid;gap:2px}.dirctl label{min-height:36px}
+.dirctl select,.dirctl input[type=text]{font:inherit;font-size:14px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-width:0;flex:1}
+#dirrun{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:10px 0 0;font-variant-numeric:tabular-nums}
+#dirrun div{background:var(--bg);border-radius:6px;padding:6px 8px}#dirrun dt{font-size:12px;color:var(--mute)}#dirrun dd{margin:0;font-weight:700}
+.dirans{font-size:14px;margin:10px 0 6px;overflow-wrap:anywhere}
+#dirsec pre{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:280px;overflow:auto;background:var(--bg);padding:8px;border-radius:6px;margin:6px 0 0}
+.dirh{font-size:14px;margin:12px 0 4px}
+.dirdec{list-style:none;margin:0;padding:0;max-height:340px;overflow:auto;font-size:13px}
+.dirdec li{padding:6px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.dirdec .r-executed{color:var(--inv)}.dirdec .r-rejected,.dirdec .r-fallback{color:var(--sus)}.dirdec .r-skipped{color:var(--mute)}
+#dirsec summary{cursor:pointer;font-size:14px;color:var(--mute);min-height:32px;display:flex;align-items:center}
+#legend{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 10px;font-size:13px;line-height:1.25}
+#legend li{display:flex;align-items:center;gap:6px}#legend canvas{flex:none}
+.obj .goal{margin:0 0 10px;font-weight:600}
+#objsteps{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:15px}
+#objsteps li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;color:var(--mute)}
+#objsteps li::before{content:"";width:18px;height:18px;border:2px solid var(--line);border-radius:50%}
+#objsteps li.ok::before{background:var(--you);border-color:var(--you)}
+#objsteps li.now{color:var(--ink);font-weight:600}#objsteps li.now::before{border-color:var(--acc)}
+#objrun{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:12px 0 0;font-variant-numeric:tabular-nums}
+#objrun div{background:var(--bg);border-radius:6px;padding:6px 8px}#objrun dt{font-size:12px;color:var(--mute)}#objrun dd{margin:0;font-weight:700;font-size:17px}.feats[hidden]{display:none}
+#l1groups h3{font-size:15px;margin:14px 0 8px;color:var(--mute)}#l1groups h3:first-child{margin-top:0}
+</style>
+</head>
+<body>
+<header>
+<h1>Stealth layer 2</h1>
+<p>Everything is an event: steps, throws and kills become noise or sight events, and guards change state only by reacting to them. Layer 1 adds doors, locks, lights, bodies, missing guards and disguises on top; each has its own switch, and unticking Layer 1 gives the base layer back. Layer 2 adds a director that answers five events (body found, guard missing, power cut, door left open, suspected disguise) with one lasting order each, through a validator; after a body is found, guards stay wary (magenta) for good.</p>
+</header>
+<main>
+<section aria-label="Simulation">
+<div class="bar">
+<div class="seg" role="group" aria-label="Simulation speed">
+<button data-s="0.25" aria-pressed="true">0.25x</button><button data-s="0.5" aria-pressed="false">0.5x</button><button data-s="1" aria-pressed="false">1x</button>
+</div>
+<button id="bPause" aria-pressed="false">Pause</button>
+<button id="bStep">Step</button>
+<button id="bReset">Reset</button>
+<label><input type="checkbox" id="tCones" checked> Vision cones</label>
+<label><input type="checkbox" id="tHear" checked> Hearing</label>
+<label><input type="checkbox" id="tRings" checked> Noise rings</label>
+<label><input type="checkbox" id="tL1" checked> Layer 1</label>
+<label><input type="checkbox" id="tL2" checked> Layer 2 (director)</label>
+<span id="l1feats" class="feats" role="group" aria-label="Layer 1 features"></span>
+<span id="stat"></span>
+</div>
+<div class="wrap" id="wrap"><canvas id="cv" tabindex="0" aria-label="Top-down map of the building with the player and four guards"></canvas></div>
+<p class="help"><kbd>WASD</kbd> or arrows walk, hold <kbd>Shift</kbd> to run (loud), hold <kbd>C</kbd> to crouch (silent). Click inside the dashed ring to throw. <kbd>E</kbd> or <kbd>Space</kbd> beside a guard who can't see you takes him down. The dashed circle round each guard is how far he hears you run.</p>
+<p class="help" id="help1"></p>
+<div class="pad" id="pad">
+<span></span><button data-k="ArrowUp" aria-label="Up">&#8593;</button><span></span>
+<div class="acts"><button id="pRun" aria-pressed="false">Run</button><button id="pCrouch" aria-pressed="false">Crouch</button><button id="pKill">Take down</button></div>
+<button data-k="ArrowLeft" aria-label="Left">&#8592;</button><button data-k="ArrowDown" aria-label="Down">&#8595;</button><button data-k="ArrowRight" aria-label="Right">&#8594;</button>
+</div>
+</section>
+<aside>
+<section id="objsec" class="obj">
+<h2>Objective <small id="objstat"></small></h2>
+<p class="goal">Steal the document from the Vault and escape through the Lounge exit.</p>
+<ol id="objsteps"></ol>
+<dl id="objrun"></dl>
+</section>
+<section id="dirsec">
+<h2>Director <small id="dirstat">off</small></h2>
+<div class="dirctl">
+<label>Answers from <select id="dirmode"><option value="server">local server</option><option value="mock">in-page mock</option><option value="tiny">tiny model</option></select></label>
+<label>Server <input id="dirurl" type="text" value="http://localhost:8787" spellcheck="false"></label>
+<label><input type="checkbox" id="dirbad"> Test: force a bad pick</label>
+</div>
+<dl id="dirrun"></dl>
+<p class="dirans" id="dirans">No call yet. A body found, a guard missing, a power cut, a door left open or a suspected disguise triggers one.</p>
+<h3 class="dirh">Director decisions</h3>
+<ol id="dirdec" class="dirdec"><li>none yet</li></ol>
+<details><summary>Last snapshot sent</summary><pre id="dirsnap">none</pre></details>
+</section>
+<section>
+<h2>Expected behaviours <small id="ccount">0 of 6</small></h2>
+<ol id="checks"></ol>
+<p class="note">Ticks itself when the behaviour happens in play. Ticks stay through Reset.</p>
+</section>
+<section id="l1sec">
+<h2>Layer 1 <small id="ccount1"></small></h2>
+<div id="l1groups"></div>
+<p class="note">One group per layer-1 feature; switched-off features are hidden. Ticks stay through Reset.</p>
+</section>
+<section>
+<h2>Legend</h2>
+<ul id="legend"></ul>
+</section>
+<section>
+<h2>Event log <small>newest first, sim time</small></h2>
+<ul id="log"></ul>
+</section>
+</aside>
+</main>
+<!-- Tiny distilled director (sets window.TinyDirector); a script tag because file:// pages cannot fetch. -->
+<script src="../distill/model.js"></script>
+<script>
+{
+const W=960,H=600,DT=1/30,C=15,GW=W/C,GH=H/C,TAU=Math.PI*2;
+const THROW_R=260,CALL_R=380,KILL_R=27;
+
+const bus={h:{},
+  on(t,f){(this.h[t]??=[]).push(f);return()=>{this.h[t]=this.h[t].filter(x=>x!==f)}},
+  // '*' listeners run first so the log reads in causal order when nested events fire inside handlers
+  emit(t,p={}){const e={type:t,t:S?S.t:0,...p};for(const f of[...(this.h['*']||[]),...(this.h[t]||[])])f(e);return e}};
+window.stealthBus=bus;
+// L1 HOOK: the only places upper layers reach into layer 0. Defaults give pure layer-0 behaviour.
+// L2 HOOK defaults: drive (order driver), endState, bodyKnown, dedupeLog, inputLocked.
+const hook={drive:()=>false,endState:(g,to)=>to,bodyKnown:()=>false,dedupeLog:()=>false,inputLocked:()=>false,frozen:()=>false,playerSkin:()=>null,bodyLook:()=>null,drawOver(){},solids:[],interact:()=>false,fmt:()=>null,visRange:(g,pt,r)=>r,coneLen:(g,a,r)=>r,sightMul:()=>1,speedMul:()=>1,playerAlpha:()=>1,
+  drawFloor(){},drawShade(){},drawWalls(){},drawTop(){}};
+
+const walls=[
+ [0,0,960,12],[0,588,960,12],[0,0,12,600],[948,0,12,600],
+ [0,250,180,12],[240,250,400,12],[700,250,260,12],
+ [0,350,120,12],[180,350,340,12],[580,350,220,12],[860,350,100,12],
+ [470,12,12,88],[470,150,12,100],[340,362,12,226],[660,362,12,98],[660,510,12,78],
+ [90,90,70,40],[260,140,60,30],[600,80,40,100],[780,120,90,30],[450,440,80,60],[740,520,60,40],[60,430,120,30]];
+const rooms=[['Office',12,12,458,238,1],['Storage',482,12,466,238,0],['Corridor',12,262,936,88,1],['Lounge',12,362,328,226,0],['Workshop',352,362,308,226,1],['Vault',672,362,276,226,0]];
+const routes=[
+ [[60,60],[420,60],[420,215],[60,215]],
+ [[40,306],[920,306]],
+ [[520,40],[910,40],[910,215],[520,215]],
+ [[380,395],[620,395],[620,485],[910,485],[620,485],[620,395]]];
+const stVar={calm:'calm',suspicious:'sus',investigating:'inv',alert:'alert',returning:'ret',wary:'wary'};
+
+const diff=(a,b)=>((b-a+Math.PI)%TAU+TAU)%TAU-Math.PI;
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const R=Math.round;
+
+function hitT(x1,y1,x2,y2,r){
+  let t0=0,t1=1;const dx=x2-x1,dy=y2-y1;
+  for(const[p,d,lo,hi]of[[x1,dx,r[0],r[0]+r[2]],[y1,dy,r[1],r[1]+r[3]]]){
+    if(Math.abs(d)<1e-9){if(p<lo||p>hi)return null}
+    else{let a=(lo-p)/d,b=(hi-p)/d;if(a>b)[a,b]=[b,a];t0=Math.max(t0,a);t1=Math.min(t1,b);if(t0>t1)return null}
+  }
+  return t0;
+}
+function firstHit(x1,y1,x2,y2){let m=1;for(const r of walls){const t=hitT(x1,y1,x2,y2,r);if(t!==null&&t<m)m=t}
+  for(const r of hook.solids){const t=hitT(x1,y1,x2,y2,r);if(t!==null&&t<m)m=t}// L1 HOOK
+  return m}
+function blocked(x,y,r){
+  if(x<r||y<r||x>W-r||y>H-r)return true;
+  for(const[rx,ry,rw,rh]of walls){const cx=Math.max(rx,Math.min(x,rx+rw)),cy=Math.max(ry,Math.min(y,ry+rh));if((x-cx)**2+(y-cy)**2<r*r)return true}
+  for(const[rx,ry,rw,rh]of hook.solids){const cx=Math.max(rx,Math.min(x,rx+rw)),cy=Math.max(ry,Math.min(y,ry+rh));if((x-cx)**2+(y-cy)**2<r*r)return true}// L1 HOOK
+  return false;
+}
+function clearWide(a,b){const n=Math.ceil(dist(a,b)/5);for(let i=1;i<=n;i++){const t=i/n;if(blocked(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,8))return false}return true}
+
+const free=new Uint8Array(GW*GH);
+for(let j=0;j<GH;j++)for(let i=0;i<GW;i++)free[j*GW+i]=blocked(i*C+C/2,j*C+C/2,10)?0:1;
+const cellOf=(x,y)=>Math.max(0,Math.min(GH-1,Math.floor(y/C)))*GW+Math.max(0,Math.min(GW-1,Math.floor(x/C)));
+const cx=i=>(i%GW)*C+C/2,cy=i=>Math.floor(i/GW)*C+C/2;
+function nearestFree(i){
+  if(free[i])return i;const seen=new Uint8Array(GW*GH),q=[i];seen[i]=1;
+  for(let h=0;h<q.length;h++){const k=q[h];if(free[k])return k;const x=k%GW,y=(k/GW)|0;
+    for(const n of[x>0?k-1:-1,x<GW-1?k+1:-1,y>0?k-GW:-1,y<GH-1?k+GW:-1])if(n>=0&&!seen[n]){seen[n]=1;q.push(n)}}
+  return i;
+}
+function astar(a,b){
+  const s=nearestFree(cellOf(a.x,a.y)),t=nearestFree(cellOf(b.x,b.y)),N=GW*GH;
+  const gs=new Float32Array(N).fill(1e9),from=new Int32Array(N).fill(-1),closed=new Uint8Array(N),hp=[];
+  const push=(f,i)=>{hp.push([f,i]);let c=hp.length-1;while(c>0){const p=(c-1)>>1;if(hp[p][0]<=hp[c][0])break;[hp[p],hp[c]]=[hp[c],hp[p]];c=p}};
+  const pop=()=>{const top=hp[0],last=hp.pop();if(hp.length){hp[0]=last;let c=0;for(;;){const l=2*c+1,r=l+1;let m=c;if(l<hp.length&&hp[l][0]<hp[m][0])m=l;if(r<hp.length&&hp[r][0]<hp[m][0])m=r;if(m===c)break;[hp[m],hp[c]]=[hp[c],hp[m]];c=m}}return top};
+  const tx=t%GW,ty=(t/GW)|0;
+  const hf=i=>{const dx=Math.abs(i%GW-tx),dy=Math.abs(((i/GW)|0)-ty);return dx+dy+(Math.SQRT2-2)*Math.min(dx,dy)};
+  gs[s]=0;push(hf(s),s);
+  while(hp.length){
+    const k=pop()[1];if(closed[k])continue;closed[k]=1;if(k===t)break;
+    const x=k%GW,y=(k/GW)|0;
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+      if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=GW||ny>=GH)continue;
+      const n=ny*GW+nx;if(!free[n]||closed[n])continue;
+      if(dx&&dy&&(!free[y*GW+nx]||!free[ny*GW+x]))continue;
+      const g2=gs[k]+(dx&&dy?Math.SQRT2:1);if(g2<gs[n]){gs[n]=g2;from[n]=k;push(g2+hf(n),n)}
+    }
+  }
+  if(t!==s&&from[t]<0)return[];
+  const pts=[];for(let k=t;k!==s;k=from[k])pts.push({x:cx(k),y:cy(k)});pts.reverse();
+  if(!blocked(b.x,b.y,9)){if(pts.length)pts[pts.length-1]={x:b.x,y:b.y};else pts.push({x:b.x,y:b.y})}
+  const out=[];let cur=a,i=0;
+  while(i<pts.length){let j=pts.length-1;while(j>i&&!clearWide(cur,pts[j]))j--;out.push(pts[j]);cur=pts[j];i=j+1}
+  return out;
+}
+
+let S=null;
+const cfg={speed:0.25,paused:false,cones:true,hear:true,rings:true};
+const G=id=>S.guards.find(g=>g.id===id);
+
+function reset(){
+  S={t:0,tick:0,caught:null,bodies:[],items:[],proj:[],rings:[],
+    p:{x:200,y:520,mode:'walk',moving:false,stepT:0,cd:0},
+    guards:routes.map((r,i)=>({id:'G'+(i+1),x:r[0][0],y:r[0][1],a:Math.atan2(r[1][1]-r[0][1],r[1][0]-r[0][0]),want:0,
+      route:r,wi:1,state:'calm',sus:0,path:[],goal:null,repath:0,hear:150,alive:true,known:new Set(),
+      seeTick:-9,seeing:false,timer:0,wait:0,waitA:0,look:0,lookA:0,lost:0,arrived:false,stim:null,lastSeen:null}))};
+  S.guards.forEach(g=>g.want=g.a);
+  log.length=0;for(const k in thr)delete thr[k];logDirty=true;
+  bus.emit('reset');
+}
+
+function vis(g){return g.state==='alert'?[260,0.95]:g.state==='calm'||g.state==='wary'||g.state==='returning'?[200,0.65]:[220,0.8]}
+function seesPt(g,pt){
+  const[Rg0,half]=vis(g),Rg=hook.visRange(g,pt,Rg0),dx=pt.x-g.x,dy=pt.y-g.y,d=Math.hypot(dx,dy);
+  if(d>Rg||Math.abs(diff(g.a,Math.atan2(dy,dx)))>half)return 0;
+  return firstHit(g.x,g.y,pt.x,pt.y)>=1?Math.max(d,1):0;
+}
+
+function setState(g,to,why){
+  to=hook.endState(g,to);// L2 HOOK: after a body is known, 'calm' becomes 'wary'
+  if(g.state===to)return;const from=g.state;
+  g.state=to;g.arrived=false;g.goal=null;g.path=[];
+  if(to==='suspicious')g.timer=1.4;
+  if(to==='returning'){let b=0,bd=1e9;g.route.forEach((w,i)=>{const d=Math.hypot(w[0]-g.x,w[1]-g.y);if(d<bd){bd=d;b=i}});g.wi=b}
+  bus.emit('state',{g:g.id,from,to,why});
+}
+function alarm(g,why,pos,called){
+  g.sus=1;g.lastSeen={x:pos.x,y:pos.y};g.lost=0;g.arrived=false;g.goal=null;
+  if(g.state==='alert')return;
+  setState(g,'alert',why);
+  if(!called)bus.emit('call',{g:g.id,x:R(pos.x),y:R(pos.y),reason:why});
+}
+
+// Perception systems: turn world facts into events. Nothing here changes guard state.
+bus.on('noise',e=>{
+  S.rings.push({x:e.x,y:e.y,r:150*e.loud/3,t:S.t});
+  for(const g of S.guards){if(!g.alive)continue;
+    const d=Math.hypot(g.x-e.x,g.y-e.y),r=g.hear*e.loud/3*(firstHit(g.x,g.y,e.x,e.y)>=1?1:0.55);
+    if(d<=r)bus.emit('heard',{g:g.id,kind:e.kind,x:e.x,y:e.y,loud:e.loud,d:R(d)})}
+});
+bus.on('kill',e=>{
+  const b=S.bodies.find(b=>b.id===e.body);
+  for(const g of S.guards)if(g.alive&&(seesPt(g,S.p)||seesPt(g,b))){g.known.add(b.id);b.witnessed=true;bus.emit('kill_witnessed',{g:g.id,victim:e.victim})}
+});
+function perceive(){
+  for(const g of S.guards){if(!g.alive)continue;
+    const d=S.caught?0:seesPt(g,S.p);
+    if(d){if(!g.seeing)bus.emit('spot',{g:g.id,d:R(d)});g.seeing=true;bus.emit('sight',{g:g.id,d,range:hook.visRange(g,S.p,vis(g)[0])})}
+    else if(g.seeing){g.seeing=false;bus.emit('lost_sight',{g:g.id})}
+    for(const b of S.bodies)if(!g.known.has(b.id)&&seesPt(g,b)){g.known.add(b.id);bus.emit('body_found',{g:g.id,body:b.id,victim:b.victim,x:R(b.x),y:R(b.y),known:hook.bodyKnown(b.id)})}// L2 HOOK: known
+  }
+}
+
+// Guard brain: reacts only to events, plus its own timers in think().
+bus.on('sight',e=>{
+  const sm=hook.sightMul(e);if(!sm)return;// L1 HOOK: 0 = not read as a threat, else scales how fast suspicion fills
+  const g=G(e.g),p=S.p;g.seeTick=S.tick;g.lastSeen={x:p.x,y:p.y};
+  if(g.state==='alert'){g.lost=0;g.arrived=false;return}
+  const rate=0.6*sm*(e.d<70?2.2:0.5+1.4*(1-e.d/e.range))*(p.mode==='crouch'?0.6:p.mode==='run'?1.3:1);
+  g.sus=Math.min(1,g.sus+rate*DT);
+  if(g.sus>=1)return alarm(g,'saw player clearly',p);
+  g.stim={x:p.x,y:p.y,kind:'sight'};
+  if(g.state!=='suspicious')setState(g,'suspicious','glimpsed player');
+  g.timer=Math.max(g.timer,1.2);
+});
+bus.on('heard',e=>{
+  const g=G(e.g);
+  if(g.state==='alert'){if(S.tick-g.seeTick>2){g.lastSeen={x:e.x,y:e.y};g.lost=0;g.arrived=false}return}
+  // Hearing alone caps at 0.7 so only sight or a body can push a guard to full alert.
+  g.sus=Math.min(Math.max(g.sus,0.7),g.sus+Math.min(0.35,e.loud*0.12));
+  g.stim={x:e.x,y:e.y,kind:e.kind};
+  if(g.state==='investigating'){g.arrived=false;return}
+  if(g.state!=='suspicious')setState(g,'suspicious','heard '+e.kind);
+  g.timer=Math.max(g.timer,1.4);
+});
+bus.on('kill_witnessed',e=>alarm(G(e.g),'saw '+e.victim+' killed',S.p));
+bus.on('body_found',e=>{if(e.known)return;alarm(G(e.g),'found body of '+e.victim,e)});// L2 HOOK: one alarm per body
+bus.on('call',e=>{
+  const c=G(e.g);
+  for(const o of S.guards){
+    if(!o.alive||o===c||o.state==='alert'||dist(o,c)>CALL_R)continue;
+    bus.emit('respond',{g:o.id,from:c.id,reason:e.reason});
+    alarm(o,'called by '+c.id,e,true);
+  }
+});
+bus.on('caught',e=>{S.caught=e.g});
+// L1 HOOK: lets an upper layer send a guard to look at a spot without faking a sense event.
+bus.on('notice',e=>{
+  const g=G(e.g);if(!g||!g.alive)return;
+  // L2 HOOK: a director order may move an alert guard's search point; plain notices still leave alert guards alone.
+  if(g.state==='alert'){if(e.order){g.lastSeen={x:e.x,y:e.y};g.lost=0;g.arrived=false}return}
+  g.sus=Math.min(1,Math.max(g.sus,e.sus??0.4));
+  if(g.sus>=1)return alarm(g,e.why,e);
+  g.stim={x:e.x,y:e.y,kind:e.kind};
+  if(g.state==='investigating'){g.arrived=false;return}
+  setState(g,'suspicious',e.why);
+  g.timer=Math.max(g.timer,1.4);
+});
+
+function follow(g,spd,dt){
+  if(!g.path.length)return true;
+  const n=g.path[0],dx=n.x-g.x,dy=n.y-g.y,d=Math.hypot(dx,dy),s=spd*dt;
+  if(d>0.01)g.want=Math.atan2(dy,dx);
+  if(d<=s){g.x=n.x;g.y=n.y;g.path.shift();return!g.path.length}
+  g.x+=dx/d*s;g.y+=dy/d*s;return false;
+}
+function moveTo(g,t,spd,dt){
+  g.repath-=dt;
+  if(!g.goal||Math.hypot(g.goal.x-t.x,g.goal.y-t.y)>10||(g.repath<=0&&g.path.length)){g.path=astar(g,t);g.goal={x:t.x,y:t.y};g.repath=1}
+  return follow(g,spd,dt);
+}
+function think(g,dt){
+  const sees=g.seeTick===S.tick,p=S.p;
+  switch(g.state){
+  case'calm':case'wary':{// L2 HOOK: wary = calm patrol without idle pauses
+    g.sus=Math.max(0,g.sus-0.1*dt);
+    if(g.wait>0){g.wait-=dt;g.want=g.waitA+Math.sin(g.wait*1.5)*0.5;if(g.wait<=0)g.wi=(g.wi+1)%g.route.length}
+    else{const w=g.route[g.wi];if(moveTo(g,{x:w[0],y:w[1]},42,dt)){if(g.state==='wary')g.wi=(g.wi+1)%g.route.length;else{g.wait=1.4;g.waitA=g.a}}}
+    break}
+  case'suspicious':{
+    g.want=Math.atan2(g.stim.y-g.y,g.stim.x-g.x);
+    if(!sees)g.sus=Math.max(0,g.sus-0.06*dt);
+    g.timer-=dt;
+    if(g.timer<=0){if(g.sus>=0.2)setState(g,'investigating','checking '+g.stim.kind);else setState(g,'returning','nothing there')}
+    break}
+  case'investigating':{
+    if(!sees)g.sus=Math.max(0,g.sus-0.03*dt);
+    if(!g.arrived){if(moveTo(g,g.stim,58,dt)){g.arrived=true;g.look=3.5;g.lookA=g.a;bus.emit('arrived',{g:g.id,kind:g.stim.kind,x:R(g.stim.x),y:R(g.stim.y)})}}
+    else{g.look-=dt;g.want=g.lookA+Math.sin((3.5-g.look)*1.8)*1.4;if(g.look<=0)setState(g,'returning','found nothing')}
+    break}
+  case'alert':{
+    if(sees){
+      const t={x:p.x,y:p.y};
+      if(clearWide(g,t)){g.path=[t];g.goal=t;follow(g,95,dt)}else moveTo(g,t,95,dt);
+      if(dist(g,p)<17&&!S.caught)bus.emit('caught',{g:g.id});
+    }else{
+      g.lost+=dt;
+      if(!g.arrived){if(moveTo(g,g.lastSeen,90,dt)){g.arrived=true;g.lookA=g.a;g.look=0}}
+      else{g.look+=dt;g.want=g.lookA+Math.sin(g.look*2)*1.6}
+      if(g.lost>9){setState(g,'returning','lost the trail');g.sus=0.3}
+    }
+    break}
+  case'returning':{
+    g.sus=Math.max(0,g.sus-0.08*dt);
+    const w=g.route[g.wi];if(moveTo(g,{x:w[0],y:w[1]},48,dt))setState(g,'calm','back on route');
+    break}
+  }
+  const rate=g.state==='alert'?6:3.5,d=diff(g.a,g.want);
+  g.a+=Math.max(-rate*dt,Math.min(rate*dt,d));
+}
+
+const keys=new Set(),pad={run:false,crouch:false};
+const has=(...c)=>c.some(k=>keys.has(k));
+function updatePlayer(dt){
+  const p=S.p;p.cd=Math.max(0,p.cd-dt);
+  if(S.caught){p.moving=false;return}
+  let dx=(has('KeyD','ArrowRight')?1:0)-(has('KeyA','ArrowLeft')?1:0),dy=(has('KeyS','ArrowDown')?1:0)-(has('KeyW','ArrowUp')?1:0);
+  p.mode=has('KeyC')||pad.crouch?'crouch':has('ShiftLeft','ShiftRight')||pad.run?'run':'walk';
+  p.moving=!!(dx||dy);
+  if(!p.moving)return;
+  const l=Math.hypot(dx,dy),s={walk:70,run:140,crouch:32}[p.mode]*hook.speedMul()*dt;// L1 HOOK
+  dx=dx/l*s;dy=dy/l*s;
+  if(!blocked(p.x+dx,p.y,7))p.x+=dx;
+  if(!blocked(p.x,p.y+dy,7))p.y+=dy;
+  p.stepT-=dt;
+  if(p.stepT<=0){p.stepT=p.mode==='run'?0.28:0.45;if(p.mode!=='crouch')bus.emit('noise',{x:R(p.x),y:R(p.y),loud:p.mode==='run'?3:0.4,kind:p.mode})}
+}
+function updateProj(dt){
+  for(const o of S.proj){o.t+=dt;
+    if(o.t>=o.dur){o.done=true;S.items.push({x:o.x1,y:o.y1});bus.emit('noise',{x:R(o.x1),y:R(o.y1),loud:4,kind:'throw'})}}
+  S.proj=S.proj.filter(o=>!o.done);
+}
+function step(){
+  if(hook.frozen())return;// L1 HOOK: mission won
+  S.tick++;S.t+=DT;
+  updatePlayer(DT);updateProj(DT);perceive();
+  for(const g of S.guards)if(g.alive&&!hook.drive(g,DT))think(g,DT);// L2 HOOK: director orders drive the guard
+  S.rings=S.rings.filter(r=>S.t-r.t<2);
+  bus.emit('tick');
+}
+
+function throwAt(x,y){
+  const p=S.p;if(S.caught)return;
+  const d=Math.hypot(x-p.x,y-p.y);
+  if(d>THROW_R)return bus.emit('throw_refused',{why:'out of range'});
+  if(p.cd>0)return bus.emit('throw_refused',{why:'still recovering'});
+  const m=firstHit(p.x,p.y,x,y),k=m<1?Math.max(0,m-8/d):1,x1=p.x+(x-p.x)*k,y1=p.y+(y-p.y)*k;
+  p.cd=1.2;
+  S.proj.push({x0:p.x,y0:p.y,x1,y1,t:0,dur:Math.max(0.15,Math.hypot(x1-p.x,y1-p.y)/300)});
+  bus.emit('throw',{x:R(x1),y:R(y1)});
+}
+function takeDown(){
+  const p=S.p;if(S.caught)return;
+  let best=null,bd=KILL_R;
+  for(const g of S.guards)if(g.alive){const d=dist(g,p);if(d<bd){bd=d;best=g}}
+  if(!best)return bus.emit('kill_attempt',{ok:false,why:'no guard in reach'});
+  if(seesPt(best,p))return bus.emit('kill_attempt',{ok:false,why:best.id+' is looking at you'});
+  best.alive=false;
+  const b={id:'B'+(S.bodies.length+1),x:best.x,y:best.y,victim:best.id,witnessed:false};S.bodies.push(b);
+  bus.emit('kill',{victim:best.id,body:b.id,x:R(b.x),y:R(b.y)});
+  bus.emit('noise',{x:R(b.x),y:R(b.y),loud:1,kind:'struggle'});
+}
+
+// Checklist observers: plain bus subscribers, same as any later layer would be.
+const checks=[
+ ['Walk slowly behind a guard','nothing happens'],
+ ['Run nearby','a guard hears and turns to look'],
+ ['Stand in a vision cone','suspicious, then alert'],
+ ['Throw an object','noise where it lands, a guard goes to check'],
+ ['Take a guard down in view of another','alert, and he calls the others'],
+ ['Take a guard down unseen','nothing until his body is found, then alert']];
+const done=[];
+function tick(i){if(done[i])return;done[i]=S.t;bus.emit('check',{i:i+1,what:checks[i][0]});renderChecks()}
+const behind={},sawFirst={};
+bus.on('reset',()=>{for(const k in behind)delete behind[k];for(const k in sawFirst)delete sawFirst[k]});
+bus.on('tick',()=>{
+  const p=S.p;
+  for(const g of S.guards){
+    if(!g.alive||g.state!=='calm'){behind[g.id]=0;continue}
+    const d=dist(g,p),back=Math.abs(diff(g.a,Math.atan2(p.y-g.y,p.x-g.x)))>1.9;
+    if(p.moving&&p.mode!=='run'&&d<110&&back)behind[g.id]=(behind[g.id]||0)+DT;else if(d>=140)behind[g.id]=0;
+    if(behind[g.id]>=2.5)tick(0);
+  }
+});
+bus.on('heard',e=>{if(e.kind==='run'&&G(e.g).state!=='alert')tick(1)});
+bus.on('state',e=>{
+  if(e.to==='suspicious'&&e.why==='glimpsed player')sawFirst[e.g]=true;
+  if(e.to==='alert'&&e.why==='saw player clearly'&&sawFirst[e.g])tick(2);
+  if(e.to==='calm')sawFirst[e.g]=false;
+});
+bus.on('arrived',e=>{if(e.kind==='throw')tick(3)});
+bus.on('respond',e=>{if(/killed$/.test(e.reason))tick(4)});
+bus.on('body_found',e=>{const b=S.bodies.find(b=>b.id===e.body);if(b&&!b.witnessed)tick(5)});
+
+const log=[],thr={};let logDirty=true;
+function fmt(e){
+  switch(e.type){
+  case'noise':if(e.kind==='walk'||e.kind==='run'){const k='n'+e.kind;if(e.t-(thr[k]??-9)<(e.kind==='walk'?2:1))return null;thr[k]=e.t}
+    return[`noise (${e.x},${e.y}) loud=${e.loud} ${e.kind}`,'mute'];
+  case'heard':{const k='h'+e.g+e.kind;if(e.t-(thr[k]??-9)<1.5)return null;thr[k]=e.t;return[`${e.g} heard ${e.kind} noise (d=${e.d})`,'mute']}
+  case'state':return[`${e.g} ${e.from} -> ${e.to}: ${e.why}`,stVar[e.to]];
+  case'spot':return[`${e.g} sees player (d=${e.d})`,'sus'];
+  case'lost_sight':return[`${e.g} lost sight of player`,'mute'];
+  case'throw':return[`player throws object -> (${e.x},${e.y})`,'you'];
+  case'throw_refused':return[`throw refused: ${e.why}`,'mute'];
+  case'kill':return[`player takes down ${e.victim} at (${e.x},${e.y})`,'alert'];
+  case'kill_attempt':return e.ok?null:[`take-down failed: ${e.why}`,'mute'];
+  case'kill_witnessed':return[`${e.g} witnessed ${e.victim} go down`,'alert'];
+  case'body_found':return e.known?[`${e.g} notes the body of ${e.victim}: already reported, no call`,'mute']:[`body of ${e.victim} found by ${e.g}`,'alert'];
+  case'call':return[`${e.g} calls for help (radius ${CALL_R}): ${e.reason}`,'alert'];
+  case'respond':return[`${e.g} responds to ${e.from}`,'alert'];
+  case'arrived':return[`${e.g} reached the ${e.kind} spot, looking around`,'inv'];
+  case'caught':return[`${e.g} caught the player`,'alert'];
+  case'check':return[`checklist ${e.i} observed: ${e.what}`,'you'];
+  }
+  return hook.fmt(e);// L1 HOOK
+}
+bus.on('*',e=>{const f=fmt(e);if(!f)return;
+  // L2 HOOK: an identical line repeated within 1 s becomes one counted line.
+  if(hook.dedupeLog())for(const l of log){if(e.t-l.t>1)break;if(l.s===f[0]){l.n=(l.n||1)+1;l.t=e.t;logDirty=true;return}}
+  log.unshift({t:e.t,s:f[0],c:f[1]});if(log.length>150)log.length=150;logDirty=true});
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const $=id=>document.getElementById(id);
+function renderLog(){
+  if(!logDirty)return;logDirty=false;
+  $('log').innerHTML=log.length?log.map(l=>`<li><b>${l.t.toFixed(1)}s</b><i style="background:var(--${l.c})"></i><span>${esc(l.s)}${l.n>1?' x'+l.n:''}</span></li>`).join(''):'<li><b></b><i></i><span>Nothing yet. Move, throw or wait for a guard.</span></li>';
+}
+function renderChecks(){
+  $('checks').innerHTML=checks.map((c,i)=>`<li class="${done[i]!==undefined?'ok':''}"><div>${esc(c[0])}: ${esc(c[1])}<span>${done[i]!==undefined?'observed at '+done[i].toFixed(1)+'s':'not seen yet'}</span></div></li>`).join('');
+  $('ccount').textContent=done.filter(x=>x!==undefined).length+' of 6';
+}
+
+const cv=$('cv'),ctx=cv.getContext('2d');let col={},hover=null;
+function readCols(){const cs=getComputedStyle(document.documentElement);for(const k of['bg','floor','floor2','wall','ink','mute','line','acc','calm','sus','inv','alert','ret','you','body','panel','door','guard','skin','wary'])col[k]=cs.getPropertyValue('--'+k).trim();renderLegend()}
+const themeObs=new MutationObserver(readCols);themeObs.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readCols);
+const sizeObs=new ResizeObserver(()=>{const dpr=devicePixelRatio||1;cv.width=R(cv.clientWidth*dpr);cv.height=R(cv.width*H/W)});sizeObs.observe(cv);
+
+function circle(x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,TAU)}
+function circ(c,x,y,r){c.beginPath();c.arc(x,y,r,0,TAU)}
+function rrect(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r)}
+const isDark=()=>parseInt((col.bg||'#fff').slice(1,3),16)<100;
+const ink=a=>isDark()?`rgba(255,255,255,${a})`:`rgba(0,0,0,${a})`;
+
+/* ---- Graphics: flat floor plan. Floors and walls never change, so they are painted once per size/theme into
+   offscreen canvases; only people, objects and effects are drawn every frame. ---- */
+const STRUCT=16;// walls[0..15] are building walls, the rest are furniture in this order:
+const FURN=['desk','desk','shelf','crates','bench','safe','sofa'];
+const FLOOR={Office:'tile',Storage:'plank',Corridor:'plain',Lounge:'carpet',Workshop:'concrete',Vault:'plate'};
+const TINT={light:{Office:'#f5f1e9',Storage:'#efe8da',Corridor:'#f8f6f2',Lounge:'#f2e6e2',Workshop:'#e8e7e3',Vault:'#e3e8ec'},
+  dark:{Office:'#2c2924',Storage:'#2f2a23',Corridor:'#25221e',Lounge:'#2f2526',Workshop:'#292927',Vault:'#232a31'}};
+let bgFloor=null,bgWalls=null,bgKey='';
+function paintFloor(c,n,x,y,w,h){
+  c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
+  c.fillStyle=TINT[isDark()?'dark':'light'][n];c.fillRect(x,y,w,h);
+  c.strokeStyle=ink(0.07);c.fillStyle=ink(0.07);c.lineWidth=1;
+  const kind=FLOOR[n];
+  if(kind==='tile'){c.beginPath();for(let i=x;i<x+w;i+=30){c.moveTo(i,y);c.lineTo(i,y+h)}for(let j=y;j<y+h;j+=30){c.moveTo(x,j);c.lineTo(x+w,j)}c.stroke()}
+  if(kind==='plank'){c.beginPath();for(let j=y,r=0;j<y+h;j+=18,r++){c.moveTo(x,j);c.lineTo(x+w,j);for(let i=x+(r%2)*45;i<x+w;i+=90){c.moveTo(i,j);c.lineTo(i,j+18)}}c.stroke()}
+  if(kind==='plain'){c.setLineDash([14,12]);c.beginPath();c.moveTo(x,y+h/2);c.lineTo(x+w,y+h/2);c.stroke();c.setLineDash([])}
+  if(kind==='carpet')for(let j=y+4;j<y+h;j+=8)for(let i=x+4+(j/8%2)*4;i<x+w;i+=8)c.fillRect(i,j,1.2,1.2);
+  if(kind==='concrete'){let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+    for(let i=0;i<w*h/180;i++)c.fillRect(x+rnd()*w,y+rnd()*h,1.5,1.5);
+    c.beginPath();for(let i=x+100;i<x+w;i+=100){c.moveTo(i,y);c.lineTo(i,y+h)}for(let j=y+110;j<y+h;j+=110){c.moveTo(x,j);c.lineTo(x+w,j)}c.stroke()}
+  if(kind==='plate'){c.beginPath();for(let j=y+5;j<y+h;j+=10)for(let i=x+5;i<x+w;i+=10){const d=((i+j)/10)%2?1:-1;c.moveTo(i-2,j-2*d);c.lineTo(i+2,j+2*d)}c.stroke();
+    c.strokeStyle=ink(0.12);c.beginPath();for(let i=x+60;i<x+w;i+=60){c.moveTo(i,y);c.lineTo(i,y+h)}for(let j=y+60;j<y+h;j+=60){c.moveTo(x,j);c.lineTo(x+w,j)}c.stroke()}
+  c.restore();
+}
+function paintFurn(c,kind,[x,y,w,h]){
+  const dk=isDark(),edge=dk?'#0f0e0c':'#2a2622';
+  const fill={desk:dk?'#6b5640':'#c9a77c',shelf:dk?'#4f5964':'#9aa4ae',crates:dk?'#6d5536':'#c39a62',bench:dk?'#5a6168':'#a2a9b0',safe:dk?'#48525d':'#7d8894',sofa:dk?'#6e4444':'#b57b74'}[kind];
+  c.lineWidth=1.5;c.strokeStyle=edge;c.fillStyle=fill;
+  if(kind==='desk'){
+    // Chair drawn inside the 7px no-walk margin so it never looks walkable when it isn't.
+    rrect(c,x+w/2-7,y+h-2,14,8,3);c.fillStyle=dk?'#3d3a36':'#77706a';c.fill();c.stroke();
+    rrect(c,x,y,w,h,3);c.fillStyle=fill;c.fill();c.stroke();
+    c.fillStyle=edge;c.fillRect(x+w/2-10,y+5,20,4);c.strokeRect(x+6,y+h-12,14,7);
+  }else if(kind==='shelf'){
+    c.fillRect(x,y,w,h);c.strokeRect(x,y,w,h);c.beginPath();
+    if(h>w){for(let j=y+h/5;j<y+h;j+=h/5){c.moveTo(x,j);c.lineTo(x+w,j)}c.moveTo(x+w/2,y);c.lineTo(x+w/2,y+h)}
+    else{for(let i=x+w/5;i<x+w;i+=w/5){c.moveTo(i,y);c.lineTo(i,y+h)}c.moveTo(x,y+h/2);c.lineTo(x+w,y+h/2)}
+    c.stroke();
+  }else if(kind==='crates'){
+    const n=Math.max(1,Math.round(w/h)),s=w/n;
+    for(let i=0;i<n;i++){const cx=x+i*s;c.fillStyle=fill;c.fillRect(cx,y,s,h);c.strokeRect(cx+0.5,y+0.5,s-1,h-1);c.beginPath();c.moveTo(cx+3,y+3);c.lineTo(cx+s-3,y+h-3);c.moveTo(cx+s-3,y+3);c.lineTo(cx+3,y+h-3);c.stroke()}
+  }else if(kind==='bench'){
+    rrect(c,x,y,w,h,2);c.fill();c.stroke();
+    c.fillStyle=edge;c.fillRect(x+w-16,y+4,10,12);c.fillRect(x+8,y+h-10,22,3);c.fillRect(x+8,y+h-18,14,3);
+    circ(c,x+w/2,y+h/2,5);c.stroke();
+  }else if(kind==='safe'){
+    c.fillRect(x,y,w,h);c.strokeRect(x,y,w,h);
+    for(let i=0;i<4;i++)for(let j=0;j<3;j++){c.strokeRect(x+3+i*(w-6)/4,y+3+j*(h-6)/3,(w-6)/4,(h-6)/3);c.fillStyle=edge;c.fillRect(x+3+i*(w-6)/4+(w-6)/8-1,y+3+j*(h-6)/3+(h-6)/6-1,2,2)}
+  }else if(kind==='sofa'){
+    rrect(c,x,y,w,h,6);c.fill();c.stroke();
+    c.fillStyle=ink(0.12);c.fillRect(x+3,y+3,w-6,7);
+    c.beginPath();c.moveTo(x+10,y+10);c.lineTo(x+10,y+h);c.moveTo(x+w-10,y+10);c.lineTo(x+w-10,y+h);
+    for(let i=x+10+(w-20)/3;i<x+w-10;i+=(w-20)/3){c.moveTo(i,y+10);c.lineTo(i,y+h-3)}c.stroke();
+  }
+}
+function buildBg(){
+  const k=cv.width/W,mk=()=>{const o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;const c=o.getContext('2d');c.setTransform(k,0,0,k,0,0);return[o,c]};
+  let c;[bgFloor,c]=mk();c.fillStyle=col.floor;c.fillRect(0,0,W,H);
+  for(const[n,x,y,w,h]of rooms)paintFloor(c,n,x,y,w,h);
+  [bgWalls,c]=mk();c.fillStyle=col.wall;for(const w of walls.slice(0,STRUCT))c.fillRect(...w);
+  walls.slice(STRUCT).forEach((w,i)=>paintFurn(c,FURN[i],w));
+}
+function roomLabels(fs){
+  ctx.font=`700 ${fs*0.8}px "Schibsted Grotesk",sans-serif`;ctx.textBaseline='middle';
+  for(const[n,x,y,w,h]of rooms){
+    const t=n.toUpperCase(),tw=ctx.measureText(t).width+12,rt=n==='Corridor',lx=rt?x+w-8-tw:x+8,ly=y+h-8-fs;
+    ctx.fillStyle=col.panel;ctx.globalAlpha=0.85;rrect(ctx,lx,ly,tw,fs,fs/2);ctx.fill();ctx.globalAlpha=1;
+    ctx.fillStyle=col.mute;ctx.textAlign='left';ctx.fillText(t,lx+6,ly+fs/2+1);
+  }
+  ctx.textBaseline='alphabetic';
+}
+function drawGuardAt(c,g,fs){
+  const sc=col[stVar[g.state]],ca=Math.cos(g.a),sa=Math.sin(g.a);
+  c.fillStyle=sc;c.beginPath();c.moveTo(g.x+ca*17,g.y+sa*17);c.lineTo(g.x+Math.cos(g.a+0.5)*10,g.y+Math.sin(g.a+0.5)*10);c.lineTo(g.x+Math.cos(g.a-0.5)*10,g.y+Math.sin(g.a-0.5)*10);c.fill();
+  c.strokeStyle=sc;c.lineWidth=3;circ(c,g.x,g.y,10);c.stroke();
+  c.fillStyle=col.guard;circ(c,g.x,g.y,8.5);c.fill();
+  if(g.sus>0.01&&g.state!=='alert'){c.strokeStyle=sc;c.lineWidth=2;c.beginPath();c.arc(g.x,g.y,14.5,-Math.PI/2,-Math.PI/2+TAU*g.sus);c.stroke()}
+  if(!fs)return;
+  c.textAlign='center';c.fillStyle=col.ink;c.font=`700 ${fs}px "Schibsted Grotesk",sans-serif`;c.fillText(g.id,g.x,g.y-19);
+  const mark=g.state==='alert'?'!':g.state==='suspicious'||g.state==='investigating'?'?':'';
+  if(mark){c.fillStyle=sc;c.font=`800 ${fs*1.35}px "Schibsted Grotesk",sans-serif`;c.fillText(mark,g.x,g.y-19-fs*1.05)}
+  c.fillStyle=sc;c.font=`600 ${fs*0.85}px "Schibsted Grotesk",sans-serif`;c.fillText(g.state,g.x,g.y+18+fs*0.7);
+}
+function drawPlayerAt(c,x,y,mode,skin){
+  if(skin==='guard'){c.fillStyle=col.guard;circ(c,x,y,8.5);c.fill();c.strokeStyle=col.you;c.lineWidth=2;circ(c,x,y,9.5);c.stroke();return}
+  const r=mode==='crouch'?7:9.5;
+  c.fillStyle=col.you;c.strokeStyle=col.panel;c.lineWidth=1.5;
+  c.beginPath();c.moveTo(x,y-r);c.lineTo(x+r,y);c.lineTo(x,y+r);c.lineTo(x-r,y);c.closePath();c.fill();c.stroke();
+  if(mode==='crouch'){c.strokeStyle=col.you;c.setLineDash([2,2]);c.beginPath();c.moveTo(x,y-12);c.lineTo(x+12,y);c.lineTo(x,y+12);c.lineTo(x-12,y);c.closePath();c.stroke();c.setLineDash([])}
+}
+function drawBodyAt(c,x,y,look){
+  c.fillStyle=look==='stripped'?col.skin:col.guard;c.strokeStyle=col.panel;c.lineWidth=1.5;
+  c.beginPath();c.ellipse(x,y,12,6.5,0.35,0,TAU);c.fill();c.stroke();
+  c.fillStyle=col.skin;circ(c,x+Math.cos(0.35)*11,y+Math.sin(0.35)*11,4);c.fill();c.stroke();
+}
+// Legend entries: [label, draw(c, x, y), visible?]. Upper layers push their own.
+const legend=[
+ ['You',(c,x,y)=>drawPlayerAt(c,x,y,'walk')],
+ ['You, crouching (silent)',(c,x,y)=>drawPlayerAt(c,x,y,'crouch')],
+ ['Guard, calm (notch = facing)',(c,x,y)=>drawGuardAt(c,{x,y,a:0,state:'calm',sus:0})],
+ ['Guard, suspicious or investigating: ?',(c,x,y)=>{drawGuardAt(c,{x,y:y+3,a:0,state:'suspicious',sus:0.5});c.fillStyle=col.sus;c.font='800 13px sans-serif';c.textAlign='center';c.fillText('?',x+15,y-3)}],
+ ['Guard, alert: !',(c,x,y)=>{drawGuardAt(c,{x,y:y+3,a:0,state:'alert',sus:1});c.fillStyle=col.alert;c.font='800 13px sans-serif';c.textAlign='center';c.fillText('!',x+15,y-3)}],
+ ['Guard taken down',(c,x,y)=>drawBodyAt(c,x-3,y)],
+ ['Thrown object',(c,x,y)=>{c.fillStyle=col.panel;c.strokeStyle=col.ink;c.lineWidth=1.5;circ(c,x,y,4);c.fill();c.stroke()}],
+ ['Noise ring',(c,x,y)=>{c.strokeStyle=col.acc;c.lineWidth=2;circ(c,x,y,9);c.stroke()}],
+ ['Vision cone',(c,x,y)=>{c.fillStyle=col.calm;c.globalAlpha=0.25;c.beginPath();c.moveTo(x-12,y);c.arc(x-12,y,26,-0.5,0.5);c.fill();c.globalAlpha=1}]];
+function renderLegend(){
+  const el=$('legend');if(!el)return;const dpr=devicePixelRatio||1;
+  el.innerHTML='';
+  for(const[label,fn,show]of legend){
+    if(show&&!show())continue;
+    const li=document.createElement('li'),c=document.createElement('canvas');
+    c.width=44*dpr;c.height=30*dpr;c.style.width='44px';c.style.height='30px';
+    const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);fn(x,22,15);
+    li.append(c,document.createTextNode(label));el.append(li);
+  }
+}
+function draw(){
+  const k=cv.width/W;if(!k)return;
+  const scale=cv.clientWidth/W,fs=Math.min(26,Math.max(12,11/scale));
+  const key=cv.width+'|'+col.bg;if(key!==bgKey){bgKey=key;buildBg()}
+  ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.setLineDash([]);ctx.drawImage(bgFloor,0,0);
+  ctx.setTransform(k,0,0,k,0,0);
+  hook.drawFloor();// L1 HOOK
+  // Furniture before the dark shade so dark rooms dim it too; cones after the shade so they stay readable.
+  ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(bgWalls,0,0);ctx.setTransform(k,0,0,k,0,0);
+  hook.drawShade();// L1 HOOK
+  const live=S.guards.filter(g=>g.alive);
+  if(cfg.hear){ctx.setLineDash([5,6]);ctx.lineWidth=1.2;for(const g of live){ctx.strokeStyle=col[stVar[g.state]];ctx.globalAlpha=0.55;circle(g.x,g.y,g.hear);ctx.stroke()}ctx.setLineDash([]);ctx.globalAlpha=1}
+  if(cfg.cones)for(const g of live){
+    const[Rg,half]=vis(g),n=36;ctx.beginPath();ctx.moveTo(g.x,g.y);
+    for(let i=0;i<=n;i++){const a=g.a-half+2*half*i/n,L=hook.coneLen(g,a,Rg),ex=g.x+Math.cos(a)*L,ey=g.y+Math.sin(a)*L,t=firstHit(g.x,g.y,ex,ey);ctx.lineTo(g.x+(ex-g.x)*t,g.y+(ey-g.y)*t)}
+    ctx.closePath();ctx.fillStyle=col[stVar[g.state]];ctx.globalAlpha=g.seeing?0.32:0.18;ctx.fill();ctx.globalAlpha=1;
+  }
+  if(cfg.rings)for(const r of S.rings){const a=(S.t-r.t)/2;ctx.globalAlpha=(1-a)*0.8;ctx.strokeStyle=r.r>=100?col.acc:col.mute;ctx.lineWidth=2;circle(r.x,r.y,Math.max(3,r.r*(0.25+0.75*Math.min(1,a*2))));ctx.stroke()}
+  ctx.globalAlpha=1;
+  hook.drawWalls();// L1 HOOK
+  roomLabels(fs);
+  ctx.fillStyle=col.panel;ctx.strokeStyle=col.ink;ctx.lineWidth=1.5;for(const o of S.items){circle(o.x,o.y,4);ctx.fill();ctx.stroke()}
+  ctx.textAlign='center';
+  for(const b of S.bodies){drawBodyAt(ctx,b.x,b.y,hook.bodyLook(b));ctx.fillStyle=col.mute;ctx.font=`600 ${fs*0.85}px "Schibsted Grotesk",sans-serif`;ctx.textAlign='center';ctx.fillText(b.victim+' down',b.x,b.y+12+fs)}
+  for(const o of S.proj){const t=o.t/o.dur,x=o.x0+(o.x1-o.x0)*t,y=o.y0+(o.y1-o.y0)*t-Math.sin(t*Math.PI)*20;ctx.fillStyle=col.panel;ctx.strokeStyle=col.ink;circle(x,y,4);ctx.fill();ctx.stroke()}
+  for(const g of live)drawGuardAt(ctx,g,fs);
+  const p=S.p;
+  if(hover&&!S.caught){ctx.setLineDash([4,6]);ctx.strokeStyle=col.you;ctx.lineWidth=1.2;ctx.globalAlpha=0.7;circle(p.x,p.y,THROW_R);ctx.stroke();
+    if(Math.hypot(hover.x-p.x,hover.y-p.y)<=THROW_R){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(hover.x,hover.y);ctx.stroke()}ctx.setLineDash([]);ctx.globalAlpha=1}
+  ctx.globalAlpha=hook.playerAlpha();// L1 HOOK
+  drawPlayerAt(ctx,p.x,p.y,p.mode,hook.playerSkin());// L1 HOOK
+  ctx.globalAlpha=1;hook.drawTop();// L1 HOOK
+  ctx.fillStyle=col.ink;ctx.font=`700 ${fs}px "Schibsted Grotesk",sans-serif`;ctx.textAlign='center';ctx.fillText('you',p.x,p.y-15);
+  if(S.caught){ctx.fillStyle=col.panel;ctx.globalAlpha=0.9;ctx.fillRect(W/2-220,H/2-40,440,80);ctx.globalAlpha=1;ctx.fillStyle=col.alert;ctx.font=`700 ${Math.max(26,fs*1.6)}px "Schibsted Grotesk",sans-serif`;ctx.fillText('Caught by '+S.caught,W/2,H/2+2);ctx.fillStyle=col.mute;ctx.font=`${fs}px "Schibsted Grotesk",sans-serif`;ctx.fillText('Press Reset to start again',W/2,H/2+26)}
+  hook.drawOver();// L1 HOOK
+}
+
+let lastStat='';
+function stat(){const s=`t ${S.t.toFixed(1)}s · ${cfg.speed}x · ${cfg.paused?'paused':{walk:'walking',run:'running',crouch:'crouching'}[S.p.mode]}`;if(s!==lastStat){$('stat').textContent=s;lastStat=s}}
+let last=performance.now(),acc=0;
+function frame(now){
+  const real=Math.min(0.1,(now-last)/1000);last=now;
+  if(!cfg.paused){acc+=real*cfg.speed;while(acc>=DT){step();acc-=DT}}
+  draw();renderLog();stat();requestAnimationFrame(frame);
+}
+
+function syncUI(){
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.s===cfg.speed)));
+  $('bPause').setAttribute('aria-pressed',String(cfg.paused));$('bPause').textContent=cfg.paused?'Resume':'Pause';
+  $('tCones').checked=cfg.cones;$('tHear').checked=cfg.hear;$('tRings').checked=cfg.rings;
+}
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{cfg.speed=+b.dataset.s;syncUI()}));
+$('bPause').addEventListener('click',()=>{cfg.paused=!cfg.paused;syncUI()});
+$('bStep').addEventListener('click',()=>{cfg.paused=true;syncUI();step()});
+$('bReset').addEventListener('click',()=>{reset();acc=0});
+for(const[id,k]of[['tCones','cones'],['tHear','hear'],['tRings','rings']])$(id).addEventListener('change',e=>{cfg[k]=e.target.checked});
+
+const GAME=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight','KeyC','KeyE','Space']);
+addEventListener('keydown',e=>{
+  if(!GAME.has(e.code)||e.ctrlKey||e.metaKey||e.altKey)return;
+  e.preventDefault();
+  if((e.code==='KeyE'||e.code==='Space')&&!e.repeat&&!hook.inputLocked()&&!hook.interact())takeDown();// L1 HOOK: interact first; L2 HOOK: locked after win or caught
+  keys.add(e.code);
+});
+addEventListener('keyup',e=>keys.delete(e.code));
+addEventListener('blur',()=>keys.clear());
+const toWorld=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}};
+cv.addEventListener('pointermove',e=>{hover=toWorld(e)});
+cv.addEventListener('pointerleave',()=>{hover=null});
+cv.addEventListener('pointerdown',e=>{if(e.button)return;const w=toWorld(e);hover=w;throwAt(w.x,w.y)});
+document.querySelectorAll('#pad [data-k]').forEach(b=>{
+  const k=b.dataset.k,off=()=>keys.delete(k);
+  b.addEventListener('pointerdown',e=>{e.preventDefault();keys.add(k)});
+  for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,off);
+});
+for(const[id,k]of[['pRun','run'],['pCrouch','crouch']])$(id).addEventListener('click',()=>{pad[k]=!pad[k];if(pad[k]){const o=k==='run'?'crouch':'run';pad[o]=false;$(o==='run'?'pRun':'pCrouch').setAttribute('aria-pressed','false')}$(id).setAttribute('aria-pressed',String(pad[k]))});
+$('pKill').addEventListener('click',()=>{if(!hook.inputLocked()&&!hook.interact())takeDown()});// L1 HOOK, L2 HOOK
+
+/* ===================== LAYER 1: objects and side effects =====================
+   Listens and emits on the bus; touches layer 0 only through the `hook` points marked "L1 HOOK".
+   Each feature below is its own section with its own switch. Master switch off = every hook
+   at its default = layer 0. */
+const LAYER1_ENABLED=true;
+const L1={on:LAYER1_ENABLED,keys:new Set()};
+const feats=[],F={};
+function feature(id,label,help,checks){const f={id,label,help,checks,done:[],on:true};feats.push(f);F[id]=f;return f}
+const on=id=>L1.on&&F[id].on;
+const rectDist=(pt,[x,y,w,h])=>Math.hypot(Math.max(x-pt.x,0,pt.x-x-w),Math.max(y-pt.y,0,pt.y-y-h));
+const roomAt=pt=>rooms.find(([,x,y,w,h])=>pt.x>=x&&pt.x<=x+w&&pt.y>=y&&pt.y<=y+h)?.[0];
+const fsz=()=>Math.min(26,Math.max(12,11/(cv.clientWidth/W)));
+function tag(t,x,y,c,wt=600){ctx.fillStyle=c||col.mute;ctx.font=`${wt} ${fsz()*0.85}px "Schibsted Grotesk",sans-serif`;ctx.textAlign='center';ctx.fillText(t,x,y)}
+
+// Icons take a context and a point so the same code draws the map and the legend.
+const pulse=()=>0.5+0.5*Math.sin(performance.now()/380);
+function padlock(c,x,y){c.strokeStyle=col.ink;c.lineWidth=1.8;c.beginPath();c.arc(x,y-2.5,3,Math.PI,0);c.stroke();c.fillStyle=col.sus;c.fillRect(x-4.5,y-2.5,9,7);c.lineWidth=1.2;c.strokeRect(x-4.5,y-2.5,9,7)}
+function paintDoor(c,d,st){
+  const[x,y,w,h]=d.r;
+  if(st==='closed'||st==='locked'){
+    c.fillStyle=col.door;c.fillRect(x,y,w,h);c.strokeStyle=ink(0.35);c.lineWidth=1;c.strokeRect(x+2.5,y+2.5,w-5,h-5);
+    if(st==='locked'){c.strokeStyle=col.alert;c.lineWidth=2;c.strokeRect(x+1,y+1,w-2,h-2);padlock(c,d.c.x,d.c.y)}
+    return;
+  }
+  const len=d.horiz?w:h,hx=d.horiz?x:x+w/2,hy=d.horiz?y+h/2:y,a=d.horiz?-Math.PI/2:0;
+  if(st==='leftopen'){c.save();c.shadowColor=col.inv;c.shadowBlur=14;c.strokeStyle=col.inv;c.globalAlpha=0.55;c.lineWidth=5;c.strokeRect(x-2,y-2,w+4,h+4);c.restore()}
+  c.strokeStyle=ink(0.35);c.lineWidth=1;c.setLineDash([3,4]);c.beginPath();c.arc(hx,hy,len,a,a+Math.PI/2);c.stroke();c.setLineDash([]);
+  c.strokeStyle=st==='leftopen'?col.inv:col.door;c.lineWidth=4;c.lineCap='round';
+  c.beginPath();c.moveTo(hx,hy);c.lineTo(hx+Math.cos(a)*len,hy+Math.sin(a)*len);c.stroke();c.lineCap='butt';
+  c.fillStyle=col.ink;circ(c,hx,hy,2.2);c.fill();
+}
+function iconCard(c,x,y,glow){
+  if(glow){const p=pulse();c.strokeStyle=col.calm;c.globalAlpha=0.6*(1-p);c.lineWidth=2;circ(c,x,y,9+6*p);c.stroke();c.globalAlpha=1}
+  c.fillStyle=col.calm;rrect(c,x-7,y-4.5,14,9,2);c.fill();c.fillStyle='#fff';c.fillRect(x-7,y-2.5,14,2);c.fillStyle=col.sus;c.fillRect(x-5,y+0.5,4,3);
+}
+function iconDoc(c,x,y,glow){
+  if(glow){const p=pulse();c.strokeStyle=col.sus;c.globalAlpha=0.7*(1-p);c.lineWidth=2.5;circ(c,x,y,11+7*p);c.stroke();c.globalAlpha=1}
+  c.strokeStyle='#6b4f12';c.lineWidth=1.2;
+  c.fillStyle='#c9952e';c.beginPath();c.moveTo(x-9,y-7);c.lineTo(x-3,y-7);c.lineTo(x-1,y-5);c.lineTo(x+9,y-5);c.lineTo(x+9,y+7);c.lineTo(x-9,y+7);c.closePath();c.fill();c.stroke();
+  c.fillStyle='#fffdf6';c.fillRect(x-6,y-6,12,9);c.strokeRect(x-6,y-6,12,9);
+  c.fillStyle='#e8bd55';c.beginPath();c.moveTo(x-9,y-2);c.lineTo(x+9,y-2);c.lineTo(x+9,y+7);c.lineTo(x-9,y+7);c.closePath();c.fill();c.stroke();
+}
+function iconSwitch(c,x,y,lit){
+  if(lit){c.fillStyle=col.sus;c.globalAlpha=0.25;circ(c,x,y,10);c.fill();c.globalAlpha=1}
+  c.fillStyle='#dedad2';c.strokeStyle='#55514b';c.lineWidth=1.2;rrect(c,x-4.5,y-6.5,9,13,2);c.fill();c.stroke();
+  c.fillStyle=lit?col.sus:'#8f8a83';c.fillRect(x-2,lit?y-4.5:y+0.5,4,4);
+}
+function iconFuse(c,x,y,cut){
+  c.fillStyle='#8b9096';c.strokeStyle='#33373c';c.lineWidth=1.5;rrect(c,x-9,y-10,18,20,2);c.fill();c.stroke();
+  c.fillStyle=cut?col.alert:col.sus;c.beginPath();c.moveTo(x+2,y-8);c.lineTo(x-4,y+1);c.lineTo(x,y+1);c.lineTo(x-2,y+8);c.lineTo(x+4,y-1);c.lineTo(x,y-1);c.closePath();c.fill();
+}
+function iconCabinet(c,x,y,face,open,body){
+  const dk=isDark(),fy=y+face*9;
+  c.fillStyle='rgba(0,0,0,0.25)';c.fillRect(x-11,y-7,26,18);
+  c.fillStyle=dk?'#6a6158':'#4a433c';c.strokeStyle=dk?'#1b1916':'#1f1b18';c.lineWidth=1.5;c.fillRect(x-13,y-9,26,18);c.strokeRect(x-13,y-9,26,18);
+  c.strokeStyle=dk?'#a39888':'#8a8076';c.lineWidth=1;c.beginPath();c.moveTo(x,y-8);c.lineTo(x,y+8);c.stroke();
+  c.fillStyle='#d8d2c8';c.fillRect(x-3,y-1.5,2,3);c.fillRect(x+1,y-1.5,2,3);
+  if(open){c.strokeStyle=dk?'#a39888':'#4a433c';c.lineWidth=2.5;c.beginPath();c.moveTo(x-13,fy);c.lineTo(x-9,fy+face*12);c.moveTo(x+13,fy);c.lineTo(x+9,fy+face*12);c.stroke()}
+  if(body){c.fillStyle=col.alert;circ(c,x+12,y-8,4.5);c.fill();c.strokeStyle=col.panel;c.lineWidth=1.5;c.stroke();c.fillStyle=col.panel;circ(c,x+12,y-8,1.5);c.fill()}
+}
+function iconExit(c,x,y,w,h){
+  const g=isDark()?'#4cc47e':'#2a8f52';
+  c.fillStyle=g;c.globalAlpha=0.14;c.fillRect(x,y,w,h);c.globalAlpha=1;
+  c.strokeStyle=g;c.lineWidth=2;c.setLineDash([5,4]);c.strokeRect(x+1,y+1,w-2,h-2);c.setLineDash([]);
+  const cx=x+w/2,cy=y+h/2;c.fillStyle=g;c.beginPath();c.moveTo(cx-7,cy-4);c.lineTo(cx+7,cy-4);c.lineTo(cx,cy+7);c.closePath();c.fill();c.fillRect(cx-2.5,cy-11,5,8);
+}
+const legend1=(label,feat,fn)=>legend.push([label,fn,()=>on(feat)]);
+
+// E/Space: every feature offers candidates; the nearest wins. A guard in reach always means take-down.
+const actors=[];
+hook.interact=()=>{
+  if(!L1.on||S.caught)return false;
+  const p=S.p;
+  if(S.guards.some(g=>g.alive&&dist(g,p)<KILL_R))return false;
+  let best=null;for(const a of actors)for(const c of a(p))if(!best||c.d<best.d)best=c;
+  if(!best)return false;
+  best.run();return true;
+};
+const fmts=[e=>e.type==='notice'?[`${e.g} notices: ${e.why}`,e.sus>=1?'alert':'sus']:null];
+hook.fmt=e=>{if(!L1.on)return null;for(const f of fmts){const r=f(e);if(r)return r}return null};
+const draws={floor:[],shade:[],walls:[],top:[]};
+hook.drawFloor=()=>{if(L1.on)for(const f of draws.floor)f()};
+hook.drawShade=()=>{if(L1.on)for(const f of draws.shade)f()};
+hook.drawWalls=()=>{if(L1.on)for(const f of draws.walls)f()};
+hook.drawTop=()=>{if(L1.on)for(const f of draws.top)f()};
+function tick1(id,i){const f=F[id];if(!on(id)||f.done[i]!==undefined)return;f.done[i]=S.t;bus.emit('check',{i:`${id}.${i+1}`,what:f.checks[i][0]});renderL1()}
+bus.on('reset',()=>{L1.keys=new Set()});
+// Difficulty tuning, only while Layer 1 is on so the layer-0 numbers stay untouched.
+const TUNE={vis:1.1,sus:1.2,postGuard:'G2',postX:830,postWait:4,postGap:8};
+const tv=()=>L1.on?TUNE.vis:1;
+const postT={};
+bus.on('reset',()=>{for(const k in postT)delete postT[k]});
+bus.on('tick',()=>{
+  if(!L1.on)return;
+  const g=G(TUNE.postGuard);
+  if(!g?.alive||g.state!=='calm'||g.wait>0||Math.abs(g.x-TUNE.postX)>2||Math.abs(g.y-306)>4||S.t-(postT[g.id]??-99)<TUNE.postGap)return;
+  postT[g.id]=S.t;
+  // Reuses layer 0's waypoint wait; wi steps back one because the wait advances it when it ends.
+  g.wi=(g.wi-1+g.route.length)%g.route.length;g.wait=TUNE.postWait;g.waitA=g.a;
+});
+
+/* ---------- 1. Doors ---------- */
+feature('doors','Doors','<kbd>E</kbd> beside a door opens or closes it. Closed doors block movement and sight and muffle sound. Guards open doors on their way and shut the normally closed ones behind them; a normally closed door left open glows orange, and a guard who sees it comes to shut it.',[
+ ['Open a closed door','E beside it; the leaf swings open'],
+ ['Stand behind a closed door in a guard\'s cone','he sees nothing through it'],
+ ['Make noise behind a closed door','a guard hears it muffled, at about half range'],
+ ['Watch a guard reach a closed door','he opens it, walks through and shuts it behind him'],
+ ['Leave a normally closed door open','a guard who sees it gets suspicious, checks it and shuts it']]);
+const DOOR_R=22;
+// Doors sit in the existing wall gaps, so the layer-0 map stays untouched when the layer is off.
+const doorDefs=[
+ ['D1',180,250,60,12,'open'],
+ ['D2',470,100,12,50,'closed'],
+ ['D3',120,350,60,12,'closed'],
+ ['D4',520,350,60,12,'open'],
+ ['D5',800,350,60,12,'closed'],
+ ['D6',660,460,12,50,'closed']];
+let doors=[];
+function syncSolids(){hook.solids=on('doors')?doors.filter(d=>!d.open).map(d=>d.r):[]}
+bus.on('reset',()=>{
+  doors=on('doors')?doorDefs.map(([id,x,y,w,h,normal])=>{
+    const horiz=w>h,c={x:x+w/2,y:y+h/2},o=22+(horiz?h:w)/2;
+    // key/locked are filled in by the lock section; doors only honour them.
+    return{id,r:[x,y,w,h],horiz,normal,open:normal==='open',heldBy:null,checker:null,c,key:null,locked:false,relock:false,
+      sides:horiz?[{x:c.x,y:c.y-o},{x:c.x,y:c.y+o}]:[{x:c.x-o,y:c.y},{x:c.x+o,y:c.y}]}}):[];
+  syncSolids();
+});
+function doorwayClear(d){
+  if(rectDist(S.p,d.r)<7)return false;
+  for(const g of S.guards)if(g.alive&&rectDist(g,d.r)<9)return false;
+  for(const b of S.bodies)if(rectDist(b,d.r)<9)return false;
+  return true;
+}
+function setDoor(d,open,by,why){
+  d.open=open;syncSolids();
+  bus.emit(open?'door_opened':'door_closed',{door:d.id,by,why,x:R(d.c.x),y:R(d.c.y)});
+}
+function guardShut(d,g,why){
+  setDoor(d,false,g.id,why);
+  if(d.key){d.locked=true;bus.emit('door_locked',{door:d.id,by:g.id,why:'locked it again'})}
+}
+const leftOpen=d=>d.open&&d.normal==='closed'&&!d.heldBy;
+// Guards are not collision-checked in layer 0, so "passing a door" = his next path legs cross the door rect.
+function pathCrosses(g,d){
+  const[x,y,w,h]=d.r,r=[x-2,y-2,w+4,h+4],pts=[g,...g.path.slice(0,2)];
+  for(let i=1;i<pts.length;i++)if(hitT(pts[i-1].x,pts[i-1].y,pts[i].x,pts[i].y,r)!==null)return true;
+  return false;
+}
+function useDoor(d){
+  if(d.open){
+    if(!doorwayClear(d))return bus.emit('door_refused',{door:d.id,why:'doorway not clear'});
+    d.heldBy=null;setDoor(d,false,'player');
+    if(d.key&&L1.keys.has(d.key)){d.locked=true;bus.emit('door_locked',{door:d.id,by:'player',why:'locked with the keycard'})}
+    return;
+  }
+  if(d.locked){
+    if(!L1.keys.has(d.key))return bus.emit('door_locked',{door:d.id,by:'player',refused:true,why:`needs the ${d.key} keycard`});
+    d.locked=false;d.heldBy=null;return setDoor(d,true,'player','unlocked with the keycard');
+  }
+  d.heldBy=null;setDoor(d,true,'player');
+}
+actors.push(p=>on('doors')?doors.map(d=>({d:rectDist(p,d.r),run:()=>useDoor(d)})).filter(c=>c.d<DOOR_R):[]);
+bus.on('tick',()=>{
+  if(!on('doors'))return;
+  for(const d of doors){
+    for(const g of S.guards){
+      if(!g.alive||d.open||rectDist(g,d.r)>=DOOR_R||!pathCrosses(g,d))continue;
+      // Guards carry every key.
+      d.relock=d.locked;d.locked=false;d.heldBy=g.id;setDoor(d,true,g.id,'passing through');
+    }
+    if(d.heldBy){
+      const g=G(d.heldBy);
+      if(!g.alive)d.heldBy=null;
+      else if(rectDist(g,d.r)>30&&!pathCrosses(g,d)){
+        if(d.normal==='open')d.heldBy=null;
+        else if(doorwayClear(d)){d.heldBy=null;guardShut(d,g,'closed behind him')}
+        // Someone stands in the doorway and he has walked on: the door stays open and counts as left open.
+        else if(rectDist(g,d.r)>120)d.heldBy=null;
+      }
+    }
+    if(d.checker){
+      const g=G(d.checker);
+      if(!g.alive||!d.open||!((g.state==='suspicious'||g.state==='investigating')&&g.stim?.kind==='door'))d.checker=null;
+    }
+    if(leftOpen(d)&&!d.checker)for(const g of S.guards){
+      if(!g.alive||(g.state!=='calm'&&g.state!=='wary'&&g.state!=='returning')||!seesPt(g,d.c))continue;
+      d.checker=g.id;
+      const side=dist(g,d.sides[0])<dist(g,d.sides[1])?d.sides[0]:d.sides[1];
+      bus.emit('notice',{g:g.id,kind:'door',door:d.id,x:side.x,y:side.y,sus:0.45,why:d.id+' left open'});
+      break;
+    }
+  }
+});
+bus.on('arrived',e=>{
+  if(!on('doors')||e.kind!=='door')return;
+  const g=G(e.g),d=doors.find(d=>d.checker===e.g);
+  if(!d||!d.open||dist(g,d.c)>50||!doorwayClear(d))return;
+  d.checker=null;guardShut(d,g,'found it open');
+});
+fmts.push(e=>{
+  if(!on('doors'))return null;
+  const who=e.by;
+  switch(e.type){
+  case'door_opened':return[`${who} opens ${e.door}${e.why?': '+e.why:''}`,who==='player'?'you':'calm'];
+  case'door_closed':return[`${who} closes ${e.door}${e.why?': '+e.why:''}`,who==='player'?'you':e.why==='found it open'?'inv':'calm'];
+  case'door_refused':return[`${e.door} won't close: ${e.why}`,'mute'];
+  }
+  return null;
+});
+draws.walls.push(()=>{
+  if(!on('doors'))return;
+  const fs=fsz();
+  for(const d of doors){
+    const[x,y,w,h]=d.r;
+    paintDoor(ctx,d,!d.open?(d.locked?'locked':'closed'):leftOpen(d)?'leftopen':'open');
+    tag(d.id,d.horiz?x+w/2:x-fs,d.horiz?y+h+fs:y+h/2+fs*0.3);
+  }
+});
+legend1('Door, closed','doors',(c,x,y)=>paintDoor(c,{r:[x-12,y+4,24,6],horiz:true,c:{x,y:y+7}},'closed'));
+legend1('Door, open (leaf and swing)','doors',(c,x,y)=>paintDoor(c,{r:[x-10,y+9,20,6],horiz:true,c:{x,y:y+12}},'open'));
+legend1('Door left open: a guard will come','doors',(c,x,y)=>paintDoor(c,{r:[x-10,y+9,20,6],horiz:true,c:{x,y:y+12}},'leftopen'));
+const wallsOnlyClear=(a,b)=>walls.every(r=>{const t=hitT(a.x,a.y,b.x,b.y,r);return t===null||t>=1});
+const hidT={};
+bus.on('reset',()=>{for(const k in hidT)delete hidT[k]});
+bus.on('door_opened',e=>{if(e.by==='player')tick1('doors',0)});
+bus.on('tick',()=>{
+  if(!on('doors')||S.caught)return;
+  const p=S.p;
+  for(const g of S.guards){
+    if(!g.alive)continue;
+    const[Rg0,half]=vis(g),Rg=Rg0*tv(),d=dist(g,p);
+    const byDoor=d<=Rg&&Math.abs(diff(g.a,Math.atan2(p.y-g.y,p.x-g.x)))<=half&&wallsOnlyClear(g,p)&&doors.some(o=>!o.open&&hitT(g.x,g.y,p.x,p.y,o.r)!==null);
+    hidT[g.id]=byDoor?(hidT[g.id]||0)+DT:0;
+    if(hidT[g.id]>=1)tick1('doors',1);
+  }
+});
+bus.on('heard',e=>{if(on('doors')){const g=G(e.g);if(doors.some(d=>!d.open&&hitT(g.x,g.y,e.x,e.y,d.r)!==null))tick1('doors',2)}});
+bus.on('door_closed',e=>{if(e.why==='closed behind him')tick1('doors',3);if(e.why==='found it open')tick1('doors',4)});
+
+/* ---------- 2. Lock and keycard (needs doors) ---------- */
+feature('lock','Lock and keycard','D5 (Vault, from the Corridor) is locked. Walk over the keycard in the Office, or press <kbd>E</kbd> beside it. With it, <kbd>E</kbd> unlocks D5, and closing D5 locks it again. Guards carry every key.',[
+ ['Try the locked door','it stays shut without the keycard'],
+ ['Pick up the keycard','in the Office, by the desk'],
+ ['Open the locked door with the keycard','it unlocks and swings open']]);
+let card=null;
+bus.on('reset',()=>{
+  card=null;if(!on('lock')||!on('doors'))return;
+  const d=doors.find(d=>d.id==='D5');d.key='vault';d.locked=true;
+  card={x:290,y:124,key:'vault'};
+});
+function takeCard(){L1.keys.add(card.key);bus.emit('key_picked',{key:card.key,x:R(card.x),y:R(card.y)});card=null}
+actors.push(p=>on('lock')&&card&&dist(p,card)<26?[{d:dist(p,card),run:takeCard}]:[]);
+bus.on('tick',()=>{if(on('lock')&&card&&!S.caught&&dist(S.p,card)<12)takeCard()});
+fmts.push(e=>{
+  if(!on('lock'))return null;
+  if(e.type==='door_locked')return e.refused?[`${e.door} is locked: ${e.why}`,'mute']:[`${e.by} locks ${e.door}: ${e.why}`,e.by==='player'?'you':'calm'];
+  if(e.type==='key_picked')return[`player picks up the ${e.key} keycard`,'you'];
+  return null;
+});
+draws.floor.push(()=>{if(on('lock')&&card)iconCard(ctx,card.x,card.y,true)});
+// Carried items ride beside the player as small icons rather than text, so they don't cover the floor below.
+function carried(c,i,fn){c.save();c.translate(S.p.x+16+i*15,S.p.y-12);c.scale(0.7,0.7);fn(c,0,0,false);c.restore()}
+draws.top.push(()=>{if(on('lock')&&L1.keys.size)carried(ctx,0,iconCard)});
+legend1('Door, locked (needs keycard)','lock',(c,x,y)=>paintDoor(c,{r:[x-14,y-4,28,9],horiz:true,c:{x,y}},'locked'));
+legend1('Keycard','lock',(c,x,y)=>iconCard(c,x,y,false));
+bus.on('door_locked',e=>{if(e.refused)tick1('lock',0)});
+bus.on('key_picked',()=>tick1('lock',1));
+bus.on('door_opened',e=>{if(e.why==='unlocked with the keycard')tick1('lock',2)});
+
+/* ---------- 3. Lights ---------- */
+const DARK_VIS=0.4;
+feature('lights','Lights',`<kbd>E</kbd> at a light switch (Office, Lounge, Workshop) darkens or lights that room; <kbd>E</kbd> at the fuse box in Storage cuts the Corridor, Workshop and Vault. Guards see only ${DARK_VIS*100}% as far into a dark room and you are drawn dimmer there. A guard who notices comes to switch it back on.`,[
+ ['Switch a room\'s lights off','the room goes dark'],
+ ['Cut the power at the fuse box','three areas go dark at once'],
+ ['Stand in the dark inside a guard\'s cone','he would see you in the light, but not in the dark'],
+ ['A guard puts the lights back on','he investigates the switch or fuse box, not alert']]);
+const switchDefs=[['Office',165,236],['Lounge',200,376],['Workshop',500,376]];
+let lights=null;
+bus.on('reset',()=>{
+  lights=on('lights')?{
+    sw:switchDefs.map(([zone,x,y])=>({id:'switch:'+zone,zone,x,y,lit:true,repairer:null})),
+    fuse:{id:'fuse',x:932,y:234,zones:['Corridor','Workshop','Vault'],cut:false,repairer:null}}:null;
+});
+const srcOff=s=>s.zones?s.cut:!s.lit;
+const srcZones=s=>s.zones||[s.zone];
+const darkRoom=n=>!!(lights&&n&&(lights.sw.some(s=>s.zone===n&&!s.lit)||(lights.fuse.cut&&lights.fuse.zones.includes(n))));
+const dark=pt=>darkRoom(roomAt(pt));
+hook.visRange=(g,pt,r)=>(r*=tv(),on('lights')&&dark(pt)?r*DARK_VIS:r);
+// Display only: the ray stops at the first dark point beyond dark range, though lit floor past it is still seen.
+hook.coneLen=(g,a,r)=>{r*=tv();if(!on('lights'))return r;for(let s=r*DARK_VIS;s<r;s+=8)if(dark({x:g.x+Math.cos(a)*s,y:g.y+Math.sin(a)*s}))return s;return r};
+hook.playerAlpha=()=>on('lights')&&dark(S.p)?0.4:1;
+function useSource(s,by){
+  s.repairer=null;
+  if(s.zones){s.cut=!s.cut;bus.emit(s.cut?'power_out':'lights_on',{zone:s.zones.join(', '),zones:s.zones,by,power:true})}
+  else{s.lit=!s.lit;bus.emit(s.lit?'lights_on':'lights_off',{zone:s.zone,by})}
+}
+actors.push(p=>on('lights')?[...lights.sw,lights.fuse].map(s=>({d:dist(p,s),run:()=>useSource(s,'player')})).filter(c=>c.d<26):[]);
+bus.on('tick',()=>{
+  if(!on('lights'))return;
+  for(const s of[...lights.sw,lights.fuse]){
+    if(!srcOff(s))continue;
+    if(s.repairer){const g=G(s.repairer);if(g.alive&&(g.state==='suspicious'||g.state==='investigating')&&g.stim?.kind==='lights')continue;s.repairer=null}
+    let best=null,bd=1e9;
+    for(const g of S.guards){
+      if(!g.alive||(g.state!=='calm'&&g.state!=='wary'&&g.state!=='returning'))continue;
+      const d=dist(g,s);
+      if((srcZones(s).includes(roomAt(g))||(d<180&&firstHit(g.x,g.y,s.x,s.y)>=1))&&d<bd){bd=d;best=g}
+    }
+    if(!best)continue;
+    s.repairer=best.id;
+    bus.emit('notice',{g:best.id,kind:'lights',x:s.x,y:s.y,sus:0.35,why:s.zones?'the power is out':s.zone+' went dark'});
+  }
+});
+bus.on('arrived',e=>{
+  if(!on('lights')||e.kind!=='lights')return;
+  const g=G(e.g),s=[...lights.sw,lights.fuse].find(s=>s.repairer===g.id);
+  if(s&&srcOff(s)&&dist(g,s)<40)useSource(s,g.id);
+});
+fmts.push(e=>{
+  if(!on('lights'))return null;
+  switch(e.type){
+  case'lights_off':return[`${e.by} switches the ${e.zone} lights off`,e.by==='player'?'you':'mute'];
+  case'power_out':return[`${e.by} cuts the power: ${e.zone} dark`,e.by==='player'?'you':'mute'];
+  case'lights_on':return[`${e.by} ${e.power?'restores the power':'switches the lights on'}: ${e.zone}`,e.by==='player'?'you':'inv'];
+  }
+  return null;
+});
+const SHADE=()=>isDark()?'rgba(0,0,0,0.66)':'rgba(10,12,24,0.62)';
+draws.shade.push(()=>{
+  if(!on('lights'))return;
+  ctx.fillStyle=SHADE();
+  for(const[n,x,y,w,h]of rooms)if(darkRoom(n))ctx.fillRect(x,y,w,h);
+});
+draws.floor.push(()=>{
+  if(!on('lights'))return;
+  for(const s of lights.sw)iconSwitch(ctx,s.x,s.y,s.lit);
+  iconFuse(ctx,lights.fuse.x,lights.fuse.y,lights.fuse.cut);
+});
+legend1('Light switch, on','lights',(c,x,y)=>iconSwitch(c,x,y,true));
+legend1('Light switch, off','lights',(c,x,y)=>iconSwitch(c,x,y,false));
+legend1('Fuse box','lights',(c,x,y)=>iconFuse(c,x,y,false));
+legend1('Fuse box, power cut','lights',(c,x,y)=>iconFuse(c,x,y,true));
+legend1('Dark room: short vision','lights',(c,x,y)=>{c.fillStyle=TINT[isDark()?'dark':'light'].Office;c.fillRect(x-18,y-11,36,22);c.fillStyle=SHADE();c.fillRect(x-18,y-11,36,22)});
+const darkT={};
+bus.on('reset',()=>{for(const k in darkT)delete darkT[k]});
+bus.on('lights_off',e=>{if(e.by==='player')tick1('lights',0)});
+bus.on('power_out',e=>{if(e.by==='player')tick1('lights',1)});
+bus.on('lights_on',e=>{if(e.by!=='player')tick1('lights',3)});
+bus.on('tick',()=>{
+  if(!on('lights')||S.caught)return;
+  const p=S.p;if(!dark(p))return;
+  for(const g of S.guards){
+    if(!g.alive)continue;
+    const[Rg0,half]=vis(g),Rg=Rg0*tv(),d=dist(g,p);
+    const missed=d<=Rg&&d>Rg*DARK_VIS&&Math.abs(diff(g.a,Math.atan2(p.y-g.y,p.x-g.x)))<=half&&firstHit(g.x,g.y,p.x,p.y)>=1;
+    darkT[g.id]=missed?(darkT[g.id]||0)+DT:0;
+    if(darkT[g.id]>=1)tick1('lights',2);
+  }
+});
+
+/* ---------- 4. Bodies and cabinets ---------- */
+feature('bodies','Bodies and cabinets','Hold <kbd>F</kbd> beside a body to drag it: slow, and the scraping is louder than walking, even crouched. <kbd>E</kbd> beside an empty cabinet while dragging hides the body. A hidden body is never seen; a guard investigating near a cabinet may open it.',[
+ ['Drag a body','slow, and guards nearby hear the scraping'],
+ ['Hide a body in a cabinet','guards can no longer see it'],
+ ['A guard searches a cabinet','while investigating nearby'],
+ ['A guard finds a hidden body','he opens the cabinet: alert, as if found in the open']]);
+GAME.add('KeyF');
+const cabDefs=[['C1',30,384,1],['C2',636,570,-1],['C3',926,570,-1]];
+let cabs=[],drag=null;
+bus.on('reset',()=>{cabs=on('bodies')?cabDefs.map(([id,x,y,face])=>({id,x,y,face,body:null,searched:-99,searcher:null})):[];drag=null});
+hook.speedMul=()=>on('bodies')&&drag?0.45:1;
+function stopDrag(){
+  const d=drag;drag=null;d.b.dragged=false;
+  if(d.moved>2)bus.emit('body_dragged',{body:d.b.id,victim:d.b.victim,moved:R(d.moved),x:R(d.b.x),y:R(d.b.y)});
+}
+function hideIn(c){
+  const b=drag.b;stopDrag();
+  S.bodies.splice(S.bodies.indexOf(b),1);
+  c.body=b;b.x=c.x;b.y=c.y;
+  bus.emit('body_hidden',{body:b.id,victim:b.victim,cabinet:c.id});
+}
+actors.push(p=>on('bodies')&&drag?cabs.filter(c=>!c.body&&dist(p,c)<34).map(c=>({d:dist(p,c)-100,run:()=>hideIn(c)})):[]);
+bus.on('tick',()=>{
+  if(!on('bodies'))return;
+  const p=S.p;
+  if(!drag&&keys.has('KeyF')&&!S.caught){const b=S.bodies.find(b=>dist(b,p)<24);if(b){drag={b,moved:0,noise:0,lx:p.x,ly:p.y};b.dragged=true}}
+  if(drag){
+    if(!keys.has('KeyF')||S.caught)return stopDrag();
+    const b=drag.b,moved=Math.hypot(p.x-drag.lx,p.y-drag.ly),d=dist(b,p);drag.lx=p.x;drag.ly=p.y;
+    if(d>16){
+      const nx=p.x+(b.x-p.x)/d*16,ny=p.y+(b.y-p.y)/d*16;
+      if(!blocked(nx,ny,5)){drag.moved+=Math.hypot(nx-b.x,ny-b.y);b.x=nx;b.y=ny}
+      else if(d>40)return stopDrag();
+    }
+    if(moved>0.01){drag.noise-=DT;if(drag.noise<=0){drag.noise=0.5;bus.emit('noise',{x:R(b.x),y:R(b.y),loud:1.5,kind:'drag'})}}
+  }
+  for(const c of cabs)if(c.searcher){const g=G(c.searcher);if(!g.alive||!((g.state==='suspicious'||g.state==='investigating')&&g.stim?.kind==='cabinet'))c.searcher=null}
+});
+bus.on('arrived',e=>{
+  if(!on('bodies'))return;
+  const g=G(e.g);
+  if(e.kind==='cabinet'){
+    const c=cabs.find(c=>c.searcher===g.id);if(!c||dist(g,c)>40)return;
+    c.searcher=null;c.searched=S.t;const b=c.body;
+    bus.emit('cabinet_searched',{g:g.id,cabinet:c.id,found:!!b});
+    if(b){c.body=null;S.bodies.push(b);g.known.add(b.id);bus.emit('body_found',{g:g.id,body:b.id,victim:b.victim,x:R(b.x),y:R(b.y),where:c.id,known:hook.bodyKnown(b.id)})}
+    return;
+  }
+  if(e.kind==='lights'||e.kind==='door'||e.kind==='disguise'||g.state!=='investigating')return;
+  // One search per cabinet per 20 s, so a single lure can't keep every cabinet under watch.
+  const c=cabs.filter(c=>!c.searcher&&S.t-c.searched>20&&dist(c,g)<170).sort((a,b)=>dist(a,g)-dist(b,g))[0];
+  if(!c)return;
+  c.searcher=g.id;
+  bus.emit('notice',{g:g.id,kind:'cabinet',x:c.x,y:c.y,sus:0.4,why:'checks cabinet '+c.id});
+});
+fmts.push(e=>{
+  if(!on('bodies'))return null;
+  switch(e.type){
+  case'body_dragged':return[`player drags ${e.victim}'s body ${e.moved}px`,'you'];
+  case'body_hidden':return[`player hides ${e.victim}'s body in ${e.cabinet}`,'you'];
+  case'cabinet_searched':return[`${e.g} opens ${e.cabinet}: ${e.found?'a body!':'empty'}`,e.found?'alert':'inv'];
+  }
+  return null;
+});
+draws.floor.push(()=>{
+  if(!on('bodies'))return;
+  for(const c of cabs){
+    const sg=c.searcher&&G(c.searcher),open=S.t-c.searched<2.5||(sg&&dist(sg,c)<35);
+    iconCabinet(ctx,c.x,c.y,c.face,open,!!c.body);tag(c.id,c.x<100?c.x+24:c.x-24,c.y+4);
+  }
+});
+legend1('Cabinet (hide a body, capacity 1)','bodies',(c,x,y)=>iconCabinet(c,x,y,1,false,false));
+legend1('Cabinet with a body inside','bodies',(c,x,y)=>iconCabinet(c,x,y,1,false,true));
+legend1('Cabinet being searched','bodies',(c,x,y)=>iconCabinet(c,x,y-4,1,true,false));
+legend1('Dragging a body','bodies',(c,x,y)=>{drawBodyAt(c,x-8,y+3,null);c.strokeStyle=col.you;c.lineWidth=2;c.beginPath();c.moveTo(x-8,y+3);c.lineTo(x+12,y-4);c.stroke();drawPlayerAt(c,x+12,y-4,'walk')});
+draws.top.push(()=>{
+  if(!on('bodies')||!drag)return;
+  ctx.strokeStyle=col.you;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(S.p.x,S.p.y);ctx.lineTo(drag.b.x,drag.b.y);ctx.stroke();
+});
+bus.on('body_dragged',e=>{if(e.moved>40)tick1('bodies',0)});
+bus.on('body_hidden',()=>tick1('bodies',1));
+bus.on('cabinet_searched',e=>{tick1('bodies',2);if(e.found)tick1('bodies',3)});
+
+/* ---------- 5. Missing guard ---------- */
+const MISSING_AFTER=15;
+feature('missing','Missing guard',`Patrol partners: G1 with G3, G2 with G4. ${MISSING_AFTER}s after a guard goes down (even hidden), his partner notices, walks to the missing guard's last route point, and stays warier for good: hearing +25%.`,[
+ ['Take a guard down and wait','his partner reports him missing'],
+ ['The partner checks the last route point','walks there and looks around']]);
+const partners={G1:'G3',G3:'G1',G2:'G4',G4:'G2'};
+let absent=[];
+bus.on('reset',()=>{absent=[]});
+bus.on('kill',e=>{
+  if(!on('missing'))return;
+  const v=G(e.victim),w=v.route[v.wi];
+  absent.push({victim:v.id,partner:partners[v.id],body:e.body,t:S.t,x:w[0],y:w[1],done:false});
+});
+bus.on('tick',()=>{
+  if(!on('missing'))return;
+  for(const a of absent){
+    if(a.done||S.t-a.t<MISSING_AFTER)continue;
+    const g=G(a.partner);
+    if(!g.alive||g.known.has(a.body)){a.done=true;continue}
+    // A busy partner notices later rather than never.
+    if(g.state==='alert'||g.state==='investigating')continue;
+    a.done=true;g.hear*=1.25;
+    bus.emit('guard_missing',{g:g.id,missing:a.victim,after:R(S.t-a.t),x:a.x,y:a.y});
+    bus.emit('notice',{g:g.id,kind:'missing',x:a.x,y:a.y,sus:0.5,why:a.victim+' is missing'});
+  }
+});
+bus.on('guard_missing',()=>tick1('missing',0));
+bus.on('arrived',e=>{if(on('missing')&&e.kind==='missing')tick1('missing',1)});
+fmts.push(e=>on('missing')&&e.type==='guard_missing'?[`${e.g}: ${e.missing} missing for ${e.after}s, checking his last point (${e.x},${e.y})`,'sus']:null);
+
+/* ---------- 6. Disguise ---------- */
+const CLOSE=80;
+feature('disguise','Disguise','<kbd>E</kbd> beside a body still in the open takes his uniform. Guards then take you for a colleague at a distance; suspicion (dashed ring) builds only when you stay close, run, crouch or take someone down. Finding a stripped body makes every guard warier.',[
+ ['Take a uniform from a body','you are drawn in uniform'],
+ ['Walk past a guard in uniform','he sees you for 2 s and carries on'],
+ ['Linger close or act odd','he gets suspicious and comes to look'],
+ ['Get the disguise blown','he sees through it: alert, and he calls for help']]);
+let dg=null;
+bus.on('reset',()=>{dg={on:false,sus:{},flag:{},raised:{},pass:{},compromised:false}});
+hook.sightMul=()=>on('disguise')&&dg.on?0:L1.on?TUNE.sus:1;
+function takeUniform(b){b.stripped=true;dg.on=true;bus.emit('disguise_on',{from:b.victim,body:b.id})}
+function blow(gid,why){
+  if(!dg.on)return;dg.on=false;const p=S.p;
+  bus.emit('disguise_blown',{g:gid,why});
+  bus.emit('notice',{g:gid,kind:'sight',x:p.x,y:p.y,sus:1,why:'saw through the disguise'});
+}
+actors.push(p=>on('disguise')&&!dg.on?S.bodies.filter(b=>!b.stripped&&!b.dragged&&dist(p,b)<24).map(b=>({d:dist(p,b),run:()=>takeUniform(b)})):[]);
+bus.on('sight',e=>{
+  if(!on('disguise')||!dg.on)return;
+  const p=S.p,odd=(p.mode==='run'&&p.moving)||p.mode==='crouch';
+  let r=(e.d<(dg.compromised?130:CLOSE)?0.3:0)+(odd?0.6:0);
+  if(dg.compromised)r*=2;
+  dg.raised[e.g]=S.tick;
+  if(!r){dg.pass[e.g]=(dg.pass[e.g]||0)+DT;if(dg.pass[e.g]>=2)tick1('disguise',1);return}
+  const s=dg.sus[e.g]=Math.min(1,(dg.sus[e.g]||0)+r*DT);
+  if(s>=1)return blow(e.g,odd?'acting odd in uniform':'stood too close too long');
+  if(s>=0.5&&!dg.flag[e.g]){
+    dg.flag[e.g]=true;
+    bus.emit('disguise_suspected',{g:e.g,why:odd?'colleague acting odd':'colleague he does not recognise up close'});
+    bus.emit('notice',{g:e.g,kind:'disguise',x:p.x,y:p.y,sus:0.5,why:'colleague acting odd'});
+  }
+});
+bus.on('tick',()=>{
+  if(!on('disguise'))return;
+  for(const g of S.guards){
+    if(dg.raised[g.id]===S.tick)continue;
+    dg.pass[g.id]=0;
+    dg.sus[g.id]=Math.max(0,(dg.sus[g.id]||0)-0.05*DT);
+    if(dg.sus[g.id]<0.2)dg.flag[g.id]=false;
+  }
+});
+bus.on('kill_witnessed',e=>{if(on('disguise'))blow(e.g,'saw you take someone down')});
+bus.on('body_found',e=>{
+  if(!on('disguise'))return;
+  const b=S.bodies.find(b=>b.id===e.body);
+  if(!b?.stripped||dg.compromised)return;
+  dg.compromised=true;
+  if(dg.on)bus.emit('disguise_suspected',{g:e.g,why:'found a stripped body: everyone is warier of uniforms'});
+});
+fmts.push(e=>{
+  if(!on('disguise'))return null;
+  switch(e.type){
+  case'disguise_on':return[`player puts on ${e.from}'s uniform`,'you'];
+  case'disguise_suspected':return[`${e.g} suspects the disguise: ${e.why}`,'sus'];
+  case'disguise_blown':return[`${e.g} sees through the disguise: ${e.why}`,'alert'];
+  }
+  return null;
+});
+hook.playerSkin=()=>on('disguise')&&dg.on?'guard':null;
+hook.bodyLook=b=>on('disguise')&&b.stripped?'stripped':null;
+draws.top.push(()=>{
+  if(!on('disguise')||!dg.on)return;
+  for(const g of S.guards){const s=dg.sus[g.id]||0;if(!g.alive||s<0.01)continue;
+    ctx.strokeStyle=col.sus;ctx.lineWidth=2;ctx.setLineDash([3,3]);ctx.beginPath();ctx.arc(g.x,g.y,19,-Math.PI/2,-Math.PI/2+TAU*s);ctx.stroke();ctx.setLineDash([])}
+});
+legend1('You in uniform','disguise',(c,x,y)=>drawPlayerAt(c,x,y,'walk','guard'));
+legend1('Body without uniform','disguise',(c,x,y)=>drawBodyAt(c,x-3,y,'stripped'));
+legend1('Disguise suspicion','disguise',(c,x,y)=>{drawGuardAt(c,{x,y,a:0,state:'calm',sus:0});c.strokeStyle=col.sus;c.lineWidth=2;c.setLineDash([3,3]);c.beginPath();c.arc(x,y,13.5,-Math.PI/2,Math.PI*0.8);c.stroke();c.setLineDash([])});
+bus.on('disguise_on',()=>tick1('disguise',0));
+bus.on('disguise_suspected',()=>tick1('disguise',2));
+bus.on('disguise_blown',()=>tick1('disguise',3));
+
+/* ---------- 7. Mission ---------- */
+feature('mission','Mission','Steal the document from the Vault and escape through the Lounge exit (bottom wall). D5 needs the keycard; D6 from the Workshop is the other way in. Walk over the document or press <kbd>E</kbd> beside it.',[
+ ['Take the document','from the Vault'],
+ ['Escape with the document','through the Lounge exit']]);
+// Exit is a floor zone against the outer wall; the wall itself is untouched so layer 0 stays identical with the layer off.
+const EXIT=[240,560,60,28];
+let ms=null;
+bus.on('reset',()=>{ms={doc:on('mission')?{x:900,y:400}:null,has:false,won:false,spotted:0,downs:0,found:new Set()};renderObj()});
+const inExit=p=>p.x>=EXIT[0]&&p.x<=EXIT[0]+EXIT[2]&&p.y>=EXIT[1];
+function takeDoc(){ms.doc=null;ms.has=true;bus.emit('objective_taken',{item:'document',x:R(S.p.x),y:R(S.p.y)})}
+actors.push(p=>on('mission')&&ms.doc&&dist(p,ms.doc)<26?[{d:dist(p,ms.doc),run:takeDoc}]:[]);
+// Run stats count raw layer-0 events; a disguised player being looked at is not "spotted".
+bus.on('spot',()=>{if(ms&&!(on('disguise')&&dg.on))ms.spotted++});
+bus.on('kill',()=>{if(ms)ms.downs++});
+bus.on('body_found',e=>{if(ms)ms.found.add(e.body)});
+bus.on('caught',()=>renderObj());
+bus.on('tick',()=>{
+  if(!on('mission')||S.caught||ms.won)return;
+  if(ms.doc&&dist(S.p,ms.doc)<12)takeDoc();
+  if(ms.has&&inExit(S.p)){ms.won=true;bus.emit('mission_won',{time:+S.t.toFixed(1),spotted:ms.spotted,takedowns:ms.downs,bodies_found:ms.found.size})}
+  renderObj();
+});
+hook.frozen=()=>on('mission')&&ms.won;
+bus.on('objective_taken',()=>tick1('mission',0));
+bus.on('mission_won',()=>tick1('mission',1));
+fmts.push(e=>{
+  if(!on('mission'))return null;
+  if(e.type==='objective_taken')return['player takes the document','you'];
+  if(e.type==='mission_won')return[`mission won in ${e.time}s: spotted ${e.spotted}, take-downs ${e.takedowns}, bodies found ${e.bodies_found}`,'you'];
+  return null;
+});
+draws.floor.push(()=>{
+  if(!on('mission'))return;
+  iconExit(ctx,...EXIT);
+  if(ms.doc)iconDoc(ctx,ms.doc.x,ms.doc.y,true);
+});
+draws.walls.push(()=>{
+  if(!on('mission'))return;
+  ctx.fillStyle=isDark()?'#4cc47e':'#2a8f52';ctx.fillRect(EXIT[0],588,EXIT[2],12);
+  ctx.fillStyle='#fff';ctx.font=`800 ${fsz()*0.7}px "Schibsted Grotesk",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('EXIT',EXIT[0]+EXIT[2]/2,594.5);ctx.textBaseline='alphabetic';
+});
+draws.top.push(()=>{if(on('mission')&&ms.has)carried(ctx,on('lock')&&L1.keys.size?1:0,iconDoc)});
+const statLine=()=>`${S.t.toFixed(1)}s · spotted ${ms.spotted} · take-downs ${ms.downs} · bodies found ${ms.found.size}`;
+hook.drawOver=()=>{
+  if(!L1.on||!on('mission'))return;
+  const fs=fsz();ctx.textAlign='center';
+  if(ms.won){
+    ctx.fillStyle=col.panel;ctx.globalAlpha=0.94;rrect(ctx,W/2-240,H/2-58,480,116,10);ctx.fill();ctx.globalAlpha=1;
+    ctx.strokeStyle=col.you;ctx.lineWidth=3;ctx.stroke();
+    ctx.fillStyle=col.you;ctx.font=`700 ${Math.max(26,fs*1.6)}px "Schibsted Grotesk",sans-serif`;ctx.fillText('Escaped with the document',W/2,H/2-14);
+    ctx.fillStyle=col.ink;ctx.font=`600 ${fs}px "Schibsted Grotesk",sans-serif`;ctx.fillText(statLine(),W/2,H/2+14);
+    ctx.fillStyle=col.mute;ctx.font=`${fs}px "Schibsted Grotesk",sans-serif`;ctx.fillText('Press Reset to play again',W/2,H/2+38);
+  }else if(S.caught){
+    ctx.fillStyle=col.panel;ctx.globalAlpha=0.9;ctx.fillRect(W/2-220,H/2+44,440,34);ctx.globalAlpha=1;
+    ctx.fillStyle=col.ink;ctx.font=`600 ${fs}px "Schibsted Grotesk",sans-serif`;ctx.fillText(statLine(),W/2,H/2+66);
+  }
+};
+legend1('Document (the objective)','mission',(c,x,y)=>iconDoc(c,x,y,false));
+legend1('Exit (bring the document here)','mission',(c,x,y)=>iconExit(c,x-14,y-11,28,22));
+let objLast='';
+function renderObj(){
+  const show=L1.on&&F.mission.on;$('objsec').hidden=!show;
+  if(!show||!ms)return;
+  const keyNeeded=on('lock')&&on('doors');
+  const steps=[[keyNeeded?'Get the keycard (Office)':'Keycard not needed (lock switched off)',!keyNeeded||L1.keys.has('vault')],['Take the document (Vault)',ms.has],['Reach the Lounge exit',ms.won]];
+  const now=steps.findIndex(x=>!x[1]);
+  const st=ms.won?'escaped':S.caught?'caught':`step ${now+1} of 3`;
+  const html=steps.map((x,i)=>`<li class="${x[1]?'ok':i===now?'now':''}">${esc(x[0])}</li>`).join('')+'|'+
+    [['Time',S.t.toFixed(1)+'s'],['Spotted',ms.spotted],['Take-downs',ms.downs],['Bodies found',ms.found.size]].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')+'|'+st;
+  if(html===objLast)return;objLast=html;
+  const[a,b,c]=html.split('|');$('objsteps').innerHTML=a;$('objrun').innerHTML=b;$('objstat').textContent=c;
+}
+bus.on('key_picked',()=>renderObj());
+
+/* ---------- Layer-1 panel: switches, checklist groups, help ---------- */
+function renderL1(){
+  let n=0,m=0;
+  $('l1groups').innerHTML=feats.filter(f=>f.on).map(f=>{
+    const k=f.done.filter(x=>x!==undefined).length;n+=k;m+=f.checks.length;
+    return`<h3>${esc(f.label)}: ${k} of ${f.checks.length}</h3><ol class="cl1">`+f.checks.map((c,i)=>`<li class="${f.done[i]!==undefined?'ok':''}"><div>${esc(c[0])}: ${esc(c[1])}<span>${f.done[i]!==undefined?'observed at '+f.done[i].toFixed(1)+'s':'not seen yet'}</span></div></li>`).join('')+'</ol>';
+  }).join('');
+  $('ccount1').textContent=n+' of '+m;
+  // Help strings are fixed text in this file, so they go in as HTML for the <kbd> tags.
+  $('help1').innerHTML='<b>Layer 1.</b> '+feats.filter(f=>f.on).map(f=>`<b>${esc(f.label)}:</b> ${f.help}`).join(' ');
+}
+function syncL1UI(){
+  $('tL1').checked=L1.on;$('l1sec').hidden=!L1.on;$('help1').hidden=!L1.on;$('l1feats').hidden=!L1.on;
+  for(const f of feats)$('tf-'+f.id).checked=f.on;
+  $('tf-lock').disabled=!F.doors.on;
+  renderL1();renderLegend();renderObj();
+}
+$('l1feats').innerHTML=feats.map(f=>`<label><input type="checkbox" id="tf-${f.id}" checked> ${esc(f.label)}</label>`).join('');
+for(const f of feats)$('tf-'+f.id).addEventListener('change',e=>{f.on=e.target.checked;syncL1UI();reset();acc=0});
+$('tL1').addEventListener('change',e=>{L1.on=e.target.checked;syncL1UI();reset();acc=0});
+syncL1UI();
+/* =================== end of LAYER 1 =================== */
+/* ===================== LAYER 2: director (5 trigger events) =====================
+   The base rules always react first (shout, call, alert); this adds one order on top, asynchronously, so the game
+   never waits. Flow: trigger brakes -> snapshot with a code-built shortlist -> local server (Claude or mock) ->
+   validator (one retry) -> order executor, else the hard-coded default (nothing).
+   Orders are driven here, outside the base state machine, so base timers (lost the trail, back on route) and
+   minor stimuli can't wipe them; only seeing the intruder or a new body interrupts one. */
+const LAYER2_ENABLED=true;
+const L2={on:LAYER2_ENABLED,mode:'server',url:'http://localhost:8787',force:'',status:'off',inflight:false,run:0,lastCall:-99,
+  causes:new Set(),hist:[],perm:0,calls:0,latSum:0,latN:0,rejects:0,fallbacks:0,skips:0,lastSnap:null,lastAnswer:null,banner:null,
+  known:new Set(),dec:[],decV:0,doorN:{},powerN:0};
+const L2_COOLDOWN=15,L2_PERM_MAX=3,POST_LIFE=60,HOLD_LIFE=30,ORDER_CAP=90;
+// The CLI backend runs Claude Code behind the server and answers slower than a direct API call.
+const l2Timeout=()=>L2.server?.backend==='cli'?15000:5000;
+const TRAITS={G1:'careful, by-the-book',G2:'jumpy, loud',G3:'lazy, curious',G4:'veteran, calm'};
+const ROOM_PT={Office:[380,90],Storage:[700,220],Corridor:[480,306],Lounge:[250,420],Workshop:[420,540],Vault:[800,450]};
+const NEIGH={Office:['Corridor','Storage'],Storage:['Office','Corridor'],Corridor:['Vault','Workshop','Office','Storage','Lounge'],Lounge:['Corridor'],Workshop:['Vault','Corridor'],Vault:['Workshop','Corridor']};
+const roomOf=pt=>roomAt(pt)||rooms.map(r=>[r[0],rectDist(pt,r.slice(1))]).sort((a,b)=>a[1]-b[1])[0][0];
+const P=([x,y])=>({x,y});
+const snap=(x,y)=>{const k=nearestFree(cellOf(x,y));return{x:cx(k),y:cy(k)}};
+function roomPts(n){
+  const[,x,y,w,h]=rooms.find(r=>r[0]===n);
+  const fr=h<120?[[.12,.5],[.38,.5],[.62,.5],[.88,.5]]:[[.25,.3],[.75,.3],[.75,.7],[.25,.7]];
+  return fr.map(([a,b])=>snap(x+w*a,y+h*b)).filter(p=>roomAt(p)===n);
+}
+
+// History: code writes one line per notable event; ranked by weight minus age so old noise drops out first.
+const HIST_W={body_found:5,disguise_blown:5,guard_missing:4,objective_taken:4,disguise_suspected:3,power_out:3,lights_off:2,door_found_open:2};
+const remember=(type,text)=>{if(L2.on)L2.hist.push({t:S.t,type,text})};
+bus.on('notice',e=>{if(e.kind==='door')remember('door_found_open',`${e.g} found ${e.door} left open`)});
+bus.on('lights_off',e=>remember('lights_off',`${e.zone} lights went off`));
+bus.on('power_out',e=>remember('power_out',`power cut: ${e.zone} dark`));
+bus.on('guard_missing',e=>remember('guard_missing',`${e.g} reported ${e.missing} missing`));
+bus.on('disguise_suspected',e=>remember('disguise_suspected',`${e.g} grew suspicious of a colleague in uniform`));
+bus.on('disguise_blown',e=>remember('disguise_blown',`${e.g} saw through an intruder in uniform`));
+bus.on('objective_taken',()=>remember('objective_taken','the document in the Vault is gone'));
+function historyLines(){
+  return L2.hist.map(h=>({...h,score:HIST_W[h.type]-(S.t-h.t)/30})).sort((a,b)=>b.score-a.score).slice(0,6)
+    .sort((a,b)=>a.t-b.t).map(h=>`${R(S.t-h.t)} s ago: ${h.text}`);
+}
+
+/* ---------- World stays changed: one alarm per body, wary end state ---------- */
+hook.bodyKnown=id=>L2.on&&L2.known.has(id);
+hook.endState=(g,to)=>L2.on&&to==='calm'&&L2.known.size?'wary':to;
+function learnBody(id){
+  if(L2.known.has(id))return;L2.known.add(id);
+  for(const g of S.guards)if(g.alive&&g.state==='calm')setState(g,'wary','word of the body is out');
+}
+bus.on('kill_witnessed',e=>{if(L2.on){const b=S.bodies.find(b=>b.victim===e.victim);if(b)learnBody(b.id)}});
+const prevSight=hook.sightMul;
+hook.sightMul=e=>{const m=prevSight(e);return m&&L2.on&&G(e.g)?.state==='wary'?m*1.5:m};
+hook.dedupeLog=()=>L2.on;
+hook.inputLocked=()=>L2.on&&(hook.frozen()||!!S.caught);
+
+/* ---------- Order executor ---------- */
+// An ordered guard is 'investigating' (or stays 'alert'), which keeps layer 1's lights, doors and missing-partner
+// logic from recruiting him and makes layer 0 ignore noises and notices for him.
+function giveOrder(g,o){
+  if(g.l2&&g.l2!==o)g.l2=null;
+  Object.assign(o,{t0:S.t,i:0,look:0,there:false,suspended:false,finished:null,
+    until:S.t+(o.kind==='hold'?HOLD_LIFE:o.kind==='post'||o.kind==='lock'?POST_LIFE:ORDER_CAP)});
+  g.l2=o;g.path=[];g.goal=null;g.lost=0;
+  if(g.state!=='alert')setState(g,'investigating','director order: '+o.label);
+}
+function endOrder(g,why){
+  const o=g.l2;g.l2=null;
+  if(g.alive&&!o.suspended)setState(g,'returning',why);
+}
+function turn(g,dt){const rate=g.state==='alert'?6:3.5,d=diff(g.a,g.want);g.a+=Math.max(-rate*dt,Math.min(rate*dt,d))}
+hook.drive=(g,dt)=>{
+  const o=g.l2;if(!o)return false;
+  if(!L2.on){g.l2=null;return false}
+  if(o.finished||S.t>=o.until){endOrder(g,o.finished||'order time is up');return false}
+  if(o.suspended){
+    if(g.state!=='returning'&&g.state!=='calm'&&g.state!=='wary')return false;
+    o.suspended=false;g.path=[];g.goal=null;
+    setState(g,'investigating','back to his order: '+o.label);
+  }
+  if(g.seeTick===S.tick){o.suspended=true;return false}
+  g.lost=0;if(o.stim)g.stim=o.stim;
+  if(g.state!=='alert')g.sus=Math.max(0,g.sus-0.03*dt);
+  const sp=g.state==='alert'?85:65;
+  switch(o.kind){
+  case'post':case'lock':case'hold':
+    if(!o.there&&(moveTo(g,o.pt,sp,dt)||dist(g,o.pt)<6))o.there=true;
+    if(o.there){o.look+=dt;g.want=o.face+Math.sin(o.look*0.9)*0.9}
+    break;
+  case'sweep':case'search':{
+    const w=o.pts[o.i];
+    if(!w){o.finished='swept the '+o.room;break}
+    if(o.look>0){o.look-=dt;g.want=o.lookA+Math.sin((1.5-o.look)*3)*1.2;if(o.look<=0)o.i++}
+    else if(moveTo(g,w,sp,dt)||dist(g,w)<8){o.look=1.5;o.lookA=g.a}
+    break}
+  case'restore':{
+    const s=o.src;
+    if(!srcOff(s)){o.finished='the lights are back';break}
+    s.repairer=g.id;
+    if(moveTo(g,s,sp,dt)||dist(g,s)<30){useSource(s,g.id);o.finished='restored '+o.what}
+    break}
+  case'cabinets':{
+    const c=o.cabs[o.i];
+    if(!c){o.finished='checked the cabinets in the '+o.room;break}
+    if(moveTo(g,c,sp,dt)||dist(g,c)<30){c.searcher=g.id;bus.emit('arrived',{g:g.id,kind:'cabinet',x:R(c.x),y:R(c.y)});o.i++}
+    break}
+  }
+  turn(g,dt);
+  return true;
+};
+const orderLine=g=>{const o=g.l2;return o?`${o.label}, ${Math.max(0,R(o.until-S.t))} s left${o.suspended?' (interrupted)':''}`:'none'};
+
+/* ---------- Shortlist ---------- */
+// Prefer guards with no order and nearest; a guard who can see the intruder is the base rules' business.
+const pickNear=(pt,ex=[])=>S.guards.filter(g=>g.alive&&!g.seeing&&!ex.includes(g.id)).sort((a,b)=>(!!a.l2-!!b.l2)||dist(a,pt)-dist(b,pt))[0];
+const pickPair=(pt,ex=[])=>S.guards.filter(g=>g.alive&&!g.seeing&&!ex.includes(g.id)).sort((a,b)=>(!!a.l2-!!b.l2)||dist(a,pt)-dist(b,pt)).slice(0,2);
+const tagged=t=>S.guards.some(g=>g.alive&&g.l2?.tag===t);
+const faceTo=(from,to)=>Math.atan2(to[1]-from.y,to[0]-from.x);
+const CATALOGUE={
+  restore(c){
+    if(!on('lights')||!lights)return null;
+    const src=[...lights.sw,lights.fuse].filter(srcOff).sort((a,b)=>dist(a,c.b)-dist(b,c.b))[0];
+    const x=src&&pickNear(src);if(!x)return null;
+    const what=src.zones?'the power at the fuse box':'the '+src.zone+' lights';
+    return{text:`${x.id} restores ${what}`,check:()=>srcOff(src)&&x.alive,
+      apply:()=>(giveOrder(x,{kind:'restore',label:'restore '+what,src,what,stim:{x:src.x,y:src.y,kind:'lights'}}),x)};
+  },
+  post_exit(c){
+    if(!on('mission')||ms.won||tagged('exit'))return null;
+    const pt=snap(270,522),x=pickNear(pt);if(!x)return null;
+    return{text:`${x.id} posts at the exit`,check:()=>x.alive&&!tagged('exit'),
+      apply:()=>(giveOrder(x,{kind:'post',tag:'exit',label:'post at the exit',pt,face:faceTo(pt,ROOM_PT.Lounge),stim:{...pt,kind:'order'}}),x)};
+  },
+  post_doc(c){
+    if(!on('mission')||!ms.doc||ms.has||tagged('doc'))return null;
+    const pt=snap(ms.doc.x-40,ms.doc.y+25),x=pickNear(pt);if(!x)return null;
+    return{text:`${x.id} posts at the document in the Vault`,check:()=>x.alive&&!ms.has&&!tagged('doc'),
+      apply:()=>(giveOrder(x,{kind:'post',tag:'doc',label:'post at the document',pt,face:faceTo(pt,[760,440]),stim:{...pt,kind:'order'}}),x)};
+  },
+  sweep_vault(c){
+    if(tagged('sweep:Vault'))return null;
+    const pair=pickPair(P(ROOM_PT.Vault));if(pair.length<2)return null;
+    return sweepOpt(pair,'Vault',`${pair[0].id} and ${pair[1].id} sweep toward the Vault together`);
+  },
+  cabinets(c){
+    if(!on('bodies')||!cabs.length)return null;
+    const byRoom={};for(const k of cabs)(byRoom[roomOf(k)]??=[]).push(k);
+    const room=Object.keys(byRoom).filter(r=>!tagged('cab:'+r)).sort((a,b)=>Math.min(...byRoom[a].map(k=>dist(k,c.b)))-Math.min(...byRoom[b].map(k=>dist(k,c.b))))[0];
+    if(!room)return null;
+    const list=byRoom[room],x=pickNear(list[0]);if(!x)return null;
+    return{text:`${x.id} checks the cabinets in the ${room}`,check:()=>x.alive,
+      apply:()=>(giveOrder(x,{kind:'cabinets',tag:'cab:'+room,label:'check the cabinets in the '+room,room,cabs:list,stim:{x:list[0].x,y:list[0].y,kind:'cabinet'}}),x)};
+  },
+  lock(c){
+    if(!on('doors'))return null;
+    const d=doors.filter(d=>!d.locked).sort((a,b)=>dist(a.c,c.b)-dist(b.c,c.b))[0];
+    const x=d&&pickNear(d.c,[c.finder]);if(!x)return null;
+    return{text:`${x.id} locks ${d.id} and stands guard there`,permanent:true,lockDoor:d.id,
+      check:()=>!d.locked&&(!d.open||doorwayClear(d))&&x.alive,
+      apply:()=>{
+        if(d.open){d.heldBy=null;setDoor(d,false,x.id,'ordered shut')}
+        // A guard-only key: the player's keycard never opens it, and normal 'closed' makes passing guards relock it.
+        d.locked=true;d.key='guard';d.normal='closed';
+        bus.emit('door_locked',{door:d.id,by:x.id,why:'director order'});
+        const side=dist(x,d.sides[0])<dist(x,d.sides[1])?d.sides[0]:d.sides[1],pt={x:side.x,y:side.y};
+        giveOrder(x,{kind:'lock',label:'guard '+d.id,pt,face:Math.atan2(side.y-d.c.y,side.x-d.c.x),stim:{...pt,kind:'order'}});return x}};
+  },
+  search(c){
+    const occupied=r=>S.guards.some(g=>g.alive&&roomAt(g)===r);
+    const room=NEIGH[c.room].find(r=>!occupied(r))||c.room;
+    if(tagged('sweep:'+room))return null;
+    const x=pickNear(P(ROOM_PT[room]),[c.finder]);if(!x)return null;
+    return{text:`${x.id} searches the ${room}`,check:()=>x.alive,
+      apply:()=>(giveOrder(x,{kind:'search',tag:'sweep:'+room,label:'search the '+room,room,pts:roomPts(room),stim:{x:ROOM_PT[room][0],y:ROOM_PT[room][1],kind:'order'}}),x)};
+  },
+  sweep(c){
+    const room=c.room==='Corridor'?NEIGH.Corridor.find(r=>r!=='Lounge'):'Corridor';
+    if(room==='Vault'||tagged('sweep:'+room))return null;
+    const pair=pickPair(P(ROOM_PT[room]));if(pair.length<2)return null;
+    return sweepOpt(pair,room,`${pair[0].id} and ${pair[1].id} sweep the ${room} together`);
+  },
+};
+// The pair walks the same waypoints in opposite directions, so the room is covered from both ends.
+function sweepOpt(pair,room,text){
+  return{text,check:()=>pair.every(g=>g.alive),
+    apply:()=>{const pts=roomPts(room),st={x:ROOM_PT[room][0],y:ROOM_PT[room][1],kind:'order'};
+      giveOrder(pair[0],{kind:'sweep',tag:'sweep:'+room,label:'sweep the '+room,room,pts,stim:st});
+      giveOrder(pair[1],{kind:'sweep',tag:'sweep:'+room,label:'sweep the '+room,room,pts:pts.slice().reverse(),stim:st});return pair[0]}};
+}
+const PRI={
+  body_found:['sweep','search','cabinets','restore','post_doc','post_exit','lock','sweep_vault'],
+  guard_missing:['search','cabinets','sweep','post_doc','post_exit','sweep_vault','restore','lock'],
+  power_out:['restore','post_doc','sweep_vault','post_exit','search','sweep'],
+  door_open:['lock','search','post_exit','post_doc','sweep'],
+  disguise_suspected:['post_exit','post_doc','sweep','search'],
+};
+function buildOptions(c){
+  let pri=PRI[c.kind];
+  // With most guards already chasing, more chasing adds nothing; positional moves change the plan instead.
+  if(S.guards.filter(g=>g.alive&&g.state==='alert').length>=2)pri=[...new Set([pri[0],'post_doc','post_exit','sweep_vault',...pri])];
+  const out=[];
+  for(const k of pri){if(out.length>=3)break;const o=CATALOGUE[k](c);if(o&&o.check())out.push({kind:k,...o})}
+  out.push({kind:'hold',text:'everyone holds position for 30 s and radios in',check:()=>true,
+    apply:()=>{for(const g of S.guards)if(g.alive&&!g.seeing&&!g.l2)giveOrder(g,{kind:'hold',label:'hold position',pt:{x:g.x,y:g.y},face:g.a,stim:{x:g.x,y:g.y,kind:'order'}});return null}});
+  out.forEach((o,i)=>o.id='o'+(i+1));
+  return out;
+}
+
+// Dry run: can the player still reach the document (unless taken) and the exit? Locked doors are walls unless the
+// player holds (or can still reach) their key; the guard-only lock from an order is always a wall.
+function routesOpen(extraLock){
+  const blockedBy=keys=>doors.filter(d=>(d.locked&&!(d.key&&keys.has(d.key)))||d.id===extraLock);
+  const flood=keys=>{
+    const walls=blockedBy(keys),seen=new Uint8Array(GW*GH),s=nearestFree(cellOf(S.p.x,S.p.y)),q=[s];seen[s]=1;
+    const ok=i=>free[i]&&!walls.some(d=>rectDist({x:cx(i),y:cy(i)},d.r)<8);
+    for(let h=0;h<q.length;h++){const k=q[h],x=k%GW,y=(k/GW)|0;
+      for(const n of[x>0?k-1:-1,x<GW-1?k+1:-1,y>0?k-GW:-1,y<GH-1?k+GW:-1])if(n>=0&&!seen[n]&&ok(n)){seen[n]=1;q.push(n)}}
+    return pt=>!!seen[nearestFree(cellOf(pt.x,pt.y))];
+  };
+  const keys=new Set(L1.keys);let can=flood(keys);
+  if(card&&!keys.has(card.key)&&can(card)){keys.add(card.key);can=flood(keys)}
+  if(!on('mission'))return null;
+  if(ms.doc&&!can(ms.doc))return 'the player could no longer reach the document';
+  if(!can({x:EXIT[0]+EXIT[2]/2,y:EXIT[1]+EXIT[3]/2}))return 'the player could no longer reach the exit';
+  return null;
+}
+function validate(pick,opts){
+  const o=opts.find(o=>o.id===pick);
+  if(!o)return`${pick} is not in the shortlist`;
+  if(!o.check())return`${o.id} preconditions no longer hold`;
+  if(o.permanent&&L2.perm>=L2_PERM_MAX)return'no permanent changes left this mission';
+  if(o.lockDoor)return routesOpen(o.lockDoor);
+  return null;
+}
+
+function snapshot(c,opts,retry){
+  const live=S.guards.filter(g=>g.alive);
+  const nAlert=live.filter(g=>g.state==='alert').length,sees=live.some(g=>g.seeing);
+  const s={trigger:c.kind,cause:c.cause,event:c.event,t:+S.t.toFixed(1),permanent_left:L2_PERM_MAX-L2.perm,history:historyLines(),
+    npcs:live.map(g=>({id:g.id,room:roomOf(g),state:g.state,traits:TRAITS[g.id],order:orderLine(g)})),
+    alert:`${nAlert} of ${live.length} guards alert; ${sees?'a guard can see the intruder right now':'no guard can see the intruder'}`+(on('mission')?`; the document is ${ms.has?'already stolen':'still in the Vault'}`:''),
+    options:opts.map(o=>({id:o.id,kind:o.kind,text:o.text}))};
+  if(retry)s.retry_reason=retry;
+  if(L2.force)s.mock_force=L2.force;
+  return s;
+}
+// Same rule as the server's mock (director/lib.mjs mockPick), for playing without the server.
+function pageMock(s){
+  if(s.mock_force==='invalid')return{pick:'o9',radio:'Testing a bad order.',reason:'mock: forced invalid pick'};
+  const f=s.mock_force&&s.options.find(o=>o.kind===s.mock_force),o=f||s.options.find(o=>o.kind!=='hold')||s.options[0];
+  return{pick:o.id,radio:'All units: '+o.text+'.',reason:'mock (in page): '+(f?'forced '+o.kind:'first non-hold option'),model:'page-mock'};
+}
+// Structured view of a request: the tiny model's input, and what distill/bot.cjs logs for training.
+function situation(s){
+  const live=S.guards.filter(g=>g.alive);
+  const room=t=>rooms.map(r=>[r[0],t.indexOf(r[0])]).filter(r=>r[1]>=0).sort((a,b)=>a[1]-b[1])[0]?.[0]||null;
+  const hist={};for(const h of L2.hist){const e=hist[h.type]??={n:0,age:1e9};e.n++;e.age=Math.min(e.age,+(S.t-h.t).toFixed(1))}
+  const n=f=>live.filter(f).length;
+  return{trigger:s.trigger,t:s.t,room:room(s.event),nLive:live.length,nAlert:n(g=>g.state==='alert'),
+    nBusy:n(g=>g.state==='suspicious'||g.state==='investigating'),nWary:n(g=>g.state==='wary'),nOrdered:n(g=>g.l2),
+    sees:live.some(g=>g.seeing),mission:on('mission'),docTaken:!!ms?.has,powerOut:!!lights?.fuse.cut,
+    lightsOff:lights?lights.sw.filter(x=>!x.lit).length:0,bodiesKnown:L2.known.size,permLeft:s.permanent_left,
+    disguised:!!dg?.on,retry:!!s.retry_reason,hist,
+    guards:S.guards.map(g=>({id:g.id,state:g.alive?g.state:'down',room:g.alive?roomOf(g):null,order:g.alive&&g.l2?g.l2.kind:null,seeing:!!g.seeing})),
+    options:s.options.map((o,i)=>({id:o.id,kind:o.kind,pos:i,guards:o.text.match(/G\d/g)||[],
+      room:o.kind==='post_doc'||o.kind==='sweep_vault'?'Vault':o.kind==='post_exit'?'Lounge':room(o.text)}))};
+}
+const TINY_RADIO={restore:'Get that power back on first.',post_exit:'Take the exit. Nobody leaves.',post_doc:'Stand on the document. Do not move.',
+  sweep_vault:'Pair up, sweep toward the vault.',cabinets:'Open every cabinet in there.',lock:'Lock it down and hold that door.',
+  search:'Check the next room over. Quietly.',sweep:'Pair up and sweep it together.',hold:'Everyone hold position. Eyes open.'};
+function tinyPick(s){
+  const M=window.TinyDirector;if(!M)throw new Error('tiny model not loaded (distill/model.js)');
+  const r=M.pick(situation(s)),o=s.options.find(o=>o.id===r.id);
+  return{pick:r.id,radio:TINY_RADIO[o?.kind]||TINY_RADIO.hold,reason:`tiny model: ${o?.kind} (p=${r.p.toFixed(2)})`,model:'tiny model'};
+}
+async function post(s){
+  const ac=new AbortController(),lim=l2Timeout(),tm=setTimeout(()=>ac.abort(),lim);
+  try{
+    const r=await fetch(L2.url.replace(/\/$/,'')+'/director',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(s),signal:ac.signal});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.error?`${j.error}: ${j.message||''}`:'HTTP '+r.status);
+    return j;
+  }catch(e){throw new Error(e.name==='AbortError'?`timeout after ${lim/1000} s`:e.message.startsWith('Failed to fetch')?'server not reachable':e.message)}
+  finally{clearTimeout(tm)}
+}
+
+function addDec(d){L2.dec.unshift({t:S.t,...d});if(L2.dec.length>40)L2.dec.length=40;L2.decV++;return L2.dec[0]}
+async function direct(c,attempt,retry,dec){
+  const run=L2.run,opts=buildOptions(c),s=snapshot(c,opts,retry);
+  L2.lastSnap=s;L2.inflight=true;L2.calls++;setStatus('thinking');
+  dec.options=s.options.map(o=>`${o.id} ${o.text}`);L2.decV++;
+  bus.emit('director_call',{trigger:c.kind,cause:c.cause,attempt,options:dec.options.join(' | ')});
+  const t0=performance.now();let a=null,err=null;
+  try{a=L2.mode==='mock'?pageMock(s):L2.mode==='tiny'?tinyPick(s):await post(s)}catch(e){err=e.message}
+  const lat=Math.round(performance.now()-t0);
+  L2.inflight=false;setStatus();
+  if(run!==L2.run||!L2.on)return;
+  dec.latency=(dec.latency||0)+lat;
+  if(err)return fallback(c,err,lat,dec);
+  L2.latSum+=lat;L2.latN++;L2.lastAnswer={...a,latency:lat,attempt};
+  Object.assign(dec,{pick:a.pick,radio:a.radio,reason:a.reason});
+  const bad=validate(a.pick,opts);
+  if(bad){
+    L2.rejects++;bus.emit('director_rejected',{cause:c.cause,pick:a.pick,why:bad,attempt,latency:lat});
+    dec.rejected=(dec.rejected?dec.rejected+'; ':'')+`${a.pick}: ${bad}`;
+    if(attempt<2){dec.result='rejected, retrying';L2.decV++;return direct(c,2,`${a.pick} was rejected: ${bad}`,dec)}
+    return fallback(c,'second pick rejected too',lat,dec);
+  }
+  const o=opts.find(o=>o.id===a.pick);
+  if(o.permanent)L2.perm++;
+  const who=o.apply();
+  dec.pick=`${o.id} ${o.text}`;dec.result='executed';L2.decV++;
+  L2.banner={text:`Radio${who?' to '+who.id:''}: “${a.radio}”`,g:who?.id,until:performance.now()+4500};
+  bus.emit('director_order',{trigger:c.kind,cause:c.cause,pick:o.id,kind:o.kind,order:o.text,radio:a.radio,reason:a.reason,latency:lat,attempt,model:a.model});
+  renderDir();
+}
+function fallback(c,why,lat,dec){
+  L2.fallbacks++;dec.result='fallback';dec.why=why;L2.decV++;
+  bus.emit('director_fallback',{cause:c.cause,why,latency:lat});renderDir();
+}
+
+/* ---------- Triggers: one call per cause id, a shared cooldown, one call in flight ---------- */
+function trigger(kind,cause,ctx){
+  if(!L2.on||L2.causes.has(cause))return;
+  L2.causes.add(cause);
+  const why=hook.frozen()||S.caught?'mission is over':L2.inflight?'another call is in flight'
+    :S.t-L2.lastCall<L2_COOLDOWN?`shared cooldown, ${(L2_COOLDOWN-(S.t-L2.lastCall)).toFixed(1)} s left`:null;
+  if(why){L2.skips++;bus.emit('director_skipped',{trigger:kind,cause,why});addDec({trigger:kind,cause,event:ctx.event,result:'skipped',why});renderDir();return}
+  L2.lastCall=S.t;
+  direct({...ctx,kind,cause},1,null,addDec({trigger:kind,cause,event:ctx.event,result:'waiting'}));
+}
+bus.on('body_found',e=>{
+  if(!L2.on||e.known)return;
+  learnBody(e.body);
+  const b={x:e.x,y:e.y},room=roomOf(b),g=G(e.g);
+  if(g.l2)g.l2.suspended=true;
+  remember('body_found',`${e.g} found the body of ${e.victim} in the ${room}`);
+  trigger('body_found','body:'+e.body,{b,room,finder:e.g,event:`${e.g} found the body of ${e.victim} in the ${room}${e.where?' (hidden in cabinet '+e.where+')':''}`});
+});
+bus.on('guard_missing',e=>{
+  const b={x:e.x,y:e.y},room=roomOf(b);
+  trigger('guard_missing','missing:'+e.missing,{b,room,finder:e.g,event:`${e.g} reports his partner ${e.missing} missing for ${e.after} s; ${e.missing}'s last route point is in the ${room}`});
+});
+bus.on('power_out',e=>{
+  if(!e.power)return;
+  const b={x:lights.fuse.x,y:lights.fuse.y},room=roomOf(b);
+  trigger('power_out','power:'+(++L2.powerN),{b,room,finder:null,event:`someone cut the power at the fuse box in the ${room}: ${e.zone} went dark`});
+});
+bus.on('door_closed',e=>{L2.doorN[e.door]=(L2.doorN[e.door]||0)+1});
+bus.on('notice',e=>{
+  if(e.kind!=='door')return;
+  const b={x:e.x,y:e.y},room=roomOf(b);
+  trigger('door_open',`door:${e.door}:${L2.doorN[e.door]||0}`,{b,room,finder:e.g,event:`${e.g} found ${e.door} left open in the ${room}; it should be closed`});
+});
+bus.on('disguise_suspected',e=>{
+  const g=G(e.g),room=roomOf(g);
+  trigger('disguise_suspected','disguise:'+e.g,{b:{x:g.x,y:g.y},room,finder:e.g,event:`${e.g} grew suspicious of a colleague in uniform in the ${room}: ${e.why}`});
+});
+bus.on('reset',()=>{L2.run++;L2.inflight=false;L2.causes.clear();L2.hist=[];L2.perm=0;L2.lastCall=-99;L2.banner=null;
+  L2.known.clear();L2.doorN={};L2.powerN=0;L2.dec=[];L2.decV++;setStatus();renderDir()});
+
+const prevFmt=hook.fmt;
+hook.fmt=e=>{
+  if(L2.on)switch(e.type){
+  case'director_call':return[`director call #${e.attempt} on ${e.trigger} (${e.cause}): ${e.options}`,'ret'];
+  case'director_order':return[`director order (${e.latency} ms): ${e.order}. Radio: "${e.radio}". Why: ${e.reason}`,'ret'];
+  case'director_rejected':return[`director pick ${e.pick} rejected (${e.latency} ms): ${e.why}`,'sus'];
+  case'director_fallback':return[`director fallback, default rules only (${e.latency} ms): ${e.why}`,'mute'];
+  case'director_skipped':return[`director skipped ${e.trigger} (${e.cause}): ${e.why}`,'mute'];
+  }
+  return prevFmt(e);
+};
+const prevOver=hook.drawOver;
+hook.drawOver=()=>{
+  prevOver();
+  if(!L2.on)return;
+  // Ordered guards get a small square tag so a standing guard reads as posted, not idle.
+  ctx.lineWidth=1.5;
+  for(const g of S.guards)if(g.alive&&g.l2&&!g.l2.suspended){ctx.strokeStyle=col.ret;ctx.strokeRect(g.x-15,g.y-15,30,30)}
+  const bn=L2.banner;if(!bn||performance.now()>bn.until)return;
+  const fs=fsz();ctx.font=`600 ${fs}px "Schibsted Grotesk",sans-serif`;ctx.textAlign='center';
+  const w=Math.min(W-40,ctx.measureText(bn.text).width+28);
+  ctx.fillStyle=col.panel;ctx.globalAlpha=0.94;rrect(ctx,W/2-w/2,18,w,fs+14,8);ctx.fill();ctx.globalAlpha=1;
+  ctx.strokeStyle=col.ret;ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle=col.ink;ctx.fillText(bn.text,W/2,18+fs+3,W-60);
+  const g=bn.g&&G(bn.g);
+  if(g&&g.alive){const p=0.5+0.5*Math.sin(performance.now()/200);ctx.strokeStyle=col.ret;ctx.lineWidth=2;ctx.globalAlpha=0.4+0.5*p;circle(g.x,g.y,22+4*p);ctx.stroke();ctx.globalAlpha=1}
+};
+
+let health=null;
+function setStatus(){
+  const s=!L2.on?'off':L2.inflight?'thinking':L2.mode==='mock'?'idle (in-page mock)':L2.mode==='tiny'?(window.TinyDirector?'idle (tiny model)':'tiny model not loaded'):health===null?'checking server':health?'idle':'server not reachable';
+  if(s!==L2.status){L2.status=s;}
+  renderDir();
+}
+async function ping(){
+  if(!L2.on||L2.mode!=='server')return setStatus();
+  try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),1500);const r=await fetch(L2.url.replace(/\/$/,'')+'/health',{signal:ac.signal});clearTimeout(tm);const j=await r.json();health=!!j.ok;L2.server=j}
+  catch{health=false;L2.server=null}
+  setStatus();
+}
+setInterval(ping,8000);
+let dirLast='',decLast=-1;
+function decHtml(d){
+  const res=d.result==='executed'&&d.rejected?'executed after a reject':d.result;
+  return`<li><b>${d.t.toFixed(1)} s · ${esc(d.trigger)}</b> · <span class="r-${esc(d.result.split(',')[0])}">${esc(res)}</span>${d.latency!=null?' · '+d.latency+' ms':''}`
+    +`<br>${esc(d.event)}`
+    +(d.options?`<br>Offered: ${esc(d.options.join(' | '))}`:'')
+    +(d.pick?`<br>Pick: ${esc(d.pick)}${d.radio?' · Radio: “'+esc(d.radio)+'”':''}`:'')
+    +(d.reason?`<br>Why: ${esc(d.reason)}`:'')
+    +(d.rejected?`<br>Rejected: ${esc(d.rejected)}`:'')
+    +(d.why?`<br>${d.result==='skipped'?'Skipped':'Fallback'}: ${esc(d.why)}`:'')+'</li>';
+}
+function renderDir(){
+  if(!$('dirsec'))return;
+  $('dirsec').hidden=!L2.on;
+  const st=L2.status+(L2.server&&L2.mode==='server'&&health?` · ${L2.server.backend||'?'} · ${L2.server.model}`:'');
+  const run=[['Calls',L2.calls],['Avg latency',L2.latN?R(L2.latSum/L2.latN)+' ms':'–'],['Rejects',L2.rejects],['Fallbacks',L2.fallbacks],['Skipped',L2.skips],['Permanent',`${L2.perm} of ${L2_PERM_MAX}`],['Cooldown',L2.lastCall<0?'ready':Math.max(0,L2_COOLDOWN-(S.t-L2.lastCall)).toFixed(0)+' s']];
+  const a=L2.lastAnswer,ans=a?`Last answer (${a.latency} ms, ${a.model||'?'}): ${a.pick}. “${a.radio}” Why: ${a.reason}`:'No call yet. A body found, a guard missing, a power cut, a door left open or a suspected disguise triggers one.';
+  if(decLast!==L2.decV){decLast=L2.decV;$('dirdec').innerHTML=L2.dec.length?L2.dec.map(decHtml).join(''):'<li>none yet</li>'}
+  const key=st+JSON.stringify(run)+ans+(L2.lastSnap?L2.lastSnap.cause+L2.lastSnap.retry_reason:'');
+  if(key===dirLast)return;dirLast=key;
+  $('dirstat').textContent=st;
+  $('dirrun').innerHTML=run.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
+  $('dirans').textContent=ans;
+  $('dirsnap').textContent=L2.lastSnap?JSON.stringify(L2.lastSnap,null,1):'none';
+}
+bus.on('tick',()=>{if(L2.on&&L2.lastCall>=0&&S.tick%15===0)renderDir()});
+$('tL2').checked=L2.on;
+$('tL2').addEventListener('change',e=>{
+  L2.on=e.target.checked;L2.run++;L2.inflight=false;
+  if(!L2.on)for(const g of S.guards){g.l2=null;if(g.alive&&g.state==='wary')setState(g,'calm','layer 2 off')}
+  setStatus();ping();
+});
+$('dirmode').addEventListener('change',e=>{L2.mode=e.target.value;ping()});
+$('dirurl').addEventListener('change',e=>{L2.url=e.target.value.trim();health=null;ping()});
+$('dirbad').addEventListener('change',e=>{L2.force=e.target.checked?'invalid':''});
+setStatus();ping();
+/* =================== end of LAYER 2 =================== */
+
+
+
+pageMock=s=>{
+  const x=situation(s),pick=window.rulePick(x);
+  // A one-option shortlist (everyone down) teaches nothing.
+  if(!s.retry_reason&&s.options.length>1)window.__rows.push({sit:x,snap:JSON.parse(JSON.stringify(s)),rule:pick,ep:window.__ep});
+  return{pick,radio:'rule',reason:'rule labeler',model:'rule'};
+};
+window.__episode=(seed,maxT,forced)=>{
+  let a=seed>>>0;
+  const rnd=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const pick=arr=>arr[Math.floor(rnd()*arr.length)];
+  reset();L2.on=true;L2.mode='mock';L2.force='';
+  const W={
+    sneaky:{wait:6,down:1,power:1,door:2,switch:1,expose:0.3,disguise:0.5,obj:1.5,hide:1},
+    killer:{wait:3,down:5,power:0.5,door:1,switch:0.5,expose:0.5,disguise:0.5,obj:1,hide:1},
+    power:{wait:4,down:1,power:4,door:1,switch:3,expose:0.5,disguise:0.3,obj:1,hide:0.5},
+    doors:{wait:4,down:1,power:0.5,door:6,switch:0.5,expose:0.5,disguise:0.3,obj:1,hide:0.5},
+    disguise:{wait:3,down:2,power:0.5,door:1,switch:0.5,expose:0.5,disguise:5,obj:1,hide:0.3},
+    reckless:{wait:2,down:3,power:1,door:1,switch:1,expose:3,disguise:1,obj:1.5,hide:0.2},
+    mixed:{wait:3,down:2,power:2,door:2,switch:1,expose:1,disguise:2,obj:1,hide:0.7}};
+  const style=forced||pick(Object.keys(W)),w=W[style],acts=Object.keys(w),tot=acts.reduce((s,k)=>s+w[k],0);
+  const live=()=>S.guards.filter(g=>g.alive),over=()=>S.caught||ms.won;
+  const park=[[-300,-300]];
+  const hide=()=>{S.p.x=park[0][0];S.p.y=park[0][1]};
+  const run=(sec,f)=>{for(let i=0,n=Math.round(sec*30);i<n&&!over();i++){(f||hide)(i);step()}};
+  const front=(g,d)=>{S.p.x=g.x+Math.cos(g.a)*d;S.p.y=g.y+Math.sin(g.a)*d};
+  while(S.t<maxT&&!over()){
+    let r=rnd()*tot,act=acts[0];for(const k of acts){r-=w[k];if(r<=0){act=k;break}}
+    S.p.mode='walk';
+    switch(act){
+    case'wait':run(2+rnd()*12);break;
+    case'down':{
+      const g=live().length>2-(rnd()<0.15)&&pick(live());if(!g)break;S.p.mode='crouch';S.p.x=g.x-Math.cos(g.a)*14;S.p.y=g.y-Math.sin(g.a)*14;S.p.cd=0;takeDown();
+      const b=S.bodies.find(b=>b.victim===g.id);
+      if(b&&!g.alive){const q=rnd();
+        if(q<0.25){const c=cabs.find(c=>!c.body);if(c){S.bodies.splice(S.bodies.indexOf(b),1);c.body=b}}
+        else if(q<0.45){const rm=pick(rooms);b.x=rm[1]+20+rnd()*(rm[3]-40);b.y=rm[2]+20+rnd()*(rm[4]-40)}}
+      run(0.5+rnd()*4);break}
+    case'hide':{const b=S.bodies.find(b=>!b.dragged),c=cabs.find(c=>!c.body);if(b&&c){S.bodies.splice(S.bodies.indexOf(b),1);c.body=b}run(1);break}
+    case'power':S.p.x=lights.fuse.x;S.p.y=lights.fuse.y+12;if(!lights.fuse.cut||rnd()<0.3)useSource(lights.fuse,'player');run(0.5+rnd()*3);break;
+    case'switch':useSource(pick(lights.sw),'player');run(0.5+rnd()*2);break;
+    case'door':{const d=pick(doors.filter(d=>!d.locked));if(d)setDoor(d,!d.open||rnd()<0.2,'player','bot');run(0.5+rnd()*2);break}
+    case'disguise':{
+      if(!dg.on){const b=S.bodies.find(b=>!b.stripped&&!b.dragged);if(!b)break;takeUniform(b)}
+      const g=pick(live());if(!g)break;const d=30+rnd()*90,odd=rnd()<0.3;
+      run(1+rnd()*4,()=>{S.p.mode=odd?'crouch':'walk';front(g,d)});break}
+    case'expose':{const g=pick(live());if(!g)break;const d=rnd()<0.15?12:60+rnd()*150;run(0.3+rnd()*3,()=>front(g,d));break}
+    case'obj':if(S.t<40)break;L1.keys.add('vault');if(!ms.has){S.p.x=900;S.p.y=400;takeDoc();run(1+rnd()*3)}else if(S.t>maxT*0.5&&rnd()<0.3){S.p.x=270;S.p.y=574;step();step()}break;
+    }
+  }
+  return{style,t:+S.t.toFixed(1),caught:!!S.caught,won:!!ms.won};
+};
+window.claude?.hot?.snapshot?.(()=>({cfg:{speed:cfg.speed,cones:cfg.cones,hear:cfg.hear,rings:cfg.rings}}));
+function start(d){
+  if(d&&d.cfg)Object.assign(cfg,d.cfg);
+  readCols();reset();syncUI();renderChecks();requestAnimationFrame(t=>{last=t;frame(t)});
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

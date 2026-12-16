@@ -1,0 +1,271 @@
+{
+ "id": "ch1-server-vault",
+ "description": "Chatter for the server hall, records wing and vault in chapter 1.",
+ "lang": "en",
+ "lines": [
+  {
+   "id": "calm-01",
+   "text": "Servers run hot. Guards run cold. Fair trade.",
+   "when": {
+    "state": [
+     "calm"
+    ],
+    "location": [
+     "server"
+    ]
+   },
+   "weight": 1
+  },
+  {
+   "id": "calm-02",
+   "text": "Forty racks and nothing to steal but heat.",
+   "when": {
+    "state": [
+     "calm"
+    ],
+    "location": [
+     "server"
+    ]
+   },
+   "weight": 1
+  },
+  {
+   "id": "calm-03",
+   "text": "The vault door is older than me. Sturdier too.",
+   "when": {
+    "state": [
+     "calm"
+    ],
+    "location": [
+     "vault",
+     "records"
+    ]
+   },
+   "weight": 1
+  },
+  {
+   "id": "calm-04",
+   "text": "Record keeping. Thrilling work for everyone.",
+   "when": {
+    "state": [
+     "calm"
+    ],
+    "location": [
+     "records"
+    ]
+   },
+   "weight": 1
+  },
+  {
+   "id": "calm-05",
+   "text": "I wonder what's in the ledger. I really don't.",
+   "when": {
+    "state": [
+     "calm"
+    ],
+    "location": [
+     "vault",
+     "records"
+    ]
+   },
+   "weight": 1
+  },
+  {
+   "id": "calm-06",
+   "text": "Don't touch the thermostat. Last guy got a memo.",
+   "when": {
+    "state": [
+     "calm"
+    ],
+    "location": [
+     "server"
+    ]
+   },
+   "weight": 1
+  },
+  {
+   "id": "calm-07",
+   "text": "Fans, fans, fans. I hear them in my sleep.",
+   "when": {
+    "state": [
+     "calm"
+    ],
+    "location": [
+     "server"
+    ]
+   },
+   "weight": 1
+  },
+  {
+   "id": "calm-08",
+   "text": "{other}, that coffee machine is a crime scene.",
+   "when": {
+    "state": [
+     "calm"
+    ]
+   },
+   "weight": 1
+  },
+  {
+   "id": "suspicious-01",
+   "text": "Rack nine is open. It's never open.",
+   "when": {
+    "state": [
+     "suspicious"
+    ],
+    "location": [
+     "server"
+    ]
+   },
+   "weight": 1
+  },
+  {
+   "id": "suspicious-02",
+   "text": "Who turned the fans down? Something's off.",
+   "when": {
+    "state": [
+     "suspicious"
+    ],
+    "location": [
+     "server"
+    ]
+   },
+   "weight": 1
+  },
+  {
+   "id": "suspicious-03",
+   "text": "Footsteps. Maybe mine.",
+   "when": {
+    "state": [
+     "suspicious"
+    ],
+    "location": [
+     "records"
+    ]
+   },
+   "weight": 1
+  },
+  {
+   "id": "suspicious-04",
+   "text": "Vault light's blinking. Check the log.",
+   "when": {
+    "state": [
+     "suspicious"
+    ],
+    "location": [
+     "vault"
+    ]
+   },
+   "weight": 1
+  },
+  {
+   "id": "suspicious-05",
+   "text": "Did the lights just flicker?",
+   "when": {
+    "state": [
+     "suspicious"
+    ],
+    "event": [
+     "lightsOut"
+    ]
+   },
+   "weight": 1
+  },
+  {
+   "id": "suspicious-06",
+   "text": "A can just rolled past. Nobody throws cans here.",
+   "when": {
+    "state": [
+     "suspicious"
+    ],
+    "event": [
+     "noiseHeard"
+    ]
+   },
+   "weight": 1
+  },
+  {
+   "id": "suspicious-07",
+   "text": "{other}, your turn to look. I looked last time.",
+   "when": {
+    "state": [
+     "suspicious"
+    ]
+   },
+   "weight": 1
+  },
+  {
+   "id": "alert-01",
+   "text": "Vault breach! Seal the records wing!",
+   "when": {
+    "state": [
+     "alert"
+    ],
+    "location": [
+     "vault",
+     "records"
+    ]
+   },
+   "weight": 1
+  },
+  {
+   "id": "alert-02",
+   "text": "Lights are out! Get the torches!",
+   "when": {
+    "state": [
+     "alert"
+    ],
+    "event": [
+     "lightsOut"
+    ]
+   },
+   "weight": 1
+  },
+  {
+   "id": "alert-03",
+   "text": "Someone's down in here! Get a supervisor!",
+   "when": {
+    "state": [
+     "alert"
+    ],
+    "event": [
+     "bodyFound"
+    ]
+   },
+   "weight": 1
+  },
+  {
+   "id": "alert-04",
+   "text": "Hold the door! Nobody leaves the server hall!",
+   "when": {
+    "state": [
+     "alert"
+    ],
+    "location": [
+     "server"
+    ]
+   },
+   "weight": 1
+  },
+  {
+   "id": "alert-05",
+   "text": "Radio: they're in the {room}. Repeat, the {room}.",
+   "when": {
+    "state": [
+     "alert"
+    ]
+   },
+   "weight": 1
+  },
+  {
+   "id": "alert-06",
+   "text": "I knew it. I knew the quiet was wrong.",
+   "when": {
+    "state": [
+     "alert"
+    ]
+   },
+   "weight": 1
+  }
+ ]
+}

@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": { "lib": ["ES2022", "DOM"], "types": ["node"], "composite": false, "declaration": false, "noEmit": true, "allowImportingTsExtensions": true },
+  "include": ["packages/schema/test", "packages/gameplay-base/test", "packages/headless/src/asset-files.ts", "packages/headless/test", "packages/client/test", "test-utils"]
+}

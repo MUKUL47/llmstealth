@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>LLM Stealth</title>
+    <style>
+      html, body { margin: 0; height: 100%; }
+      body { background: #e4e1db; }
+      @media (prefers-color-scheme: dark) { body { background: #12161c; } }
+      #stage { position: fixed; inset: 0; }
+      #err { position: fixed; left: 12px; bottom: 12px; right: 12px; font: 13px system-ui, sans-serif; color: #b3261e; white-space: pre-wrap; }
+    </style>
+  </head>
+  <body>
+    <div id="stage"></div>
+    <div id="err"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

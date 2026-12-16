@@ -1,0 +1,17 @@
+{
+  "id": "op-merrin",
+  "name": "Merrin",
+  "role": "operator",
+  "traits": [
+    "anxious",
+    "by-the-book",
+    "chatty"
+  ],
+  "bio": "Switchboard operator. Logs every call, including the odd ones.",
+  "levels": [
+    "c2-l3"
+  ],
+  "chatterPools": [
+    "ch2-switchboard"
+  ]
+}

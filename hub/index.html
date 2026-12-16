@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM Stealth hub</title>
+<meta name="claude:search" content="Project hub for a top-down stealth game in development: a chapter roadmap with lessons and submodules and their progress, a running discussion log, the art directions tested so far, and links to playable prototypes. Tabs switch between progress, discussion, looks and prototypes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1317);--ink:light-dark(#101418,#e8edf2);--mute:light-dark(#56616d,#97a3af);--line:light-dark(#dde2e7,#26303a);--panel:light-dark(#f4f6f8,#161c22);--y:#ffd84a;--yink:#101418;--ok:light-dark(#0f7a52,#41c48a);--go:light-dark(#9a6a00,#ffd84a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+header{padding:clamp(20px,3vw,36px) max(4vw,16px) 0;max-width:1300px;margin:0 auto}
+h1{font-size:clamp(30px,4.5vw,44px);line-height:1.05;margin:0 0 6px;font-weight:800}
+.sub{color:var(--mute);margin:0 0 18px;max-width:70ch}
+nav{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+nav a{padding:10px 16px;min-height:44px;display:inline-flex;align-items:center;color:var(--mute);text-decoration:none;font-weight:700;border-bottom:3px solid transparent;margin-bottom:-1px}
+nav a[aria-current=page]{color:var(--ink);border-color:var(--y)}
+nav a:focus-visible,button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+main{max-width:1300px;margin:0 auto;padding:20px max(4vw,16px) 48px}
+section[hidden]{display:none}
+h2{font-size:24px;margin:0 0 12px}
+.stats{display:flex;flex-wrap:wrap;gap:24px;margin:0 0 18px}
+.stats div b{display:block;font-size:34px;line-height:1;font-weight:800}
+.stats div span{color:var(--mute);font-size:14px}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok)}
+details.ch{border:1px solid var(--line);border-radius:10px;margin:0 0 10px;background:var(--panel)}
+details.ch>summary{list-style:none;cursor:pointer;padding:14px 16px;display:grid;grid-template-columns:64px minmax(0,1fr) 120px;gap:12px;align-items:center}
+details.ch>summary::-webkit-details-marker{display:none}
+.cid{font-weight:800;font-variant-numeric:tabular-nums}
+.ct b{display:block;font-size:17px}
+.ct span{color:var(--mute);font-size:14px}
+.cp{font-size:13px;color:var(--mute);text-align:right}
+.cp .bar{margin-top:4px}
+.body{padding:0 16px 14px}
+.goal{color:var(--mute);margin:0 0 10px;max-width:80ch}
+.ls{list-style:none;margin:0;padding:0}
+.ls>li{border-top:1px solid var(--line);padding:10px 0}
+.lt{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.lt b{font-weight:700}
+.st{font-size:12px;font-weight:800;border-radius:4px;padding:1px 7px}
+.st.done{background:var(--ok);color:var(--bg)}
+.st.doing{background:var(--y);color:var(--yink)}
+.st.todo{border:1px solid var(--line);color:var(--mute)}
+.chk{font-size:14px;color:var(--mute);margin:4px 0 0}
+.subs{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:2px;font-size:15px}
+.subs li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:6px}
+.subs li.done{color:var(--mute);text-decoration:line-through}
+.subs li::before{content:"";width:14px;height:14px;border:2px solid var(--line);border-radius:3px;margin-top:4px}
+.subs li.done::before{background:var(--ok);border-color:var(--ok)}
+.subs li.doing::before{border-color:var(--go)}
+.log{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.log li{display:grid;grid-template-columns:110px 120px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.log time{color:var(--mute);font-variant-numeric:tabular-nums}
+.log .tg{font-weight:700}
+@media(max-width:640px){.log li{grid-template-columns:minmax(0,1fr)}details.ch>summary{grid-template-columns:52px minmax(0,1fr)}.cp{grid-column:1/-1;text-align:left}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px;margin:0 0 28px}
+.grid figure{margin:0;background:var(--panel);border-radius:10px;overflow:hidden}
+.grid img{display:block;width:100%;height:auto}
+.grid figcaption{padding:10px 12px;font-weight:600}
+.links{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.links a{display:block;padding:14px 16px;background:var(--panel);border-radius:10px;color:var(--ink);text-decoration:none}
+.links a b{display:block}
+.links a span{color:var(--mute);font-size:15px}
+.empty{color:var(--mute)}
+.tree,.tree ul{list-style:none;margin:0;padding:0}
+.tree ul{margin-left:22px;padding-left:16px;border-left:2px solid var(--line)}
+.tree li{position:relative;margin:8px 0}
+.tree ul>li::before{content:"";position:absolute;left:-16px;top:24px;width:14px;border-top:2px solid var(--line)}
+.node{border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.node>summary{list-style:none;cursor:pointer;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;min-height:44px}
+.node>summary::-webkit-details-marker{display:none}
+.node>summary b{font-size:16px}
+.node .nw{color:var(--mute);font-size:14px;flex-basis:100%}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--line)}
+.dot.active{background:var(--ok)}.dot.waiting{background:var(--y)}.dot.idle{background:var(--line)}
+.nb{padding:0 14px 12px;font-size:15px}
+.nb dt{font-weight:700;margin-top:6px}.nb dd{margin:0;color:var(--mute)}
+.wk{font-size:14px;color:var(--mute)}
+
+.trk{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:16px;margin:0 0 14px}
+.trk h3{margin:0 0 2px}.trk h4{margin:16px 0 6px}.trk p{max-width:80ch}
+.tw{overflow-x:auto}.trk table{border-collapse:collapse;font-size:14px;min-width:640px}
+.trk th,.trk td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.trk img{max-width:100%;height:auto;border-radius:8px;display:block;margin:8px 0}
+</style>
+</head>
+<body>
+<header>
+<h1>LLM Stealth hub</h1>
+<p class="sub">One place for the whole project: the build roadmap with progress, what we discussed and decided, every look we tried, and the prototypes.</p>
+<nav aria-label="Sections"><a href="#progress" id="t-progress">Progress</a><a href="#discussion" id="t-discussion">Discussion</a><a href="#team" id="t-team">Team</a><a href="#tracks" id="t-tracks">Tracks</a><a href="#looks" id="t-looks">Looks</a><a href="#prototypes" id="t-prototypes">Prototypes</a></nav>
+</header>
+<main>
+<section id="progress" aria-labelledby="h-progress"><h2 id="h-progress">Roadmap, layer by layer</h2><div id="stats" class="stats"></div><div id="chapters"><p class="empty">Loading chapters…</p></div></section>
+<section id="discussion" hidden aria-labelledby="h-discussion"><h2 id="h-discussion">Discussion and decisions</h2><ol class="log" id="log" reversed></ol></section>
+<section id="team" hidden aria-labelledby="h-team"><h2 id="h-team">Team tree</h2><p class="goal" id="teamsub"></p><div id="tree"></div></section>
+<section id="tracks" hidden aria-labelledby="h-tracks"><h2 id="h-tracks">Parallel tracks</h2><div id="tr"></div></section>
+<section id="looks" hidden aria-labelledby="h-looks"><h2 id="h-looks">Looks we tried</h2><div id="lk"></div></section>
+<section id="prototypes" hidden aria-labelledby="h-prototypes"><h2 id="h-prototypes">Prototypes and pages</h2>
+<ul class="links">
+<li><a href="https://claude.ai/artifact/UXLHeiWqNAnoyx1HFMdxGo"><b>Neon prototype, circle characters</b><span>Current look test: walk around, get spotted, switch the lights. Too strong; being toned down.</span></a></li>
+<li><a href="https://claude.ai/artifact/PzP6cqGexocvHmarrtkwv2"><b>Original playable prototype</b><span>Layer 0 stealth sim with the Designs tab of all art directions.</span></a></li>
+<li><a href="https://claude.ai/artifact/34kqka3odPC5XA9vj7Y2pK"><b>System design</b><span>Core and plug-in layers, one tick, boundary rules.</span></a></li>
+<li><a href="https://claude.ai/artifact/XK8vFFvcoQT3Wh82Z549mZ"><b>Character concepts</b><span>Six top-down character families.</span></a></li>
+<li><a href="https://claude.ai/artifact/1C7TZsFFG4UYsNL8ZxPXe7"><b>Art direction test A / B / C</b><span>Flat symbols, all 3D, illustrated.</span></a></li>
+<li><a href="https://claude.ai/artifact/VyaYweGgvwkmNbEDYsvRzh"><b>Kenney asset showcase</b><span>Every asset placed; rejected for mixed styles.</span></a></li>
+</ul></section>
+</main>
+<script>
+{
+const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tabs=['progress','discussion','team','tracks','looks','prototypes'];
+function show(){const h=location.hash.slice(1),cur=tabs.includes(h)?h:'progress';for(const t of tabs){document.getElementById(t).hidden=t!==cur;const a=document.getElementById('t-'+t);if(t===cur)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}}
+addEventListener('hashchange',show);show();
+const pct=(d,n)=>n?Math.round(d*100/n):0;
+const st=s=>`<span class="st ${e(s)}">${e(s)}</span>`;
+fetch('chapters.json').then(r=>r.json()).then(d=>{
+  let subs=0,subsDone=0,ls=0,lsDone=0;
+  for(const c of d.chapters)for(const l of c.lessons||[]){ls++;if(l.status==='done')lsDone++;for(const s of l.subs||[]){subs++;if(s.status==='done')subsDone++}}
+  const chDone=d.chapters.filter(c=>c.status==='done').length;
+  document.getElementById('stats').innerHTML=`<div><b>${chDone}/${d.chapters.length}</b><span>chapters done</span></div><div><b>${lsDone}/${ls}</b><span>lessons done</span></div><div><b>${pct(subsDone,subs)}%</b><span>of ${subs} tasks done</span></div><div><span>Updated ${e(d.updated)}</span></div>`;
+  document.getElementById('chapters').innerHTML=d.chapters.map(c=>{
+    const all=(c.lessons||[]).flatMap(l=>l.subs||[]),dn=all.filter(s=>s.status==='done').length,p=pct(dn,all.length);
+    return `<details class="ch"${c.status==='doing'?' open':''}><summary><span class="cid">${e(c.id)}</span><span class="ct"><b>${e(c.title)}</b><span>${e(c.layer||'')}${c.size?' · size '+e(c.size):''}</span></span><span class="cp">${st(c.status)} ${p}%<div class="bar"><i style="width:${p}%"></i></div></span></summary><div class="body"><p class="goal">${e(c.goal)}${c.playerLesson?'<br>Player learns: '+e(c.playerLesson):''}</p><ul class="ls">${(c.lessons||[]).map(l=>`<li><div class="lt"><b>${e(l.id)} ${e(l.title)}</b>${st(l.status)}</div>${l.goal?`<p class="chk">${e(l.goal)}</p>`:''}${l.check?`<p class="chk">Done when: ${e(l.check)}</p>`:''}<ul class="subs">${(l.subs||[]).map(s=>`<li class="${e(s.status)}">${e(s.title)}</li>`).join('')}</ul></li>`).join('')}</ul></div></details>`}).join('');
+}).catch(()=>{document.getElementById('chapters').innerHTML='<p class="empty">The roadmap is being written; chapters appear here when it is ready.</p>'});
+fetch('log.json').then(r=>r.json()).then(l=>{document.getElementById('log').innerHTML=l.slice().reverse().map(x=>`<li><time>${e(x.date)}</time><span class="tg">${e(x.tag)}</span><span>${e(x.text)}</span></li>`).join('')});
+fetch('looks.json').then(r=>r.json()).then(g=>{document.getElementById('lk').innerHTML=g.map(s=>`<h3>${e(s.title)}</h3><div class="grid">${s.items.map(i=>`<figure><img src="looks/${e(i.file)}" alt="${e(i.label)}" loading="lazy" width="1200" height="750"><figcaption>${e(i.label)}</figcaption></figure>`).join('')}</div>`).join('')});
+fetch('tracks.json').then(r=>r.json()).then(t=>{const b=x=>x.p?`<p>${e(x.p)}</p>`:x.h?`<h4>${e(x.h)}</h4>`:x.list?`<ul>${x.list.map(i=>`<li>${e(i)}</li>`).join('')}</ul>`:x.link?`<p><a href="${e(x.link)}" target="_blank" rel="noopener"><b>${e(x.text)} ↗</b></a></p>`:x.img?`<img src="${e(x.img)}" alt="${e(x.alt||'')}" loading="lazy">`:x.table?`<div class="tw"><table><thead><tr>${x.table.head.map(h=>`<th>${e(h)}</th>`).join('')}</tr></thead><tbody>${x.table.rows.map(r=>`<tr>${r.map(c=>`<td>${e(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'';document.getElementById('tr').innerHTML=t.tracks.map(k=>`<article class="trk"><h3>${e(k.title)}</h3><p class="chk">${e(k.status)}</p>${k.blocks.map(b).join('')}</article>`).join('')});
+fetch('team.json').then(r=>r.json()).then(o=>{
+const lab={active:'working',waiting:'waiting for you',idle:'idle'};
+const node=n=>{const kids=n.children||[];const q=n.questions||[],w=n.workers||[];
+return `<li><details class="node"${n.status==='active'&&!kids.length?'':''}><summary><span class="dot ${e(n.status)}" aria-hidden="true"></span><b>${e(n.name)}</b><span class="st ${n.status==='active'?'doing':n.status==='waiting'?'todo':'todo'}">${e(lab[n.status]||n.status)}</span><span class="nw">${e(n.now||'')}</span></summary><dl class="nb"><dt>Owns</dt><dd>${e(n.owns)}</dd>${n.last?`<dt>Last done</dt><dd>${e(n.last)}</dd>`:''}${n.next?`<dt>Next</dt><dd>${e(n.next)}</dd>`:''}${w.length?`<dt>Workers</dt>${w.map(x=>`<dd class="wk">${e(x.name)} · ${e(lab[x.status]||x.status)}</dd>`).join('')}`:''}${q.length?`<dt>Questions for you</dt>${q.map(x=>`<dd>${e(x)}</dd>`).join('')}`:''}</dl></details>${kids.length?`<ul>${kids.map(node).join('')}</ul>`:''}</li>`};
+document.getElementById('teamsub').textContent=`Click a box to see what it owns, what it did and what is next. At most ${o.limit} agents work at the same time. Updated ${o.updated}.`;
+document.getElementById('tree').innerHTML=`<ul class="tree">${node(o.root)}</ul>`});
+}
+</script>
+</body>
+</html>

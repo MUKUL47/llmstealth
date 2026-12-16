@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pause mockup</title><link rel="stylesheet" href="ui.css"></head>
+<body><div id="app"></div>
+<script type="module">
+import { loadData, watchInputDevice, focusNav, sendCommand, t, h, glyph, Panel, Button } from './ui.js';
+import { renderHud } from './hud-view.js';
+const d = await loadData(['strings', 'input-map', 'gadgets', 'hud', 'pause']);
+const root = document.getElementById('app');
+watchInputDevice(); renderHud(root, d);
+const lv = d.hud.level;
+const hint = (a, k) => h('span', {}, glyph(a), t(k));
+root.querySelector('.stage').append(h('div', { class: 'scrim' },
+  h('div', { class: 'dialog', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'ttl' },
+    h('div', { class: 'dialog-head' }, h('h1', { id: 'ttl' }, t(d.pause.titleKey)),
+      h('p', {}, `${t(lv.nameKey)} · ${t('pause.level', { ch: lv.ch, lv: lv.lv })} · ${t('diff.' + lv.difficulty)}`)),
+    Panel({}, h('nav', { class: 'menu', 'aria-label': t(d.pause.titleKey) },
+      d.pause.items.map(i => Button({ label: t(i.labelKey), icon: i.icon, disabled: i.enabled === false,
+        onActivate: () => sendCommand(i.command, i.arg) })))),
+    h('div', { class: 'footer-hints' }, hint('confirm', 'act.confirm'), hint('back', 'pause.resume')))));
+root.querySelector('.hud').setAttribute('inert', '');
+addEventListener('ui:back', () => sendCommand('ui.resume'));
+addEventListener('keydown', e => e.key === 'Escape' && sendCommand('ui.resume'));
+focusNav(root);
+</script></body></html>

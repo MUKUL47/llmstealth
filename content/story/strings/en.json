@@ -1,0 +1,24 @@
+{
+  "lang": "en",
+  "tokens": {
+    "company": "Tidewell",
+    "agency": "Halyard Office"
+  },
+  "title": "Ghost Ledger",
+  "motif": {
+    "phrase": "Count the exits.",
+    "note": "Lantern ends every briefing with it. Ch5 reuses it with a new meaning."
+  },
+  "receipt": {
+    "c1": {
+      "ghost": "No file to speak of. Good.",
+      "nonLethal": "Everyone went home. The file notes it.",
+      "lethal": "The file is longer tonight."
+    },
+    "c2": {
+      "ghost": "The tower will not remember you. I will.",
+      "nonLethal": "Nobody carried out. The file notes it.",
+      "lethal": "Noted. The file grows."
+    }
+  }
+}

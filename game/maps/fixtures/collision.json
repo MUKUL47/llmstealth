@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "name": "collision-fixture",
+  "tile": 16,
+  "size": { "w": 22, "h": 14 },
+  "seed": 2,
+  "floors": [
+    {
+      "id": 0,
+      "rooms": [
+        { "id": "hall", "label": "Hall", "rect": { "x": 1, "y": 1, "w": 10, "h": 8 }, "lit": true },
+        { "id": "corridor-h", "label": "Corridor east", "rect": { "x": 12, "y": 4, "w": 8, "h": 1 }, "lit": true },
+        { "id": "corridor-v", "label": "Corridor south", "rect": { "x": 19, "y": 5, "w": 1, "h": 8 }, "lit": true }
+      ],
+      "walls": [
+        { "x": 0, "y": 0, "w": 22, "h": 1 },
+        { "x": 0, "y": 13, "w": 22, "h": 1 },
+        { "x": 0, "y": 1, "w": 1, "h": 12 },
+        { "x": 21, "y": 1, "w": 1, "h": 12 },
+        { "x": 1, "y": 9, "w": 11, "h": 1 },
+        { "x": 11, "y": 1, "w": 1, "h": 3 },
+        { "x": 11, "y": 5, "w": 1, "h": 4 },
+        { "x": 12, "y": 3, "w": 9, "h": 1 },
+        { "x": 12, "y": 5, "w": 6, "h": 1 },
+        { "x": 18, "y": 5, "w": 1, "h": 8 },
+        { "x": 20, "y": 4, "w": 1, "h": 9 },
+        { "x": 12, "y": 1, "w": 9, "h": 2 },
+        { "x": 12, "y": 6, "w": 6, "h": 7 },
+        { "x": 1, "y": 10, "w": 11, "h": 3 }
+      ],
+      "zones": [
+        {
+          "id": "block",
+          "name": "Block",
+          "rects": [
+            { "x": 1, "y": 1, "w": 10, "h": 8 },
+            { "x": 11, "y": 4, "w": 1, "h": 1 },
+            { "x": 12, "y": 4, "w": 8, "h": 1 },
+            { "x": 19, "y": 5, "w": 1, "h": 8 }
+          ],
+          "access": "public",
+          "light": 1,
+          "roles": []
+        }
+      ],
+      "entities": [
+        { "asset": "player.spawn", "at": { "x": 2, "y": 4 }, "rot": 0, "id": "player-start" },
+        { "asset": "desk.basic", "at": { "x": 6, "y": 3 }, "rot": 0, "id": "desk-a" }
+      ]
+    }
+  ]
+}

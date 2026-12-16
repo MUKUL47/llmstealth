@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "tickRate": 20,
+  "stats": {
+    "completed": "level objectives done and exit reached (0 or 1)",
+    "ticks": "sim ticks from tick 0 to the completing tick; paused and briefing time is not ticks",
+    "spots": "count of spot events at full detection by a guard, captain, camera or drone, plus disguise_blown",
+    "alarms": "count of alarm_raised events",
+    "kills": "count of player-caused deaths of guards, captains, camera operators and drones, excluding an objective target the level allows to eliminate",
+    "civiliansHarmed": "count of civilians knocked out, hit or killed by the player",
+    "civiliansKilled": "count of civilians killed by the player (also counted in civiliansHarmed)",
+    "bodiesFound": "count of body_found events (a knocked-out or dead body found by an NPC; each body once)",
+    "optionalDone": "optional objectives completed",
+    "optionalTotal": "optional objectives in the level"
+  },
+  "rules": [
+    { "id": "base", "kind": "flat", "when": [{ "stat": "completed", "op": "==", "value": 1 }], "points": 1000 },
+    {
+      "id": "ghost",
+      "kind": "flat",
+      "when": [
+        { "stat": "spots", "op": "==", "value": 0 },
+        { "stat": "alarms", "op": "==", "value": 0 },
+        { "stat": "bodiesFound", "op": "==", "value": 0 },
+        { "stat": "kills", "op": "==", "value": 0 }
+      ],
+      "points": 1000
+    },
+    { "id": "nonlethal", "kind": "flat", "when": [{ "stat": "kills", "op": "==", "value": 0 }], "points": 800 },
+    { "id": "time", "kind": "timeLinear", "max": 800, "zeroAtParMultiple": 2 },
+    { "id": "noalarm", "kind": "flat", "when": [{ "stat": "alarms", "op": "==", "value": 0 }], "points": 600 },
+    { "id": "optional", "kind": "perUnit", "stat": "optionalDone", "points": 200 },
+    { "id": "pen_body", "kind": "perUnit", "stat": "bodiesFound", "points": -100, "capUnits": 3 },
+    { "id": "pen_spot", "kind": "perUnit", "stat": "spots", "points": -50, "capUnits": 4 },
+    { "id": "pen_alarm", "kind": "perUnit", "stat": "alarms", "points": -150, "capUnits": 3 },
+    { "id": "pen_civilian", "kind": "perUnit", "stat": "civiliansHarmed", "points": -300, "capUnits": 3 },
+    { "id": "pen_civilian_kill", "kind": "perUnit", "stat": "civiliansKilled", "points": -300, "capUnits": 3 }
+  ],
+  "totals": { "floorAtZero": true, "difficultyPermille": { "easy": 800, "normal": 1000, "hard": 1250 }, "rounding": "floor" },
+  "stars": {
+    "finish": { "implicit": true, "when": [{ "stat": "completed", "op": "==", "value": 1 }] },
+    "kinds": {
+      "ghost": {
+        "when": [
+          { "stat": "completed", "op": "==", "value": 1 },
+          { "stat": "spots", "op": "==", "value": 0 },
+          { "stat": "alarms", "op": "==", "value": 0 },
+          { "stat": "bodiesFound", "op": "==", "value": 0 },
+          { "stat": "kills", "op": "==", "value": 0 }
+        ]
+      },
+      "nonLethal": { "when": [{ "stat": "completed", "op": "==", "value": 1 }, { "stat": "kills", "op": "==", "value": 0 }] },
+      "time": {
+        "when": [
+          { "stat": "completed", "op": "==", "value": 1 },
+          { "stat": "ticks", "op": "<=", "param": "seconds", "paramTimesTickRate": true }
+        ]
+      },
+      "noAlarm": { "when": [{ "stat": "completed", "op": "==", "value": 1 }, { "stat": "alarms", "op": "==", "value": 0 }] },
+      "allOptional": {
+        "when": [
+          { "stat": "completed", "op": "==", "value": 1 },
+          { "stat": "optionalTotal", "op": ">=", "value": 1 },
+          { "stat": "optionalDone", "op": ">=", "otherStat": "optionalTotal" }
+        ]
+      }
+    }
+  },
+  "examples": [
+    {
+      "id": "ghost-run",
+      "note": "Never spotted, 150 s on a 180 s par, both optional objectives.",
+      "level": { "parTimeSeconds": 180, "stars": [{ "id": "s2", "kind": "nonLethal", "params": {} }, { "id": "s3", "kind": "ghost", "params": {} }] },
+      "difficulty": "normal",
+      "stats": { "completed": 1, "ticks": 3000, "spots": 0, "alarms": 0, "kills": 0, "civiliansHarmed": 0, "civiliansKilled": 0, "bodiesFound": 0, "optionalDone": 2, "optionalTotal": 2 },
+      "expect": { "rows": { "base": 1000, "ghost": 1000, "nonlethal": 800, "time": 800, "noalarm": 600, "optional": 400 }, "total": 4600, "starsEarned": 3, "starIds": ["finish", "s2", "s3"] }
+    },
+    {
+      "id": "messy-nonlethal",
+      "note": "Spotted three times, one alarm, one body found, one civilian knocked out, 270 s, one optional.",
+      "level": { "parTimeSeconds": 180, "stars": [{ "id": "s2", "kind": "nonLethal", "params": {} }, { "id": "s3", "kind": "ghost", "params": {} }] },
+      "difficulty": "normal",
+      "stats": { "completed": 1, "ticks": 5400, "spots": 3, "alarms": 1, "kills": 0, "civiliansHarmed": 1, "civiliansKilled": 0, "bodiesFound": 1, "optionalDone": 1, "optionalTotal": 2 },
+      "expect": { "rows": { "base": 1000, "nonlethal": 800, "time": 400, "optional": 200, "pen_body": -100, "pen_spot": -150, "pen_alarm": -150, "pen_civilian": -300 }, "total": 1700, "starsEarned": 2, "starIds": ["finish", "s2"] }
+    },
+    {
+      "id": "lethal-fast-hard",
+      "note": "Two guards killed, one spot, one body found, 120 s, hard mode (x1.25).",
+      "level": { "parTimeSeconds": 180, "stars": [{ "id": "s2", "kind": "nonLethal", "params": {} }, { "id": "s3", "kind": "ghost", "params": {} }] },
+      "difficulty": "hard",
+      "stats": { "completed": 1, "ticks": 2400, "spots": 1, "alarms": 0, "kills": 2, "civiliansHarmed": 0, "civiliansKilled": 0, "bodiesFound": 1, "optionalDone": 0, "optionalTotal": 2 },
+      "expect": { "rows": { "base": 1000, "time": 800, "noalarm": 600, "pen_body": -100, "pen_spot": -50 }, "total": 2812, "starsEarned": 1, "starIds": ["finish"] }
+    }
+  ]
+}

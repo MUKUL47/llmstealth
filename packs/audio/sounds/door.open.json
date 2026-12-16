@@ -1,0 +1,12 @@
+{
+  "id": "door.open", "category": "foley", "tags": ["door", "interaction"],
+  "description": "Latch click, then a short hinge creak and air swish.", "gain": 0.9, "pitchSemis": [-1.5, 1.5], "cooldown": 0.2,
+  "layers": [
+    { "type": "noise", "noise": "white", "gain": 0.35, "env": { "a": 0.001, "d": 0.012, "r": 0.005 }, "filter": { "type": "highpass", "freq": 1800 } },
+    { "type": "osc", "wave": "sawtooth", "freq": [130, 170], "freqEnd": [230, 300], "gain": 0.16, "delay": 0.03, "fm": { "ratio": 0.5, "depth": [8, 20] },
+      "env": { "a": 0.06, "d": 0.25, "s": 0.6, "hold": [0.15, 0.3], "r": 0.12 },
+      "filter": { "type": "bandpass", "freq": [700, 1000], "q": 7 } },
+    { "type": "noise", "noise": "pink", "gain": 0.22, "delay": 0.05, "env": { "a": 0.08, "d": 0.3, "r": 0.1 },
+      "filter": { "type": "bandpass", "freq": 300, "freqEnd": [800, 1100], "q": 0.8 } }
+  ]
+}

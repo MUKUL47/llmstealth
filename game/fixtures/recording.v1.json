@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "kind": "recording",
+  "engineVersion": "0.0.0",
+  "map": {"id": "test-map", "contentHash": "04ae51da6b46f5df"},
+  "level": {"id": "test-level", "contentHash": "c58948a009cd5e2d"},
+  "seed": 1,
+  "tickRate": 60,
+  "difficulty": "normal",
+  "startedAt": "2026-12-16T10:00:00.000Z",
+  "commands": [
+    {"tick": 0, "cmd": "move", "args": {"dx": 1, "dy": 0}},
+    {"tick": 30, "cmd": "move", "args": {"dx": 0, "dy": 0}},
+    {"tick": 30, "cmd": "interact"},
+    {"tick": 90, "cmd": "useGadget", "args": {"id": "smoke", "target": [4, 7]}}
+  ],
+  "checkpoints": [
+    {"tick": 60, "stateHash": "85702291960afb58"},
+    {"tick": 120, "stateHash": "0123456789abcdef"}
+  ],
+  "final": {"tick": 150, "stateHash": "fedcba9876543210", "outcome": "complete", "stars": ["ghost"]}
+}

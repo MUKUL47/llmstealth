@@ -1,0 +1,109 @@
+{
+  "id": "c2-l2",
+  "chapter": "c2",
+  "title": "Dress Code",
+  "location": "{company} tower, HR floor",
+  "briefing": [
+    "The HR floor works late. Civilians see everything.",
+    "Staff lanyards are checked at every door.",
+    "A captain walks the floor and asks questions.",
+    "Count the exits."
+  ],
+  "objectivesText": {
+    "reach-hr-records": "Reach the HR records office",
+    "escape": "Leave by the staff lift"
+  },
+  "optionalText": {
+    "borrow-lanyard": "Borrow a staff lanyard from the badge desk"
+  },
+  "stars": [
+    {
+      "star": 1,
+      "kind": "finish",
+      "text": "Escape with the staff roster"
+    },
+    {
+      "star": 2,
+      "kind": "nonLethal",
+      "text": "Nobody gets hurt"
+    },
+    {
+      "star": 3,
+      "kind": "ghost",
+      "text": "Never spotted, disguise never blown"
+    }
+  ],
+  "issued": [
+    "taser"
+  ],
+  "unlocks": {
+    "gadgets": [
+      "taser"
+    ],
+    "levels": [
+      "c2-l3"
+    ]
+  },
+  "characters": [
+    "lantern",
+    "tally",
+    "civ-quill",
+    "civ-bell",
+    "cap-rudd",
+    "g-corwin"
+  ],
+  "chatterPools": [
+    "ch2-hr-floor"
+  ],
+  "itemNotes": {
+    "staff-roster": "Every approver in the tower. One entry has no face and no desk.",
+    "lanyard": "Laminated, a little chewed. Opens most doors on the floor."
+  },
+  "debrief": [
+    "The roster lists an approver for Tern Works: SVC-GF-07.",
+    "No desk, no photo, no leave record. Nobody works there."
+  ],
+  "notes": "Disguise via lanyard; captain questions anyone unfamiliar; civilians Quill and Bell as witnesses. Taser issued.",
+  "contract": {
+    "ref": "HO-0202",
+    "type": "reach",
+    "client": {
+      "name": "Ostrel Freight",
+      "presentedAs": "Rival carrier, needs a name for its lawyers"
+    },
+    "summary": "Take the staff roster from HR records.",
+    "dossier": [
+      "HR floor, 31st level. Staff work until midnight.",
+      "Dena Quill runs the badge desk. Captain Rudd patrols.",
+      "Lanyards open doors. A wrong face does not."
+    ],
+    "pay": {
+      "fee": 7800,
+      "bonuses": [
+        {
+          "star": 2,
+          "kind": "nonLethal",
+          "amount": 1500
+        },
+        {
+          "star": 3,
+          "kind": "ghost",
+          "amount": 2800
+        }
+      ]
+    },
+    "intel": [
+      {
+        "id": "who-signs",
+        "source": "client",
+        "text": "Ostrel wants whoever signs for Tern Works. A name, they say."
+      },
+      {
+        "id": "badge-desk",
+        "source": "field",
+        "text": "The badge desk keeps a spare lanyard in a drawer.",
+        "item": "lanyard"
+      }
+    ]
+  }
+}

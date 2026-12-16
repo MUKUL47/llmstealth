@@ -1,0 +1,114 @@
+{
+  "id": "c2-l3",
+  "chapter": "c2",
+  "title": "Switchboard",
+  "location": "{company} tower, switch room and roof",
+  "briefing": [
+    "Every approval call in the tower runs through one room.",
+    "Phones ring on a schedule. Miss a check-in and they look.",
+    "A survey drone sits on the roof pad. Stay off its sight line.",
+    "Count the exits."
+  ],
+  "objectivesText": {
+    "reach-switch-room": "Reach the switchboard room",
+    "read-line": "Read the approval line log",
+    "escape": "Leave from the roof pad"
+  },
+  "optionalText": {
+    "tap-lines": "Tap the phone lines ({count})"
+  },
+  "stars": [
+    {
+      "star": 1,
+      "kind": "finish",
+      "text": "Escape with the line log"
+    },
+    {
+      "star": 2,
+      "kind": "noAlarm",
+      "text": "No alarm raised"
+    },
+    {
+      "star": 3,
+      "kind": "allOptional",
+      "params": {
+        "count": 2
+      },
+      "text": "Tap all {count} lines"
+    }
+  ],
+  "issued": [
+    "smoke"
+  ],
+  "unlocks": {
+    "gadgets": [
+      "smoke"
+    ],
+    "levels": [
+      "c3-l1"
+    ]
+  },
+  "characters": [
+    "lantern",
+    "tally",
+    "op-merrin",
+    "g-ashby",
+    "g-vane",
+    "drone-skiff"
+  ],
+  "chatterPools": [
+    "ch2-switchboard"
+  ],
+  "itemNotes": {
+    "line-log": "Every approval call for a year. One caller. No voice, only a tone.",
+    "drone-dock": "A charging cradle. The drone sleeps here at dawn."
+  },
+  "debrief": [
+    "Every Tern Works approval came down one line: SVC-GF-07.",
+    "A service account of grid forecasting. No person signs.",
+    "So the signing happens somewhere. Beneath the tower."
+  ],
+  "notes": "Phones, radios and check-ins; operator Merrin must be called in on schedule. Roof pad has one patrol drone. Twist: signature is a machine account.",
+  "contract": {
+    "ref": "HO-0203",
+    "type": "reach",
+    "client": {
+      "name": "Ostrel Freight",
+      "presentedAs": "Rival carrier, needs a name for its lawyers"
+    },
+    "summary": "Read the approval line log in the switch room.",
+    "dossier": [
+      "Switch room, 38th level. One operator, two guards.",
+      "Check-in calls every few minutes. Answer, or they look.",
+      "Exit via the roof pad. A survey drone patrols it."
+    ],
+    "pay": {
+      "fee": 9500,
+      "bonuses": [
+        {
+          "star": 2,
+          "kind": "noAlarm",
+          "amount": 2000
+        },
+        {
+          "star": 3,
+          "kind": "allOptional",
+          "amount": 3000
+        }
+      ]
+    },
+    "intel": [
+      {
+        "id": "basement",
+        "source": "handler",
+        "text": "The tower plans I hold stop at street level. I asked why. Once."
+      },
+      {
+        "id": "drone-habit",
+        "source": "field",
+        "text": "The drone docks to charge. Sleeping drones see nothing.",
+        "item": "drone-dock"
+      }
+    ]
+  }
+}

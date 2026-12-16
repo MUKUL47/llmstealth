@@ -1,0 +1,44 @@
+# dependencies and build output
+node_modules/
+dist/
+dist-types/
+*.tsbuildinfo
+.vite/
+coverage/
+
+# compiled files must never sit next to TypeScript sources
+game/packages/*/src/**/*.js
+game/packages/*/src/**/*.d.ts
+game/packages/*/test/**/*.js
+game/packages/*/test/**/*.d.ts
+
+# secrets and local settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# logs, caches, OS and editor files
+*.log
+npm-debug.log*
+pnpm-debug.log*
+.cache/
+__pycache__/
+.venv/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# test runner output
+test-results/
+playwright-report/
+
+# large generated data and third-party 3D test assets (kept locally only)
+distill/*.jsonl
+prototype/game3d/assets/
+prototype/style-3d/assets/
+prototype/game3d/vendor/
+prototype/style-3d/vendor/

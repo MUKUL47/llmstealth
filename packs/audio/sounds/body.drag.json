@@ -1,0 +1,11 @@
+{
+  "id": "body.drag", "category": "foley", "tags": ["body", "drag", "movement", "loop-ish"],
+  "description": "Cloth and shoes scraping along the floor; about 0.7 s, retrigger while dragging.", "gain": 0.8, "cooldown": 0.55, "maxVoices": 2,
+  "layers": [
+    { "type": "noise", "noise": "pink", "gain": 0.55, "am": { "rate": [9, 14], "depth": 0.6 }, "env": { "a": 0.08, "d": 0.05, "s": 0.9, "hold": [0.45, 0.6], "r": 0.12 },
+      "filter": { "type": "bandpass", "freq": [350, 500], "freqEnd": [600, 800], "q": 1.5 } },
+    { "type": "noise", "noise": "brown", "gain": 0.4, "env": { "a": 0.1, "d": 0.05, "s": 0.8, "hold": 0.5, "r": 0.1 }, "filter": { "type": "lowpass", "freq": 220 } },
+    { "type": "noise", "noise": "white", "gain": 0.08, "am": { "rate": [18, 27], "depth": 0.9 }, "delay": 0.05, "env": { "a": 0.05, "d": 0.05, "s": 0.8, "hold": 0.4, "r": 0.1 },
+      "filter": { "type": "highpass", "freq": 3000 } }
+  ]
+}

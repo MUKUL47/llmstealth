@@ -1,0 +1,165 @@
+{
+  "generated": "by scripts/build.js, do not edit",
+  "count": 12,
+  "sounds": [
+    {
+      "id": "blip.suspicious",
+      "category": "alert",
+      "bus": "sfx",
+      "tags": [
+        "guard",
+        "suspicious",
+        "question",
+        "state"
+      ],
+      "maxDuration": 0.338,
+      "file": "sounds/blip.suspicious.json"
+    },
+    {
+      "id": "body.drag",
+      "category": "foley",
+      "bus": "sfx",
+      "tags": [
+        "body",
+        "drag",
+        "movement",
+        "loop-ish"
+      ],
+      "maxDuration": 0.85,
+      "file": "sounds/body.drag.json"
+    },
+    {
+      "id": "cabinet.hide",
+      "category": "foley",
+      "bus": "sfx",
+      "tags": [
+        "cabinet",
+        "hide",
+        "interaction",
+        "metal"
+      ],
+      "maxDuration": 0.401,
+      "file": "sounds/cabinet.hide.json"
+    },
+    {
+      "id": "door.locked",
+      "category": "foley",
+      "bus": "sfx",
+      "tags": [
+        "door",
+        "interaction",
+        "denied"
+      ],
+      "maxDuration": 0.326,
+      "file": "sounds/door.locked.json"
+    },
+    {
+      "id": "door.open",
+      "category": "foley",
+      "bus": "sfx",
+      "tags": [
+        "door",
+        "interaction"
+      ],
+      "maxDuration": 0.76,
+      "file": "sounds/door.open.json"
+    },
+    {
+      "id": "footstep.crouch",
+      "category": "foley",
+      "bus": "sfx",
+      "tags": [
+        "footstep",
+        "player",
+        "guard",
+        "movement",
+        "stealth"
+      ],
+      "maxDuration": 0.136,
+      "file": "sounds/footstep.crouch.json"
+    },
+    {
+      "id": "footstep.run",
+      "category": "foley",
+      "bus": "sfx",
+      "tags": [
+        "footstep",
+        "player",
+        "guard",
+        "movement",
+        "loud"
+      ],
+      "maxDuration": 0.076,
+      "file": "sounds/footstep.run.json"
+    },
+    {
+      "id": "footstep.walk",
+      "category": "foley",
+      "bus": "sfx",
+      "tags": [
+        "footstep",
+        "player",
+        "guard",
+        "movement"
+      ],
+      "maxDuration": 0.102,
+      "file": "sounds/footstep.walk.json"
+    },
+    {
+      "id": "lockpick.tick",
+      "category": "gadget",
+      "bus": "sfx",
+      "tags": [
+        "lockpick",
+        "interaction",
+        "quiet"
+      ],
+      "maxDuration": 0.047,
+      "file": "sounds/lockpick.tick.json"
+    },
+    {
+      "id": "sting.alert",
+      "category": "alert",
+      "bus": "sfx",
+      "tags": [
+        "guard",
+        "alert",
+        "exclamation",
+        "state",
+        "loud"
+      ],
+      "maxDuration": 0.754,
+      "file": "sounds/sting.alert.json"
+    },
+    {
+      "id": "takedown.thud",
+      "category": "foley",
+      "bus": "sfx",
+      "tags": [
+        "combat",
+        "takedown",
+        "body",
+        "loud"
+      ],
+      "maxDuration": 0.341,
+      "file": "sounds/takedown.thud.json"
+    },
+    {
+      "id": "ui.click",
+      "category": "ui",
+      "bus": "ui",
+      "tags": [
+        "ui",
+        "button"
+      ],
+      "maxDuration": 0.036,
+      "file": "sounds/ui.click.json"
+    }
+  ],
+  "music": [
+    {
+      "id": "stealth.main",
+      "file": "music/stealth.main.json"
+    }
+  ]
+}

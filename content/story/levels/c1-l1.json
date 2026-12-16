@@ -1,0 +1,110 @@
+{
+  "id": "c1-l1",
+  "chapter": "c1",
+  "title": "Open Plan",
+  "location": "Harbour Street office, floor 4",
+  "briefing": [
+    "Offices are empty after nine. The cleaners left at ten.",
+    "A keycard sits on a desk near the printer.",
+    "It opens the records room. Take the data drive, then go.",
+    "Count the exits."
+  ],
+  "objectivesText": {
+    "take-drive": "Take the data drive from the records room",
+    "escape": "Leave by the fire exit"
+  },
+  "optionalText": {
+    "find-chips": "Find the hidden data chips ({count})"
+  },
+  "stars": [
+    {
+      "star": 1,
+      "kind": "finish",
+      "text": "Escape with the drive"
+    },
+    {
+      "star": 2,
+      "kind": "time",
+      "params": {
+        "seconds": 90
+      },
+      "text": "Finish in under {seconds} s"
+    },
+    {
+      "star": 3,
+      "kind": "allOptional",
+      "params": {
+        "count": 3
+      },
+      "text": "Find all {count} data chips"
+    }
+  ],
+  "issued": [
+    "lockpick"
+  ],
+  "unlocks": {
+    "gadgets": [
+      "lockpick"
+    ],
+    "levels": [
+      "c1-l2"
+    ]
+  },
+  "characters": [
+    "lantern",
+    "tally"
+  ],
+  "chatterPools": [],
+  "itemNotes": {
+    "keycard": "Level 2 access. Name tag says 'R. Bell, Records'.",
+    "data-drive": "Labelled 'Q3 reconciliation'. Nobody labels a boring thing this carefully.",
+    "chip": "A chip taped under a desk. Someone hid it badly, or on purpose."
+  },
+  "debrief": [
+    "Clean. Nobody saw a thing, mostly because nobody was there.",
+    "Payment follows. Keep the receipt."
+  ],
+  "notes": "No guards. Teaches move, interact, doors, keycard. Lockpick is the optional shortcut to the records door.",
+  "contract": {
+    "ref": "HO-0101",
+    "type": "retrieve",
+    "client": {
+      "name": "Pellam & Strand",
+      "presentedAs": "Audit firm acting for minority shareholders"
+    },
+    "summary": "Take the data drive from the records room.",
+    "dossier": [
+      "Harbour Street office, floor 4. Empty after nine.",
+      "Drive is labelled \"Q3 reconciliation\".",
+      "No guards on the floor. Cleaners leave at ten."
+    ],
+    "pay": {
+      "fee": 3000,
+      "bonuses": [
+        {
+          "star": 2,
+          "kind": "time",
+          "amount": 800
+        },
+        {
+          "star": 3,
+          "kind": "allOptional",
+          "amount": 1200
+        }
+      ]
+    },
+    "intel": [
+      {
+        "id": "no-reason",
+        "source": "handler",
+        "text": "The client asked for a drive, not a reason."
+      },
+      {
+        "id": "hidden-chips",
+        "source": "field",
+        "text": "Someone hid chips around the floor. Worth a look.",
+        "item": "chip"
+      }
+    ]
+  }
+}

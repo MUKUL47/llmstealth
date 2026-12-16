@@ -1,0 +1,11 @@
+{
+  "id": "footstep.run", "category": "foley", "tags": ["footstep", "player", "guard", "movement", "loud"],
+  "description": "Quick, harder step with a scuff.", "gain": [1.0, 1.2], "pitchSemis": [-2, 3], "maxVoices": 4,
+  "layers": [
+    { "type": "noise", "noise": "brown", "gain": [0.7, 0.9], "env": { "a": 0.001, "d": [0.04, 0.06], "r": 0.015 },
+      "filter": { "type": "lowpass", "freq": [800, 1200], "freqEnd": 250 } },
+    { "type": "osc", "wave": "sine", "freq": [110, 140], "freqEnd": 55, "gain": 0.7, "env": { "a": 0.001, "d": 0.06, "r": 0.015 } },
+    { "type": "noise", "noise": "white", "gain": [0.1, 0.18], "env": { "a": 0.001, "d": [0.025, 0.045], "r": 0.01 },
+      "filter": { "type": "highpass", "freq": [2000, 3000] } }
+  ]
+}

@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 2,
+  "name": "two-floor-fixture",
+  "tile": 10,
+  "size": {
+    "w": 12,
+    "h": 10
+  },
+  "seed": 7,
+  "floors": [
+    {
+      "id": 0,
+      "label": "Ground",
+      "elevation": 0,
+      "rooms": [
+        {
+          "id": "hall",
+          "label": "Hall",
+          "rect": {
+            "x": 1,
+            "y": 1,
+            "w": 5,
+            "h": 5
+          },
+          "lit": true
+        }
+      ],
+      "walls": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 1
+        }
+      ],
+      "zones": [
+        {
+          "id": "hall",
+          "name": "Hall",
+          "rects": [
+            {
+              "x": 1,
+              "y": 1,
+              "w": 7,
+              "h": 5
+            }
+          ],
+          "access": "public",
+          "light": 1,
+          "roles": []
+        }
+      ],
+      "entities": [
+        {
+          "asset": "player.spawn",
+          "at": {
+            "x": 2,
+            "y": 2
+          },
+          "rot": 0,
+          "id": "player-start"
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "label": "Upper",
+      "elevation": 1,
+      "rooms": [
+        {
+          "id": "loft",
+          "label": "Loft",
+          "rect": {
+            "x": 1,
+            "y": 1,
+            "w": 5,
+            "h": 5
+          },
+          "lit": false
+        }
+      ],
+      "walls": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 1
+        }
+      ],
+      "zones": [
+        {
+          "id": "loft",
+          "name": "Loft",
+          "rects": [
+            {
+              "x": 1,
+              "y": 1,
+              "w": 7,
+              "h": 5
+            }
+          ],
+          "access": "public",
+          "light": 0.3,
+          "roles": []
+        }
+      ]
+    }
+  ],
+  "connectors": [
+    {
+      "id": "stairs-a",
+      "kind": "stairs",
+      "ends": [
+        {
+          "floor": 0,
+          "at": {
+            "x": 7,
+            "y": 2
+          }
+        },
+        {
+          "floor": 1,
+          "at": {
+            "x": 7,
+            "y": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "vent-a",
+      "kind": "vent",
+      "ends": [
+        {
+          "floor": 1,
+          "at": {
+            "x": 8,
+            "y": 3
+          }
+        },
+        {
+          "floor": 1,
+          "at": {
+            "x": 10,
+            "y": 8
+          }
+        }
+      ],
+      "tags": [
+        "crawl"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "id": "r-cross",
+      "mode": "loop",
+      "waypoints": [
+        {
+          "floor": 0,
+          "at": {
+            "x": 3,
+            "y": 3
+          }
+        },
+        {
+          "floor": 0,
+          "at": {
+            "x": 7,
+            "y": 2
+          }
+        },
+        {
+          "floor": 1,
+          "at": {
+            "x": 7,
+            "y": 2
+          }
+        },
+        {
+          "floor": 1,
+          "at": {
+            "x": 3,
+            "y": 3
+          }
+        }
+      ]
+    }
+  ]
+}

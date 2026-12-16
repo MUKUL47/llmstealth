@@ -1,0 +1,11 @@
+{
+  "id": "plant.pot", "label": "Potted plant", "category": "prop", "tags": ["decoration", "furniture"],
+  "size": [0.6, 0.6],
+  "prims": [
+    { "t": "circle", "x": 0, "y": 0, "r": 0.27, "fill": "furniture.fill", "stroke": "furniture.line", "lw": "thin" },
+    { "t": "circle", "x": 0, "y": 0, "r": 0.2, "fill": "room.workshop", "stroke": "light.workshop", "lw": "hair", "a": 0.9 },
+    { "t": "poly", "pts": [[0, 0], [0.18, -0.1], [0.1, 0.1]], "stroke": "light.workshop", "lw": "hair", "a": 0.8 },
+    { "t": "poly", "pts": [[0, 0], [-0.14, -0.14], [-0.2, 0.02]], "stroke": "light.workshop", "lw": "hair", "a": 0.8 },
+    { "t": "poly", "pts": [[0, 0], [-0.06, 0.2], [0.06, 0.16]], "stroke": "light.workshop", "lw": "hair", "a": 0.8 }
+  ]
+}

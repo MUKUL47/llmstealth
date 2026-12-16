@@ -1,0 +1,64 @@
+{
+  "chapters": [
+    {
+      "id": "c1",
+      "title": "Night Shift",
+      "status": "written",
+      "levels": [
+        "c1-l1",
+        "c1-l2",
+        "c1-l3"
+      ],
+      "task": "Take the off-book records from the Harbour Street office for Pellam & Strand.",
+      "twist": "The ledger's biggest payer into Tern Works is the client, Pellam & Strand."
+    },
+    {
+      "id": "c2",
+      "title": "Glass Tower",
+      "status": "written",
+      "levels": [
+        "c2-l1",
+        "c2-l2",
+        "c2-l3"
+      ],
+      "task": "Get into headquarters and learn who signs for Tern Works.",
+      "twist": "The signature is a machine account of the grid system, not a person."
+    },
+    {
+      "id": "c3",
+      "title": "Deep Grid",
+      "status": "planned",
+      "levels": [
+        "c3-l1",
+        "c3-l2",
+        "c3-l3"
+      ],
+      "task": "Sabotage the machine's cooling and take its logs.",
+      "twist": "The machine schedules the city's outages, and each cut is bought."
+    },
+    {
+      "id": "c4",
+      "title": "Gala Night",
+      "status": "planned",
+      "levels": [
+        "c4-l1",
+        "c4-l2",
+        "c4-l3"
+      ],
+      "task": "Get the order signer, Ansel Veyne, alone at the gala, ideally alive.",
+      "twist": "Veyne signs under duress. The buyer account pays Tally's own fee."
+    },
+    {
+      "id": "c5",
+      "title": "Last Signal",
+      "status": "planned",
+      "levels": [
+        "c5-l1",
+        "c5-l2",
+        "c5-l3"
+      ],
+      "task": "Free designer Odile Fenn, take the master key, put the proof on air.",
+      "twist": "The Office owns Tern Works and built the trail to end on Tally. Lantern chose an auditor on purpose."
+    }
+  ]
+}

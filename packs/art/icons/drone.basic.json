@@ -1,0 +1,15 @@
+{
+  "id": "drone.basic", "label": "Drone", "category": "character", "tags": ["npc", "drone", "machine", "patrol"],
+  "role": "role.drone", "size": [0.8, 0.8],
+  "prims": [
+    { "t": "line", "x1": -0.2, "y1": -0.2, "x2": 0.2, "y2": 0.2, "stroke": "$role", "lw": "thin" },
+    { "t": "line", "x1": -0.2, "y1": 0.2, "x2": 0.2, "y2": -0.2, "stroke": "$role", "lw": "thin" },
+    { "t": "circle", "x": -0.22, "y": -0.22, "r": 0.12, "fill": "char.fill", "stroke": "$role", "lw": "thin" },
+    { "t": "circle", "x": -0.22, "y": 0.22, "r": 0.12, "fill": "char.fill", "stroke": "$role", "lw": "thin" },
+    { "t": "circle", "x": 0.22, "y": -0.22, "r": 0.12, "fill": "char.fill", "stroke": "$role", "lw": "thin" },
+    { "t": "circle", "x": 0.22, "y": 0.22, "r": 0.12, "fill": "char.fill", "stroke": "$role", "lw": "thin" },
+    { "t": "circle", "x": 0, "y": 0, "r": 0.18, "fill": "char.fill", "stroke": "$role", "lw": "char", "glow": "character" },
+    { "t": "line", "x1": 0.18, "y1": 0, "x2": 0.34, "y2": 0, "stroke": "$role", "lw": "normal" },
+    { "t": "circle", "x": 0.04, "y": 0, "r": 0.05, "fill": "$role" }
+  ]
+}

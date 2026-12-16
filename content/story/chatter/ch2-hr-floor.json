@@ -1,0 +1,261 @@
+{
+  "id": "ch2-hr-floor",
+  "description": "Annex stair and HR floor chatter in chapter 2: guards, the captain, civilians.",
+  "lang": "en",
+  "lines": [
+    {
+      "id": "calm-01",
+      "text": "Another reorg memo. Same people, new boxes.",
+      "when": {
+        "state": [
+          "calm"
+        ],
+        "location": [
+          "office"
+        ]
+      },
+      "weight": 1
+    },
+    {
+      "id": "calm-02",
+      "text": "The lift on 31 lies about which floor it is on.",
+      "when": {
+        "state": [
+          "calm"
+        ],
+        "location": [
+          "corridor",
+          "stairs"
+        ]
+      },
+      "weight": 1
+    },
+    {
+      "id": "calm-03",
+      "text": "Somebody labelled their sandwich \"audit evidence\".",
+      "when": {
+        "state": [
+          "calm"
+        ],
+        "location": [
+          "lounge"
+        ]
+      },
+      "weight": 1
+    },
+    {
+      "id": "calm-04",
+      "text": "{company} runs on three things. Coffee, spreadsheets, fear.",
+      "when": {
+        "state": [
+          "calm"
+        ]
+      },
+      "weight": 1
+    },
+    {
+      "id": "calm-05",
+      "text": "Eleven years and I still take the stairs. Trust issues.",
+      "when": {
+        "state": [
+          "calm"
+        ],
+        "location": [
+          "stairs"
+        ]
+      },
+      "weight": 1
+    },
+    {
+      "id": "calm-06",
+      "text": "HR keeps the heating on for the files, not for us.",
+      "when": {
+        "state": [
+          "calm"
+        ],
+        "location": [
+          "office"
+        ]
+      },
+      "weight": 1
+    },
+    {
+      "id": "calm-07",
+      "text": "Midnight. The cleaner hums the same song. Every night.",
+      "when": {
+        "state": [
+          "calm"
+        ],
+        "location": [
+          "corridor"
+        ]
+      },
+      "weight": 1
+    },
+    {
+      "id": "suspicious-01",
+      "text": "Who is that? I know every face on this floor.",
+      "when": {
+        "state": [
+          "suspicious"
+        ],
+        "role": [
+          "civilian",
+          "captain"
+        ]
+      },
+      "weight": 1
+    },
+    {
+      "id": "suspicious-02",
+      "text": "That lanyard looks too new.",
+      "when": {
+        "state": [
+          "suspicious"
+        ],
+        "location": [
+          "office",
+          "corridor"
+        ]
+      },
+      "weight": 1
+    },
+    {
+      "id": "suspicious-03",
+      "text": "Show me your badge. Slowly.",
+      "when": {
+        "state": [
+          "suspicious"
+        ],
+        "role": [
+          "captain"
+        ]
+      },
+      "weight": 1
+    },
+    {
+      "id": "suspicious-04",
+      "text": "Vents are rattling. Vents do not rattle.",
+      "when": {
+        "state": [
+          "suspicious"
+        ],
+        "location": [
+          "stairs",
+          "corridor"
+        ]
+      },
+      "weight": 1
+    },
+    {
+      "id": "suspicious-05",
+      "text": "Funny. I thought that door was locked.",
+      "when": {
+        "state": [
+          "suspicious"
+        ]
+      },
+      "weight": 1
+    },
+    {
+      "id": "suspicious-06",
+      "text": "Did the stair light just flicker?",
+      "when": {
+        "state": [
+          "suspicious"
+        ],
+        "location": [
+          "stairs"
+        ]
+      },
+      "weight": 1
+    },
+    {
+      "id": "suspicious-07",
+      "text": "Somebody was at the badge desk. Nobody signed in.",
+      "when": {
+        "state": [
+          "suspicious"
+        ],
+        "location": [
+          "office"
+        ]
+      },
+      "weight": 1
+    },
+    {
+      "id": "alert-01",
+      "text": "Intruder on the HR floor. Lock the stairs.",
+      "when": {
+        "state": [
+          "alert"
+        ]
+      },
+      "weight": 1
+    },
+    {
+      "id": "alert-02",
+      "text": "Stop right there. Hands where I can see them.",
+      "when": {
+        "state": [
+          "alert"
+        ],
+        "role": [
+          "captain",
+          "guard"
+        ]
+      },
+      "weight": 1
+    },
+    {
+      "id": "alert-03",
+      "text": "Get Rudd. Get everyone. Now.",
+      "when": {
+        "state": [
+          "alert"
+        ]
+      },
+      "weight": 1
+    },
+    {
+      "id": "alert-04",
+      "text": "Call it in. Do not let them reach the lift.",
+      "when": {
+        "state": [
+          "alert"
+        ],
+        "location": [
+          "corridor"
+        ]
+      },
+      "weight": 1
+    },
+    {
+      "id": "alert-05",
+      "text": "They went up the stair. Cut them off.",
+      "when": {
+        "state": [
+          "alert"
+        ],
+        "location": [
+          "stairs"
+        ]
+      },
+      "weight": 1
+    },
+    {
+      "id": "alert-06",
+      "text": "I knew that lanyard was wrong.",
+      "when": {
+        "state": [
+          "alert"
+        ],
+        "role": [
+          "captain",
+          "civilian"
+        ]
+      },
+      "weight": 1
+    }
+  ]
+}

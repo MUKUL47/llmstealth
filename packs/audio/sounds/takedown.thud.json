@@ -1,0 +1,9 @@
+{
+  "id": "takedown.thud", "category": "foley", "tags": ["combat", "takedown", "body", "loud"],
+  "description": "Heavy muffled body impact.", "gain": 1.0, "pitchSemis": [-2, 2],
+  "layers": [
+    { "type": "osc", "wave": "sine", "freq": [140, 170], "freqEnd": 38, "gain": 0.95, "env": { "a": 0.001, "d": [0.22, 0.3], "r": 0.04 } },
+    { "type": "noise", "noise": "brown", "gain": 0.9, "env": { "a": 0.001, "d": [0.12, 0.18], "r": 0.03 }, "filter": { "type": "lowpass", "freq": 420, "freqEnd": 120 } },
+    { "type": "noise", "noise": "white", "gain": 0.25, "env": { "a": 0.0005, "d": 0.03, "r": 0.01 }, "filter": { "type": "bandpass", "freq": [900, 1400], "q": 1 } }
+  ]
+}

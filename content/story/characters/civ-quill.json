@@ -1,0 +1,17 @@
+{
+  "id": "civ-quill",
+  "name": "Dena Quill",
+  "role": "civilian",
+  "traits": [
+    "tired",
+    "precise",
+    "kind"
+  ],
+  "bio": "Runs the badge desk. Remembers every face, forgets every name.",
+  "levels": [
+    "c2-l2"
+  ],
+  "chatterPools": [
+    "ch2-hr-floor"
+  ]
+}

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Audio pack test</title>
+<link rel="icon" href="data:,">
+<style>
+  body { background: #0b0f17; color: #cfe3ff; font: 14px system-ui, sans-serif; margin: 0; padding: 20px; max-width: 980px; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: #6fd3ff; margin: 22px 0 8px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button { background: #16233a; color: #cfe3ff; border: 1px solid #2c4468; border-radius: 6px; padding: 8px 12px; cursor: pointer; }
+  button:hover { background: #1f3354; }
+  button small { color: #7f93b3; margin-left: 6px; }
+  label { display: flex; align-items: center; gap: 8px; min-width: 260px; }
+  label span { width: 80px; }
+  input[type=range] { flex: 1; }
+  #status { margin-top: 20px; color: #7f93b3; font-family: monospace; white-space: pre-wrap; }
+  #status.err { color: #ff7b7b; }
+</style>
+</head>
+<body>
+<h1>LLM Stealth audio pack</h1>
+<div id="hint">Click anywhere first: browsers start audio only after a click.</div>
+
+<h2>Buses</h2>
+<div class="row" id="buses"></div>
+
+<h2>Music</h2>
+<div class="row">
+  <button id="musicToggle">Start music</button>
+  <label><span>Tension</span><input id="tension" type="range" min="0" max="1" step="0.01" value="0"><b id="tensionVal">0.00</b></label>
+  <label><span>Effective</span><b id="effective">0.00</b></label>
+  <button data-t="0">calm</button><button data-t="0.4">suspicious</button><button data-t="0.65">alert</button><button data-t="1">chase</button>
+</div>
+
+<h2>Distance falloff</h2>
+<div class="row">
+  <label><span>Distance</span><input id="dist" type="range" min="0" max="800" step="10" value="0"><b id="distVal">0 (off)</b></label>
+  <small>When above 0, sounds below play from a source that far to the right of the listener.</small>
+</div>
+
+<div id="groups"></div>
+<div id="status"></div>
+
+<script type="module">
+import { createAudio, loadPack } from './engine/index.js';
+
+const status = document.getElementById('status');
+const log = (m, err) => { status.textContent += m + '\n'; if (err) status.className = 'err'; };
+window.addEventListener('error', (e) => log('error: ' + e.message, true));
+window.addEventListener('unhandledrejection', (e) => log('error: ' + e.reason, true));
+
+const [pack, manifest] = await Promise.all([loadPack('./'), fetch('manifest.json').then((r) => r.json())]);
+const audio = createAudio(pack);
+window.audio = audio;
+window.pack = pack;
+
+let dist = 0;
+const unlock = () => audio.resume();
+document.addEventListener('click', unlock);
+
+const buses = document.getElementById('buses');
+for (const b of ['master', 'sfx', 'ui', 'music', 'ambience']) {
+  const l = document.createElement('label');
+  l.innerHTML = `<span>${b}</span><input type="range" min="0" max="1" step="0.01" value="${audio.mixer.getVolume(b)}"><b>${audio.mixer.getVolume(b).toFixed(2)}</b>`;
+  const [inp, val] = [l.querySelector('input'), l.querySelector('b')];
+  inp.oninput = () => { audio.setVolume(b, +inp.value); val.textContent = (+inp.value).toFixed(2); };
+  buses.append(l);
+}
+
+const groups = document.getElementById('groups');
+const order = ['foley', 'gadget', 'alert', 'ui', 'ambience'];
+for (const cat of order) {
+  const items = manifest.sounds.filter((s) => s.category === cat);
+  if (!items.length) continue;
+  const h = document.createElement('h2'); h.textContent = `${cat} (${items.length})`;
+  const row = document.createElement('div'); row.className = 'row';
+  for (const s of items) {
+    const b = document.createElement('button');
+    b.innerHTML = `${s.id}<small>${s.maxDuration}s</small>`;
+    b.title = s.tags.join(', ');
+    b.onclick = () => { unlock(); audio.play(s.id, dist > 0 ? { pos: { x: dist, y: 0 } } : {}); };
+    row.append(b);
+  }
+  groups.append(h, row);
+}
+
+const dEl = document.getElementById('dist');
+dEl.oninput = () => { dist = +dEl.value; document.getElementById('distVal').textContent = dist ? dist : '0 (off)'; };
+
+const tEl = document.getElementById('tension');
+const setT = (v) => { tEl.value = v; document.getElementById('tensionVal').textContent = (+v).toFixed(2); audio.setTension(+v); };
+tEl.oninput = () => setT(tEl.value);
+document.querySelectorAll('button[data-t]').forEach((b) => (b.onclick = () => { unlock(); setT(b.dataset.t); }));
+const mt = document.getElementById('musicToggle');
+mt.onclick = () => {
+  unlock();
+  if (audio.music.playing) { audio.stopMusic(); mt.textContent = 'Start music'; }
+  else { audio.startMusic(); mt.textContent = 'Stop music'; }
+};
+setInterval(() => { document.getElementById('effective').textContent = audio.music.tension.toFixed(2); }, 200);
+
+log(`loaded ${manifest.count} sounds, ${manifest.music.length} music, ${Object.keys(pack.events.events).length} event types`);
+</script>
+</body>
+</html>

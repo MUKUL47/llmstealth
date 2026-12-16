@@ -1,0 +1,11 @@
+{
+  "id": "footstep.walk", "category": "foley", "tags": ["footstep", "player", "guard", "movement"],
+  "description": "Soft shoe step on a hard floor.", "gain": [0.8, 1.0], "pitchSemis": [-2, 2], "maxVoices": 4,
+  "layers": [
+    { "type": "noise", "noise": "brown", "gain": [0.5, 0.7], "pan": [-0.1, 0.1], "env": { "a": 0.002, "d": [0.05, 0.08], "r": 0.02 },
+      "filter": { "type": "lowpass", "freq": [500, 800], "freqEnd": 200 } },
+    { "type": "osc", "wave": "sine", "freq": [90, 120], "freqEnd": 50, "gain": [0.5, 0.7], "env": { "a": 0.001, "d": 0.07, "r": 0.02 } },
+    { "type": "noise", "noise": "white", "gain": [0.04, 0.1], "delay": [0, 0.012], "env": { "a": 0.001, "d": [0.02, 0.04], "r": 0.01 },
+      "filter": { "type": "highpass", "freq": [2200, 3200] } }
+  ]
+}
