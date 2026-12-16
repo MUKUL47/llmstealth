@@ -4,7 +4,7 @@
   "stats": {
     "completed": "level objectives done and exit reached (0 or 1)",
     "ticks": "sim ticks from tick 0 to the completing tick; paused and briefing time is not ticks",
-    "spots": "count of spot events at full detection by a guard, captain, camera or drone, plus disguise_blown",
+    "spots": "count of spot events at full detection by a guard, captain, camera or drone, plus disguise_blown; spots within spotMergeTicks (detection.json) of the last counted one count once",
     "alarms": "count of alarm_raised events",
     "kills": "count of player-caused deaths of guards, captains, camera operators and drones, excluding an objective target the level allows to eliminate",
     "civiliansHarmed": "count of civilians knocked out, hit or killed by the player",

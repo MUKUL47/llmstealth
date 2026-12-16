@@ -16,6 +16,10 @@ export class EventBus {
   private queue: GameEvent[] = [];
   private listeners: Listener[] = [];
   private causeSeq = 0;
+  // Dev-mode only (see createEmitCheck). Unset in production, so emit does no checking at all.
+  check: ((e: GameEvent, source: string | undefined) => void) | undefined;
+  // The system currently running, set by the scheduler; undefined during flush, so listener-time emits are unattributed.
+  source: string | undefined;
 
   constructor(private readonly currentTick: () => number) {}
 
@@ -27,6 +31,7 @@ export class EventBus {
       hop: parent ? parent.hop + 1 : 0,
       payload,
     };
+    if (this.check) this.check(e, this.source);
     this.queue.push(e);
     return e;
   }

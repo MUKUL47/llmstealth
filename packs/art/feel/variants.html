@@ -1,0 +1,43 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Art pack: prop variants</title>
+<link rel="icon" href="data:,">
+<style>
+  body { margin: 0; background: #0b0e14; color: #9aa5b6; font: 12px system-ui, sans-serif; }
+  h1 { font-size: 13px; font-weight: 600; color: #aab4c4; margin: 12px 16px 4px; }
+  p { margin: 0 16px 10px; }
+  #rows { display: grid; grid-template-columns: repeat(3, auto); gap: 10px 18px; padding: 0 16px 16px; justify-content: start; }
+  .row { display: grid; grid-template-columns: 108px repeat(4, 104px); gap: 4px; align-items: center; }
+  .row code { color: #aab4c4; font-size: 11px; }
+  .cell { background: #141922; border: 1px solid #202733; border-radius: 4px; text-align: center; padding: 2px 0 3px; }
+  .cell canvas { display: block; margin: 0 auto; }
+  .cell span { display: block; font-size: 9.5px; line-height: 1.2; height: 23px; overflow: hidden; padding: 0 3px; }
+</style>
+<h1>Prop variants (index 0 = base prims; a map entity picks one with "variant", else by hash of its id)</h1>
+<p>Same size, body box and material for every variant; only shade and small details change.</p>
+<div id="rows"></div>
+<script src="../symbol.js"></script>
+<script>
+'use strict';
+const DPR = Math.min(2, devicePixelRatio || 1), CW = 100, CH = 70;
+(async () => {
+  const j = f => fetch(f).then(r => { if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); });
+  const [tokens, states, man] = await Promise.all([j('../tokens.json'), j('../states.json'), j('../manifest.json')]);
+  const pack = { tokens, states }, rows = document.getElementById('rows');
+  for (const e of man.icons.filter(e => e.variants)) {
+    const icon = await j('../' + e.file), row = document.createElement('div'); row.className = 'row';
+    row.innerHTML = `<code>${e.id}</code>`;
+    const names = ['base'].concat(icon.variants.map(v => v.name));
+    names.forEach((name, k) => {
+      const cell = document.createElement('div'); cell.className = 'cell';
+      const cv = document.createElement('canvas'); cv.width = CW * DPR; cv.height = CH * DPR; cv.style.width = CW + 'px'; cv.style.height = CH + 'px';
+      const c = cv.getContext('2d'), s = Math.min((CW - 10) / icon.size[0], (CH - 8) / icon.size[1], 80);
+      c.setTransform(s * DPR, 0, 0, s * DPR, CW / 2 * DPR, CH / 2 * DPR);
+      ArtSymbol.drawIcon(c, icon, pack, { variant: k });
+      cell.append(cv); const sp = document.createElement('span'); sp.textContent = `${k}: ${name}`; cell.append(sp); row.append(cell);
+    });
+    rows.append(row);
+  }
+  document.body.dataset.ready = '1';
+})().catch(e => { console.error(e); document.body.textContent = String(e); });
+</script>

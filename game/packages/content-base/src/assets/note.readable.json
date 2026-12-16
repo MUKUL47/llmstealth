@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "note.readable",
+  "label": "Readable note",
+  "category": "item",
+  "components": {
+    "interactable": {
+      "range": 256,
+      "actions": [
+        "read"
+      ]
+    }
+  },
+  "tags": [
+    "note",
+    "readable"
+  ],
+  "editor": {
+    "palette": {
+      "group": "Items",
+      "order": 30,
+      "icon": "note.readable"
+    },
+    "footprint": {
+      "w": 1,
+      "h": 1
+    },
+    "rotatable": false,
+    "snap": "tile",
+    "placeable": true
+  }
+}

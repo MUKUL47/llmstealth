@@ -1,0 +1,258 @@
+{
+  "schemaVersion": 1,
+  "id": "harbour-4",
+  "map": "harbour-4",
+  "campaignSlot": "prologue",
+  "title": "harbour4.title",
+  "location": "harbour4.location",
+  "contract": {
+    "ref": "HO-0100",
+    "type": "retrieve",
+    "client": {
+      "name": "harbour4.client.name",
+      "presentedAs": "harbour4.client.presentedAs"
+    },
+    "summary": "harbour4.summary",
+    "drop": "harbour4.drop",
+    "dossier": [
+      "harbour4.dossier.0",
+      "harbour4.dossier.1",
+      "harbour4.dossier.2"
+    ],
+    "pay": {
+      "fee": 2000,
+      "bonuses": [
+        {
+          "star": 2,
+          "kind": "ghost",
+          "amount": 600
+        },
+        {
+          "star": 3,
+          "kind": "allOptional",
+          "amount": 400
+        }
+      ]
+    },
+    "intel": [
+      {
+        "id": "no-reason",
+        "source": "handler",
+        "text": "harbour4.intel.noReason"
+      },
+      {
+        "id": "exclusion",
+        "source": "field",
+        "item": "read-backup-log",
+        "text": "harbour4.intel.exclusion"
+      }
+    ]
+  },
+  "briefing": [
+    "harbour4.briefing.0",
+    "harbour4.briefing.1",
+    "harbour4.briefing.2",
+    "harbour4.briefing.3"
+  ],
+  "objectives": [
+    {
+      "id": "take-stub-book",
+      "type": "steal",
+      "text": "harbour4.obj.takeStubBook",
+      "params": {
+        "item": "stub-book",
+        "zone": "manager"
+      }
+    },
+    {
+      "id": "escape",
+      "type": "escape",
+      "text": "harbour4.obj.escape",
+      "params": {
+        "zone": "fire-stair",
+        "target": "exit-stair"
+      },
+      "requires": [
+        "take-stub-book"
+      ]
+    },
+    {
+      "id": "read-backup-log",
+      "type": "interact",
+      "text": "harbour4.obj.readBackupLog",
+      "params": {
+        "target": "terminal-server",
+        "zone": "server"
+      },
+      "optional": true,
+      "reveal": "harbour4.terminal.backupLog"
+    }
+  ],
+  "stars": [
+    {
+      "star": 1,
+      "kind": "finish",
+      "text": "harbour4.star.finish"
+    },
+    {
+      "star": 2,
+      "kind": "ghost",
+      "text": "harbour4.star.ghost"
+    },
+    {
+      "star": 3,
+      "kind": "allOptional",
+      "text": "harbour4.star.allOptional"
+    }
+  ],
+  "items": [
+    {
+      "id": "stub-book",
+      "where": {
+        "entity": "desk at (20,2)",
+        "zone": "manager",
+        "tile": {
+          "x": 20,
+          "y": 2
+        }
+      },
+      "note": "harbour4.item.stubBook",
+      "noteOnRead": "harbour4.item.stubBookLast"
+    },
+    {
+      "id": "key.manager",
+      "where": {
+        "entity": "keycard-manager"
+      },
+      "note": "harbour4.item.keycard"
+    }
+  ],
+  "props": [
+    {
+      "id": "note-keycard",
+      "kind": "sticky",
+      "where": {
+        "entity": "keycard-manager",
+        "tile": {
+          "x": 7,
+          "y": 1
+        }
+      },
+      "text": "harbour4.note.keycard"
+    },
+    {
+      "id": "note-whiteboard",
+      "kind": "whiteboard",
+      "where": {
+        "zone": "open-plan",
+        "tile": {
+          "x": 0,
+          "y": 5
+        },
+        "wall": "west"
+      },
+      "text": "harbour4.note.whiteboard"
+    },
+    {
+      "id": "note-phone",
+      "kind": "phoneSlip",
+      "where": {
+        "zone": "manager",
+        "tile": {
+          "x": 20,
+          "y": 2
+        }
+      },
+      "text": "harbour4.note.phone"
+    },
+    {
+      "id": "note-crate",
+      "kind": "label",
+      "where": {
+        "zone": "storage",
+        "tile": {
+          "x": 11,
+          "y": 13
+        }
+      },
+      "text": "harbour4.note.crate"
+    },
+    {
+      "id": "note-stair-sign",
+      "kind": "sign",
+      "where": {
+        "entity": "door-stair",
+        "tile": {
+          "x": 17,
+          "y": 11
+        }
+      },
+      "text": "harbour4.note.stairSign"
+    }
+  ],
+  "cast": [
+    {
+      "entity": "guard-patrol",
+      "id": "g-brannock",
+      "name": "harbour4.cast.brannock.name",
+      "role": "guard",
+      "traits": [
+        "methodical",
+        "slow",
+        "distracted"
+      ],
+      "line": "harbour4.cast.brannock.line",
+      "bark": "harbour4.cast.brannock.bark"
+    },
+    {
+      "entity": "guard-post",
+      "id": "g-kestle",
+      "name": "harbour4.cast.kestle.name",
+      "role": "guard",
+      "traits": [
+        "veteran",
+        "still",
+        "sharp-eyed"
+      ],
+      "line": "harbour4.cast.kestle.line",
+      "bark": "harbour4.cast.kestle.bark"
+    },
+    {
+      "entity": "civ-break",
+      "id": "civ-noor",
+      "name": "harbour4.cast.noor.name",
+      "role": "civilian",
+      "traits": [
+        "headphones",
+        "tired",
+        "witness"
+      ],
+      "line": "harbour4.cast.noor.line",
+      "bark": "harbour4.cast.noor.bark"
+    },
+    {
+      "entity": null,
+      "id": "haskett",
+      "name": "harbour4.cast.haskett.name",
+      "role": "absent",
+      "traits": [
+        "absent"
+      ],
+      "line": "harbour4.cast.haskett.line"
+    }
+  ],
+  "debrief": [
+    "harbour4.debrief.0",
+    "harbour4.debrief.1"
+  ],
+  "receipt": {
+    "ghost": "harbour4.receipt.ghost",
+    "nonLethal": "harbour4.receipt.nonLethal",
+    "lethal": "harbour4.receipt.lethal"
+  },
+  "unlocks": {
+    "levels": [
+      "c1-l1"
+    ]
+  }
+}

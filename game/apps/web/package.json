@@ -10,6 +10,7 @@
   "dependencies": {
     "@llmstealth/client": "workspace:*",
     "@llmstealth/render-canvas2d": "workspace:*",
+    "@llmstealth/plugins": "workspace:*",
     "@llmstealth/schema": "workspace:*"
   },
   "devDependencies": {

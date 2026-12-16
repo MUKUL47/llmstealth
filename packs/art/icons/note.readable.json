@@ -1,0 +1,13 @@
+{
+  "id": "note.readable", "label": "Readable note (sticky note)", "category": "item", "tags": ["item", "readable", "note", "interactive", "flat"],
+  "size": [0.34, 0.36],
+  "body": {"solid": false, "blocksSight": false},
+  "prims": [
+    { "t": "poly", "pts": [[-0.14, -0.13], [0.14, -0.13], [0.14, 0.08], [0.08, 0.14], [-0.14, 0.14]], "fill": "mat.paper", "stroke": "interactive.use", "lw": "thin", "glow": "interactive" },
+    { "t": "poly", "pts": [[0.14, 0.08], [0.08, 0.08], [0.08, 0.14]], "fill": "char.fill", "stroke": "interactive.use", "lw": "hair", "a": 0.5 },
+    { "t": "rect", "x": -0.06, "y": -0.17, "w": 0.12, "h": 0.06, "fill": "interactive.use", "a": 0.55 },
+    { "t": "line", "x1": -0.09, "y1": -0.05, "x2": 0.09, "y2": -0.05, "stroke": "char.fill", "lw": "hair", "a": 0.6 },
+    { "t": "line", "x1": -0.09, "y1": 0.01, "x2": 0.07, "y2": 0.01, "stroke": "char.fill", "lw": "hair", "a": 0.6 },
+    { "t": "line", "x1": -0.09, "y1": 0.07, "x2": 0.02, "y2": 0.07, "stroke": "char.fill", "lw": "hair", "a": 0.6 }
+  ]
+}

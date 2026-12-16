@@ -1,11 +1,60 @@
 {
-  "id": "desk.basic", "label": "Desk", "category": "prop", "tags": ["furniture", "office", "cover"],
-  "size": [1.6, 0.9],
+  "id": "desk.basic",
+  "label": "Desk",
+  "category": "prop",
+  "tags": ["furniture","office","cover","low"],
+  "size": [2,1],
+  "body": {"solid":true,"blocksSight":false,"box":[1.92,0.92]},
+  "material": "wood",
   "prims": [
-    { "t": "rect", "x": -0.8, "y": -0.35, "w": 1.6, "h": 0.7, "r": 0.04, "fill": "furniture.fill", "stroke": "furniture.line", "lw": "thin" },
-    { "t": "rect", "x": -0.15, "y": -0.28, "w": 0.3, "h": 0.04, "r": 0.01, "fill": "furniture.line" },
-    { "t": "rect", "x": -0.2, "y": -0.12, "w": 0.4, "h": 0.12, "r": 0.02, "stroke": "furniture.line", "lw": "hair", "a": 0.7 },
-    { "t": "rect", "x": 0.35, "y": -0.2, "w": 0.3, "h": 0.2, "r": 0.02, "stroke": "furniture.line", "lw": "hair", "a": 0.5 },
-    { "t": "circle", "x": 0, "y": 0.58, "r": 0.17, "fill": "furniture.soft", "stroke": "furniture.line", "lw": "hair" }
+    {"t":"rect","x":-1,"y":-0.5,"w":2,"h":1,"r":0.04,"fill":"mat.wood","stroke":"mat.wood.edge","lw":"thin"},
+    {"t":"line","x1":-0.96,"y1":0.12,"x2":0.96,"y2":0.12,"stroke":"mat.wood.grain","lw":"hair","a":0.8},
+    {"t":"line","x1":-0.96,"y1":0.32,"x2":0.96,"y2":0.32,"stroke":"mat.wood.grain","lw":"hair","a":0.6},
+    {"t":"poly","pts":[[0.28,-0.36],[0.66,-0.3],[0.62,-0.02],[0.24,-0.08]],"fill":"mat.paper","a":0.85},
+    {"t":"poly","pts":[[0.36,-0.42],[0.72,-0.4],[0.72,-0.14],[0.36,-0.16]],"fill":"mat.paper","stroke":"mat.cardboard","lw":"hair","a":0.7},
+    {"t":"line","x1":-0.5,"y1":-0.28,"x2":-0.22,"y2":-0.34,"stroke":"mat.metal.edge","lw":"hair"},
+    {"t":"circle","x":-0.66,"y":0,"r":0.08,"fill":"mat.plastic","stroke":"mat.plastic.edge","lw":"hair"}
+  ],
+  "variants": [
+    { "name": "oak, laptop and mug", "prims": [
+      {"t":"rect","x":-1,"y":-0.5,"w":2,"h":1,"r":0.04,"fill":"mat.wood.oak","stroke":"mat.wood.oak.edge","lw":"thin"},
+      {"t":"line","x1":-0.96,"y1":0.12,"x2":0.96,"y2":0.12,"stroke":"mat.wood.oak.grain","lw":"hair","a":0.8},
+      {"t":"line","x1":-0.96,"y1":0.32,"x2":0.96,"y2":0.32,"stroke":"mat.wood.oak.grain","lw":"hair","a":0.6},
+      {"t":"rect","x":-0.2,"y":-0.4,"w":0.5,"h":0.32,"r":0.02,"fill":"mat.plastic.graphite","stroke":"mat.metal.edge","lw":"hair"},
+      {"t":"line","x1":-0.16,"y1":-0.35000000000000003,"x2":0.26,"y2":-0.35000000000000003,"stroke":"mat.metal.edge","lw":"hair","a":0.6},
+      {"t":"rect","x":-0.15000000000000002,"y":-0.256,"w":0.4,"h":0.128,"r":0.01,"fill":"mat.metal.dark","a":0.6},
+      {"t":"circle","x":0.55,"y":-0.2,"r":0.06,"fill":"mat.plastic.white","stroke":"mat.plastic.edge","lw":"hair"},
+      {"t":"circle","x":0.55,"y":-0.2,"r":0.035,"fill":"mat.wood.walnut","a":0.9},
+      {"t":"line","x1":0.6100000000000001,"y1":-0.2,"x2":0.64,"y2":-0.2,"stroke":"mat.plastic.white","lw":"thin"},
+      {"t":"poly","pts":[[0.52,0.021],[0.736,0.065],[0.68,0.339],[0.464,0.295]],"fill":"mat.paper","a":0.8}
+    ] },
+    { "name": "walnut, paper stacks and lamp", "prims": [
+      {"t":"rect","x":-1,"y":-0.5,"w":2,"h":1,"r":0.04,"fill":"mat.wood.walnut","stroke":"mat.wood.walnut.edge","lw":"thin"},
+      {"t":"line","x1":-0.96,"y1":0.12,"x2":0.96,"y2":0.12,"stroke":"mat.wood.walnut.grain","lw":"hair","a":0.8},
+      {"t":"line","x1":-0.96,"y1":0.32,"x2":0.96,"y2":0.32,"stroke":"mat.wood.walnut.grain","lw":"hair","a":0.6},
+      {"t":"poly","pts":[[-0.709,-0.372],[-0.409,-0.387],[-0.391,-0.028],[-0.691,-0.013]],"fill":"mat.paper"},
+      {"t":"poly","pts":[[-0.655,-0.411],[-0.356,-0.387],[-0.385,-0.029],[-0.684,-0.053]],"fill":"mat.paper","stroke":"mat.cardboard","lw":"hair"},
+      {"t":"poly","pts":[[-0.001,-0.392],[0.29,-0.317],[0.201,0.032],[-0.09,-0.043]],"fill":"mat.paper","a":0.85},
+      {"t":"circle","x":0.7,"y":-0.3,"r":0.1,"fill":"mat.metal.graphite","stroke":"mat.metal.graphite.edge","lw":"hair"},
+      {"t":"line","x1":0.7,"y1":-0.3,"x2":0.48,"y2":-0.05,"stroke":"mat.metal.graphite.edge","lw":"thin"},
+      {"t":"circle","x":0.46,"y":-0.03,"r":0.07,"fill":"mat.plastic.white","stroke":"mat.metal.graphite.edge","lw":"hair"}
+    ] },
+    { "name": "ash, folder and small plant", "prims": [
+      {"t":"rect","x":-1,"y":-0.5,"w":2,"h":1,"r":0.04,"fill":"mat.wood.ash","stroke":"mat.wood.ash.edge","lw":"thin"},
+      {"t":"line","x1":-0.96,"y1":0.12,"x2":0.96,"y2":0.12,"stroke":"mat.wood.ash.grain","lw":"hair","a":0.8},
+      {"t":"line","x1":-0.96,"y1":0.32,"x2":0.96,"y2":0.32,"stroke":"mat.wood.ash.grain","lw":"hair","a":0.6},
+      {"t":"rect","x":-0.3,"y":-0.38,"w":0.34,"h":0.26,"r":0.015,"fill":"mat.cardboard","stroke":"mat.cardboard.edge","lw":"hair"},
+      {"t":"line","x1":-0.26,"y1":-0.3,"x2":0,"y2":-0.3,"stroke":"mat.paper","lw":"hair","a":0.6},
+      {"t":"circle","x":0.72,"y":-0.28,"r":0.1,"fill":"mat.clay","stroke":"mat.clay.edge","lw":"hair"},
+      {"t":"circle","x":0.775,"y":-0.28,"r":0.05,"fill":"mat.foliage.fern","stroke":"mat.foliage.fern.edge","lw":"hair"},
+      {"t":"circle","x":0.718,"y":-0.225,"r":0.05,"fill":"mat.foliage.fern","stroke":"mat.foliage.fern.edge","lw":"hair"},
+      {"t":"circle","x":0.665,"y":-0.284,"r":0.05,"fill":"mat.foliage.fern","stroke":"mat.foliage.fern.edge","lw":"hair"},
+      {"t":"circle","x":0.726,"y":-0.335,"r":0.05,"fill":"mat.foliage.fern","stroke":"mat.foliage.fern.edge","lw":"hair"},
+      {"t":"circle","x":0.774,"y":-0.272,"r":0.05,"fill":"mat.foliage.fern","stroke":"mat.foliage.fern.edge","lw":"hair"},
+      {"t":"line","x1":0.2,"y1":-0.2,"x2":0.42,"y2":-0.26,"stroke":"mat.metal.edge","lw":"hair"},
+      {"t":"circle","x":-0.66,"y":0.05,"r":0.06,"fill":"mat.plastic","stroke":"mat.plastic.edge","lw":"hair"},
+      {"t":"circle","x":-0.66,"y":0.05,"r":0.035,"fill":"mat.wood.walnut","a":0.9},
+      {"t":"line","x1":-0.6000000000000001,"y1":0.05,"x2":-0.5700000000000001,"y2":0.05,"stroke":"mat.plastic","lw":"thin"}
+    ] }
   ]
 }

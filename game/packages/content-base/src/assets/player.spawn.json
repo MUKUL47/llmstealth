@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "player.spawn",
+  "label": "Player start",
+  "category": "structure",
+  "components": {},
+  "tags": [
+    "spawn",
+    "player"
+  ],
+  "editor": {
+    "palette": {
+      "group": "Player",
+      "order": 10,
+      "icon": "player.spawn"
+    },
+    "footprint": {
+      "w": 1,
+      "h": 1
+    },
+    "rotatable": true,
+    "snap": "tile",
+    "placeable": true
+  }
+}

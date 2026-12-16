@@ -1,0 +1,36 @@
+{
+  "id": "cooler.water",
+  "label": "Water cooler",
+  "category": "prop",
+  "tags": ["furniture","office","idle-spot","low"],
+  "size": [0.5,0.5],
+  "body": {"solid":true,"blocksSight":false,"box":[0.42,0.42]},
+  "material": "plastic",
+  "prims": [
+    {"t":"rect","x":-0.22,"y":-0.22,"w":0.44,"h":0.44,"r":0.05,"fill":"mat.plastic","stroke":"mat.plastic.edge","lw":"thin"},
+    {"t":"circle","x":-0.02,"y":0,"r":0.15,"fill":"mat.glass","stroke":"mat.glass.edge","lw":"thin"},
+    {"t":"circle","x":-0.06,"y":-0.04,"r":0.045,"fill":"mat.glass.edge","a":0.7},
+    {"t":"rect","x":0.15,"y":-0.06,"w":0.06,"h":0.12,"r":0.015,"fill":"mat.plastic.dark"}
+  ],
+  "variants": [
+    { "name": "beige, full bottle", "prims": [
+      {"t":"rect","x":-0.22,"y":-0.22,"w":0.44,"h":0.44,"r":0.05,"fill":"mat.plastic.beige","stroke":"mat.plastic.beige.edge","lw":"thin"},
+      {"t":"circle","x":-0.02,"y":0,"r":0.15,"fill":"mat.glass","stroke":"mat.glass.edge","lw":"thin"},
+      {"t":"circle","x":-0.06,"y":-0.04,"r":0.045,"fill":"mat.glass.edge","a":0.7},
+      {"t":"rect","x":0.15,"y":-0.06,"w":0.06,"h":0.12,"r":0.015,"fill":"mat.plastic.beige.dark"}
+    ] },
+    { "name": "graphite, cup stack", "prims": [
+      {"t":"rect","x":-0.22,"y":-0.22,"w":0.44,"h":0.44,"r":0.05,"fill":"mat.plastic.graphite","stroke":"mat.plastic.graphite.edge","lw":"thin"},
+      {"t":"circle","x":-0.02,"y":0,"r":0.15,"fill":"mat.glass","stroke":"mat.glass.edge","lw":"thin"},
+      {"t":"circle","x":-0.06,"y":-0.04,"r":0.045,"fill":"mat.glass.edge","a":0.7},
+      {"t":"rect","x":0.15,"y":-0.06,"w":0.06,"h":0.12,"r":0.015,"fill":"mat.plastic.graphite.dark"},
+      {"t":"circle","x":-0.17,"y":0.17,"r":0.035,"fill":"mat.paper","stroke":"mat.plastic.edge","lw":"hair"}
+    ] },
+    { "name": "white, bottle low", "prims": [
+      {"t":"rect","x":-0.22,"y":-0.22,"w":0.44,"h":0.44,"r":0.05,"fill":"mat.plastic.white","stroke":"mat.plastic.white.edge","lw":"thin"},
+      {"t":"circle","x":-0.02,"y":0,"r":0.15,"fill":"mat.glass","stroke":"mat.glass.edge","lw":"thin","a":0.55},
+      {"t":"circle","x":-0.02,"y":0,"r":0.15,"stroke":"mat.glass.edge","lw":"thin"},
+      {"t":"rect","x":0.15,"y":-0.06,"w":0.06,"h":0.12,"r":0.015,"fill":"mat.plastic.white.dark"}
+    ] }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "@llmstealth/npc",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "dependencies": {
+    "@llmstealth/core": "workspace:*",
+    "@llmstealth/gameplay-base": "workspace:*",
+    "@llmstealth/senses": "workspace:*"
+  }
+}

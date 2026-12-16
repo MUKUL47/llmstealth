@@ -133,8 +133,12 @@ export class Scheduler {
     for (const phase of PHASES) {
       this.world.beginPhase();
       try {
-        for (const s of order[phase]) s.run(ctx);
+        for (const s of order[phase]) {
+          this.bus.source = s.id;
+          s.run(ctx);
+        }
       } finally {
+        this.bus.source = undefined;
         this.world.endPhase();
       }
     }

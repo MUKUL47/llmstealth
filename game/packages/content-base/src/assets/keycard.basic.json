@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "keycard.basic",
+  "label": "Keycard",
+  "category": "item",
+  "components": {
+    "interactable": {
+      "range": 256,
+      "actions": [
+        "pick_up"
+      ]
+    },
+    "pickup": {
+      "item": "keycard.basic",
+      "kind": "key"
+    },
+    "visible": {
+      "level": 60
+    }
+  },
+  "tags": [
+    "key"
+  ],
+  "editor": {
+    "palette": {
+      "group": "Items",
+      "order": 10,
+      "icon": "keycard.basic"
+    },
+    "footprint": {
+      "w": 1,
+      "h": 1
+    },
+    "rotatable": false,
+    "snap": "tile",
+    "placeable": true,
+    "params": [
+      {
+        "key": "pickup.item",
+        "label": "Key id",
+        "type": "string",
+        "default": "keycard.basic"
+      }
+    ]
+  }
+}

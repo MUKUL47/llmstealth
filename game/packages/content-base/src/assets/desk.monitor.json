@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "desk.monitor",
+  "label": "Desk with monitor",
+  "category": "prop",
+  "extends": "desk.basic",
+  "components": {
+    "light": {
+      "radius": 333,
+      "color": "light.server",
+      "intensity": 45,
+      "flicker": "screen"
+    }
+  },
+  "editor": {
+    "palette": {
+      "group": "Furniture",
+      "order": 21,
+      "icon": "desk.monitor"
+    },
+    "params": [
+      {
+        "key": "solid.active",
+        "label": "Blocks movement",
+        "type": "bool",
+        "default": true
+      },
+      {
+        "key": "light.on",
+        "label": "Screen on",
+        "type": "bool",
+        "default": true
+      }
+    ]
+  }
+}

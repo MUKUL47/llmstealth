@@ -44,6 +44,10 @@ function checkText(f, where, text, max) {
   if (len > max) err(f, `${where}: ${len} chars, max ${max}`);
 }
 
+for (const [ch, byStyle] of Object.entries(strings.receipt || {})) {
+  for (const k of ['ghost', 'nonLethal', 'lethal']) checkText('strings/en.json', `receipt.${ch}.${k}`, byStyle[k], cfg.limits.debriefLineChars);
+}
+
 const checkLines = (f, where, arr, [min, max], maxChars) => {
   if (!Array.isArray(arr) || arr.length < min || arr.length > max) {
     return err(f, `${where}: needs ${min} to ${max} lines`);

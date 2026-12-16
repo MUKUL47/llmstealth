@@ -2,6 +2,7 @@ import type { System } from "./scheduler.js";
 import { checkComponentType } from "./component-schema.js";
 import type { ComponentType } from "./world.js";
 import { byId } from "./order.js";
+import { EVENT_NAME_RE } from "./events.js";
 import { isValidRange, isValidVersion, satisfies } from "./semver.js";
 
 export const PLUGIN_KINDS = ["gameplay", "content", "render", "input", "ui", "audio", "director"] as const;
@@ -21,6 +22,9 @@ export interface PluginManifest {
   requires?: Record<string, string>;
   provides?: PluginProvides;
   kind?: PluginKind;
+  // Event names from the catalog; optional so manifests written before the catalog still load.
+  emits?: string[];
+  listens?: string[];
 }
 
 // Parsed asset JSON by file name. Core never reads files: the content package hands over data it already holds.
@@ -55,7 +59,7 @@ export type ManifestResult = { ok: true; manifest: PluginManifest } | { ok: fals
 
 const ID_RE = /^[a-z][a-z0-9-]*(\.[a-z][a-z0-9-]*)+$/;
 const PROVIDES_KEYS = ["components", "systems", "actions", "assets"] as const;
-const MANIFEST_KEYS = ["id", "version", "requires", "provides", "kind"];
+const MANIFEST_KEYS = ["id", "version", "requires", "provides", "kind", "emits", "listens"];
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const show = (v: unknown): string => (typeof v === "string" ? JSON.stringify(v) : typeof v);
@@ -103,6 +107,21 @@ export function validateManifest(raw: unknown, path = "manifest"): ManifestResul
         }
       }
     }
+  }
+
+  for (const k of ["emits", "listens"] as const) {
+    const list = raw[k];
+    if (list === undefined) continue;
+    if (!Array.isArray(list)) {
+      err(`${path}.${k}`, "must be an array of event names");
+      continue;
+    }
+    const seen = new Set<string>();
+    list.forEach((n: unknown, i) => {
+      if (typeof n !== "string" || !EVENT_NAME_RE.test(n)) err(`${path}.${k}[${i}]`, `must be a snake_case event name, got ${show(n)}`);
+      else if (seen.has(n)) err(`${path}.${k}[${i}]`, `duplicate event ${JSON.stringify(n)}`);
+      else seen.add(n);
+    });
   }
 
   if (raw.kind !== undefined && !(PLUGIN_KINDS as readonly unknown[]).includes(raw.kind)) {

@@ -9,13 +9,43 @@
         "device",
         "interactive",
         "alarm",
-        "security"
+        "security",
+        "flat"
       ],
       "size": [
         0.5,
         0.5
       ],
+      "body": {
+        "solid": false,
+        "blocksSight": false
+      },
       "file": "icons/alarm.panel.json"
+    },
+    {
+      "id": "bin.waste",
+      "label": "Waste bin",
+      "category": "prop",
+      "tags": [
+        "furniture",
+        "office",
+        "low"
+      ],
+      "size": [
+        0.45,
+        0.45
+      ],
+      "material": "metal",
+      "body": {
+        "solid": true,
+        "blocksSight": false,
+        "box": [
+          0.37,
+          0.37
+        ]
+      },
+      "variants": 4,
+      "file": "icons/bin.waste.json"
     },
     {
       "id": "cabinet.hide",
@@ -24,12 +54,23 @@
       "tags": [
         "hide",
         "furniture",
-        "interactive"
+        "interactive",
+        "blocks-sight"
       ],
       "size": [
         1,
         0.6
       ],
+      "material": "metal",
+      "body": {
+        "solid": true,
+        "blocksSight": true,
+        "box": [
+          0.92,
+          0.52
+        ]
+      },
+      "variants": 4,
       "file": "icons/cabinet.hide.json"
     },
     {
@@ -39,12 +80,17 @@
       "tags": [
         "device",
         "camera",
-        "sees"
+        "sees",
+        "flat"
       ],
       "size": [
         0.5,
         0.5
       ],
+      "body": {
+        "solid": false,
+        "blocksSight": false
+      },
       "file": "icons/camera.cctv.json"
     },
     {
@@ -53,12 +99,23 @@
       "category": "prop",
       "tags": [
         "furniture",
-        "seat"
+        "seat",
+        "low"
       ],
       "size": [
         0.5,
         0.5
       ],
+      "material": "fabric",
+      "body": {
+        "solid": true,
+        "blocksSight": false,
+        "box": [
+          0.42,
+          0.42
+        ]
+      },
+      "variants": 4,
       "file": "icons/chair.basic.json"
     },
     {
@@ -77,18 +134,55 @@
       "file": "icons/civilian.basic.json"
     },
     {
+      "id": "cooler.water",
+      "label": "Water cooler",
+      "category": "prop",
+      "tags": [
+        "furniture",
+        "office",
+        "idle-spot",
+        "low"
+      ],
+      "size": [
+        0.5,
+        0.5
+      ],
+      "material": "plastic",
+      "body": {
+        "solid": true,
+        "blocksSight": false,
+        "box": [
+          0.42,
+          0.42
+        ]
+      },
+      "variants": 4,
+      "file": "icons/cooler.water.json"
+    },
+    {
       "id": "crate.small",
       "label": "Small crate",
       "category": "prop",
       "tags": [
         "furniture",
         "cover",
-        "storage"
+        "storage",
+        "low"
       ],
       "size": [
         0.7,
         0.7
       ],
+      "material": "wood",
+      "body": {
+        "solid": true,
+        "blocksSight": false,
+        "box": [
+          0.62,
+          0.62
+        ]
+      },
+      "variants": 4,
       "file": "icons/crate.small.json"
     },
     {
@@ -98,13 +192,72 @@
       "tags": [
         "furniture",
         "office",
-        "cover"
+        "cover",
+        "low"
       ],
       "size": [
-        1.6,
-        0.9
+        2,
+        1
       ],
+      "material": "wood",
+      "body": {
+        "solid": true,
+        "blocksSight": false,
+        "box": [
+          1.92,
+          0.92
+        ]
+      },
+      "variants": 4,
       "file": "icons/desk.basic.json"
+    },
+    {
+      "id": "desk.monitor",
+      "label": "Desk with monitor",
+      "category": "prop",
+      "tags": [
+        "furniture",
+        "office",
+        "cover",
+        "screen",
+        "low"
+      ],
+      "size": [
+        2,
+        1
+      ],
+      "material": "wood",
+      "body": {
+        "solid": true,
+        "blocksSight": false,
+        "box": [
+          1.92,
+          0.92
+        ]
+      },
+      "variants": 4,
+      "file": "icons/desk.monitor.json"
+    },
+    {
+      "id": "document.basic",
+      "label": "Document (cheque stub book)",
+      "category": "item",
+      "tags": [
+        "item",
+        "pickup",
+        "document",
+        "interactive",
+        "flat"
+      ],
+      "size": [
+        0.48,
+        0.3
+      ],
+      "body": {
+        "solid": false,
+        "blocksSight": false
+      },
+      "file": "icons/document.basic.json"
     },
     {
       "id": "door.basic",
@@ -159,12 +312,17 @@
         "device",
         "interactive",
         "power",
-        "sabotage"
+        "sabotage",
+        "flat"
       ],
       "size": [
         0.5,
         0.6
       ],
+      "body": {
+        "solid": false,
+        "blocksSight": false
+      },
       "file": "icons/fuse.box.json"
     },
     {
@@ -183,6 +341,28 @@
       "file": "icons/guard.basic.json"
     },
     {
+      "id": "keycard.basic",
+      "label": "Keycard",
+      "category": "item",
+      "tags": [
+        "item",
+        "pickup",
+        "tech",
+        "access",
+        "interactive",
+        "flat"
+      ],
+      "size": [
+        0.4,
+        0.28
+      ],
+      "body": {
+        "solid": false,
+        "blocksSight": false
+      },
+      "file": "icons/keycard.basic.json"
+    },
+    {
       "id": "keycard.reader",
       "label": "Keycard reader",
       "category": "device",
@@ -190,13 +370,38 @@
         "device",
         "tech",
         "interactive",
-        "access"
+        "access",
+        "flat"
       ],
       "size": [
         0.3,
         0.45
       ],
+      "body": {
+        "solid": false,
+        "blocksSight": false
+      },
       "file": "icons/keycard.reader.json"
+    },
+    {
+      "id": "lamp.ceiling",
+      "label": "Ceiling lamp",
+      "category": "device",
+      "tags": [
+        "device",
+        "light",
+        "editor-only",
+        "flat"
+      ],
+      "size": [
+        0.6,
+        0.6
+      ],
+      "body": {
+        "solid": false,
+        "blocksSight": false
+      },
+      "file": "icons/lamp.ceiling.json"
     },
     {
       "id": "light.switch",
@@ -205,13 +410,65 @@
       "tags": [
         "device",
         "interactive",
-        "light"
+        "light",
+        "flat"
       ],
       "size": [
         0.3,
         0.3
       ],
+      "body": {
+        "solid": false,
+        "blocksSight": false
+      },
       "file": "icons/light.switch.json"
+    },
+    {
+      "id": "note.readable",
+      "label": "Readable note (sticky note)",
+      "category": "item",
+      "tags": [
+        "item",
+        "readable",
+        "note",
+        "interactive",
+        "flat"
+      ],
+      "size": [
+        0.34,
+        0.36
+      ],
+      "body": {
+        "solid": false,
+        "blocksSight": false
+      },
+      "file": "icons/note.readable.json"
+    },
+    {
+      "id": "partition.panel",
+      "label": "Desk partition",
+      "category": "prop",
+      "tags": [
+        "furniture",
+        "office",
+        "cover",
+        "blocks-sight"
+      ],
+      "size": [
+        1.6,
+        0.18
+      ],
+      "material": "fabric",
+      "body": {
+        "solid": true,
+        "blocksSight": true,
+        "box": [
+          1.52,
+          0.1
+        ]
+      },
+      "variants": 4,
+      "file": "icons/partition.panel.json"
     },
     {
       "id": "phone.desk",
@@ -220,12 +477,18 @@
       "tags": [
         "device",
         "office",
-        "noise"
+        "noise",
+        "flat"
       ],
       "size": [
         0.4,
         0.35
       ],
+      "material": "plastic",
+      "body": {
+        "solid": false,
+        "blocksSight": false
+      },
       "file": "icons/phone.desk.json"
     },
     {
@@ -234,12 +497,23 @@
       "category": "prop",
       "tags": [
         "decoration",
-        "furniture"
+        "furniture",
+        "low"
       ],
       "size": [
         0.6,
         0.6
       ],
+      "material": "foliage",
+      "body": {
+        "solid": true,
+        "blocksSight": false,
+        "box": [
+          0.52,
+          0.52
+        ]
+      },
+      "variants": 4,
       "file": "icons/plant.pot.json"
     },
     {
@@ -250,10 +524,52 @@
         "player"
       ],
       "size": [
-        0.6,
-        0.6
+        0.7,
+        0.7
       ],
       "file": "icons/player.basic.json"
+    },
+    {
+      "id": "player.spawn",
+      "label": "Player start",
+      "category": "structure",
+      "tags": [
+        "spawn",
+        "player",
+        "editor-only"
+      ],
+      "size": [
+        0.7,
+        0.7
+      ],
+      "file": "icons/player.spawn.json"
+    },
+    {
+      "id": "printer.basic",
+      "label": "Printer",
+      "category": "prop",
+      "tags": [
+        "furniture",
+        "office",
+        "cover",
+        "noise",
+        "low"
+      ],
+      "size": [
+        0.8,
+        0.6
+      ],
+      "material": "plastic",
+      "body": {
+        "solid": true,
+        "blocksSight": false,
+        "box": [
+          0.72,
+          0.52
+        ]
+      },
+      "variants": 4,
+      "file": "icons/printer.basic.json"
     },
     {
       "id": "radio.base",
@@ -263,12 +579,22 @@
         "device",
         "tech",
         "radio",
-        "noise"
+        "noise",
+        "low"
       ],
       "size": [
         0.7,
         0.45
       ],
+      "material": "metal",
+      "body": {
+        "solid": true,
+        "blocksSight": false,
+        "box": [
+          0.62,
+          0.37
+        ]
+      },
       "file": "icons/radio.base.json"
     },
     {
@@ -279,13 +605,76 @@
         "device",
         "tech",
         "cover",
-        "server"
+        "server",
+        "blocks-sight"
       ],
       "size": [
         0.8,
         1.2
       ],
+      "material": "metal",
+      "body": {
+        "solid": true,
+        "blocksSight": true,
+        "box": [
+          0.72,
+          1.12
+        ]
+      },
+      "variants": 4,
       "file": "icons/server.rack.json"
+    },
+    {
+      "id": "shelf.basic",
+      "label": "Storage shelf",
+      "category": "prop",
+      "tags": [
+        "furniture",
+        "storage",
+        "cover",
+        "blocks-sight"
+      ],
+      "size": [
+        2,
+        0.5
+      ],
+      "material": "metal",
+      "body": {
+        "solid": true,
+        "blocksSight": true,
+        "box": [
+          1.92,
+          0.42
+        ]
+      },
+      "variants": 4,
+      "file": "icons/shelf.basic.json"
+    },
+    {
+      "id": "sofa.basic",
+      "label": "Sofa",
+      "category": "prop",
+      "tags": [
+        "furniture",
+        "seat",
+        "cover",
+        "low"
+      ],
+      "size": [
+        1.8,
+        0.8
+      ],
+      "material": "fabric",
+      "body": {
+        "solid": true,
+        "blocksSight": false,
+        "box": [
+          1.72,
+          0.72
+        ]
+      },
+      "variants": 4,
+      "file": "icons/sofa.basic.json"
     },
     {
       "id": "stairs.basic",
@@ -308,12 +697,23 @@
       "category": "prop",
       "tags": [
         "furniture",
-        "cover"
+        "cover",
+        "low"
       ],
       "size": [
-        1.8,
+        2,
         1
       ],
+      "material": "wood",
+      "body": {
+        "solid": true,
+        "blocksSight": false,
+        "box": [
+          1.92,
+          0.92
+        ]
+      },
+      "variants": 4,
       "file": "icons/table.basic.json"
     },
     {
@@ -324,12 +724,23 @@
         "device",
         "tech",
         "interactive",
-        "hackable"
+        "hackable",
+        "low"
       ],
       "size": [
         0.8,
         0.6
       ],
+      "material": "metal",
+      "body": {
+        "solid": true,
+        "blocksSight": false,
+        "box": [
+          0.72,
+          0.52
+        ]
+      },
+      "variants": 4,
       "file": "icons/terminal.basic.json"
     },
     {

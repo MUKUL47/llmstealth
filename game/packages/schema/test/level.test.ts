@@ -120,7 +120,7 @@ describe("map references", () => {
 
   it("flags a zone that is not on the named floor", () => {
     const m = map();
-    m.floors.push({ id: 1, rooms: [], walls: [] });
+    m.floors.push({ id: 1, rooms: [], blocks: [] });
     const l = levelFile();
     l.objectives[1].params = { zone: "vault", floor: 1 };
     expect(errorsOf(l, m)).toContain('objectives[1].params.zone: zone "vault" is not on floor 1');

@@ -108,91 +108,89 @@
   {
    "id": "story",
    "title": "Story and level briefs",
-   "status": "agency and contracts rework, waiting for your picks",
+   "status": "Ghost Ledger: soul pass, chapter 2 written",
    "blocks": [
     {
-     "p": "You are Tally, an ex-auditor working as an operative for a private bureau (working name Halyard Office). Contracts arrive as dossier cards in a drop from Lantern, your contract officer, who never lies on a card but leaves things out. Each level is a contract with a client, a fee and bonus pay for the star goals. Each chapter is one task and ends with a twist that changes what the next contracts mean."
+     "h": "Ghost Ledger"
     },
     {
-     "h": "The arc"
+     "p": "Theme: a clean job is always paid for by someone who was never counted. You are Tally, an operative of the Halyard Office; Lantern, your contract officer, never lies but leaves things out. The client trail leads to Tidewell Group, a harbour utility."
     },
     {
-     "table": {
-      "head": [
-       "Chapter",
-       "Task",
-       "Twist at the end"
-      ],
-      "rows": [
-       [
-        "1 Night Shift",
-        "Take off-book records from an office, for an audit firm",
-        "The ledger's biggest payer is your own client"
-       ],
-       [
-        "2 Glass Tower",
-        "Find out who signs for the shell firm (a freight rival pays)",
-        "Nobody signs: it is a machine account of the city's power grid system"
-       ],
-       [
-        "3 Deep Grid",
-        "Sabotage the machine's cooling and take its logs",
-        "It schedules the city's blackouts, and each cut is bought on an order sheet"
-       ],
-       [
-        "4 Gala Night",
-        "Get the man who signs the orders alone, ideally alive",
-        "He signs under pressure, and the buyer account pays your own fee"
-       ],
-       [
-        "5 Last Signal",
-        "Free the machine's designer, take the master key, broadcast the proof",
-        "Your agency owns the shell firm, sells the blackouts and then the clean-up, and built the trail to end on you. Lantern picked an auditor on purpose."
-       ]
-      ]
-     }
+     "h": "Motif: Count the exits"
     },
     {
-     "p": "Chapter 1 is written as 3 contracts (HO-0101 to HO-0103), fees 3000, 4200 and 5500. The last debrief delivers the first twist."
+     "p": "Every briefing ends with it. For four chapters it reads as care. In chapter 5 you learn every exit was counted on purpose, and the three endings are the three exits."
     },
     {
-     "h": "Pick one"
+     "h": "Your play style is noticed"
     },
     {
      "list": [
-      "Agency: Halyard Office (recommended) / The Ninth Desk / Quorrel Bureau",
-      "Title: Quiet Hours / Off the Books / Ghost Ledger",
-      "Company: Meridian Hale / Vantry Group / Orrin & Pell / Sallow Dyne",
-      "Ending: broadcast everything including the agency / trade the key for a clean name / hand it to the compliance board / let the player choose",
-      "Lantern: an ally who leaves things out, or a pure villain?",
-      "Should contract fees buy gadgets or upgrades?",
-      "Dogs or drones (drones assumed)"
+      "Ghost: a warm line",
+      "Non-lethal: everyone went home",
+      "Lethal: flat, 'The file is longer tonight'. No praise, no scolding. Later the file turns out to be real."
      ]
+    },
+    {
+     "h": "Chapter 2: Glass Tower"
+    },
+    {
+     "table": [
+      [
+       "Level",
+       "Contract",
+       "Gadget",
+       "Stars"
+      ],
+      [
+       "Stairwell",
+       "HO-0201",
+       "sleep dart",
+       "under 150 s / all optional"
+      ],
+      [
+       "Dress Code",
+       "HO-0202",
+       "taser",
+       "non-lethal / ghost"
+      ],
+      [
+       "Switchboard",
+       "HO-0203",
+       "smoke",
+       "no alarm / both line taps"
+      ]
+     ]
+    },
+    {
+     "p": "Twist: the signature on every payment belongs to a forecasting service account. No person signs; the signing happens beneath the tower."
     }
    ]
   },
   {
    "id": "art",
    "title": "Art and visual style",
-   "status": "slice 2 (your feedback applied), waiting for review",
+   "status": "slice 4: thin walls, true-size player",
    "blocks": [
     {
-     "p": "Your feedback applied: cones are a soft see-through fill with no border; the player is green, civilians lavender, VIP pink. The test map is about 6.5 times bigger and the camera follows the player; walk with WASD or arrow keys in the live preview."
+     "p": "Your demo feedback: walls are now thin bands on the room side, and characters are drawn exactly at their collision size (player 0.7 tile, guards 0.6). Default zoom is a bit closer. Glow stays 0.2; cameras and drones violet."
     },
     {
      "link": "live/art/preview.html",
-     "text": "Open the live art preview (walk with WASD, glow slider)"
+     "text": "Open the live art preview (walk with WASD)"
     },
     {
-     "img": "looks/art-map-start.png",
-     "alt": "Start position"
+     "img": "looks/art-scale-office.png",
+     "alt": "Office at the new scale"
     },
     {
-     "img": "looks/art-map-moved.png",
-     "alt": "After walking east, camera followed"
+     "img": "looks/art-scale-corridor.png",
+     "alt": "Corridor at the new scale"
     },
     {
-     "p": "Cones in this preview ignore walls; the game's own line of sight will cut them at walls later."
+     "img": "looks/art-icon-grid-glow0.2.png",
+     "alt": "Icons"
     }
    ]
   },

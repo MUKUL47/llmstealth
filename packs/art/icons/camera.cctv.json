@@ -1,6 +1,7 @@
 {
-  "id": "camera.cctv", "label": "Security camera", "category": "device", "tags": ["device", "camera", "sees"],
+  "id": "camera.cctv", "label": "Security camera", "category": "device", "tags": ["device", "camera", "sees", "flat"],
   "size": [0.5, 0.5],
+  "body": {"solid": false, "blocksSight": false},
   "prims": [
     { "t": "rect", "x": -0.22, "y": -0.12, "w": 0.3, "h": 0.24, "r": 0.04, "fill": "char.fill", "stroke": "device.camera", "lw": "thin", "glow": "interactive" },
     { "t": "poly", "pts": [[0.08, -0.08], [0.2, -0.14], [0.2, 0.14], [0.08, 0.08]], "fill": "char.fill", "stroke": "device.camera", "lw": "thin" },

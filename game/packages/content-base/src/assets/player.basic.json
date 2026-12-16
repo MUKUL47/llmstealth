@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "player.basic",
+  "label": "Player",
+  "category": "character",
+  "components": {
+    "role": {
+      "kind": "player"
+    },
+    "inventory": {},
+    "visible": {},
+    "solid": {
+      "blocks": "move",
+      "shape": "circle",
+      "radius": 90
+    }
+  },
+  "tags": [
+    "player"
+  ],
+  "editor": {
+    "palette": {
+      "group": "Player",
+      "order": 100,
+      "icon": "player.basic"
+    },
+    "footprint": {
+      "w": 1,
+      "h": 1
+    },
+    "rotatable": true,
+    "snap": "tile",
+    "placeable": false
+  }
+}

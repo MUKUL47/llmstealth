@@ -5,7 +5,8 @@
   "category": "prop",
   "extends": "furniture.base",
   "components": {
-    "furniture": { "height": 0.8, "solid": true }
+    "furniture": { "height": 0.8 },
+    "solid": { "blocks": "move", "shape": "tiles", "w": 2, "h": 1 }
   },
   "editor": {
     "palette": { "group": "Furniture", "order": 10, "icon": "table.basic" },
@@ -15,7 +16,7 @@
     "placeable": true,
     "params": [
       { "key": "furniture.height", "label": "Height", "type": "number", "min": 0.4, "max": 1.2, "step": 0.1, "default": 0.8 },
-      { "key": "furniture.solid", "label": "Blocks movement", "type": "bool", "default": true }
+      { "key": "solid.active", "label": "Blocks movement", "type": "bool", "default": true }
     ]
   }
 }

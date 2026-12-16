@@ -1,0 +1,38 @@
+{
+  "id": "bin.waste",
+  "label": "Waste bin",
+  "category": "prop",
+  "tags": ["furniture","office","low"],
+  "material": "metal",
+  "size": [0.45,0.45],
+  "body": {"solid":true,"blocksSight":false,"box":[0.37,0.37]},
+  "prims": [
+    {"t":"rect","x":0.13,"y":-0.06,"w":0.09,"h":0.12,"r":0.02,"fill":"mat.metal.edge"},
+    {"t":"circle","x":0,"y":0,"r":0.18,"fill":"mat.metal.dark","stroke":"mat.metal.edge","lw":"thin"},
+    {"t":"circle","x":0,"y":0,"r":0.135,"fill":"mat.metal","stroke":"mat.metal.edge","lw":"hair"},
+    {"t":"rect","x":-0.09,"y":-0.028,"w":0.18,"h":0.056,"r":0.025,"fill":"mat.metal.edge"}
+  ],
+  "variants": [
+    { "name": "graphite, open with paper", "prims": [
+      {"t":"rect","x":0.13,"y":-0.06,"w":0.09,"h":0.12,"r":0.02,"fill":"mat.metal.edge"},
+      {"t":"circle","x":0,"y":0,"r":0.18,"fill":"mat.metal.graphite.dark","stroke":"mat.metal.graphite.edge","lw":"thin"},
+      {"t":"circle","x":-0.04,"y":-0.03,"r":0.065,"fill":"mat.paper","a":0.9},
+      {"t":"circle","x":0.05,"y":0.04,"r":0.055,"fill":"mat.paper","a":0.75},
+      {"t":"circle","x":0.03,"y":-0.07,"r":0.04,"fill":"mat.cardboard.edge","a":0.8}
+    ] },
+    { "name": "olive, recycling slot", "prims": [
+      {"t":"rect","x":0.13,"y":-0.06,"w":0.09,"h":0.12,"r":0.02,"fill":"mat.metal.edge"},
+      {"t":"circle","x":0,"y":0,"r":0.18,"fill":"mat.metal.olive.dark","stroke":"mat.metal.olive.edge","lw":"thin"},
+      {"t":"circle","x":0,"y":0,"r":0.135,"fill":"mat.metal.olive","stroke":"mat.metal.olive.edge","lw":"hair"},
+      {"t":"rect","x":-0.07,"y":-0.02,"w":0.14,"h":0.04,"r":0.015,"fill":"mat.metal.olive.dark"},
+      {"t":"line","x1":-0.1,"y1":0.07,"x2":0.1,"y2":0.07,"stroke":"mat.metal.olive.edge","lw":"hair","a":0.6}
+    ] },
+    { "name": "putty, bag rim", "prims": [
+      {"t":"rect","x":0.13,"y":-0.06,"w":0.09,"h":0.12,"r":0.02,"fill":"mat.metal.edge"},
+      {"t":"circle","x":0,"y":0,"r":0.18,"fill":"mat.metal.putty.dark","stroke":"mat.metal.putty.edge","lw":"thin"},
+      {"t":"circle","x":0,"y":0,"r":0.15,"stroke":"mat.plastic.graphite.edge","lw":"normal","a":0.7},
+      {"t":"circle","x":0,"y":0,"r":0.11,"fill":"mat.metal.putty","a":0.8},
+      {"t":"circle","x":0.03,"y":0.02,"r":0.05,"fill":"mat.paper","a":0.6}
+    ] }
+  ]
+}

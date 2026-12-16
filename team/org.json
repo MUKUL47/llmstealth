@@ -1,6 +1,6 @@
 {
  "updated": "2026-12-16",
- "limit": 3,
+ "limit": 8,
  "root": {
   "id": "owner",
   "name": "You (owner)",
@@ -50,13 +50,38 @@
       "name": "Tech lead",
       "owns": "Engine chapters, code review, determinism, performance",
       "status": "active",
-      "now": "C02.L7 content pack: first real asset package and catalog",
-      "next": "C02.L8 plugin on and off, then the chapter wrap-up",
-      "last": "C02.H1 test hardening (317 tests, new golden hash)",
+      "now": "6 builders in parallel: C04.L3 lightmap, C05 input, C06 actions, C08 world rules, C09 senses, C10 guards",
+      "next": "Integrate all into a playable Harbour Street",
+      "last": "C04.L2 floors, thin walls, doors (694 tests)",
       "workers": [
        {
-        "id": "w-c02l7",
-        "name": "Worker: C02.L7 content pack",
+        "id": "C04.L3",
+        "name": "Worker: C04.L3",
+        "status": "active"
+       },
+       {
+        "id": "C05",
+        "name": "Worker: C05",
+        "status": "active"
+       },
+       {
+        "id": "C06",
+        "name": "Worker: C06",
+        "status": "active"
+       },
+       {
+        "id": "C08",
+        "name": "Worker: C08",
+        "status": "active"
+       },
+       {
+        "id": "C09",
+        "name": "Worker: C09",
+        "status": "active"
+       },
+       {
+        "id": "C10",
+        "name": "Worker: C10",
         "status": "active"
        }
       ],
@@ -66,8 +91,8 @@
       "id": "design",
       "name": "Game designer",
       "owns": "Mechanics, rules, gadgets, scoring and stars, difficulty",
-      "status": "idle",
-      "now": "\u2014",
+      "status": "active",
+      "now": "Detection exposure formula (arc fills by light, distance, cone, movement)",
       "next": "Gadget list with rules (rules answered)",
       "last": "Scoring and star rules: SCORING.md, scoring.json, validator",
       "workers": [],
@@ -78,9 +103,9 @@
       "name": "Level designer",
       "owns": "The 15 campaign levels as maps, editor needs",
       "status": "idle",
-      "now": "Waiting for C02 to finish (assets on maps)",
-      "next": "Level 1 layout draft",
-      "last": "",
+      "now": "\u2014",
+      "next": "First campaign level c1-l1, or test-map tidy-up",
+      "last": "Harbour Street matches the coloured mock: 2x1 desks, 18 chairs, 6 bins, rack maze, two routes into the manager office",
       "workers": [],
       "questions": []
      },
@@ -89,9 +114,9 @@
       "name": "Art director",
       "owns": "Art pack: tokens, icons, states, effects",
       "status": "active",
-      "now": "Glow 0.2, vent grille, editor palette icons (incl. drone)",
-      "next": "Action effects: drag, hide, take-down",
-      "last": "Slice 2: borderless cones, green player, follow camera",
+      "now": "Colour and material for props; detection arc in the feel mock",
+      "next": "Token alias map with UX, UI icon set",
+      "last": "Prop materials and colours (34 icons) + detection arc in the feel mock",
       "workers": [],
       "questions": []
      },
@@ -99,8 +124,8 @@
       "id": "ux",
       "name": "UX director",
       "owns": "UI pack: HUD, menus, prompts, accessibility",
-      "status": "waiting",
-      "now": "Queued: neutral gamepad shapes, results screen per scoring rules, token alias layer",
+      "status": "active",
+      "now": "Neutral gamepad shapes, results screen per the scoring rules, art token alignment",
       "next": "Level select and loadout screens",
       "last": "HUD, pause and results mockups",
       "workers": [],
@@ -121,10 +146,10 @@
       "id": "story",
       "name": "Narrative lead",
       "owns": "World, agency and contracts, twists, briefings, chatter",
-      "status": "active",
-      "now": "Soul pass (theme, motif, what Tally and Lantern want), final title and company, chapter 2 as contracts",
-      "next": "Chapter 2 contracts (Glass Tower)",
-      "last": "Agency and contracts rework: world, 5 chapters with twists, contract format, chapter 1 as 3 contracts",
+      "status": "idle",
+      "now": "\u2014",
+      "next": "Chapter 3 Deep Grid",
+      "last": "Soul pass; title Ghost Ledger, company Tidewell; chapter 2 Glass Tower written",
       "workers": [],
       "questions": []
      },

@@ -44,4 +44,4 @@ Each level is one contract. The contract lives in the `contract` block of `level
 - Objective ids, star kinds and level ids are unchanged, so the game's level manifest keeps working. `manifest.json` now carries `contract` {ref, client, type, fee} per level and `task` per chapter.
 - Fees are plain integers; the UI picks the currency format.
 
-Chapter 1 contracts (written): HO-0101 Open Plan, HO-0102 Dead Hours, HO-0103 Records Vault, all for Pellam & Strand. Chapters 2 to 5: client and objective per contract come in the next slice.
+Chapter 1 contracts (written): HO-0101 Open Plan, HO-0102 Dead Hours, HO-0103 Records Vault, all for Pellam & Strand. Chapter 2 written: HO-0201 Stairwell, HO-0202 Dress Code, HO-0203 Switchboard, all for Ostrel Freight. Chapters 3 to 5 come in later slices.

@@ -39,6 +39,21 @@ export const MIGRATIONS: MigrationTable = {
           return { ...rest, schemaVersion: 2 };
         },
       },
+      {
+        // Tile walls become solid `blocks` unchanged; no edges are derived, because collapsing one-tile walls onto
+        // grid lines would move rooms.
+        from: 2,
+        to: 3,
+        migrate(obj) {
+          if (!Array.isArray(obj.floors)) return { ...obj, schemaVersion: 3 };
+          const floors = obj.floors.map((f: unknown) => {
+            if (typeof f !== "object" || f === null || Array.isArray(f) || !("walls" in f)) return f;
+            const { walls, ...rest } = f as Obj;
+            return { ...rest, blocks: walls };
+          });
+          return { ...obj, schemaVersion: 3, floors };
+        },
+      },
     ],
   },
   level: { steps: [] },

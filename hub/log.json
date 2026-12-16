@@ -218,5 +218,250 @@
   "date": "2026-12-16",
   "tag": "Build",
   "text": "C02.H1 done: tests run only the current TypeScript; a test fails if old compiled files return or if Math.random, Date.now and similar appear in the engine; a determinism test pins the hash; the hash now also covers the main random stream and the next entity id (new golden 95abae818554ce40); a crashing plugin rolls back cleanly. 317 tests green on Node 22."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Art",
+  "text": "Art slice 3: glow 0.2, vent grille, 13 new icons (24 total) incl. silver drones; cameras and drone vision now violet. See Tracks."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Story",
+  "text": "Story has a soul now: title Ghost Ledger, company Tidewell Group, motif 'Count the exits', a receipt line that quietly notices how you played. Chapter 2 Glass Tower written as three contracts with a twist. See Tracks."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "C02.L7 done: first real content package (content-base) loads through the plugin manager; a table asset with editor info; `pnpm catalog` lists every asset. 331 tests green, hash unchanged. C02.L8 (plugins on and off) started; after it the Chapter 2 demo."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "Chapter 2 done. C02.L8: one config file picks which plugins load (default, minimal); the game runs the same with or without optional plugins; 343 tests green, hash unchanged. Building the Chapter 2 demo now; new work paused until you have tried it."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Demo",
+  "text": "Chapter 2 demo ready in Prototypes: the real engine loads the plugin list and assets and places 13 tables in the test map's rooms, drawn in the approved style. Walk with WASD; click a table to see each value's source (own, inherited, overridden, default, map). Try the profile links to see what turning plugins off does. Known gap: door, crate and guard have art but no content asset yet."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Decision",
+  "text": "Demo reviewed: looks fine; walls too thick and player too small (art will fix in C04). Go for Chapter 3: Entities and Components."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "C03.L1 done: positions and speeds use whole numbers (1 tile = 256 units) and 16 fixed directions, so every run replays exactly; a test blocks floating maths like sin/cos in engine code. 372 tests green, hash unchanged. C03.L2 started."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "C03.L2 done: one shared 'solid' property for walls, furniture, crates, guards and doors (doors switch it on and off), and a grid of blocked tiles that stays in sync when things move. 389 tests green, hash unchanged. Rotation rule decided: a rotated object keeps its top-left corner. C03.L3 collision started."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "C03.L3 done: real collision. The player is a circle (0.35 tile radius) that slides along walls and round corners without sticking and never passes through walls or tables, even at high speed. The demo's green marker now stops at walls and tables. 408 tests green, hash unchanged. C03.L4 started."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "C03.L4 done: guards and civilians exist as assets with a role, faction, rank, five traits (0-100) and health (alive, knocked out, dead; knocked-out guards wake after 90 s). Data only, no behaviour yet. 440 tests green, hash unchanged. The real test map now lacks only door, crate and the guard's patrol data. C03.L5 started."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "C03.L5 done: object data for interaction, inventory, visibility, noise, containers, disguises, pickups and locks; door, crate, keycard and hiding-cabinet assets. The real test map now loads fully (locked office door, patrolling guard's route, crate). 486 tests green, hash unchanged. C03.L6 started."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Art",
+  "text": "Art slice 4 from your demo feedback: thin walls, player drawn at its true collision size, closer zoom, keycard icon. Shows in the art preview now and in the game when the renderer is wired (C04)."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "C03.L6 done: things can be found by their map name and by tag; links in a map (a door pointing at its switch) are checked when the level loads. 495 tests green, hash unchanged. Last lesson C03.L7 and the Chapter 3 demo started."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Demo",
+  "text": "Chapter 3 done (544 tests green, hash unchanged). Chapter 3 demo in Prototypes: the real test map with a locked door, guard and its route, civilian, crate, keycard and cabinet; real collision; thin walls and true-size player; left stick on a controller moves you. Known issue: the office door sits in a 5-tile gap, so you can walk around it (level data fix queued). New work paused until you have tried it."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "Controller feedback fixed: the stick now moves smoothly at any angle (no 16-direction snapping), and tilt sets walking speed. Diagonals are never faster. 553 tests green, hash unchanged. Chapter 3 demo updated."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Decision",
+  "text": "Your Chapter 3 feedback: something is missing. Diagnosis: rooms far too big and empty, walls read as thick black bars (thin lines drawn on whole-tile walls), no light or darkness, nothing moves yet. Chapter 4 starts with a feel target: one dressed, lit room you walk and approve before renderer code, plus a proposal to store walls thin."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Decision",
+  "text": "Thin walls decided: walls move onto the edges between tiles, drawn and collided as the same thin band (1/8 tile). Pillars stay whole tiles; doors and windows sit on edges. Done now, before real levels exist, as three engine lessons (map format v3, edge occupancy, edge collision). C01.L12 started."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "C01.L12 done: map format v3 stores thin walls on tile edges; old maps upgrade automatically. The test map is redrawn with thin room walls, a door on a 1-tile gap and a window; rooms grew into the freed space. Thin walls don't block yet (C03.L9). 569 tests green; map fingerprints re-pinned on purpose, sim hash unchanged. C03.L8 started."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Demo",
+  "text": "Feel target ready in Prototypes: a dressed, lit section of an office floor (open plan, manager office with lights off, server nook, break room, storage, fire stair). Thin walls, light pools and dark corners that hide you, guard and camera cones that stop at walls, flickering monitors and a dying tube, analog sneak/run on the controller. Press O to compare with the old look."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Decision",
+  "text": "Feel target approved; it is now the look the renderer must match. Your rules: darkness shortens how far guards see (30% in full dark); tall furniture blocks sight, low furniture only blocks walking; no crouch."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "C03.L8 done: the engine knows which thin walls block walking and which block sight (windows block walking only); doors sit on their wall line and open and close it; diagonal steps can't cut wall corners. 582 tests green, hashes unchanged. C03.L9 (bumping into thin walls) started."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Art",
+  "text": "The approved feel target is now data: light, thin walls (1/8 tile, the same as collision), floors, labels, light meter and draw order live in the art tokens, and every piece of furniture says whether it blocks sight. The renderer in Chapter 4 reads these instead of copying the mock."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "C03.L9 done: you bump into thin walls, windows and closed doors exactly where they are drawn; 50 movers on a 100x100 map take ~2.5 microseconds per step. 628 tests green, hashes unchanged. Chapter 3 complete again. Chapter 4 continues: the renderer is rebuilt to match the approved feel target (6 lessons), and the level designer turns the feel floor into a real map."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "C04.L1 done: new renderer that reads its drawing order and sizes from the art pack, and a smooth follow camera that never shimmers. The demo and the layer-0 page now draw through it. C04.L2 waits for the level designer's real map to land."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Levels",
+  "text": "The approved feel floor is now a real engine map, Harbour Street floor 4: 8 rooms, 10 doors (manager door locked, keycard on a desk, or slip past the post guard through the side door), 13 lamps as data with a switch, hiding cabinets, a patrol route, guards and a civilian. Tests prove every tile is reachable and every room has a tall sight blocker. 679 tests green. C04.L2 started on this map."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Decision",
+  "text": "Your feel-target feedback: looks nice, but furniture is grayscale with no soul (sofa vs bin unclear) -> props get colour and material. And detection must never be instant: an arc fills over the guard while you're in its vision, faster when you're lit, close, central or running; it drains when you break sight. Both going into the feel mock so you can play them."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "C04.L2 done: the engine draws Harbour Street with room floors, textures, thin walls, doors (open, closed, locked) and labels; 694 tests green. Owner raised the team to 8 parallel agents: Chapters 5, 6, 8, 9 and 10 now build their minimum in parallel, each in its own package, toward a playable Harbour Street (sneak in, take the keycard, get out) before the 19th."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Art",
+  "text": "Feel mock updated: every piece of furniture has its own material colour and shape (wood desks, teal sofa, steel shelves, round bins, clay-pot plants), and detection is no longer instant: an arc fills around each guard and camera by light, distance, angle and speed, then drains. Off-screen arrows show who is noticing you."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "C05 Input minimum done: keyboard and controller turned into game commands, rebindable as data, neutral button glyphs, quick taps never lost. Wiring into the demo happens at integration."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "C06 Actions and C08 World Rules minimum done: sneak/walk/run moves, interact with the nearest thing in front of you, doors (locked needs the key, never closes on someone), keycard pickup, light switch, hiding in cabinets, exit. Waiting for integration. Feel mock sharpened (whole-pixel camera and canvas, finer light map, less haze)."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "C09 vision minimum done: line of sight (3 rays, walls, closed doors and tall props block, low props give cover), light level from the real lamps, and the detection meter matching the designer's 8 worked examples exactly. 768 tests green."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Decision",
+  "text": "Owner: the flat plan style looks better than the dark neon look, except the walls. Art makes the clean plan the default (light stays as gameplay information, shown softly), keeps noir as an alternate, and redraws walls as single solid thin bands with clean door gaps. C04.L3 lightmap done in the engine (798 tests). Three-directions page added to Prototypes."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "C10 guards minimum done: pathfinding round walls and doors, patrol with pauses, curious, investigate, search, chase, catch, and everything decays back to patrol. Driven by the real detection meter. 808 tests green. All five parallel chapters now have their minimum; integration into a playable Harbour Street is next."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "Integration 1 done: a 'play' setup runs Harbour Street headless. A scripted thief picks up the keycard, unlocks the manager door, switches the lights, hides in a cabinet and reaches the fire stair, the same way every run (811 tests). Integration 2 adds vision and guards to it: a sneaky route should succeed, a careless one gets caught."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "Characters now collide as circles, so guards can reach you and people slide round each other in corridors. 222 core tests green, hashes unchanged. New owner rules: crouch behind furniture hides you from guards, cameras and drones see over low furniture, spotting twice as fast, soft cones, 3-4 variants per prop."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Art",
+  "text": "Feel mock: the flat plan is now the default look, with walls as single solid light bands, clean door gaps, glass windows, and a soft hatch marking exactly where it is dark enough to hide. The old dark neon look is kept as an alternate (O key)."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Audio",
+  "text": "Sound plan for the prologue: 26 synthesized sounds, 6 ambience loops (air handling, a buzzing tube, server hum a semitone higher), footsteps by gait and floor, detection stingers that never mask gameplay, and near-silent music that adds a layer per detection stage. Preview page in Prototypes."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "Integration 2 done: guards and vision run in the playable setup. Walking the route gets two curious guards but no spot; running gets you caught. Found: sneaking was worse than walking (too long in view) and a catch landed on the same tick as the spot; both being fixed. 846 of 847 tests green (1 belongs to the cone work in progress)."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Decision",
+  "text": "Owner: finish every pending system first. Started in parallel: power and fuse boxes, alarm and lockdown, knock-out wake-up, floors and code locks (C08); subdue, kill, shoot, drag and hide bodies (C11, new combat package); civilians who witness and report, guards who notice lights and doors, camera operator, drone, radio (C10). Missions and stars (C12) and hearing come next."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "Detection v2: crouch (hidden from guards behind low furniture, cameras still see you), spotting twice as fast, very fast up close, slow movement always safer than walking. Big floor harbour-full: 48x32, 21 rooms, 333 objects, 7 guards + captain on 5 patrol routes, 5 civilians, 2 locked wings. Every piece of furniture now has 4 looks, and cones fade softly with no hard edge (feel mock, variants sheet)."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "C04.L4 done: the engine draws soft vision cones cut by walls and furniture, detection rings over guards, off-screen arrows, and a HUD with your light and detection stage. Engine demo added to Prototypes. Bot players started: they will play the maps by themselves (ghost, normal, reckless) so the team can tune difficulty without you placing guards."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "C12 minimum done: missions package reads the story mission file, tracks objectives (steal, reach, escape, interact, optional), wins or fails the run, counts spots, kills, bodies and alarms, scores it and awards stars, and produces the receipt data for the results screen. Hearing started."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "C11 minimum done: subdue and kill from behind (hold 1.5 s / 2.5 s), pistol and dart gun stopped by walls and doors, drag bodies at crouch speed and hide them in cabinets; knocked-out guards wake after 90 s unless hidden. Owner: standing still in light is now riskier (about 3 s to be spotted). AI behaviour research spike started."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "C08 slice done: fuse boxes cut and restore a circuit (lights off, cameras and readers dead), alarm panel and alarm levels (3 spots raise the alarm, a second raise locks down tagged doors for 2 minutes), stairs and lifts move you between floors, code notes open code locks."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "Action prompts designed and mocked: a card next to each object lists its verbs (open, unlock, hack, hide, subdue, kill, drag, hide body, shoot), hold verbs fill a ring, 3+ verbs open a radial, disabled verbs show why. Event catalog started: every event gets a declared shape, sender and listener, checked at boot."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "Hearing done: crouching is silent, walking carries 1.25 tiles, running 4, a pistol 12; walls and doors muffle sound; hearing makes guards suspicious or sends them to look, never spots you. Freezing in light is riskier: 3 s at 3 tiles."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "C10 slice done: civilians work on a schedule, flee to a guard and report when they see a body or a takedown; guards notice lights switched off or doors left open and fix them; a body found makes every guard wary for the rest of the level; cameras feed an operator who raises the alarm after 3 s unless the feed is looped or the power is cut; a drone launches on alert; radio calls pull nearby guards. Investigating guards now move carefully and stop to look, so backing away crouched works."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "Distractions slice 1 done: throw coins, cans and bottles (walls stop them, coins can be picked up again, bottles leave shards); printer, phone, radio, alarm clock, TV and coffee machine can be set off and keep making noise until a guard fixes them or the power dies; switching lights off draws attention; repeating the same trick gets weaker. Event catalog done: 60 events declared and checked, it found 9 real mismatches between packages, now being fixed. AI research spike done (team/design/ai-spike)."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Design",
+  "text": "Mission study done: Hitman, Dishonored, Thief II, Mark of the Ninja, Invisible Inc and Shadow Tactics broken down; placement rules with checkable numbers; 8 original Ghost Ledger missions drafted; harbour-full audited (needs a second exit, lure devices, more switches, a fuse box)."
  }
 ]

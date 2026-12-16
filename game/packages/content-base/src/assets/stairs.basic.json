@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "stairs.basic",
+  "label": "Stairs",
+  "category": "structure",
+  "components": {
+    "interactable": {
+      "range": 384,
+      "actions": [
+        "use"
+      ]
+    }
+  },
+  "tags": [
+    "stairs",
+    "exit"
+  ],
+  "editor": {
+    "palette": {
+      "group": "Structure",
+      "order": 10,
+      "icon": "stairs.basic"
+    },
+    "footprint": {
+      "w": 2,
+      "h": 3
+    },
+    "rotatable": true,
+    "snap": "tile",
+    "placeable": true
+  }
+}

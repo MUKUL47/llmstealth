@@ -451,6 +451,14 @@
        "status": "done"
       }
      ]
+    },
+    {
+     "id": "C01.L12",
+     "title": "Map schema v3: thin walls on tile edges",
+     "goal": "Walls live on the edges between tiles; whole solid tiles become blocks.",
+     "check": "v2 maps migrate; new validator rules; map hashes re-pinned on purpose; sim hash unchanged.",
+     "status": "done",
+     "subs": []
     }
    ]
   },
@@ -461,7 +469,7 @@
    "goal": "Plugin manager and AssetDef registry so content is registered data, not hard-coded.",
    "playerLesson": "Engine / no player-facing chapter.",
    "size": "M",
-   "status": "doing",
+   "status": "done",
    "lessons": [
     {
      "id": "C02.L1",
@@ -641,22 +649,22 @@
      "title": "Content pack skeleton",
      "goal": "`content-base` package with first assets.",
      "check": "Pack loads through the plugin manager.",
-     "status": "doing",
+     "status": "done",
      "subs": [
       {
        "id": "C02.L7.S1",
        "title": "`content-base` package and manifest",
-       "status": "todo"
+       "status": "done"
       },
       {
        "id": "C02.L7.S2",
        "title": "First asset JSON: table",
-       "status": "todo"
+       "status": "done"
       },
       {
        "id": "C02.L7.S3",
        "title": "Asset catalog CLI that prints all assets",
-       "status": "todo"
+       "status": "done"
       }
      ]
     },
@@ -665,17 +673,17 @@
      "title": "Plugin on and off",
      "goal": "A feature is switched off by not installing it.",
      "check": "Control run without a plugin matches the pre-plugin hash.",
-     "status": "todo",
+     "status": "done",
      "subs": [
       {
        "id": "C02.L8.S1",
        "title": "Install list config",
-       "status": "todo"
+       "status": "done"
       },
       {
        "id": "C02.L8.S2",
        "title": "Test: run with and without a sample plugin",
-       "status": "todo"
+       "status": "done"
       }
      ]
     }
@@ -688,14 +696,14 @@
    "goal": "Shared data components, occupancy and collision; no behaviour yet.",
    "playerLesson": "Engine / no player-facing chapter.",
    "size": "M",
-   "status": "doing",
+   "status": "done",
    "lessons": [
     {
      "id": "C03.L1",
      "title": "Transform and numeric rules",
      "goal": "Positions and speeds that stay deterministic.",
      "check": "Lint bans `sin`, `cos`, `pow` in sim code; fixed-point helpers tested.",
-     "status": "doing",
+     "status": "done",
      "subs": [
       {
        "id": "C03.L1.S1",
@@ -705,12 +713,12 @@
       {
        "id": "C03.L1.S2",
        "title": "Integer or fixed-point position and speed helpers",
-       "status": "todo"
+       "status": "done"
       },
       {
        "id": "C03.L1.S3",
        "title": "Lint rule against non-deterministic math in sim packages",
-       "status": "todo"
+       "status": "done"
       }
      ]
     },
@@ -719,22 +727,22 @@
      "title": "Solid and occupancy",
      "goal": "Who blocks movement.",
      "check": "Occupancy grid matches the map walls and solid entities.",
-     "status": "todo",
+     "status": "done",
      "subs": [
       {
        "id": "C03.L2.S1",
        "title": "`solid` component",
-       "status": "todo"
+       "status": "done"
       },
       {
        "id": "C03.L2.S2",
        "title": "Occupancy grid built from the map",
-       "status": "todo"
+       "status": "done"
       },
       {
        "id": "C03.L2.S3",
        "title": "Grid updates when a solid entity moves or a door changes",
-       "status": "todo"
+       "status": "done"
       }
      ]
     },
@@ -743,22 +751,22 @@
      "title": "Collision movement",
      "goal": "Movers slide along walls without sticking.",
      "check": "Test: mover cannot cross a wall or a table; replays identical.",
-     "status": "todo",
+     "status": "done",
      "subs": [
       {
        "id": "C03.L3.S1",
        "title": "Circle against tile collision",
-       "status": "todo"
+       "status": "done"
       },
       {
        "id": "C03.L3.S2",
        "title": "Slide along walls",
-       "status": "todo"
+       "status": "done"
       },
       {
        "id": "C03.L3.S3",
        "title": "Collision system in the `move` phase",
-       "status": "todo"
+       "status": "done"
       }
      ]
     },
@@ -767,22 +775,22 @@
      "title": "Role and faction data",
      "goal": "Data components with no behaviour.",
      "check": "Components validate and round-trip.",
-     "status": "todo",
+     "status": "done",
      "subs": [
       {
        "id": "C03.L4.S1",
        "title": "`role`, `faction`, `rank`",
-       "status": "todo"
+       "status": "done"
       },
       {
        "id": "C03.L4.S2",
        "title": "`traits` (vigilance, curiosity, courage, discipline, chattiness)",
-       "status": "todo"
+       "status": "done"
       },
       {
        "id": "C03.L4.S3",
        "title": "`health` (alive, knocked out, dead)",
-       "status": "todo"
+       "status": "done"
       }
      ]
     },
@@ -791,27 +799,27 @@
      "title": "Object data components",
      "goal": "Data used by later world-rule systems.",
      "check": "Components validate and round-trip.",
-     "status": "todo",
+     "status": "done",
      "subs": [
       {
        "id": "C03.L5.S1",
        "title": "`interactable` (range, offered actions)",
-       "status": "todo"
+       "status": "done"
       },
       {
        "id": "C03.L5.S2",
        "title": "`inventory` (items, keys)",
-       "status": "todo"
+       "status": "done"
       },
       {
        "id": "C03.L5.S3",
        "title": "`visible` and `noisy`",
-       "status": "todo"
+       "status": "done"
       },
       {
        "id": "C03.L5.S4",
        "title": "`container`, `wearable`, `pickup`",
-       "status": "todo"
+       "status": "done"
       }
      ]
     },
@@ -820,22 +828,22 @@
      "title": "Entity lookup",
      "goal": "Find entities by name and by tag.",
      "check": "Named id lookup and tag query tested.",
-     "status": "todo",
+     "status": "done",
      "subs": [
       {
        "id": "C03.L6.S1",
        "title": "Map-given ids to entity ids",
-       "status": "todo"
+       "status": "done"
       },
       {
        "id": "C03.L6.S2",
        "title": "`entityRef` resolution after spawn",
-       "status": "todo"
+       "status": "done"
       },
       {
        "id": "C03.L6.S3",
        "title": "Tag index",
-       "status": "todo"
+       "status": "done"
       }
      ]
     },
@@ -844,19 +852,35 @@
      "title": "Component tests",
      "goal": "One test kit for every component.",
      "check": "Defaults fresh per entity; schema rejects bad values.",
-     "status": "todo",
+     "status": "done",
      "subs": [
       {
        "id": "C03.L7.S1",
        "title": "Shared test helper for defaults and schema",
-       "status": "todo"
+       "status": "done"
       },
       {
        "id": "C03.L7.S2",
        "title": "Serialization size test",
-       "status": "todo"
+       "status": "done"
       }
      ]
+    },
+    {
+     "id": "C03.L8",
+     "title": "Edge occupancy",
+     "goal": "Which edges block movement and sight; doors on edges.",
+     "check": "Incremental equals rebuild when a door toggles.",
+     "status": "done",
+     "subs": []
+    },
+    {
+     "id": "C03.L9",
+     "title": "Collision against wall edges",
+     "goal": "Slide along thin walls exactly as along tiles.",
+     "check": "All old collision numbers unchanged; edge fixture tests; 100x100 map, 50 movers timing budget.",
+     "status": "done",
+     "subs": []
     }
    ]
   },
@@ -868,7 +892,80 @@
    "playerLesson": "Engine / no player-facing chapter. Visible result: the neon floor plan.",
    "size": "L",
    "status": "doing",
-   "lessons": []
+   "lessons": [
+    {
+     "id": "C04.F1",
+     "title": "Feel target: one dressed, lit room",
+     "goal": "An approved look before renderer code: right room size, dense cover, thin walls, light pools, darkness, guard cone.",
+     "check": "Owner walks the mock and approves it.",
+     "status": "done",
+     "subs": [
+      {
+       "id": "C04.F1.S1",
+       "title": "Dressed room at stealth density (levels)",
+       "status": "done"
+      },
+      {
+       "id": "C04.F1.S2",
+       "title": "Lit mock with thin walls, light and dark, cones (art)",
+       "status": "done"
+      },
+      {
+       "id": "C04.F1.S3",
+       "title": "Thin-wall storage proposal: edge walls vs half tiles (tech)",
+       "status": "done"
+      }
+     ]
+    },
+    {
+     "id": "C04.L1",
+     "title": "Renderer v2 and camera",
+     "goal": "Follow camera with zoom and clamp; renderer reads art tokens; draw order from tokens.",
+     "check": "Camera follows the player at 64 px/tile on any map size; layer 0 still renders.",
+     "status": "done",
+     "subs": []
+    },
+    {
+     "id": "C04.L2",
+     "title": "Floors, thin walls, blocks and doors",
+     "goal": "Static layer drawn from map v3 and tokens: floor textures per room, 1/8-tile edge walls, block tiles, doors on edges.",
+     "check": "Screenshot of the test map matches the feel target's structure.",
+     "status": "done",
+     "subs": []
+    },
+    {
+     "id": "C04.L3",
+     "title": "Props, icons and labels",
+     "goal": "Every placed asset drawn with its art icon at its collision box; room labels; interactables drawn over light.",
+     "check": "All 30 icons render; boxes equal collision.",
+     "status": "done",
+     "subs": []
+    },
+    {
+     "id": "C04.L4",
+     "title": "Lightmap",
+     "goal": "Light sources as map data; light polygons stopped by walls and closed doors; multiply plus desaturated wash; flicker presets.",
+     "check": "Dark corners and light pools match the feel target; light cache rebuilds only on door or switch change.",
+     "status": "done",
+     "subs": []
+    },
+    {
+     "id": "C04.L5",
+     "title": "Cones, characters and overlays",
+     "goal": "Vision cones stopped by walls and tall props, characters never darkened, noise rings, light meter placeholder.",
+     "check": "Cones never leak past wall ends at door gaps.",
+     "status": "todo",
+     "subs": []
+    },
+    {
+     "id": "C04.L6",
+     "title": "Look check and performance",
+     "goal": "Side-by-side with the feel target; frame budget on a 100x100 map.",
+     "check": "Owner demo: the engine looks like the approved mock.",
+     "status": "todo",
+     "subs": []
+    }
+   ]
   },
   {
    "id": "C05",
@@ -877,7 +974,7 @@
    "goal": "Keyboard and mouse and gamepad adapters, quantized into commands, device glyphs.",
    "playerLesson": "Controls (WASD, stick, run, crouch, interact).",
    "size": "S",
-   "status": "todo",
+   "status": "done",
    "lessons": []
   },
   {
@@ -887,7 +984,7 @@
    "goal": "Action interface and registry, move actions, interaction prompt, pathfinding.",
    "playerLesson": "Move and interact.",
    "size": "M",
-   "status": "todo",
+   "status": "done",
    "lessons": []
   },
   {
@@ -907,7 +1004,7 @@
    "goal": "Systems for doors, locks, keys, lights, power, containers, bodies, uniforms, floors, stairs, vents, terminals, alarms and lockdown.",
    "playerLesson": "Doors, keys, lights, hiding, floors, vents, alarms.",
    "size": "L",
-   "status": "todo",
+   "status": "doing",
    "lessons": []
   },
   {
@@ -917,7 +1014,7 @@
    "goal": "Vision, hearing, suspicion, camera feeds, scent; light and door effects.",
    "playerLesson": "Vision cones, noise, being seen.",
    "size": "M",
-   "status": "todo",
+   "status": "done",
    "lessons": []
   },
   {
@@ -927,7 +1024,7 @@
    "goal": "Guard, civilian, captain, VIP with schedule, camera operator, drones or dogs, crowds, comms, brakes, pacing.",
    "playerLesson": "How guards and civilians think and react.",
    "size": "L",
-   "status": "todo",
+   "status": "doing",
    "lessons": []
   },
   {
@@ -937,7 +1034,7 @@
    "goal": "Gadget framework and all four gadget groups; take-down, weapons, lethal and non-lethal tracking.",
    "playerLesson": "Tools: basic, ranged non-lethal, tech, weapons.",
    "size": "L",
-   "status": "todo",
+   "status": "doing",
    "lessons": []
   },
   {
@@ -947,7 +1044,7 @@
    "goal": "Objective types, level state machine, restart on fail, run stats, star evaluator, scripted events, caught rule.",
    "playerLesson": "Goals, failing, stars.",
    "size": "M",
-   "status": "todo",
+   "status": "doing",
    "lessons": []
   },
   {

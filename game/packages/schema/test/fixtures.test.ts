@@ -14,7 +14,7 @@ import { GAME_ROOT, allDataFiles, loadFixture, loadMapFixture, readJson } from "
 
 const solidTiles = (map: MapData, floor: number) => {
   const s = new Set<string>();
-  for (const w of map.floors.find((f) => f.id === floor)!.walls)
+  for (const w of map.floors.find((f) => f.id === floor)!.blocks)
     for (let y = w.y; y < w.y + w.h; y++) for (let x = w.x; x < w.x + w.w; x++) s.add(`${x},${y}`);
   return s;
 };
@@ -44,6 +44,7 @@ describe("every data file parses", () => {
       "maps/test-map.json",
       "maps/fixtures/room.json",
       "maps/fixtures/collision.json",
+      "maps/fixtures/edges.json",
       "maps/fixtures/two-floor.json",
       "maps/fixtures/v1/test-map.v1.json",
       "levels/test-level.json",
@@ -62,7 +63,7 @@ describe("every data file parses", () => {
   });
 
   it("small fixtures are warning-free", () => {
-    for (const n of ["room", "collision", "two-floor"]) {
+    for (const n of ["room", "collision", "edges", "two-floor"]) {
       const r = validateMap(loadFixture(n));
       expect(r.warnings, n).toEqual([]);
     }

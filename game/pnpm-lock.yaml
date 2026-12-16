@@ -23,6 +23,9 @@ importers:
       '@llmstealth/client':
         specifier: workspace:*
         version: link:../../packages/client
+      '@llmstealth/plugins':
+        specifier: workspace:*
+        version: link:../../packages/plugins
       '@llmstealth/render-canvas2d':
         specifier: workspace:*
         version: link:../../packages/render-canvas2d
@@ -33,6 +36,27 @@ importers:
       vite:
         specifier: 8.3.8
         version: 8.3.8(@types/node@20.19.43)
+
+  packages/actions:
+    dependencies:
+      '@llmstealth/core':
+        specifier: workspace:*
+        version: link:../core
+      '@llmstealth/gameplay-base':
+        specifier: workspace:*
+        version: link:../gameplay-base
+
+  packages/bots:
+    dependencies:
+      '@llmstealth/core':
+        specifier: workspace:*
+        version: link:../core
+      '@llmstealth/gameplay-base':
+        specifier: workspace:*
+        version: link:../gameplay-base
+      '@llmstealth/headless':
+        specifier: workspace:*
+        version: link:../headless
 
   packages/client:
     dependencies:
@@ -48,8 +72,41 @@ importers:
       '@llmstealth/schema':
         specifier: workspace:*
         version: link:../schema
+      '@llmstealth/senses':
+        specifier: workspace:*
+        version: link:../senses
+
+  packages/combat:
+    dependencies:
+      '@llmstealth/actions':
+        specifier: workspace:*
+        version: link:../actions
+      '@llmstealth/core':
+        specifier: workspace:*
+        version: link:../core
+      '@llmstealth/gameplay-base':
+        specifier: workspace:*
+        version: link:../gameplay-base
+
+  packages/content-base:
+    dependencies:
+      '@llmstealth/core':
+        specifier: workspace:*
+        version: link:../core
 
   packages/core: {}
+
+  packages/distractions:
+    dependencies:
+      '@llmstealth/actions':
+        specifier: workspace:*
+        version: link:../actions
+      '@llmstealth/core':
+        specifier: workspace:*
+        version: link:../core
+      '@llmstealth/gameplay-base':
+        specifier: workspace:*
+        version: link:../gameplay-base
 
   packages/gameplay-base:
     dependencies:
@@ -59,9 +116,87 @@ importers:
 
   packages/headless:
     dependencies:
+      '@llmstealth/actions':
+        specifier: workspace:*
+        version: link:../actions
+      '@llmstealth/content-base':
+        specifier: workspace:*
+        version: link:../content-base
       '@llmstealth/core':
         specifier: workspace:*
         version: link:../core
+      '@llmstealth/gameplay-base':
+        specifier: workspace:*
+        version: link:../gameplay-base
+      '@llmstealth/npc':
+        specifier: workspace:*
+        version: link:../npc
+      '@llmstealth/plugins':
+        specifier: workspace:*
+        version: link:../plugins
+      '@llmstealth/schema':
+        specifier: workspace:*
+        version: link:../schema
+      '@llmstealth/senses':
+        specifier: workspace:*
+        version: link:../senses
+      '@llmstealth/world-rules':
+        specifier: workspace:*
+        version: link:../world-rules
+
+  packages/input:
+    dependencies:
+      '@llmstealth/core':
+        specifier: workspace:*
+        version: link:../core
+      '@llmstealth/gameplay-base':
+        specifier: workspace:*
+        version: link:../gameplay-base
+
+  packages/missions:
+    dependencies:
+      '@llmstealth/core':
+        specifier: workspace:*
+        version: link:../core
+      '@llmstealth/gameplay-base':
+        specifier: workspace:*
+        version: link:../gameplay-base
+
+  packages/npc:
+    dependencies:
+      '@llmstealth/core':
+        specifier: workspace:*
+        version: link:../core
+      '@llmstealth/gameplay-base':
+        specifier: workspace:*
+        version: link:../gameplay-base
+      '@llmstealth/senses':
+        specifier: workspace:*
+        version: link:../senses
+
+  packages/plugins:
+    dependencies:
+      '@llmstealth/actions':
+        specifier: workspace:*
+        version: link:../actions
+      '@llmstealth/content-base':
+        specifier: workspace:*
+        version: link:../content-base
+      '@llmstealth/core':
+        specifier: workspace:*
+        version: link:../core
+      '@llmstealth/gameplay-base':
+        specifier: workspace:*
+        version: link:../gameplay-base
+      '@llmstealth/npc':
+        specifier: workspace:*
+        version: link:../npc
+      '@llmstealth/senses':
+        specifier: workspace:*
+        version: link:../senses
+      '@llmstealth/world-rules':
+        specifier: workspace:*
+        version: link:../world-rules
 
   packages/render-api:
     dependencies:
@@ -82,6 +217,27 @@ importers:
         version: link:../schema
 
   packages/schema: {}
+
+  packages/senses:
+    dependencies:
+      '@llmstealth/core':
+        specifier: workspace:*
+        version: link:../core
+      '@llmstealth/gameplay-base':
+        specifier: workspace:*
+        version: link:../gameplay-base
+
+  packages/world-rules:
+    dependencies:
+      '@llmstealth/actions':
+        specifier: workspace:*
+        version: link:../actions
+      '@llmstealth/core':
+        specifier: workspace:*
+        version: link:../core
+      '@llmstealth/gameplay-base':
+        specifier: workspace:*
+        version: link:../gameplay-base
 
 packages:
 

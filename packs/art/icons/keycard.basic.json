@@ -1,0 +1,10 @@
+{
+  "id": "keycard.basic", "label": "Keycard", "category": "item", "tags": ["item", "pickup", "tech", "access", "interactive", "flat"],
+  "size": [0.4, 0.28],
+  "body": {"solid": false, "blocksSight": false},
+  "prims": [
+    { "t": "rect", "x": -0.17, "y": -0.11, "w": 0.34, "h": 0.22, "r": 0.03, "fill": "char.fill", "stroke": "interactive.tech", "lw": "thin", "glow": "interactive" },
+    { "t": "rect", "x": -0.17, "y": -0.04, "w": 0.34, "h": 0.05, "fill": "interactive.tech", "a": 0.8 },
+    { "t": "rect", "x": -0.12, "y": 0.04, "w": 0.1, "h": 0.05, "r": 0.01, "stroke": "interactive.tech", "lw": "hair" }
+  ]
+}

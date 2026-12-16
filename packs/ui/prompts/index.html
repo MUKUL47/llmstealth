@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en" data-input="keys">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Action prompts: playable mock</title>
+<style>
+/* Values copied from packs/art/tokens.json and packs/ui/tokens.draft.css (no imports: the page is self-contained). */
+:root {
+  --bg: #0b0e14; --panel: #11161f; --panel-2: #19202c; --line: #2c364a;
+  --text: #e8ecf3; --text-dim: #a1adc2; --text-off: #8d98ab;
+  --use: #d9b45f; --locked: #d9677a; --tech: #5fc4d6; --hide: #8fb4d9; --alert: #ec5b6f; --ok: #62d6a4;
+  --font-ui: "Inter", "Segoe UI", system-ui, -apple-system, "DejaVu Sans", sans-serif;
+  --font-mono: ui-monospace, "DejaVu Sans Mono", Consolas, monospace;
+  --ps: 1; /* prompt size setting */
+  --t-fast: 120ms;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #05070b; color: var(--text); font: 400 16px/1.35 var(--font-ui); overflow: hidden; }
+#fit { position: absolute; inset: 0; display: grid; place-items: center; }
+#game { position: relative; width: 1280px; height: 720px; transform-origin: 0 0; position: absolute; left: 0; top: 0; overflow: hidden; background: var(--bg); }
+#cv { position: absolute; inset: 0; width: 1280px; height: 720px; }
+.ov { position: absolute; left: 0; top: 0; pointer-events: none; }
+
+/* glyphs: keycaps for keys, neutral position shapes for pads (no console letters) */
+.g { display: inline-grid; place-items: center; min-width: 1.8em; height: 1.8em; padding: 0 .4em; flex: none;
+  font: 650 .85em/1 var(--font-mono); color: var(--text); background: var(--panel-2);
+  border: 1px solid #44506a; border-bottom-width: 3px; border-radius: 6px; }
+.g.wide { min-width: 3.6em; }
+.g.pad { border-radius: 999px; border-bottom-width: 1px; padding: 0; width: 2.1em; min-width: 2.1em; height: 2.1em; font-size: 1em; }
+.g.pad svg { width: 1.7em; height: 1.7em; }
+.gw { position: relative; display: inline-grid; place-items: center; width: 2.5em; height: 2.5em; flex: none; }
+.gw.wide { width: 4.2em; }
+.ring { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+.seg { position: absolute; left: -.09em; top: -.2em; width: .18em; height: .4em; border-radius: .1em; background: var(--use); opacity: 0; }
+.row.danger .seg { background: var(--alert); }
+.gw.wide .ring { transform: scale(1.45, 1.05); }
+
+/* the prompt card */
+.card { font-size: calc(15px * var(--ps)); min-width: 12em; max-width: 19em; padding: 12px 14px 12px 12px;
+  background: rgba(17, 22, 31, .95); border: 1px solid var(--line); border-radius: 10px;
+  opacity: 0; transition: opacity var(--t-fast); }
+.card.on { opacity: 1; }
+.card .caret { position: absolute; left: 0; top: 0; width: 10px; height: 10px; background: rgba(17, 22, 31, .95);
+  border: 1px solid var(--line); border-width: 0 0 1px 1px; }
+.name { display: flex; align-items: baseline; gap: .6em; margin: 0 0 .35em; font-size: .8em; font-weight: 650;
+  letter-spacing: .08em; text-transform: uppercase; color: var(--use); }
+.name small { font-weight: 400; letter-spacing: .02em; text-transform: none; color: var(--text-dim); font-size: 1em; }
+.rows { display: grid; gap: .1em; }
+.row { display: flex; align-items: center; gap: .55em; min-height: 2.5em; transition: opacity var(--t-fast); }
+.lbl { font-weight: 650; }
+.sub { display: block; font-size: .8em; font-weight: 400; color: var(--text-dim); }
+.tag { margin-left: auto; padding: .05em .45em; font-size: .7em; font-weight: 650; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--text-dim); border: 1px solid var(--line); border-radius: 4px; }
+.row.danger .lbl, .row.danger .tag { color: var(--alert); }
+.row.danger .tag { border-color: var(--alert); }
+.row.danger .g { border-color: var(--alert); }
+.row.off .lbl { color: var(--text-off); font-weight: 400; }
+.row.off .gw svg { width: 1.2em; height: 1.2em; color: var(--text-off); }
+.row.more .lbl { color: var(--text-dim); font-weight: 400; }
+.card.busy .row:not(.active) { opacity: .4; }
+.card.picked .row.first .lbl { color: var(--use); }
+
+/* second target in reach: faint marker only, no glyph (only the faced target takes input) */
+.mark2 { width: 18px; height: 18px; margin: -9px 0 0 -9px; border: 2px solid var(--use); border-radius: 50%; opacity: 0; transition: opacity var(--t-fast); }
+.mark2.on { opacity: .5; }
+.mark2::after { content: ""; position: absolute; left: 5px; top: 5px; width: 4px; height: 4px; border-radius: 50%; background: var(--use); }
+
+/* radial: 3+ verbs, opened by holding the secondary button */
+.radial { width: 0; height: 0; opacity: 0; transition: opacity var(--t-fast); }
+.radial.on { opacity: 1; }
+.radial .disc { position: absolute; left: -96px; top: -96px; width: 192px; height: 192px; border-radius: 50%;
+  background: rgba(11, 14, 20, .82); border: 1px solid var(--line); }
+.radial .it { position: absolute; left: 0; top: 0; min-width: 76px; padding: 8px 12px; text-align: center; font-weight: 650; font-size: 14px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 8px; transition: transform var(--t-fast); }
+.radial .it .n { display: block; font: 400 12px var(--font-mono); color: var(--text-dim); }
+.radial .it.sel { border-color: var(--use); color: var(--use); }
+.radial .hub { position: absolute; left: -40px; top: -16px; width: 80px; text-align: center; font-size: 12px; color: var(--text-dim); }
+
+/* toasts, reader, bars */
+.toasts { left: 640px; top: 600px; display: grid; justify-items: center; gap: 6px; }
+.toast { transform: translateX(-50%); padding: 12px 16px; background: var(--panel); border: 1px solid var(--line);
+  border-left: 4px solid var(--use); border-radius: 6px; font-size: 15px; white-space: nowrap; transition: opacity 300ms; }
+.toast.warn { border-left-color: var(--alert); }
+.reader { left: 640px; top: 330px; width: 480px; padding: 20px 24px; transform: translate(-50%, -50%);
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px; opacity: 0; transition: opacity var(--t-fast); }
+.reader.on { opacity: 1; }
+.reader h2 { margin: 0 0 10px; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--use); }
+.reader p { margin: 0 0 14px; font-size: 16px; white-space: pre-line; }
+.reader .close { display: flex; align-items: center; gap: 8px; color: var(--text-dim); font-size: 14px; }
+.topbar { left: 0; top: 0; width: 1280px; height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 16px; }
+.topbar h1 { margin: 0 auto 0 0; font-size: 14px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); }
+.chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; font-size: 13px; color: var(--text-dim);
+  background: var(--panel); border: 1px solid var(--line); border-radius: 999px; }
+.chip b { color: var(--text); font-weight: 650; }
+.chip .g { font-size: 12px; }
+.helpbar { left: 0; top: 660px; width: 1280px; height: 60px; display: flex; align-items: center; gap: 18px; padding: 0 16px; font-size: 13px; color: var(--text-dim); }
+.helpbar span { display: inline-flex; align-items: center; gap: 6px; }
+.helpbar .g { font-size: 12px; }
+.inv { margin-left: auto; display: flex; gap: 8px; }
+.inv .chip b { color: var(--tech); }
+
+html.reduce .card, html.reduce .row, html.reduce .mark2, html.reduce .radial, html.reduce .radial .it, html.reduce .toast, html.reduce .reader { transition: none; }
+@media (prefers-reduced-motion: reduce) { .card, .row, .mark2, .radial, .radial .it, .toast, .reader { transition: none; } }
+</style>
+</head>
+<body>
+<div id="fit"></div>
+<div id="game">
+  <canvas id="cv" width="1280" height="720" aria-label="Top-down room with interactable objects"></canvas>
+  <div class="ov topbar" id="topbar"></div>
+  <div class="ov mark2" id="mark2" aria-hidden="true"></div>
+  <div class="ov card" id="card" role="status" aria-live="polite"><div class="caret" id="caret"></div><div id="cardBody"></div></div>
+  <div class="ov radial" id="radial" role="menu"></div>
+  <div class="ov toasts" id="toasts" aria-live="polite"></div>
+  <div class="ov reader" id="reader" role="dialog" aria-modal="true" aria-labelledby="readerTitle"><h2 id="readerTitle"></h2><p id="readerText"></p><div class="close" id="readerClose"></div></div>
+  <div class="ov helpbar" id="helpbar"></div>
+</div>
+<script>
+"use strict";
+// Copy of packs/ui/data/verbs.json (verbs + reasons only). The page stays self-contained; keep in step by hand.
+const VERB_DATA = {
+  tickHz: 20,
+  slots: { primary: "interact", secondary: "interactAlt", radialOpenTicks: 5, radialMinVerbs: 3 },
+  reasons: { needs_key: "Needs {item}", locked: "Locked", occupied: "Already in use", hands_full: "Hands full", not_behind: "Get behind them",
+    aware: "They have seen you", too_far: "Get closer", no_sidearm: "No sidearm", close_first: "Close it first", blocked: "Something is in the way" },
+  verbs: [
+    { id: "open", label: "Open", category: "door", action: "interact", ticks: 6, hold: false, danger: false },
+    { id: "close", label: "Close", category: "door", action: "interact", ticks: 6, hold: false, danger: false },
+    { id: "unlock", label: "Unlock", category: "door", action: "interact", ticks: 16, hold: false, danger: false },
+    { id: "lock", label: "Lock", category: "door", action: "interact", ticks: 16, hold: false, danger: false },
+    { id: "peek", label: "Peek", category: "door", action: "interact", ticks: 0, hold: true, continuous: true, danger: false },
+    { id: "toggle", label: "Switch", category: "light", action: "interact", ticks: 4, hold: false, danger: false, stateLabels: { on: "Lights off", off: "Lights on" } },
+    { id: "hide", label: "Hide", category: "hide", action: "interact", ticks: 10, hold: false, danger: false },
+    { id: "exit_hide", label: "Step out", category: "hide", action: "interact", ticks: 8, hold: false, danger: false },
+    { id: "search", label: "Search", category: "hide", action: "interact", ticks: 30, hold: false, danger: false },
+    { id: "hide_body", label: "Hide body", category: "hide", action: "interact", ticks: 20, hold: false, danger: false },
+    { id: "pick_up", label: "Take", category: "item", action: "interact", ticks: 6, hold: false, danger: false },
+    { id: "read", label: "Read", category: "read", action: "interact", ticks: 4, hold: false, danger: false },
+    { id: "use", label: "Use", category: "use", action: "interact", ticks: 10, hold: false, danger: false },
+    { id: "hack", label: "Hack", category: "use", action: "interact", ticks: 60, hold: false, danger: false },
+    { id: "subdue", label: "Subdue", category: "subdue", action: "interact", ticks: 30, hold: true, danger: false },
+    { id: "drag", label: "Drag", category: "item", action: "interact", ticks: 0, hold: true, continuous: true, danger: false },
+    { id: "kill", label: "Kill", category: "kill", action: "takedown", ticks: 20, hold: true, danger: true },
+    { id: "shoot", label: "Shoot", category: "shoot", action: "gadget", ticks: 10, hold: true, danger: true },
+  ],
+};
+const VERB = Object.fromEntries(VERB_DATA.verbs.map((v) => [v.id, v]));
+const C = { bg: "#0b0e14", floor: "#141922", grid: "#1a202b", band: "#a9b1be", bandEdge: "#5a6374", doorFill: "#3a3226",
+  use: "#d9b45f", locked: "#d9677a", tech: "#5fc4d6", hide: "#8fb4d9", charFill: "#10141b", player: "#6fcf7a", guard: "#d9677a",
+  cone: "#e0a24a", coneAlert: "#ec5b6f", ko: "#7d8794", dead: "#4c525c", alert: "#ec5b6f", exit: "#9db35c",
+  wood: "#4d3b2c", woodEdge: "#9a7656", paper: "#cbc4ad", metal: "#2a3442", metalEdge: "#7d8ea6", metalDark: "#1c232d", screen: "#10242b",
+  foliage: "#44633a", foliageEdge: "#7fa064", clay: "#5a3d33", card: "#6a5a40", cardEdge: "#a38d62", label: "#6f7b8f" };
+const T = 64, W = 1280, H = 720, HZ = VERB_DATA.tickHz;
+const BOUNDS = { x0: 12, y0: 60, x1: 1268, y1: 648 };
+
+// ---------- bindings: game defaults (game/packages/input/src/bindings.ts) plus the proposed interactAlt ----------
+const BIND = {
+  keys: { interact: ["KeyE"], interactAlt: ["KeyR"], takedown: ["Space"], gadget: ["KeyF"], cycle: ["Tab"], back: ["Escape"] },
+  pad: { interact: [0], interactAlt: [1], takedown: [2], gadget: [3], cycle: [8], back: [1] },
+};
+const KEY_LABEL = { KeyE: "E", KeyR: "R", KeyF: "F", Space: "Space", Tab: "Tab", Escape: "Esc", KeyH: "H", KeyM: "M", Equal: "=", KeyG: "G", Backspace: "Bksp" };
+const PAD_GLYPH = { 0: "pad.face.bottom", 1: "pad.face.right", 2: "pad.face.left", 3: "pad.face.top", 8: "pad.menu.left" };
+function padSvg(id) {
+  const pos = { "pad.face.top": [11, 4], "pad.face.right": [18, 11], "pad.face.bottom": [11, 18], "pad.face.left": [4, 11] };
+  if (pos[id]) {
+    let s = '<svg viewBox="0 0 22 22" aria-hidden="true">';
+    for (const k in pos) {
+      const [x, y] = pos[k];
+      s += k === id ? `<circle cx="${x}" cy="${y}" r="4.4" fill="currentColor"/>`
+        : `<circle cx="${x}" cy="${y}" r="2.6" fill="none" stroke="currentColor" stroke-opacity=".7" stroke-width="1.4"/>`;
+    }
+    return s + "</svg>";
+  }
+  if (id === "pad.menu.left") return '<svg viewBox="0 0 22 22" aria-hidden="true"><rect x="3" y="7" width="16" height="8" rx="4" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="7.5" cy="11" r="2.3" fill="currentColor"/></svg>';
+  if (id === "pad.stick.left") return '<svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="8" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="11" cy="11" r="3.6" fill="currentColor"/></svg>';
+  return '<svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="6" fill="currentColor"/></svg>';
+}
+const LOCK_SVG = '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="9" width="12" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+
+let lastDev = "keys", glyphMode = "auto";
+const dev = () => (glyphMode === "auto" ? lastDev : glyphMode);
+function glyphHTML(action, d = dev()) {
+  if (d === "pad") {
+    const id = action === "move" ? "pad.stick.left" : PAD_GLYPH[BIND.pad[action][0]];
+    return `<span class="g pad" title="${id}">${padSvg(id)}</span>`;
+  }
+  const code = action === "move" ? null : BIND.keys[action][0];
+  const lbl = action === "move" ? "WASD" : KEY_LABEL[code] || code;
+  return `<span class="g${lbl.length > 2 ? " wide" : ""}">${lbl}</span>`;
+}
+const keyCap = (code) => `<span class="g${(KEY_LABEL[code] || code).length > 2 ? " wide" : ""}">${KEY_LABEL[code] || code}</span>`;
+function ringHTML() {
+  let s = '<span class="ring">';
+  for (let i = 0; i < 16; i++) s += `<span class="seg" style="transform: rotate(${i * 22.5}deg) translateY(-1.15em)"></span>`;
+  return s + "</span>";
+}
+
+// ---------- settings ----------
+const S = { holdMode: "hold", reduce: matchMedia("(prefers-reduced-motion: reduce)").matches, size: 1, sidearm: false };
+
+// ---------- world ----------
+const WALLS = [ // centre-line segments, tiles
+  [1, 1, 16, 1], [1, 10, 16, 10], [1, 1, 1, 10], [16, 1, 16, 5], [16, 6, 16, 10],
+  [16, 4, 19.5, 4], [16, 7, 19.5, 7], [19.5, 4, 19.5, 7],
+];
+const HALF_WALL = 0.0625, END = 0.0625;
+function wallRect([x1, y1, x2, y2]) {
+  return x1 === x2 ? [x1 - HALF_WALL, Math.min(y1, y2) - END, x1 + HALF_WALL, Math.max(y1, y2) + END]
+    : [Math.min(x1, x2) - END, y1 - HALF_WALL, Math.max(x1, x2) + END, y1 + HALF_WALL];
+}
+const PROPS = [
+  { kind: "table", box: [2.04, 5.04, 3.96, 5.96] },
+  { kind: "desk", box: [9.04, 8.04, 10.96, 8.96] },
+  { kind: "plant", box: [14.6, 1.6, 15.4, 2.4] },
+  { kind: "crate", box: [14.2, 8.8, 15, 9.6] },
+  { kind: "plant", box: [6.6, 8.6, 7.4, 9.4] },
+];
+let state;
+function reset() {
+  state = {
+    tick: 0,
+    lights: true,
+    player: { x: 3, y: 8.4, ang: -Math.PI / 2, hidden: false, dragging: null },
+    inv: new Set(),
+    door: { open: false, locked: true },
+    cabinet: { occupant: null },
+    keycardTaken: false,
+    hacked: false,
+    peeking: false,
+    guard: { x: 8.5, y: 3.4, ang: -Math.PI / 2, base: -Math.PI / 2, status: "up", aware: 0, inCabinet: false },
+    act: null, radial: null, altDown: null, primaryPick: {}, reader: null, exitShown: false,
+  };
+}
+reset();
+
+const OBJS = [
+  { id: "door", name: "Door", c: () => ({ x: 16, y: 5.5 }), box: () => [15.9, 5, 16.1, 6], range: 1.5,
+    verbs() {
+      const d = state.door, key = state.inv.has("key.manager");
+      if (d.open) return [V("close", !inDoorway(), "blocked")];
+      if (d.locked) return [V("unlock", key, "needs_key", { item: "manager keycard" }), V("peek")];
+      return [V("open"), V("peek"), V("lock", key, "needs_key", { item: "manager keycard" })];
+    } },
+  { id: "switch", name: "Light switch", c: () => ({ x: 1.2, y: 4.5 }), box: () => [1.06, 4.3, 1.3, 4.7], range: 1,
+    verbs: () => [V("toggle", true, null, null, state.lights ? "on" : "off")] },
+  { id: "cabinet", name: "Hiding cabinet", c: () => ({ x: 4.5, y: 1.5 }), box: () => [4.06, 1.06, 4.94, 1.94], range: 1.25,
+    verbs() {
+      const occ = state.cabinet.occupant;
+      if (state.player.hidden) return [V("exit_hide")];
+      if (state.player.dragging) return [V("hide_body", !occ, "occupied")];
+      return [V("hide", !occ, "occupied"), V("search")];
+    } },
+  { id: "keycard", name: "Keycard", sub: "manager", c: () => ({ x: 10.4, y: 8.5 }), box: () => [10.2, 8.36, 10.6, 8.64], range: 1,
+    verbs: () => (state.keycardTaken ? [] : [V("pick_up")]) },
+  { id: "note", name: "Note", c: () => ({ x: 2.3, y: 5.45 }), box: () => [2.1, 5.25, 2.5, 5.65], range: 1, verbs: () => [V("read")] },
+  { id: "terminal", name: "Terminal", sub: "door log", c: () => ({ x: 12.5, y: 1.5 }), box: () => [12.06, 1.06, 12.94, 1.94], range: 1.25,
+    verbs: () => [V("read"), V("use"), ...(state.door.locked ? [V("hack")] : [])] },
+  { id: "guard", name: "Guard", npc: true, c: () => ({ x: state.guard.x, y: state.guard.y }), box: () => [state.guard.x - 0.3, state.guard.y - 0.3, state.guard.x + 0.3, state.guard.y + 0.3],
+    range: () => (state.guard.status === "up" && S.sidearm ? 5 : 1.25),
+    sub: () => (state.guard.status === "ko" ? "out cold" : state.guard.status === "dead" ? "dead" : state.guard.aware >= 1 ? "alert" : "unaware"),
+    verbs() {
+      const g = state.guard, p = state.player;
+      if (g.inCabinet) return [];
+      if (g.status !== "up") return p.dragging ? [] : [V("drag")];
+      const d = Math.hypot(g.x - p.x, g.y - p.y);
+      const out = [];
+      if (d <= 1.25) {
+        const behind = Math.cos(g.ang) * (p.x - g.x) / d + Math.sin(g.ang) * (p.y - g.y) / d < -0.2;
+        const ok = behind && g.aware < 1, why = g.aware >= 1 ? "aware" : "not_behind";
+        out.push(V("subdue", ok, why), V("kill", ok, why));
+      }
+      if (S.sidearm) out.push(V("shoot"));
+      return out;
+    } },
+];
+const OBJ = Object.fromEntries(OBJS.map((o) => [o.id, o]));
+function V(id, enabled = true, reason = null, params = null, st = null) { return { id, enabled, reason: enabled ? null : reason, params, st }; }
+const rangeOf = (o) => (typeof o.range === "function" ? o.range() : o.range);
+const subOf = (o) => (typeof o.sub === "function" ? o.sub() : o.sub || "");
+function labelOf(v) { const d = VERB[v.id]; return (v.st && d.stateLabels && d.stateLabels[v.st]) || d.label; }
+function reasonText(v) { return (VERB_DATA.reasons[v.reason] || v.reason || "").replace(/\{(\w+)\}/g, (_, k) => (v.params && v.params[k]) || k); }
+function inDoorway() { const p = state.player; return Math.abs(p.x - 16) < 0.5 + 0.35 && p.y > 4.8 && p.y < 6.2; }
+
+// ---------- input ----------
+const keys = new Set();
+// Keys pressed since the last frame, so a press and release inside one frame still counts.
+const tapped = new Set();
+let prevA = {}, curA = {}, moveVec = { x: 0, y: 0 };
+const ACTS = ["interact", "interactAlt", "takedown", "gadget", "cycle", "back"];
+addEventListener("keydown", (e) => {
+  lastDev = "keys";
+  if (["Space", "Tab", "Backspace", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) e.preventDefault();
+  if (!e.repeat) onKeyOnce(e.code);
+  keys.add(e.code);
+  tapped.add(e.code);
+});
+addEventListener("keyup", (e) => keys.delete(e.code));
+addEventListener("blur", () => keys.clear());
+function onKeyOnce(code) {
+  if (code === "KeyH") { S.holdMode = S.holdMode === "hold" ? "toggle" : "hold"; toast(`Hold actions: ${S.holdMode === "hold" ? "hold the button" : "tap to start, tap to stop"}`); }
+  if (code === "KeyM") { S.reduce = !S.reduce; toast(`Motion: ${S.reduce ? "reduced" : "full"}`); }
+  if (code === "Equal") { S.size = S.size >= 1.5 ? 1 : +(S.size + 0.25).toFixed(2); toast(`Prompt size ${Math.round(S.size * 100)}%`); }
+  if (code === "KeyG") { S.sidearm = !S.sidearm; toast(S.sidearm ? "Sidearm equipped" : "Sidearm put away"); }
+  if (code === "Backspace") { reset(); toast("Room reset"); }
+  if (state.radial && /^Digit[1-9]$/.test(code)) { const i = +code.slice(5) - 1; if (i < state.radial.items.length) state.radial.sel = i; }
+}
+function pads() { try { return [...(navigator.getGamepads ? navigator.getGamepads() : [])].filter(Boolean); } catch { return []; } }
+function readInput() {
+  prevA = curA; curA = {};
+  const gp = pads();
+  for (const a of ACTS) {
+    curA[a] = BIND.keys[a].some((k) => keys.has(k) || (tapped.has(k) && !prevA[a])) || gp.some((g) => BIND.pad[a].some((i) => g.buttons[i] && g.buttons[i].pressed));
+  }
+  tapped.clear();
+  let x = (keys.has("KeyD") || keys.has("ArrowRight") ? 1 : 0) - (keys.has("KeyA") || keys.has("ArrowLeft") ? 1 : 0);
+  let y = (keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0) - (keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0);
+  for (const g of gp) {
+    const ax = g.axes[0] || 0, ay = g.axes[1] || 0;
+    if (Math.hypot(ax, ay) > 0.2) { x = ax; y = ay; lastDev = "pad"; }
+    if (g.buttons.some((b) => b.pressed)) lastDev = "pad";
+    for (let i = 12; i <= 15; i++) if (g.buttons[i] && g.buttons[i].pressed) { x += i === 15 ? 1 : i === 14 ? -1 : 0; y += i === 13 ? 1 : i === 12 ? -1 : 0; }
+  }
+  const m = Math.hypot(x, y);
+  moveVec = m > 1 ? { x: x / m, y: y / m } : { x, y };
+}
+const pressed = (a) => curA[a] && !prevA[a];
+const released = (a) => !curA[a] && prevA[a];
+const moving = () => Math.hypot(moveVec.x, moveVec.y) > 0.2;
+
+// ---------- targets ----------
+function findTargets() {
+  const p = state.player, fx = Math.cos(p.ang), fy = Math.sin(p.ang);
+  const inReach = [];
+  for (const o of OBJS) {
+    if (state.player.dragging && o.id === "guard") continue;
+    const vs = o.verbs();
+    if (!vs.length) continue;
+    const c = o.c(), dx = c.x - p.x, dy = c.y - p.y, d = Math.hypot(dx, dy);
+    if (d > rangeOf(o)) continue;
+    const faced = d < 0.2 || (fx * dx + fy * dy) / d >= 0.5; // +-60 degrees, as interact.ts facingCos 500
+    inReach.push({ o, d, faced, vs });
+  }
+  inReach.sort((a, b) => a.d - b.d);
+  const best = inReach.find((t) => t.faced) || null;
+  const second = inReach.find((t) => t !== best) || null;
+  return { best, second };
+}
+
+// Primary and secondary slots go to enabled verbs on the shared buttons; verbs with their own action (kill, shoot) keep it.
+// A button held by a continuous verb (drag) is skipped, so the next target's first verb moves to the secondary button.
+function assign(target) {
+  const busy = new Set(state.player.dragging ? ["interact"] : []);
+  const en = target.vs.filter((v) => v.enabled), off = target.vs.filter((v) => !v.enabled);
+  const shared = en.filter((v) => VERB[v.id].action === "interact"), own = en.filter((v) => VERB[v.id].action !== "interact");
+  const pick = state.primaryPick[target.o.id];
+  const first = shared.find((v) => v.id === pick) || shared[0];
+  const rest = shared.filter((v) => v !== first);
+  const rows = [];
+  let radial = null;
+  if (busy.has("interact")) {
+    if (first) rows.push({ v: first, action: "interactAlt" });
+  } else {
+    if (first) rows.push({ v: first, action: "interact", first: true });
+    if (shared.length >= VERB_DATA.slots.radialMinVerbs) {
+      const alt = rest.find((v) => !VERB[v.id].hold);
+      if (alt) rows.push({ v: alt, action: "interactAlt" });
+      radial = shared;
+    } else if (rest[0]) rows.push({ v: rest[0], action: "interactAlt" });
+  }
+  for (const v of own) if (!busy.has(VERB[v.id].action)) rows.push({ v, action: VERB[v.id].action });
+  const moreN = radial ? radial.length - rows.filter((r) => r.action === "interact" || r.action === "interactAlt").length : 0;
+  if (radial) rows.push({ more: true, n: moreN });
+  for (const v of off) rows.push({ v, off: true });
+  if (state.player.dragging) rows.push({ drop: true });
+  return { rows, radial };
+}
+
+// ---------- verbs: start, run, finish ----------
+function startVerb(target, v, btn) {
+  const d = VERB[v.id];
+  if (v.id === "drag") { state.player.dragging = target.o.id; state.dragBtn = btn; state.dragFrame = state.tick; return; }
+  state.act = { id: v.id, target: target.o.id, btn, t: 0, ticks: d.ticks, hold: d.hold, cont: !!d.continuous, startTick: state.tick };
+  if (v.id === "peek") state.peeking = true;
+}
+function endAct(done) {
+  const a = state.act;
+  state.act = null;
+  if (a.id === "peek") state.peeking = false;
+  if (done) finish(a.id, a.target);
+}
+function finish(id, tid) {
+  const s = state, p = s.player, g = s.guard;
+  switch (id) {
+    case "open": s.door.open = true; break;
+    case "close": if (!inDoorway()) s.door.open = false; break;
+    case "unlock": s.door.locked = false; toast("Door unlocked"); break;
+    case "lock": s.door.locked = true; toast("Door locked"); break;
+    case "toggle": s.lights = !s.lights; break;
+    case "hide": p.hidden = true; p.x = 4.5; p.y = 1.5; s.cabinet.occupant = "player"; break;
+    case "exit_hide": p.hidden = false; p.x = 4.5; p.y = 2.5; p.ang = Math.PI / 2; s.cabinet.occupant = null; break;
+    case "search": toast(s.cabinet.occupant === "body" ? "A body is folded in here" : "Empty. Room for one."); break;
+    case "hide_body": s.cabinet.occupant = "body"; g.inCabinet = true; p.dragging = null; toast("Body hidden"); break;
+    case "pick_up": s.keycardTaken = true; s.inv.add("key.manager"); toast("Took the manager keycard"); break;
+    case "read":
+      if (tid === "note") openReader("Note", "Badge for the back room is on my desk.\nDo not leave it there again.  - M.");
+      else openReader("Terminal: door log", "21:40  back door  locked  (manager badge)\n21:52  back door  lock check  ok");
+      break;
+    case "use": toast("Signed in as visitor. Nothing useful."); break;
+    case "hack": s.door.locked = false; s.hacked = true; toast("Back door lock released"); break;
+    case "subdue": g.status = "ko"; toast("Guard subdued"); break;
+    case "kill": g.status = "dead"; toast("Guard killed", true); break;
+    case "shoot": g.status = "dead"; toast("Shot fired. That was loud.", true); break;
+  }
+}
+function openReader(title, text) {
+  state.reader = { title, text };
+  document.getElementById("readerTitle").textContent = title;
+  document.getElementById("readerText").textContent = text;
+  document.getElementById("readerClose").innerHTML = `${glyphHTML("interact")} ${glyphHTML("back")} <span>Close</span>`;
+  document.getElementById("reader").classList.add("on");
+}
+function closeReader() { state.reader = null; document.getElementById("reader").classList.remove("on"); }
+
+function toast(text, warn) {
+  const box = document.getElementById("toasts");
+  const el = document.createElement("div");
+  el.className = "toast" + (warn ? " warn" : "");
+  el.textContent = text;
+  box.appendChild(el);
+  while (box.children.length > 2) box.firstChild.remove();
+  setTimeout(() => { el.style.opacity = "0"; }, 1800);
+  setTimeout(() => el.remove(), 2200);
+}
+
+// ---------- update ----------
+let targets = { best: null, second: null }, slots = null;
+function update(dt) {
+  state.tick += dt * HZ;
+  readInput();
+  if (pressed("cycle")) { glyphMode = glyphMode === "auto" ? "keys" : glyphMode === "keys" ? "pad" : "auto"; toast(`Glyphs: ${glyphMode}`); }
+  const s = state, p = s.player;
+
+  if (s.reader) { if (pressed("interact") || pressed("back")) closeReader(); updateGuard(dt); return; }
+
+  // drag: held button keeps the body; toggle mode taps it away
+  if (p.dragging) {
+    const drop = S.holdMode === "hold" ? !curA[s.dragBtn] : pressed(s.dragBtn) && s.tick - s.dragFrame > 1;
+    if (drop) { p.dragging = null; curA[s.dragBtn] = prevA[s.dragBtn] = true; }
+  }
+
+  if (s.act) {
+    const a = s.act, tg = OBJ[a.target], d = Math.hypot(tg.c().x - p.x, tg.c().y - p.y);
+    const late = s.tick - a.startTick > 1;
+    let cancel = d > rangeOf(tg) + 0.25 || (moving() && !p.hidden);
+    if (a.hold) cancel ||= S.holdMode === "hold" ? !curA[a.btn] : late && pressed(a.btn);
+    if (cancel) endAct(false);
+    else if (!a.cont) { a.t += dt * HZ; if (a.t >= a.ticks) endAct(true); }
+  } else if (s.radial) {
+    const r = s.radial;
+    if (moving()) {
+      const ang = Math.atan2(moveVec.y, moveVec.x);
+      let best = 0, bd = 9;
+      r.items.forEach((_, i) => { const d = Math.abs(Math.atan2(Math.sin(ang - r.angs[i]), Math.cos(ang - r.angs[i]))); if (d < bd) { bd = d; best = i; } });
+      r.sel = best;
+    }
+    if (keys.has("Escape")) s.radial = null;
+    else if (!curA.interactAlt) {
+      const v = r.sel >= 0 ? r.items[r.sel] : null;
+      s.radial = null;
+      if (v && targets.best) {
+        if (VERB[v.id].hold) { s.primaryPick[targets.best.o.id] = v.id; toast(`${VERB[v.id].label} is now on ${dev() === "pad" ? "the bottom button" : "E"}`); }
+        else startVerb(targets.best, v, "interactAlt");
+      }
+    }
+  } else {
+    targets = findTargets();
+    slots = targets.best ? assign(targets.best) : null;
+    if (slots) {
+      for (const row of slots.rows) {
+        if (!row.v || row.off) continue;
+        const a = row.action;
+        if (a === "interactAlt" && slots.radial) continue;
+        if (pressed(a) && !(p.dragging && a === s.dragBtn)) { startVerb(targets.best, row.v, a); break; }
+      }
+      if (slots.radial && !s.act) {
+        if (pressed("interactAlt")) s.altDown = s.tick;
+        if (s.altDown != null && curA.interactAlt && s.tick - s.altDown >= VERB_DATA.slots.radialOpenTicks) {
+          s.altDown = null;
+          s.radial = { items: slots.radial, sel: -1, angs: slots.radial.map((_, i) => -Math.PI / 2 + (i * 2 * Math.PI) / slots.radial.length) };
+        } else if (s.altDown != null && released("interactAlt")) {
+          s.altDown = null;
+          const alt = slots.rows.find((r) => r.action === "interactAlt" && r.v);
+          if (alt) startVerb(targets.best, alt.v, "interactAlt");
+        }
+      } else s.altDown = null;
+    }
+  }
+  for (const id in s.primaryPick) if (!targets.best || targets.best.o.id !== id) delete s.primaryPick[id];
+
+  movePlayer(dt);
+  updateGuard(dt);
+  if (p.x > 18.6 && !s.exitShown) { s.exitShown = true; toast("Exit reached"); }
+}
+
+function solids() {
+  const r = WALLS.map(wallRect).concat(PROPS.map((p) => p.box), [[4.04, 1.04, 4.96, 1.96], [12.04, 1.04, 12.96, 1.96]]);
+  if (!state.door.open) r.push([15.94, 5, 16.06, 6]);
+  return r;
+}
+function movePlayer(dt) {
+  const p = state.player;
+  if (p.hidden || state.act || state.radial || state.reader) return;
+  if (!moving()) return;
+  const speed = (p.dragging ? 0.45 : 1) * 3.2;
+  p.ang = turnToward(p.ang, Math.atan2(moveVec.y, moveVec.x), 12 * dt);
+  p.x += moveVec.x * speed * dt;
+  p.y += moveVec.y * speed * dt;
+  const R = 0.35;
+  for (let k = 0; k < 3; k++) {
+    for (const [x0, y0, x1, y1] of solids()) {
+      const cx = Math.max(x0, Math.min(p.x, x1)), cy = Math.max(y0, Math.min(p.y, y1));
+      const dx = p.x - cx, dy = p.y - cy, d = Math.hypot(dx, dy);
+      if (d < R) {
+        if (d > 1e-6) { p.x = cx + (dx / d) * R; p.y = cy + (dy / d) * R; }
+        else { p.y = y0 - R; }
+      }
+    }
+    const g = state.guard;
+    if (!g.inCabinet && g.status === "up") {
+      const dx = p.x - g.x, dy = p.y - g.y, d = Math.hypot(dx, dy);
+      if (d < 0.65 && d > 1e-6) { p.x = g.x + (dx / d) * 0.65; p.y = g.y + (dy / d) * 0.65; }
+    }
+  }
+  if (p.dragging) {
+    const g = state.guard;
+    g.x = p.x - Math.cos(p.ang) * 0.75; g.y = p.y - Math.sin(p.ang) * 0.75;
+  }
+}
+function turnToward(a, b, max) { const d = Math.atan2(Math.sin(b - a), Math.cos(b - a)); return a + Math.max(-max, Math.min(max, d)); }
+const CONE = { half: (35 * Math.PI) / 180 };
+const coneRange = () => (state.lights ? 5 : 2);
+function inCone(px, py) {
+  const g = state.guard;
+  if (g.status !== "up" || g.inCabinet) return false;
+  const dx = px - g.x, dy = py - g.y, d = Math.hypot(dx, dy);
+  if (d > coneRange() || d < 0.01) return d < 0.01;
+  return Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - g.ang), Math.cos(Math.atan2(dy, dx) - g.ang))) <= CONE.half;
+}
+function updateGuard(dt) {
+  const g = state.guard, p = state.player;
+  if (g.status !== "up") return;
+  const seen = !p.hidden && inCone(p.x, p.y);
+  g.aware = Math.max(0, Math.min(1.5, g.aware + (seen ? dt * 1.4 : -dt * 0.35)));
+  if (g.aware >= 1) g.ang = turnToward(g.ang, Math.atan2(p.y - g.y, p.x - g.x), 3 * dt);
+  else if (!state.act || state.act.target !== "guard") g.ang = turnToward(g.ang, g.base + 0.45 * Math.sin(performance.now() / 2200), 1.5 * dt);
+}
+
+// ---------- draw ----------
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+function setupCanvas() {
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  cv.width = W * dpr; cv.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+function rect(x0, y0, x1, y1, fill, stroke, lw = 1.5) {
+  ctx.beginPath(); ctx.rect(x0 * T, y0 * T, (x1 - x0) * T, (y1 - y0) * T);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+}
+function draw() {
+  const s = state, p = s.player, g = s.guard;
+  ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
+  rect(1, 1, 16, 10, C.floor); rect(16, 4, 19.5, 7, C.floor);
+  ctx.strokeStyle = C.grid; ctx.lineWidth = 1; ctx.beginPath();
+  for (let x = 2; x < 16; x++) { ctx.moveTo(x * T, T); ctx.lineTo(x * T, 10 * T); }
+  for (let y = 2; y < 10; y++) { ctx.moveTo(T, y * T); ctx.lineTo(16 * T, y * T); }
+  ctx.stroke();
+  // props (under light)
+  for (const pr of PROPS) {
+    const [x0, y0, x1, y1] = pr.box;
+    if (pr.kind === "table" || pr.kind === "desk") {
+      rect(x0, y0, x1, y1, C.wood, C.woodEdge);
+      if (pr.kind === "desk") rect(x0 + 0.15, y0 + 0.15, x0 + 0.65, y0 + 0.75, C.paper);
+    } else if (pr.kind === "plant") {
+      const cx = (x0 + x1) / 2 * T, cy = (y0 + y1) / 2 * T;
+      ctx.fillStyle = C.clay; ctx.beginPath(); ctx.arc(cx, cy, 0.36 * T, 0, 7); ctx.fill();
+      ctx.fillStyle = C.foliage; ctx.strokeStyle = C.foliageEdge; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cy, 0.28 * T, 0, 7); ctx.fill(); ctx.stroke();
+    } else rect(x0, y0, x1, y1, C.card, C.cardEdge);
+  }
+  // furniture-like interactables still sit on the floor; drawn before the light overlay
+  rect(12.04, 1.04, 12.96, 1.96, C.metal, C.metalEdge); rect(12.2, 1.15, 12.8, 1.5, C.screen, C.tech, 1.5);
+  if (!s.lights) { ctx.fillStyle = "rgba(4,6,10,.62)"; ctx.fillRect(T, T, 15 * T, 9 * T); }
+  // corridor unknown until the door is open or the player peeks
+  if (!s.door.open && !s.peeking) { ctx.fillStyle = "rgba(11,14,20,.9)"; ctx.fillRect(16 * T, 4 * T, 3.5 * T, 3 * T); }
+  else { ctx.fillStyle = C.exit; ctx.font = "600 13px " + getComputedStyle(document.body).fontFamily; ctx.fillText("EXIT", 18.6 * T, 5.65 * T); }
+  // walls: rim fill then core
+  for (const w of WALLS) { const [x0, y0, x1, y1] = wallRect(w); rect(x0, y0, x1, y1, C.bandEdge); }
+  for (const w of WALLS) { const [x0, y0, x1, y1] = wallRect(w); rect(x0 + 0.02, y0 + 0.02, x1 - 0.02, y1 - 0.02, C.band); }
+  // door
+  if (s.door.open) {
+    ctx.strokeStyle = C.use; ctx.lineWidth = 0.08 * T; ctx.beginPath(); ctx.moveTo(16 * T, 5 * T); ctx.lineTo(16.95 * T, 5 * T); ctx.stroke();
+    ctx.setLineDash([3, 4]); ctx.lineWidth = 1; ctx.globalAlpha = 0.45; ctx.beginPath(); ctx.arc(16 * T, 5 * T, 0.95 * T, 0, Math.PI / 2); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+  } else rect(15.94, 5.03, 16.06, 5.97, C.doorFill, s.door.locked ? C.locked : C.use, 2);
+  // interactables over the light
+  rect(1.06, 4.3, 1.3, 4.7, C.metalDark, C.use, 2);
+  rect(4.04, 1.04, 4.96, 1.96, C.metal, C.hide, 2);
+  ctx.strokeStyle = C.metalEdge; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(4.5 * T, 1.12 * T); ctx.lineTo(4.5 * T, 1.88 * T); ctx.stroke();
+  if (!s.keycardTaken) rect(10.2, 8.36, 10.6, 8.64, "#16323a", C.tech, 2);
+  rect(2.1, 5.25, 2.5, 5.65, C.paper, C.use, 2);
+  // guard cone, soft on every side
+  if (g.status === "up" && !g.inCabinet) {
+    const R = coneRange() * T, gx = g.x * T, gy = g.y * T;
+    const grad = ctx.createRadialGradient(gx, gy, 0.2 * T, gx, gy, R);
+    const col = g.aware >= 1 ? "236,91,111" : "224,162,74";
+    grad.addColorStop(0, `rgba(${col},.26)`); grad.addColorStop(1, `rgba(${col},0)`);
+    ctx.save(); ctx.beginPath(); ctx.rect(T, T, 15 * T, 9 * T); ctx.clip();
+    ctx.fillStyle = grad; ctx.beginPath(); ctx.moveTo(gx, gy); ctx.arc(gx, gy, R, g.ang - CONE.half, g.ang + CONE.half); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  // guard / body
+  if (!g.inCabinet) {
+    const gx = g.x * T, gy = g.y * T, col = g.status === "up" ? C.guard : g.status === "ko" ? C.ko : C.dead;
+    ctx.fillStyle = C.charFill; ctx.strokeStyle = col; ctx.lineWidth = 0.065 * T;
+    ctx.beginPath(); ctx.arc(gx, gy, 0.27 * T, 0, 7); ctx.fill(); ctx.stroke();
+    if (g.status === "up") {
+      ctx.fillStyle = col; ctx.fillRect(gx - 5, gy - 5, 10, 10);
+      ctx.beginPath(); ctx.moveTo(gx + Math.cos(g.ang) * 0.27 * T, gy + Math.sin(g.ang) * 0.27 * T); ctx.lineTo(gx + Math.cos(g.ang) * 0.46 * T, gy + Math.sin(g.ang) * 0.46 * T); ctx.stroke();
+      if (g.aware >= 1) { ctx.fillStyle = C.alert; ctx.font = "700 18px sans-serif"; ctx.textAlign = "center"; ctx.fillText("!", gx, gy - 0.5 * T); ctx.textAlign = "start"; }
+    } else {
+      ctx.strokeStyle = g.status === "dead" ? C.alert : C.ko; ctx.lineWidth = 2.5; ctx.beginPath();
+      ctx.moveTo(gx - 6, gy - 6); ctx.lineTo(gx + 6, gy + 6); ctx.moveTo(gx + 6, gy - 6); ctx.lineTo(gx - 6, gy + 6); ctx.stroke();
+    }
+  }
+  if (s.cabinet.occupant === "body") { ctx.strokeStyle = C.ko; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(4.3 * T, 1.3 * T); ctx.lineTo(4.7 * T, 1.7 * T); ctx.moveTo(4.7 * T, 1.3 * T); ctx.lineTo(4.3 * T, 1.7 * T); ctx.stroke(); }
+  // player
+  const px = p.x * T, py = p.y * T;
+  if (p.hidden) { ctx.setLineDash([4, 4]); ctx.strokeStyle = C.hide; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(px, py, 0.32 * T, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
+  else {
+    ctx.fillStyle = C.charFill; ctx.strokeStyle = C.player; ctx.lineWidth = 0.065 * T;
+    ctx.beginPath(); ctx.arc(px, py, 0.32 * T, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.save(); ctx.translate(px, py); ctx.rotate(p.ang); ctx.fillStyle = C.player;
+    ctx.beginPath(); ctx.moveTo(9, 0); ctx.lineTo(-5, -6); ctx.lineTo(-2, 0); ctx.lineTo(-5, 6); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(0.32 * T, 0); ctx.lineTo(0.52 * T, 0); ctx.stroke(); ctx.restore();
+  }
+  // faced target: corner brackets in the interactable colour
+  if (targets.best && !s.reader) {
+    const [x0, y0, x1, y1] = targets.best.o.box().map((v) => v * T);
+    const m = 5, L = 7; ctx.strokeStyle = C.use; ctx.lineWidth = 2; ctx.beginPath();
+    for (const [cx, cy, sx, sy] of [[x0 - m, y0 - m, 1, 1], [x1 + m, y0 - m, -1, 1], [x0 - m, y1 + m, 1, -1], [x1 + m, y1 + m, -1, -1]]) {
+      ctx.moveTo(cx + sx * L, cy); ctx.lineTo(cx, cy); ctx.lineTo(cx, cy + sy * L);
+    }
+    ctx.stroke();
+  }
+}
+
+// ---------- prompt card: content ----------
+const cardEl = document.getElementById("card"), bodyEl = document.getElementById("cardBody"), caretEl = document.getElementById("caret");
+let cardSig = "", side = "right", lastCard = { x: 640, y: 360 };
+function rowHTML(r) {
+  if (r.drop) return `<div class="row more"><span class="gw">${glyphHTML(state.dragBtn)}</span><span class="lbl">${S.holdMode === "hold" ? "Release" : "Tap"}: drop body</span></div>`;
+  if (r.more) return `<div class="row more"><span class="gw">${glyphHTML("interactAlt")}</span><span class="lbl">Hold: ${r.n > 0 ? `${r.n} more` : "all actions"}</span></div>`;
+  const d = VERB[r.v.id];
+  if (r.off) return `<div class="row off"><span class="gw">${LOCK_SVG}</span><span><span class="lbl">${labelOf(r.v)}</span><span class="sub">${reasonText(r.v)}</span></span></div>`;
+  const holdTag = d.hold ? (S.holdMode === "hold" ? "Hold" : "Tap") : d.ticks >= 30 ? `${(d.ticks / HZ).toFixed(1)} s` : "";
+  const wide = dev() === "keys" && (KEY_LABEL[BIND.keys[r.action][0]] || "").length > 2;
+  return `<div class="row${d.danger ? " danger" : ""}${r.first ? " first" : ""}" data-verb="${r.v.id}" data-action="${r.action}">`
+    + `<span class="gw${wide ? " wide" : ""}">${glyphHTML(r.action)}${d.ticks > 0 ? ringHTML() : ""}</span>`
+    + `<span class="lbl">${labelOf(r.v)}</span>${holdTag ? `<span class="tag">${holdTag}</span>` : ""}</div>`;
+}
+function renderCard() {
+  const t = targets.best;
+  const a = state.act;
+  const show = t && slots && !state.radial && !state.reader;
+  if (!show) { cardEl.classList.remove("on"); cardSig = ""; return; }
+  const sub = subOf(t.o);
+  const sig = [t.o.id, sub, dev(), S.holdMode, S.size, state.primaryPick[t.o.id] || "", a ? a.id : "",
+    slots.rows.map((r) => (r.drop ? "drop" : r.more ? "more" + r.n : r.v.id + (r.off ? "x" + r.reason : "") + r.action + (r.v.st || ""))).join(",")].join("|");
+  if (sig !== cardSig) {
+    cardSig = sig;
+    bodyEl.innerHTML = `<div class="name">${t.o.name}${sub ? `<small>${sub}</small>` : ""}</div><div class="rows">${slots.rows.map(rowHTML).join("")}</div>`;
+    cardEl.classList.toggle("busy", !!a);
+    cardEl.classList.toggle("picked", !!state.primaryPick[t.o.id]);
+    bodyEl.querySelectorAll(".row").forEach((el) => el.classList.toggle("active", !!a && el.dataset.verb === a.id));
+  }
+  // hold ring: 16 segments, opacity only
+  const activeRow = a ? bodyEl.querySelector(`.row[data-verb="${a.id}"]`) : null;
+  bodyEl.querySelectorAll(".row").forEach((rowEl) => {
+    const segs = rowEl.querySelectorAll(".seg");
+    if (!segs.length) return;
+    const prog = rowEl === activeRow && a.ticks > 0 ? a.t / a.ticks : -1;
+    segs.forEach((sg, i) => { sg.style.opacity = prog < 0 ? "0" : String(Math.max(0.18, Math.min(1, prog * 16 - i))); });
+  });
+  cardEl.classList.add("on");
+}
+
+// ---------- prompt card: placement ----------
+// Never over the player or the faced object, avoid the guard cone, stay in bounds; keep the current side unless another is clearly better.
+function placeCard() {
+  const t = targets.best;
+  if (!t || !cardEl.classList.contains("on")) return;
+  const w = cardEl.offsetWidth, h = cardEl.offsetHeight, gap = 14;
+  const [bx0, by0, bx1, by1] = t.o.box().map((v) => v * T);
+  const ox0 = bx0 - 6, oy0 = by0 - 6, ox1 = bx1 + 6, oy1 = by1 + 6, ocx = (ox0 + ox1) / 2, ocy = (oy0 + oy1) / 2;
+  const p = state.player, pr = [p.x * T - 26, p.y * T - 26, p.x * T + 26, p.y * T + 26];
+  const cands = {
+    right: [ox1 + gap, ocy - h / 2], left: [ox0 - gap - w, ocy - h / 2], top: [ocx - w / 2, oy0 - gap - h], bottom: [ocx - w / 2, oy1 + gap],
+  };
+  const bias = { right: 0, top: 6, left: 3, bottom: 9 };
+  let best = null;
+  for (const k in cands) {
+    let [x, y] = cands[k];
+    const cx = Math.max(BOUNDS.x0, Math.min(BOUNDS.x1 - w, x)), cy = Math.max(BOUNDS.y0, Math.min(BOUNDS.y1 - h, y));
+    let score = bias[k] + (Math.abs(cx - x) + Math.abs(cy - y)) * 1.5 + (k === side ? -25 : 0);
+    score += overlap([cx, cy, cx + w, cy + h], pr) * 0.2;
+    score += overlap([cx, cy, cx + w, cy + h], [ox0, oy0, ox1, oy1]) * 0.2;
+    let inC = 0;
+    for (let i = 0; i <= 4; i++) for (let j = 0; j <= 2; j++) if (inCone((cx + (w * i) / 4) / T, (cy + (h * j) / 2) / T)) inC++;
+    score += inC * 60;
+    if (!best || score < best.score) best = { k, x: cx, y: cy, score };
+  }
+  side = best.k;
+  lastCard = { x: best.x + w / 2, y: best.y + h / 2 };
+  cardEl.style.transform = `translate(${Math.round(best.x)}px, ${Math.round(best.y)}px)`;
+  // caret points at the object from whichever edge faces it
+  let kx, ky, rot;
+  if (side === "right") { kx = -6; ky = clamp(ocy - best.y - 5, 10, h - 20); rot = 45; }
+  else if (side === "left") { kx = w - 5; ky = clamp(ocy - best.y - 5, 10, h - 20); rot = 225; }
+  else if (side === "top") { kx = clamp(ocx - best.x - 5, 10, w - 20); ky = h - 5; rot = 315; }
+  else { kx = clamp(ocx - best.x - 5, 10, w - 20); ky = -6; rot = 135; }
+  caretEl.style.transform = `translate(${kx}px, ${ky}px) rotate(${rot}deg)`;
+  cardEl.dataset.side = side;
+}
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function overlap(a, b) { return Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1])); }
+
+function renderMark2() {
+  const el = document.getElementById("mark2"), t = targets.second;
+  const show = t && !state.radial && !state.reader && !state.act;
+  el.classList.toggle("on", !!show);
+  if (show) { const c = t.o.c(); el.style.transform = `translate(${c.x * T}px, ${c.y * T - 30}px)`; }
+}
+let radialSig = "";
+function renderRadial() {
+  const el = document.getElementById("radial"), r = state.radial;
+  if (!r) { el.classList.remove("on"); radialSig = ""; return; }
+  const cx = clamp(lastCard.x, 110, W - 110), cy = clamp(lastCard.y, BOUNDS.y0 + 100, BOUNDS.y1 - 100);
+  el.style.transform = `translate(${cx}px, ${cy}px)`;
+  const sig = r.items.map((v) => v.id).join() + dev();
+  if (sig !== radialSig) {
+    radialSig = sig;
+    el.innerHTML = `<div class="disc"></div><div class="hub">${dev() === "pad" ? "Stick to pick" : "WASD or 1-" + r.items.length}<br>release to use</div>`
+      + r.items.map((v, i) => `<div class="it" data-i="${i}" role="menuitem">${labelOf(v)}<span class="n">${dev() === "keys" ? i + 1 : ""}</span></div>`).join("");
+  }
+  el.querySelectorAll(".it").forEach((it, i) => {
+    const sel = i === r.sel;
+    it.classList.toggle("sel", sel);
+    const w = it.offsetWidth, h = it.offsetHeight, R = 72;
+    it.style.transform = `translate(${Math.cos(r.angs[i]) * R - w / 2}px, ${Math.sin(r.angs[i]) * R - h / 2}px)${sel && !S.reduce ? " scale(1.06)" : ""}`;
+  });
+  el.classList.add("on");
+}
+
+let barSig = "";
+function renderBars() {
+  const sig = [dev(), glyphMode, S.holdMode, S.reduce, S.size, S.sidearm, [...state.inv].join()].join("|");
+  if (sig === barSig) return;
+  barSig = sig;
+  document.documentElement.dataset.input = dev();
+  document.documentElement.classList.toggle("reduce", S.reduce);
+  document.documentElement.style.setProperty("--ps", S.size);
+  document.getElementById("topbar").innerHTML = `<h1>Action prompts &middot; mock</h1>`
+    + `<span class="chip">${keyCap("Tab")}${dev() === "pad" ? glyphHTML("cycle", "pad") : ""} Glyphs <b>${glyphMode}${glyphMode === "auto" ? ` (${lastDev})` : ""}</b></span>`
+    + `<span class="chip">${keyCap("KeyH")} Hold actions <b>${S.holdMode === "hold" ? "hold" : "toggle"}</b></span>`
+    + `<span class="chip">${keyCap("KeyM")} Motion <b>${S.reduce ? "reduced" : "full"}</b></span>`
+    + `<span class="chip">${keyCap("Equal")} Size <b>${Math.round(S.size * 100)}%</b></span>`;
+  document.getElementById("helpbar").innerHTML = `<span>${glyphHTML("move")} Move, face a thing</span>`
+    + `<span>${glyphHTML("interact")} first action</span><span>${glyphHTML("interactAlt")} second / hold for more</span>`
+    + `<span>${glyphHTML("takedown")} kill</span><span>${glyphHTML("gadget")} shoot</span>`
+    + `<span>${keyCap("KeyG")} sidearm</span><span>${keyCap("Backspace")} reset</span>`
+    + `<span class="inv">${state.inv.has("key.manager") ? '<span class="chip">Keycard <b>manager</b></span>' : ""}${S.sidearm ? '<span class="chip">Sidearm <b>on</b></span>' : ""}</span>`;
+}
+
+// ---------- loop ----------
+function fit() {
+  const s = Math.min(innerWidth / W, innerHeight / H);
+  const g = document.getElementById("game");
+  g.style.transform = `translate(${(innerWidth - W * s) / 2}px, ${(innerHeight - H * s) / 2}px) scale(${s})`;
+}
+addEventListener("resize", fit);
+setupCanvas(); fit();
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  update(dt);
+  if (!state.act && !state.radial) { targets = findTargets(); slots = targets.best ? assign(targets.best) : null; }
+  draw();
+  renderBars();
+  renderCard();
+  placeCard();
+  renderMark2();
+  renderRadial();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// Test hook for the headless check and screenshots.
+window.__mock = {
+  place(x, y, angDeg) { const p = state.player; p.x = x; p.y = y; p.ang = (angDeg * Math.PI) / 180; },
+  set(k, v) { S[k] = v; },
+  glyphs(m) { glyphMode = m; },
+  state: () => state,
+  reset,
+};
+</script>
+</body>
+</html>

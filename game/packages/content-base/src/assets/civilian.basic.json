@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "civilian.basic",
+  "label": "Civilian",
+  "category": "character",
+  "extends": "npc.base",
+  "components": {
+    "role": { "kind": "civilian" },
+    "faction": { "id": "staff" },
+    "traits": { "courage": 30, "chattiness": 65 }
+  },
+  "tags": ["civilian"],
+  "editor": {
+    "palette": { "group": "NPCs", "order": 20, "icon": "civilian.basic" },
+    "placeable": true,
+    "params": [
+      { "key": "traits.curiosity", "label": "Curiosity", "type": "number", "min": 0, "max": 100, "step": 5, "default": 50 },
+      { "key": "traits.courage", "label": "Courage", "type": "number", "min": 0, "max": 100, "step": 5, "default": 30 },
+      { "key": "traits.chattiness", "label": "Chattiness", "type": "number", "min": 0, "max": 100, "step": 5, "default": 65 }
+    ]
+  }
+}

@@ -20,5 +20,85 @@
       "nonLethal": "Nobody carried out. The file notes it.",
       "lethal": "Noted. The file grows."
     }
+  },
+  "harbour4": {
+    "title": "Carbon Copy",
+    "location": "Harbour Street office, floor 4",
+    "drop": "A dry-cleaning ticket, pinned inside a coat you never owned.",
+    "client": {
+      "name": "{agency}",
+      "presentedAs": "Internal. Consider it an interview."
+    },
+    "summary": "Take the cheque stub book from the manager's office.",
+    "dossier": [
+      "Two guards. One walks the corridor, one sits by a side door.",
+      "Manager's office is locked. The keycard lives on a desk.",
+      "Fire stair is the way out. Its alarm is off since March."
+    ],
+    "intel": {
+      "noReason": "Bring the book. What it says is not part of the contract.",
+      "exclusion": "Someone keeps the manager's office out of the nightly backup."
+    },
+    "briefing": [
+      "Your first contract. Consider it an interview.",
+      "{company} facilities, Harbour Street, floor 4.",
+      "The manager keeps a cheque stub book. Bring it to me.",
+      "Count the exits."
+    ],
+    "obj": {
+      "takeStubBook": "Take the stub book from the manager's office",
+      "escape": "Leave by the fire stair",
+      "readBackupLog": "Read the backup log on the server room terminal"
+    },
+    "star": {
+      "finish": "Escape with the stub book",
+      "ghost": "Nobody sees you",
+      "allOptional": "Read the backup log"
+    },
+    "item": {
+      "keycard": "Facilities keycard. Tag says 'G. Haskett'. Someone drew a moustache on him.",
+      "stubBook": "Carbon stubs. Every one paid to Tern Works. Every one 4,800.00.",
+      "stubBookLast": "The last stub is signed and blank. A signature waiting for a number."
+    },
+    "note": {
+      "keycard": "Gil's card. Back in his drawer by 7 or he counts the pens again.",
+      "whiteboard": "DAYS SINCE LAST AUDIT: 412. Someone has crossed it out: 413.",
+      "phone": "While you were out: Tern Works rang. Same amount. Said you'd know.",
+      "crate": "TERN WORKS - MAINTENANCE SUPPLIES. Light as air. Invoiced as full.",
+      "stairSign": "FIRE EXIT. DOOR ALARMED. Underneath, in biro: it isn't."
+    },
+    "terminal": {
+      "backupLog": "BACKUP EXCLUDE: MGR-04. Requested by: Tern Works maint. Approved: auto."
+    },
+    "cast": {
+      "brannock": {
+        "name": "Brannock",
+        "line": "Walks the corridor like he is paid per step. Stops at the end to look at nothing.",
+        "bark": "Forty-one steps. It was forty last night. Who moved the wall?"
+      },
+      "kestle": {
+        "name": "Kestle",
+        "line": "Twenty years on posts. Barely turns a page, never misses a shadow.",
+        "bark": "Sit long enough and the building tells you everything."
+      },
+      "noor": {
+        "name": "Noor",
+        "line": "Night IT contractor. Noodles, headphones, a backup that ends at four.",
+        "bark": "Eighty-one percent. Come on. Come on."
+      },
+      "haskett": {
+        "name": "Gil Haskett",
+        "line": "Facilities manager. Not here. Signs things early to save time."
+      }
+    },
+    "debrief": [
+      "The stubs are all the same amount. You noticed. Good.",
+      "Interview over. You are on the books. Ours, for now."
+    ],
+    "receipt": {
+      "ghost": "Nobody saw you. I will remember it for both of us.",
+      "nonLethal": "Everyone on floor 4 went home. The file notes it.",
+      "lethal": "Your file opens longer than most."
+    }
   }
 }

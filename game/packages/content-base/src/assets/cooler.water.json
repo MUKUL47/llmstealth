@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "cooler.water",
+  "label": "Water cooler",
+  "category": "prop",
+  "extends": "furniture.base",
+  "components": {
+    "furniture": {
+      "height": 1.1,
+      "tags": [
+        "cooler"
+      ]
+    },
+    "solid": {
+      "blocks": "move",
+      "shape": "tiles",
+      "w": 1,
+      "h": 1
+    }
+  },
+  "editor": {
+    "palette": {
+      "group": "Props",
+      "order": 50,
+      "icon": "cooler.water"
+    },
+    "footprint": {
+      "w": 1,
+      "h": 1
+    },
+    "rotatable": true,
+    "snap": "tile",
+    "placeable": true,
+    "params": [
+      {
+        "key": "solid.active",
+        "label": "Blocks movement",
+        "type": "bool",
+        "default": true
+      }
+    ]
+  }
+}

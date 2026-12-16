@@ -1,0 +1,68 @@
+{
+  "id": "desk.monitor",
+  "label": "Desk with monitor",
+  "category": "prop",
+  "tags": ["furniture","office","cover","screen","low"],
+  "size": [2,1],
+  "body": {"solid":true,"blocksSight":false,"box":[1.92,0.92]},
+  "material": "wood",
+  "prims": [
+    {"t":"rect","x":-1,"y":-0.5,"w":2,"h":1,"r":0.04,"fill":"mat.wood","stroke":"mat.wood.edge","lw":"thin"},
+    {"t":"line","x1":-0.96,"y1":0.12,"x2":0.96,"y2":0.12,"stroke":"mat.wood.grain","lw":"hair","a":0.8},
+    {"t":"line","x1":-0.96,"y1":0.32,"x2":0.96,"y2":0.32,"stroke":"mat.wood.grain","lw":"hair","a":0.6},
+    {"t":"rect","x":-0.34,"y":-0.44,"w":0.68,"h":0.12,"r":0.02,"fill":"mat.plastic.dark","stroke":"mat.metal.edge","lw":"hair"},
+    {"t":"rect","x":-0.27,"y":-0.4,"w":0.54,"h":0.04,"fill":"light.server","a":0.7},
+    {"t":"rect","x":-0.07,"y":-0.32,"w":0.14,"h":0.07,"fill":"mat.plastic.dark"},
+    {"t":"rect","x":-0.26,"y":-0.16,"w":0.52,"h":0.13,"r":0.02,"fill":"mat.plastic.dark","stroke":"mat.metal.edge","lw":"hair","a":0.9},
+    {"t":"circle","x":0.4,"y":-0.1,"r":0.045,"fill":"mat.plastic.dark","stroke":"mat.metal.edge","lw":"hair"},
+    {"t":"poly","pts":[[0.56,-0.36],[0.86,-0.32],[0.84,-0.08],[0.54,-0.12]],"fill":"mat.paper","a":0.8}
+  ],
+  "variants": [
+    { "name": "oak, mug and notes", "prims": [
+      {"t":"rect","x":-1,"y":-0.5,"w":2,"h":1,"r":0.04,"fill":"mat.wood.oak","stroke":"mat.wood.oak.edge","lw":"thin"},
+      {"t":"line","x1":-0.96,"y1":0.12,"x2":0.96,"y2":0.12,"stroke":"mat.wood.oak.grain","lw":"hair","a":0.8},
+      {"t":"line","x1":-0.96,"y1":0.32,"x2":0.96,"y2":0.32,"stroke":"mat.wood.oak.grain","lw":"hair","a":0.6},
+      {"t":"rect","x":-0.34,"y":-0.44,"w":0.68,"h":0.12,"r":0.02,"fill":"mat.plastic.dark","stroke":"mat.metal.edge","lw":"hair"},
+      {"t":"rect","x":-0.27,"y":-0.4,"w":0.54,"h":0.04,"fill":"light.server","a":0.7},
+      {"t":"rect","x":-0.07,"y":-0.32,"w":0.14,"h":0.07,"fill":"mat.plastic.dark"},
+      {"t":"rect","x":-0.26,"y":-0.16,"w":0.52,"h":0.13,"r":0.02,"fill":"mat.plastic.dark","stroke":"mat.metal.edge","lw":"hair","a":0.9},
+      {"t":"circle","x":0.4,"y":-0.1,"r":0.045,"fill":"mat.plastic.dark","stroke":"mat.metal.edge","lw":"hair"},
+      {"t":"circle","x":0.62,"y":-0.2,"r":0.06,"fill":"mat.plastic.white","stroke":"mat.plastic.edge","lw":"hair"},
+      {"t":"circle","x":0.62,"y":-0.2,"r":0.035,"fill":"mat.wood.walnut","a":0.9},
+      {"t":"line","x1":0.6799999999999999,"y1":-0.2,"x2":0.71,"y2":-0.2,"stroke":"mat.plastic.white","lw":"thin"},
+      {"t":"rect","x":-0.72,"y":-0.36,"w":0.14,"h":0.14,"fill":"mat.paper","a":0.85},
+      {"t":"rect","x":-0.74,"y":-0.16,"w":0.14,"h":0.14,"fill":"mat.paper","a":0.7}
+    ] },
+    { "name": "walnut, notebook and phone", "prims": [
+      {"t":"rect","x":-1,"y":-0.5,"w":2,"h":1,"r":0.04,"fill":"mat.wood.walnut","stroke":"mat.wood.walnut.edge","lw":"thin"},
+      {"t":"line","x1":-0.96,"y1":0.12,"x2":0.96,"y2":0.12,"stroke":"mat.wood.walnut.grain","lw":"hair","a":0.8},
+      {"t":"line","x1":-0.96,"y1":0.32,"x2":0.96,"y2":0.32,"stroke":"mat.wood.walnut.grain","lw":"hair","a":0.6},
+      {"t":"rect","x":-0.34,"y":-0.44,"w":0.68,"h":0.12,"r":0.02,"fill":"mat.plastic.dark","stroke":"mat.metal.edge","lw":"hair"},
+      {"t":"rect","x":-0.27,"y":-0.4,"w":0.54,"h":0.04,"fill":"light.server","a":0.7},
+      {"t":"rect","x":-0.07,"y":-0.32,"w":0.14,"h":0.07,"fill":"mat.plastic.dark"},
+      {"t":"rect","x":-0.26,"y":-0.16,"w":0.52,"h":0.13,"r":0.02,"fill":"mat.plastic.dark","stroke":"mat.metal.edge","lw":"hair","a":0.9},
+      {"t":"circle","x":0.4,"y":-0.1,"r":0.045,"fill":"mat.plastic.dark","stroke":"mat.metal.edge","lw":"hair"},
+      {"t":"rect","x":0.5,"y":-0.3,"w":0.28,"h":0.36,"r":0.02,"fill":"mat.fabric.rust","stroke":"mat.fabric.rust.edge","lw":"hair"},
+      {"t":"line","x1":0.53,"y1":-0.3,"x2":0.53,"y2":0.06,"stroke":"mat.paper","lw":"hair","a":0.6},
+      {"t":"rect","x":-0.75,"y":-0.3,"w":0.12,"h":0.2,"r":0.02,"fill":"mat.plastic.dark","stroke":"mat.metal.edge","lw":"hair"}
+    ] },
+    { "name": "ash, papers and plant", "prims": [
+      {"t":"rect","x":-1,"y":-0.5,"w":2,"h":1,"r":0.04,"fill":"mat.wood.ash","stroke":"mat.wood.ash.edge","lw":"thin"},
+      {"t":"line","x1":-0.96,"y1":0.12,"x2":0.96,"y2":0.12,"stroke":"mat.wood.ash.grain","lw":"hair","a":0.8},
+      {"t":"line","x1":-0.96,"y1":0.32,"x2":0.96,"y2":0.32,"stroke":"mat.wood.ash.grain","lw":"hair","a":0.6},
+      {"t":"rect","x":-0.34,"y":-0.44,"w":0.68,"h":0.12,"r":0.02,"fill":"mat.plastic.dark","stroke":"mat.metal.edge","lw":"hair"},
+      {"t":"rect","x":-0.27,"y":-0.4,"w":0.54,"h":0.04,"fill":"light.server","a":0.7},
+      {"t":"rect","x":-0.07,"y":-0.32,"w":0.14,"h":0.07,"fill":"mat.plastic.dark"},
+      {"t":"rect","x":-0.26,"y":-0.16,"w":0.52,"h":0.13,"r":0.02,"fill":"mat.plastic.dark","stroke":"mat.metal.edge","lw":"hair","a":0.9},
+      {"t":"circle","x":0.4,"y":-0.1,"r":0.045,"fill":"mat.plastic.dark","stroke":"mat.metal.edge","lw":"hair"},
+      {"t":"poly","pts":[[0.436,-0.367],[0.713,-0.409],[0.764,-0.073],[0.487,-0.031]],"fill":"mat.paper","a":0.85},
+      {"t":"poly","pts":[[0.538,-0.363],[0.816,-0.335],[0.782,0.003],[0.504,-0.025]],"fill":"mat.paper","a":0.7},
+      {"t":"circle","x":-0.72,"y":-0.28,"r":0.1,"fill":"mat.plastic.white","stroke":"mat.plastic.edge","lw":"hair"},
+      {"t":"circle","x":-0.665,"y":-0.28,"r":0.05,"fill":"mat.foliage.olive","stroke":"mat.foliage.olive.edge","lw":"hair"},
+      {"t":"circle","x":-0.722,"y":-0.225,"r":0.05,"fill":"mat.foliage.olive","stroke":"mat.foliage.olive.edge","lw":"hair"},
+      {"t":"circle","x":-0.775,"y":-0.284,"r":0.05,"fill":"mat.foliage.olive","stroke":"mat.foliage.olive.edge","lw":"hair"},
+      {"t":"circle","x":-0.714,"y":-0.335,"r":0.05,"fill":"mat.foliage.olive","stroke":"mat.foliage.olive.edge","lw":"hair"},
+      {"t":"circle","x":-0.666,"y":-0.272,"r":0.05,"fill":"mat.foliage.olive","stroke":"mat.foliage.olive.edge","lw":"hair"}
+    ] }
+  ]
+}

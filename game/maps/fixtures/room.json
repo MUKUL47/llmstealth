@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "name": "room-fixture",
   "tile": 16,
   "size": { "w": 8, "h": 8 },
@@ -8,7 +8,7 @@
     {
       "id": 0,
       "rooms": [{ "id": "room", "label": "Room", "rect": { "x": 1, "y": 1, "w": 6, "h": 6 }, "lit": true }],
-      "walls": [
+      "blocks": [
         { "x": 0, "y": 0, "w": 8, "h": 1 },
         { "x": 0, "y": 7, "w": 8, "h": 1 },
         { "x": 0, "y": 1, "w": 1, "h": 6 },

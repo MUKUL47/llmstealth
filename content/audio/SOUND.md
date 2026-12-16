@@ -1,0 +1,128 @@
+# Sound plan: prologue, harbour-4 (v1)
+
+This file covers the sound of the first mission ("Carbon Copy", map `game/maps/harbour-4.json`). It is built later as a listener layer (C13). The listener only reads bus events and world state and never changes the sim. Everything is synthesized in Web Audio (oscillators, noise buffers, biquad filters, gain envelopes, delay lines). There are no samples, downloads or licences.
+
+- `sounds.json`: all the data (buses, mix rules, tension map, footsteps, room echo, event map, recipes, ambience loops, music).
+- `preview.html`: a listening page with one button per recipe, an ambience toggle with a listener position, a cabinet (hidden) mix, footsteps by gait and surface, music with a tension slider, and a "guard turns" stage ramp. Open it straight from disk, or serve the folder. `node embed.mjs` copies `sounds.json` into the page after edits.
+
+## Mood
+
+From the mission brief: a late-night office, patient and a little lonely, with no menace until a guard turns. In practice:
+
+- At tension 0 the ambience carries the night and the music is almost silent: a soft open fifth and one glass note per bar.
+- Each detection stage adds one music layer. The player hears trouble build before any big stinger.
+- The stub book is something you hold your breath for. Picking it up riffles thin pages and plays one quiet held tone, and the music ducks 8 dB for 2.5 s. There is no fanfare.
+
+## Recipe format
+
+The layer format is the one in `packs/audio/SOUNDS.md` (osc/noise layers, `env {a,d,s,hold,r}`, `filter` or a filter list, `repeat`, `am`, `fm`, ranges as `[min,max]`), so the existing `packs/audio/engine/synth.js` plays these recipes unchanged. This file adds three extensions:
+
+| Field | Where | Meaning |
+|---|---|---|
+| `seed` | recipe | rng per play = `mulberry32(seed * 7919 + playIndex)`, so variation repeats exactly across runs. Presentation only, never in the sim hash. |
+| `fx.echo {send, delay, feedback, lowpassHz, tailSec}` | recipe | Own feedback delay for one-off spaces (the stair release). |
+| `lfo [{target: "gain", rate, depth, wave}]` | ambience voice | Amplitude wobble on a continuous loop. Two LFOs at unrelated rates give an irregular flicker. A square wave gates crackle. |
+
+Ambience entries are continuous loops (`voices`, no envelope) with an `emitter`:
+- `global`: scaled by `roomGain[zone.kind]`.
+- `zone`: full inside the zone, fading over `fadeTiles` outside it.
+- `point`: tile coordinates and a radius.
+
+`follows` names an entity whose on/flicker state gates the loop.
+
+## Ambience bed
+
+| Id | What | Where | Recipe idea |
+|---|---|---|---|
+| `amb.air` | Air handling | Everywhere, quieter in the server room and nearly gone on the stair | Brown noise below 260 Hz, a slowly breathing pink band at 900 Hz, a faint 55 Hz duct rumble |
+| `amb.tube.lamp-4` | Buzzing tube over the west desks | Point at lamp-4 (5.5, 6.5), 4 tiles; follows lamp-4 (`light.flicker: buzz`) | 100 Hz saw through a 200 Hz band, plus a 200 Hz sine and a thin 6 kHz whine; two LFOs (0.73 and 3.7 Hz) make it flutter, not pulse |
+| `amb.tube.lamp-11` | Dying tube in storage | Point at lamp-11, 3.5 tiles (`flicker: dying`) | The same hum and a crackle, both gated by square LFOs |
+| `amb.server` | Server hum, a semitone higher | Server zone, 3-tile fade through the open door | Saw at 105.95 Hz (100 x 2^(1/12)), its octave, a pink fan band at 1.6 kHz, a faint 7 kHz whine |
+| `amb.stair` | The fire stair | Fire-stair zone, 2-tile fade | Cold low draught (brown noise below 180 Hz, slow swell), two narrow hollow-shaft resonances at 420 and 630 Hz |
+| `amb.headphones` | Noor's headphones leaking a tinny beat | Point at civ-break, 2.5 tiles; follows Noor | A gated hi-pass tick at 4 Hz and a faint square note: the only sign of life on the floor |
+
+The tube and the server sit a semitone apart on purpose. Walking from the west desks to the server room, the hum rubs and shifts, and the player can tell rooms apart with their eyes closed.
+
+**Stair release** (`exit.release` on `exit_reached`): a cold push-bar clunk, a heavy door swing, a breath of stairwell air and a 3 s echo tail (230 ms delay, 0.55 feedback, lowpass 1.7 kHz). Music stops under it. `exit.denied` (no book yet) knocks the bar twice and plays a small falling tone.
+
+## Player sounds: gait x surface
+
+The sim has no footstep event. The listener counts the player's distance travelled, reading `actions.mode` (`sneak | walk | run`), and plays one step per stride:
+
+| Gait | Stride (units) | At sim speed | Character |
+|---|---|---|---|
+| sneak | 141 | about 0.9 s per step | Rolled heel to toe, very soft |
+| walk | 179 | about 0.29 s | Soft shoe |
+| run | 243 | about 0.24 s | Hard step with a scuff |
+
+Surface comes from `zone.kind`, through the art tokens' `floors.byRoom`. The same one-composer rule covers every surface: gait recipe + the surface's extra layers (scaled by `surfaceGain[gait]`) + the surface gain, pitch and post filter + the room echo send.
+
+| Surface | Zones on harbour-4 | Adds |
+|---|---|---|
+| carpet | open plan, manager | Lowpass 900 Hz, quieter (x0.55), a soft fibre rustle |
+| tile | corridor, hall, break room | A heel click above 3 kHz |
+| raised | server | A hollow panel knock at about 230 Hz |
+| concrete | storage, fire stair | Grit at about 1.8 kHz and an echo send (the stair adds 0.45 more) |
+
+Guards use the same composer, 3 semitones lower and x1.15 louder, panned and attenuated by distance, out to 9 tiles. Hearing a patrol before you see it is part of the stealth.
+
+## Interactions (event -> recipe)
+
+| Event (payload match) | Recipe | Sound |
+|---|---|---|
+| `door_opened` | `door.open` | Latch, short air swing |
+| `door_closed` | `door.close` | Swing, soft thud, latch |
+| `door_locked` | `door.locked` | 3 or 4 handle rattles |
+| `door_unlocked` | `door.unlocked` | Card reader chirps up, solenoid clack |
+| `door_refused` | `door.refused` | Soft bump |
+| `item_picked` item=stub-book | `item.pickup.book` | Page riffle and a held tone; ducks the music |
+| `item_picked` kind=key | `item.pickup.keycard` | Plastic flick |
+| `item_picked` (else) | `item.pickup` | Tick and a pocket rustle |
+| `lights_switched` on / off | `lights.on` / `lights.off` | Rocker click; starter ticks and a hum that settles, or a hum that sags |
+| `hid` / `unhid` | `cabinet.hide` / `cabinet.leave` | Steel ring and latch / latch and creak; inside, ambience, music, sfx and foley go through a 900 Hz lowpass at -3 dB |
+| `interact` verb=read on terminal.basic | `terminal.read` | Key taps, one soft beep |
+| `exit_reached` / `exit_denied` | `exit.release` / `exit.denied` | See above |
+| `call` | `radio.call` | Key-up chirp and a burst of band-limited static |
+
+## Detection stingers
+
+Stages and events come from `content/design/DETECTION.md`:
+
+| Stage | Bus event | Stinger | Music tension floor (hold) |
+|---|---|---|---|
+| curious | `sight` | `sting.curious`: one small high glint (E6, 0.16 s), like a pin dropping in the next room | 0.20 (3 s) |
+| suspicious | `notice` | `sting.suspicious`: two soft notes a minor third apart, rising (D5, F5) | 0.42 (6 s) |
+| alerting | none yet (`~stage`, see to tech) | `sting.alerting`: three tight rising pulses over a low D swell | 0.66 (8 s) |
+| spotted | `spot`, `disguise_blown` | `sting.spotted`: a clashing D5/D#5 pair over a sub drop, under 0.6 s | 0.90 (12 s) |
+| caught | `caught` | `sting.caught`: the same clash, lower and sinking | 1.0 |
+| (relief) | `lost_sight` | `sting.lost`: one quiet falling note | none |
+| civilian | `witness` | `sting.witness`: a sharp intake of air and a high note | none |
+
+**Never mask gameplay** (`rules.stingers`):
+- Only the highest stage across all observers plays.
+- At least 1.5 s between any two stingers. The same stage never repeats within 6 s. Spots within 5 s merge, as in scoring.
+- Every stinger is under 0.7 s, except caught, which ends play anyway.
+- Tonal energy stays in 500 Hz to 2.6 kHz, above the footstep body (under 1 kHz) and below the tile clicks and tube whine, so steps and doors stay audible.
+- Stingers duck only the music (-5 dB), never foley, sfx or ambience. The spot ducks ambience 4 dB for 1.5 s.
+- Stingers are panned to the observer, so they also tell the player where the eyes are.
+
+## Music: `prologue.harbour4`
+
+The format is the same as `packs/audio/music/stealth.main.json`: D dorian, open fifths, 66 to 124 bpm with tension. Tension rises fast (0.7/s) and falls slowly (0.06/s), so it never flickers.
+
+| Layer | Comes in | Role |
+|---|---|---|
+| night | always, fades under danger | Soft open-fifth pad, the loneliness |
+| glass | calm only, gone by 0.4 | One FM bell note per bar |
+| turn | curious (0.2) | Low swelling saw drone: a guard has turned |
+| clock | suspicious (0.42) | Office-clock tick in quarter notes; the motif of the level, speeding up with tempo |
+| pulse | alerting (0.66) | Heartbeat |
+| bass, hit | spotted (0.9) | Driving bass ostinato and a low hit |
+
+## Mix
+
+Bus levels in dB: ambience -14, music -16, foley -6, sfx -6, stinger -10, ui -10, with a soft compressor on the master.
+
+Spatial values for positional sounds:
+- Reference distance 1.5 tiles, inverse rolloff, silent past 14 tiles, full pan at 8 tiles off-centre.
+- A source in another zone with no open door between is lowpassed to 800 Hz and played 8 dB quieter.

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "document.basic",
+  "label": "Document",
+  "category": "item",
+  "components": {
+    "interactable": {
+      "range": 256,
+      "actions": [
+        "pick_up"
+      ]
+    },
+    "pickup": {
+      "item": "document.basic",
+      "kind": "document"
+    },
+    "visible": {
+      "level": 60
+    }
+  },
+  "tags": [
+    "document"
+  ],
+  "editor": {
+    "palette": {
+      "group": "Items",
+      "order": 20,
+      "icon": "document.basic"
+    },
+    "footprint": {
+      "w": 1,
+      "h": 1
+    },
+    "rotatable": false,
+    "snap": "tile",
+    "placeable": true,
+    "params": [
+      {
+        "key": "pickup.item",
+        "label": "Item id",
+        "type": "string",
+        "default": "document.basic"
+      }
+    ]
+  }
+}

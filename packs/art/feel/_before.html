@@ -1,0 +1,662 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Ghost Ledger: feel target C04.F1</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0e14; overflow: hidden; }
+  canvas { display: block; }
+</style>
+<canvas id="cv"></canvas>
+<script src="../symbol.js"></script>
+<script>
+'use strict';
+/* Feel target mock (art + levels, C04.F1). Not engine code: one floor section of Harbour Street, floor 4.
+   Walls live on tile EDGES here (see map notes in the report). Served from packs/art so ../ paths resolve. */
+const PI = Math.PI, DPR = Math.min(2, devicePixelRatio || 1);
+const MW = 24, MH = 16;
+let LM = 16; // tokens.light.lightmapPxPerTile: low resolution plus a small blur gives soft shadow edges for free
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let pack, T, C, icons = {}, VW = 0, VH = 0;
+
+// ---------- level data (mock fixture) ----------
+// kind = token suffix for room.* / light.*; floor = texture family
+const ROOMS = [
+  { kind: 'office', floor: 'carpet', label: 'OPEN PLAN', r: [0, 0, 14, 9] },
+  { kind: 'office', floor: 'carpet', label: 'MANAGER', r: [14, 0, 24, 6] },
+  { kind: 'corridor', floor: 'tile', label: 'CORRIDOR', r: [0, 9, 14, 11] },
+  { kind: 'corridor', floor: 'tile', label: '', r: [14, 6, 19, 11] },
+  { kind: 'server', floor: 'raised', label: 'SERVER', r: [19, 6, 24, 11], lp: [19.25, 6.2] },
+  { kind: 'lounge', floor: 'tile', label: 'BREAK ROOM', r: [0, 11, 9, 16], lp: [1.0, 11.2] },
+  { kind: 'storage', floor: 'concrete', label: 'STORAGE', r: [9, 11, 15, 16] },
+  { kind: 'stairwell', floor: 'concrete', label: 'FIRE STAIR', r: [15, 11, 24, 16] }
+];
+// [axis, fixed coord, from, to] on tile edges: 'h' runs along x at y=fixed, 'v' along y at x=fixed
+const WALLS = [['h', 0, 0, 24], ['h', 16, 0, 24], ['v', 0, 0, 16], ['v', 24, 0, 16],
+  ['h', 9, 0, 14], ['v', 14, 0, 9], ['h', 6, 14, 24], ['v', 19, 6, 11], ['h', 11, 0, 24], ['v', 9, 11, 16], ['v', 15, 11, 16]];
+// a door sits on a wall line and owns the 1-tile gap [p, p+1]; rot picks the side the leaf swings to
+const DOORS = [
+  { o: 'h', at: 9, p: 3, open: true, rot: PI }, { o: 'h', at: 9, p: 10, open: true, rot: PI },
+  { o: 'v', at: 14, p: 2, open: true, rot: PI / 2 }, { o: 'h', at: 6, p: 16, open: false, rot: PI },
+  { o: 'v', at: 19, p: 7, open: true, rot: PI / 2 }, { o: 'h', at: 11, p: 4, open: true, rot: PI },
+  { o: 'h', at: 11, p: 12, open: true, rot: PI }, { o: 'h', at: 11, p: 17, open: true, rot: PI },
+  { o: 'v', at: 9, p: 14, open: false, rot: PI / 2 }, { o: 'v', at: 15, p: 13, open: false, rot: PI / 2 }
+];
+const PROPS = [
+  // open plan: two back-to-back desk blocks (2x1 desks) split by sight-blocking partitions, one screened row, reception
+  ['desk.basic', 4.6, 1.9, PI], ['desk.monitor', 6.6, 1.9, PI, 1], ['desk.monitor', 4.6, 3.1, 0, 1], ['desk.basic', 6.6, 3.1, 0],
+  ['partition.panel', 4.6, 2.5, 0], ['partition.panel', 6.6, 2.5, 0],
+  ['chair.basic', 4.6, 1.15, PI / 2], ['chair.basic', 6.6, 1.15, PI / 2], ['chair.basic', 4.6, 3.85, -PI / 2], ['chair.basic', 6.6, 3.85, -PI / 2],
+  ['desk.monitor', 9.4, 1.9, PI, 1], ['desk.basic', 11.4, 1.9, PI], ['desk.basic', 9.4, 3.1, 0], ['desk.monitor', 11.4, 3.1, 0, 1],
+  ['partition.panel', 9.4, 2.5, 0], ['partition.panel', 11.4, 2.5, 0],
+  ['chair.basic', 9.4, 1.15, PI / 2], ['chair.basic', 11.4, 1.15, PI / 2], ['chair.basic', 9.4, 3.85, -PI / 2], ['chair.basic', 11.4, 3.85, -PI / 2],
+  ['partition.panel', 4.6, 5.6, 0], ['partition.panel', 6.6, 5.6, 0], ['desk.basic', 4.6, 6.25, 0], ['desk.monitor', 6.6, 6.25, 0, 1],
+  ['chair.basic', 4.6, 7.0, -PI / 2], ['chair.basic', 6.6, 7.0, -PI / 2],
+  ['desk.monitor', 11.0, 6.6, -PI / 2, 1], ['chair.basic', 11.75, 6.6, PI],
+  ['bin.waste', 3.25, 3.35, 0], ['bin.waste', 12.75, 1.5, 0], ['bin.waste', 7.95, 6.9, 0],
+  ['printer.basic', 8.0, 0.38, 0], ['plant.pot', 13.5, 0.5, 0], ['plant.pot', 8.7, 6.3, 0], ['plant.pot', 2.2, 4.6, 0],
+  ['shelf.basic', 0.3, 3.0, PI / 2], ['cabinet.hide', 0.36, 7.6, PI / 2], ['cooler.water', 13.6, 8.6, 0],
+  ['keycard.basic', 6.95, 1.75, 0.3], ['camera.cctv', 0.3, 0.3, PI / 4],
+  // manager office (lights off)
+  ['sofa.basic', 16.6, 0.45, 0], ['table.basic', 16.6, 1.95, 0], ['desk.monitor', 20.3, 2.8, -PI / 2, 1], ['chair.basic', 21.05, 2.8, PI], ['bin.waste', 21.0, 4.3, 0],
+  ['chair.basic', 18.8, 2.4, 0], ['chair.basic', 18.8, 3.2, 0], ['cabinet.hide', 23.64, 1.1, PI / 2],
+  ['shelf.basic', 21.6, 5.72, 0], ['plant.pot', 23.5, 5.45, 0], ['plant.pot', 14.55, 0.5, 0], ['light.switch', 14.2, 3.55, 0],
+  // hall and corridor
+  ['plant.pot', 14.5, 6.5, 0], ['cabinet.hide', 18.64, 9.5, PI / 2], ['crate.small', 18.6, 10.6, 0],
+  ['plant.pot', 0.5, 9.5, 0], ['crate.small', 7.4, 9.4, 0], ['bin.waste', 12.6, 9.35, 0],
+  // server nook
+  ['server.rack', 23.55, 7.0, 0], ['server.rack', 23.55, 8.3, 0], ['server.rack', 23.55, 9.6, 0],
+  ['server.rack', 21.6, 7.4, 0], ['server.rack', 21.6, 8.7, 0], ['terminal.basic', 20.2, 10.65, PI, 1],
+  // break room
+  ['sofa.basic', 2.2, 15.55, PI], ['table.basic', 6.0, 14.0, 0], ['chair.basic', 6.0, 13.15, PI / 2], ['chair.basic', 6.0, 14.85, -PI / 2],
+  ['chair.basic', 4.65, 14.0, 0], ['chair.basic', 7.35, 14.0, PI], ['cooler.water', 8.6, 11.45, 0], ['plant.pot', 0.5, 11.5, 0], ['plant.pot', 8.5, 15.5, 0], ['bin.waste', 3.75, 15.6, 0],
+  // storage
+  ['shelf.basic', 11.5, 15.72, 0], ['shelf.basic', 14.72, 15.0, PI / 2], ['crate.small', 9.45, 12.35, 0], ['crate.small', 10.2, 12.35, 0],
+  ['crate.small', 9.45, 13.1, 0], ['crate.small', 12.0, 13.6, 0], ['crate.small', 12.75, 13.6, 0], ['crate.small', 13.7, 15.6, 0],
+  // fire stair
+  ['stairs.basic', 22.9, 13.5, 0], ['sofa.basic', 18.2, 15.55, PI], ['plant.pot', 15.5, 15.5, 0], ['plant.pot', 20.6, 15.5, 0], ['crate.small', 15.45, 11.5, 0]
+];
+// solid, blocksSight and the collision box come from each icon's "body"; interactables (tokens.draw.overLightTag) draw over the light
+const late = id => icons[id].tags.includes(T.draw.overLightTag);
+
+const LIGHTS = [
+  { x: 5.4, y: 2.5, r: 3.1, c: 'light.office', i: 1 },
+  { x: 10.6, y: 2.5, r: 3.1, c: 'light.office', i: 1 },
+  { x: 10.4, y: 6.6, r: 3.1, c: 'light.office', i: 0.95 },
+  { x: 5.4, y: 6.9, r: 2.8, c: 'light.office', i: 0.5, flick: 'buzz' }, // tired tube keeps the west corner dark
+  { x: 17.2, y: 3, r: 3.8, c: 'light.office', i: 1, group: 'mgr' },
+  { x: 21.6, y: 3, r: 3.8, c: 'light.office', i: 1, group: 'mgr' },
+  { x: 3.6, y: 10, r: 2.6, c: 'light.corridor', i: 0.75 },
+  { x: 10.4, y: 10, r: 2.6, c: 'light.corridor', i: 0.75 },
+  { x: 16.5, y: 8.4, r: 3, c: 'light.corridor', i: 0.8 },
+  { x: 4.4, y: 13.4, r: 3.6, c: 'light.lounge', i: 0.9 },
+  { x: 13.2, y: 12.3, r: 2.4, c: 'light.storage', i: 0.7, flick: 'dying' },
+  { x: 19.6, y: 13.4, r: 3.4, c: 'light.stairwell', i: 0.85 },
+  { x: 22.9, y: 11.4, r: 1.4, c: 'exit', i: 0.45 }
+];
+const GROUPS = { mgr: false }; // the manager office starts switched off
+
+// ---------- tiny helpers ----------
+const rnd = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const hash = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const angDiff = (a, b) => { let d = (a - b) % (2 * PI); if (d > PI) d -= 2 * PI; if (d < -PI) d += 2 * PI; return d; };
+const hexA = (hex, a) => hex + Math.round(clamp(a, 0, 1) * 255).toString(16).padStart(2, '0');
+const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+
+// ---------- geometry built from data ----------
+let wallRects = [], wallSegs = [], props = [], monitors = [];
+function doorGap(d) { return d.o === 'h' ? { x: d.p + 0.5, y: d.at } : { x: d.at, y: d.p + 0.5 }; }
+function seg(o, at, a, b) { return o === 'h' ? { x1: a, y1: at, x2: b, y2: at } : { x1: at, y1: a, x2: at, y2: b }; }
+function rectOf(o, at, a, b, th) { return o === 'h' ? { x: a, y: at - th / 2, w: b - a, h: th } : { x: at - th / 2, y: a, w: th, h: b - a }; }
+
+function build() {
+  const th = T.scale.wall.thickness, h = T.scale.wall.endExtend;
+  LM = T.light.lightmapPxPerTile;
+  for (const c of [maskCv, washCv, blurCv, blur2Cv]) { c.width = MW * LM; c.height = MH * LM; }
+  for (const [o, at, from, to] of WALLS) {
+    const gaps = DOORS.filter(d => d.o === o && d.at === at).sort((a, b) => a.p - b.p);
+    let a = from;
+    // every run end grows by half the thickness, as engine collision does: corners close and a door gap is 1 - thickness clear
+    const run = (s, e) => { wallRects.push(rectOf(o, at, s - h, e + h, th)); wallSegs.push(seg(o, at, s - h, e + h)); };
+    for (const g of gaps) {
+      if (g.p < from || g.p + 1 > to) throw new Error('door off its wall');
+      if (g.p > a) run(a, g.p);
+      a = g.p + 1;
+    }
+    if (to > a) run(a, to);
+  }
+  for (const [id, x, y, rot, mon] of PROPS) {
+    const ic = icons[id]; if (!ic) throw new Error('missing icon ' + id);
+    const b = ic.body || { solid: false, blocksSight: false }, q = Math.abs(Math.sin(rot)) > 0.5;
+    const [bw, bh] = b.box || [0, 0], w = q ? bh : bw, hh = q ? bw : bh;
+    const p = { id, x, y, rot, box: { x: x - w / 2, y: y - hh / 2, w, h: hh }, solid: b.solid, tall: b.blocksSight };
+    props.push(p);
+    if (mon) { // desk monitor sits on the back edge, local (0,-0.26)
+      const lx = 0, ly = id === 'terminal.basic' ? -0.07 : -0.38;
+      const wx = x + lx * Math.cos(rot) - ly * Math.sin(rot), wy = y + lx * Math.sin(rot) + ly * Math.cos(rot);
+      monitors.push({ p, seed: monitors.length * 7.3 });
+      const M = T.light.mood.screen;
+      LIGHTS.push({ x: wx, y: wy, r: M.r, c: M.color, i: M.i, flick: M.flicker, seed: monitors.length * 3.1, mon: true });
+    }
+    if (id === 'server.rack') { const M = T.light.mood.rackLed; LIGHTS.push({ x: x + M.offset[0], y: y + M.offset[1], r: M.r, c: M.color, i: M.i, flick: M.flicker, seed: x * y, mon: true }); }
+  }
+}
+function boxSegs(b) { const { x, y, w, h } = b; return [seg('h', y, x, x + w), seg('h', y + h, x, x + w), seg('v', x, y, y + h), seg('v', x + w, y, y + h)]; }
+function closedDoorSegs() { return DOORS.filter(d => !d.open).map(d => seg(d.o, d.at, d.p, d.p + 1)); }
+function leafSegs() { // an open leaf stands across the floor, so it shadows like a short wall (same points as the door icon's open state)
+  return DOORS.filter(d => d.open).map(d => {
+    const g = doorGap(d), c = Math.cos(d.rot), s = Math.sin(d.rot), at = (lx, ly) => [g.x + lx * c - ly * s, g.y + lx * s + ly * c];
+    const [x1, y1] = at(-0.5, 0), [x2, y2] = at(-0.5, -0.95); return { x1, y1, x2, y2 };
+  });
+}
+function lightBlockers() { return wallSegs.concat(closedDoorSegs(), leafSegs()); } // ceiling light ignores furniture
+function sightBlockers() { return lightBlockers().concat(...props.filter(p => p.tall).map(p => boxSegs(p.box))); }
+function solidBoxes() {
+  const th = T.scale.door.thickness;
+  return wallRects.concat(DOORS.filter(d => !d.open).map(d => rectOf(d.o, d.at, d.p, d.p + 1, th)), props.filter(p => p.solid).map(p => p.box));
+}
+
+// ---------- raycasting ----------
+function rayHit(ox, oy, dx, dy, max, segs) {
+  let best = max;
+  for (const s of segs) {
+    const ex = s.x2 - s.x1, ey = s.y2 - s.y1, den = dx * ey - dy * ex;
+    if (Math.abs(den) < 1e-9) continue;
+    const qx = s.x1 - ox, qy = s.y1 - oy, t = (qx * ey - qy * ex) / den, u = (qx * dy - qy * dx) / den;
+    if (t > 1e-6 && t < best && u >= -1e-6 && u <= 1 + 1e-6) best = t;
+  }
+  return best;
+}
+function near(segs, x, y, r) { return segs.filter(s => Math.max(s.x1, s.x2) > x - r && Math.min(s.x1, s.x2) < x + r && Math.max(s.y1, s.y2) > y - r && Math.min(s.y1, s.y2) < y + r); }
+function castPoly(x, y, r, a0, a1, n, segs) {
+  const ss = near(segs, x, y, r), angs = [];
+  for (let k = 0; k <= n; k++) angs.push(a0 + (a1 - a0) * k / n);
+  // extra rays just either side of every corner, otherwise the polygon cuts across a wall end next to a door gap
+  for (const s of ss) for (const [px, py] of [[s.x1, s.y1], [s.x2, s.y2]]) {
+    const base = Math.atan2(py - y, px - x);
+    for (const e of [-1e-4, 1e-4]) { const a = a0 + ((base + e - a0) % (2 * PI) + 2 * PI) % (2 * PI); if (a <= a1) angs.push(a); }
+  }
+  angs.sort((p, q) => p - q);
+  return angs.map(a => { const dx = Math.cos(a), dy = Math.sin(a), t = rayHit(x, y, dx, dy, r, ss); return [x + dx * t, y + dy * t]; });
+}
+function los(ax, ay, bx, by, segs) { const d = Math.hypot(bx - ax, by - ay); return rayHit(ax, ay, (bx - ax) / d, (by - ay) / d, d, near(segs, (ax + bx) / 2, (ay + by) / 2, d / 2 + 0.1)) >= d - 1e-6; }
+
+// ---------- light ----------
+let lightDirty = true;
+const maskCv = document.createElement('canvas'), washCv = document.createElement('canvas'), blurCv = document.createElement('canvas'), blur2Cv = document.createElement('canvas');
+function lightOn(L) { return !L.group || GROUPS[L.group]; }
+function flicker(L, t) { // presets in tokens.light.flicker
+  const F = L.flick && T.light.flicker[L.flick];
+  if (!F) return 1;
+  if (F.kind === 'noise') return F.base + F.amp * hash(Math.floor(t * F.rate + (L.seed || 0)));
+  if (F.kind === 'hum') return F.base + F.amp * Math.sin(t * F.hz) * hash(Math.floor(t * F.gateRate));
+  // blink: steady, then short drops at the listed windows of each period (a dying tube)
+  if (F.kind === 'blink') { const k = (t + F.offset) % F.period; return F.off.some(([a, b]) => k >= a && k < b) ? F.low : 1; }
+  return 1;
+}
+function prepLights() {
+  const segs = lightBlockers();
+  for (const L of LIGHTS) L.poly = castPoly(L.x, L.y, L.r, 0, 2 * PI, L.r < 1.6 ? 120 : 540, segs);
+  lightDirty = false;
+}
+function fillPoly(c, pts) { c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); }
+function renderLightmaps(t) {
+  if (lightDirty) prepLights();
+  const m = maskCv.getContext('2d'), w = washCv.getContext('2d');
+  for (const c of [m, w]) { c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; }
+  const A = AMBIENT;
+  m.fillStyle = `rgb(${A[0]},${A[1]},${A[2]})`; m.fillRect(0, 0, maskCv.width, maskCv.height);
+  w.fillStyle = '#000'; w.fillRect(0, 0, washCv.width, washCv.height);
+  for (const c of [m, w]) { c.setTransform(LM, 0, 0, LM, 0, 0); c.globalCompositeOperation = 'lighter'; }
+  const PG = T.light.mood.playerGlow;
+  const all = LIGHTS.filter(lightOn).concat([{ x: player.x, y: player.y, r: PG.r, c: PG.color, i: PG.i, poly: castPoly(player.x, player.y, PG.r, 0, 2 * PI, 120, lightBlockers()) }]);
+  for (const L of all) {
+    const k = L.i * flicker(L, t), col = rgb(C[L.c]);
+    for (const [c, white] of [[m, true], [w, false]]) {
+      c.save(); fillPoly(c, L.poly); c.clip();
+      const g = c.createRadialGradient(L.x, L.y, 0, L.x, L.y, L.r);
+      const s = white ? k : k * WASH;
+      // the mask is near-white so colour comes only from the wash; the wash is desaturated so no light pool shares a hue with a cone
+      const cs = white ? T.light.maskTint : col.map((v, n) => Math.round(v * (1 - DESAT) + T.light.desatTo[n] * DESAT));
+      for (const [u, f] of T.light.falloff) g.addColorStop(u, `rgba(${cs},${s * f})`);
+      c.fillStyle = g; c.fillRect(L.x - L.r, L.y - L.r, 2 * L.r, 2 * L.r); c.restore();
+    }
+  }
+  for (const [src, dst] of [[maskCv, blurCv], [washCv, blur2Cv]]) {
+    const d = dst.getContext('2d'); d.filter = 'none'; d.clearRect(0, 0, dst.width, dst.height); d.filter = `blur(${T.light.blurPx}px)`; d.drawImage(src, 0, 0); d.filter = 'none';
+  }
+}
+// filled from tokens.light in load()
+let DESAT, DARK, LIT, AMBIENT, WASH;
+// same piecewise-linear curve as the drawn gradient stops, so what looks lit is what counts as lit
+function falloff(u) {
+  const F = T.light.falloff;
+  for (let i = 1; i < F.length; i++) if (u <= F[i][0]) { const [u0, v0] = F[i - 1], [u1, v1] = F[i]; return v0 + (v1 - v0) * (u - u0) / (u1 - u0); }
+  return 0;
+}
+function lightAt(x, y) { // gameplay light level 0..1, the player's own glow excluded
+  let s = 0; const segs = lightBlockers();
+  for (const L of LIGHTS) {
+    if (!lightOn(L) || L.mon) continue; // screens and LEDs are mood only: they never expose the player
+    const d = Math.hypot(x - L.x, y - L.y); if (d >= L.r) continue;
+    if (!los(L.x, L.y, x, y, segs)) continue;
+    s += L.i * falloff(d / L.r) * flicker(L, now);
+  }
+  return clamp(s, 0, 1);
+}
+
+// ---------- actors ----------
+const player = { x: 1.2, y: 10.0, rot: 0, speed: 0, R: 0.35, light: 0, noiseT: 0 };
+const rings = [];
+const guards = [
+  { id: 'patrol', kind: 'guard', icon: 'guard.basic', x: 2, y: 10, rot: 0, path: [[2, 10], [16.5, 10], [16.5, 7.3]], seg: 1, dir: 1, wait: 0 },
+  { id: 'post', kind: 'guard', icon: 'guard.basic', x: 13.1, y: 4.6, rot: PI, base: PI }
+];
+const camera = { id: 'cam', kind: 'camera', x: 0.42, y: 0.42, rot: PI / 4, base: PI / 4 };
+const observers = guards.concat([camera]);
+const START = { x: player.x, y: player.y, rot: player.rot };
+let spotted = null; // { t, by } while the SPOTTED beat plays, then the mock restarts
+const civ = { icon: 'civilian.basic', x: 7.75, y: 12.05, rot: -0.4, base: -0.4 };
+let now = 0;
+
+function stepGuard(g, dt) {
+  if (g.path) {
+    if (g.wait > 0) { g.wait -= dt; g.rot = g.look + Math.sin((1.6 - g.wait) * 2.2) * 0.9; return; }
+    const [tx, ty] = g.path[g.seg], dx = tx - g.x, dy = ty - g.y, d = Math.hypot(dx, dy), v = 1.5 * dt;
+    const want = Math.atan2(dy, dx); g.rot += clamp(angDiff(want, g.rot), -4 * dt, 4 * dt);
+    if (d <= v) {
+      g.x = tx; g.y = ty;
+      const nxt = g.seg + g.dir;
+      if (nxt < 0 || nxt >= g.path.length) { g.dir *= -1; g.wait = 1.6; g.look = g.rot; }
+      g.seg += g.dir;
+    } else { g.x += dx / d * v; g.y += dy / d * v; }
+  } else g.rot = g.base + Math.sin(now * 0.6) * 0.35;
+}
+// ---------- detection meter (float mirror of content/design/DETECTION.md v1; the engine uses its integer version) ----------
+let DET = null, detSrc = '';
+// used only when the page is served from packs/art and cannot reach content/design/detection.json; same numbers, guard and camera only
+const DET_FALLBACK = { tickRate: 20, units: { meterMax: 1e6, unitsPerTile: 256 }, minTicksToSpot: 8, light: { rangeFloor: 300, fillAtDark: 250 },
+  distance: { pointBlankUnits: 256, pointBlank: 2000, byRangePermille: [[0, 1000], [300, 1000], [1000, 250]] },
+  motion: { bySpeed: [[0, 450], [8, 600], [31, 1000], [51, 1600]] },
+  cover: { rays: 3, byVisibleRays: [0, 450, 750, 1000], lowProp: 700, lowPropReachUnits: 384, lowPropMaxSpeed: 31 },
+  stages: [{ id: 'unaware', from: 0 }, { id: 'curious', from: 1 }, { id: 'suspicious', from: 333334 }, { id: 'alerting', from: 666667 }, { id: 'spotted', from: 1000000 }],
+  observers: {
+    guard: { rangeUnits: 1536, cosHalf: 853, baseFill: 41667, angleEdge: 400, holdTicks: 40, drainPerTick: 17500, motionOverride: null, lowCover: true },
+    camera: { rangeUnits: 1920, cosHalf: 921, baseFill: 37500, angleEdge: 700, holdTicks: 10, drainPerTick: 25000, motionOverride: [[0, 300], [8, 500], [31, 1000], [51, 1500]], lowCover: true }
+  } };
+const pw = (tab, x) => { // piecewise linear over [[x, permille]], clamped at both ends, returned as a factor
+  if (x <= tab[0][0]) return tab[0][1] / 1000;
+  for (let i = 1; i < tab.length; i++) if (x <= tab[i][0]) { const [x0, y0] = tab[i - 1], [x1, y1] = tab[i]; return (y0 + (y1 - y0) * (x - x0) / (x1 - x0)) / 1000; }
+  return tab[tab.length - 1][1] / 1000;
+};
+function setupObservers() {
+  const U = DET.units.unitsPerTile;
+  for (const v of observers) { const O = DET.observers[v.kind]; v.O = O; v.range = O.rangeUnits / U; v.half = Math.acos(O.cosHalf / 1000); v.det = 0; v.rate = 0; v.hold = 0; v.seen = false; }
+}
+function stageOf(m) { let id = 'unaware'; for (const s of DET.stages) if (m * 1e6 >= s.from) id = s.id; return id; }
+// meter fill per second for observer v, 0 when out of sight. Factors in the design order: light, distance, angle, motion, cover.
+function exposure(v, sightSegs) {
+  const O = v.O, U = DET.units.unitsPerTile, dx = player.x - v.x, dy = player.y - v.y, d = Math.hypot(dx, dy);
+  const L = player.light, reach = v.range * (DET.light.rangeFloor + (1000 - DET.light.rangeFloor) * L) / 1000;
+  const cos = d ? Math.cos(angDiff(Math.atan2(dy, dx), v.rot)) : 1;
+  if (d > reach || cos * 1000 < O.cosHalf) return 0;
+  // three rays: centre and both shoulders; zero clear rays = not in sight
+  const nx = -dy / d * player.R, ny = dx / d * player.R;
+  const rays = [[0, 0], [nx, ny], [-nx, -ny]].filter(([ox, oy]) => los(v.x, v.y, player.x + ox, player.y + oy, sightSegs)).length;
+  if (!rays) return 0;
+  const fL = (DET.light.fillAtDark + (1000 - DET.light.fillAtDark) * L) / 1000;
+  const fD = d * U <= DET.distance.pointBlankUnits ? DET.distance.pointBlank / 1000 : pw(DET.distance.byRangePermille, 1000 * d / reach);
+  const c = (cos * 1000 - O.cosHalf) / (1000 - O.cosHalf), fA = (O.angleEdge + (1000 - O.angleEdge) * clamp(c, 0, 1)) / 1000;
+  const upt = player.speed * U / DET.tickRate, fM = pw(O.motionOverride || DET.motion.bySpeed, upt);
+  let fC = DET.cover.byVisibleRays[rays] / 1000;
+  if (O.lowCover && upt <= DET.cover.lowPropMaxSpeed) { // a low prop on the centre ray close to the player slows the fill
+    const reachT = Math.min(d, DET.cover.lowPropReachUnits / U), lows = [].concat(...props.filter(p => p.solid && !p.tall).map(p => boxSegs(p.box)));
+    if (rayHit(player.x, player.y, -dx / d, -dy / d, reachT, lows) < reachT) fC *= DET.cover.lowProp / 1000;
+  }
+  const perTick = O.baseFill * fL * fD * fA * fM * fC;
+  v.f = { fL, fD, fA, fM, fC };
+  return Math.min(perTick, DET.units.meterMax / DET.minTicksToSpot) * DET.tickRate / DET.units.meterMax;
+}
+function restartMock() {
+  Object.assign(player, START, { speed: 0 });
+  for (const v of observers) { v.det = 0; v.rate = 0; v.hold = 0; v.seen = false; }
+  for (const g of guards) if (g.path) Object.assign(g, { x: g.path[0][0], y: g.path[0][1], seg: 1, dir: 1, wait: 0, rot: 0 });
+  spotted = null; cam.snap = true;
+}
+
+// ---------- input ----------
+const keys = new Set(); let padSeen = false, padIdx = -1, padPrevA = false, oldStyle = false, overview = false;
+addEventListener('keydown', e => {
+  const k = e.key.toLowerCase(); keys.add(k);
+  if (k === 'e') interact(); if (k === 'o') oldStyle = !oldStyle; if (k === 'z') overview = !overview;
+  if (k.startsWith('arrow') || k === ' ') e.preventDefault();
+});
+addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
+addEventListener('gamepadconnected', e => { padSeen = true; padIdx = e.gamepad.index; });
+function readPad() {
+  const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+  const p = pads[padIdx] || Array.from(pads).find(Boolean); if (!p) return null;
+  padSeen = true; padIdx = p.index;
+  let x = p.axes[0] || 0, y = p.axes[1] || 0; const m = Math.hypot(x, y);
+  // radial deadzone, rescaled so a light push still moves slowly (analog sneak)
+  if (m < 0.18) { x = y = 0; } else { const s = (m - 0.18) / 0.82 / m; x *= s; y *= s; }
+  const a = !!(p.buttons[0] && p.buttons[0].pressed);
+  if (a && !padPrevA) interact(); padPrevA = a;
+  if (p.buttons[3] && p.buttons[3].pressed && !p._y) { oldStyle = !oldStyle; } p._y = p.buttons[3] && p.buttons[3].pressed;
+  return { x, y };
+}
+function interact() {
+  let best = null, bd = 1.3;
+  for (const d of DOORS) { const g = doorGap(d), dd = Math.hypot(g.x - player.x, g.y - player.y); if (dd < bd) { bd = dd; best = d; } }
+  const sw = props.find(p => p.id === 'light.switch');
+  if (Math.hypot(sw.x - player.x, sw.y - player.y) < Math.min(bd, 1.3)) { GROUPS.mgr = !GROUPS.mgr; lightDirty = true; return; }
+  if (best) {
+    if (best.open) { // do not shut a door on the player
+      const r = rectOf(best.o, best.at, best.p, best.p + 1, T.scale.door.thickness);
+      if (circleBox(player.x, player.y, player.R, r)) return;
+    }
+    best.open = !best.open; lightDirty = true;
+  }
+}
+
+// ---------- movement and collision ----------
+function circleBox(x, y, R, b) {
+  const nx = clamp(x, b.x, b.x + b.w), ny = clamp(y, b.y, b.y + b.h), dx = x - nx, dy = y - ny, d2 = dx * dx + dy * dy;
+  if (d2 >= R * R) return null;
+  if (d2 > 1e-12) { const d = Math.sqrt(d2); return [dx / d * (R - d), dy / d * (R - d)]; }
+  const l = x - b.x, r = b.x + b.w - x, t = y - b.y, bo = b.y + b.h - y, m = Math.min(l, r, t, bo); // centre inside the box
+  return m === l ? [-(l + R), 0] : m === r ? [r + R, 0] : m === t ? [0, -(t + R)] : [0, bo + R];
+}
+function movePlayer(dt) {
+  if (spotted) { player.speed = 0; return; }
+  let mx = (keys.has('d') || keys.has('arrowright') ? 1 : 0) - (keys.has('a') || keys.has('arrowleft') ? 1 : 0);
+  let my = (keys.has('s') || keys.has('arrowdown') ? 1 : 0) - (keys.has('w') || keys.has('arrowup') ? 1 : 0);
+  let mag = Math.hypot(mx, my), run = keys.has('shift');
+  if (mag) { mx /= mag; my /= mag; mag = 1; }
+  const pad = readPad();
+  if (pad && Math.hypot(pad.x, pad.y) > 0) { mag = Math.min(1, Math.hypot(pad.x, pad.y)); mx = pad.x / mag; my = pad.y / mag; run = mag > 0.92; }
+  const speed = !mag ? 0 : run ? 4.0 : 2.4 * mag;
+  player.speed = player.fixedSpeed !== undefined && !mag ? player.fixedSpeed : speed;
+  if (mag) player.rot += angDiff(Math.atan2(my, mx), player.rot) * Math.min(1, dt * 14);
+  player.x += mx * speed * dt; player.y += my * speed * dt;
+  const boxes = solidBoxes();
+  for (let it = 0; it < 4; it++) for (const b of boxes) { const p = circleBox(player.x, player.y, player.R, b); if (p) { player.x += p[0]; player.y += p[1]; } }
+  if (speed > 3.2) { player.noiseT -= dt; if (player.noiseT <= 0) { rings.push({ x: player.x, y: player.y, t: 0 }); player.noiseT = 0.32; } } else player.noiseT = 0;
+}
+
+function step(dt) {
+  now += dt;
+  movePlayer(dt);
+  player.light = lightAt(player.x, player.y);
+  for (const g of guards) stepGuard(g, dt);
+  camera.rot = camera.base + Math.sin(now * 0.55) * 0.75;
+  civ.rot = civ.base + (hash(Math.floor(now / 3.5)) > 0.6 ? 1.6 : 0) + Math.sin(now * 0.9) * 0.08;
+  const segs = sightBlockers();
+  for (const v of observers) {
+    v.rate = spotted ? 0 : exposure(v, segs); v.seen = v.rate > 0;
+    if (spotted) continue;
+    if (v.seen) { v.det = Math.min(1, v.det + v.rate * dt); v.hold = v.O.holdTicks / DET.tickRate; }
+    else if (v.hold > 0) v.hold -= dt;
+    else v.det = Math.max(0, v.det - v.O.drainPerTick * DET.tickRate / DET.units.meterMax * dt);
+    if (v.det >= 1) { spotted = { t: 0, by: v }; v.pulse = 0; }
+  }
+  for (const v of observers) if (v.pulse !== undefined) v.pulse += dt;
+  if (spotted && (spotted.t += dt) > T.detect.spotted.holdS) restartMock();
+  for (const r of rings) r.t += dt; while (rings.length && rings[0].t > T.noise.ring.life) rings.shift();
+}
+
+// ---------- drawing ----------
+const patterns = {};
+function makePattern(kind) { // presets in tokens.floors; alphas are the texture contrast
+  const F = T.floors[kind], TP = T.floors.texPxPerTile, P = TP * F.repeatTiles, c = document.createElement('canvas'); c.width = c.height = P;
+  const g = c.getContext('2d'), r = rnd(F.seed), between = ([a, b]) => a + r() * (b - a);
+  if (kind === 'carpet') {
+    for (let i = 0; i < F.specks; i++) { g.fillStyle = `rgba(255,255,255,${between(F.speckAlpha)})`; g.fillRect(r() * P | 0, r() * P | 0, 1 + (r() * F.speckMaxW | 0), 1); }
+    g.strokeStyle = `rgba(255,255,255,${F.weaveAlpha})`; for (let k = -P; k < P; k += F.weaveStepPx) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k + P, P); g.stroke(); }
+  } else if (kind === 'tile') {
+    g.strokeStyle = `rgba(255,255,255,${F.lineAlpha})`; g.lineWidth = F.lineWidthPx;
+    for (let n = 0; n < F.cellsPerTile; n++) { const k = n * P / F.cellsPerTile + F.lineWidthPx / 2; g.beginPath(); g.moveTo(k, 0); g.lineTo(k, P); g.moveTo(0, k); g.lineTo(P, k); g.stroke(); }
+  } else if (kind === 'raised') {
+    g.strokeStyle = `rgba(255,255,255,${F.lineAlpha})`; g.lineWidth = F.lineWidthPx; g.strokeRect(F.lineWidthPx / 2, F.lineWidthPx / 2, P - F.lineWidthPx, P - F.lineWidthPx);
+    const a = F.boltInsetPx, b = P - a - F.boltPx;
+    g.fillStyle = `rgba(255,255,255,${F.boltAlpha})`; for (const [x, y] of [[a, a], [b, a], [a, b], [b, b]]) g.fillRect(x, y, F.boltPx, F.boltPx);
+  } else {
+    for (let i = 0; i < F.blotches; i++) { const x = r() * P, y = r() * P, rr = between(F.blotchR), gr = g.createRadialGradient(x, y, 0, x, y, rr); gr.addColorStop(0, `rgba(255,255,255,${between(F.blotchAlpha)})`); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(x - rr, y - rr, 2 * rr, 2 * rr); }
+    for (let i = 0; i < F.pits; i++) { g.fillStyle = `rgba(0,0,0,${between(F.pitAlpha)})`; g.fillRect(r() * P | 0, r() * P | 0, 1, 1); }
+    g.strokeStyle = `rgba(255,255,255,${F.crackAlpha})`; g.beginPath(); g.moveTo(P * 0.1, P * 0.7); g.lineTo(P * 0.3, P * 0.62); g.lineTo(P * 0.36, P * 0.8); g.stroke();
+  }
+  const pat = ctx.createPattern(c, 'repeat'); pat.setTransform(new DOMMatrix().scale(1 / TP)); return pat;
+}
+function icon(id, x, y, rot, o) { ArtSymbol.drawIcon(ctx, icons[id], pack, Object.assign({ x, y, rot }, o || {})); }
+
+function drawFloors() {
+  for (const R of ROOMS) {
+    const [x0, y0, x1, y1] = R.r;
+    ctx.fillStyle = oldStyle ? C['room.' + R.kind] : C['room.' + R.kind]; ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+    if (oldStyle) continue;
+    const fk = R.floor || T.floors.byRoom[R.kind];
+    ctx.fillStyle = patterns[fk] || (patterns[fk] = makePattern(fk)); ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+  }
+  if (oldStyle) { ctx.strokeStyle = C['floor.grid']; ctx.lineWidth = T.lines.hair; ctx.beginPath(); for (let x = 0; x <= MW; x++) { ctx.moveTo(x, 0); ctx.lineTo(x, MH); } for (let y = 0; y <= MH; y++) { ctx.moveTo(0, y); ctx.lineTo(MW, y); } ctx.stroke(); }
+}
+function drawWalls() {
+  if (oldStyle) { // what the Chapter 3 demo did: a whole wall tile, void inside, a face band on each side
+    for (const r of wallRects) {
+      const hz = r.w > r.h, b = hz ? { x: r.x, y: r.y + r.h / 2 - 0.5, w: r.w, h: 1 } : { x: r.x + r.w / 2 - 0.5, y: r.y, w: 1, h: r.h };
+      ctx.fillStyle = C.bg; ctx.fillRect(b.x, b.y, b.w, b.h);
+      ctx.fillStyle = C['wall.fill']; ctx.strokeStyle = C.wall; ctx.lineWidth = T.lines.hair;
+      const th = T.lines.wall, f = hz ? [[b.x, b.y, b.w, th], [b.x, b.y + 1 - th, b.w, th]] : [[b.x, b.y, th, b.h], [b.x + 1 - th, b.y, th, b.h]];
+      for (const q of f) { ctx.fillRect(...q); ctx.strokeRect(...q); }
+    }
+    return;
+  }
+  // one solid band per edge wall: the lightest structural tone so the room shape reads even in darkness
+  const E = T.structure.edge, b = E.bleed, k = E.coreInset;
+  ctx.fillStyle = C[E.fill]; for (const r of wallRects) ctx.fillRect(r.x - b, r.y - b, r.w + 2 * b, r.h + 2 * b);
+  ctx.fillStyle = C[E.core]; ctx.globalAlpha = E.coreAlpha; for (const r of wallRects) ctx.fillRect(r.x + k, r.y + k, r.w - 2 * k, r.h - 2 * k); ctx.globalAlpha = 1;
+}
+function drawDoors() { for (const d of DOORS) { const g = doorGap(d); icon('door.basic', g.x, g.y, d.rot, { state: d.open ? 'open' : undefined }); } }
+function drawEmissive() {
+  const E = T.emissive;
+  for (const m of monitors) {
+    const p = m.p, f = E.monitorMin + (1 - E.monitorMin) * hash(Math.floor(now * E.monitorFlickerRate + m.seed));
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.globalAlpha = E.monitorAlpha * f;
+    ctx.fillStyle = C['interactive.tech'];
+    if (p.id === 'terminal.basic') ctx.fillRect(-0.26, -0.2, 0.52, 0.26); else ctx.fillRect(-0.27, -0.4, 0.54, 0.04);
+    ctx.restore();
+  }
+  for (const p of props) if (p.id === 'server.rack') for (let k = 0; k < 4; k++) {
+    const on = hash(Math.floor(now * (2 + k)) + p.x * 13 + p.y * 7 + k) > 0.35;
+    ctx.fillStyle = on ? C[E.ledOn] : C[E.ledOff]; ctx.globalAlpha = on ? E.ledOnAlpha : E.ledOffAlpha;
+    ctx.beginPath(); ctx.arc(p.x + 0.245, p.y - 0.4 + k * 0.28, E.ledRadius, 0, 2 * PI); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  const sw = props.find(p => p.id === 'printer.basic'); ctx.fillStyle = C.exit; ctx.globalAlpha = 0.4 + 0.4 * (Math.sin(now * 2) > 0); ctx.beginPath(); ctx.arc(sw.x + 0.26, sw.y - 0.14, 0.035, 0, 2 * PI); ctx.fill(); ctx.globalAlpha = 1;
+  const X = E.exitSign; ctx.font = T.font.replace('{size}', X.size); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = C[X.color]; ctx.fillText(X.text, 22.9, 11.42);
+}
+function drawCone(v, color, segs) {
+  const pts = castPoly(v.x, v.y, v.range, v.rot - v.half, v.rot + v.half, 56, segs);
+  const col = C[color], g = ctx.createRadialGradient(v.x, v.y, T.light.coneInnerR, v.x, v.y, v.range);
+  g.addColorStop(0, hexA(col, 0.8)); g.addColorStop(1, hexA(col, 0));
+  ctx.save(); ctx.globalAlpha = T.light.cone / 0.8; ctx.fillStyle = g;
+  ctx.beginPath(); ctx.moveTo(v.x, v.y); for (const [x, y] of pts) ctx.lineTo(x, y); ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function stateOf(v) { return v.det >= 1 ? 'alert' : 'idle'; } // the arc carries curious..alerting; only full shows the alert ring
+function stageLook(v) {
+  const id = stageOf(v.det), S = T.detect.stages[id]; if (!S) return null;
+  let col = C[S.color];
+  if (S.colorTo) { // alerting deepens from amber toward red across its band
+    const from = DET.stages.find(s => s.id === id).from / 1e6, u = clamp((v.det - from) / (1 - from), 0, 1), a = rgb(C[S.color]), b = rgb(C[S.colorTo]);
+    col = '#' + a.map((x, i) => Math.round(x + (b[i] - x) * u).toString(16).padStart(2, '0')).join('');
+  }
+  return { id, col, glyph: S.glyph, solid: S.solid };
+}
+function glyph(g, x, y, size, look, lw) { // outline glyph = early stage of that mark, solid = later; never colour alone
+  ctx.font = T.font.replace('{size}', size); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  if (look.solid) { ctx.fillStyle = look.col; ctx.fillText(look.glyph, x, y); }
+  else { ctx.strokeStyle = look.col; ctx.lineWidth = lw; ctx.lineJoin = 'round'; ctx.strokeText(look.glyph, x, y); }
+}
+function drawArc(v) {
+  if (v.det <= 0) return;
+  const A = T.detect.arc, look = stageLook(v), r = A.radius, a0 = A.startDeg * PI / 180, held = !v.seen && v.hold > 0;
+  ctx.save(); ctx.lineCap = 'butt';
+  ctx.lineWidth = A.width; ctx.strokeStyle = C[T.detect.track[v.kind]]; ctx.globalAlpha = A.trackAlpha;
+  ctx.setLineDash(held ? A.trackDash : []); // dashed track during the hold: it still remembers
+  ctx.beginPath(); ctx.arc(v.x, v.y, r, 0, 2 * PI); ctx.stroke(); ctx.setLineDash([]);
+  ctx.globalAlpha = A.tickAlpha; ctx.lineWidth = T.lines.hair; ctx.strokeStyle = C['text.label'];
+  for (const s of DET.stages) { const u = s.from / 1e6; if (u <= 0.001 || u >= 1) continue; const a = a0 + 2 * PI * u, c = Math.cos(a), sn = Math.sin(a);
+    ctx.beginPath(); ctx.moveTo(v.x + c * (r - A.tickLen / 2), v.y + sn * (r - A.tickLen / 2)); ctx.lineTo(v.x + c * (r + A.tickLen / 2), v.y + sn * (r + A.tickLen / 2)); ctx.stroke(); }
+  ctx.globalAlpha = v.seen || v.det >= 1 ? 1 : A.drainAlpha; ctx.lineWidth = A.width; ctx.strokeStyle = look.col; ctx.lineCap = 'round';
+  ctx.shadowColor = look.col; ctx.shadowBlur = ArtSymbol.glowBlur(ctx, T, A.glow);
+  ctx.beginPath(); ctx.arc(v.x, v.y, r, a0, a0 + 2 * PI * v.det); ctx.stroke();
+  if (v.det >= 1 && v.pulse !== undefined && v.pulse < A.pulseS && !REDUCED) { // one pulse on spotted
+    const u = v.pulse / A.pulseS; ctx.globalAlpha = 1 - u; ctx.beginPath(); ctx.arc(v.x, v.y, r * (1 + A.pulseGrow * u), 0, 2 * PI); ctx.stroke();
+  }
+  ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+  const G = T.detect.glyph; glyph(look.glyph, v.x, v.y - r - G.gap, G.size, look, T.lines[G.outline]);
+  ctx.restore();
+}
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function drawLabels() {
+  const LB = T.label;
+  ctx.font = T.font.replace('{size}', LB.size); ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillStyle = C[LB.color];
+  for (const R of ROOMS) if (R.label) {
+    const dark = R.label === 'MANAGER' && !GROUPS.mgr;
+    const [lx, ly] = R.lp || [R.r[0] + LB.inset[0], R.r[3] - LB.inset[1]];
+    const txt = R.label + (dark ? '  (lights off)' : '');
+    ctx.fillText(LB.case === 'upper' ? txt.toUpperCase() : txt, lx, ly);
+  }
+}
+
+function view() {
+  const z = overview ? Math.min(VW / (MW + 1), VH / (MH + 1)) : T.scale.tilePx * ZOOM;
+  view.z = z;
+  const half = [VW / 2 / z, VH / 2 / z];
+  let cx = overview ? MW / 2 : FOCUS ? FOCUS[0] : player.x, cy = overview ? MH / 2 : FOCUS ? FOCUS[1] : player.y;
+  if (!overview) { // clamp to the map so the view never shows void past the outer wall
+    cx = MW < 2 * half[0] ? MW / 2 : clamp(cx, half[0] - 0.5, MW - half[0] + 0.5);
+    cy = MH < 2 * half[1] ? MH / 2 : clamp(cy, half[1] - 0.5, MH - half[1] + 0.5);
+  }
+  cam.x += (cx - cam.x) * (cam.snap ? 1 : 0.18); cam.y += (cy - cam.y) * (cam.snap ? 1 : 0.18); cam.snap = false;
+  ctx.setTransform(z * DPR, 0, 0, z * DPR, (VW / 2 - cam.x * z) * DPR, (VH / 2 - cam.y * z) * DPR);
+}
+const cam = { x: 0, y: 0, snap: true };
+let ZOOM = 1, FOCUS = null; // screenshot params only
+
+function draw() {
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = C.bg; ctx.fillRect(0, 0, cv.width, cv.height);
+  view();
+  drawFloors();
+  for (const p of props) if (oldStyle || !late(p.id)) icon(p.id, p.x, p.y, p.rot);
+  const segs = sightBlockers();
+  if (!oldStyle) {
+    renderLightmaps(now);
+    ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(blurCv, 0, 0, MW, MH);
+    ctx.globalCompositeOperation = 'screen'; ctx.drawImage(blur2Cv, 0, 0, MW, MH);
+    ctx.globalCompositeOperation = 'source-over';
+    drawEmissive();
+  }
+  drawWalls(); drawDoors();
+  if (!oldStyle) for (const p of props) if (late(p.id)) icon(p.id, p.x, p.y, p.rot, { alpha: T.draw.overLightAlpha });
+  for (const g of guards) oldStyle ? ArtSymbol.drawCone(ctx, pack, { x: g.x, y: g.y, rot: g.rot, range: 4.5, half: 0.5 }) : drawCone(g, g.det >= 1 ? 'cone.alert' : 'cone.guard', segs);
+  if (!oldStyle) drawCone(camera, camera.det >= 1 ? 'cone.alert' : 'cone.camera', segs);
+  const NR = T.noise.ring; ctx.strokeStyle = C[NR.color]; ctx.lineWidth = T.lines[NR.line];
+  for (const r of rings) { ctx.globalAlpha = NR.alpha * (1 - r.t / NR.life); ctx.beginPath(); ctx.arc(r.x, r.y, NR.r0 + r.t * NR.growth, 0, 2 * PI); ctx.stroke(); }
+  ctx.globalAlpha = 1;
+  icon(civ.icon, civ.x, civ.y, civ.rot);
+  for (const g of guards) icon(g.icon, g.x, g.y, g.rot, { state: stateOf(g) });
+  if (camera.det >= 1) icon('camera.cctv', camera.x, camera.y, camera.rot, { state: 'alert', alpha: 0.9 });
+  const hidden = !oldStyle && player.light < DARK;
+  icon('player.basic', player.x, player.y, player.rot, { state: hidden ? 'hidden' : undefined });
+  if (!oldStyle) drawLabels();
+  for (const v of observers) drawArc(v);
+  drawHud(hidden);
+}
+
+function drawHud(hidden) {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const H = T.hud.lightMeter, n = H.segments, step = H.segW + H.segGap;
+  ctx.fillStyle = hexA(C[H.panel], H.panelAlpha); ctx.fillRect(VW - 320, 6, 314, 56); ctx.fillRect(6, 6, 330, 40); ctx.fillRect(6, VH - 44, 260, 28);
+  const L = player.light, tag = oldStyle ? 'OLD DEMO STYLE (O to switch)' : hidden ? H.labels.dark + ': hidden' : L < LIT ? H.labels.dim + ': seen up close' : H.labels.lit + ': seen from afar';
+  const x = H.margin, y = VH - 30;
+  ctx.font = T.font.replace('{size}', H.textSize); ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  if (!oldStyle) {
+    for (let k = 0; k < n; k++) { ctx.fillStyle = k < Math.ceil(L * n - 0.01) ? C[H.on] : C[H.off]; ctx.fillRect(x + k * step, y - H.segH / 2, H.segW, H.segH); }
+    ctx.fillStyle = hidden ? C[H.textHidden] : C[H.text]; ctx.fillText('LIGHT  ' + tag, x + n * step + 10, y);
+  } else { ctx.fillStyle = C['text.label']; ctx.fillText(tag, x, y); }
+  ctx.textAlign = 'right'; ctx.fillStyle = C['text.label'];
+  const help = ['WASD / arrows move, Shift run, E door or switch', 'Z overview, O old demo style',
+    padSeen ? 'Gamepad: left stick (push lightly to sneak), A use, Y style' : 'Gamepad: press any button'];
+  help.forEach((s, i) => ctx.fillText(s, VW - 16, 18 + i * 17));
+  drawWatched(x, y - 24);
+  drawOffscreen();
+  if (spotted) drawSpotted();
+  ctx.textAlign = 'left'; ctx.fillText('HO-0101  Harbour Street, floor 4  (feel target mock)', 16, 18);
+  ctx.fillStyle = C['text.dim']; ctx.fillText('detection: ' + detSrc, 16, 36);
+}
+
+function drawWatched(x, y) { // tuning readout: how fast the fullest watching arc fills, so the factors can be felt
+  const w = observers.filter(v => v.seen).sort((a, b) => b.det - a.det)[0];
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = T.font.replace('{size}', 12);
+  const f = w && w.f, txt = !w ? 'UNSEEN' : `SEEN by ${w.id}  ${Math.round(w.det * 100)}%  full in ${((1 - w.det) / w.rate).toFixed(1)} s   light x${f.fL.toFixed(2)} dist x${f.fD.toFixed(2)} angle x${f.fA.toFixed(2)} move x${f.fM.toFixed(2)} cover x${f.fC.toFixed(2)}`;
+  ctx.fillStyle = hexA(C.bg, 0.8); ctx.fillRect(6, y - 11, ctx.measureText(txt).width + 2 * (x - 6), 22);
+  ctx.fillStyle = w ? stageLook(w).col : C['text.dim']; ctx.fillText(txt, x, y);
+}
+function drawOffscreen() { // an arrow at the screen edge for each off-screen observer whose meter is above 0, fullest first
+  const O = T.detect.offscreen, z = view.z, list = observers.filter(v => v.det > 0).map(v => ({ v, sx: VW / 2 + (v.x - cam.x) * z, sy: VH / 2 + (v.y - cam.y) * z }))
+    .filter(o => o.sx < 0 || o.sy < 0 || o.sx > VW || o.sy > VH).sort((a, b) => b.v.det - a.v.det).slice(0, O.max);
+  for (const { v, sx, sy } of list) {
+    const cx = VW / 2, cy = VH / 2, dx = sx - cx, dy = sy - cy, k = Math.min((cx - O.insetPx) / Math.abs(dx || 1e-9), (cy - O.insetPx) / Math.abs(dy || 1e-9));
+    const ax = cx + dx * k, ay = cy + dy * k, a = Math.atan2(dy, dx), look = stageLook(v), R = O.ringPx;
+    ctx.save(); ctx.translate(ax, ay);
+    ctx.fillStyle = hexA(C[O.panel], O.panelAlpha); ctx.beginPath(); ctx.arc(0, 0, R + 4, 0, 2 * PI); ctx.fill();
+    ctx.lineWidth = O.ringWidthPx; ctx.strokeStyle = C[T.detect.track[v.kind]]; ctx.globalAlpha = T.detect.arc.trackAlpha;
+    ctx.beginPath(); ctx.arc(0, 0, R, 0, 2 * PI); ctx.stroke();
+    ctx.globalAlpha = v.seen || v.det >= 1 ? 1 : T.detect.arc.drainAlpha; ctx.strokeStyle = look.col;
+    const a0 = T.detect.arc.startDeg * PI / 180; ctx.beginPath(); ctx.arc(0, 0, R, a0, a0 + 2 * PI * v.det); ctx.stroke(); ctx.globalAlpha = 1;
+    glyph(look.glyph, 0, 1, O.glyphPx, look, 1.5);
+    ctx.rotate(a); ctx.fillStyle = look.col; ctx.beginPath(); // arrow sits outside the ring, pointing at the observer
+    ctx.moveTo(R + 6 + O.sizePx, 0); ctx.lineTo(R + 6, -O.sizePx * 0.6); ctx.lineTo(R + 6, O.sizePx * 0.6); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+}
+function drawSpotted() { // soft beat: red edge vignette and one word, then restartMock()
+  const S = T.detect.spotted, u = clamp(spotted.t / 0.25, 0, 1), col = C[S.color];
+  const g = ctx.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * 0.35, VW / 2, VH / 2, Math.hypot(VW, VH) / 2);
+  g.addColorStop(0, hexA(col, 0)); g.addColorStop(1, hexA(col, S.vignetteAlpha * u));
+  ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
+  ctx.font = T.font.replace('{size}', S.textPx); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const w = ctx.measureText(S.text).width + 40, y = VH * 0.22;
+  ctx.globalAlpha = u; ctx.fillStyle = hexA(C[S.panel], S.panelAlpha); ctx.fillRect(VW / 2 - w / 2, y - 22, w, 64);
+  ctx.fillStyle = col; ctx.fillText(S.text, VW / 2, y);
+  ctx.font = T.font.replace('{size}', 11); ctx.fillStyle = C['text.label']; ctx.fillText(`by ${spotted.by.id}, back to start`, VW / 2, y + 27); ctx.globalAlpha = 1;
+}
+
+function resize() { VW = innerWidth; VH = innerHeight; cv.width = VW * DPR; cv.height = VH * DPR; cv.style.width = VW + 'px'; cv.style.height = VH + 'px'; }
+
+async function load() {
+  const j = f => fetch(f).then(r => { if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); });
+  const [tokens, states, man] = await Promise.all([j('../tokens.json'), j('../states.json'), j('../manifest.json')]);
+  // the design numbers are only reachable when served from the project root; packs/art alone uses the embedded copy
+  DET = location.pathname.includes('/packs/art/') ? await fetch('../../../content/design/detection.json').then(r => r.ok ? r.json() : null).catch(() => null) : null;
+  detSrc = DET ? 'content/design/detection.json' : 'embedded copy of detection.json v1'; DET = DET || DET_FALLBACK;
+  pack = { tokens, states }; T = tokens; C = tokens.colors;
+  ({ desat: DESAT, wash: WASH, ambient: AMBIENT } = T.light); ({ dark: DARK, lit: LIT } = T.light.bands);
+  await Promise.all(man.icons.map(async e => { icons[e.id] = await j('../' + e.file); }));
+  build(); setupObservers(); resize(); addEventListener('resize', resize);
+  // URL params make screenshots repeatable: ?px=&py=&rot=&t=&zoom=fit&old=1&mgr=1
+  const P = new URLSearchParams(location.search);
+  if (P.has('px')) { player.x = +P.get('px'); player.y = +P.get('py'); }
+  if (P.has('rot')) player.rot = +P.get('rot');
+  if (P.get('zoom') === 'fit') overview = true; else if (P.has('zoom')) ZOOM = +P.get('zoom');
+  if (P.has('cam')) FOCUS = P.get('cam').split(',').map(Number);
+  if (P.has('speed')) player.fixedSpeed = +P.get('speed'); // screenshot: pretend the player moves at this speed (tiles/s)
+  if (P.get('old') === '1') oldStyle = true;
+  if (P.get('mgr') === '1') GROUPS.mgr = true;
+  for (let i = 0, n = Math.round((+P.get('t') || 0) * 60); i < n; i++) step(1 / 60);
+  let last = performance.now();
+  (function loop(t) { const dt = Math.min(0.05, (t - last) / 1000); last = t; if (!P.has('freeze')) step(dt); draw(); requestAnimationFrame(loop); })(last);
+}
+load().catch(e => { console.error(e); document.body.textContent = String(e); });
+</script>

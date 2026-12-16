@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "shelf.basic",
+  "label": "Shelf",
+  "category": "prop",
+  "extends": "furniture.base",
+  "components": {
+    "furniture": {
+      "height": 2.0,
+      "tags": [
+        "shelf"
+      ]
+    },
+    "solid": {
+      "blocks": "both",
+      "shape": "tiles",
+      "w": 2,
+      "h": 1
+    }
+  },
+  "editor": {
+    "palette": {
+      "group": "Furniture",
+      "order": 60,
+      "icon": "shelf.basic"
+    },
+    "footprint": {
+      "w": 2,
+      "h": 1
+    },
+    "rotatable": true,
+    "snap": "tile",
+    "placeable": true,
+    "params": [
+      {
+        "key": "solid.active",
+        "label": "Blocks movement",
+        "type": "bool",
+        "default": true
+      }
+    ]
+  }
+}

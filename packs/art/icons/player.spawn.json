@@ -1,0 +1,9 @@
+{
+  "id": "player.spawn", "label": "Player start", "category": "structure", "tags": ["spawn", "player", "editor-only"],
+  "size": [0.7, 0.7],
+  "prims": [
+    { "t": "circle", "x": 0, "y": 0, "r": 0.32, "stroke": "role.player", "lw": "thin", "dash": [0.07, 0.06], "a": 0.8 },
+    { "t": "line", "x1": 0.32, "y1": 0, "x2": 0.48, "y2": 0, "stroke": "role.player", "lw": "thin", "a": 0.8 },
+    { "t": "poly", "pts": [[0.15, 0], [-0.1, -0.11], [-0.1, 0.11]], "stroke": "role.player", "lw": "thin", "a": 0.8 }
+  ]
+}

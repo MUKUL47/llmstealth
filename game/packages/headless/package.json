@@ -3,5 +3,15 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "dependencies": { "@llmstealth/core": "workspace:*" }
+  "dependencies": {
+    "@llmstealth/core": "workspace:*",
+    "@llmstealth/schema": "workspace:*",
+    "@llmstealth/gameplay-base": "workspace:*",
+    "@llmstealth/content-base": "workspace:*",
+    "@llmstealth/plugins": "workspace:*",
+    "@llmstealth/actions": "workspace:*",
+    "@llmstealth/world-rules": "workspace:*",
+    "@llmstealth/senses": "workspace:*",
+    "@llmstealth/npc": "workspace:*"
+  }
 }

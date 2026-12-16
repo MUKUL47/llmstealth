@@ -58,6 +58,47 @@ describe("source hygiene", () => {
 
   const srcFiles = filesIn("src", /\.ts$/);
 
+  // Engine math that may differ between browsers or JS engines. Applies to sim packages only: the client and
+  // renderers may use trig freely because they never feed the world. `**` is banned too (it lowers to Math.pow
+  // for non-integer operands and cannot be told apart by a scan); use repeated multiplication.
+  const SIM_PACKAGES = ["core", "gameplay-base", "schema", "plugins", "content-base", "input", "actions", "world-rules", "senses", "npc", "combat", "missions", "distractions"];
+  const BANNED_MATH: Array<[string, RegExp]> = [
+    ...["sin", "cos", "tan", "atan2", "pow", "sqrt", "exp", "log"].map((fn): [string, RegExp] => [`Math.${fn}`, new RegExp(`\\bMath\\.${fn}\\b`)]),
+    ["**", /(?<![/*])\*\*(?![/*])/],
+  ];
+  // Explicit and tiny: file (relative to packages/) -> banned labels it may use, and why.
+  const MATH_ALLOW: Record<string, string[]> = {};
+  const simFiles = srcFiles.filter((f) => SIM_PACKAGES.some((p) => rel(f).startsWith(`${p}/`)));
+
+  it("scans every sim package", () => {
+    for (const p of SIM_PACKAGES) expect(simFiles.some((f) => rel(f).startsWith(`${p}/`))).toBe(true);
+  });
+
+  for (const [label, re] of BANNED_MATH) {
+    it(`no ${label} in sim packages`, () => {
+      const hits: string[] = [];
+      for (const f of simFiles) {
+        if (MATH_ALLOW[rel(f)]?.includes(label)) continue;
+        readFileSync(f, "utf8")
+          .split("\n")
+          .forEach((line, i) => {
+            if (re.test(line.replace(/\/\/.*$/, ""))) hits.push(`${rel(f)}:${i + 1}: ${line.trim()}`);
+          });
+      }
+      expect(hits).toEqual([]);
+    });
+  }
+
+  it("the math scan catches what it should", () => {
+    for (const [label, re] of BANNED_MATH) {
+      const sample = label === "**" ? "const a = b ** 2;" : `const a = ${label}(x);`;
+      expect(re.test(sample), label).toBe(true);
+    }
+    const star = BANNED_MATH.find(([l]) => l === "**")![1];
+    expect(star.test("/** doc */")).toBe(false);
+    expect(star.test("a * b")).toBe(false);
+  });
+
   it("scans a non-trivial number of source files", () => {
     expect(srcFiles.length).toBeGreaterThan(15);
   });

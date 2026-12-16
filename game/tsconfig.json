@@ -21,6 +21,39 @@
     },
     {
       "path": "packages/client"
+    },
+    {
+      "path": "packages/content-base"
+    },
+    {
+      "path": "packages/plugins"
+    },
+    {
+      "path": "packages/input"
+    },
+    {
+      "path": "packages/actions"
+    },
+    {
+      "path": "packages/world-rules"
+    },
+    {
+      "path": "packages/senses"
+    },
+    {
+      "path": "packages/npc"
+    },
+    {
+      "path": "packages/combat"
+    },
+    {
+      "path": "packages/missions"
+    },
+    {
+      "path": "packages/bots"
+    },
+    {
+      "path": "packages/distractions"
     }
   ]
 }

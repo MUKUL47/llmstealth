@@ -23,7 +23,7 @@ describe("FixedStepper", () => {
 
 describe("createGame", () => {
   it("builds a world seeded from the map and a 20 Hz scheduler", () => {
-    const map = { schemaVersion: 2 as const, name: "t", tile: 10, size: { w: 2, h: 2 }, seed: 9, floors: [{ id: 0, rooms: [], walls: [] }] };
+    const map = { schemaVersion: 3 as const, name: "t", tile: 10, size: { w: 2, h: 2 }, seed: 9, floors: [{ id: 0, rooms: [], blocks: [] }] };
     const g = createGame(map);
     expect(g.scheduler).toBeInstanceOf(Scheduler);
     expect(g.world).toBeInstanceOf(World);

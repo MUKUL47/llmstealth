@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "light.switch",
+  "label": "Light switch",
+  "category": "device",
+  "components": {
+    "interactable": {
+      "range": 256,
+      "actions": [
+        "toggle"
+      ]
+    },
+    "switch": {}
+  },
+  "tags": [
+    "switch"
+  ],
+  "editor": {
+    "palette": {
+      "group": "Lights",
+      "order": 20,
+      "icon": "light.switch"
+    },
+    "footprint": {
+      "w": 1,
+      "h": 1
+    },
+    "rotatable": true,
+    "snap": "tile",
+    "placeable": true,
+    "params": [
+      {
+        "key": "switch.group",
+        "label": "Light group",
+        "type": "string",
+        "default": ""
+      }
+    ]
+  }
+}

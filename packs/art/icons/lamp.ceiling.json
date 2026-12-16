@@ -1,0 +1,13 @@
+{
+  "id": "lamp.ceiling", "label": "Ceiling lamp", "category": "device", "tags": ["device", "light", "editor-only", "flat"],
+  "size": [0.6, 0.6],
+  "body": {"solid": false, "blocksSight": false},
+  "prims": [
+    { "t": "circle", "x": 0, "y": 0, "r": 0.18, "fill": "furniture.fill", "stroke": "furniture.line", "lw": "thin" },
+    { "t": "circle", "x": 0, "y": 0, "r": 0.09, "fill": "light.office", "a": 0.55 },
+    { "t": "line", "x1": 0.22, "y1": 0, "x2": 0.29, "y2": 0, "stroke": "furniture.line", "lw": "hair", "a": 0.6 },
+    { "t": "line", "x1": -0.22, "y1": 0, "x2": -0.29, "y2": 0, "stroke": "furniture.line", "lw": "hair", "a": 0.6 },
+    { "t": "line", "x1": 0, "y1": 0.22, "x2": 0, "y2": 0.29, "stroke": "furniture.line", "lw": "hair", "a": 0.6 },
+    { "t": "line", "x1": 0, "y1": -0.22, "x2": 0, "y2": -0.29, "stroke": "furniture.line", "lw": "hair", "a": 0.6 }
+  ]
+}

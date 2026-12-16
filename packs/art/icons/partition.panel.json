@@ -1,0 +1,30 @@
+{
+  "id": "partition.panel",
+  "label": "Desk partition",
+  "category": "prop",
+  "tags": ["furniture","office","cover","blocks-sight"],
+  "size": [1.6,0.18],
+  "body": {"solid":true,"blocksSight":true,"box":[1.52,0.1]},
+  "material": "fabric",
+  "prims": [
+    {"t":"rect","x":-0.8,"y":-0.05,"w":1.6,"h":0.1,"r":0.03,"fill":"mat.fabric","stroke":"mat.metal.edge","lw":"hair"},
+    {"t":"line","x1":-0.76,"y1":0,"x2":0.76,"y2":0,"stroke":"mat.fabric.edge","lw":"hair","a":0.5,"dash":[0.12,0.08]}
+  ],
+  "variants": [
+    { "name": "slate, pinned note", "prims": [
+      {"t":"rect","x":-0.8,"y":-0.05,"w":1.6,"h":0.1,"r":0.03,"fill":"mat.fabric.slate","stroke":"mat.metal.edge","lw":"hair"},
+      {"t":"line","x1":-0.76,"y1":0,"x2":0.76,"y2":0,"stroke":"mat.fabric.slate.edge","lw":"hair","a":0.5,"dash":[0.12,0.08]},
+      {"t":"rect","x":0.3,"y":-0.07,"w":0.12,"h":0.08,"fill":"mat.paper","a":0.9}
+    ] },
+    { "name": "moss", "prims": [
+      {"t":"rect","x":-0.8,"y":-0.05,"w":1.6,"h":0.1,"r":0.03,"fill":"mat.fabric.moss","stroke":"mat.metal.edge","lw":"hair"},
+      {"t":"line","x1":-0.76,"y1":0,"x2":0.76,"y2":0,"stroke":"mat.fabric.moss.edge","lw":"hair","a":0.5,"dash":[0.12,0.08]}
+    ] },
+    { "name": "rust, two notes", "prims": [
+      {"t":"rect","x":-0.8,"y":-0.05,"w":1.6,"h":0.1,"r":0.03,"fill":"mat.fabric.rust","stroke":"mat.metal.edge","lw":"hair"},
+      {"t":"line","x1":-0.76,"y1":0,"x2":0.76,"y2":0,"stroke":"mat.fabric.rust.edge","lw":"hair","a":0.5,"dash":[0.12,0.08]},
+      {"t":"rect","x":-0.5,"y":-0.07,"w":0.1,"h":0.08,"fill":"mat.paper","a":0.85},
+      {"t":"rect","x":-0.36,"y":-0.06,"w":0.1,"h":0.08,"fill":"mat.cardboard.edge","a":0.85}
+    ] }
+  ]
+}

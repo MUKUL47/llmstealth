@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "terminal.log",
+  "label": "Terminal with log",
+  "category": "device",
+  "extends": "terminal.basic",
+  "components": {
+    "interactable": {
+      "actions": [
+        "read",
+        "use",
+        "hack"
+      ]
+    }
+  },
+  "tags": [
+    "readable"
+  ],
+  "editor": {
+    "palette": {
+      "order": 21
+    }
+  }
+}

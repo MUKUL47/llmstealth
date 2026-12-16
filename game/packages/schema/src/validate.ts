@@ -4,6 +4,7 @@ import type { MapData, TileRect } from "./map.js";
 import { checkConnectors } from "./connectors.js";
 import { collectRouteIds, checkRoutes } from "./routes.js";
 import { buildZoneLookup, checkZones } from "./zones.js";
+import { checkEdges, checkPlacement } from "./edges.js";
 
 export class MapError extends Error {
   constructor(readonly problems: string[]) {
@@ -44,7 +45,7 @@ export function validateMap(raw: unknown, assetLookup?: AssetLookup): MapResult 
 
   const entityIds = new Map<string, string>();
   const routeIds = collectRouteIds(input.routes);
-  const floorWalls = new Map<number, TileRect[]>();
+  const floorBlocks = new Map<number, TileRect[]>();
   const zonedFloors = new Set<number>();
   let w = 0;
   let h = 0;
@@ -107,18 +108,20 @@ export function validateMap(raw: unknown, assetLookup?: AssetLookup): MapResult 
           if (rectOk(r.rect, `${rp}.rect`) && idOk) rooms.push({ id: r.id as string, rect: r.rect });
         });
 
-      const walls: TileRect[] = [];
-      if (!Array.isArray(f.walls)) err(`${fp}.walls`, "must be an array");
+      const blocks: TileRect[] = [];
+      if (!Array.isArray(f.blocks)) err(`${fp}.blocks`, "must be an array");
       else
-        f.walls.forEach((wl: unknown, wi) => {
-          if (rectOk(wl, `${fp}.walls[${wi}]`)) walls.push(wl);
+        f.blocks.forEach((b: unknown, bi) => {
+          if (rectOk(b, `${fp}.blocks[${bi}]`)) blocks.push(b);
         });
+      const edges = checkEdges(f.edges, `${fp}.edges`, { w, h }, blocks, err, warn);
 
       checkZones(f.zones, `${fp}.zones`, rooms, rectOk, err, warn);
 
       checkEntities(f.entities, `${fp}.entities`, { w, h }, entityIds, err, assetLookup, routeIds);
-      if (isInt(f.id) && !floorWalls.has(f.id)) {
-        floorWalls.set(f.id, walls);
+      if (assetLookup) checkPlacement(f.entities, `${fp}.entities`, { w, h }, edges, assetLookup, err);
+      if (isInt(f.id) && !floorBlocks.has(f.id)) {
+        floorBlocks.set(f.id, blocks);
         if (Array.isArray(f.zones) && f.zones.length > 0) zonedFloors.add(f.id);
       }
 
@@ -127,17 +130,17 @@ export function validateMap(raw: unknown, assetLookup?: AssetLookup): MapResult 
           if (overlap(rooms[i]!.rect, rooms[j]!.rect))
             err(fp, `rooms "${rooms[i]!.id}" and "${rooms[j]!.id}" overlap`);
         }
-        const hit = walls.findIndex((wl) => overlap(rooms[i]!.rect, wl));
-        if (hit >= 0) err(fp, `wall ${hit} overlaps room "${rooms[i]!.id}"`);
+        const hit = blocks.findIndex((b) => overlap(rooms[i]!.rect, b));
+        if (hit >= 0) err(fp, `block ${hit} overlaps room "${rooms[i]!.id}"`);
       }
     });
   }
 
   // Zone lookup trusts valid rects, so it only runs on a map that has no errors so far.
   const zoneAt = errors.length === 0 ? buildZoneLookup(input as unknown as MapData).zoneAt : undefined;
-  checkRoutes(input.routes, "routes", { size: { w, h }, floorWalls, zonedFloors, zoneAt }, err, warn);
+  checkRoutes(input.routes, "routes", { size: { w, h }, floorBlocks, zonedFloors, zoneAt }, err, warn);
 
-  checkConnectors(input.connectors, "connectors", { size: { w, h }, floorWalls }, err, warn);
+  checkConnectors(input.connectors, "connectors", { size: { w, h }, floorBlocks }, err, warn);
 
   return errors.length > 0 ? { ok: false, errors, warnings } : { ok: true, map: input as unknown as MapData, warnings };
 }

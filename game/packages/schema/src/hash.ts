@@ -14,6 +14,8 @@ const DEFAULTS: Record<FileKind, Array<{ path: string[]; value: () => unknown }>
     { path: ["connectors", "*", "tags"], value: () => [] },
     { path: ["connectors", "*", "oneWay"], value: () => false },
     { path: ["floors", "*", "zones"], value: () => [] },
+    { path: ["floors", "*", "edges"], value: () => [] },
+    { path: ["floors", "*", "edges", "*", "blocks"], value: () => "both" },
     { path: ["floors", "*", "entities"], value: () => [] },
     { path: ["floors", "*", "entities", "*", "overrides"], value: () => ({}) },
   ],

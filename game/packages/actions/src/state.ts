@@ -1,0 +1,55 @@
+import type { ComponentType } from "@llmstealth/core";
+
+export const MOVE_MODES = ["sneak", "walk", "run", "crouch"] as const;
+export type MoveMode = (typeof MOVE_MODES)[number];
+
+// Read by senses (by id) for low-prop sight blocking. Added on the first crouch only, so worlds that never crouch keep
+// their state hash.
+export interface Stance {
+  crouched: boolean;
+}
+export const Stance: ComponentType<Stance> = {
+  id: "stance",
+  defaults: () => ({ crouched: false }),
+  schema: { crouched: { kind: "bool" } },
+};
+
+// The one action slot of an actor, kept in the world (not in plugin memory) so it is part of the state hash and a save.
+// Fields are flat rather than a per-action args object: component schemas only hash and validate flat, typed data.
+export interface ActorAction {
+  // Running action id; "" when idle.
+  current: string;
+  elapsed: number;
+  // Entity id of the action's target; 0 is none (entity ids start at 1).
+  target: number;
+  verb: string;
+  ix: number;
+  iy: number;
+  mode: MoveMode;
+  // Last non-zero move intent; (0, 0) until the first move, then the mover's heading stands in.
+  fx: number;
+  fy: number;
+  // What the UI shows for the use key, refreshed every tick by actions.prompt.
+  promptTarget: number;
+  promptVerb: string;
+}
+
+const int = (min: number, max: number) => ({ kind: "number", int: true, min, max }) as const;
+
+export const ActorAction: ComponentType<ActorAction> = {
+  id: "action",
+  defaults: () => ({ current: "", elapsed: 0, target: 0, verb: "", ix: 0, iy: 0, mode: "walk", fx: 0, fy: 0, promptTarget: 0, promptVerb: "" }),
+  schema: {
+    current: { kind: "string" },
+    elapsed: int(0, 1 << 30),
+    target: int(0, 1 << 30),
+    verb: { kind: "string" },
+    ix: int(-127, 127),
+    iy: int(-127, 127),
+    mode: { kind: "string", enum: MOVE_MODES },
+    fx: int(-1024, 1024),
+    fy: int(-1024, 1024),
+    promptTarget: int(0, 1 << 30),
+    promptVerb: { kind: "string" },
+  },
+};

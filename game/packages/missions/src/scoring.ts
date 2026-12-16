@@ -1,0 +1,108 @@
+import type { StarDef } from "./definition.js";
+
+export type Difficulty = "easy" | "normal" | "hard";
+
+export interface RunStats {
+  completed: number;
+  ticks: number;
+  spots: number;
+  alarms: number;
+  kills: number;
+  civiliansHarmed: number;
+  civiliansKilled: number;
+  bodiesFound: number;
+  optionalDone: number;
+  optionalTotal: number;
+}
+
+export type StatId = keyof RunStats;
+
+export interface Cond {
+  stat: string;
+  op: "==" | "!=" | "<=" | ">=" | "<" | ">";
+  value?: number;
+  param?: string;
+  paramTimesTickRate?: boolean;
+  otherStat?: string;
+}
+
+export type ScoringRule =
+  | { id: string; kind: "flat"; when: Cond[]; points: number }
+  | { id: string; kind: "perUnit"; stat: string; points: number; capUnits?: number }
+  | { id: string; kind: "timeLinear"; max: number; zeroAtParMultiple: number };
+
+// The shape of content/design/scoring.json; the host passes the parsed file.
+export interface ScoringConfig {
+  tickRate: number;
+  stats: Record<string, string>;
+  rules: ScoringRule[];
+  totals: { floorAtZero: boolean; difficultyPermille: Record<Difficulty, number> };
+  stars: { finish: { when: Cond[] }; kinds: Record<string, { when: Cond[] }> };
+}
+
+export interface ScoreRow {
+  id: string;
+  points: number;
+}
+
+export interface Score {
+  // Every rule in config order, zero rows included, so the results screen can show what was missed.
+  rows: ScoreRow[];
+  subtotal: number;
+  difficultyPermille: number;
+  total: number;
+}
+
+export interface StarResult {
+  id: string;
+  kind: string;
+  met: boolean;
+}
+
+const OPS: Record<Cond["op"], (a: number, b: number) => boolean> = {
+  "==": (a, b) => a === b,
+  "!=": (a, b) => a !== b,
+  "<=": (a, b) => a <= b,
+  ">=": (a, b) => a >= b,
+  "<": (a, b) => a < b,
+  ">": (a, b) => a > b,
+};
+
+const stat = (s: RunStats, id: string): number => (s as unknown as Record<string, number>)[id] ?? 0;
+
+export function testConds(cfg: ScoringConfig, conds: readonly Cond[], s: RunStats, params: Record<string, number> = {}): boolean {
+  return conds.every((c) => {
+    let right = c.otherStat !== undefined ? stat(s, c.otherStat) : c.param !== undefined ? (params[c.param] ?? 0) : (c.value ?? 0);
+    if (c.paramTimesTickRate) right *= cfg.tickRate;
+    return OPS[c.op](stat(s, c.stat), right);
+  });
+}
+
+// Same arithmetic as content/design/validate-scoring.mjs score(); integers only, so it is deterministic.
+export function scoreRun(cfg: ScoringConfig, s: RunStats, difficulty: Difficulty, parTimeSeconds: number | null): Score {
+  const rows: ScoreRow[] = [];
+  for (const r of cfg.rules) {
+    let pts = 0;
+    if (r.kind === "flat") pts = testConds(cfg, r.when, s) ? r.points : 0;
+    else if (r.kind === "perUnit") pts = Math.min(stat(s, r.stat), r.capUnits ?? Number.MAX_SAFE_INTEGER) * r.points;
+    else if (r.kind === "timeLinear" && s.completed && parTimeSeconds !== null && parTimeSeconds > 0) {
+      const par = parTimeSeconds * cfg.tickRate;
+      const z = r.zeroAtParMultiple;
+      pts = Math.max(0, Math.min(r.max, Math.floor((r.max * (z * par - s.ticks)) / (par * (z - 1)))));
+    }
+    rows.push({ id: r.id, points: pts });
+  }
+  const sum = rows.reduce((a, r) => a + r.points, 0);
+  const subtotal = cfg.totals.floorAtZero ? Math.max(0, sum) : sum;
+  const permille = cfg.totals.difficultyPermille[difficulty];
+  return { rows, subtotal, difficultyPermille: permille, total: Math.floor((subtotal * permille) / 1000) };
+}
+
+export function evaluateStars(cfg: ScoringConfig, stars: readonly StarDef[], s: RunStats): StarResult[] {
+  const out: StarResult[] = [{ id: "finish", kind: "finish", met: testConds(cfg, cfg.stars.finish.when, s) }];
+  for (const st of stars) {
+    const kind = cfg.stars.kinds[st.kind];
+    out.push({ id: st.id, kind: st.kind, met: kind !== undefined && testConds(cfg, kind.when, s, st.params) });
+  }
+  return out;
+}

@@ -49,9 +49,67 @@
     if (!Array.isArray(icon.size) || icon.size.length !== 2) errs.push('size must be [w,h] in tiles');
     if (icon.role && !(icon.role in tokens.colors)) errs.push(`role "${icon.role}" not in tokens.colors`);
     if (icon.category === 'character' && !icon.role) errs.push('characters need a role');
+    validateBody(icon, tokens, errs);
     validatePrims(icon.prims, tokens, 'prims', errs);
     for (const [s, prims] of Object.entries(icon.states || {})) validatePrims(prims, tokens, `states.${s}`, errs);
+    validateVariants(icon, tokens, errs);
     return errs;
+  }
+
+  // Variants are look only: a variant replaces prims and nothing else, so size, body, material and tags (collision,
+  // sight, editor palette) are the icon's for every variant. Its drawing must stay inside the footprint the base uses.
+  const VARIANT_SLACK = 0.04;
+  function overhang(prims, size) {
+    let worst = 0;
+    for (const p of prims || []) {
+      const pts = p.t === 'rect' ? [[p.x, p.y], [p.x + p.w, p.y + p.h]] : p.t === 'circle' || p.t === 'arc' ? [[p.x - p.r, p.y - p.r], [p.x + p.r, p.y + p.r]]
+        : p.t === 'line' ? [[p.x1, p.y1], [p.x2, p.y2]] : p.t === 'poly' ? p.pts : [];
+      for (const [x, y] of pts) worst = Math.max(worst, Math.abs(x) - size[0] / 2, Math.abs(y) - size[1] / 2);
+    }
+    return worst;
+  }
+  function validateVariants(icon, tokens, errs) {
+    if (icon.variants === undefined) return;
+    if (!Array.isArray(icon.variants) || !icon.variants.length) { errs.push('variants must be a non-empty array'); return; }
+    if (!Array.isArray(icon.size)) return;
+    const limit = Math.max(VARIANT_SLACK, overhang(icon.prims, icon.size) + 1e-9);
+    icon.variants.forEach((v, i) => {
+      const at = `variants[${i}]`;
+      for (const k of Object.keys(v || {})) if (!['name', 'prims'].includes(k)) errs.push(`${at}: unknown field "${k}" (a variant changes the drawing only; size, body and material stay the icon's)`);
+      if (!v || typeof v.name !== 'string' || !v.name) errs.push(`${at}: needs a name`);
+      validatePrims(v && v.prims, tokens, at + '.prims', errs);
+      if (v && Array.isArray(v.prims) && overhang(v.prims, icon.size) > limit) errs.push(`${at}: drawing leaves the icon footprint ${icon.size.join('x')} (body box must look the same for every variant)`);
+    });
+  }
+
+  // FNV-1a over the entity id: the same id always gets the same variant, in every language, so maps need no edits.
+  function hashId(s) { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h >>> 0; }
+  function variantCount(icon) { return 1 + ((icon && icon.variants) || []).length; }
+  /* 0 = the base prims, k = icon.variants[k-1]. An explicit integer variant wins (wrapped), else the entity id picks. */
+  function pickVariant(icon, variant, entityId) {
+    const n = variantCount(icon);
+    if (n === 1) return 0;
+    if (Number.isInteger(variant)) return ((variant % n) + n) % n;
+    return entityId === undefined || entityId === null ? 0 : hashId(String(entityId)) % n;
+  }
+  function variantPrims(icon, k) { return k ? icon.variants[k - 1].prims : icon.prims; }
+
+  // body = what the engine collides and casts sight against. Box is (base or size) minus the prop inset per side;
+  // base exists only where the drawn icon includes a non-blocking part (the desk's chair overhang).
+  const BODY_CATS = ['prop', 'device', 'item'];
+  function validateBody(icon, tokens, errs) {
+    const b = icon.body, tags = Array.isArray(icon.tags) ? icon.tags : [];
+    if (!BODY_CATS.includes(icon.category)) { if (b) errs.push(`body is only for ${BODY_CATS.join(', ')}`); return; }
+    if (!b || typeof b.solid !== 'boolean' || typeof b.blocksSight !== 'boolean') { errs.push('body needs boolean solid and blocksSight'); return; }
+    for (const k of Object.keys(b)) if (!['solid', 'blocksSight', 'base', 'box'].includes(k)) errs.push(`body: unknown field "${k}"`);
+    if (b.blocksSight && !b.solid) errs.push('body: blocksSight needs solid');
+    const want = b.blocksSight ? 'blocks-sight' : b.solid ? 'low' : 'flat';
+    if (['blocks-sight', 'low', 'flat'].some(t => (t === want) !== tags.includes(t))) errs.push(`tags must include "${want}" and not the other height tags`);
+    if (!b.solid) { if (b.box || b.base) errs.push('body: non-solid icons have no box or base'); return; }
+    const from = b.base || icon.size, inset = tokens.scale.prop.inset;
+    if (!Array.isArray(b.box) || b.box.length !== 2 || !Array.isArray(from)) { errs.push('body.box must be [w,h]'); return; }
+    for (let i = 0; i < 2; i++) if (Math.abs(b.box[i] - (from[i] - 2 * inset)) > 0.001) errs.push(`body.box[${i}] must be ${b.base ? 'base' : 'size'} - 2 x scale.prop.inset = ${+(from[i] - 2 * inset).toFixed(3)}`);
+    if (b.base && (b.base[0] > icon.size[0] + 1e-9 || b.base[1] > icon.size[1] + 1e-9)) errs.push('body.base must fit inside size');
   }
 
   function validateStates(states, tokens) {
@@ -122,8 +180,9 @@
     }
   }
 
-  /* opts: x, y (tile units), rot (radians), state ("open" for icon variants or a character state from states.json),
-     role (colour token override), disguiseAs (role token, used by the "disguised" state), alpha. */
+  /* opts: x, y (tile units), rot (radians), state ("open" for icon states or a character state from states.json),
+     role (colour token override), disguiseAs (role token, used by the "disguised" state), alpha,
+     variant (integer, the map entity's optional pick), entityId (map entity id: hashed when variant is absent). */
   function drawIcon(ctx, icon, pack, opts) {
     opts = opts || {};
     const st = (pack.states && pack.states[opts.state]) || {};
@@ -136,24 +195,47 @@
     ctx.globalAlpha *= (opts.alpha === undefined ? 1 : opts.alpha) * (st.alpha === undefined ? 1 : st.alpha);
     ctx.save();
     ctx.rotate(opts.rot || 0);
-    const variant = icon.states && icon.states[opts.state];
-    drawPrims(ctx, pack, variant || icon.prims, env);
+    const shaped = icon.states && icon.states[opts.state];
+    drawPrims(ctx, pack, shaped || variantPrims(icon, pickVariant(icon, opts.variant, opts.entityId)), env);
     ctx.restore();
     // overlays (?, !, rings) stay upright whatever the facing is
     if (st.overlay) drawPrims(ctx, pack, st.overlay, Object.assign({}, env, { dash: null }));
     ctx.restore();
   }
 
-  // Vision cone: fill only, fading toward the far end. No outline and no glow, by design (cones read as light, not as lines).
+  // Cone profile from tokens.cone: 0 at the observer, up to 1 by fadeIn, flat, then eased down to 0 at range (u = distance / range).
+  function coneRadial(C, u) {
+    const ease = x => x * x * (3 - 2 * x);
+    if (u <= 0 || u >= 1) return 0;
+    if (u < C.fadeIn) return ease(u / C.fadeIn);
+    if (u > C.fadeStart) return ease((1 - u) / (1 - C.fadeStart));
+    return 1;
+  }
+  // across the cone: 1 in the middle, eased to 0 at the half angle over edgeSoftDeg (a = |angle from facing|)
+  function coneAngular(C, a, half) {
+    const soft = Math.min(half, C.edgeSoftDeg * Math.PI / 180), x = (half - a) / soft;
+    return x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+  }
+  /* Soft vision cone with no edge on any side: radial profile times angular profile, no outline, no glow.
+     Unclipped, for previews; the feel mock shows the wall-clipped version with the same profiles. */
   function drawCone(ctx, pack, o) {
-    const T = pack.tokens, col = T.colors[o.color || 'cone.guard'];
-    const g = ctx.createRadialGradient(o.x, o.y, 0.2, o.x, o.y, o.range);
-    g.addColorStop(0, col + 'cc'); g.addColorStop(1, col + '00');
-    ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(o.rot || 0); ctx.translate(-o.x, -o.y);
-    ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.arc(o.x, o.y, o.range, -o.half, o.half); ctx.closePath();
-    ctx.globalAlpha = T.light.cone * (o.strength === undefined ? 1 : o.strength) / 0.8;
-    ctx.fillStyle = g; ctx.fill(); ctx.restore();
+    const T = pack.tokens, C = T.cone, col = T.colors[o.color || 'cone.guard'], n = C.stops, rgb = [1, 3, 5].map(i => parseInt(col.slice(i, i + 2), 16)).join(',');
+    const m = ctx.getTransform(), S = Math.min(512, Math.ceil(2 * o.range * Math.hypot(m.a, m.b))), k = S / (2 * o.range);
+    const cv = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(S, S) : Object.assign(document.createElement('canvas'), { width: S, height: S });
+    const c = cv.getContext('2d');
+    c.setTransform(k, 0, 0, k, S / 2, S / 2);
+    const g = c.createRadialGradient(0, 0, 0, 0, 0, o.range);
+    for (let i = 0; i <= n; i++) g.addColorStop(i / n, `rgba(${rgb},${coneRadial(C, i / n)})`);
+    c.fillStyle = g; c.fillRect(-o.range, -o.range, 2 * o.range, 2 * o.range);
+    // conic gradient as an alpha mask gives the angular fade; it starts at -half and covers 2 x half
+    const q = c.createConicGradient(-o.half, 0, 0), span = 2 * o.half / (2 * Math.PI);
+    for (let i = 0; i <= n; i++) { const a = -o.half + 2 * o.half * i / n; q.addColorStop(span * i / n, `rgba(0,0,0,${coneAngular(C, Math.abs(a), o.half)})`); }
+    q.addColorStop(Math.min(1, span + 1e-4), 'rgba(0,0,0,0)'); q.addColorStop(1, 'rgba(0,0,0,0)');
+    c.globalCompositeOperation = 'destination-in'; c.fillStyle = q; c.fillRect(-o.range, -o.range, 2 * o.range, 2 * o.range);
+    ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(o.rot || 0);
+    ctx.globalAlpha *= T.light.cone * (o.strength === undefined ? 1 : o.strength);
+    ctx.drawImage(cv, -o.range, -o.range, 2 * o.range, 2 * o.range); ctx.restore();
   }
 
-  return { PRIMS, CATEGORIES, validateIcon, validateStates, drawIcon, drawCone, glowBlur };
+  return { PRIMS, CATEGORIES, validateIcon, validateStates, drawIcon, drawCone, coneRadial, coneAngular, glowBlur, hashId, pickVariant, variantCount };
 });

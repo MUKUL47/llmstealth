@@ -6,6 +6,8 @@ export interface AssetInfo {
   overrideKeys: ReadonlySet<string>;
   // false for abstract parents (editor.placeable false); absent means placeable.
   placeable?: boolean;
+  // Placement rules (edge snap, footprint); absent skips the placement checks. See withEditorInfo in assets.ts.
+  editor?: { snap: "tile" | "edge"; footprint: { w: number; h: number } };
 }
 
 export type AssetLookup = (assetId: string) => AssetInfo | undefined;

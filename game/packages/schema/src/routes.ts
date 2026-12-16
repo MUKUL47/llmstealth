@@ -20,8 +20,8 @@ export function collectRouteIds(routes: unknown): Set<string> {
 
 export interface RouteContext {
   size: { w: number; h: number };
-  // Valid wall rects per floor id; a floor missing from the map is an unknown floor.
-  floorWalls: Map<number, TileRect[]>;
+  // Valid block rects per floor id; a floor missing from the map is an unknown floor.
+  floorBlocks: Map<number, TileRect[]>;
   // Floors that declare zones; the outside-every-zone warning is noise on a floor without any.
   zonedFloors: Set<number>;
   // Absent when the rest of the map was invalid, because the lookup assumes valid zone rects.
@@ -56,7 +56,7 @@ export function checkRoutes(
       const pp = `${wp}[${pi}]`;
       if (!isObj(p)) return err(pp, "must be an object");
 
-      const floorOk = isInt(p.floor) && ctx.floorWalls.has(p.floor);
+      const floorOk = isInt(p.floor) && ctx.floorBlocks.has(p.floor);
       if (!isInt(p.floor)) err(`${pp}.floor`, "must be an integer floor id");
       else if (!floorOk) err(`${pp}.floor`, `floor ${p.floor} does not exist`);
 
@@ -68,8 +68,8 @@ export function checkRoutes(
       } else if (floorOk) {
         const floor = p.floor as number;
         const { x, y } = at;
-        const hit = ctx.floorWalls.get(floor)!.findIndex((w) => x >= w.x && x < w.x + w.w && y >= w.y && y < w.y + w.h);
-        if (hit >= 0) err(`${pp}.at`, `${at.x},${at.y} is inside wall ${hit} of floor ${floor}`);
+        const hit = ctx.floorBlocks.get(floor)!.findIndex((w) => x >= w.x && x < w.x + w.w && y >= w.y && y < w.y + w.h);
+        if (hit >= 0) err(`${pp}.at`, `${at.x},${at.y} is inside block ${hit} of floor ${floor}`);
         else if (ctx.zoneAt && ctx.zonedFloors.has(floor) && ctx.zoneAt(floor, at.x, at.y) === undefined)
           warn(`${pp}.at`, `${at.x},${at.y} on floor ${floor} is outside every zone`);
       }

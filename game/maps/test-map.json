@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "name": "Test map",
   "tile": 12,
   "size": { "w": 80, "h": 50 },
@@ -8,41 +8,45 @@
     {
       "id": 0,
       "rooms": [
-        {"id": "office", "label": "Office", "rect": {"x": 1, "y": 1, "w": 38, "h": 20}, "lit": true},
-        {"id": "storage", "label": "Storage", "rect": {"x": 40, "y": 1, "w": 39, "h": 20}, "lit": false},
-        {"id": "corridor", "label": "Corridor", "rect": {"x": 1, "y": 22, "w": 78, "h": 7}, "lit": true},
-        {"id": "lounge", "label": "Lounge", "rect": {"x": 1, "y": 30, "w": 27, "h": 19}, "lit": true},
-        {"id": "workshop", "label": "Workshop", "rect": {"x": 29, "y": 30, "w": 26, "h": 19}, "lit": true},
+        {"id": "office", "label": "Office", "rect": {"x": 1, "y": 1, "w": 39, "h": 21}, "lit": true},
+        {"id": "storage", "label": "Storage", "rect": {"x": 40, "y": 1, "w": 39, "h": 21}, "lit": false},
+        {"id": "corridor", "label": "Corridor", "rect": {"x": 1, "y": 22, "w": 78, "h": 8}, "lit": true},
+        {"id": "lounge", "label": "Lounge", "rect": {"x": 1, "y": 30, "w": 28, "h": 19}, "lit": true},
+        {"id": "workshop", "label": "Workshop", "rect": {"x": 29, "y": 30, "w": 27, "h": 19}, "lit": true},
         {"id": "vault", "label": "Vault", "rect": {"x": 56, "y": 30, "w": 23, "h": 19}, "lit": true}
       ],
-      "walls": [
+      "blocks": [
         {"x": 0, "y": 0, "w": 80, "h": 1},
         {"x": 0, "y": 49, "w": 80, "h": 1},
-        {"x": 0, "y": 0, "w": 1, "h": 50},
-        {"x": 79, "y": 0, "w": 1, "h": 50},
-        {"x": 0, "y": 21, "w": 15, "h": 1},
-        {"x": 20, "y": 21, "w": 33, "h": 1},
-        {"x": 58, "y": 21, "w": 22, "h": 1},
-        {"x": 0, "y": 29, "w": 10, "h": 1},
-        {"x": 15, "y": 29, "w": 28, "h": 1},
-        {"x": 48, "y": 29, "w": 19, "h": 1},
-        {"x": 72, "y": 29, "w": 8, "h": 1},
-        {"x": 39, "y": 1, "w": 1, "h": 7},
-        {"x": 39, "y": 13, "w": 1, "h": 8},
-        {"x": 28, "y": 30, "w": 1, "h": 19},
-        {"x": 55, "y": 30, "w": 1, "h": 8},
-        {"x": 55, "y": 43, "w": 1, "h": 6}
+        {"x": 0, "y": 1, "w": 1, "h": 48},
+        {"x": 79, "y": 1, "w": 1, "h": 48}
+      ],
+      "edges": [
+        {"x": 1, "y": 22, "len": 3, "axis": "h"},
+        {"x": 4, "y": 22, "len": 5, "axis": "h", "blocks": "move"},
+        {"x": 9, "y": 22, "len": 8, "axis": "h"},
+        {"x": 18, "y": 22, "len": 37, "axis": "h"},
+        {"x": 57, "y": 22, "len": 22, "axis": "h"},
+        {"x": 1, "y": 30, "len": 11, "axis": "h"},
+        {"x": 14, "y": 30, "len": 31, "axis": "h"},
+        {"x": 47, "y": 30, "len": 22, "axis": "h"},
+        {"x": 71, "y": 30, "len": 8, "axis": "h"},
+        {"x": 40, "y": 1, "len": 9, "axis": "v"},
+        {"x": 40, "y": 12, "len": 10, "axis": "v"},
+        {"x": 29, "y": 30, "len": 19, "axis": "v"},
+        {"x": 56, "y": 30, "len": 9, "axis": "v"},
+        {"x": 56, "y": 41, "len": 8, "axis": "v"}
       ],
       "zones": [
-        {"id": "office", "name": "Office", "rects": [{"x": 1, "y": 1, "w": 38, "h": 20}], "access": "public", "light": 1, "roles": []},
-        {"id": "storage", "name": "Storage", "rects": [{"x": 40, "y": 1, "w": 39, "h": 20}], "access": "public", "light": 0, "roles": []},
-        {"id": "corridor", "name": "Corridor", "rects": [{"x": 1, "y": 22, "w": 78, "h": 7}], "access": "public", "light": 1, "roles": []},
-        {"id": "lounge", "name": "Lounge", "rects": [{"x": 1, "y": 30, "w": 27, "h": 19}], "access": "public", "light": 1, "roles": []},
-        {"id": "workshop", "name": "Workshop", "rects": [{"x": 29, "y": 30, "w": 26, "h": 19}], "access": "public", "light": 1, "roles": []},
+        {"id": "office", "name": "Office", "rects": [{"x": 1, "y": 1, "w": 39, "h": 21}], "access": "public", "light": 1, "roles": []},
+        {"id": "storage", "name": "Storage", "rects": [{"x": 40, "y": 1, "w": 39, "h": 21}], "access": "public", "light": 0, "roles": []},
+        {"id": "corridor", "name": "Corridor", "rects": [{"x": 1, "y": 22, "w": 78, "h": 8}], "access": "public", "light": 1, "roles": []},
+        {"id": "lounge", "name": "Lounge", "rects": [{"x": 1, "y": 30, "w": 28, "h": 19}], "access": "public", "light": 1, "roles": []},
+        {"id": "workshop", "name": "Workshop", "rects": [{"x": 29, "y": 30, "w": 27, "h": 19}], "access": "public", "light": 1, "roles": []},
         {"id": "vault", "name": "Vault", "rects": [{"x": 56, "y": 30, "w": 23, "h": 19}], "access": "restricted", "light": 1, "roles": ["guard", "captain"]}
       ],
       "entities": [
-        {"asset": "door.basic", "at": {"x": 17, "y": 21}, "rot": 90, "id": "door-office", "overrides": {"lockable.locked": true}},
+        {"asset": "door.basic", "at": {"x": 17, "y": 22}, "rot": 0, "id": "door-office", "overrides": {"lockable.locked": true}},
         {"asset": "crate.small", "at": {"x": 60, "y": 10}, "rot": 0, "id": "crate-storage"},
         {"asset": "guard.basic", "at": {"x": 5, "y": 25}, "rot": 0, "id": "guard-corridor", "overrides": {"routine.route": "r-corridor"}}
       ]

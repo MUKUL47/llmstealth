@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "npc.base",
+  "label": "NPC (abstract)",
+  "category": "character",
+  "components": {
+    "traits": {},
+    "routine": {},
+    "health": {},
+    "solid": { "blocks": "move", "shape": "circle", "radius": 77 }
+  },
+  "tags": ["npc"],
+  "editor": {
+    "palette": { "group": "NPCs", "order": 100 },
+    "footprint": { "w": 1, "h": 1 },
+    "rotatable": true,
+    "snap": "tile",
+    "placeable": false
+  }
+}

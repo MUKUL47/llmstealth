@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>harbour-4 sound preview</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --bg: #14161a; --panel: #1d2026; --line: #2c3038; --text: #d9dce2; --dim: #8b919c; --accent: #e0b44c; --on: #5fb38a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.4 system-ui, sans-serif; background: var(--bg); color: var(--text); }
+  header { padding: 16px 20px; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+  h1 { font-size: 17px; margin: 0 12px 0 0; font-weight: 600; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--dim); margin: 0 0 10px; font-weight: 600; }
+  main { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; padding: 16px 20px 40px; }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; }
+  .grid { display: flex; flex-wrap: wrap; gap: 6px; }
+  button { font: inherit; color: var(--text); background: #262a31; border: 1px solid #383d47; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.on { background: #24352c; border-color: var(--on); }
+  button small { display: block; color: var(--dim); font-size: 11px; }
+  label { color: var(--dim); display: inline-flex; gap: 6px; align-items: center; }
+  select, input[type=range] { accent-color: var(--accent); }
+  select { font: inherit; color: var(--text); background: #262a31; border: 1px solid #383d47; border-radius: 6px; padding: 4px 6px; }
+  table.steps { border-collapse: collapse; }
+  table.steps td, table.steps th { padding: 3px; text-align: left; font-weight: 500; color: var(--dim); }
+  .meter { height: 8px; background: #262a31; border-radius: 4px; overflow: hidden; margin-top: 8px; }
+  .meter > div { height: 100%; width: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .1s linear; }
+  #status { color: var(--dim); font-size: 12px; }
+  .hint { color: var(--dim); font-size: 12px; margin: 8px 0 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>harbour-4 sound preview</h1>
+  <button id="amb">Ambience: off</button>
+  <label>Where <select id="pos"></select></label>
+  <label><input type="checkbox" id="hidden"> In a cabinet</label>
+  <label>Volume <input type="range" id="vol" min="0" max="1" step="0.01" value="0.8"></label>
+  <span id="status">Loading...</span>
+</header>
+<main id="main">
+  <section>
+    <h2>Music and detection</h2>
+    <div class="grid">
+      <button id="music">Music: off</button>
+      <button id="ramp">A guard turns (stage ramp)</button>
+    </div>
+    <p class="hint">Tension <span id="tval">0.00</span> <span id="stage">unaware</span></p>
+    <div class="meter"><div id="tbar"></div></div>
+    <label style="margin-top:10px">Tension <input type="range" id="tension" min="0" max="1" step="0.01" value="0"></label>
+  </section>
+  <section>
+    <h2>Footsteps: gait x surface</h2>
+    <table class="steps" id="steps"></table>
+    <p class="hint">Six strides at sim speed. Surface comes from art tokens floors.byRoom (office carpet, corridor tile, server raised, storage and stair concrete).</p>
+  </section>
+</main>
+
+<script type="application/json" id="embedded">
+{"version":1,"id":"harbour-4","note":"Sound data for the prologue on harbour-4. Layer format is the one in packs/audio/SOUNDS.md (osc/noise layers, env, filter, ranges as [min,max]); extensions are listed in content/audio/SOUND.md. Everything is synthesized in Web Audio; no samples.","buses":{"note":"Gains in dB under master. Stingers sit on their own bus so the mix rules can cap them.","master":0,"ambience":-14,"music":-16,"foley":-6,"sfx":-6,"stinger":-10,"ui":-10},"rules":{"seedNote":"rng per play = mulberry32(recipe.seed * 7919 + playIndex). Presentation only, never in the sim hash.","stingers":{"highestOnly":true,"minGapSec":1.5,"mergeSec":5,"noRepeatSameStageSec":6,"maxLenSec":0.7,"bandHz":[500,2600],"duckMusicDb":-5,"duckAmbienceDb":0,"duckFoleyDb":0},"duck":[{"on":"spot","bus":"ambience","db":-4,"sec":1.5},{"on":"caught","bus":"ambience","db":-10,"sec":3},{"on":"item_picked","when":{"item":"stub-book"},"bus":"music","db":-8,"sec":2.5}],"hidden":{"note":"While the player is inside a hiding spot (hid .. unhid).","lowpassHz":900,"buses":["ambience","music","sfx","foley"],"gainDb":-3,"glideSec":0.25},"spatial":{"unitsPerTile":256,"refTiles":1.5,"maxTiles":14,"rolloff":"inverse","panWidthTiles":8,"occlusion":{"note":"Source in another zone and no open door between: lowpass and quieter.","lowpassHz":800,"gainDb":-8}}},"tension":{"note":"Music tension 0..1 from the highest detection stage of all observers; floors hold for holdSec after the stage drops.","byStage":{"unaware":0,"curious":0.2,"suspicious":0.42,"alerting":0.66,"spotted":0.9},"holdSec":{"curious":3,"suspicious":6,"alerting":8,"spotted":12},"caught":1},"footsteps":{"note":"No footstep event in the sim. The listener emits one per stride from the player's (and audible guards') distance travelled and actions mode. Surface = art tokens floors.byRoom[zone.kind].","strideUnits":{"sneak":141,"walk":179,"run":243},"gaits":{"sneak":"foot.sneak","walk":"foot.walk","run":"foot.run"},"surfaceGain":{"sneak":0.5,"walk":0.8,"run":1},"fallbackSurface":"tile","surfaces":{"carpet":{"gain":0.55,"pitchSemis":-1,"filter":{"type":"lowpass","freq":900},"layers":[{"type":"noise","noise":"pink","gain":[0.06,0.1],"env":{"a":0.01,"d":[0.06,0.09],"r":0.02},"filter":{"type":"bandpass","freq":[500,700],"q":0.8}}]},"tile":{"gain":0.9,"pitchSemis":0,"layers":[{"type":"noise","noise":"white","gain":[0.08,0.14],"delay":[0,0.01],"env":{"a":0.001,"d":[0.012,0.02],"r":0.005},"filter":{"type":"highpass","freq":[3200,4200]}}]},"raised":{"gain":0.85,"pitchSemis":0,"layers":[{"type":"osc","wave":"sine","freq":[210,250],"freqEnd":170,"gain":[0.18,0.26],"env":{"a":0.002,"d":[0.1,0.14],"r":0.03}},{"type":"noise","noise":"pink","gain":[0.08,0.12],"env":{"a":0.002,"d":0.09,"r":0.02},"filter":{"type":"bandpass","freq":[300,360],"q":4}}]},"concrete":{"gain":1,"pitchSemis":1,"echoSend":0.25,"layers":[{"type":"noise","noise":"white","gain":[0.06,0.1],"env":{"a":0.001,"d":[0.025,0.04],"r":0.01},"filter":{"type":"bandpass","freq":[1600,2100],"q":1.5}}]}},"guards":{"note":"Guard boots: same composer, heavier and lower, spatial; only within maxTiles.","pitchSemis":-3,"gain":1.15,"gait":"walk","maxTiles":9}},"rooms":{"note":"Echo send per zone kind for every positional sound in it (the fire stair is the cold, echoing one).","office":{"echoSend":0},"corridor":{"echoSend":0.05},"server":{"echoSend":0.02},"lounge":{"echoSend":0.03},"storage":{"echoSend":0.08},"stairwell":{"echoSend":0.45},"echo":{"delay":0.21,"feedback":0.52,"lowpassHz":1900,"highpassHz":220}},"events":{"door_opened":[{"play":"door.open","at":"door"}],"door_closed":[{"play":"door.close","at":"door"}],"door_locked":[{"play":"door.locked","at":"door"}],"door_unlocked":[{"play":"door.unlocked","at":"door"}],"door_refused":[{"play":"door.refused","at":"door"}],"item_picked":[{"when":{"item":"stub-book"},"play":"item.pickup.book"},{"when":{"kind":"key"},"play":"item.pickup.keycard"},{"play":"item.pickup"}],"lights_switched":[{"when":{"on":true},"play":"lights.on","at":"switch"},{"when":{"on":false},"play":"lights.off","at":"switch"}],"hid":[{"play":"cabinet.hide","mix":"hidden.on"}],"unhid":[{"play":"cabinet.leave","mix":"hidden.off"}],"interact":[{"when":{"verb":"read","targetAsset":"terminal.basic"},"play":"terminal.read","at":"target"}],"exit_reached":[{"play":"exit.release","at":"actor","music":"stop"}],"exit_denied":[{"play":"exit.denied","at":"actor"}],"sight":[{"play":"sting.curious","stage":"curious","at":"observer"}],"notice":[{"play":"sting.suspicious","stage":"suspicious","at":"observer"}],"~stage":[{"when":{"to":"alerting"},"play":"sting.alerting","stage":"alerting","at":"observer"}],"spot":[{"play":"sting.spotted","stage":"spotted","at":"observer"}],"disguise_blown":[{"play":"sting.spotted","stage":"spotted","at":"observer"}],"witness":[{"play":"sting.witness","at":"observer"}],"lost_sight":[{"play":"sting.lost","at":"observer"}],"call":[{"play":"radio.call","at":"npc"}],"caught":[{"play":"sting.caught","music":"caught"}]},"sounds":{"foot.sneak":{"category":"foley","seed":11,"description":"Rolled heel-to-toe step, barely there.","gain":[0.7,0.9],"pitchSemis":[-1.5,1.5],"maxVoices":3,"layers":[{"type":"noise","noise":"brown","gain":[0.25,0.35],"env":{"a":0.012,"d":[0.08,0.11],"r":0.03},"filter":{"type":"lowpass","freq":[350,450],"freqEnd":180}},{"type":"osc","wave":"sine","freq":[65,80],"freqEnd":45,"gain":[0.12,0.18],"env":{"a":0.01,"d":0.08,"r":0.02}}]},"foot.walk":{"category":"foley","seed":12,"description":"Soft shoe step.","gain":[0.8,1],"pitchSemis":[-2,2],"maxVoices":4,"layers":[{"type":"noise","noise":"brown","gain":[0.5,0.7],"pan":[-0.08,0.08],"env":{"a":0.002,"d":[0.05,0.08],"r":0.02},"filter":{"type":"lowpass","freq":[500,800],"freqEnd":200}},{"type":"osc","wave":"sine","freq":[90,120],"freqEnd":50,"gain":[0.45,0.6],"env":{"a":0.001,"d":0.07,"r":0.02}}]},"foot.run":{"category":"foley","seed":13,"description":"Hard, quick step with a scuff.","gain":[0.9,1.05],"pitchSemis":[-1,2.5],"maxVoices":4,"layers":[{"type":"noise","noise":"brown","gain":[0.7,0.9],"env":{"a":0.001,"d":[0.05,0.07],"r":0.02},"filter":{"type":"lowpass","freq":[1000,1400],"freqEnd":280}},{"type":"osc","wave":"sine","freq":[110,135],"freqEnd":50,"gain":[0.7,0.85],"env":{"a":0.001,"d":0.06,"r":0.02}},{"type":"noise","noise":"pink","gain":[0.08,0.14],"delay":[0.02,0.04],"env":{"a":0.01,"d":[0.05,0.08],"r":0.02},"filter":{"type":"bandpass","freq":[1500,2200],"q":1.2}}]},"door.open":{"category":"foley","seed":21,"description":"Office door: latch, then a short air swing.","gain":[0.85,1],"pitchSemis":[-1,1],"layers":[{"type":"noise","noise":"white","gain":0.3,"env":{"a":0.001,"d":0.022,"r":0.008},"filter":{"type":"bandpass","freq":[2300,2800],"q":3}},{"type":"osc","wave":"square","freq":1150,"freqEnd":800,"gain":0.04,"env":{"a":0.001,"d":0.016,"r":0.005},"filter":{"type":"lowpass","freq":2500}},{"type":"noise","noise":"pink","gain":[0.12,0.17],"delay":0.05,"env":{"a":0.08,"d":0.32,"r":0.06},"filter":{"type":"bandpass","freq":380,"freqEnd":720,"q":0.9}}]},"door.close":{"category":"foley","seed":22,"description":"Air swing, soft thud, latch.","gain":[0.85,1],"pitchSemis":[-1,1],"layers":[{"type":"noise","noise":"pink","gain":0.12,"env":{"a":0.08,"d":0.16,"r":0.03},"filter":{"type":"lowpass","freq":600}},{"type":"osc","wave":"sine","freq":[85,95],"freqEnd":52,"gain":0.5,"delay":0.18,"env":{"a":0.002,"d":0.12,"r":0.03}},{"type":"noise","noise":"white","gain":0.22,"delay":0.19,"env":{"a":0.001,"d":0.02,"r":0.006},"filter":{"type":"bandpass","freq":2400,"q":3}}]},"door.locked":{"category":"foley","seed":23,"description":"Handle tried against a locked latch: short rattle.","gain":0.9,"cooldown":0.4,"layers":[{"type":"noise","noise":"white","gain":0.28,"env":{"a":0.001,"d":0.025,"r":0.006},"filter":{"type":"bandpass","freq":[1300,1700],"q":4},"repeat":{"count":[3,4],"interval":[0.06,0.09],"decay":0.8}},{"type":"osc","wave":"sine","freq":[170,190],"gain":0.18,"env":{"a":0.001,"d":0.03,"r":0.01},"repeat":{"count":[3,4],"interval":[0.06,0.09],"decay":0.8}}]},"door.unlocked":{"category":"foley","seed":24,"description":"Card reader: two soft rising chirps, then the solenoid clack.","gain":0.9,"layers":[{"type":"osc","wave":"sine","freq":1568,"gain":0.14,"env":{"a":0.003,"d":0.06,"r":0.01}},{"type":"osc","wave":"sine","freq":2093,"gain":0.14,"delay":0.08,"env":{"a":0.003,"d":0.09,"r":0.02}},{"type":"noise","noise":"white","gain":0.32,"delay":0.21,"env":{"a":0.001,"d":0.03,"r":0.008},"filter":{"type":"bandpass","freq":900,"q":2}},{"type":"osc","wave":"sine","freq":140,"freqEnd":90,"gain":0.3,"delay":0.21,"env":{"a":0.001,"d":0.05,"r":0.01}}]},"door.refused":{"category":"foley","seed":25,"description":"Door bumps a body in the frame.","gain":0.8,"cooldown":0.5,"layers":[{"type":"osc","wave":"sine","freq":[110,130],"freqEnd":70,"gain":0.35,"env":{"a":0.002,"d":0.1,"r":0.02}},{"type":"noise","noise":"pink","gain":0.1,"env":{"a":0.002,"d":0.08,"r":0.02},"filter":{"type":"lowpass","freq":500}}]},"item.pickup":{"category":"foley","seed":31,"description":"Generic: something lifted and pocketed.","gain":0.8,"pitchSemis":[-1,1],"layers":[{"type":"noise","noise":"white","gain":0.18,"env":{"a":0.001,"d":0.012,"r":0.004},"filter":{"type":"highpass","freq":3000}},{"type":"noise","noise":"pink","gain":0.1,"delay":0.03,"env":{"a":0.02,"d":0.14,"r":0.03},"filter":{"type":"bandpass","freq":2000,"q":0.8}}]},"item.pickup.keycard":{"category":"foley","seed":32,"description":"Plastic card flicked off a desk.","gain":0.85,"pitchSemis":[-0.5,0.5],"layers":[{"type":"noise","noise":"white","gain":0.3,"env":{"a":0.001,"d":0.01,"r":0.004},"filter":{"type":"bandpass","freq":4200,"q":2}},{"type":"noise","noise":"white","gain":0.14,"delay":0.05,"env":{"a":0.001,"d":0.01,"r":0.004},"filter":{"type":"bandpass","freq":3600,"q":2}},{"type":"osc","wave":"triangle","freq":2600,"gain":0.035,"env":{"a":0.001,"d":0.025,"r":0.005}}]},"item.pickup.book":{"category":"foley","seed":33,"description":"Carbon stub book: a quick riffle of thin pages and one held breath of a tone.","gain":0.9,"layers":[{"type":"noise","noise":"white","gain":0.15,"env":{"a":0.001,"d":0.012,"r":0.004},"filter":{"type":"bandpass","freq":[2600,3400],"q":1},"repeat":{"count":[7,9],"interval":[0.018,0.03],"decay":0.9}},{"type":"noise","noise":"pink","gain":0.1,"delay":0.22,"env":{"a":0.05,"d":0.3,"r":0.05},"filter":{"type":"lowpass","freq":1200}},{"type":"osc","wave":"sine","freq":293.66,"gain":0.05,"delay":0.15,"env":{"a":0.4,"d":1.2,"r":0.3}},{"type":"osc","wave":"sine","freq":440,"gain":0.025,"delay":0.35,"env":{"a":0.4,"d":1,"r":0.3}}]},"lights.on":{"category":"sfx","seed":41,"description":"Rocker switch, starter ticks, then the tubes settle into a hum.","gain":0.9,"layers":[{"type":"noise","noise":"white","gain":0.3,"env":{"a":0.001,"d":0.012,"r":0.004},"filter":{"type":"bandpass","freq":2800,"q":2}},{"type":"osc","wave":"sine","freq":420,"gain":0.12,"env":{"a":0.001,"d":0.012,"r":0.004}},{"type":"noise","noise":"white","gain":0.08,"delay":0.12,"env":{"a":0.001,"d":0.008,"r":0.003},"filter":{"type":"highpass","freq":2000},"repeat":{"count":[2,3],"interval":[0.07,0.15],"decay":0.9}},{"type":"osc","wave":"sawtooth","freq":100,"gain":0.05,"delay":0.32,"env":{"a":0.15,"d":0.6,"s":0.2,"hold":0.2,"r":0.4},"filter":{"type":"bandpass","freq":200,"q":2}},{"type":"osc","wave":"sine","freq":2200,"gain":0.02,"delay":0.36,"env":{"a":0.002,"d":0.05,"r":0.01}}]},"lights.off":{"category":"sfx","seed":42,"description":"Rocker switch, the hum sags away.","gain":0.9,"layers":[{"type":"noise","noise":"white","gain":0.3,"env":{"a":0.001,"d":0.012,"r":0.004},"filter":{"type":"bandpass","freq":2600,"q":2}},{"type":"osc","wave":"sine","freq":380,"gain":0.12,"env":{"a":0.001,"d":0.012,"r":0.004}},{"type":"osc","wave":"sawtooth","freq":100,"freqEnd":55,"gain":0.06,"delay":0.02,"env":{"a":0.005,"d":0.5,"r":0.1},"filter":{"type":"lowpass","freq":320}}]},"cabinet.hide":{"category":"foley","seed":51,"description":"Steel cabinet pulled shut from inside: a short ring and a latch.","gain":0.9,"layers":[{"type":"noise","noise":"white","gain":0.16,"env":{"a":0.002,"d":0.25,"r":0.05},"filter":{"type":"bandpass","freq":[1000,1200],"q":6}},{"type":"osc","wave":"sine","freq":[150,170],"freqEnd":110,"gain":0.4,"env":{"a":0.002,"d":0.15,"r":0.03}},{"type":"noise","noise":"white","gain":0.2,"delay":0.24,"env":{"a":0.001,"d":0.018,"r":0.005},"filter":{"type":"bandpass","freq":2600,"q":3}}]},"cabinet.leave":{"category":"foley","seed":52,"description":"Latch, then a thin hinge creak.","gain":0.85,"layers":[{"type":"noise","noise":"white","gain":0.2,"env":{"a":0.001,"d":0.018,"r":0.005},"filter":{"type":"bandpass","freq":2500,"q":3}},{"type":"osc","wave":"sawtooth","freq":[290,320],"freqEnd":240,"gain":0.035,"delay":0.05,"env":{"a":0.03,"d":0.3,"r":0.05},"filter":{"type":"bandpass","freq":800,"q":8},"am":{"rate":[22,30],"depth":0.6}}]},"terminal.read":{"category":"sfx","seed":61,"description":"A few key taps and one soft terminal beep.","gain":0.85,"layers":[{"type":"noise","noise":"white","gain":0.12,"env":{"a":0.001,"d":0.01,"r":0.004},"filter":{"type":"highpass","freq":3000},"repeat":{"count":[4,6],"interval":[0.06,0.1],"decay":0.95}},{"type":"osc","wave":"square","freq":1046.5,"gain":0.03,"delay":0.45,"env":{"a":0.002,"d":0.07,"r":0.01},"filter":{"type":"lowpass","freq":2800}}]},"exit.release":{"category":"sfx","seed":71,"description":"Fire stair push bar: a cold clunk, the heavy door swings, stairwell air and a long echo.","gain":1,"fx":{"echo":{"send":0.6,"delay":0.23,"feedback":0.55,"lowpassHz":1700,"tailSec":3}},"layers":[{"type":"osc","wave":"sine","freq":115,"freqEnd":58,"gain":0.6,"env":{"a":0.001,"d":0.22,"r":0.04}},{"type":"noise","noise":"white","gain":0.4,"env":{"a":0.001,"d":0.05,"r":0.01},"filter":{"type":"bandpass","freq":1400,"q":2}},{"type":"noise","noise":"pink","gain":0.2,"delay":0.1,"env":{"a":0.06,"d":0.8,"r":0.15},"filter":{"type":"bandpass","freq":320,"freqEnd":150,"q":1.2}},{"type":"noise","noise":"brown","gain":0.22,"delay":0.15,"env":{"a":0.3,"d":1.5,"r":0.4},"filter":{"type":"lowpass","freq":420}}]},"exit.denied":{"category":"sfx","seed":72,"description":"Push bar knocked twice; not yet (no book).","gain":0.85,"cooldown":1,"layers":[{"type":"osc","wave":"sine","freq":125,"freqEnd":90,"gain":0.35,"env":{"a":0.001,"d":0.08,"r":0.02},"repeat":{"count":2,"interval":0.12,"decay":0.8}},{"type":"osc","wave":"triangle","freq":220,"freqEnd":196,"gain":0.05,"delay":0.25,"env":{"a":0.01,"d":0.25,"r":0.05}}]},"sting.curious":{"category":"stinger","seed":81,"description":"Curious: one small high glint, like a pin dropping in the next room.","gain":0.8,"cooldown":1.5,"layers":[{"type":"osc","wave":"sine","freq":1318.5,"gain":0.07,"env":{"a":0.004,"d":0.16,"r":0.03}},{"type":"osc","wave":"sine","freq":1975.5,"gain":0.02,"env":{"a":0.004,"d":0.08,"r":0.02}}]},"sting.suspicious":{"category":"stinger","seed":82,"description":"Suspicious: two soft notes rising a minor third, a question.","gain":0.85,"cooldown":2,"layers":[{"type":"osc","wave":"triangle","freq":587.33,"gain":0.12,"env":{"a":0.006,"d":0.12,"r":0.03},"filter":{"type":"lowpass","freq":3000}},{"type":"osc","wave":"triangle","freq":698.46,"gain":0.12,"delay":0.13,"env":{"a":0.006,"d":0.24,"r":0.05},"filter":{"type":"lowpass","freq":3000}}]},"sting.alerting":{"category":"stinger","seed":83,"description":"Alerting: three quick tight pulses over a low swell. A guard has turned.","gain":0.9,"cooldown":2,"layers":[{"type":"osc","wave":"triangle","freq":740,"gain":0.11,"env":{"a":0.003,"d":0.06,"r":0.015},"filter":{"type":"lowpass","freq":2600},"repeat":{"count":3,"interval":0.11,"decay":1.12}},{"type":"osc","wave":"sine","freq":73.4,"gain":0.22,"env":{"a":0.04,"d":0.42,"r":0.1}}]},"sting.spotted":{"category":"stinger","seed":84,"description":"Spotted: a short clashing pair over a sub drop. Under 0.6 s, sits above the footsteps.","gain":0.9,"cooldown":1,"layers":[{"type":"osc","wave":"sawtooth","freq":587.33,"freqEnd":575,"gain":0.14,"env":{"a":0.003,"d":0.32,"s":0.1,"hold":0.05,"r":0.12},"filter":{"type":"lowpass","freq":3000,"freqEnd":600,"q":1.5}},{"type":"osc","wave":"sawtooth","freq":622.25,"freqEnd":610,"detune":6,"gain":0.14,"env":{"a":0.003,"d":0.32,"s":0.1,"hold":0.05,"r":0.12},"filter":{"type":"lowpass","freq":3000,"freqEnd":600,"q":1.5}},{"type":"osc","wave":"sine","freq":98,"freqEnd":45,"gain":0.45,"env":{"a":0.002,"d":0.34,"r":0.08}},{"type":"noise","noise":"white","gain":0.07,"env":{"a":0.001,"d":0.06,"r":0.02},"filter":{"type":"highpass","freq":4000}}]},"sting.caught":{"category":"stinger","seed":85,"description":"Caught: the clash again, lower, sinking.","gain":1,"cooldown":3,"layers":[{"type":"osc","wave":"sawtooth","freq":293.66,"freqEnd":220,"gain":0.16,"env":{"a":0.005,"d":0.6,"s":0.2,"hold":0.3,"r":0.4},"filter":{"type":"lowpass","freq":2200,"freqEnd":400,"q":1.2}},{"type":"osc","wave":"sawtooth","freq":311.13,"freqEnd":233,"gain":0.16,"env":{"a":0.005,"d":0.6,"s":0.2,"hold":0.3,"r":0.4},"filter":{"type":"lowpass","freq":2200,"freqEnd":400,"q":1.2}},{"type":"osc","wave":"sine","freq":80,"freqEnd":36,"gain":0.55,"env":{"a":0.002,"d":0.9,"r":0.2}}]},"sting.lost":{"category":"stinger","seed":86,"description":"Lost sight: one quiet falling note, a breath out.","gain":0.7,"cooldown":3,"layers":[{"type":"osc","wave":"sine","freq":880,"freqEnd":660,"gain":0.04,"env":{"a":0.02,"d":0.3,"r":0.06}}]},"sting.witness":{"category":"stinger","seed":87,"description":"A civilian sees you: a sharp intake of air and a high note.","gain":0.85,"cooldown":3,"layers":[{"type":"noise","noise":"pink","gain":0.1,"env":{"a":0.06,"d":0.22,"r":0.04},"filter":{"type":"bandpass","freq":1400,"freqEnd":2300,"q":2}},{"type":"osc","wave":"triangle","freq":784,"gain":0.06,"delay":0.08,"env":{"a":0.005,"d":0.14,"r":0.03}}]},"radio.call":{"category":"sfx","seed":91,"description":"Guard radio: key-up chirp and a burst of band-limited static.","gain":0.8,"cooldown":1,"layers":[{"type":"osc","wave":"square","freq":1800,"gain":0.04,"env":{"a":0.002,"d":0.04,"r":0.01},"filter":{"type":"bandpass","freq":1800,"q":2}},{"type":"noise","noise":"white","gain":0.06,"delay":0.05,"env":{"a":0.01,"d":0.3,"r":0.05},"filter":[{"type":"bandpass","freq":2200,"q":1},{"type":"highpass","freq":600}],"am":{"rate":[24,34],"depth":0.7}}]}},"ambience":{"note":"Continuous loops. emitter: global | zone (full inside, falls off outside over fadeTiles) | point (tile coords, radius tiles). follows: a light entity whose on/flicker gates the loop. roomGain scales a global bed by zone kind.","amb.air":{"label":"Air handling","emitter":{"kind":"global"},"roomGain":{"office":0.9,"corridor":1,"server":0.5,"lounge":0.8,"storage":0.7,"stairwell":0.15},"voices":[{"type":"noise","noise":"brown","gain":0.35,"filter":{"type":"lowpass","freq":260}},{"type":"noise","noise":"pink","gain":0.05,"filter":{"type":"bandpass","freq":900,"q":0.6},"lfo":[{"target":"gain","rate":0.05,"depth":0.4}]},{"type":"osc","wave":"sine","freq":55,"gain":0.03,"lfo":[{"target":"gain","rate":0.11,"depth":0.3}]}]},"amb.tube.lamp-4":{"label":"Buzzing tube over the west desks (lamp-4)","emitter":{"kind":"point","at":{"x":5.5,"y":6.5},"radius":4},"follows":"lamp-4","voices":[{"type":"osc","wave":"sawtooth","freq":100,"gain":0.05,"filter":{"type":"bandpass","freq":200,"q":3},"lfo":[{"target":"gain","rate":0.73,"depth":0.3},{"target":"gain","rate":3.7,"depth":0.15}]},{"type":"osc","wave":"sine","freq":200,"gain":0.03,"lfo":[{"target":"gain","rate":0.73,"depth":0.3}]},{"type":"noise","noise":"white","gain":0.008,"filter":{"type":"bandpass","freq":6000,"q":8}}]},"amb.tube.lamp-11":{"label":"Dying tube in storage (lamp-11)","emitter":{"kind":"point","at":{"x":13.5,"y":12.5},"radius":3.5},"follows":"lamp-11","voices":[{"type":"osc","wave":"sawtooth","freq":100,"gain":0.03,"filter":{"type":"bandpass","freq":200,"q":3},"lfo":[{"target":"gain","rate":1.3,"depth":0.9,"wave":"square"}]},{"type":"noise","noise":"white","gain":0.015,"filter":{"type":"bandpass","freq":3000,"q":3},"lfo":[{"target":"gain","rate":1.3,"depth":0.95,"wave":"square"},{"target":"gain","rate":7.9,"depth":0.6,"wave":"square"}]}]},"amb.server":{"label":"Server room hum (a semitone above the tube)","emitter":{"kind":"zone","zone":"server","fadeTiles":3},"voices":[{"type":"osc","wave":"sawtooth","freq":105.95,"gain":0.045,"filter":{"type":"lowpass","freq":400}},{"type":"osc","wave":"sine","freq":211.9,"gain":0.02},{"type":"noise","noise":"pink","gain":0.08,"filter":{"type":"bandpass","freq":1600,"q":0.8}},{"type":"noise","noise":"white","gain":0.006,"filter":{"type":"bandpass","freq":7200,"q":10},"lfo":[{"target":"gain","rate":0.21,"depth":0.5}]}]},"amb.stair":{"label":"Fire stair: cold draught down a hollow shaft","emitter":{"kind":"zone","zone":"fire-stair","fadeTiles":2},"voices":[{"type":"noise","noise":"brown","gain":0.3,"filter":{"type":"lowpass","freq":180},"lfo":[{"target":"gain","rate":0.04,"depth":0.5}]},{"type":"noise","noise":"pink","gain":0.03,"filter":{"type":"bandpass","freq":420,"q":6}},{"type":"noise","noise":"pink","gain":0.015,"filter":{"type":"bandpass","freq":630,"q":8},"lfo":[{"target":"gain","rate":0.07,"depth":0.6}]}]},"amb.headphones":{"label":"Noor's headphones leaking a tinny beat (civ-break)","emitter":{"kind":"point","at":{"x":7.5,"y":12.5},"radius":2.5},"follows":"civ-break","voices":[{"type":"noise","noise":"white","gain":0.012,"filter":{"type":"highpass","freq":5500},"lfo":[{"target":"gain","rate":4,"depth":1,"wave":"square"}]},{"type":"osc","wave":"square","freq":659.25,"gain":0.004,"filter":{"type":"bandpass","freq":3000,"q":4},"lfo":[{"target":"gain","rate":1,"depth":1,"wave":"square"}]}]}},"music":{"prologue.harbour4":{"note":"Same format as packs/audio/music/stealth.main.json. D dorian, open fifths. At tension 0 it is nearly silent so the ambience carries the night; each detection stage brings in one layer.","bpm":[66,124],"root":50,"scale":[0,2,3,5,7,9,10],"progression":[0,0,3,4],"riseRate":0.7,"fallRate":0.06,"layers":[{"id":"night","kind":"pad","chord":[0,4],"octave":0,"gain":0.7,"velocity":0.5,"fade":[[0,0.45],[0.3,0.6],[0.66,0.3],[1,0.15]],"voice":[{"type":"osc","wave":"triangle","freq":"note","detune":-6,"gain":0.1,"env":{"a":2,"d":0.5,"s":0.8,"hold":"dur","r":1.6},"filter":{"type":"lowpass","freq":520}},{"type":"osc","wave":"sine","freq":"note","detune":6,"gain":0.1,"env":{"a":2,"d":0.5,"s":0.8,"hold":"dur","r":1.6}}]},{"id":"glass","kind":"steps","octave":2,"gain":0.6,"velocity":0.6,"pattern":[null,null,null,null,null,null,4,null,null,null,null,null,null,null,null,null],"fade":[[0,1],[0.2,0.6],[0.4,0]],"voice":[{"type":"osc","wave":"sine","freq":"note","fm":{"ratio":3.5,"depth":70},"gain":0.08,"env":{"a":0.004,"d":1.8,"r":0.4}}]},{"id":"turn","kind":"pad","chord":[0],"octave":-1,"gain":0.9,"velocity":0.7,"fade":[[0.1,0],[0.2,1],[0.66,0.8],[1,0.5]],"voice":[{"type":"osc","wave":"sawtooth","freq":"note","gain":0.09,"env":{"a":1.2,"d":0.4,"s":0.85,"hold":"dur","r":1},"filter":{"type":"lowpass","freq":240,"q":2}}]},{"id":"clock","kind":"steps","drum":true,"gain":0.7,"pattern":[1,null,null,null,{"v":0.7},null,null,null,1,null,null,null,{"v":0.7},null,null,null],"fade":[[0.3,0],[0.42,1],[0.9,0.7],[1,0.4]],"voice":[{"type":"osc","wave":"sine","freq":1750,"gain":0.05,"env":{"a":0.001,"d":0.025,"r":0.008}},{"type":"noise","noise":"white","gain":0.05,"env":{"a":0.001,"d":0.012,"r":0.004},"filter":{"type":"bandpass","freq":3200,"q":3}}]},{"id":"pulse","kind":"steps","drum":true,"gain":0.9,"pattern":[1,null,null,{"v":0.55},null,null,null,null,1,null,null,{"v":0.55},null,null,null,null],"fade":[[0.55,0],[0.66,1],[1,0.8]],"voice":[{"type":"osc","wave":"sine","freq":60,"freqEnd":40,"gain":0.6,"env":{"a":0.003,"d":0.18,"r":0.04}}]},{"id":"bass","kind":"steps","octave":-1,"gain":0.9,"pattern":[0,null,0,null,0,null,0,1,0,null,0,null,0,null,4,null],"fade":[[0.8,0],[0.9,1],[1,1]],"voice":[{"type":"osc","wave":"sawtooth","freq":"note","gain":0.22,"env":{"a":0.003,"d":0.14,"r":0.03},"filter":{"type":"lowpass","freq":650,"q":3}}]},{"id":"hit","kind":"steps","drum":true,"gain":0.9,"pattern":[1,null,null,null,null,null,1,null,null,null,1,null,null,null,null,null],"fade":[[0.8,0],[0.9,1],[1,1]],"voice":[{"type":"osc","wave":"sine","freq":140,"freqEnd":42,"gain":0.7,"env":{"a":0.001,"d":0.16,"r":0.03}},{"type":"noise","noise":"white","gain":0.06,"env":{"a":0.001,"d":0.05,"r":0.01},"filter":{"type":"bandpass","freq":1800,"q":1}}]}]}}}
+</script>
+<script>
+"use strict";
+// Preview-only zone rects, copied from game/maps/harbour-4.json, so the page can place the listener.
+const ZONES = [
+  { id: "open-plan", kind: "office", x: 0, y: 0, w: 14, h: 9 }, { id: "manager", kind: "office", x: 14, y: 0, w: 10, h: 6 },
+  { id: "corridor", kind: "corridor", x: 0, y: 9, w: 14, h: 2 }, { id: "hall", kind: "corridor", x: 14, y: 6, w: 5, h: 5 },
+  { id: "server", kind: "server", x: 19, y: 6, w: 5, h: 5 }, { id: "break-room", kind: "lounge", x: 0, y: 11, w: 9, h: 5 },
+  { id: "storage", kind: "storage", x: 9, y: 11, w: 6, h: 5 }, { id: "fire-stair", kind: "stairwell", x: 15, y: 11, w: 9, h: 5 },
+];
+const POSITIONS = [
+  ["Under lamp-4 (west desks)", 5.5, 6.5], ["Open plan, east desks", 11, 3], ["Corridor", 7, 10], ["Hall", 16.5, 8.5],
+  ["Server room", 21.5, 8.5], ["Manager's office (dark)", 19, 3], ["Break room, near Noor", 6.5, 13], ["Storage", 12, 13.5], ["Fire stair", 20, 13.5],
+];
+const SPEED = { sneak: 8, walk: 31, run: 51 }; // units per tick at 20 Hz, from DETECTION.md motion table
+const SURFACE_BY_KIND = { office: "carpet", corridor: "tile", server: "raised", lounge: "tile", storage: "concrete", stairwell: "concrete" };
+
+let DATA = null, ctx = null, buses = null, echoBus = null;
+const playCount = {};
+const $ = (id) => document.getElementById(id);
+const dbToGain = (db) => 10 ** (db / 20);
+const resolve = (v, rng) => (Array.isArray(v) ? v[0] + (v[1] - v[0]) * rng() : v);
+function mulberry32(a) {
+  return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
+async function load() {
+  if (location.protocol === "file:") return JSON.parse($("embedded").textContent);
+  try {
+    const r = await fetch("./sounds.json", { cache: "no-store" });
+    if (r.ok) return await r.json();
+  } catch { /* server without sounds.json: the embedded copy is used */ }
+  return JSON.parse($("embedded").textContent);
+}
+
+// ---------- audio graph ----------
+function ensureCtx() {
+  if (ctx) { if (ctx.state === "suspended") ctx.resume(); return ctx; }
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const master = ctx.createGain();
+  master.gain.value = +$("vol").value;
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -10; comp.ratio.value = 4;
+  master.connect(comp).connect(ctx.destination);
+  buses = { master };
+  for (const name of ["ambience", "music", "foley", "sfx", "stinger", "ui"]) {
+    const g = ctx.createGain(); g.gain.value = dbToGain(DATA.buses[name] ?? 0);
+    const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 20000;
+    g.connect(lp).connect(master);
+    buses[name] = g; buses[name + ".lp"] = lp;
+  }
+  const e = DATA.rooms.echo;
+  echoBus = makeEcho(e.delay, e.feedback, e.lowpassHz, buses.sfx, e.highpassHz);
+  applyHidden();
+  return ctx;
+}
+
+function makeEcho(delay, feedback, lowpassHz, out, highpassHz) {
+  const input = ctx.createGain();
+  const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = highpassHz ?? 150;
+  const d = ctx.createDelay(2); d.delayTime.value = delay;
+  const fb = ctx.createGain(); fb.gain.value = feedback;
+  const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = lowpassHz;
+  input.connect(hp).connect(d); d.connect(lp).connect(fb).connect(d); lp.connect(out);
+  return { input, nodes: [input, hp, d, fb, lp] };
+}
+
+const noiseCache = {};
+function noiseBuffer(kind) {
+  if (noiseCache[kind]) return noiseCache[kind];
+  const len = ctx.sampleRate * 2, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+  let s = 1234567;
+  const white = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296) * 2 - 1;
+  let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0, last = 0;
+  for (let i = 0; i < len; i++) {
+    const w = white();
+    if (kind === "white") d[i] = w;
+    else if (kind === "pink") {
+      b0 = 0.99886 * b0 + w * 0.0555179; b1 = 0.99332 * b1 + w * 0.0750759; b2 = 0.969 * b2 + w * 0.153852;
+      b3 = 0.8665 * b3 + w * 0.3104856; b4 = 0.55 * b4 + w * 0.5329522; b5 = -0.7616 * b5 - w * 0.016898;
+      d[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.11; b6 = w * 0.115926;
+    } else { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; }
+  }
+  return (noiseCache[kind] = buf);
+}
+
+function ramp(param, curve, from, to, t0, t1) {
+  param.setValueAtTime(from, t0);
+  if (curve === "lin" || from <= 0 || to <= 0) param.linearRampToValueAtTime(to, t1);
+  else param.exponentialRampToValueAtTime(to, t1);
+}
+
+function chainFilters(node, filters, at, end, rng = Math.random) {
+  for (const f of [].concat(filters || [])) {
+    const bq = ctx.createBiquadFilter(); bq.type = f.type;
+    const f0 = resolve(f.freq, rng);
+    bq.Q.setValueAtTime(resolve(f.q ?? 0.7, rng), at);
+    if (f.freqEnd !== undefined && end !== undefined) ramp(bq.frequency, "exp", f0, resolve(f.freqEnd, rng), at, end);
+    else bq.frequency.setValueAtTime(f0, at);
+    node.connect(bq); node = bq;
+  }
+  return node;
+}
+
+function playLayer(out, l, at, rng, o) {
+  const env = { a: 0.005, d: 0.1, s: 0, hold: 0, r: 0.02, ...l.env };
+  const a = resolve(env.a, rng), d = resolve(env.d, rng), s = resolve(env.s, rng), r = resolve(env.r, rng);
+  const hold = env.hold === "dur" ? Math.max(0, (o.dur ?? 0) - a - d - r) : resolve(env.hold, rng);
+  const end = at + a + d + hold + r;
+  const peak = Math.max(0.0001, resolve(l.gain ?? 1, rng) * o.gain);
+  const amp = ctx.createGain(), g = amp.gain;
+  g.setValueAtTime(0, at); g.linearRampToValueAtTime(peak, at + a);
+  const sus = Math.max(0.0001, peak * s);
+  if (d > 0) g.exponentialRampToValueAtTime(sus, at + a + d);
+  g.setValueAtTime(sus, at + a + d + hold); g.linearRampToValueAtTime(0, end);
+  let src;
+  if (l.type === "osc") {
+    src = ctx.createOscillator(); src.type = l.wave;
+    const f0 = (l.freq === "note" ? o.freq : resolve(l.freq, rng)) * o.pitchMul;
+    if (l.freqEnd !== undefined) ramp(src.frequency, l.curve, f0, resolve(l.freqEnd, rng) * o.pitchMul, at, end);
+    else src.frequency.setValueAtTime(f0, at);
+    if (l.detune !== undefined) src.detune.setValueAtTime(resolve(l.detune, rng), at);
+    if (l.fm) {
+      const mod = ctx.createOscillator(), mg = ctx.createGain();
+      mod.frequency.setValueAtTime(f0 * resolve(l.fm.ratio, rng), at); mg.gain.setValueAtTime(resolve(l.fm.depth, rng), at);
+      mod.connect(mg).connect(src.frequency); mod.start(at); mod.stop(end + 0.05);
+    }
+  } else {
+    src = ctx.createBufferSource(); src.buffer = noiseBuffer(l.noise); src.loop = true;
+  }
+  let node = chainFilters(src, l.filter, at, end, rng);
+  node.connect(amp); node = amp;
+  if (l.am) {
+    const depth = resolve(l.am.depth, rng), lfo = ctx.createOscillator(), lg = ctx.createGain(), am = ctx.createGain();
+    lfo.frequency.setValueAtTime(resolve(l.am.rate, rng), at); lg.gain.setValueAtTime(depth / 2, at); am.gain.setValueAtTime(1 - depth / 2, at);
+    lfo.connect(lg).connect(am.gain); node.connect(am); node = am; lfo.start(at); lfo.stop(end + 0.05);
+  }
+  const pan = (l.pan !== undefined ? resolve(l.pan, rng) : 0) + (o.pan ?? 0);
+  if (pan !== 0 && ctx.createStereoPanner) {
+    const p = ctx.createStereoPanner(); p.pan.setValueAtTime(Math.max(-1, Math.min(1, pan)), at); node.connect(p); node = p;
+  }
+  node.connect(out);
+  src.start(at, l.type === "noise" ? rng() * 1.5 : 0); src.stop(end + 0.05);
+  return end;
+}
+
+// opts: { when, gain, pitchSemis, extraLayers, postFilter, echoSend, pan, freq, dur, rng }
+function playRecipe(out, recipe, opts = {}) {
+  const key = recipe.id || "anon";
+  const idx = (playCount[key] = (playCount[key] ?? 0) + 1);
+  const rng = opts.rng || mulberry32((recipe.seed ?? 1) * 7919 + idx);
+  const t0 = opts.when ?? ctx.currentTime + 0.01;
+  const o = {
+    gain: (opts.gain ?? 1) * resolve(recipe.gain ?? 1, rng),
+    pitchMul: 2 ** ((resolve(recipe.pitchSemis ?? 0, rng) + (opts.pitchSemis ?? 0)) / 12),
+    freq: opts.freq, dur: opts.dur, pan: opts.pan,
+  };
+  let dest = out;
+  const temp = [];
+  if (opts.postFilter) {
+    const bq = ctx.createBiquadFilter(); bq.type = opts.postFilter.type; bq.frequency.value = opts.postFilter.freq;
+    bq.connect(out); dest = bq; temp.push(bq);
+  }
+  const fx = recipe.fx?.echo;
+  if (fx) {
+    const chain = makeEcho(fx.delay, fx.feedback, fx.lowpassHz, out);
+    const send = ctx.createGain(); send.gain.value = fx.send; send.connect(chain.input);
+    const split = ctx.createGain(); split.connect(dest); split.connect(send);
+    dest = split; temp.push(send, split, ...chain.nodes);
+  } else if (opts.echoSend) {
+    const send = ctx.createGain(); send.gain.value = opts.echoSend; send.connect(echoBus.input);
+    const split = ctx.createGain(); split.connect(dest); split.connect(send);
+    dest = split; temp.push(send, split);
+  }
+  let end = t0;
+  for (const l of recipe.layers.concat(opts.extraLayers || [])) {
+    const reps = l.repeat ? Math.round(resolve(l.repeat.count, rng)) : 1;
+    let at = t0 + resolve(l.delay ?? 0, rng);
+    for (let i = 0; i < reps; i++) {
+      const decay = l.repeat?.decay === undefined ? 1 : resolve(l.repeat.decay, rng) ** i;
+      end = Math.max(end, playLayer(dest, l, at, rng, { ...o, gain: o.gain * decay * (l._gainMul ?? 1) }));
+      if (l.repeat) at += resolve(l.repeat.interval, rng);
+    }
+  }
+  if (temp.length) {
+    const tail = (fx?.tailSec ?? 0) + 0.5;
+    setTimeout(() => temp.forEach((n) => { try { n.disconnect(); } catch { /* gone */ } }), (end - ctx.currentTime + tail) * 1000);
+  }
+  return end - t0;
+}
+
+function busFor(cat) { return cat === "stinger" ? buses.stinger : cat === "ui" ? buses.ui : cat === "foley" ? buses.foley : buses.sfx; }
+
+function playSound(id, opts = {}) {
+  ensureCtx();
+  const r = DATA.sounds[id];
+  return playRecipe(busFor(r.category), { id, ...r }, opts);
+}
+
+// One generic composer: gait recipe + surface layers.
+function playStep(gait, surface, opts, when) {
+  const F = DATA.footsteps, s = F.surfaces[surface] || F.surfaces[F.fallbackSurface];
+  const g = F.surfaceGain[gait] ?? 1;
+  const extra = (s.layers || []).map((l) => ({ ...l, _gainMul: g }));
+  const kind = Object.keys(SURFACE_BY_KIND).find((k) => SURFACE_BY_KIND[k] === surface);
+  const echoSend = (s.echoSend ?? 0) + (DATA.rooms[kind]?.echoSend ?? 0);
+  playSound(F.gaits[gait], { when, gain: (s.gain ?? 1) * (opts.gain ?? 1), pitchSemis: (s.pitchSemis ?? 0) + (opts.pitchSemis ?? 0), extraLayers: extra, postFilter: s.filter, echoSend });
+}
+
+function walkSequence(gait, surface, guard) {
+  ensureCtx();
+  const interval = DATA.footsteps.strideUnits[gait] / (SPEED[gait] * 20);
+  const gopts = guard ? { pitchSemis: DATA.footsteps.guards.pitchSemis, gain: DATA.footsteps.guards.gain } : {};
+  for (let i = 0; i < 6; i++) playStep(gait, surface, gopts, ctx.currentTime + 0.05 + i * interval);
+}
+
+// ---------- ambience ----------
+let ambOn = false;
+const ambNodes = {};
+function zoneAt(x, y) { return ZONES.find((z) => x >= z.x && x < z.x + z.w && y >= z.y && y < z.y + z.h) || ZONES[0]; }
+function distToRect(x, y, z) { const dx = Math.max(z.x - x, 0, x - (z.x + z.w)), dy = Math.max(z.y - y, 0, y - (z.y + z.h)); return Math.hypot(dx, dy); }
+
+function emitterGain(def, x, y) {
+  const e = def.emitter, here = zoneAt(x, y);
+  if (e.kind === "global") return def.roomGain?.[here.kind] ?? 1;
+  if (e.kind === "zone") {
+    const d = distToRect(x, y, ZONES.find((zz) => zz.id === e.zone));
+    return d === 0 ? 1 : Math.max(0, 1 - d / e.fadeTiles) * 0.5;
+  }
+  return Math.max(0, 1 - Math.hypot(x - e.at.x, y - e.at.y) / e.radius) ** 1.5;
+}
+
+function startAmbience() {
+  ensureCtx();
+  for (const [id, def] of Object.entries(DATA.ambience)) {
+    if (id === "note") continue;
+    const out = ctx.createGain(); out.gain.value = 0; out.connect(buses.ambience);
+    const srcs = [];
+    for (const v of def.voices) {
+      let src;
+      if (v.type === "osc") { src = ctx.createOscillator(); src.type = v.wave; src.frequency.value = v.freq; }
+      else { src = ctx.createBufferSource(); src.buffer = noiseBuffer(v.noise); src.loop = true; }
+      let node = chainFilters(src, v.filter, ctx.currentTime);
+      for (const lf of v.lfo || []) {
+        const lfo = ctx.createOscillator(); lfo.type = lf.wave || "sine"; lfo.frequency.value = lf.rate;
+        const lg = ctx.createGain(), am = ctx.createGain();
+        lg.gain.value = lf.depth / 2; am.gain.value = 1 - lf.depth / 2;
+        lfo.connect(lg).connect(am.gain); node.connect(am); node = am; lfo.start(); srcs.push(lfo);
+      }
+      const g = ctx.createGain(); g.gain.value = v.gain; node.connect(g).connect(out);
+      src.start(0, v.type === "noise" ? Math.random() * 1.5 : 0); srcs.push(src);
+    }
+    ambNodes[id] = { out, srcs };
+  }
+  updateAmbience();
+}
+function stopAmbience() {
+  for (const n of Object.values(ambNodes)) {
+    n.out.gain.setTargetAtTime(0, ctx.currentTime, 0.2);
+    setTimeout(() => { n.srcs.forEach((s) => s.stop()); n.out.disconnect(); }, 1200);
+  }
+  for (const k of Object.keys(ambNodes)) delete ambNodes[k];
+}
+function updateAmbience() {
+  if (!ctx) return;
+  const [, x, y] = POSITIONS[+$("pos").value];
+  for (const [id, n] of Object.entries(ambNodes)) n.out.gain.setTargetAtTime(emitterGain(DATA.ambience[id], x, y), ctx.currentTime, 0.4);
+}
+
+function applyHidden() {
+  if (!buses) return;
+  const h = DATA.rules.hidden, on = $("hidden").checked;
+  for (const b of h.buses) buses[b + ".lp"].frequency.setTargetAtTime(on ? h.lowpassHz : 20000, ctx.currentTime, h.glideSec / 3);
+}
+
+// ---------- music ----------
+const music = { def: null, timer: null, layers: [], step: 0, next: 0, tension: 0, target: 0, floor: 0, floorUntil: 0 };
+const lerp = (a, b, t) => a + (b - a) * t;
+function fadeAt(p, t) {
+  if (t <= p[0][0]) return p[0][1];
+  for (let i = 1; i < p.length; i++) if (t <= p[i][0]) return lerp(p[i - 1][1], p[i][1], (t - p[i - 1][0]) / (p[i][0] - p[i - 1][0] || 1));
+  return p[p.length - 1][1];
+}
+const noteFreq = (m) => 440 * 2 ** ((m - 69) / 12);
+function degreeMidi(def, deg, oct) { const n = def.scale.length, o = Math.floor(deg / n), i = ((deg % n) + n) % n; return def.root + def.scale[i] + 12 * (o + oct); }
+const stepLen = () => 60 / lerp(music.def.bpm[0], music.def.bpm[1], music.tension) / 4;
+const musicRng = mulberry32(4242);
+function scheduleStep(time) {
+  const def = music.def, sib = music.step % 16, bar = Math.floor(music.step / 16), root = def.progression[bar % def.progression.length];
+  for (const L of music.layers) {
+    if (fadeAt(L.def.fade, music.tension) < 0.01 && L.g.gain.value < 0.01) continue;
+    if (L.def.kind === "pad") {
+      if (sib !== 0) continue;
+      for (const deg of L.def.chord) playRecipe(L.g, { layers: L.def.voice }, { rng: musicRng, when: time, gain: L.def.velocity ?? 1, freq: noteFreq(degreeMidi(def, root + deg, L.def.octave ?? 0)), dur: stepLen() * 16 });
+    } else {
+      const cell = L.def.pattern[sib];
+      if (cell === null || cell === undefined) continue;
+      const hit = typeof cell === "object" ? cell : { d: cell };
+      const deg = typeof hit.d === "number" ? root + hit.d : root;
+      playRecipe(L.g, { layers: L.def.voice }, { rng: musicRng, when: time, gain: (hit.v ?? 1) * (L.def.velocity ?? 1), freq: noteFreq(degreeMidi(def, L.def.drum ? 0 : deg, L.def.octave ?? 0)), dur: stepLen() });
+    }
+  }
+}
+function musicTick() {
+  const now = ctx.currentTime, dt = 0.025, def = music.def;
+  const goal = Math.max(music.target, now < music.floorUntil ? music.floor : 0);
+  music.tension = goal > music.tension ? Math.min(goal, music.tension + def.riseRate * dt) : Math.max(goal, music.tension - def.fallRate * dt);
+  for (const L of music.layers) L.g.gain.setTargetAtTime(fadeAt(L.def.fade, music.tension) * (L.def.gain ?? 1), now, 0.35);
+  while (music.next < now + 0.14) { scheduleStep(music.next); music.next += stepLen(); music.step++; }
+  $("tval").textContent = music.tension.toFixed(2);
+  $("tbar").style.transform = "scaleX(" + music.tension.toFixed(3) + ")";
+  const byStage = DATA.tension.byStage;
+  $("stage").textContent = Object.keys(byStage).filter((k) => music.tension + 0.005 >= byStage[k]).pop();
+}
+function startMusic() {
+  ensureCtx();
+  music.def = DATA.music["prologue.harbour4"];
+  music.layers = music.def.layers.map((d) => { const g = ctx.createGain(); g.gain.value = 0; g.connect(buses.music); return { def: d, g }; });
+  music.step = 0; music.next = ctx.currentTime + 0.1;
+  music.timer = setInterval(musicTick, 25);
+}
+function stopMusic() {
+  clearInterval(music.timer); music.timer = null;
+  for (const L of music.layers) { L.g.gain.setTargetAtTime(0, ctx.currentTime, 0.15); const g = L.g; setTimeout(() => g.disconnect(), 1500); }
+  music.layers = []; music.def = null;
+}
+function raiseTension(stage) {
+  const f = stage === "caught" ? DATA.tension.caught : DATA.tension.byStage[stage];
+  music.floor = Math.max(f, ctx.currentTime < music.floorUntil ? music.floor : 0);
+  music.floorUntil = ctx.currentTime + (DATA.tension.holdSec[stage] ?? 10);
+}
+function duckMusic(db, sec) {
+  const g = buses.music.gain, base = dbToGain(DATA.buses.music), now = ctx.currentTime;
+  g.cancelScheduledValues(now); g.setTargetAtTime(base * dbToGain(db), now, 0.05); g.setTargetAtTime(base, now + sec, 0.3);
+}
+
+const STAGE_SOUND = { curious: "sting.curious", suspicious: "sting.suspicious", alerting: "sting.alerting", spotted: "sting.spotted" };
+function stage(st) {
+  ensureCtx();
+  if (!music.timer) { startMusic(); $("music").classList.add("on"); $("music").textContent = "Music: on"; }
+  playSound(STAGE_SOUND[st], { pan: 0.3 });
+  duckMusic(DATA.rules.stingers.duckMusicDb, 0.6);
+  raiseTension(st);
+}
+function rampDemo() {
+  for (const [st, ms] of [["curious", 0], ["suspicious", 1800], ["alerting", 3600], ["spotted", 5200]]) setTimeout(() => stage(st), ms);
+}
+
+// ---------- UI ----------
+function button(label, sub, onClick) {
+  const b = document.createElement("button");
+  b.textContent = label;
+  if (sub) { const s = document.createElement("small"); s.textContent = sub; b.appendChild(s); }
+  b.addEventListener("click", onClick);
+  return b;
+}
+
+function eventsFor(id) {
+  const out = [];
+  for (const [ev, rules] of Object.entries(DATA.events)) for (const r of rules) if (r.play === id) out.push(ev + (r.when ? " " + Object.entries(r.when).map(([k, v]) => k + "=" + v).join(",") : ""));
+  return out.join(" | ");
+}
+
+function build() {
+  const groups = { foley: "Foley and interactions", sfx: "World", stinger: "Detection stingers" };
+  for (const [cat, title] of Object.entries(groups)) {
+    const sec = document.createElement("section"), h = document.createElement("h2"), grid = document.createElement("div");
+    h.textContent = title; grid.className = "grid"; sec.append(h, grid);
+    for (const [id, r] of Object.entries(DATA.sounds)) {
+      if (r.category !== cat || id.startsWith("foot.")) continue;
+      const b = button(id, eventsFor(id), () => {
+        const st = Object.keys(STAGE_SOUND).find((k) => STAGE_SOUND[k] === id);
+        if (st) return stage(st);
+        const pos = POSITIONS[+$("pos").value];
+        playSound(id, { echoSend: DATA.rooms[zoneAt(pos[1], pos[2]).kind]?.echoSend ?? 0 });
+        if (id === "item.pickup.book" && music.timer) duckMusic(-8, 2.5);
+      });
+      b.title = r.description;
+      grid.appendChild(b);
+    }
+    $("main").appendChild(sec);
+  }
+  const t = $("steps"), surfaces = Object.keys(DATA.footsteps.surfaces);
+  const head = document.createElement("tr"); head.appendChild(document.createElement("th"));
+  for (const s of surfaces) { const th = document.createElement("th"); th.textContent = s; head.appendChild(th); }
+  t.appendChild(head);
+  for (const gait of [...Object.keys(DATA.footsteps.gaits), "guard"]) {
+    const tr = document.createElement("tr"), th = document.createElement("th");
+    th.textContent = gait === "guard" ? "guard boots" : gait; tr.appendChild(th);
+    for (const s of surfaces) {
+      const td = document.createElement("td");
+      td.appendChild(button("play", "", () => (gait === "guard" ? walkSequence("walk", s, true) : walkSequence(gait, s, false))));
+      tr.appendChild(td);
+    }
+    t.appendChild(tr);
+  }
+  POSITIONS.forEach(([label], i) => { const o = document.createElement("option"); o.value = i; o.textContent = label; $("pos").appendChild(o); });
+  $("amb").addEventListener("click", () => {
+    ambOn = !ambOn; ambOn ? startAmbience() : stopAmbience();
+    $("amb").textContent = "Ambience: " + (ambOn ? "on" : "off"); $("amb").classList.toggle("on", ambOn);
+  });
+  $("pos").addEventListener("change", updateAmbience);
+  $("hidden").addEventListener("change", () => { ensureCtx(); applyHidden(); });
+  $("vol").addEventListener("input", () => { if (buses) buses.master.gain.value = +$("vol").value; });
+  $("music").addEventListener("click", () => {
+    const on = !music.timer; on ? startMusic() : stopMusic();
+    $("music").textContent = "Music: " + (on ? "on" : "off"); $("music").classList.toggle("on", on);
+  });
+  $("tension").addEventListener("input", () => { music.target = +$("tension").value; });
+  $("ramp").addEventListener("click", rampDemo);
+  $("status").textContent = Object.keys(DATA.sounds).length + " sounds, " + (Object.keys(DATA.ambience).length - 1) + " ambience loops. Everything is synthesized.";
+}
+
+load().then((d) => { DATA = d; build(); }).catch((e) => { $("status").textContent = "Could not load sounds: " + e.message; });
+</script>
+</body>
+</html>

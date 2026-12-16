@@ -1,4 +1,4 @@
-import { Scheduler, World, stateHash, type ComponentType } from "@llmstealth/core";
+import { PluginManager, Scheduler, World, stateHash, type ComponentType, type Plugin } from "@llmstealth/core";
 
 interface Counter {
   n: number;
@@ -13,10 +13,23 @@ const Counter: ComponentType<Counter> = {
 
 export const SIM_TICKS = 1000;
 
-export function simulate(seed: number, ticks: number): string {
+export class PluginInstallError extends Error {
+  constructor(readonly errors: string[]) {
+    super(`plugin install failed:\n${errors.map((e) => `  - ${e}`).join("\n")}`);
+  }
+}
+
+// Plugins add their systems to the hashed sim. Their components and assets are deliberately not registered here: an
+// empty component table is part of the hash, so the golden hashes would depend on which asset-only plugins are
+// installed. loadContent() validates those against a separate world. When the first system reads a plugin component,
+// register components here and re-pin the goldens in that lesson.
+export function simulate(seed: number, ticks: number, plugins: readonly Plugin[] = []): string {
   const world = new World(seed);
   world.register(Counter);
   const sched = new Scheduler(world);
+  const pm = new PluginManager({ registerComponent() {}, registerSystem: (s, order) => sched.addSystem(s, order) });
+  const installed = pm.install(plugins);
+  if (!installed.ok) throw new PluginInstallError(installed.errors);
   const e = world.create();
   world.add(e, Counter);
   sched.addSystem({

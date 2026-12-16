@@ -1,0 +1,13 @@
+{
+  "name": "@llmstealth/world-rules",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "dependencies": {
+    "@llmstealth/actions": "workspace:*",
+    "@llmstealth/core": "workspace:*",
+    "@llmstealth/gameplay-base": "workspace:*"
+  }
+}

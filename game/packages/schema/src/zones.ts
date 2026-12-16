@@ -27,6 +27,8 @@ export function checkZones(
     else if (ids.has(z.id as string)) err(`${zp}.id`, `duplicate zone id "${z.id}"`);
     else ids.add(z.id as string);
     if (typeof z.name !== "string" || z.name === "") err(`${zp}.name`, "must be a non-empty string");
+    if (z.kind !== undefined && (typeof z.kind !== "string" || z.kind === "" || /\s/.test(z.kind)))
+      err(`${zp}.kind`, "must be a non-empty string without spaces when given");
     if (z.access !== "public" && z.access !== "restricted")
       err(`${zp}.access`, `must be "public" or "restricted", got ${JSON.stringify(z.access)}`);
     if (typeof z.light !== "number" || !(z.light >= 0 && z.light <= 1)) err(`${zp}.light`, "must be a number from 0 to 1");
@@ -64,7 +66,7 @@ export function checkZones(
 }
 
 export interface ZoneLookup {
-  // Zone id at the tile, or undefined for no zone, a wall outside every zone, or off the map / unknown floor.
+  // Zone id at the tile, or undefined for no zone, a block outside every zone, or off the map / unknown floor.
   zoneAt(floor: number, x: number, y: number): string | undefined;
 }
 

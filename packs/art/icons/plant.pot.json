@@ -1,11 +1,54 @@
 {
-  "id": "plant.pot", "label": "Potted plant", "category": "prop", "tags": ["decoration", "furniture"],
-  "size": [0.6, 0.6],
+  "id": "plant.pot",
+  "label": "Potted plant",
+  "category": "prop",
+  "tags": ["decoration","furniture","low"],
+  "size": [0.6,0.6],
+  "body": {"solid":true,"blocksSight":false,"box":[0.52,0.52]},
+  "material": "foliage",
   "prims": [
-    { "t": "circle", "x": 0, "y": 0, "r": 0.27, "fill": "furniture.fill", "stroke": "furniture.line", "lw": "thin" },
-    { "t": "circle", "x": 0, "y": 0, "r": 0.2, "fill": "room.workshop", "stroke": "light.workshop", "lw": "hair", "a": 0.9 },
-    { "t": "poly", "pts": [[0, 0], [0.18, -0.1], [0.1, 0.1]], "stroke": "light.workshop", "lw": "hair", "a": 0.8 },
-    { "t": "poly", "pts": [[0, 0], [-0.14, -0.14], [-0.2, 0.02]], "stroke": "light.workshop", "lw": "hair", "a": 0.8 },
-    { "t": "poly", "pts": [[0, 0], [-0.06, 0.2], [0.06, 0.16]], "stroke": "light.workshop", "lw": "hair", "a": 0.8 }
+    {"t":"circle","x":0,"y":0,"r":0.24,"fill":"mat.clay","stroke":"mat.clay.edge","lw":"thin"},
+    {"t":"circle","x":0,"y":0,"r":0.19,"fill":"mat.wood","a":0.9},
+    {"t":"poly","pts":[[0.029,0.009],[0.105,0.101],[0.277,0.086],[0.143,-0.024]],"fill":"mat.foliage","stroke":"mat.foliage.edge","lw":"hair"},
+    {"t":"poly","pts":[[0.007,0.029],[-0.035,0.141],[0.055,0.244],[0.092,0.112]],"fill":"mat.foliage","stroke":"mat.foliage.edge","lw":"hair"},
+    {"t":"poly","pts":[[-0.022,0.02],[-0.14,0.041],[-0.213,0.197],[-0.051,0.136]],"fill":"mat.foliage","stroke":"mat.foliage.edge","lw":"hair"},
+    {"t":"poly","pts":[[-0.029,-0.009],[-0.105,-0.101],[-0.239,-0.074],[-0.143,0.024]],"fill":"mat.foliage","stroke":"mat.foliage.edge","lw":"hair"},
+    {"t":"poly","pts":[[-0.007,-0.029],[0.035,-0.141],[-0.064,-0.283],[-0.092,-0.112]],"fill":"mat.foliage","stroke":"mat.foliage.edge","lw":"hair"},
+    {"t":"poly","pts":[[0.022,-0.02],[0.14,-0.041],[0.183,-0.17],[0.051,-0.136]],"fill":"mat.foliage","stroke":"mat.foliage.edge","lw":"hair"},
+    {"t":"circle","x":0,"y":0,"r":0.04,"fill":"mat.foliage.edge"}
+  ],
+  "variants": [
+    { "name": "fern in a white pot", "prims": [
+      {"t":"circle","x":0,"y":0,"r":0.24,"fill":"mat.plastic.white","stroke":"mat.plastic.white.edge","lw":"thin"},
+      {"t":"circle","x":0,"y":0,"r":0.19,"fill":"mat.wood","a":0.9},
+      {"t":"poly","pts":[[0.029,0.009],[0.105,0.101],[0.277,0.086],[0.143,-0.024]],"fill":"mat.foliage.fern","stroke":"mat.foliage.fern.edge","lw":"hair"},
+      {"t":"poly","pts":[[0.007,0.029],[-0.035,0.141],[0.055,0.244],[0.092,0.112]],"fill":"mat.foliage.fern","stroke":"mat.foliage.fern.edge","lw":"hair"},
+      {"t":"poly","pts":[[-0.022,0.02],[-0.14,0.041],[-0.213,0.197],[-0.051,0.136]],"fill":"mat.foliage.fern","stroke":"mat.foliage.fern.edge","lw":"hair"},
+      {"t":"poly","pts":[[-0.029,-0.009],[-0.105,-0.101],[-0.239,-0.074],[-0.143,0.024]],"fill":"mat.foliage.fern","stroke":"mat.foliage.fern.edge","lw":"hair"},
+      {"t":"poly","pts":[[-0.007,-0.029],[0.035,-0.141],[-0.064,-0.283],[-0.092,-0.112]],"fill":"mat.foliage.fern","stroke":"mat.foliage.fern.edge","lw":"hair"},
+      {"t":"poly","pts":[[0.022,-0.02],[0.14,-0.041],[0.183,-0.17],[0.051,-0.136]],"fill":"mat.foliage.fern","stroke":"mat.foliage.fern.edge","lw":"hair"},
+      {"t":"circle","x":0,"y":0,"r":0.04,"fill":"mat.foliage.fern.edge"}
+    ] },
+    { "name": "olive grass in clay", "prims": [
+      {"t":"circle","x":0,"y":0,"r":0.24,"fill":"mat.clay","stroke":"mat.clay.edge","lw":"thin"},
+      {"t":"circle","x":0,"y":0,"r":0.19,"fill":"mat.wood","a":0.9},
+      {"t":"line","x1":0,"y1":0,"x2":0.2,"y2":0,"stroke":"mat.foliage.olive","lw":"normal"},
+      {"t":"line","x1":0,"y1":0,"x2":0.199,"y2":0.167,"stroke":"mat.foliage.olive.edge","lw":"normal"},
+      {"t":"line","x1":0,"y1":0,"x2":0.035,"y2":0.197,"stroke":"mat.foliage.olive","lw":"normal"},
+      {"t":"line","x1":0,"y1":0,"x2":-0.13,"y2":0.225,"stroke":"mat.foliage.olive.edge","lw":"normal"},
+      {"t":"line","x1":0,"y1":0,"x2":-0.188,"y2":0.068,"stroke":"mat.foliage.olive","lw":"normal"},
+      {"t":"line","x1":0,"y1":0,"x2":-0.244,"y2":-0.089,"stroke":"mat.foliage.olive.edge","lw":"normal"},
+      {"t":"line","x1":0,"y1":0,"x2":-0.1,"y2":-0.173,"stroke":"mat.foliage.olive","lw":"normal"},
+      {"t":"line","x1":0,"y1":0,"x2":0.045,"y2":-0.256,"stroke":"mat.foliage.olive.edge","lw":"normal"},
+      {"t":"line","x1":0,"y1":0,"x2":0.153,"y2":-0.129,"stroke":"mat.foliage.olive","lw":"normal"}
+    ] },
+    { "name": "broad leaves in a steel pot", "prims": [
+      {"t":"circle","x":0,"y":0,"r":0.24,"fill":"mat.metal.graphite","stroke":"mat.metal.graphite.edge","lw":"thin"},
+      {"t":"circle","x":0,"y":0,"r":0.19,"fill":"mat.wood.walnut","a":0.9},
+      {"t":"poly","pts":[[0.017,0.01],[0.159,-0.035],[0.235,0.113],[0.063,0.152]],"fill":"mat.foliage.teal","stroke":"mat.foliage.teal.edge","lw":"hair"},
+      {"t":"poly","pts":[[-0.017,0.01],[-0.049,0.155],[-0.215,0.147],[-0.163,-0.022]],"fill":"mat.foliage.teal","stroke":"mat.foliage.teal.edge","lw":"hair"},
+      {"t":"poly","pts":[[0,-0.02],[-0.11,-0.12],[-0.02,-0.26],[0.1,-0.13]],"fill":"mat.foliage.teal","stroke":"mat.foliage.teal.edge","lw":"hair"},
+      {"t":"circle","x":0,"y":0,"r":0.035,"fill":"mat.foliage.teal.edge"}
+    ] }
   ]
 }

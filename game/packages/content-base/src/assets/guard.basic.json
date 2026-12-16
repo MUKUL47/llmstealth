@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "guard.basic",
+  "label": "Guard",
+  "category": "character",
+  "extends": "npc.base",
+  "components": {
+    "role": { "kind": "guard" },
+    "faction": { "id": "security" },
+    "rank": { "value": 1 },
+    "traits": { "vigilance": 60, "discipline": 60 }
+  },
+  "tags": ["guard"],
+  "editor": {
+    "palette": { "group": "NPCs", "order": 10, "icon": "guard.basic" },
+    "placeable": true,
+    "params": [
+      { "key": "rank.value", "label": "Rank", "type": "number", "min": 0, "max": 9, "step": 1, "default": 1 },
+      { "key": "traits.vigilance", "label": "Vigilance", "type": "number", "min": 0, "max": 100, "step": 5, "default": 60 },
+      { "key": "traits.curiosity", "label": "Curiosity", "type": "number", "min": 0, "max": 100, "step": 5, "default": 50 },
+      { "key": "traits.courage", "label": "Courage", "type": "number", "min": 0, "max": 100, "step": 5, "default": 50 },
+      { "key": "traits.discipline", "label": "Discipline", "type": "number", "min": 0, "max": 100, "step": 5, "default": 60 },
+      { "key": "traits.chattiness", "label": "Chattiness", "type": "number", "min": 0, "max": 100, "step": 5, "default": 50 }
+    ]
+  }
+}

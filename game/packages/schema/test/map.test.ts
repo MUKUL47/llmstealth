@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { MapError, buildZoneLookup, parseMap, validateEntities, validateMap } from "../src/index.ts";
 
 const good = () => ({
-  version: 1,
+  schemaVersion: 3,
   name: "t",
   tile: 10,
   size: { w: 10, h: 10 },
@@ -12,7 +12,7 @@ const good = () => ({
     {
       id: 0,
       rooms: [{ id: "a", label: "A", rect: { x: 1, y: 1, w: 3, h: 3 }, lit: true }],
-      walls: [{ x: 0, y: 0, w: 10, h: 1 }],
+      blocks: [{ x: 0, y: 0, w: 10, h: 1 }],
     },
   ],
 });
@@ -34,37 +34,37 @@ describe("validateMap", () => {
 
   it("names the path of each problem and reports all of them", () => {
     const m = good();
-    (m as { version: number }).version = 2; // legacy key, so only valid as 1
+    (m as { schemaVersion: unknown }).schemaVersion = "3";
     m.size.w = 0;
     m.floors[0]!.rooms[0]!.label = "";
     const e = errorsOf(m);
-    expect(e.some((s) => s.startsWith("version:"))).toBe(true);
+    expect(e.some((s) => s.startsWith("schemaVersion:"))).toBe(true);
     expect(e.some((s) => s.startsWith("size:"))).toBe(true);
     expect(e.some((s) => s.startsWith("floors[0].rooms[0].label:"))).toBe(true);
   });
 
-  it("rejects a wall outside the map", () => {
+  it("rejects a block outside the map", () => {
     const m = good();
-    m.floors[0]!.walls.push({ x: 8, y: 0, w: 5, h: 1 });
-    expect(errorsOf(m).join("\n")).toMatch(/floors\[0\]\.walls\[1\]: rect 8,0 5x1 leaves the 10x10 map/);
+    m.floors[0]!.blocks.push({ x: 8, y: 0, w: 5, h: 1 });
+    expect(errorsOf(m).join("\n")).toMatch(/floors\[0\]\.blocks\[1\]: rect 8,0 5x1 leaves the 10x10 map/);
   });
 
   it("rejects fractional and empty rects", () => {
     const m = good();
-    m.floors[0]!.walls.push({ x: 0.5, y: 0, w: 1, h: 1 }, { x: 0, y: 0, w: 0, h: 1 });
+    m.floors[0]!.blocks.push({ x: 0.5, y: 0, w: 1, h: 1 }, { x: 0, y: 0, w: 0, h: 1 });
     const e = errorsOf(m);
-    expect(e.some((s) => /walls\[1\].*integer/.test(s))).toBe(true);
-    expect(e.some((s) => /walls\[2\].*at least 1/.test(s))).toBe(true);
+    expect(e.some((s) => /blocks\[1\].*integer/.test(s))).toBe(true);
+    expect(e.some((s) => /blocks\[2\].*at least 1/.test(s))).toBe(true);
   });
 
-  it("rejects duplicate room ids, overlapping rooms and walls inside rooms", () => {
+  it("rejects duplicate room ids, overlapping rooms and blocks inside rooms", () => {
     const m = good();
     m.floors[0]!.rooms.push({ id: "a", label: "B", rect: { x: 2, y: 2, w: 3, h: 3 }, lit: false });
-    m.floors[0]!.walls.push({ x: 1, y: 1, w: 1, h: 1 });
+    m.floors[0]!.blocks.push({ x: 1, y: 1, w: 1, h: 1 });
     const e = errorsOf(m).join("\n");
     expect(e).toMatch(/duplicate room id "a"/);
     expect(e).toMatch(/rooms "a" and "a" overlap/);
-    expect(e).toMatch(/wall 1 overlaps room "a"/);
+    expect(e).toMatch(/block 1 overlaps room "a"/);
   });
 
   it("requires floor 0 first and unique floor ids", () => {
@@ -72,7 +72,7 @@ describe("validateMap", () => {
     m.floors[0]!.id = 3;
     expect(errorsOf(m).join("\n")).toMatch(/first floor must have id 0/);
     const n = good();
-    n.floors.push({ ...n.floors[0]!, rooms: [], walls: [] });
+    n.floors.push({ ...n.floors[0]!, rooms: [], blocks: [] });
     expect(errorsOf(n).join("\n")).toMatch(/duplicate floor id 0/);
   });
 
@@ -105,15 +105,42 @@ describe("maps/test-map.json", () => {
     ]);
   });
 
-  it("leaves the prototype's five-tile door gaps open", () => {
-    const map = parseMap(raw);
-    const solid = new Set<string>();
-    for (const w of map.floors[0]!.walls)
-      for (let x = w.x; x < w.x + w.w; x++) for (let y = w.y; y < w.y + w.h; y++) solid.add(`${x},${y}`);
-    for (const x of [15, 16, 17, 18, 19, 53, 54, 55, 56, 57]) expect(solid.has(`${x},21`)).toBe(false);
-    for (const x of [10, 11, 12, 13, 14, 43, 44, 45, 46, 47, 67, 68, 69, 70, 71]) expect(solid.has(`${x},29`)).toBe(false);
-    for (const y of [8, 9, 10, 11, 12]) expect(solid.has(`39,${y}`)).toBe(false);
-    for (const y of [38, 39, 40, 41, 42]) expect(solid.has(`55,${y}`)).toBe(false);
+  // Unit edges ("x,y" per axis) of every run, so a gap reads as a missing key.
+  const unitEdges = () => {
+    const f = parseMap(raw).floors[0]!;
+    const out = { h: new Map<string, string>(), v: new Map<string, string>() };
+    for (const e of f.edges ?? [])
+      for (let i = 0; i < e.len; i++) out[e.axis].set(e.axis === "h" ? `${e.x + i},${e.y}` : `${e.x},${e.y + i}`, e.blocks ?? "both");
+    return out;
+  };
+  const gaps = (m: Map<string, string>, line: number, axis: "h" | "v", from: number, to: number) => {
+    const out: number[] = [];
+    for (let i = from; i < to; i++) if (!m.has(axis === "h" ? `${i},${line}` : `${line},${i}`)) out.push(i);
+    return out;
+  };
+
+  it("has only the thick outer ring as blocks; room dividers are edge walls", () => {
+    const f = parseMap(raw).floors[0]!;
+    expect(f.blocks).toHaveLength(4);
+    for (const b of f.blocks) expect(b.x === 0 || b.y === 0 || b.x === 79 || b.y === 49).toBe(true);
+    expect(f.edges!.length).toBeGreaterThan(0);
+  });
+
+  it("puts the office door on a one-tile gap and leaves two-tile openings elsewhere", () => {
+    const { h, v } = unitEdges();
+    expect(gaps(h, 22, "h", 1, 79)).toEqual([17, 55, 56]);
+    expect(gaps(h, 30, "h", 1, 79)).toEqual([12, 13, 45, 46, 69, 70]);
+    expect(gaps(v, 40, "v", 1, 22)).toEqual([10, 11]);
+    expect(gaps(v, 29, "v", 30, 49)).toEqual([]);
+    expect(gaps(v, 56, "v", 30, 49)).toEqual([39, 40]);
+    const door = parseMap(raw).floors[0]!.entities!.find((e) => e.id === "door-office")!;
+    expect(door).toMatchObject({ asset: "door.basic", at: { x: 17, y: 22 }, rot: 0 });
+  });
+
+  it("has a window: an edge run that blocks movement but not sight", () => {
+    const { h } = unitEdges();
+    for (const x of [4, 5, 6, 7, 8]) expect(h.get(`${x},22`)).toBe("move");
+    expect(h.get("3,22")).toBe("both");
   });
 });
 
@@ -168,7 +195,7 @@ describe("entities", () => {
 
     const m = good() as { floors: Array<Record<string, unknown>> };
     m.floors[0]!.entities = [door({ id: "x" })];
-    m.floors.push({ id: 1, rooms: [], walls: [], entities: [door({ id: "x" })] });
+    m.floors.push({ id: 1, rooms: [], blocks: [], entities: [door({ id: "x" })] });
     expect(errorsOf(m)[0]).toMatch(/^floors\[1\]\.entities\[0\]\.id: duplicate/);
   });
 
@@ -249,6 +276,12 @@ describe("zones", () => {
     expect(validateMap(withZones([zone(), zone({ id: "y", rects: [{ x: 4, y: 1, w: 2, h: 3 }] })])).ok).toBe(true);
   });
 
+  it("accepts an optional room kind and rejects an empty or spaced one", () => {
+    expect(validateMap(withZones([zone({ kind: "office" })])).ok).toBe(true);
+    expect(errorsOf(withZones([zone({ kind: "" })])).join("\n")).toMatch(/zones\[0\]\.kind/);
+    expect(errorsOf(withZones([zone({ kind: "open plan" })])).join("\n")).toMatch(/zones\[0\]\.kind/);
+  });
+
   it("rejects bad fields", () => {
     const e = errorsOf(
       withZones([
@@ -268,7 +301,7 @@ describe("zones", () => {
     expect(e).toMatch(/zones\[2\]\.rects\[0\].*leaves the 10x10 map/);
   });
 
-  it("looks up zones by tile, with edges, walls, unzoned tiles and off-map", () => {
+  it("looks up zones by tile, with zone borders, blocks, unzoned tiles and off-map", () => {
     const map = parseMap(withZones([zone(), zone({ id: "y", rects: [{ x: 4, y: 1, w: 2, h: 3 }] })]));
     const { zoneAt } = buildZoneLookup(map);
     expect(zoneAt(0, 1, 1)).toBe("z");
@@ -296,12 +329,13 @@ describe("zones", () => {
       expect(vault).toMatchObject({ access: "restricted", roles: ["guard", "captain"] });
       expect(map.floors[0]!.zones!.find((z) => z.id === "storage")!.light).toBe(0);
     });
-    it("resolves tiles to zones and leaves walls outside", () => {
+    it("resolves tiles to zones and leaves blocks outside", () => {
       const { zoneAt } = buildZoneLookup(parseMap(raw));
       expect(zoneAt(0, 60, 40)).toBe("vault");
       expect(zoneAt(0, 50, 10)).toBe("storage");
-      expect(zoneAt(0, 39, 3)).toBeUndefined();
-      expect(zoneAt(0, 20, 21)).toBeUndefined();
+      expect(zoneAt(0, 39, 3)).toBe("office");
+      expect(zoneAt(0, 0, 3)).toBeUndefined();
+      expect(zoneAt(0, 20, 49)).toBeUndefined();
     });
     it("keeps lit consistent with zone light for same-named rooms", () => {
       const f = parseMap(raw).floors[0]!;
@@ -358,7 +392,7 @@ describe("routes", () => {
 
   it("rejects a waypoint inside a wall", () => {
     const e = errorsOf(withRoutes([route([wp(1, 5), wp(1, 0)])])).join("\n");
-    expect(e).toMatch(/routes\[0\]\.waypoints\[1\]\.at: 1,0 is inside wall 0 of floor 0/);
+    expect(e).toMatch(/routes\[0\]\.waypoints\[1\]\.at: 1,0 is inside block 0 of floor 0/);
   });
 
   it("rejects bad pause and face", () => {
@@ -423,6 +457,104 @@ describe("routes", () => {
       expect(map.routes![0]).toMatchObject({ id: "r-corridor", mode: "pingpong" });
       expect(map.routes![0]!.waypoints[0]!.pause).toBe(40);
       expect(map.floors[0]!.entities!.find((e) => e.id === "guard-corridor")!.overrides).toEqual({ "routine.route": "r-corridor" });
+    });
+  });
+});
+
+describe("edges (schema v3)", () => {
+  // 10x10 with a solid top row, so line y=1 borders a block and line y=0 lies between block and map border.
+  const withEdges = (edges: unknown, entities?: unknown) => {
+    const m = good() as ReturnType<typeof good> & { floors: Array<Record<string, unknown>> };
+    m.floors[0]!.edges = edges;
+    if (entities) m.floors[0]!.entities = entities;
+    return m;
+  };
+  const h = (x: number, y: number, len: number, extra: object = {}) => ({ x, y, len, axis: "h", ...extra });
+  const v = (x: number, y: number, len: number, extra: object = {}) => ({ x, y, len, axis: "v", ...extra });
+
+  it("accepts runs on grid lines, up to the far map border, with any kind", () => {
+    const r = validateMap(withEdges([h(0, 10, 10), v(10, 1, 9), v(4, 1, 3, { blocks: "move" }), h(1, 4, 3, { blocks: "sight" })]));
+    expect(r.ok && r.warnings).toEqual([]);
+  });
+
+  it("treats edges as optional", () => {
+    expect(validateMap(withEdges(undefined)).ok).toBe(true);
+    expect(validateMap(withEdges([])).ok).toBe(true);
+  });
+
+  it("rejects bad shapes, kinds and lengths", () => {
+    const e = errorsOf(withEdges([{ x: 1, y: 1.5, len: 2, axis: "h" }, h(1, 2, 0), { x: 1, y: 2, len: 1, axis: "d" }, h(1, 2, 1, { blocks: "all" }), "x"])).join("\n");
+    expect(e).toMatch(/edges\[0\]: must be \{ x, y, len, axis \} with integer grid values/);
+    expect(e).toMatch(/edges\[1\]\.len: must be at least 1/);
+    expect(e).toMatch(/edges\[2\]\.axis: must be "h" or "v"/);
+    expect(e).toMatch(/edges\[3\]\.blocks: must be one of both, move, sight/);
+    expect(e).toMatch(/edges\[4\]: must be an object/);
+  });
+
+  it("rejects runs that leave the map", () => {
+    const e = errorsOf(withEdges([h(5, 3, 6), v(11, 2, 1), v(3, 8, 3), h(-1, 3, 2)])).join("\n");
+    expect(e).toMatch(/edges\[0\]: h edge 5,3 len 6 leaves the 10x10 map/);
+    expect(e).toMatch(/edges\[1\]: v edge 11,2/);
+    expect(e).toMatch(/edges\[2\]: v edge 3,8/);
+    expect(e).toMatch(/edges\[3\]: h edge -1,3/);
+  });
+
+  it("rejects overlapping runs on one line, but not crossing runs of the other axis", () => {
+    const e = errorsOf(withEdges([h(1, 3, 4), h(4, 3, 2, { blocks: "move" }), v(3, 2, 3)])).join("\n");
+    expect(e).toMatch(/edges\[1\]: overlaps edge 0 on the same h line/);
+    expect(e).not.toMatch(/edges\[2\]/);
+  });
+
+  it("rejects an edge with solid tiles on both sides, allows one next to a block", () => {
+    expect(errorsOf(withEdges([h(2, 0, 2)])).join("\n")).toMatch(/edges\[0\]: unit at 2,0 lies between two solid tiles/);
+    expect(errorsOf(withEdges([v(0, 0, 1)])).join("\n")).toMatch(/edges\[0\]: unit at 0,0 lies between two solid tiles/);
+    expect(validateMap(withEdges([h(2, 1, 2)])).ok).toBe(true);
+  });
+
+  it("warns when same-kind runs touch end to end, not when the kind changes", () => {
+    const r = validateMap(withEdges([h(1, 3, 2), h(3, 3, 2), h(5, 3, 2, { blocks: "move" }), v(6, 4, 2), v(6, 6, 1, { blocks: "both" })]));
+    expect(r.ok).toBe(true);
+    expect(r.warnings).toEqual([
+      "floors[0].edges[0]: meets edge 1 end to end with the same kind; merge them into one run",
+      "floors[0].edges[3]: meets edge 4 end to end with the same kind; merge them into one run",
+    ]);
+  });
+
+  describe("placement with editor info", () => {
+    const info = (snap: "tile" | "edge", w = 1, hh = 1) => ({ overrideKeys: new Set<string>(), editor: { snap, footprint: { w, h: hh } } });
+    const lookup = (id: string) => (id === "door" ? info("edge") : id === "gate" ? info("edge", 2) : id === "table" ? info("tile", 2, 1) : undefined);
+    const ent = (asset: string, x: number, y: number, rot = 0) => ({ asset, at: { x, y }, rot });
+    const placementErrors = (edges: unknown, entities: unknown) => {
+      const r = validateMap(withEdges(edges, entities), lookup);
+      return r.ok ? [] : r.errors;
+    };
+    // A wall on line y=5 with a one-tile gap at x=4, and one on line x=6 with a gap at y=3.
+    const walls = [h(1, 5, 3), h(5, 5, 5), v(6, 1, 2), v(6, 4, 6)];
+
+    it("accepts a door in a one-tile gap on either axis, rot 180/270 on the same line", () => {
+      expect(placementErrors(walls, [ent("door", 4, 5), ent("door", 6, 3, 90), ent("door", 4, 5, 180), ent("door", 6, 3, 270)])).toEqual([]);
+    });
+
+    it("rejects a door on a wall run, half on one, or off the map", () => {
+      const e = placementErrors(walls, [ent("door", 2, 5), ent("gate", 4, 5), ent("door", 6, 6, 90), ent("gate", 9, 7)]).join("\n");
+      expect(e).toMatch(/entities\[0\]\.at: door sits on h edge 0 at 2,5; leave a gap/);
+      expect(e).toMatch(/entities\[1\]\.at: gate sits on h edge 1 at 5,5/);
+      expect(e).toMatch(/entities\[2\]\.at: door sits on v edge 3 at 6,6/);
+      expect(e).toMatch(/entities\[3\]\.at: edge entity gate of width 2 at 9,7 runs off the map/);
+    });
+
+    it("rejects a door with solid tiles on both sides of its edge", () => {
+      expect(placementErrors([], [ent("door", 3, 0, 90)]).join("\n")).toMatch(/door at 3,0 sits between two solid tiles/);
+    });
+
+    it("rejects a tile footprint that straddles an edge wall, after rotation", () => {
+      expect(placementErrors(walls, [ent("table", 2, 2), ent("table", 7, 6)])).toEqual([]);
+      expect(placementErrors(walls, [ent("table", 5, 2)]).join("\n")).toMatch(/table straddles v edge 2 at 6,2/);
+      expect(placementErrors(walls, [ent("table", 2, 4, 90)]).join("\n")).toMatch(/table straddles h edge 0 at 2,5/);
+    });
+
+    it("is skipped without editor info", () => {
+      expect(validateMap(withEdges(walls, [ent("door", 2, 5)])).ok).toBe(true);
     });
   });
 });

@@ -1,5 +1,6 @@
 import { MigrationError, migrateToLatest } from "./migrate.js";
 import { compareStrings, hashString, contentHash } from "./hash.js";
+import type { AssetLookup } from "./entities.js";
 
 type Obj = Record<string, unknown>;
 
@@ -444,5 +445,15 @@ export function loadAssets(files: Readonly<Record<string, unknown>>, check: Comp
       abstractIds: () => new Set(sorted.filter((id) => !resolved.get(id)!.editor.placeable)),
       hash: () => hashString(sorted.map((id) => `${id}:${resolved.get(id)!.hash}`).join("\n")),
     },
+  };
+}
+
+// Adds each asset's snap and footprint to an override lookup (e.g. core's assetLookupFor), so validateMap can check
+// that doors sit on edge gaps and tile footprints do not straddle edge walls.
+export function withEditorInfo(lookup: AssetLookup, registry: AssetRegistry): AssetLookup {
+  return (assetId) => {
+    const info = lookup(assetId);
+    const a = registry.get(assetId);
+    return info && a ? { ...info, editor: { snap: a.editor.snap, footprint: a.editor.footprint } } : info;
   };
 }

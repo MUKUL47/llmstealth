@@ -7,12 +7,15 @@ Role ideas are borrowed from the BMAD method (analyst, product manager, UX, arch
 ## Rules for every manager
 
 - Stay in your area (folders listed below). Never edit another area's folder, DESIGN.md, the hub, docs/ROADMAP.md, skills or memory; propose changes to the orchestrator instead.
-- Decide small things in your area yourself and list them in your report as "decided". Anything the player sees or feels (look, story, rules, scoring) goes to the owner as a question with options.
+- Decide everything in your area yourself, including look and story details, and list it in your report as "decided" with a one-line reason. The owner can overrule any of it later.
+- Only these go to the owner: the core mechanism (how stealth, detection, NPC reactions or the LLM director work), a new chapter or something really new, a big change of direction (genre, view, tone, scope), and anything that costs money, installs tools or touches secrets or outside systems. Everything else: the orchestrator decides, usually by taking your recommendation.
 - Work in slices: one small, checkable piece, then stop and report. Within an engine chapter, lessons follow on without asking; a new chapter or anything new needs the owner's go.
-- At most 3 agents run at the same time across the whole team.
+- at most 8 agents run at the same time across the whole team.
 - Everything must scale: data files with stable ids and one generic player, drawer or loader per kind; no per-item code.
 - Keep the game original: no names, characters, levels, looks or assets from existing games, films or books.
-- Comment only the non-obvious why. No git, no remote commands, no installs. Background agents use Sonnet.
+- Testing (owner, 2026-12-16): tests cover core mechanics only (collision, movement, walls, detection rules, data, saves, determinism). Fun, feel and look are subjective and are judged by the owner in demos, never by tests. No boilerplate tests for their own sake.
+- Parallel build (owner, 2026-12-16): up to 8 agents at once; they must never collide. Each agent owns listed paths only (usually one package). Shared code (core, gameplay-base, schema, content-base, plugins, headless, maps, root configs) is changed only by the integrator or by an agent that is given it explicitly. New components live in the agent's own package as its own plugin. Needs outside one's paths go in the report as "to integrator". Agents run tests for their own package plus typecheck; failures in another agent's package are reported, not fixed.
+- Comment only the non-obvious why. No git, no remote commands, no installs. Background agents use Opus 5.5 at medium effort (owner, 2026-12-16).
 - Report format: done, decided, questions for the owner (with options), proposed next slice, worker briefs needed, and messages for other roles (one line each, as `to <role>: ...`).
 - Before starting a slice, read your inbox file team/inbox/<role>.md and act on open items; mark the ones you handled in your report.
 
@@ -42,3 +45,6 @@ The Relay never edits work files, never decides product questions, and never cha
 | qa | QA lead | Checks on every lesson, playtest bots (C07), bug list, soak runs | game/ tests (with tech), team/qa/ |
 
 The live state of the team (who is working on what) is in team/org.json and shown in the hub's Team tab.
+
+## Feature freeze (owner, 2026-12-16)
+No new features or systems. Managers only finish, wire, fix, tune and polish what exists, toward one playable demo. New ideas are parked in team/inbox/design.md under "Parked".

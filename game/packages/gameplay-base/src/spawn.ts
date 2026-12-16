@@ -13,21 +13,31 @@ export interface SpawnMap {
   floors: ReadonlyArray<{ id: number; entities?: readonly SpawnEntity[] }>;
 }
 export interface SpawnRegistry {
-  get(id: string): { components: Readonly<Record<string, Readonly<Record<string, unknown>>>>; editor?: { placeable?: boolean } } | undefined;
+  get(id: string): { components: Readonly<Record<string, Readonly<Record<string, unknown>>>>; tags?: readonly string[]; editor?: { placeable?: boolean } } | undefined;
 }
 
 export type SpawnResult =
-  | { ok: true; entities: EntityId[]; index: Map<string, EntityId> }
+  | { ok: true; entities: EntityId[]; index: Map<string, EntityId>; assetTags: Map<EntityId, string[]> }
   | { ok: false; errors: string[] };
 
 interface Planned {
   mapId: string | undefined;
+  ep: string;
+  tags: string[];
+  overridden: Set<string>;
   components: Array<[string, Record<string, unknown>]>;
+}
+
+// Top-level fields that hold entity references, directly or as list items.
+function refFields(schema: Readonly<Record<string, { kind: string; of?: { kind: string } }>>): string[] {
+  return Object.entries(schema).filter(([, f]) => f.kind === "entityRef" || (f.kind === "list" && f.of?.kind === "entityRef")).map(([k]) => k).sort(byId);
 }
 
 // Setup step, meant to run before the first tick: ids are allocated at once and components go through World.add,
 // so calling it inside a phase would still be safe (they land at endPhase) but the entities would be invisible
 // until then. Everything is validated first and nothing is created if any entry has a problem.
+// entityRef values are map ids in the JSON and become numeric entity ids here, so systems never resolve names at run
+// time; an id that names no entity of the map is an error at the field that holds it.
 // An asset without `transform` gets one: the map position has to live somewhere, and asking every asset author to
 // list an empty transform would be noise. Overriding transform fields is an error, since `at` and `rot` own them.
 export function spawnMap(world: World, map: SpawnMap, registry: SpawnRegistry, lookup: ComponentLookup): SpawnResult {
@@ -76,19 +86,44 @@ export function spawnMap(world: World, map: SpawnMap, registry: SpawnRegistry, l
 
       if (errors.length > n) return;
       values.set(Transform.id, { ...values.get(Transform.id), x: e.at.x, y: e.at.y, floor: floor.id, rot: e.rot });
-      plan.push({ mapId: e.id, components: [...values.entries()].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)) });
+      plan.push({ mapId: e.id, ep, tags: [...(asset.tags ?? [])], overridden: new Set(Object.keys(e.overrides ?? {})), components: [...values.entries()].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)) });
     });
   });
 
+  const known = new Map<string, number>();
+  plan.forEach((p, i) => p.mapId !== undefined && known.set(p.mapId, i));
+  for (const p of plan) {
+    for (const [cid, value] of p.components) {
+      for (const f of refFields(lookup(cid)!.schema)) {
+        const where = p.overridden.has(`${cid}.${f}`) ? `${p.ep}.overrides["${cid}.${f}"]` : `${p.ep}.asset`;
+        const v = value[f];
+        const items = Array.isArray(v) ? v : [v];
+        for (const item of items) {
+          if (item === undefined) continue;
+          if (typeof item !== "string") errors.push(`${where}: ${cid}.${f} must name a map entity id (a string), got ${JSON.stringify(item)}`);
+          else if (!known.has(item)) errors.push(`${where}: ${cid}.${f} refers to unknown entity id "${item}"`);
+        }
+      }
+    }
+  }
+
   if (errors.length > 0) return { ok: false, errors };
 
-  const entities: EntityId[] = [];
+  const entities = plan.map(() => world.create());
   const index = new Map<string, EntityId>();
-  for (const p of plan) {
-    const id = world.create();
-    for (const [cid, value] of p.components) world.add(id, world.componentType(cid)!, value);
-    entities.push(id);
+  const assetTags = new Map<EntityId, string[]>();
+  plan.forEach((p, i) => {
+    const id = entities[i]!;
+    for (const [cid, value] of p.components) {
+      for (const f of refFields(lookup(cid)!.schema)) {
+        const v = value[f];
+        if (Array.isArray(v)) value[f] = v.map((x) => entities[known.get(x as string)!]);
+        else if (v !== undefined) value[f] = entities[known.get(v as string)!];
+      }
+      world.add(id, world.componentType(cid)!, value);
+    }
     if (p.mapId !== undefined) index.set(p.mapId, id);
-  }
-  return { ok: true, entities, index };
+    if (p.tags.length > 0) assetTags.set(id, p.tags);
+  });
+  return { ok: true, entities, index, assetTags };
 }

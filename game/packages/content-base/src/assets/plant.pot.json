@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "plant.pot",
+  "label": "Potted plant",
+  "category": "prop",
+  "extends": "furniture.base",
+  "components": {
+    "furniture": {
+      "height": 0.9,
+      "tags": [
+        "plant"
+      ]
+    },
+    "solid": {
+      "blocks": "move",
+      "shape": "tiles",
+      "w": 1,
+      "h": 1
+    }
+  },
+  "editor": {
+    "palette": {
+      "group": "Props",
+      "order": 30,
+      "icon": "plant.pot"
+    },
+    "footprint": {
+      "w": 1,
+      "h": 1
+    },
+    "rotatable": true,
+    "snap": "tile",
+    "placeable": true,
+    "params": [
+      {
+        "key": "solid.active",
+        "label": "Blocks movement",
+        "type": "bool",
+        "default": true
+      }
+    ]
+  }
+}

@@ -1,6 +1,7 @@
 {
-  "id": "keycard.reader", "label": "Keycard reader", "category": "device", "tags": ["device", "tech", "interactive", "access"],
+  "id": "keycard.reader", "label": "Keycard reader", "category": "device", "tags": ["device", "tech", "interactive", "access", "flat"],
   "size": [0.3, 0.45],
+  "body": {"solid": false, "blocksSight": false},
   "prims": [
     { "t": "rect", "x": -0.12, "y": -0.2, "w": 0.24, "h": 0.4, "r": 0.03, "fill": "char.fill", "stroke": "interactive.tech", "lw": "thin", "glow": "interactive" },
     { "t": "rect", "x": -0.06, "y": -0.04, "w": 0.12, "h": 0.03, "fill": "interactive.tech" },

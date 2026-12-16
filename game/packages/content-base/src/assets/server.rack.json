@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "server.rack",
+  "label": "Server rack",
+  "category": "device",
+  "extends": "furniture.base",
+  "components": {
+    "furniture": {
+      "height": 2.0,
+      "tags": [
+        "rack"
+      ]
+    },
+    "solid": {
+      "blocks": "both",
+      "shape": "tiles",
+      "w": 1,
+      "h": 1
+    },
+    "light": {
+      "radius": 307,
+      "color": "interactive.tech",
+      "intensity": 28,
+      "flicker": "screen"
+    }
+  },
+  "editor": {
+    "palette": {
+      "group": "Devices",
+      "order": 10,
+      "icon": "server.rack"
+    },
+    "footprint": {
+      "w": 1,
+      "h": 1
+    },
+    "rotatable": true,
+    "snap": "tile",
+    "placeable": true,
+    "params": [
+      {
+        "key": "solid.active",
+        "label": "Blocks movement",
+        "type": "bool",
+        "default": true
+      }
+    ]
+  }
+}

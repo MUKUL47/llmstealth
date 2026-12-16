@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "id": "lamp.ceiling",
+  "label": "Ceiling lamp",
+  "category": "device",
+  "components": {
+    "light": {}
+  },
+  "tags": [
+    "light"
+  ],
+  "editor": {
+    "palette": {
+      "group": "Lights",
+      "order": 10,
+      "icon": "lamp.ceiling"
+    },
+    "footprint": {
+      "w": 1,
+      "h": 1
+    },
+    "rotatable": false,
+    "snap": "tile",
+    "placeable": true,
+    "params": [
+      {
+        "key": "light.radius",
+        "label": "Radius (units)",
+        "type": "number",
+        "min": 0,
+        "max": 4096,
+        "step": 32,
+        "default": 768
+      },
+      {
+        "key": "light.color",
+        "label": "Colour token",
+        "type": "string",
+        "default": "light.office"
+      },
+      {
+        "key": "light.intensity",
+        "label": "Intensity",
+        "type": "number",
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "default": 100
+      },
+      {
+        "key": "light.group",
+        "label": "Switch group",
+        "type": "string",
+        "default": ""
+      },
+      {
+        "key": "light.flicker",
+        "label": "Flicker preset",
+        "type": "enum",
+        "options": [
+          "steady",
+          "screen",
+          "buzz",
+          "dying"
+        ],
+        "default": "steady"
+      },
+      {
+        "key": "light.on",
+        "label": "On",
+        "type": "bool",
+        "default": true
+      }
+    ]
+  }
+}

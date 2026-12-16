@@ -2,8 +2,8 @@
   "id": "civilian.basic", "label": "Civilian", "category": "character", "tags": ["npc", "civilian", "unarmed"],
   "role": "role.civilian", "size": [0.6, 0.6],
   "prims": [
-    { "t": "circle", "x": 0, "y": 0, "r": 0.3, "fill": "char.fill", "stroke": "$role", "lw": "char", "glow": "character" },
-    { "t": "line", "x1": 0.3, "y1": 0, "x2": 0.46, "y2": 0, "stroke": "$role", "lw": "normal" },
+    { "t": "circle", "x": 0, "y": 0, "r": 0.27, "fill": "char.fill", "stroke": "$role", "lw": "char", "glow": "character" },
+    { "t": "line", "x1": 0.27, "y1": 0, "x2": 0.45, "y2": 0, "stroke": "$role", "lw": "normal" },
     { "t": "circle", "x": 0, "y": 0, "r": 0.07, "fill": "$role" }
   ]
 }

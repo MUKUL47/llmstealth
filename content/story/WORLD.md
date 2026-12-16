@@ -1,4 +1,4 @@
-# World bible (second draft: agency and contracts)
+# World bible: Ghost Ledger (third draft: soul pass, names locked)
 
 ## Setting
 Near future, one harbour city. Power, water and data run through a few private contractors. Offices look ordinary on top and are not underneath. Nothing is fantasy: keycards, lifts, vents, drones, a bad coffee machine in every building.
@@ -6,7 +6,7 @@ Near future, one harbour city. Power, water and data run through a few private c
 ## The agency: {agency}
 A private bureau that sells "discreet retrieval and risk work" to clients who cannot use lawyers or police. It has no sign on the door, a licence for something dull (document storage) and a very good accountant. It never sends an operative to a place; it sends a **contract**.
 
-Working name **Halyard Office** (token `{agency}`, one-line rename). Options are in "Pick one" below.
+Locked: **Halyard Office** (token `{agency}`, one-line rename). A halyard raises the sail: the Office lifts a job and leaves no mark on the water.
 
 Rules of the agency, as the operative knows them:
 - Operatives are freelancers with a callsign. They are paid per contract, never salaried, never named in writing.
@@ -30,7 +30,7 @@ Was an unseen broker; now **Lantern is the Office's contract officer**, the sing
 ## The client side
 Clients are named per contract and are cut-outs; in the end all of them lead back to the Office.
 
-- **The company** (the target in chapters 1 to 4). Facilities, logistics and "grid forecasting" for the city. Respectable, polite, hiding a second set of books. Token `{company}`, working name Meridian Hale (trademark check C22). Options below.
+- **The company** (the target in chapters 1 to 4). Facilities, logistics and "grid forecasting" for the city. Respectable, polite, hiding a second set of books. Token `{company}`, locked name **Tidewell Group** (token `{company}` = Tidewell; tide plus well, a harbour utility that sounds like it cares; trademark check C22).
 - **Pellam & Strand**: an audit consultancy, trusted by nobody. Client of chapter 1 ("acting for minority shareholders").
 - **Ostrel Freight**: a rival carrier that profits when forecasts go wrong. Client of chapters 2 and 3 (as presented).
 - **Tern Works**: a shell firm that receives hidden payments. The thread through the whole campaign.
@@ -86,19 +86,24 @@ Clients are named per contract and are cut-outs; in the end all of them lead bac
 - Twist: the Office is not infiltrated; it is the buyer. Every contract was a cleanup of its partners' tracks, and the trail was arranged to end on Tally, the "saboteur" the city will be told about. Lantern's reason: Lantern chose Tally because an auditor would read the receipts, and has been leaving the omissions as clues.
 - Ending choice: broadcast everything, including the Office; or trade the key to the Office for a clean name; or hand it to Veyne's compliance board. Owner decides.
 
-## Options for the owner (Pick one)
+## Locked names (2026-12-16)
 
-Title ideas (pick one):
-1. **Quiet Hours**
-2. **Off the Books**
-3. **Ghost Ledger**
+- **Title: Ghost Ledger.** Reason: the ghost is the way you play, the ledger is what the story is about, and it fits a book that never balances.
+- **Company: Tidewell Group.** Reason: harbour city, tide and well, warm name over a cold business; short enough for the `{company}` token. Needs a trademark check (C22).
+- **Agency: Halyard Office** (kept, owner accepted).
+- Rejected: Quiet Hours (generic), Off the Books (a phrase already everywhere), Meridian Hale, Vantry Group, Orrin & Pell, Sallow Dyne (all blander than Tidewell).
 
-Company name ideas (pick one, or keep Meridian Hale):
-1. **Vantry Group**
-2. **Orrin & Pell**
-3. **Sallow Dyne**
+## Soul
 
-Agency name ideas (pick one; recommended 1):
-1. **Halyard Office** (a rope that raises a sail, fits the harbour; "the Office" is the short form)
-2. **The Ninth Desk** (a bureau that numbers its desks; operatives say "the Desk")
-3. **Quorrel Bureau** (invented word, easy to search, easy to own)
+- **Theme (one sentence):** A clean job is always paid for by someone who was never counted.
+- **Tally wants** the books to balance: one honest total. **Tally fears** being a line item, a number someone else rounds, because once signed off a report without reading it (never told on screen; Tally's dry lines are the scar).
+- **Lantern wants** someone to read the receipts and end it. **Lantern hides** that the Office reads every channel, so Lantern cannot say it; Lantern picked Tally because an auditor reads, and leaves out facts so Tally has to find them. Lantern never lies, so every omission is a door.
+- **Motif: "Count the exits."** Lantern ends every briefing with it. It sounds like care in chapters 1 to 4 (and is Tally's own habit). In chapter 5 it changes: Lantern admits every exit was counted on purpose, the file's last page was written for Tally, and the three endings are the three exits the player now counts, with Lantern waiting at none of them. Never explain it earlier.
+- **Playing style, quietly.** After every debrief the receipt line adds one short line by style, data in `strings/en.json` under `receipt.<chapter>.{ghost,nonLethal,lethal}`. Ghost: warm and a little proud. Non-lethal: "everyone went home". Lethal: flat, same tone as a ledger entry ("The file is longer tonight"), no praise, no scolding. The file is real: in chapter 5 its length is what the Office uses to build the saboteur. Same fee on every path; the text never moralises.
+
+
+### Chapter 2 as written (HO-0201 to HO-0203, client Ostrel Freight)
+- c2-l1 Stairwell: annex, reach `reach-archive`, payment slips stamped by code SVC-GF-07, never signed.
+- c2-l2 Dress Code: HR floor, reach `reach-hr-records`, roster shows an approver with no desk, no photo, no leave record.
+- c2-l3 Switchboard: switch room and roof pad, reach `reach-switch-room`, `read-line`; the twist lands in the debrief: SVC-GF-07 is a service account of grid forecasting, and the signing happens beneath the tower.
+- New cast: Ashby, Corwin, Vane (guards), Captain Rudd (checks lanyards), Dena Quill (badge desk, disguise source), Bell (night cleaner, witness), Merrin (switchboard operator), Skiff (roof survey drone; drones exist from chapter 2, chasers only from chapter 5).

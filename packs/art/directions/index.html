@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graphics directions: one scene, three cameras</title>
+<style>
+  :root { --bg: #0b0e14; --panel: #11151d; --line: #232b38; --text: #c8ccd4; --dim: #8f9aad; --rec: #6fcf7a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, sans-serif; }
+  header { padding: 16px 20px 4px; }
+  h1 { font-size: 18px; margin: 0 0 4px; font-weight: 650; }
+  header p { margin: 0; color: var(--dim); max-width: 980px; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding: 12px 20px 20px; }
+  @media (max-width: 1100px) { .grid { grid-template-columns: 1fr; } }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; outline: none; display: flex; flex-direction: column; }
+  .panel.active { border-color: #55657e; box-shadow: 0 0 0 1px #55657e; }
+  .head { padding: 12px 14px; }
+  .title { display: flex; align-items: center; gap: 8px; font-weight: 650; font-size: 15px; }
+  .badge { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #0b0e14; background: var(--rec); padding: 3px 12px; border-radius: 4px; }
+  .notes { margin: 6px 0 0; padding: 0; list-style: none; color: #9aa3b2; font-size: 12.5px; }
+  .notes li { margin: 2px 0; }
+  .notes b { color: var(--text); font-weight: 600; }
+  .view { position: relative; aspect-ratio: 4 / 3.3; background: var(--bg); cursor: pointer; touch-action: none; }
+  .view canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .hint { padding: 8px 14px 12px; font-size: 12px; color: var(--dim); }
+  .panel.active .hint { color: #9db35c; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Graphics directions: the same office corner, three cameras</h1>
+  <p>Click a panel (or Tab to it), then move the green player with WASD, arrows or a gamepad stick. Same layout, same props, same guard, camera and light in all three.</p>
+</header>
+<main class="grid">
+  <section class="panel active" id="pa" tabindex="0">
+    <div class="head">
+      <div class="title">(a) Flat plan + depth touch <span class="badge">Recommended</span></div>
+      <ul class="notes">
+        <li><b>Pros:</b> exact plan; cones and light are the same shapes the sim computes, and nothing hides behind geometry.</li>
+        <li><b>Cons:</b> least 3D feel; depth is only hinted by short wall faces, prop front strips and shadows.</li>
+        <li><b>Cost:</b> lowest: a few Canvas2D renderer slices over the approved look; props stay data files.</li>
+      </ul>
+    </div>
+    <div class="view"><canvas id="ca"></canvas></div><div class="hint">focused: WASD / arrows / stick</div>
+  </section>
+  <section class="panel" id="pb" tabindex="0">
+    <div class="head">
+      <div class="title">(b) Tilted 3D camera</div>
+      <ul class="notes">
+        <li><b>Pros:</b> real height, so tall sight blockers vs low props read at a glance; light, shadow and depth sorting come free.</li>
+        <li><b>Cons:</b> walls and tall props hide characters, so it needs cut-aways; input turns camera-relative when it rotates.</li>
+        <li><b>Cost:</b> medium: about one engine chapter (mesh builder, cone projection, cut-aways, raycast picking); the sim runs unchanged.</li>
+      </ul>
+    </div>
+    <div class="view"><canvas id="cb"></canvas></div><div class="hint">focused: WASD / arrows / stick, drag to orbit</div>
+  </section>
+  <section class="panel" id="pc" tabindex="0">
+    <div class="head">
+      <div class="title">(c) Classic 2D isometric</div>
+      <ul class="notes">
+        <li><b>Pros:</b> isometric look without a 3D engine; painted art can look rich when done well.</li>
+        <li><b>Cons:</b> depth sorting, wall cut-aways and skewed cones; walls are harder to read (owner found it confusing).</li>
+        <li><b>Cost:</b> highest: 2-4 facings per prop, 4-8 directions per character animation, sort rules for every tall object.</li>
+      </ul>
+    </div>
+    <div class="view"><canvas id="cc"></canvas></div><div class="hint">focused: WASD / arrows / stick (keys follow the screen)</div>
+  </section>
+</main>
+
+<script type="module">
+// Colours copied from ../tokens.json (v3) so this page needs no fetch.
+const C = {
+  bg: '#0b0e14', 'floor.grid': '#1a202b', wall: '#586681', 'wall.fill': '#202733', 'text.dim': '#4a5568',
+  'room.office': '#1f1d1a', 'room.corridor': '#171e27', 'light.office': '#d9a45f',
+  'interactive.tech': '#5fc4d6', 'device.camera': '#b987e6', 'char.fill': '#10141b',
+  'role.player': '#6fcf7a', 'role.guard': '#d9677a', 'state.suspicious': '#e0a24a', 'state.curious': '#c8ccd4', 'state.alert': '#ec5b6f',
+  'cone.guard': '#e0a24a', 'cone.camera': '#b987e6',
+};
+const MAT = {
+  wood: { fill: '#4d3b2c', edge: '#9a7656', detail: '#6b5440' },
+  fabric: { fill: '#2e4a47', edge: '#6f9690', detail: '#3b5d58' },
+  metal: { fill: '#2a3442', edge: '#7d8ea6', detail: '#1c232d' },
+  plastic: { fill: '#8a8c86', edge: '#c4c6bd', detail: '#2f3237' },
+  foliage: { fill: '#44633a', edge: '#7fa064', detail: '#5a3d33' },
+  clay: { fill: '#5a3d33', edge: '#8e6352', detail: '#44633a' },
+  paper: '#cbc4ad', cardboard: '#6a5a40', cardboardEdge: '#a38d62',
+};
+const PI = Math.PI, DPR = Math.min(2, window.devicePixelRatio || 1);
+const WT = 0.125, WE = 0.0625, WH = 1.25; // wall thickness, run-end extension, wall height (tiles)
+const MW = 10, MH = 8;
+
+// ---------- shared scene (plan space, tiles, y down) ----------
+const WALL_SEGS = [[0, 0, 10, 0], [0, 8, 10, 8], [0, 0, 0, 8], [10, 0, 10, 8], [8, 0, 8, 5], [8, 6, 8, 8]];
+const isH = s => s[1] === s[3];
+const touchesH = (x, y) => WALL_SEGS.some(s => isH(s) && s[1] === y && x >= s[0] && x <= s[2]);
+// Vertical runs stop short of horizontal walls they meet, so no two boxes share a face (3D z-fighting).
+function runRect(s, from, to) {
+  if (isH(s)) return { x: from - (from === s[0] ? WE : 0), y: s[1] - WT / 2, w: to - from + (from === s[0] ? WE : 0) + (to === s[2] ? WE : 0), h: WT };
+  const a = from === s[1] ? (touchesH(s[0], from) ? -WT / 2 : WE) : 0, b = to === s[3] ? (touchesH(s[0], to) ? -WT / 2 : WE) : 0;
+  return { x: s[0] - WT / 2, y: from - a, w: WT, h: to - from + a + b };
+}
+const WALLS = WALL_SEGS.map(s => runRect(s, isH(s) ? s[0] : s[1], isH(s) ? s[2] : s[3]));
+const PIECES = []; // 1-tile pieces: cut-aways and iso sorting work per piece
+for (const s of WALL_SEGS) { const a = isH(s) ? s[0] : s[1], b = isH(s) ? s[2] : s[3]; for (let i = a; i < b; i++) PIECES.push(runRect(s, i, i + 1)); }
+
+const PROPS = [
+  { k: 'desk', x: 2.2, y: 1.0, w: 2.0, h: 0.9, mat: 'wood', tag: 'low', z: 0.45 },
+  { k: 'chair', x: 2.2, y: 1.85, w: 0.5, h: 0.5, mat: 'fabric', tag: 'low', z: 0.4 },
+  { k: 'bin', x: 3.6, y: 0.55, w: 0.36, h: 0.36, mat: 'metal', tag: 'low', z: 0.32 },
+  { k: 'shelf', x: 0.4, y: 3.7, w: 0.55, h: 2.0, mat: 'wood', tag: 'tall', z: 1.15 },
+  { k: 'sofa', x: 3.1, y: 7.42, w: 2.2, h: 0.85, mat: 'fabric', tag: 'low', z: 0.35 },
+  { k: 'plant', x: 7.35, y: 7.35, w: 0.6, h: 0.6, mat: 'foliage', tag: 'low', z: 0.75 },
+  { k: 'rack', x: 7.5, y: 1.0, w: 0.8, h: 1.3, mat: 'metal', tag: 'tall', z: 1.2 },
+];
+const LIGHT = { x: 2.9, y: 3.2, r: 3.5 };
+const box = p => ({ x: p.x - p.w / 2, y: p.y - p.h / 2, w: p.w, h: p.h });
+function segsOf(rects) { const s = []; for (const r of rects) { const a = [r.x, r.y], b = [r.x + r.w, r.y], c = [r.x + r.w, r.y + r.h], d = [r.x, r.y + r.h]; s.push([a, b], [b, c], [c, d], [d, a]); } return s; }
+const LIGHT_SEGS = segsOf(WALLS); // ceiling light ignores furniture
+const SIGHT_SEGS = segsOf([...WALLS, ...PROPS.filter(p => p.tag === 'tall').map(box)]);
+
+function cast(x, y, range, a0, a1, n, segs) {
+  const pts = [];
+  for (let i = 0; i <= n; i++) {
+    const a = a0 + (a1 - a0) * i / n, dx = Math.cos(a), dy = Math.sin(a);
+    let t = range;
+    for (const [[x1, y1], [x2, y2]] of segs) {
+      const ex = x2 - x1, ey = y2 - y1, den = dx * ey - dy * ex;
+      if (Math.abs(den) < 1e-9) continue;
+      const wx = x1 - x, wy = y1 - y, u = (wx * ey - wy * ex) / den, v = (wx * dy - wy * dx) / den;
+      if (u > 1e-3 && u < t && v >= 0 && v <= 1) t = u;
+    }
+    pts.push([x + dx * t, y + dy * t]);
+  }
+  return pts;
+}
+const guardBase = { x: 6.2, y: 5.9, rot: Math.atan2(-1.1, -1), range: 4.5, half: 0.5, fill: 0.5 };
+const camBase = { x: 0.28, y: 0.28, rot: PI / 4, range: 5, half: 0.36 };
+const guard = { ...guardBase }, cctv = { ...camBase };
+function stepWorld(t) {
+  guard.rot = guardBase.rot + Math.sin(t * 0.6) * 0.35;
+  cctv.rot = camBase.rot + Math.sin(t * 0.4) * 0.5;
+}
+
+function hexRgb(h) { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+function hexA(h, a) { const [r, g, b] = hexRgb(h); return `rgba(${r},${g},${b},${a})`; }
+function shade(h, k) { const [r, g, b] = hexRgb(h).map(v => Math.max(0, Math.min(255, Math.round(v * k)))); return `rgb(${r},${g},${b})`; }
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+// Lightmap built once in plan space and reused by (a) and (c), same as the feel mock's multiply + screen pair.
+const LPX = 16;
+const lmMask = document.createElement('canvas'), lmWash = document.createElement('canvas');
+(function buildLightmap() {
+  const poly = cast(LIGHT.x, LIGHT.y, LIGHT.r, 0, 2 * PI, 240, LIGHT_SEGS);
+  const raw = (fill, tint, k) => {
+    const c = document.createElement('canvas'); c.width = MW * LPX; c.height = MH * LPX;
+    const g = c.getContext('2d'); g.scale(LPX, LPX);
+    g.fillStyle = fill; g.fillRect(0, 0, MW, MH);
+    g.globalCompositeOperation = 'lighter';
+    g.beginPath(); poly.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.clip();
+    const gr = g.createRadialGradient(LIGHT.x, LIGHT.y, 0, LIGHT.x, LIGHT.y, LIGHT.r);
+    gr.addColorStop(0, hexA(tint, k)); gr.addColorStop(0.45, hexA(tint, k * 0.5)); gr.addColorStop(1, hexA(tint, 0));
+    g.fillStyle = gr; g.fillRect(0, 0, MW, MH);
+    return c;
+  };
+  const blur = (src, dst) => { dst.width = src.width; dst.height = src.height; const g = dst.getContext('2d'); g.filter = 'blur(2.5px)'; g.drawImage(src, 0, 0); };
+  blur(raw('rgb(46,52,70)', '#fff8ec', 1), lmMask);
+  const [r, g, b] = hexRgb(C['light.office']), d = [196, 202, 214];
+  const wash = '#' + [r, g, b].map((v, i) => Math.round((v * 0.6 + d[i] * 0.4) * 0.5).toString(16).padStart(2, '0')).join('');
+  blur(raw('#000000', wash, 1), lmWash);
+})();
+function lightAt(x, y) { const d = Math.hypot(x - LIGHT.x, y - LIGHT.y) / LIGHT.r; return d >= 1 ? 0 : d < 0.45 ? 1 - d / 0.45 * 0.5 : 0.5 * (1 - (d - 0.45) / 0.55); }
+
+// ---------- plan drawing, shared by (a) and the top faces of (c) ----------
+function rr(c, x, y, w, h, r) { c.beginPath(); c.roundRect(x, y, w, h, r); }
+function drawFloor(c) {
+  c.fillStyle = C['room.office']; c.fillRect(0, 0, 8, MH);
+  c.fillStyle = C['room.corridor']; c.fillRect(8, 0, 2, MH);
+  c.strokeStyle = C['floor.grid']; c.lineWidth = 0.02; c.beginPath();
+  for (let x = 1; x < MW; x++) { c.moveTo(x, 0); c.lineTo(x, MH); }
+  for (let y = 1; y < MH; y++) { c.moveTo(0, y); c.lineTo(MW, y); }
+  c.stroke();
+}
+function drawPlanProp(c, p, opt = {}) {
+  const m = MAT[p.mat], w = p.w, h = p.h;
+  c.save(); c.translate(p.x, p.y); c.lineWidth = 0.035; c.lineJoin = 'round';
+  const body = (fill, edge, x, y, bw, bh, r = 0.05) => { rr(c, x, y, bw, bh, r); c.fillStyle = fill; c.fill(); c.strokeStyle = edge; c.stroke(); };
+  switch (p.k) {
+    case 'desk':
+      body(m.fill, m.edge, -w / 2, -h / 2, w, h);
+      c.strokeStyle = m.detail; c.lineWidth = 0.02; c.beginPath(); c.moveTo(-w / 2 + 0.1, 0.25); c.lineTo(w / 2 - 0.1, 0.25); c.moveTo(-w / 2 + 0.1, -0.05); c.lineTo(-0.5, -0.05); c.stroke();
+      if (!opt.noMonitor) { c.fillStyle = MAT.metal.detail; c.fillRect(-0.36, -h / 2 + 0.07, 0.72, 0.1); c.fillRect(-0.06, -h / 2 + 0.17, 0.12, 0.08); }
+      c.fillStyle = MAT.plastic.detail; c.fillRect(-0.26, 0.02, 0.52, 0.14);
+      c.save(); c.translate(0.62, 0.02); c.rotate(0.2); c.fillStyle = MAT.paper; c.fillRect(-0.12, -0.16, 0.24, 0.32); c.restore();
+      break;
+    case 'chair':
+      body(m.fill, m.edge, -0.22, -0.22, 0.44, 0.44, 0.08);
+      c.fillStyle = m.detail; rr(c, -0.22, 0.11, 0.44, 0.13, 0.04); c.fill(); c.stroke();
+      break;
+    case 'bin':
+      c.beginPath(); c.arc(0, 0, 0.18, 0, 2 * PI); c.fillStyle = m.fill; c.fill(); c.strokeStyle = m.edge; c.stroke();
+      c.beginPath(); c.arc(0, 0, 0.12, 0, 2 * PI); c.fillStyle = m.detail; c.fill();
+      c.beginPath(); c.arc(0.03, -0.02, 0.05, 0, 2 * PI); c.fillStyle = MAT.paper; c.fill();
+      break;
+    case 'shelf': {
+      body(m.fill, m.edge, -w / 2, -h / 2, w, h, 0.03);
+      const books = [MAT.paper, MAT.cardboardEdge, MAT.fabric.edge, MAT.clay.edge, MAT.paper, MAT.metal.edge];
+      for (let i = 0; i < 4; i++) {
+        const y0 = -h / 2 + 0.06 + i * 0.48;
+        c.fillStyle = m.detail; c.fillRect(-w / 2 + 0.05, y0, w - 0.1, 0.42);
+        for (let j = 0; j < 3; j++) { c.fillStyle = books[(i * 2 + j) % books.length]; c.fillRect(-w / 2 + 0.08, y0 + 0.04 + j * 0.12, 0.3 - (j % 2) * 0.07, 0.09); }
+      }
+      break;
+    }
+    case 'sofa':
+      body(m.fill, m.edge, -w / 2, -h / 2, w, h, 0.1);
+      c.fillStyle = m.detail; c.fillRect(-w / 2 + 0.04, h / 2 - 0.26, w - 0.08, 0.22);
+      c.fillRect(-w / 2 + 0.04, -h / 2 + 0.04, 0.18, h - 0.08); c.fillRect(w / 2 - 0.22, -h / 2 + 0.04, 0.18, h - 0.08);
+      c.strokeStyle = m.edge; c.lineWidth = 0.02;
+      for (const s of [-1, 1]) { rr(c, s < 0 ? -w / 2 + 0.26 : 0.03, -h / 2 + 0.08, w / 2 - 0.3, h - 0.38, 0.06); c.fillStyle = MAT.fabric.detail; c.fill(); c.stroke(); }
+      break;
+    case 'plant':
+      if (!opt.leavesOnly) { c.beginPath(); c.arc(0, 0, 0.24, 0, 2 * PI); c.fillStyle = MAT.clay.fill; c.fill(); c.strokeStyle = MAT.clay.edge; c.stroke(); }
+      c.fillStyle = m.fill; c.strokeStyle = m.edge; c.lineWidth = 0.025;
+      for (let i = 0; i < 7; i++) { c.save(); c.rotate(i * 2 * PI / 7 + 0.3); c.beginPath(); c.ellipse(0.15, 0, 0.17, 0.07, 0, 0, 2 * PI); c.fill(); c.stroke(); c.restore(); }
+      break;
+    case 'rack':
+      body(m.fill, m.edge, -w / 2, -h / 2, w, h, 0.03);
+      c.fillStyle = m.detail; c.fillRect(-w / 2 + 0.08, -h / 2 + 0.08, w - 0.28, h - 0.16);
+      c.strokeStyle = hexA(m.edge, 0.5); c.lineWidth = 0.02; c.beginPath();
+      for (let i = 1; i < 6; i++) { const y = -h / 2 + 0.08 + i * (h - 0.16) / 6; c.moveTo(-w / 2 + 0.1, y); c.lineTo(w / 2 - 0.22, y); }
+      c.stroke();
+      break;
+  }
+  c.restore();
+}
+function drawEmissive(c, t) {
+  const rack = PROPS.find(p => p.k === 'rack'), desk = PROPS.find(p => p.k === 'desk');
+  for (let k = 0; k < 4; k++) {
+    const on = Math.sin(t * (2 + k) + k * 1.7) > -0.3;
+    c.fillStyle = on ? C['interactive.tech'] : '#7f8a99'; c.globalAlpha = on ? 0.9 : 0.3;
+    c.beginPath(); c.arc(rack.x + 0.27, rack.y - 0.45 + k * 0.3, 0.035, 0, 2 * PI); c.fill();
+  }
+  c.globalAlpha = 0.6 + 0.15 * Math.sin(t * 5); c.fillStyle = C['interactive.tech'];
+  c.fillRect(desk.x - 0.33, desk.y - desk.h / 2 + 0.09, 0.66, 0.05);
+  c.globalAlpha = 1;
+}
+function drawCone(c, v, color, segs) {
+  const pts = cast(v.x, v.y, v.range, v.rot - v.half, v.rot + v.half, 56, segs);
+  const g = c.createRadialGradient(v.x, v.y, 0.2, v.x, v.y, v.range);
+  g.addColorStop(0, hexA(color, 0.8)); g.addColorStop(1, hexA(color, 0));
+  c.save(); c.globalAlpha = 0.26 / 0.8; c.fillStyle = g;
+  c.beginPath(); c.moveTo(v.x, v.y); for (const [x, y] of pts) c.lineTo(x, y); c.closePath(); c.fill(); c.restore();
+}
+// Detection build-up: a ring around the guard, filled clockwise from 12 o'clock, colour by stage.
+function drawArc(c, g) {
+  const col = g.fill >= 0.67 ? C['state.alert'] : g.fill >= 0.34 ? C['state.suspicious'] : C['state.curious'];
+  c.save(); c.lineWidth = 0.07; c.lineCap = 'butt';
+  c.strokeStyle = hexA(col, 0.22); c.beginPath(); c.arc(g.x, g.y, 0.5, 0, 2 * PI); c.stroke();
+  c.shadowColor = col; c.shadowBlur = 6; c.strokeStyle = col;
+  c.beginPath(); c.arc(g.x, g.y, 0.5, -PI / 2, -PI / 2 + 2 * PI * g.fill); c.stroke(); c.shadowBlur = 0;
+  c.strokeStyle = hexA('#c8ccd4', 0.5); c.lineWidth = 0.02;
+  for (const f of [0.34, 0.67]) { const a = -PI / 2 + 2 * PI * f; c.beginPath(); c.moveTo(g.x + Math.cos(a) * 0.45, g.y + Math.sin(a) * 0.45); c.lineTo(g.x + Math.cos(a) * 0.56, g.y + Math.sin(a) * 0.56); c.stroke(); }
+  c.restore();
+}
+function drawChar(c, x, y, rot, col, r, mark) {
+  c.save(); c.translate(x, y);
+  c.shadowColor = col; c.shadowBlur = 5;
+  c.beginPath(); c.arc(0, 0, r, 0, 2 * PI); c.fillStyle = C['char.fill']; c.fill();
+  c.lineWidth = 0.065; c.strokeStyle = col; c.stroke(); c.shadowBlur = 0;
+  c.rotate(rot); c.beginPath(); c.moveTo(r, 0); c.lineTo(r + 0.17, 0); c.stroke();
+  c.fillStyle = col;
+  if (mark === 'arrow') { c.beginPath(); c.moveTo(0.14, 0); c.lineTo(-0.08, 0.11); c.lineTo(-0.08, -0.11); c.closePath(); c.fill(); }
+  else { c.rotate(-rot); c.fillRect(-0.065, -0.065, 0.13, 0.13); }
+  c.restore();
+}
+function drawCamIcon(c, v) {
+  c.save(); c.translate(v.x, v.y); c.rotate(v.rot);
+  c.shadowColor = C['device.camera']; c.shadowBlur = 5;
+  rr(c, -0.14, -0.1, 0.26, 0.2, 0.04); c.fillStyle = C['char.fill']; c.fill(); c.lineWidth = 0.035; c.strokeStyle = C['device.camera']; c.stroke();
+  c.fillStyle = C['device.camera']; c.fillRect(0.12, -0.05, 0.07, 0.1);
+  c.restore();
+}
+function drawLabels(c) {
+  c.font = '600 0.28px system-ui, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'top'; c.fillStyle = C['text.dim'];
+  c.fillText('OFFICE', 0.25, 7.58 - 0.28); c.fillText('CORRIDOR', 8.25, 7.58 - 0.28);
+}
+
+// ---------- player movement (walls only, per axis) ----------
+function makePlayer() { return { x: 5.0, y: 4.6, rot: -PI / 2, r: 0.35 }; }
+function hitsWall(x, y, r) { return WALLS.some(w => x + r > w.x && x - r < w.x + w.w && y + r > w.y && y - r < w.y + w.h); }
+function movePlayer(p, mx, my, dt) {
+  const len = Math.hypot(mx, my); if (len < 0.01) return;
+  const k = Math.min(1, len), sp = 3 * dt * k;
+  const dx = mx / len * sp, dy = my / len * sp;
+  if (!hitsWall(p.x + dx, p.y, p.r)) p.x += dx;
+  if (!hitsWall(p.x, p.y + dy, p.r)) p.y += dy;
+  p.x = clamp(p.x, 0.3, 9.7); p.y = clamp(p.y, 0.3, 7.7);
+  p.rot = Math.atan2(dy, dx);
+}
+
+function fitCanvas(cv) {
+  const r = cv.getBoundingClientRect(), w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
+  if (cv.width !== w * DPR || cv.height !== h * DPR) { cv.width = w * DPR; cv.height = h * DPR; }
+  return [w, h];
+}
+
+// ---------- (a) flat plan + depth touch ----------
+const A = (() => {
+  const cv = document.getElementById('ca'), c = cv.getContext('2d'), player = makePlayer();
+  const FACE = 0.2;
+  function draw(t) {
+    const [W, H] = fitCanvas(cv);
+    c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = C.bg; c.fillRect(0, 0, cv.width, cv.height);
+    const z = Math.min(W / 10.6, H / 8.8);
+    c.setTransform(z * DPR, 0, 0, z * DPR, (W - MW * z) / 2 * DPR, (H - (MH + FACE) * z) / 2 * DPR);
+    drawFloor(c);
+    // soft contact shadow, offset grows with the height tag
+    for (const p of PROPS) { const b = box(p), o = p.tag === 'tall' ? 0.16 : 0.07; c.fillStyle = 'rgba(0,0,0,0.38)'; rr(c, b.x + o * 0.4, b.y + o, b.w, b.h, 0.06); c.fill(); }
+    for (const p of PROPS) {
+      drawPlanProp(c, p);
+      const b = box(p), m = MAT[p.mat], s = p.tag === 'tall' ? 0.2 : 0.07;
+      if (p.k === 'plant' || p.k === 'bin') continue;
+      c.fillStyle = shade(m.fill, 0.62); c.fillRect(b.x + 0.02, b.y + b.h - s, b.w - 0.04, s);
+      c.fillStyle = hexA(m.edge, 0.55); c.fillRect(b.x + 0.02, b.y + b.h - s, b.w - 0.04, 0.02);
+    }
+    c.globalCompositeOperation = 'multiply'; c.drawImage(lmMask, 0, 0, MW, MH);
+    c.globalCompositeOperation = 'screen'; c.drawImage(lmWash, 0, 0, MW, MH);
+    c.globalCompositeOperation = 'source-over';
+    drawEmissive(c, t);
+    // short south face below every wall band: the one depth cue that costs nothing in gameplay terms
+    for (const w of WALLS) { c.fillStyle = '#2b3444'; c.fillRect(w.x, w.y + w.h, w.w, FACE); c.fillStyle = 'rgba(0,0,0,0.45)'; c.fillRect(w.x, w.y + w.h + FACE - 0.025, w.w, 0.025); }
+    for (const w of WALLS) { c.fillStyle = C['wall.fill']; c.fillRect(w.x - 0.01, w.y - 0.01, w.w + 0.02, w.h + 0.02); c.fillStyle = C.wall; c.globalAlpha = 0.85; c.fillRect(w.x + 0.02, w.y + 0.02, w.w - 0.04, w.h - 0.04); c.globalAlpha = 1; }
+    drawCone(c, cctv, C['cone.camera'], SIGHT_SEGS);
+    drawCone(c, guard, C['cone.guard'], SIGHT_SEGS);
+    drawCamIcon(c, cctv);
+    drawArc(c, guard);
+    drawChar(c, guard.x, guard.y, guard.rot, C['role.guard'], 0.27, 'square');
+    drawChar(c, player.x, player.y, player.rot, C['role.player'], 0.32, 'arrow');
+    drawLabels(c);
+  }
+  return { draw, move: (ix, iy, dt) => movePlayer(player, ix, iy, dt) };
+})();
+
+// ---------- (c) classic 2D isometric (2:1), Canvas2D ----------
+const Ciso = (() => {
+  const cv = document.getElementById('cc'), c = cv.getContext('2d'), player = makePlayer();
+  let s = 20, hz = 20, ox = 0, oy = 0;
+  const P = (x, y, z) => [ox + (x - y) * s, oy + (x + y) * s / 2 - z * hz];
+  // The plan-to-iso map is affine, so every flat plan drawing (floor, light, cones, tops) is reused as-is.
+  const planTf = zz => c.setTransform(s * DPR, s / 2 * DPR, -s * DPR, s / 2 * DPR, ox * DPR, (oy - zz * hz) * DPR);
+  const screenTf = () => c.setTransform(DPR, 0, 0, DPR, 0, 0);
+  function quad(pts, fill, stroke) { c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.fillStyle = fill; c.fill(); if (stroke) { c.strokeStyle = stroke; c.lineWidth = 0.8; c.stroke(); } }
+  // Only the +x and +y faces face the viewer from this side.
+  function isoBox(x0, y0, x1, y1, z0, z1, col, top = true) {
+    screenTf();
+    quad([P(x0, y1, z0), P(x1, y1, z0), P(x1, y1, z1), P(x0, y1, z1)], col.south, col.line);
+    quad([P(x1, y0, z0), P(x1, y1, z0), P(x1, y1, z1), P(x1, y0, z1)], col.east, col.line);
+    if (top) quad([P(x0, y0, z1), P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1)], col.top, col.line);
+  }
+  const matCol = (m, lit) => ({ top: shade(m.fill, lit * 1.05), south: shade(m.fill, lit * 0.78), east: shade(m.fill, lit * 0.55), line: shade(m.edge, lit * 0.7) });
+  const wallCol = { top: '#586681', south: '#2b3444', east: '#20283a', line: '#3a465a' };
+  function topDetail(p, zz, opt) { planTf(zz); drawPlanProp(c, p, opt); screenTf(); }
+  function drawProp(p, ghost) {
+    const b = box(p), x0 = b.x, y0 = b.y, x1 = b.x + b.w, y1 = b.y + b.h, m = MAT[p.mat];
+    const lit = 0.45 + 0.75 * lightAt(p.x, p.y), col = matCol(m, lit);
+    c.save(); c.globalAlpha = ghost ? 0.3 : 1; c.filter = `brightness(${lit.toFixed(2)})`;
+    switch (p.k) {
+      case 'desk':
+        isoBox(x0, y0, x1, y1, 0, p.z, col, false); topDetail(p, p.z, { noMonitor: true });
+        isoBox(p.x - 0.36, y0 + 0.06, p.x + 0.36, y0 + 0.14, p.z, p.z + 0.32, matCol(MAT.metal, lit));
+        c.filter = 'none'; c.globalAlpha = 0.6 + 0.15 * Math.sin(now * 5); quad([P(p.x - 0.32, y0 + 0.14, p.z + 0.05), P(p.x + 0.32, y0 + 0.14, p.z + 0.05), P(p.x + 0.32, y0 + 0.14, p.z + 0.28), P(p.x - 0.32, y0 + 0.14, p.z + 0.28)], C['interactive.tech']);
+        break;
+      case 'chair':
+        isoBox(p.x - 0.22, p.y - 0.22, p.x + 0.22, p.y + 0.22, 0, p.z, col, false); topDetail(p, p.z);
+        isoBox(p.x - 0.22, p.y + 0.11, p.x + 0.22, p.y + 0.22, p.z, p.z + 0.35, matCol({ fill: m.detail, edge: m.edge }, lit));
+        break;
+      case 'bin':
+        isoBox(p.x - 0.16, p.y - 0.16, p.x + 0.16, p.y + 0.16, 0, p.z, col, false); topDetail(p, p.z);
+        break;
+      case 'shelf': {
+        isoBox(x0, y0, x1, y1, 0, p.z, col, true);
+        const books = [MAT.paper, MAT.cardboardEdge, MAT.fabric.edge, MAT.clay.edge];
+        for (let r = 0; r < 3; r++) for (let i = 0; i < 9; i++) {
+          const ya = y0 + 0.1 + i * 0.2, za = 0.1 + r * 0.36;
+          quad([P(x1 + 0.005, ya, za), P(x1 + 0.005, ya + 0.14, za), P(x1 + 0.005, ya + 0.14, za + 0.24 - (i % 3) * 0.04), P(x1 + 0.005, ya, za + 0.24 - (i % 3) * 0.04)], shade(books[(i + r) % 4], lit * 0.8));
+        }
+        break;
+      }
+      case 'sofa': {
+        const arm = matCol({ fill: m.detail, edge: m.edge }, lit);
+        isoBox(x0, y0, x1, y1, 0, 0.25, col, false); topDetail(p, 0.25);
+        isoBox(x0 + 0.04, y0 + 0.04, x0 + 0.22, y1 - 0.04, 0.25, 0.45, arm);
+        isoBox(x0 + 0.04, y1 - 0.26, x1 - 0.04, y1 - 0.04, 0.25, 0.62, arm);
+        isoBox(x1 - 0.22, y0 + 0.04, x1 - 0.04, y1 - 0.04, 0.25, 0.45, arm);
+        break;
+      }
+      case 'plant':
+        isoBox(p.x - 0.2, p.y - 0.2, p.x + 0.2, p.y + 0.2, 0, 0.35, matCol(MAT.clay, lit), true);
+        topDetail(p, p.z, { leavesOnly: true });
+        break;
+      case 'rack':
+        isoBox(x0, y0, x1, y1, 0, p.z, col, true);
+        c.filter = 'none';
+        for (let k = 0; k < 4; k++) { const on = Math.sin(now * (2 + k) + k * 1.7) > -0.3; c.globalAlpha = (ghost ? 0.3 : 1) * (on ? 0.95 : 0.3); const [sx, sy] = P(x0 + 0.15 + k * 0.15, y1, 0.95); c.fillStyle = on ? C['interactive.tech'] : '#7f8a99'; c.beginPath(); c.arc(sx, sy, 1.8, 0, 2 * PI); c.fill(); }
+        break;
+    }
+    c.restore();
+  }
+  function drawCharIso(x, y, rot, col, r, mark) {
+    const H = 0.5, [bx, by] = P(x, y, 0), [tx, ty] = P(x, y, H), rx = r * s * Math.SQRT2, ry = rx / 2;
+    screenTf();
+    c.fillStyle = C['char.fill']; c.strokeStyle = shade(col, 0.55); c.lineWidth = 1;
+    c.beginPath(); c.ellipse(bx, by, rx, ry, 0, 0, PI); c.lineTo(tx - rx, ty); c.ellipse(tx, ty, rx, ry, 0, PI, 0, true); c.closePath(); c.fill(); c.stroke();
+    planTf(H); drawChar(c, x, y, rot, col, r, mark); screenTf();
+  }
+  function draw(t) {
+    const [W, H] = fitCanvas(cv);
+    c.setTransform(1, 0, 0, 1, 0, 0); c.filter = 'none'; c.fillStyle = C.bg; c.fillRect(0, 0, cv.width, cv.height);
+    s = Math.min(W / 18.8, H / 10.9); hz = s * 1.0;
+    ox = W / 2 - s; oy = (H - 9 * s - WH * hz) / 2 + WH * hz;
+    planTf(0);
+    drawFloor(c);
+    c.globalCompositeOperation = 'multiply'; c.drawImage(lmMask, 0, 0, MW, MH);
+    c.globalCompositeOperation = 'screen'; c.drawImage(lmWash, 0, 0, MW, MH);
+    c.globalCompositeOperation = 'source-over';
+    drawLabels(c);
+    for (const p of PROPS) { const b = box(p); c.fillStyle = 'rgba(0,0,0,0.35)'; rr(c, b.x + 0.06, b.y + 0.06, b.w, b.h, 0.06); c.fill(); }
+    drawCone(c, cctv, C['cone.camera'], SIGHT_SEGS);
+    drawCone(c, guard, C['cone.guard'], SIGHT_SEGS);
+    drawArc(c, guard);
+    // Cut-away: wall pieces and tall props between the camera (+x+y side) and the player drop to stubs or ghost.
+    const near = (cx, cy) => (cx - player.x) + (cy - player.y) > -0.2 && Math.hypot(cx - player.x, cy - player.y) < 3.2;
+    const items = [];
+    for (const w of PIECES) {
+      const cut = near(w.x + w.w / 2, w.y + w.h / 2);
+      items.push({ x0: w.x, y0: w.y, x1: w.x + w.w, y1: w.y + w.h, f: () => isoBox(w.x, w.y, w.x + w.w, w.y + w.h, 0, cut ? 0.15 : WH, wallCol) });
+    }
+    for (const p of PROPS) { const b = box(p); items.push({ x0: b.x, y0: b.y, x1: b.x + b.w, y1: b.y + b.h, f: () => drawProp(p, p.tag === 'tall' && near(p.x, p.y)) }); }
+    const ch = (x, y, r, f) => items.push({ x0: x - r, y0: y - r, x1: x + r, y1: y + r, f });
+    ch(guard.x, guard.y, 0.27, () => drawCharIso(guard.x, guard.y, guard.rot, C['role.guard'], 0.27, 'square'));
+    ch(player.x, player.y, 0.32, () => drawCharIso(player.x, player.y, player.rot, C['role.player'], 0.32, 'arrow'));
+    ch(cctv.x, cctv.y, 0.15, () => { planTf(1.05); drawCamIcon(c, cctv); screenTf(); });
+    for (const it of isoSort(items)) it.f();
+  }
+  // Footprint order: A goes before B when A lies fully on B's low-x or low-y side; ties and cycles fall back to x+y.
+  function isoSort(items) {
+    const n = items.length, before = items.map(() => []), indeg = new Array(n).fill(0), e = 1e-3;
+    const behind = (a, b) => a.x1 <= b.x0 + e || a.y1 <= b.y0 + e;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (i !== j && behind(items[i], items[j]) && !behind(items[j], items[i])) { before[i].push(j); indeg[j]++; }
+    const key = it => it.x0 + it.x1 + it.y0 + it.y1, done = new Array(n).fill(false), out = [];
+    for (let k = 0; k < n; k++) {
+      let best = -1;
+      for (let i = 0; i < n; i++) if (!done[i] && indeg[i] === 0 && (best < 0 || key(items[i]) < key(items[best]))) best = i;
+      if (best < 0) for (let i = 0; i < n; i++) if (!done[i] && (best < 0 || key(items[i]) < key(items[best]))) best = i;
+      done[best] = true; out.push(items[best]); for (const j of before[best]) indeg[j]--;
+    }
+    return out;
+  }
+  // screen-relative keys: screen right is plan (+1,-1), screen down is plan (+1,+1)
+  return { draw, move: (ix, iy, dt) => movePlayer(player, (ix + iy) / Math.SQRT2, (iy - ix) / Math.SQRT2, dt) };
+})();
+
+// ---------- (b) tilted 3D camera, three.js (local vendor copy) ----------
+let B = null;
+async function initB() {
+  const THREE = await import('./vendor/three.module.js');
+  const cv = document.getElementById('cb'), player = makePlayer();
+  const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+  renderer.setPixelRatio(DPR); renderer.setClearColor(C.bg);
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+  const scene = new THREE.Scene();
+  const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
+  let yaw = PI / 4, pitch = 40 * PI / 180;
+  const target = new THREE.Vector3(5, 0.3, 4);
+
+  const floorCv = document.createElement('canvas'); floorCv.width = MW * 48; floorCv.height = MH * 48;
+  const fg = floorCv.getContext('2d'); fg.scale(48, 48); drawFloor(fg);
+  // lift the plan tints a little: the 3D light already darkens them on top
+  fg.globalCompositeOperation = 'screen'; fg.fillStyle = '#16181c'; fg.fillRect(0, 0, MW, MH); fg.globalCompositeOperation = 'source-over';
+  drawLabels(fg);
+  const floorTex = new THREE.CanvasTexture(floorCv); floorTex.colorSpace = THREE.SRGBColorSpace; floorTex.anisotropy = 4;
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(MW, MH).rotateX(-PI / 2), new THREE.MeshLambertMaterial({ map: floorTex }));
+  floor.position.set(MW / 2, 0, MH / 2); floor.receiveShadow = true; scene.add(floor);
+
+  const lam = col => new THREE.MeshLambertMaterial({ color: col });
+  const basic = (col, o = 1) => new THREE.MeshBasicMaterial({ color: col, transparent: o < 1, opacity: o });
+  const mk = (geo, mat, x, y, z, parent = scene) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
+  const boxAt = (x0, z0, x1, z1, y0, y1, mat, parent) => mk(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), mat, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, parent);
+
+  const wallSide = lam('#46536a'), wallTop = lam('#6a7894');
+  const wallMeshes = PIECES.map(w => {
+    // BoxGeometry material slots: +x, -x, +y (top), -y, +z, -z
+    const m = mk(new THREE.BoxGeometry(w.w, WH, w.h), [wallSide, wallSide, wallTop, wallSide, wallSide, wallSide], w.x + w.w / 2, WH / 2, w.y + w.h / 2);
+    m.userData.c = [w.x + w.w / 2, w.y + w.h / 2]; return m;
+  });
+
+  const tallGroups = [];
+  for (const p of PROPS) {
+    const g = new THREE.Group(); scene.add(g);
+    const b = box(p), x0 = b.x, z0 = b.y, x1 = b.x + b.w, z1 = b.y + b.h, m = MAT[p.mat];
+    switch (p.k) {
+      case 'desk':
+        boxAt(x0, z0, x1, z1, p.z - 0.05, p.z, lam(m.fill), g);
+        boxAt(x0 + 0.03, z0 + 0.05, x0 + 0.09, z1 - 0.05, 0, p.z - 0.05, lam(m.detail), g);
+        boxAt(x1 - 0.09, z0 + 0.05, x1 - 0.03, z1 - 0.05, 0, p.z - 0.05, lam(m.detail), g);
+        boxAt(x1 - 0.65, z0 + 0.05, x1 - 0.09, z1 - 0.1, 0.05, p.z - 0.05, lam(m.detail), g);
+        boxAt(p.x - 0.36, z0 + 0.07, p.x + 0.36, z0 + 0.14, p.z + 0.05, p.z + 0.36, lam(MAT.metal.detail), g);
+        boxAt(p.x - 0.06, z0 + 0.1, p.x + 0.06, z0 + 0.2, p.z, p.z + 0.06, lam(MAT.metal.detail), g);
+        mk(new THREE.PlaneGeometry(0.64, 0.25), basic(C['interactive.tech'], 0.75), p.x, p.z + 0.21, z0 + 0.145, g);
+        boxAt(p.x - 0.26, p.y + 0.02, p.x + 0.26, p.y + 0.16, p.z, p.z + 0.02, lam(MAT.plastic.detail), g);
+        boxAt(p.x + 0.5, p.y - 0.14, p.x + 0.74, p.y + 0.18, p.z, p.z + 0.008, lam(MAT.paper), g);
+        break;
+      case 'chair':
+        boxAt(p.x - 0.22, p.y - 0.22, p.x + 0.22, p.y + 0.22, p.z - 0.07, p.z, lam(m.fill), g);
+        boxAt(p.x - 0.22, p.y + 0.15, p.x + 0.22, p.y + 0.22, p.z, p.z + 0.4, lam(m.detail), g);
+        mk(new THREE.CylinderGeometry(0.04, 0.04, p.z - 0.07, 8), lam(MAT.metal.fill), p.x, (p.z - 0.07) / 2, p.y, g);
+        mk(new THREE.CylinderGeometry(0.2, 0.2, 0.03, 12), lam(MAT.metal.fill), p.x, 0.015, p.y, g);
+        break;
+      case 'bin':
+        mk(new THREE.CylinderGeometry(0.18, 0.15, p.z, 16, 1, true), new THREE.MeshLambertMaterial({ color: m.fill, side: THREE.DoubleSide }), p.x, p.z / 2, p.y, g);
+        mk(new THREE.IcosahedronGeometry(0.07, 0), lam(MAT.paper), p.x, p.z - 0.08, p.y, g);
+        break;
+      case 'shelf': {
+        boxAt(x0, z0, x0 + 0.08, z1, 0, p.z, lam(m.fill), g);
+        boxAt(x0, z0, x1, z0 + 0.05, 0, p.z, lam(m.fill), g); boxAt(x0, z1 - 0.05, x1, z1, 0, p.z, lam(m.fill), g);
+        const books = [MAT.paper, MAT.cardboardEdge, MAT.fabric.edge, MAT.clay.edge];
+        for (let r = 0; r < 4; r++) {
+          const y = 0.02 + r * 0.37; boxAt(x0, z0, x1, z1, y, y + 0.04, lam(m.edge), g);
+          if (r < 3) for (let i = 0; i < 8; i++) { const za = z0 + 0.1 + i * 0.22; boxAt(x0 + 0.1, za, x1 - 0.06 - (i % 2) * 0.08, za + 0.16, y + 0.04, y + 0.3 - (i % 3) * 0.04, lam(books[(i + r) % 4]), g); }
+        }
+        tallGroups.push(g); break;
+      }
+      case 'sofa':
+        boxAt(x0, z0, x1, z1, 0.05, 0.25, lam(m.fill), g);
+        boxAt(x0, z1 - 0.24, x1, z1, 0.25, 0.62, lam(m.detail), g);
+        boxAt(x0, z0, x0 + 0.2, z1, 0.25, 0.45, lam(m.detail), g); boxAt(x1 - 0.2, z0, x1, z1, 0.25, 0.45, lam(m.detail), g);
+        boxAt(x0 + 0.24, z0 + 0.06, p.x - 0.02, z1 - 0.28, 0.25, 0.34, lam(MAT.fabric.detail), g);
+        boxAt(p.x + 0.02, z0 + 0.06, x1 - 0.24, z1 - 0.28, 0.25, 0.34, lam(MAT.fabric.detail), g);
+        break;
+      case 'plant': {
+        mk(new THREE.CylinderGeometry(0.22, 0.17, 0.35, 12), lam(MAT.clay.fill), p.x, 0.175, p.y, g);
+        const leaf = new THREE.MeshLambertMaterial({ color: m.fill, flatShading: true });
+        mk(new THREE.IcosahedronGeometry(0.32, 0), leaf, p.x, 0.62, p.y, g);
+        mk(new THREE.IcosahedronGeometry(0.2, 0), new THREE.MeshLambertMaterial({ color: m.edge, flatShading: true }), p.x + 0.1, 0.85, p.y - 0.05, g);
+        break;
+      }
+      case 'rack': {
+        boxAt(x0, z0, x1, z1, 0, p.z, lam(m.fill), g);
+        boxAt(x0 - 0.01, z0 + 0.08, x0 + 0.01, z1 - 0.08, 0.08, p.z - 0.08, lam(m.detail), g);
+        const leds = [];
+        for (let k = 0; k < 4; k++) { const l = mk(new THREE.BoxGeometry(0.02, 0.05, 0.05), basic(C['interactive.tech']), x0 - 0.015, 0.25 + k * 0.22, z0 + 0.2, g); l.castShadow = false; leds.push(l); }
+        g.userData.leds = leds; tallGroups.push(g); break;
+      }
+    }
+    g.userData.p = p;
+  }
+  const rackGroup = tallGroups.find(g => g.userData.leds);
+  for (const g of tallGroups) g.traverse(o => { if (o.material && !Array.isArray(o.material)) { o.material = o.material.clone(); o.material.transparent = true; } });
+
+  scene.add(new THREE.AmbientLight('#6e7ea6', 0.8));
+  const bulb = new THREE.PointLight('#ffe6c4', 6, 5.2, 1.1);
+  bulb.position.set(LIGHT.x, 2.3, LIGHT.y); bulb.castShadow = true; bulb.shadow.mapSize.set(512, 512); bulb.shadow.bias = -0.004; bulb.shadow.radius = 3;
+  scene.add(bulb);
+  mk(new THREE.CylinderGeometry(0.2, 0.2, 0.03, 16), basic('#fff3dc'), LIGHT.x, 2.32, LIGHT.y).castShadow = false;
+  const screenGlow = new THREE.PointLight(C['interactive.tech'], 0.5, 1.6, 1);
+  screenGlow.position.set(7.0, 0.9, 1.0); scene.add(screenGlow);
+
+  function character(col, r) {
+    const g = new THREE.Group(), H = 0.5;
+    mk(new THREE.CylinderGeometry(r, r, H, 24), lam(C['char.fill']), 0, H / 2, 0, g);
+    const ring = mk(new THREE.TorusGeometry(r - 0.02, 0.035, 8, 32), basic(col), 0, H, 0, g); ring.rotation.x = PI / 2;
+    mk(new THREE.BoxGeometry(0.17, 0.03, 0.05), basic(col), r + 0.085, H, 0, g);
+    scene.add(g); return g;
+  }
+  const pMesh = character(C['role.player'], 0.32);
+  const arrow = new THREE.Shape(); arrow.moveTo(0.14, 0); arrow.lineTo(-0.08, 0.11); arrow.lineTo(-0.08, -0.11); arrow.closePath();
+  mk(new THREE.ShapeGeometry(arrow).rotateX(-PI / 2), basic(C['role.player']), 0, 0.51, 0, pMesh);
+  const gMesh = character(C['role.guard'], 0.27);
+  mk(new THREE.BoxGeometry(0.13, 0.01, 0.13), basic(C['role.guard']), 0, 0.51, 0, gMesh);
+  const camDev = new THREE.Group(); scene.add(camDev); camDev.position.set(cctv.x, 1.05, cctv.y);
+  mk(new THREE.BoxGeometry(0.28, 0.18, 0.2), lam(C['char.fill']), 0, 0, 0, camDev);
+  mk(new THREE.BoxGeometry(0.06, 0.1, 0.1), basic(C['device.camera']), 0.16, 0, 0, camDev);
+  mk(new THREE.BoxGeometry(0.3, 0.02, 0.22), basic(C['device.camera'], 0.6), 0, 0.1, 0, camDev);
+
+  // floor-projected cones: a fan from the same plan polygon, alpha falling off with distance (vertex RGBA)
+  const N = 48;
+  function coneMesh() {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 9), 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(N * 12), 4));
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+    m.renderOrder = 2; m.frustumCulled = false; scene.add(m); return m;
+  }
+  function updCone(mesh, v, hex) {
+    const pts = cast(v.x, v.y, v.range, v.rot - v.half, v.rot + v.half, N, SIGHT_SEGS);
+    const col = new THREE.Color(hex), pos = mesh.geometry.attributes.position.array, cl = mesh.geometry.attributes.color.array, Y = 0.02, A0 = 0.5;
+    const put = (i, x, z, a) => { pos.set([x, Y, z], i * 3); cl.set([col.r, col.g, col.b, a], i * 4); };
+    for (let i = 0; i < N; i++) {
+      const [ax, ay] = pts[i], [bx, by] = pts[i + 1];
+      put(i * 3, v.x, v.y, A0);
+      put(i * 3 + 1, ax, ay, A0 * Math.max(0, 1 - Math.hypot(ax - v.x, ay - v.y) / v.range));
+      put(i * 3 + 2, bx, by, A0 * Math.max(0, 1 - Math.hypot(bx - v.x, by - v.y) / v.range));
+    }
+    mesh.geometry.attributes.position.needsUpdate = mesh.geometry.attributes.color.needsUpdate = true;
+  }
+  const gCone = coneMesh(), cCone = coneMesh();
+  const arcCol = guard.fill >= 0.67 ? C['state.alert'] : guard.fill >= 0.34 ? C['state.suspicious'] : C['state.curious'];
+  const flat = (geo, mat) => { const m = new THREE.Mesh(geo.rotateX(-PI / 2), mat); m.renderOrder = 3; scene.add(m); return m; };
+  const arcMat = o => new THREE.MeshBasicMaterial({ color: arcCol, transparent: true, opacity: o, depthWrite: false, side: THREE.DoubleSide });
+  // plan angle a maps to ring-local angle -a after rotateX(-90deg); the fill runs clockwise on screen from 12 o'clock
+  const arcTrack = flat(new THREE.RingGeometry(0.46, 0.54, 48), arcMat(0.22));
+  const arcFill = flat(new THREE.RingGeometry(0.46, 0.54, 48, 1, PI / 2 - 2 * PI * guard.fill, 2 * PI * guard.fill), arcMat(1));
+
+  let drag = null;
+  cv.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', e => {
+    if (!drag) return;
+    yaw -= (e.clientX - drag[0]) * 0.008; pitch = clamp(pitch + (e.clientY - drag[1]) * 0.005, 25 * PI / 180, 70 * PI / 180);
+    drag = [e.clientX, e.clientY];
+  });
+  cv.addEventListener('pointerup', () => { drag = null; });
+
+  function draw(t) {
+    const [W, H] = fitCanvas(cv);
+    renderer.setSize(W, H, false);
+    const dir = new THREE.Vector3(Math.cos(pitch) * Math.cos(yaw), Math.sin(pitch), Math.cos(pitch) * Math.sin(yaw));
+    cam.position.copy(target).addScaledVector(dir, 30); cam.up.set(0, 1, 0); cam.lookAt(target);
+    // fit the frustum to the room box for the current orbit
+    const right = new THREE.Vector3(Math.sin(yaw), 0, -Math.cos(yaw)), up = new THREE.Vector3().crossVectors(right, dir).normalize().negate();
+    let hx = 0, hy = 0;
+    for (const x of [0, MW]) for (const z of [0, MH]) for (const y of [0, WH]) { const v = new THREE.Vector3(x, y, z).sub(target); hx = Math.max(hx, Math.abs(v.dot(right))); hy = Math.max(hy, Math.abs(v.dot(up))); }
+    const asp = W / H, half = Math.max(hy, hx / asp) * 1.04;
+    cam.left = -half * asp; cam.right = half * asp; cam.top = half; cam.bottom = -half; cam.updateProjectionMatrix();
+
+    pMesh.position.set(player.x, 0, player.y); pMesh.rotation.y = -player.rot;
+    gMesh.position.set(guard.x, 0, guard.y); gMesh.rotation.y = -guard.rot;
+    camDev.rotation.y = -cctv.rot;
+    arcTrack.position.set(guard.x, 0.03, guard.y); arcFill.position.set(guard.x, 0.031, guard.y);
+    updCone(gCone, guard, C['cone.guard']); updCone(cCone, cctv, C['cone.camera']);
+    rackGroup.userData.leds.forEach((l, k) => { l.material.opacity = Math.sin(t * (2 + k) + k * 1.7) > -0.3 ? 1 : 0.25; l.material.transparent = true; });
+
+    // Cut-away: pieces on the camera side near the player drop to stubs, tall props near it ghost.
+    const cx = Math.cos(yaw), cz = Math.sin(yaw);
+    const near = (x, z) => ((x - player.x) * cx + (z - player.y) * cz) > -0.2 && Math.hypot(x - player.x, z - player.y) < 3.2;
+    for (const m of wallMeshes) { const cut = near(...m.userData.c), h = cut ? 0.15 : WH; m.scale.y = h / WH; m.position.y = h / 2; }
+    for (const g of tallGroups) { const o = near(g.userData.p.x, g.userData.p.y) ? 0.3 : 1; g.traverse(n => { if (n.material && !Array.isArray(n.material) && n.material.type === 'MeshLambertMaterial') n.material.opacity = o; }); }
+    renderer.render(scene, cam);
+  }
+  // camera-relative keys: screen right is (sin yaw, -cos yaw) on the floor, screen down is (cos yaw, sin yaw)
+  B = { draw, move: (ix, iy, dt) => movePlayer(player, ix * Math.sin(yaw) + iy * Math.cos(yaw), -ix * Math.cos(yaw) + iy * Math.sin(yaw), dt) };
+}
+initB().catch(e => { console.error('3D panel failed', e); });
+
+// ---------- input: keys and gamepad go to the focused panel only ----------
+const panels = { pa: A, pb: null, pc: Ciso };
+let active = 'pa';
+for (const id of Object.keys(panels)) {
+  const el = document.getElementById(id);
+  const pick = () => { active = id; document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === id)); };
+  el.addEventListener('focus', pick); el.addEventListener('pointerdown', () => { el.focus(); pick(); });
+}
+const keys = new Set();
+const KEYS = { KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
+addEventListener('keydown', e => { if (KEYS[e.code]) { keys.add(e.code); e.preventDefault(); } });
+addEventListener('keyup', e => keys.delete(e.code));
+addEventListener('blur', () => keys.clear());
+function readInput() {
+  let x = 0, y = 0;
+  for (const k of keys) { x += KEYS[k][0]; y += KEYS[k][1]; }
+  for (const gp of (navigator.getGamepads ? navigator.getGamepads() : [])) {
+    if (!gp) continue;
+    const ax = gp.axes[0] || 0, ay = gp.axes[1] || 0;
+    if (Math.hypot(ax, ay) > 0.2) { x += ax; y += ay; }
+  }
+  const l = Math.hypot(x, y); return l > 1 ? [x / l, y / l] : [x, y];
+}
+
+let now = 0, last = performance.now();
+function frame(ts) {
+  const dt = Math.min(0.05, (ts - last) / 1000); last = ts; now += dt;
+  stepWorld(now);
+  const [ix, iy] = readInput();
+  const p = active === 'pb' ? B : panels[active];
+  if (p) p.move(ix, iy, dt);
+  A.draw(now); Ciso.draw(now); if (B) B.draw(now);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

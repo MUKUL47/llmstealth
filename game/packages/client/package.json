@@ -5,5 +5,11 @@
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
-  "dependencies": { "@llmstealth/core": "workspace:*", "@llmstealth/schema": "workspace:*", "@llmstealth/gameplay-base": "workspace:*", "@llmstealth/render-api": "workspace:*" }
+  "dependencies": {
+    "@llmstealth/core": "workspace:*",
+    "@llmstealth/schema": "workspace:*",
+    "@llmstealth/gameplay-base": "workspace:*",
+    "@llmstealth/render-api": "workspace:*",
+    "@llmstealth/senses": "workspace:*"
+  }
 }

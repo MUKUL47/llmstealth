@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "bin.waste",
+  "label": "Waste bin",
+  "category": "prop",
+  "extends": "furniture.base",
+  "components": {
+    "furniture": {
+      "height": 0.4,
+      "tags": [
+        "bin"
+      ]
+    },
+    "solid": {
+      "blocks": "move",
+      "shape": "tiles",
+      "w": 1,
+      "h": 1
+    }
+  },
+  "editor": {
+    "palette": {
+      "group": "Props",
+      "order": 60,
+      "icon": "bin.waste"
+    },
+    "footprint": {
+      "w": 1,
+      "h": 1
+    },
+    "rotatable": true,
+    "snap": "tile",
+    "placeable": true,
+    "params": [
+      {
+        "key": "solid.active",
+        "label": "Blocks movement",
+        "type": "bool",
+        "default": true
+      }
+    ]
+  }
+}

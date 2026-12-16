@@ -22,8 +22,8 @@ export const CONNECTOR_KINDS: Readonly<Record<string, ConnectorKindSpec>> = {
 
 export interface ConnectorContext {
   size: { w: number; h: number };
-  // Valid wall rects per floor id; a floor missing here is an unknown floor.
-  floorWalls: Map<number, TileRect[]>;
+  // Valid block rects per floor id; a floor missing here is an unknown floor.
+  floorBlocks: Map<number, TileRect[]>;
 }
 
 export function checkConnectors(
@@ -72,7 +72,7 @@ export function checkConnectors(
     c.ends.forEach((e: unknown, ei) => {
       const p = `${ep}[${ei}]`;
       if (!isObj(e)) return fail(p, "must be an object");
-      const floorOk = isInt(e.floor) && ctx.floorWalls.has(e.floor);
+      const floorOk = isInt(e.floor) && ctx.floorBlocks.has(e.floor);
       if (!isInt(e.floor)) fail(`${p}.floor`, "must be an integer floor id");
       else if (!floorOk) fail(`${p}.floor`, `floor ${e.floor} does not exist`);
       else floors.push(e.floor);
@@ -83,8 +83,8 @@ export function checkConnectors(
         return fail(`${p}.at`, `${at.x},${at.y} is outside the ${ctx.size.w}x${ctx.size.h} map`);
       if (!floorOk) return;
       const { x, y } = at;
-      const hit = ctx.floorWalls.get(e.floor as number)!.findIndex((w) => x >= w.x && x < w.x + w.w && y >= w.y && y < w.y + w.h);
-      if (hit >= 0) return fail(`${p}.at`, `${x},${y} is inside wall ${hit} of floor ${e.floor}`);
+      const hit = ctx.floorBlocks.get(e.floor as number)!.findIndex((w) => x >= w.x && x < w.x + w.w && y >= w.y && y < w.y + w.h);
+      if (hit >= 0) return fail(`${p}.at`, `${x},${y} is inside block ${hit} of floor ${e.floor}`);
       const key = `${e.floor}:${x},${y}`;
       if (tiles.has(key)) fail(`${p}.at`, `${x},${y} on floor ${e.floor} is used by another end of this connector`);
       tiles.add(key);
@@ -106,7 +106,7 @@ export function checkConnectors(
     });
   });
 
-  const floorIds = [...ctx.floorWalls.keys()];
+  const floorIds = [...ctx.floorBlocks.keys()];
   if (floorIds.length < 2) return;
   for (const f of floorIds) {
     if (!reached.has(f)) warn(path, `floor ${f} is not reached by any connector`);

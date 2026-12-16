@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "terminal.basic",
+  "label": "Terminal",
+  "category": "device",
+  "extends": "furniture.base",
+  "components": {
+    "furniture": {
+      "height": 1.0,
+      "tags": [
+        "terminal"
+      ]
+    },
+    "solid": {
+      "blocks": "move",
+      "shape": "tiles",
+      "w": 1,
+      "h": 1
+    },
+    "interactable": {
+      "range": 256,
+      "actions": [
+        "use",
+        "hack"
+      ]
+    },
+    "light": {
+      "radius": 333,
+      "color": "light.server",
+      "intensity": 45,
+      "flicker": "screen"
+    }
+  },
+  "editor": {
+    "palette": {
+      "group": "Devices",
+      "order": 20,
+      "icon": "terminal.basic"
+    },
+    "footprint": {
+      "w": 1,
+      "h": 1
+    },
+    "rotatable": true,
+    "snap": "tile",
+    "placeable": true,
+    "params": [
+      {
+        "key": "solid.active",
+        "label": "Blocks movement",
+        "type": "bool",
+        "default": true
+      }
+    ]
+  }
+}

@@ -46,7 +46,7 @@ describe("connectors", () => {
 
   it("allows an elevator with three ends, rejects three-end stairs", () => {
     const m = fixture();
-    m.floors.push({ id: 2, rooms: [], walls: [] });
+    m.floors.push({ id: 2, rooms: [], blocks: [] });
     const lift = { id: "lift", kind: "elevator", ends: [end(0, 9, 2), end(1, 9, 2), end(2, 9, 2)] };
     expect(validateMap({ ...m, connectors: [lift] }).warnings).toEqual([]);
     expect(errorsOf({ ...m, connectors: [{ ...lift, kind: "stairs" }] })).toMatch(/stairs needs 2 ends, got 3/);
@@ -73,7 +73,7 @@ describe("connectors", () => {
       ]),
     );
     expect(e).toMatch(/ends\[0\]\.at: 12,2 is outside the 12x10 map/);
-    expect(e).toMatch(/ends\[1\]\.at: 3,0 is inside wall 0 of floor 1/);
+    expect(e).toMatch(/ends\[1\]\.at: 3,0 is inside block 0 of floor 1/);
     expect(e).toMatch(/connectors\[1\]\.ends\[1\]\.at: .*used by another end/);
   });
 
@@ -89,7 +89,7 @@ describe("connectors", () => {
 
   it("warns, without failing, for a floor no connector reaches", () => {
     const m = fixture();
-    m.floors.push({ id: 2, rooms: [], walls: [] });
+    m.floors.push({ id: 2, rooms: [], blocks: [] });
     const r = validateMap(m);
     expect(r.ok).toBe(true);
     expect(r.warnings.join("\n")).toMatch(/floor 2 is not reached by any connector/);
@@ -122,7 +122,7 @@ describe("connectors", () => {
 
   it("handles many floors and connectors", () => {
     const n = 300;
-    const floors = Array.from({ length: n }, (_, i) => ({ id: i, rooms: [], walls: [] }));
+    const floors = Array.from({ length: n }, (_, i) => ({ id: i, rooms: [], blocks: [] }));
     const connectors = Array.from({ length: n - 1 }, (_, i) => ({ id: `c${i}`, kind: "stairs", ends: [end(i, 1, 1), end(i + 1, 1, 1)] }));
     const r = validateMap({ ...fixture(), floors, connectors });
     expect(r.ok).toBe(true);

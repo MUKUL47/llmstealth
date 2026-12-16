@@ -1,0 +1,7 @@
+{
+  "profiles": {
+    "default": ["base.core", "base.furniture", "base.solid", "base.actors", "base.objects", "content.base"],
+    "minimal": ["base.core"],
+    "play": ["base.core", "base.furniture", "base.solid", "base.actors", "base.objects", "content.base", "base.lookup", "base.mover", "base.actions", "rules.world", "senses.vision", "npc.guards"]
+  }
+}

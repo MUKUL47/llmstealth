@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "name": "collision-fixture",
   "tile": 16,
   "size": { "w": 22, "h": 14 },
@@ -12,7 +12,7 @@
         { "id": "corridor-h", "label": "Corridor east", "rect": { "x": 12, "y": 4, "w": 8, "h": 1 }, "lit": true },
         { "id": "corridor-v", "label": "Corridor south", "rect": { "x": 19, "y": 5, "w": 1, "h": 8 }, "lit": true }
       ],
-      "walls": [
+      "blocks": [
         { "x": 0, "y": 0, "w": 22, "h": 1 },
         { "x": 0, "y": 13, "w": 22, "h": 1 },
         { "x": 0, "y": 1, "w": 1, "h": 12 },

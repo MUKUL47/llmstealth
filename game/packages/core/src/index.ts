@@ -9,3 +9,6 @@ export * from "./semver.js";
 export * from "./order.js";
 export * from "./plugin.js";
 export * from "./component-schema.js";
+export * from "./fixed.js";
+export * from "./events.js";
+export * from "./stimulus.js";

@@ -1,12 +1,46 @@
 {
-  "id": "terminal.basic", "label": "Terminal", "category": "device", "tags": ["device", "tech", "interactive", "hackable"],
-  "size": [0.8, 0.6],
+  "id": "terminal.basic",
+  "label": "Terminal",
+  "category": "device",
+  "tags": ["device","tech","interactive","hackable","low"],
+  "size": [0.8,0.6],
+  "body": {"solid":true,"blocksSight":false,"box":[0.72,0.52]},
+  "material": "metal",
   "prims": [
-    { "t": "rect", "x": -0.35, "y": -0.28, "w": 0.7, "h": 0.5, "r": 0.04, "fill": "furniture.fill", "stroke": "furniture.line", "lw": "thin" },
-    { "t": "rect", "x": -0.28, "y": -0.22, "w": 0.56, "h": 0.3, "r": 0.02, "fill": "device.screen", "stroke": "interactive.tech", "lw": "thin", "glow": "interactive" },
-    { "t": "line", "x1": -0.2, "y1": -0.14, "x2": 0.1, "y2": -0.14, "stroke": "interactive.tech", "lw": "hair", "a": 0.8 },
-    { "t": "line", "x1": -0.2, "y1": -0.07, "x2": 0.18, "y2": -0.07, "stroke": "interactive.tech", "lw": "hair", "a": 0.6 },
-    { "t": "line", "x1": -0.2, "y1": 0, "x2": 0, "y2": 0, "stroke": "interactive.tech", "lw": "hair", "a": 0.6 },
-    { "t": "rect", "x": -0.2, "y": 0.14, "w": 0.4, "h": 0.06, "r": 0.01, "fill": "furniture.line" }
+    {"t":"rect","x":-0.35,"y":-0.28,"w":0.7,"h":0.5,"r":0.04,"fill":"mat.metal","stroke":"mat.metal.edge","lw":"thin"},
+    {"t":"rect","x":-0.28,"y":-0.22,"w":0.56,"h":0.3,"r":0.02,"fill":"device.screen","stroke":"interactive.tech","lw":"thin","glow":"interactive"},
+    {"t":"line","x1":-0.2,"y1":-0.14,"x2":0.1,"y2":-0.14,"stroke":"interactive.tech","lw":"hair","a":0.8},
+    {"t":"line","x1":-0.2,"y1":-0.07,"x2":0.18,"y2":-0.07,"stroke":"interactive.tech","lw":"hair","a":0.6},
+    {"t":"line","x1":-0.2,"y1":0,"x2":0,"y2":0,"stroke":"interactive.tech","lw":"hair","a":0.6},
+    {"t":"rect","x":-0.2,"y":0.14,"w":0.4,"h":0.06,"r":0.01,"fill":"mat.metal.edge"}
+  ],
+  "variants": [
+    { "name": "graphite, status bars", "prims": [
+      {"t":"rect","x":-0.35,"y":-0.28,"w":0.7,"h":0.5,"r":0.04,"fill":"mat.metal.graphite","stroke":"mat.metal.graphite.edge","lw":"thin"},
+      {"t":"rect","x":-0.28,"y":-0.22,"w":0.56,"h":0.3,"r":0.02,"fill":"device.screen","stroke":"interactive.tech","lw":"thin","glow":"interactive"},
+      {"t":"line","x1":-0.2,"y1":-0.14,"x2":0,"y2":-0.14,"stroke":"interactive.tech","lw":"hair","a":0.7},
+      {"t":"line","x1":-0.2,"y1":-0.07,"x2":0.09999999999999998,"y2":-0.07,"stroke":"interactive.tech","lw":"hair","a":0.7},
+      {"t":"line","x1":-0.2,"y1":0,"x2":-0.08000000000000002,"y2":0,"stroke":"interactive.tech","lw":"hair","a":0.7},
+      {"t":"rect","x":-0.2,"y":0.14,"w":0.4,"h":0.06,"r":0.01,"fill":"mat.metal.graphite.edge"}
+    ] },
+    { "name": "olive, keypad", "prims": [
+      {"t":"rect","x":-0.35,"y":-0.28,"w":0.7,"h":0.5,"r":0.04,"fill":"mat.metal.olive","stroke":"mat.metal.olive.edge","lw":"thin"},
+      {"t":"rect","x":-0.28,"y":-0.22,"w":0.56,"h":0.3,"r":0.02,"fill":"device.screen","stroke":"interactive.tech","lw":"thin","glow":"interactive"},
+      {"t":"line","x1":-0.2,"y1":-0.14,"x2":0.1,"y2":-0.14,"stroke":"interactive.tech","lw":"hair","a":0.8},
+      {"t":"line","x1":-0.2,"y1":-0.07,"x2":0.18,"y2":-0.07,"stroke":"interactive.tech","lw":"hair","a":0.6},
+      {"t":"circle","x":-0.12,"y":0.17,"r":0.02,"fill":"mat.metal.olive.edge"},
+      {"t":"circle","x":-0.04,"y":0.17,"r":0.02,"fill":"mat.metal.olive.edge"},
+      {"t":"circle","x":0.04,"y":0.17,"r":0.02,"fill":"mat.metal.olive.edge"},
+      {"t":"circle","x":0.12,"y":0.17,"r":0.02,"fill":"mat.metal.olive.edge"}
+    ] },
+    { "name": "putty, sticky note", "prims": [
+      {"t":"rect","x":-0.35,"y":-0.28,"w":0.7,"h":0.5,"r":0.04,"fill":"mat.metal.putty","stroke":"mat.metal.putty.edge","lw":"thin"},
+      {"t":"rect","x":-0.28,"y":-0.22,"w":0.56,"h":0.3,"r":0.02,"fill":"device.screen","stroke":"interactive.tech","lw":"thin","glow":"interactive"},
+      {"t":"line","x1":-0.2,"y1":-0.14,"x2":0.1,"y2":-0.14,"stroke":"interactive.tech","lw":"hair","a":0.8},
+      {"t":"line","x1":-0.2,"y1":-0.07,"x2":0.18,"y2":-0.07,"stroke":"interactive.tech","lw":"hair","a":0.6},
+      {"t":"line","x1":-0.2,"y1":0,"x2":0,"y2":0,"stroke":"interactive.tech","lw":"hair","a":0.6},
+      {"t":"rect","x":-0.2,"y":0.14,"w":0.4,"h":0.06,"r":0.01,"fill":"mat.metal.putty.edge"},
+      {"t":"rect","x":0.22,"y":0.05,"w":0.1,"h":0.1,"fill":"mat.paper","a":0.85}
+    ] }
   ]
 }

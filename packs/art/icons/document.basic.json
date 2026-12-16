@@ -1,0 +1,14 @@
+{
+  "id": "document.basic", "label": "Document (cheque stub book)", "category": "item", "tags": ["item", "pickup", "document", "interactive", "flat"],
+  "size": [0.48, 0.3],
+  "body": {"solid": false, "blocksSight": false},
+  "prims": [
+    { "t": "rect", "x": -0.22, "y": -0.13, "w": 0.44, "h": 0.26, "r": 0.02, "fill": "mat.paper", "stroke": "interactive.use", "lw": "thin", "glow": "interactive" },
+    { "t": "rect", "x": -0.22, "y": -0.13, "w": 0.04, "h": 0.26, "fill": "interactive.use", "a": 0.85 },
+    { "t": "line", "x1": -0.08, "y1": -0.11, "x2": -0.08, "y2": 0.11, "stroke": "char.fill", "lw": "hair", "dash": [0.03, 0.025], "a": 0.8 },
+    { "t": "line", "x1": -0.16, "y1": -0.05, "x2": -0.11, "y2": -0.05, "stroke": "char.fill", "lw": "hair", "a": 0.6 },
+    { "t": "line", "x1": -0.04, "y1": -0.06, "x2": 0.17, "y2": -0.06, "stroke": "char.fill", "lw": "hair", "a": 0.6 },
+    { "t": "line", "x1": -0.04, "y1": 0.0, "x2": 0.09, "y2": 0.0, "stroke": "char.fill", "lw": "hair", "a": 0.6 },
+    { "t": "rect", "x": 0.08, "y": 0.035, "w": 0.1, "h": 0.05, "stroke": "char.fill", "lw": "hair", "a": 0.7 }
+  ]
+}

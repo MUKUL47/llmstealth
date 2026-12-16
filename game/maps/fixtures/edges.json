@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 3,
+  "name": "edges-fixture",
+  "tile": 16,
+  "size": { "w": 22, "h": 14 },
+  "seed": 3,
+  "floors": [
+    {
+      "id": 0,
+      "rooms": [
+        { "id": "hall", "label": "Hall", "rect": { "x": 1, "y": 1, "w": 10, "h": 8 }, "lit": true },
+        { "id": "corridor-h", "label": "Corridor east", "rect": { "x": 11, "y": 4, "w": 9, "h": 1 }, "lit": true },
+        { "id": "corridor-v", "label": "Corridor south", "rect": { "x": 19, "y": 5, "w": 1, "h": 8 }, "lit": true }
+      ],
+      "blocks": [],
+      "edges": [
+        { "x": 1, "y": 1, "len": 10, "axis": "h" },
+        { "x": 1, "y": 9, "len": 4, "axis": "h" },
+        { "x": 5, "y": 9, "len": 2, "axis": "h", "blocks": "move" },
+        { "x": 7, "y": 9, "len": 2, "axis": "h" },
+        { "x": 10, "y": 9, "len": 1, "axis": "h" },
+        { "x": 1, "y": 1, "len": 8, "axis": "v" },
+        { "x": 11, "y": 1, "len": 3, "axis": "v" },
+        { "x": 11, "y": 5, "len": 4, "axis": "v" },
+        { "x": 8, "y": 1, "len": 3, "axis": "v" },
+        { "x": 3, "y": 6, "len": 3, "axis": "h" },
+        { "x": 4, "y": 6, "len": 2, "axis": "v" },
+        { "x": 11, "y": 4, "len": 9, "axis": "h" },
+        { "x": 11, "y": 5, "len": 8, "axis": "h" },
+        { "x": 20, "y": 4, "len": 9, "axis": "v" },
+        { "x": 19, "y": 5, "len": 8, "axis": "v" },
+        { "x": 19, "y": 13, "len": 1, "axis": "h" }
+      ],
+      "zones": [
+        { "id": "site", "name": "Site", "rects": [{ "x": 0, "y": 0, "w": 22, "h": 14 }], "access": "public", "light": 1, "roles": [] }
+      ],
+      "entities": [
+        { "asset": "player.spawn", "at": { "x": 2, "y": 4 }, "rot": 0, "id": "player-start" },
+        { "asset": "door.basic", "at": { "x": 19, "y": 8 }, "rot": 0, "id": "door-south" }
+      ]
+    }
+  ]
+}

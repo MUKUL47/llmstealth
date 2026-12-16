@@ -18,8 +18,15 @@ import {
 const read = (p: string) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8")) as any;
 const v1 = () => read("../../../maps/fixtures/v1/test-map.v1.json");
 
-// Pinned: if this moves, every stored map hash moves. Change it only with a deliberate schema or hash change.
-const GOLDEN_TEST_MAP = "04ae51da6b46f5df";
+// Pinned: if these move, stored map hashes move. Change them only with a deliberate schema or hash change.
+// Both were 04ae51da6b46f5df until schema v3 (C01.L12), when test-map.json was redrawn with edge walls.
+const GOLDEN_V1_MAP = "ccee5de8de0e7c2d";
+const GOLDEN_TEST_MAP = "e593797e5f05d78f";
+const v2 = () => {
+  const m = v1();
+  delete m.version;
+  return { ...m, schemaVersion: 2 };
+};
 
 const shuffle = (v: unknown): unknown => {
   if (Array.isArray(v)) return v.map(shuffle);
@@ -40,15 +47,28 @@ describe("migration registry", () => {
     expect(m.schemaVersion).toBe(latestVersion("map"));
     expect("version" in m).toBe(false);
     expect(JSON.stringify(raw)).toBe(before);
-    expect(parseMap(raw).schemaVersion).toBe(2);
+    expect(parseMap(raw).schemaVersion).toBe(3);
   });
 
-  it("current map equals the migrated v1 fixture", () => {
-    expect(canonicalize(migrateToLatest("map", v1()))).toBe(canonicalize(read("../../../maps/test-map.json")));
+  it("v2 to v3 renames walls to blocks unchanged, adds no edges, and leaves the input alone", () => {
+    const raw = v2();
+    const before = JSON.stringify(raw);
+    const m = migrateToLatest("map", raw) as any;
+    expect(JSON.stringify(raw)).toBe(before);
+    expect(m.schemaVersion).toBe(3);
+    expect(m.floors[0].blocks).toEqual(raw.floors[0].walls);
+    expect("walls" in m.floors[0]).toBe(false);
+    expect(m.floors[0].edges).toBeUndefined();
+    expect(canonicalize(migrateToLatest("map", v1()))).toBe(canonicalize(m));
+  });
+
+  it("v3 passes through untouched", () => {
+    const three = read("../../../maps/test-map.json");
+    expect(canonicalize(migrateToLatest("map", three))).toBe(canonicalize(three));
   });
 
   it("rejects unknown future versions clearly", () => {
-    expect(() => migrateToLatest("map", { schemaVersion: 99 })).toThrow(/newer than this build.*latest 2/);
+    expect(() => migrateToLatest("map", { schemaVersion: 99 })).toThrow(/newer than this build.*latest 3/);
     expect(() => migrateToLatest("level", { schemaVersion: 2 })).toThrow(/newer than this build/);
     expect(() => parseCampaign({ schemaVersion: 7, id: "c", chapters: [] })).toThrow(/schemaVersion: .*newer/);
   });
@@ -84,7 +104,8 @@ describe("migration registry", () => {
 
   it("every map, level and campaign file on disk still parses", () => {
     const root = "../../../";
-    for (const f of ["maps/test-map.json", "maps/fixtures/two-floor.json", "maps/fixtures/v1/test-map.v1.json"]) parseMap(read(root + f));
+    for (const f of ["maps/test-map.json", "maps/fixtures/room.json", "maps/fixtures/collision.json", "maps/fixtures/edges.json", "maps/fixtures/two-floor.json", "maps/fixtures/v1/test-map.v1.json"])
+      parseMap(read(root + f));
     for (const f of readdirSync(new URL(root + "levels", import.meta.url))) parseLevel(read(`${root}levels/${f}`));
     for (const f of readdirSync(new URL(root + "campaigns", import.meta.url))) parseCampaign(read(`${root}campaigns/${f}`));
   });
@@ -95,8 +116,9 @@ describe("contentHash", () => {
     expect(contentHash("map", v1())).toMatch(/^[0-9a-f]{16}$/);
   });
 
-  it("golden: frozen v1 fixture hashes to a pinned value, and so does the current file", () => {
-    expect(contentHash("map", v1())).toBe(GOLDEN_TEST_MAP);
+  it("golden: frozen v1 fixture and the current test map hash to pinned values", () => {
+    expect(contentHash("map", v1())).toBe(GOLDEN_V1_MAP);
+    expect(contentHash("map", v2())).toBe(GOLDEN_V1_MAP);
     expect(contentHash("map", read("../../../maps/test-map.json"))).toBe(GOLDEN_TEST_MAP);
   });
 
@@ -119,6 +141,13 @@ describe("contentHash", () => {
     const s = v1();
     s.seed += 1;
     expect(contentHash("map", s)).not.toBe(contentHash("map", v1()));
+    const cur = read("../../../maps/test-map.json");
+    const moved = read("../../../maps/test-map.json");
+    moved.floors[0].edges[0].len += 1;
+    expect(contentHash("map", moved)).not.toBe(contentHash("map", cur));
+    moved.floors[0].edges[0].len -= 1;
+    moved.floors[0].edges[0].blocks = "sight";
+    expect(contentHash("map", moved)).not.toBe(contentHash("map", cur));
   });
 
   it("a missing optional list hashes like an empty one", () => {
@@ -135,6 +164,14 @@ describe("contentHash", () => {
       c.oneWay ??= false;
     }
     expect(contentHash("map", withEmpty)).toBe(contentHash("map", two));
+    const map = read("../../../maps/test-map.json");
+    const noKinds = JSON.parse(JSON.stringify(map));
+    for (const e of noKinds.floors[0].edges) if (e.blocks === "both") delete e.blocks;
+    const allKinds = JSON.parse(JSON.stringify(map));
+    for (const e of allKinds.floors[0].edges) e.blocks ??= "both";
+    expect(contentHash("map", noKinds)).toBe(contentHash("map", allKinds));
+    const noEdges = v2();
+    expect(contentHash("map", { ...noEdges, floors: noEdges.floors.map((f: object) => ({ ...f, edges: [] })) })).toBe(contentHash("map", noEdges));
     const bare = v1();
     delete bare.routes;
     delete bare.connectors;

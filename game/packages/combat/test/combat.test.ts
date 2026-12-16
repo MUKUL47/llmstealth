@@ -1,0 +1,225 @@
+import { describe, expect, it } from "vitest";
+import { PluginManager, Scheduler, World, stateHash, tileToUnits, type ComponentType, type EntityId, type GameEvent } from "@llmstealth/core";
+import { Container, Health, Inventory, Mover, Role, Solid, Transform, actorsPlugin, basePlugin, bindOccupancy, moverPlugin, objectsPlugin, solidPlugin } from "@llmstealth/gameplay-base";
+import { ACTION_REFUSED, ActorAction, createActionsPlugin } from "@llmstealth/actions";
+import { Body, COMBAT_EVENTS as EV, Carrying, createCombatPlugin, type BodyEvent, type NoiseEvent, type ShotEvent, type TakedownEvent } from "../src/index.ts";
+
+// 16x12 room with border walls and one wall block at tiles (6..7, 2..3).
+const rect = (x: number, y: number, w: number, h: number) => ({ x, y, w, h });
+const map = {
+  size: { w: 16, h: 12 },
+  floors: [{ id: 0, blocks: [rect(0, 0, 16, 1), rect(0, 11, 16, 1), rect(0, 1, 1, 10), rect(15, 1, 1, 10), rect(6, 2, 2, 2)] }],
+};
+
+// Stand-in for world-rules' `hidden`, which combat finds by id only.
+const FakeHidden: ComponentType<{ container: number; x: number; y: number; solid: boolean }> = {
+  id: "hidden",
+  defaults: () => ({ container: 0, x: 0, y: 0, solid: false }),
+  schema: { container: { kind: "number", int: true, min: 0 }, x: { kind: "number" }, y: { kind: "number" }, solid: { kind: "bool" } },
+};
+
+function setup(at = { x: 3, y: 6 }) {
+  const w = new World(1);
+  const sched = new Scheduler(w);
+  const pm = new PluginManager({ registerComponent: (t) => w.register(t), registerSystem: (s, order) => sched.addSystem(s, order) });
+  const actions = createActionsPlugin();
+  const combat = createCombatPlugin(actions.registry);
+  expect(pm.install([basePlugin, solidPlugin, moverPlugin, objectsPlugin, actorsPlugin, actions.plugin, combat.plugin])).toMatchObject({ ok: true });
+  w.register(FakeHidden as ComponentType<unknown>);
+  const events: GameEvent[] = [];
+  sched.bus.on("*", (e) => events.push(e));
+  const character = (x: number, y: number, rot = 0) => {
+    const e = w.create();
+    w.add(e, Transform, { x, y, rot, floor: 0 });
+    w.add(e, Mover, { radius: 77 });
+    w.add(e, Solid, { blocks: "move", shape: "circle", radius: 77 });
+    w.add(e, Health);
+    return e;
+  };
+  // Player faces east (mover heading 0) until it moves.
+  const player = character(at.x, at.y);
+  w.add(player, ActorAction);
+  w.add(player, Inventory);
+  bindOccupancy(w, map);
+  const cmd = (type: string, payload?: unknown, actor: EntityId = player) => sched.commands.push({ tick: w.tick, source: "input", actor, type, payload });
+  const of = <P>(type: string) => events.filter((e) => e.type === type).map((e) => e.payload as P);
+  const refusals = () => of<{ reason: string }>(ACTION_REFUSED).map((r) => r.reason);
+  const health = (e: EntityId) => w.get(e, Health)!;
+  const posU = (e: EntityId) => ({ x: tileToUnits(w.get(e, Transform)!.x), y: tileToUnits(w.get(e, Transform)!.y) });
+  return { w, sched, player, character, cmd, of, refusals, health, posU, config: combat.config };
+}
+
+describe("take-downs", () => {
+  it("subdue from behind knocks the target out for its koTicks and makes a little noise", () => {
+    const g = setup();
+    const guard = g.character(4, 6, 0); // one tile east, facing east: its back is to the player
+    g.w.add(guard, Role, { kind: "guard" });
+    g.cmd("subdue");
+    g.sched.run(g.config.takedown.subdue.holdTicks - 1);
+    expect(g.health(guard).state).toBe("alive");
+    g.sched.step();
+    // The wake countdown (rules phase) already ran once in the take-down tick.
+    expect(g.health(guard)).toMatchObject({ state: "knockedOut", wakeIn: 1800 - 1 });
+    const at = { ...g.posU(guard), role: "guard" };
+    expect(g.of<TakedownEvent>(EV.takedown)).toEqual([{ actor: g.player, target: guard, kind: "subdue", ...at, tick: expect.any(Number) }]);
+    expect(g.of(EV.knockedOut)).toEqual([{ actor: g.player, target: guard, source: "subdue", ...at, tick: expect.any(Number) }]);
+    expect(g.of<NoiseEvent>(EV.noise)).toMatchObject([{ level: 20, radius: 384, source: "subdue", actor: g.player }]);
+    expect(g.w.get(guard, Solid)!.active).toBe(false);
+  });
+
+  it("from the front it is refused", () => {
+    const g = setup();
+    const guard = g.character(4, 6, 180); // facing the player
+    g.cmd("subdue");
+    g.cmd("kill");
+    g.sched.run(60);
+    expect(g.health(guard).state).toBe("alive");
+    expect(g.refusals()).toEqual(["not_behind", "not_behind"]);
+  });
+
+  it("breaks if the target turns round during the hold", () => {
+    const g = setup();
+    const guard = g.character(4, 6, 0);
+    g.cmd("subdue");
+    g.sched.run(10);
+    g.w.get(guard, Transform)!.rot = 180;
+    g.sched.run(40);
+    expect(g.health(guard).state).toBe("alive");
+    expect(g.of(EV.takedown)).toEqual([]);
+  });
+
+  it("kill holds longer and leaves the target dead", () => {
+    const g = setup();
+    const guard = g.character(4, 6, 0);
+    g.cmd("kill");
+    g.sched.run(g.config.takedown.subdue.holdTicks);
+    expect(g.health(guard).state).toBe("alive");
+    g.sched.run(g.config.takedown.kill.holdTicks - g.config.takedown.subdue.holdTicks);
+    expect(g.health(guard)).toMatchObject({ state: "dead", wakeIn: 0 });
+    expect(g.of<TakedownEvent>(EV.takedown)[0]!.kind).toBe("kill");
+    expect(g.of(EV.kill)).toMatchObject([{ actor: g.player, target: guard, source: "kill" }]);
+  });
+});
+
+describe("shooting", () => {
+  it("a wall stops the shot; ammo is still spent", () => {
+    const g = setup({ x: 4.5, y: 3 });
+    const guard = g.character(10, 3, 0); // behind the wall block at x 6..7
+    g.w.get(g.player, Inventory)!.items = ["pistol", "ammo.pistol", "ammo.pistol"];
+    g.cmd("shoot");
+    g.sched.step();
+    expect(g.of<ShotEvent>(EV.shot)).toMatchObject([{ actor: g.player, hit: false, target: 0, lethal: true }]);
+    expect(g.health(guard).state).toBe("alive");
+    expect(g.w.get(g.player, Inventory)!.items).toEqual(["pistol", "ammo.pistol"]);
+    expect(g.of<NoiseEvent>(EV.noise)).toMatchObject([{ level: 100, source: "pistol" }]);
+  });
+
+  it("hits the first character in line; a dart knocks out for the weapon's time", () => {
+    const g = setup();
+    const near = g.character(6, 6.2);
+    const far = g.character(9, 6);
+    g.w.get(g.player, Inventory)!.items = ["dart_gun", "ammo.dart"];
+    g.cmd("shoot");
+    g.sched.step();
+    expect(g.of<ShotEvent>(EV.shot)).toMatchObject([{ target: near, hit: true, lethal: false }]);
+    expect(g.health(near)).toMatchObject({ state: "knockedOut", wakeIn: 3600 - 1 });
+    expect(g.health(far).state).toBe("alive");
+    g.cmd("shoot");
+    g.sched.step();
+    expect(g.refusals()).toEqual(["no_ammo"]);
+  });
+
+  it("needs a weapon", () => {
+    const g = setup();
+    g.cmd("shoot");
+    g.sched.step();
+    expect(g.refusals()).toEqual(["no_weapon"]);
+  });
+});
+
+describe("bodies", () => {
+  function carrying() {
+    const g = setup();
+    const guard = g.character(4, 6, 0);
+    g.cmd("subdue");
+    g.sched.run(g.config.takedown.subdue.holdTicks);
+    g.cmd("drag");
+    g.sched.run(g.config.drag.pickupTicks);
+    expect(g.w.get(g.player, Carrying)).toEqual({ body: guard });
+    return { g, guard };
+  }
+
+  it("dragging slows the carrier and the body follows", () => {
+    const { g, guard } = carrying();
+    const x0 = g.posU(g.player).x;
+    g.cmd("move", { ix: 127, iy: 0, mode: "run" });
+    g.sched.run(4);
+    expect(g.posU(g.player).x - x0).toBe(4 * g.config.drag.speed);
+    expect(g.posU(guard)).toEqual(g.posU(g.player));
+    expect(g.of<BodyEvent>(EV.bodyDragged)).toMatchObject([{ actor: g.player, body: guard }]);
+  });
+
+  it("dropping on the floor leaves it where the carrier stands", () => {
+    const { g, guard } = carrying();
+    g.cmd("drop");
+    g.sched.run(g.config.drag.dropTicks);
+    expect(g.w.has(g.player, Carrying)).toBe(false);
+    expect(g.w.get(guard, Body)).toMatchObject({ carrier: 0, hidden: false });
+    expect(g.of<BodyEvent>(EV.bodyDropped)).toMatchObject([{ actor: g.player, body: guard }]);
+    const { level, radius } = g.config.drag.dropNoise;
+    expect(g.of<NoiseEvent>(EV.noise).filter((n) => n.source === "body.drop")).toEqual([
+      { ...g.posU(guard), level, radius, source: "body.drop", actor: g.player, tick: expect.any(Number) },
+    ]);
+  });
+
+  it("dropping in front of a cabinet hides the body, which then never wakes", () => {
+    const { g, guard } = carrying();
+    const cabinet = g.w.create();
+    g.w.add(cabinet, Transform, { x: 3.5, y: 5.5, rot: 0, floor: 0 }); // centre (4, 6): one tile in front
+    g.w.add(cabinet, Container, { capacity: 1, hidesBody: true });
+    g.cmd("drop");
+    g.sched.run(g.config.drag.hideTicks);
+    expect(g.w.get(guard, Body)).toMatchObject({ hidden: true, container: cabinet, carrier: 0 });
+    expect(g.w.get(guard, FakeHidden)).toMatchObject({ container: cabinet });
+    expect(g.of<BodyEvent>(EV.bodyHidden)).toMatchObject([{ body: guard, container: cabinet }]);
+    expect(g.of<NoiseEvent>(EV.noise).filter((n) => n.source === "body.drop")).toEqual([]);
+    g.health(guard).wakeIn = 2;
+    g.sched.run(5);
+    expect(g.health(guard).state).toBe("knockedOut");
+  });
+
+  it("a knocked-out body left in the open wakes after its time", () => {
+    const g = setup();
+    const guard = g.character(4, 6, 0);
+    g.cmd("subdue");
+    g.sched.run(g.config.takedown.subdue.holdTicks);
+    g.health(guard).wakeIn = 3;
+    g.sched.run(3);
+    expect(g.health(guard).state).toBe("alive");
+    expect(g.w.get(guard, Solid)!.active).toBe(true);
+    expect(g.of(EV.woke)).toMatchObject([{ target: guard }]);
+  });
+});
+
+describe("determinism", () => {
+  it("the same commands give the same state hash", () => {
+    const run = () => {
+      const g = setup();
+      g.character(4, 6, 0);
+      g.character(9, 6, 90);
+      g.w.get(g.player, Inventory)!.items = ["dart_gun", "ammo.dart"];
+      g.cmd("subdue");
+      g.sched.run(30);
+      g.cmd("drag");
+      g.sched.run(10);
+      g.cmd("move", { ix: 100, iy: 30, mode: "walk" });
+      g.sched.run(12);
+      g.cmd("drop");
+      g.sched.run(6);
+      g.cmd("shoot");
+      g.sched.run(5);
+      return stateHash(g.w);
+    };
+    expect(run()).toBe(run());
+  });
+});

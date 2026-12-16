@@ -1,0 +1,315 @@
+import type { EntityId, GameEvent } from "@llmstealth/core";
+import type { MissionDef, ObjectiveDef, ObjectiveType } from "./definition.js";
+import { evaluateStars, scoreRun, testConds, type Difficulty, type RunStats, type Score, type ScoringConfig, type StarResult } from "./scoring.js";
+
+export const MISSION_EVENTS = {
+  started: "mission_started",
+  objectiveDone: "objective_done",
+  won: "mission_won",
+  failed: "mission_failed",
+} as const;
+
+// Consumed by name only, so this package never imports the emitting packages.
+export const MISSION_LISTENS = {
+  itemPicked: "item_picked",
+  zoneEntered: "zone_entered",
+  exitReached: "exit_reached",
+  interact: "interact",
+  read: "read",
+  spot: "spot",
+  disguiseBlown: "disguise_blown",
+  alarmRaised: "alarm_raised",
+  kill: "kill",
+  knockedOut: "knocked_out",
+  takedown: "takedown",
+  bodyFound: "body_found",
+  caught: "caught",
+} as const;
+
+export type MissionPhase = "briefing" | "playing" | "won" | "failed";
+export type FailReason = "caught";
+
+export interface ObjectiveDoneEvent {
+  id: string;
+  type: ObjectiveType;
+  optional: boolean;
+  tick: number;
+}
+export interface MissionWonEvent {
+  mission: string;
+  tick: number;
+  starIds: string[];
+}
+export interface MissionFailedEvent {
+  mission: string;
+  reason: FailReason;
+  tick: number;
+}
+
+export interface MissionOptions {
+  scoring: ScoringConfig;
+  // detection.json spotMergeTicks.
+  spotMergeTicks: number;
+  difficulty: Difficulty;
+  // From the level file; without it the time row scores 0.
+  parTimeSeconds?: number | null;
+  isPlayer?: (e: EntityId) => boolean;
+  // Entity id to its map name ("exit-stair", "terminal-server"); needed to match escape and interact targets.
+  nameOf?: (e: EntityId) => string | undefined;
+  // Entity id to its zone id; when given, objective zones are checked too.
+  zoneOf?: (e: EntityId) => string | undefined;
+}
+
+export interface ObjectiveState {
+  id: string;
+  type: ObjectiveType;
+  optional: boolean;
+  done: boolean;
+  doneTick: number | null;
+}
+
+export interface RunExtras {
+  takedownsLethal: number;
+  takedownsNonLethal: number;
+  // Spot events before merging.
+  spotsRaw: number;
+}
+
+export type ReceiptVariant = "ghost" | "nonLethal" | "lethal";
+
+export interface PayLine {
+  kind: string;
+  amount: number;
+  earned: boolean;
+}
+
+// Everything the results screen and the receipt need; a pure function of the event stream.
+export interface MissionResult {
+  mission: string;
+  phase: MissionPhase;
+  failReason: FailReason | null;
+  difficulty: Difficulty;
+  startTick: number | null;
+  endTick: number | null;
+  stats: RunStats;
+  extras: RunExtras;
+  objectives: ObjectiveState[];
+  stars: StarResult[];
+  starsEarned: number;
+  hardClear: boolean;
+  score: Score;
+  pay: { fee: number; bonuses: PayLine[]; total: number } | null;
+  receipt: { variant: ReceiptVariant; key: string | null } | null;
+}
+
+export interface Emit {
+  type: string;
+  payload: unknown;
+}
+
+type P = Record<string, unknown>;
+const field = (e: GameEvent, ...keys: string[]): unknown => {
+  const p = e.payload as P | null;
+  if (!p || typeof p !== "object") return undefined;
+  for (const k of keys) if (p[k] !== undefined) return p[k];
+  return undefined;
+};
+
+export class MissionRun {
+  private phaseNow: MissionPhase = "briefing";
+  private failReason: FailReason | null = null;
+  private startTick: number | null = null;
+  private endTick: number | null = null;
+  private done = new Map<string, number>();
+  private lastSpot: number | null = null;
+  private spots = 0;
+  private spotsRaw = 0;
+  private alarms = 0;
+  private killed = new Set<string>();
+  private civHarmed = new Set<string>();
+  private civKilled = new Set<string>();
+  private bodies = new Set<string>();
+  private tdLethal = 0;
+  private tdNonLethal = 0;
+
+  constructor(
+    readonly mission: MissionDef,
+    private readonly opts: MissionOptions,
+  ) {}
+
+  get phase(): MissionPhase {
+    return this.phaseNow;
+  }
+
+  begin(tick: number): Emit[] {
+    if (this.phaseNow !== "briefing") return [];
+    this.phaseNow = "playing";
+    this.startTick = tick;
+    return [{ type: MISSION_EVENTS.started, payload: { mission: this.mission.id, tick } }];
+  }
+
+  // Back to briefing with empty counters; the host rebuilds the world for the retry.
+  restart(): void {
+    Object.assign(this, new MissionRun(this.mission, this.opts));
+  }
+
+  handle(e: GameEvent): Emit[] {
+    if (this.phaseNow !== "playing") return [];
+    const L = MISSION_LISTENS;
+    const out: Emit[] = [];
+    switch (e.type) {
+      case L.itemPicked:
+        if (this.mine(field(e, "actor"))) this.tryComplete("steal", e, out, (o) => o.params.item === field(e, "item") && this.inZone(o, field(e, "pickup")));
+        break;
+      case L.zoneEntered:
+        if (this.mine(field(e, "actor"))) this.tryComplete("reach", e, out, (o) => o.params.zone === field(e, "zone"));
+        break;
+      case L.exitReached:
+        if (this.mine(field(e, "actor"))) this.tryComplete("escape", e, out, (o) => this.isTarget(o, field(e, "exit"), true) && this.inZone(o, field(e, "exit")));
+        break;
+      case L.interact:
+      case L.read:
+        if (this.mine(field(e, "actor"))) this.tryComplete("interact", e, out, (o) => this.isTarget(o, field(e, "target"), false));
+        break;
+      case L.spot:
+      case L.disguiseBlown:
+        if (this.mine(field(e, "target"))) this.countSpot(e.tick);
+        break;
+      case L.alarmRaised:
+        this.alarms++;
+        break;
+      case L.kill:
+        this.harm(e, true);
+        break;
+      case L.knockedOut:
+        this.harm(e, false);
+        break;
+      // A takedown is followed by kill or knocked_out for the same victim; the sets in harm() keep it counted once.
+      case L.takedown: {
+        const lethal = field(e, "kind") === "kill";
+        if (lethal) this.tdLethal++;
+        else this.tdNonLethal++;
+        this.harm(e, lethal);
+        break;
+      }
+      case L.bodyFound:
+        this.bodies.add(this.key(e, "body", "target", "victim"));
+        break;
+      case L.caught:
+        if (this.mine(field(e, "target"))) {
+          this.phaseNow = "failed";
+          this.failReason = "caught";
+          this.endTick = e.tick;
+          out.push({ type: MISSION_EVENTS.failed, payload: { mission: this.mission.id, reason: "caught", tick: e.tick } satisfies MissionFailedEvent });
+        }
+        break;
+    }
+    return out;
+  }
+
+  stats(): RunStats {
+    const opt = this.mission.objectives.filter((o) => o.optional);
+    const end = this.endTick ?? this.startTick ?? 0;
+    return {
+      completed: this.phaseNow === "won" ? 1 : 0,
+      ticks: this.startTick === null ? 0 : end - this.startTick,
+      spots: this.spots,
+      alarms: this.alarms,
+      kills: this.killed.size,
+      civiliansHarmed: this.civHarmed.size,
+      civiliansKilled: this.civKilled.size,
+      bodiesFound: this.bodies.size,
+      optionalDone: opt.filter((o) => this.done.has(o.id)).length,
+      optionalTotal: opt.length,
+    };
+  }
+
+  result(): MissionResult {
+    const { scoring, difficulty } = this.opts;
+    const s = this.stats();
+    const stars = evaluateStars(scoring, this.mission.stars, s);
+    const won = this.phaseNow === "won";
+    const starsEarned = Math.min(3, stars.filter((x) => x.met).length);
+    const pay = this.mission.pay && {
+      fee: won ? this.mission.pay.fee : 0,
+      bonuses: this.mission.pay.bonuses.map((b) => ({ kind: b.kind, amount: b.amount, earned: stars.some((x) => x.met && x.kind === b.kind) })),
+      total: 0,
+    };
+    if (pay) pay.total = pay.fee + pay.bonuses.reduce((a, b) => a + (b.earned ? b.amount : 0), 0);
+    let receipt: MissionResult["receipt"] = null;
+    if (won) {
+      const k = scoring.stars.kinds;
+      const variant: ReceiptVariant = k.ghost && testConds(scoring, k.ghost.when, s) ? "ghost" : k.nonLethal && testConds(scoring, k.nonLethal.when, s) ? "nonLethal" : "lethal";
+      receipt = { variant, key: this.mission.receipt[variant] ?? null };
+    }
+    return {
+      mission: this.mission.id,
+      phase: this.phaseNow,
+      failReason: this.failReason,
+      difficulty,
+      startTick: this.startTick,
+      endTick: this.endTick,
+      stats: s,
+      extras: { takedownsLethal: this.tdLethal, takedownsNonLethal: this.tdNonLethal, spotsRaw: this.spotsRaw },
+      objectives: this.mission.objectives.map((o) => ({ id: o.id, type: o.type, optional: o.optional, done: this.done.has(o.id), doneTick: this.done.get(o.id) ?? null })),
+      stars,
+      starsEarned,
+      hardClear: won && difficulty === "hard",
+      score: scoreRun(scoring, s, difficulty, this.opts.parTimeSeconds ?? null),
+      pay,
+      receipt,
+    };
+  }
+
+  private mine(actor: unknown): boolean {
+    return !this.opts.isPlayer || (typeof actor === "number" && this.opts.isPlayer(actor));
+  }
+
+  // Payloads may carry the map name directly (string) or an entity id the host resolves.
+  private isTarget(o: ObjectiveDef, v: unknown, anyIfUnset: boolean): boolean {
+    if (o.params.target === undefined) return anyIfUnset;
+    if (typeof v === "string") return v === o.params.target;
+    return typeof v === "number" && this.opts.nameOf?.(v) === o.params.target;
+  }
+
+  private inZone(o: ObjectiveDef, v: unknown): boolean {
+    if (o.params.zone === undefined || !this.opts.zoneOf || typeof v !== "number") return true;
+    return this.opts.zoneOf(v) === o.params.zone;
+  }
+
+  // Victim ids keep bodies and kills from counting twice when two systems report the same death.
+  private key(e: GameEvent, ...keys: string[]): string {
+    const v = field(e, ...keys);
+    return v === undefined ? `${e.type}@${e.tick}#${e.cause}` : String(v);
+  }
+
+  private harm(e: GameEvent, lethal: boolean): void {
+    const victim = this.key(e, "victim", "target", "npc");
+    if (field(e, "role") === "civilian") {
+      this.civHarmed.add(victim);
+      if (lethal) this.civKilled.add(victim);
+    } else if (lethal && field(e, "objectiveTarget") !== true) this.killed.add(victim);
+  }
+
+  private countSpot(tick: number): void {
+    this.spotsRaw++;
+    if (this.lastSpot !== null && tick - this.lastSpot < this.opts.spotMergeTicks) return;
+    this.lastSpot = tick;
+    this.spots++;
+  }
+
+  private tryComplete(type: ObjectiveType, e: GameEvent, out: Emit[], match: (o: ObjectiveDef) => boolean): void {
+    for (const o of this.mission.objectives) {
+      if (o.type !== type || this.done.has(o.id) || !match(o)) continue;
+      if (o.requires.some((r) => !this.done.has(r))) continue;
+      this.done.set(o.id, e.tick);
+      out.push({ type: MISSION_EVENTS.objectiveDone, payload: { id: o.id, type: o.type, optional: o.optional, tick: e.tick } satisfies ObjectiveDoneEvent });
+    }
+    if (this.mission.objectives.every((o) => o.optional || this.done.has(o.id))) {
+      this.phaseNow = "won";
+      this.endTick = e.tick;
+      const starIds = this.result().stars.filter((s) => s.met).map((s) => s.id);
+      out.push({ type: MISSION_EVENTS.won, payload: { mission: this.mission.id, tick: e.tick, starIds } satisfies MissionWonEvent });
+    }
+  }
+}

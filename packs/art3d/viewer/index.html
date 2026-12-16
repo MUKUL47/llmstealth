@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Art3D viewer: night office</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; background: #030406; overflow: hidden; font: 13px/1.4 system-ui, sans-serif; color: #cfd6e2; }
+  canvas { display: block; }
+  #panel { position: fixed; top: 10px; left: 10px; width: 270px; background: rgba(8, 11, 16, 0.78); border: 1px solid #1f2733; border-radius: 6px; padding: 10px 12px; }
+  #panel h1 { font-size: 13px; margin: 0 0 6px; color: #fff; }
+  #panel .row { display: flex; gap: 6px; margin: 6px 0; flex-wrap: wrap; }
+  #panel button { background: #18202b; color: #dbe3ee; border: 1px solid #2c3746; border-radius: 4px; padding: 4px 8px; cursor: pointer; font: inherit; }
+  #panel button.on { background: #2c4a6e; border-color: #4a77aa; }
+  #credits { margin: 6px 0 0; padding: 0; list-style: none; font-size: 12px; max-height: 40vh; overflow: auto; }
+  #credits li { margin: 3px 0; cursor: help; }
+  #panel.hidden { display: none; }
+  #credits b { color: #fff; font-weight: 600; }
+  #credits span { color: #8fa0b5; }
+  #mode { color: #ffd28a; }
+  #help { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); background: rgba(8, 11, 16, 0.7); padding: 5px 10px; border-radius: 4px; font-size: 12px; color: #9fb0c4; }
+  #loading { position: fixed; inset: 0; display: grid; place-items: center; color: #8fa0b5; font-size: 15px; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "../vendor/three.module.js" } }
+</script>
+</head>
+<body>
+<div id="loading">Loading assets…</div>
+<div id="panel">
+  <h1>Night office: free 3D assets</h1>
+  <div>View: <span id="mode">third person</span> · <span id="fps">–</span> fps</div>
+  <div class="row">
+    <button id="btnShadows" class="on">Shadows: on</button>
+    <button id="btnModel">Player: Mannequin</button>
+  </div>
+  <ul id="credits"></ul>
+</div>
+<div id="help">WASD move · Shift run · C crouch · mouse drag or click-to-lock to look · V first person · O orbit · H hide panel</div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from '../vendor/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from '../vendor/addons/controls/OrbitControls.js';
+import * as SkeletonUtils from '../vendor/addons/utils/SkeletonUtils.js';
+
+const A = '../assets/';
+const PH = A + 'polyhaven/';
+const ROOM = { w: 10, d: 8, h: 3 };
+const HX = ROOM.w / 2, HZ = ROOM.d / 2;
+
+const PACKS = {
+  ph: { name: 'Poly Haven', licence: 'CC0' },
+  ual: { name: 'Quaternius Universal Animation Library', licence: 'CC0' },
+  kay: { name: 'KayKit Adventurers 1.0', licence: 'CC0' },
+  three: { name: 'three.js r187', licence: 'MIT' },
+};
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.35;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x020305);
+scene.fog = new THREE.FogExp2(0x04060a, 0.035);
+
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.05, 80);
+const orbit = new OrbitControls(camera, renderer.domElement);
+orbit.target.set(0, 0.8, 0);
+orbit.enabled = false;
+orbit.enableDamping = true;
+
+const manager = new THREE.LoadingManager();
+const texLoader = new THREE.TextureLoader(manager);
+const gltfLoader = new GLTFLoader(manager);
+
+function tex(file, rx, ry, srgb) {
+  const t = texLoader.load(PH + 'textures/' + file);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(rx, ry);
+  t.anisotropy = 8;
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+function pbr(base, rx, ry, extra = {}) {
+  return new THREE.MeshStandardMaterial({
+    map: tex(base + '_diff_1k.jpg', rx, ry, true),
+    normalMap: tex(base + '_nor_gl_1k.jpg', rx, ry),
+    roughnessMap: tex(base + '_rough_1k.jpg', rx, ry),
+    ...extra,
+  });
+}
+
+// ---------- room shell ----------
+const floorMat = pbr('laminate_floor_02', 4, 3.2);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(ROOM.w, ROOM.d), floorMat);
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+scene.add(floor);
+
+// ShapeGeometry UVs are in metres, so repeat = 1 / tile size.
+const wallMat = pbr('painted_plaster_wall', 0.4, 0.4, { color: 0x9aa3ad });
+// Walls are one-sided planes facing in: from outside (orbit) they cull away like a cutaway,
+// while shadowSide keeps them blocking the moonlight from either side.
+wallMat.shadowSide = THREE.DoubleSide;
+
+function wall(length, holes, pos, rotY) {
+  const s = new THREE.Shape();
+  s.moveTo(-length / 2, 0); s.lineTo(length / 2, 0); s.lineTo(length / 2, ROOM.h); s.lineTo(-length / 2, ROOM.h); s.closePath();
+  for (const [x0, y0, x1, y1] of holes) {
+    const h = new THREE.Path();
+    h.moveTo(x0, y0); h.lineTo(x0, y1); h.lineTo(x1, y1); h.lineTo(x1, y0); h.closePath();
+    s.holes.push(h);
+  }
+  const m = new THREE.Mesh(new THREE.ShapeGeometry(s), wallMat);
+  m.position.copy(pos);
+  m.rotation.y = rotY;
+  m.castShadow = m.receiveShadow = true;
+  scene.add(m);
+  return m;
+}
+const WIN = { x0: -0.6, x1: 2.6, y0: 0.85, y1: 2.5 };
+wall(ROOM.w, [[WIN.x0, WIN.y0, WIN.x1, WIN.y1]], new THREE.Vector3(0, 0, -HZ), 0);
+wall(ROOM.w, [], new THREE.Vector3(0, 0, HZ), Math.PI);
+wall(ROOM.d, [], new THREE.Vector3(HX, 0, 0), -Math.PI / 2);
+wall(ROOM.d, [], new THREE.Vector3(-HX, 0, 0), Math.PI / 2);
+
+const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(ROOM.w, ROOM.d), new THREE.MeshStandardMaterial({ color: 0x2a2d31, roughness: 0.95 }));
+ceiling.rotation.x = Math.PI / 2;
+ceiling.position.y = ROOM.h;
+scene.add(ceiling);
+
+// Window frame: mullions are what throw the classic barred moonlight pattern on the floor.
+const frameMat = new THREE.MeshStandardMaterial({ color: 0x1b1e22, roughness: 0.6, metalness: 0.4 });
+function box(w, h, d, x, y, z, mat) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z);
+  m.castShadow = m.receiveShadow = true;
+  scene.add(m);
+  return m;
+}
+const wcx = (WIN.x0 + WIN.x1) / 2, wcy = (WIN.y0 + WIN.y1) / 2, ww = WIN.x1 - WIN.x0, wh = WIN.y1 - WIN.y0;
+box(ww + 0.1, 0.06, 0.22, wcx, WIN.y0, -HZ + 0.02, frameMat);
+box(ww + 0.1, 0.06, 0.12, wcx, WIN.y1, -HZ, frameMat);
+box(0.06, wh, 0.12, WIN.x0, wcy, -HZ, frameMat);
+box(0.06, wh, 0.12, WIN.x1, wcy, -HZ, frameMat);
+for (const fx of [WIN.x0 + ww / 3, WIN.x0 + (2 * ww) / 3]) box(0.04, wh, 0.06, fx, wcy, -HZ, frameMat);
+box(ww, 0.04, 0.06, wcx, WIN.y0 + wh * 0.55, -HZ, frameMat);
+// Night sky backdrop outside the window, unlit so it never steals the moonlight.
+const sky = new THREE.Mesh(new THREE.PlaneGeometry(7, 4), new THREE.MeshBasicMaterial({ color: 0x0c1626, fog: false }));
+sky.position.set(1, 1.7, -6);
+scene.add(sky);
+
+// Door on the west wall with a frame, a handle and an exit sign.
+const doorMat = pbr('rough_pine_door', 1, 1, { color: 0x8a7a68 });
+const DOOR_Z = 2.0;
+const door = box(0.05, 2.1, 0.95, -HX + 0.03, 1.05, DOOR_Z, doorMat);
+door.material.map.repeat.set(1, 1);
+box(0.06, 2.18, 0.06, -HX + 0.03, 1.09, DOOR_Z - 0.5, frameMat);
+box(0.06, 2.18, 0.06, -HX + 0.03, 1.09, DOOR_Z + 0.5, frameMat);
+box(0.06, 0.06, 1.06, -HX + 0.03, 2.15, DOOR_Z, frameMat);
+const handle = box(0.08, 0.03, 0.14, -HX + 0.09, 1.0, DOOR_Z + 0.33, new THREE.MeshStandardMaterial({ color: 0x9a9a9a, metalness: 1, roughness: 0.3 }));
+handle.castShadow = false;
+const exitSign = box(0.04, 0.16, 0.36, -HX + 0.03, 2.45, DOOR_Z, new THREE.MeshStandardMaterial({ color: 0x0a2a12, emissive: 0x22ff66, emissiveIntensity: 1.6 }));
+exitSign.castShadow = false;
+const exitLight = new THREE.PointLight(0x33ff77, 0.6, 3.5, 2);
+exitLight.position.set(-HX + 0.3, 2.35, DOOR_Z);
+scene.add(exitLight);
+
+// ---------- lights ----------
+scene.add(new THREE.HemisphereLight(0x2c3d5c, 0x100c08, 0.7));
+
+const moon = new THREE.DirectionalLight(0x9db6ff, 2.0);
+moon.position.set(2.8, 6.5, -11);
+moon.target.position.set(0.6, 0, 1.2);
+moon.castShadow = true;
+moon.shadow.mapSize.set(2048, 2048);
+Object.assign(moon.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 25 });
+moon.shadow.bias = -0.0004;
+moon.shadow.normalBias = 0.02;
+scene.add(moon, moon.target);
+
+// ---------- props ----------
+const credits = new Map();
+function credit(label, pack, detail) { credits.set(label, { pack, detail }); }
+
+const colliders = [];
+function loadGltf(url) { return new Promise((res, rej) => gltfLoader.load(url, res, undefined, rej)); }
+
+const propIds = ['metal_office_desk', 'drawer_cabinet', 'desk_lamp_arm_01', 'potted_plant_02', 'wooden_bookshelf_worn', 'classic_laptop', 'SchoolChair_01', 'office_notepads', 'binder_notebook'];
+const props = {};
+
+const _box = new THREE.Box3(), _v = new THREE.Vector3(), _s = new THREE.Vector3();
+// snap: 'N' | 'S' | 'E' | 'W' pushes the prop's back flush against that wall.
+function place(id, x, z, rot = 0, { y = 0, snap = null, solid = true } = {}) {
+  const o = props[id].clone();
+  o.rotation.y = rot;
+  scene.add(o);
+  o.updateMatrixWorld(true);
+  _box.setFromObject(o);
+  _box.getCenter(_v); _box.getSize(_s);
+  if (snap === 'E') x = HX - _s.x / 2 - 0.02;
+  if (snap === 'W') x = -HX + _s.x / 2 + 0.02;
+  if (snap === 'N') z = -HZ + _s.z / 2 + 0.02;
+  if (snap === 'S') z = HZ - _s.z / 2 - 0.02;
+  o.position.set(x - _v.x, y - _box.min.y, z - _v.z);
+  o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+  o.updateMatrixWorld(true);
+  const b = new THREE.Box3().setFromObject(o);
+  if (solid) colliders.push(b);
+  return { obj: o, box: b };
+}
+
+function deskLamp(lampBox, aim) {
+  const head = new THREE.Vector3((lampBox.min.x + lampBox.max.x) / 2, lampBox.max.y - 0.08, (lampBox.min.z + lampBox.max.z) / 2);
+  const spot = new THREE.SpotLight(0xffb066, 4, 5, 0.9, 0.8, 2);
+  spot.position.copy(head);
+  spot.target.position.copy(aim);
+  spot.castShadow = true;
+  spot.shadow.mapSize.set(1024, 1024);
+  spot.shadow.bias = -0.0006;
+  spot.shadow.normalBias = 0.02;
+  scene.add(spot, spot.target);
+  // Weak fill so the lamp also glows the surrounding wall, not just the desk pool.
+  const fill = new THREE.PointLight(0xff9a4a, 0.5, 3.2, 2);
+  fill.position.copy(head);
+  scene.add(fill);
+}
+
+function buildProps() {
+  const deskA = place('metal_office_desk', -1.9, -1.0, 0);
+  place('SchoolChair_01', -1.9, -0.15, Math.PI);
+  const topA = deskA.box.max.y;
+  const lampA = place('desk_lamp_arm_01', deskA.box.min.x + 0.3, deskA.box.min.z + 0.2, 0.6, { y: topA, solid: false });
+  place('classic_laptop', -1.75, -1.0, Math.PI, { y: topA, solid: false });
+  place('office_notepads', -1.2, -0.85, 0.3, { y: topA, solid: false });
+  deskLamp(lampA.box, new THREE.Vector3(-1.7, topA, -0.95));
+  const laptopGlow = new THREE.PointLight(0x7aa6ff, 0.5, 2.2, 2);
+  laptopGlow.position.set(-1.75, topA + 0.3, -0.9);
+  scene.add(laptopGlow);
+
+  const deskB = place('metal_office_desk', 1.8, 1.2, Math.PI);
+  place('SchoolChair_01', 1.8, 0.35, 0);
+  const topB = deskB.box.max.y;
+  const lampB = place('desk_lamp_arm_01', deskB.box.max.x - 0.3, deskB.box.max.z - 0.2, Math.PI + 0.6, { y: topB, solid: false });
+  place('binder_notebook', 1.6, 1.25, -0.4, { y: topB, solid: false });
+  place('office_notepads', 2.1, 1.15, 2.5, { y: topB, solid: false });
+  deskLamp(lampB.box, new THREE.Vector3(1.7, topB, 1.2));
+
+  place('drawer_cabinet', 0, -2.6, -Math.PI / 2, { snap: 'E' });
+  place('drawer_cabinet', 0, -1.7, -Math.PI / 2, { snap: 'E' });
+  place('drawer_cabinet', 0, -0.6, Math.PI / 2, { snap: 'W' });
+  place('wooden_bookshelf_worn', -1.4, 0, Math.PI, { snap: 'S' });
+  place('wooden_bookshelf_worn', 0.2, 0, Math.PI, { snap: 'S' });
+  place('potted_plant_02', -4.4, -3.4, 0);
+  place('potted_plant_02', 4.4, 3.4, 1.2);
+
+  credit('All furniture and props', 'ph', 'metal_office_desk, SchoolChair_01, desk_lamp_arm_01, classic_laptop, drawer_cabinet, wooden_bookshelf_worn, potted_plant_02, binder_notebook, office_notepads');
+  credit('Floor, wall, door textures', 'ph', 'laminate_floor_02, painted_plaster_wall, rough_pine_door');
+  credit('Room shell, window, beam', 'three', 'built in code');
+}
+
+// ---------- characters ----------
+const CHAR_DEFS = {
+  mannequin: {
+    label: 'Mannequin', pack: 'ual', url: A + 'quaternius-ual/AnimationLibrary_Godot_Standard.gltf', height: null,
+    clips: { idle: 'Idle_Loop', walk: 'Walk_Loop', run: 'Jog_Fwd_Loop', crouchIdle: 'Crouch_Idle_Loop', crouchWalk: 'Crouch_Fwd_Loop', torchIdle: 'Idle_Torch_Loop' },
+    hand: 'DEF-handR', hide: [],
+  },
+  rogue: {
+    label: 'KayKit Rogue', pack: 'kay', url: A + 'kaykit-adventurers/Rogue_Hooded.glb', height: 1.75,
+    // KayKit 1.0 has no crouch clips; the slow walk/idle stand in so the swap stays usable.
+    clips: { idle: 'Idle', walk: 'Walking_A', run: 'Running_A', crouchIdle: 'Idle', crouchWalk: 'Walking_C', torchIdle: 'Idle' },
+    hand: 'handslotr', hide: ['Knife_Offhand', '1H_Crossbow', '2H_Crossbow', 'Knife', 'Throwable'],
+  },
+};
+const charAssets = {};
+
+// Loop clips must stay in place: the character root is moved by code.
+function sanitizeClips(clips) {
+  for (const c of clips) {
+    for (const t of c.tracks) {
+      if (t.name === 'root.position') {
+        for (let i = 3; i < t.values.length; i++) t.values[i] = t.values[i % 3];
+      }
+    }
+  }
+  return clips;
+}
+
+class Character {
+  constructor(key, tint) {
+    const def = CHAR_DEFS[key], asset = charAssets[key];
+    this.key = key;
+    this.def = def;
+    this.root = new THREE.Group();
+    this.model = SkeletonUtils.clone(asset.scene);
+    this.model.traverse((m) => {
+      if (def.hide.includes(m.name)) m.visible = false;
+      if (m.isMesh) {
+        m.castShadow = true;
+        m.receiveShadow = true;
+        m.frustumCulled = false;
+        if (tint) {
+          m.material = m.material.clone();
+          m.material.color.set(m.material.name === 'M_Joints' ? tint[1] : tint[0]);
+          m.material.roughness = 0.75;
+        }
+      }
+    });
+    if (def.height) {
+      this.model.updateMatrixWorld(true);
+      const b = new THREE.Box3().setFromObject(this.model);
+      this.model.scale.setScalar(def.height / (b.max.y - b.min.y));
+    }
+    this.root.add(this.model);
+    this.mixer = new THREE.AnimationMixer(this.model);
+    this.actions = {};
+    for (const [k, name] of Object.entries(def.clips)) {
+      const clip = asset.animations.find((a) => a.name === name);
+      if (clip) this.actions[k] = this.mixer.clipAction(clip);
+    }
+    this.hand = null;
+    const norm = (s) => s.replace(/[^a-z]/gi, '').toLowerCase();
+    this.model.traverse((o) => { if (!this.hand && norm(o.name) === norm(def.hand)) this.hand = o; });
+    this.current = null;
+    this.play('idle', 0);
+  }
+  play(k, fade = 0.25, timeScale = 1) {
+    const next = this.actions[k] || this.actions.idle;
+    next.timeScale = timeScale;
+    if (this.current === next) return;
+    next.reset().setEffectiveWeight(1).fadeIn(fade).play();
+    if (this.current) this.current.fadeOut(fade);
+    this.current = next;
+  }
+}
+
+// ---------- player ----------
+const keys = new Set();
+const state = {
+  mode: 'third', yaw: Math.PI, pitch: -0.12, crouch: false, eye: 1.55,
+  pos: new THREE.Vector3(-0.4, 0, 1.8), facing: Math.PI, playerKey: 'mannequin', shadows: true,
+};
+let player, guard;
+const PLAYER_TINT = [0x34383e, 0x16181b];
+const GUARD_TINT = [0x263447, 0x14181e];
+
+function spawnPlayer(key) {
+  if (player) scene.remove(player.root);
+  player = new Character(key, key === 'mannequin' ? PLAYER_TINT : null);
+  scene.add(player.root);
+  state.playerKey = key;
+  document.getElementById('btnModel').textContent = 'Player: ' + CHAR_DEFS[key].label;
+  renderCredits();
+}
+
+function fwd(yaw) { return new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw)); }
+function right(yaw) { return new THREE.Vector3(-Math.cos(yaw), 0, Math.sin(yaw)); }
+
+const RADIUS = 0.28;
+function collide(p) {
+  p.x = THREE.MathUtils.clamp(p.x, -HX + RADIUS, HX - RADIUS);
+  p.z = THREE.MathUtils.clamp(p.z, -HZ + RADIUS, HZ - RADIUS);
+  for (const b of colliders) {
+    const x0 = b.min.x - RADIUS, x1 = b.max.x + RADIUS, z0 = b.min.z - RADIUS, z1 = b.max.z + RADIUS;
+    if (p.x > x0 && p.x < x1 && p.z > z0 && p.z < z1) {
+      const dx = Math.min(p.x - x0, x1 - p.x), dz = Math.min(p.z - z0, z1 - p.z);
+      if (dx < dz) p.x = p.x - x0 < x1 - p.x ? x0 : x1;
+      else p.z = p.z - z0 < z1 - p.z ? z0 : z1;
+    }
+  }
+}
+
+function updatePlayer(dt) {
+  let ix = 0, iz = 0;
+  if (keys.has('KeyW')) iz += 1;
+  if (keys.has('KeyS')) iz -= 1;
+  if (keys.has('KeyD')) ix += 1;
+  if (keys.has('KeyA')) ix -= 1;
+  if (keys.has('ArrowLeft') || keys.has('KeyQ')) state.yaw += 1.8 * dt;
+  if (keys.has('ArrowRight') || keys.has('KeyE')) state.yaw -= 1.8 * dt;
+  const moving = ix !== 0 || iz !== 0;
+  const running = moving && !state.crouch && (keys.has('ShiftLeft') || keys.has('ShiftRight'));
+  const speed = state.crouch ? 1.0 : running ? 3.2 : 1.45;
+  if (moving) {
+    const dir = fwd(state.yaw).multiplyScalar(iz).add(right(state.yaw).multiplyScalar(ix)).normalize();
+    state.pos.addScaledVector(dir, speed * dt);
+    collide(state.pos);
+    if (state.mode === 'third') {
+      const target = Math.atan2(dir.x, dir.z);
+      let d = target - state.facing;
+      d = Math.atan2(Math.sin(d), Math.cos(d));
+      state.facing += d * Math.min(1, dt * 10);
+    }
+  }
+  if (state.mode === 'first') state.facing = state.yaw;
+  player.root.position.copy(state.pos);
+  player.root.rotation.y = state.facing;
+  if (state.crouch) player.play(moving ? 'crouchWalk' : 'crouchIdle');
+  else player.play(moving ? (running ? 'run' : 'walk') : 'idle');
+  const eyeTarget = state.mode === 'first' ? (state.crouch ? 1.0 : 1.62) : (state.crouch ? 1.05 : 1.55);
+  state.eye += (eyeTarget - state.eye) * Math.min(1, dt * 8);
+}
+
+// ---------- guard ----------
+const PATROL = [[-3.6, 2.9], [3.4, 2.9], [3.5, -2.9], [-0.4, -2.9], [-3.6, -2.9]];
+const PAUSE_AT = new Set([2, 4]);
+const segs = [];
+let patrolLen = 0;
+for (let i = 0; i < PATROL.length; i++) {
+  const a = PATROL[i], b = PATROL[(i + 1) % PATROL.length];
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  segs.push({ a, b, len, start: patrolLen });
+  patrolLen += len;
+}
+const G = { s: 0, seg: 0, pause: 0, heading: Math.PI / 2, sweep: 0, frozen: false };
+const GUARD_SPEED = 1.25, PAUSE_TIME = 2.6;
+
+const flashPivot = new THREE.Object3D();
+const flash = new THREE.SpotLight(0xe6eeff, 45, 14, 0.36, 0.4, 2);
+// Lights default to position (0,1,0); the beam must start at the pivot itself.
+flash.position.set(0, 0, 0);
+flash.castShadow = true;
+flash.shadow.mapSize.set(1024, 1024);
+flash.shadow.bias = -0.0005;
+flash.shadow.normalBias = 0.02;
+flash.shadow.camera.near = 0.2;
+flash.target.position.set(0, 0, 5);
+flashPivot.add(flash, flash.target);
+scene.add(flashPivot);
+
+// Fake volumetric beam: additive cone that fades along its length and toward its silhouette.
+const CONE_LEN = 5.5;
+const coneGeo = new THREE.ConeGeometry(Math.tan(0.36) * CONE_LEN, CONE_LEN, 40, 1, true);
+coneGeo.translate(0, -CONE_LEN / 2, 0);
+coneGeo.rotateX(-Math.PI / 2);
+const coneMat = new THREE.ShaderMaterial({
+  uniforms: { color: { value: new THREE.Color(0xbcd0ff) }, strength: { value: 0.5 } },
+  vertexShader: `
+    varying float vAlong; varying vec3 vN; varying vec3 vV;
+    void main() {
+      vAlong = uv.y;
+      vec4 mv = modelViewMatrix * vec4(position, 1.0);
+      vN = normalize(normalMatrix * normal);
+      vV = normalize(-mv.xyz);
+      gl_Position = projectionMatrix * mv;
+    }`,
+  fragmentShader: `
+    uniform vec3 color; uniform float strength;
+    varying float vAlong; varying vec3 vN; varying vec3 vV;
+    void main() {
+      float edge = pow(abs(dot(normalize(vN), normalize(vV))), 2.0);
+      float fade = pow(vAlong, 2.2);
+      gl_FragColor = vec4(color * strength * edge * fade, 1.0);
+    }`,
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+});
+const cone = new THREE.Mesh(coneGeo, coneMat);
+cone.castShadow = false;
+flashPivot.add(cone);
+
+const torch = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.028, 0.2, 12), new THREE.MeshStandardMaterial({ color: 0x15171a, metalness: 0.7, roughness: 0.4 }));
+torch.rotation.x = Math.PI / 2;
+torch.position.z = -0.08;
+torch.castShadow = true;
+flashPivot.add(torch);
+
+function guardAt(s) {
+  s = ((s % patrolLen) + patrolLen) % patrolLen;
+  const i = segs.findIndex((g) => s >= g.start && s < g.start + g.len);
+  const g = segs[i < 0 ? 0 : i];
+  const t = (s - g.start) / g.len;
+  return { seg: i < 0 ? 0 : i, x: g.a[0] + (g.b[0] - g.a[0]) * t, z: g.a[1] + (g.b[1] - g.a[1]) * t, heading: Math.atan2(g.b[0] - g.a[0], g.b[1] - g.a[1]) };
+}
+
+const _hand = new THREE.Vector3();
+function updateGuard(dt, time) {
+  if (!G.frozen) {
+    if (G.pause > 0) {
+      G.pause -= dt;
+      G.sweep = Math.sin((PAUSE_TIME - G.pause) * 2.2) * 0.7;
+      guard.play('torchIdle', 0.4);
+    } else {
+      const prevSeg = guardAt(G.s).seg;
+      G.s = (G.s + GUARD_SPEED * dt) % patrolLen;
+      const now = guardAt(G.s).seg;
+      if (now !== prevSeg && PAUSE_AT.has(now)) G.pause = PAUSE_TIME;
+      G.sweep *= Math.max(0, 1 - dt * 3);
+      guard.play('walk', 0.4);
+    }
+  }
+  const p = guardAt(G.s);
+  let d = p.heading - G.heading;
+  d = Math.atan2(Math.sin(d), Math.cos(d));
+  G.heading += d * Math.min(1, dt * (G.frozen ? 100 : 4));
+  guard.root.position.set(p.x, 0, p.z);
+  guard.root.rotation.y = G.heading;
+  guard.root.updateMatrixWorld(true);
+  if (guard.hand) guard.hand.getWorldPosition(_hand);
+  else _hand.set(p.x, 1.2, p.z);
+  // Beam starts at the hand but aims along the guard's heading, so walk-cycle arm swing
+  // moves the source without whipping the beam around.
+  const f = fwd(G.heading);
+  flashPivot.position.set(_hand.x + f.x * 0.12, Math.max(_hand.y, 1.1), _hand.z + f.z * 0.12);
+  flashPivot.rotation.set(0.2 + Math.sin(time * 1.7) * 0.02, G.heading + G.sweep, 0, 'YXZ');
+}
+
+// ---------- camera ----------
+function clampCam(v) {
+  v.x = THREE.MathUtils.clamp(v.x, -HX + 0.15, HX - 0.15);
+  v.z = THREE.MathUtils.clamp(v.z, -HZ + 0.15, HZ - 0.15);
+  v.y = THREE.MathUtils.clamp(v.y, 0.3, ROOM.h - 0.15);
+  return v;
+}
+const camPos = new THREE.Vector3();
+function updateCamera(dt) {
+  if (state.mode === 'orbit') { orbit.update(); return; }
+  const f = fwd(state.yaw), r = right(state.yaw);
+  if (state.mode === 'first') {
+    const eye = state.pos.clone().add(new THREE.Vector3(0, state.eye, 0)).addScaledVector(f, 0.12);
+    camera.position.copy(eye);
+    const look = eye.clone().addScaledVector(f, Math.cos(state.pitch)).add(new THREE.Vector3(0, Math.sin(state.pitch), 0));
+    camera.lookAt(look);
+    return;
+  }
+  const pivot = state.pos.clone().add(new THREE.Vector3(0, state.eye, 0)).addScaledVector(r, 0.5);
+  const dist = state.crouch ? 2.0 : 2.5;
+  const want = pivot.clone().addScaledVector(f, -dist * Math.cos(state.pitch)).add(new THREE.Vector3(0, -dist * Math.sin(state.pitch) + 0.15, 0));
+  clampCam(want);
+  camPos.lerp(want, Math.min(1, dt * 10));
+  camera.position.copy(camPos);
+  camera.lookAt(pivot.clone().addScaledVector(f, 3).add(new THREE.Vector3(0, -0.25 + Math.sin(state.pitch) * 3, 0)));
+}
+
+function setMode(m) {
+  state.mode = m;
+  orbit.enabled = m === 'orbit';
+  player.root.visible = m !== 'first';
+  document.getElementById('mode').textContent = { third: 'third person', first: 'first person', orbit: 'orbit (drag to rotate)' }[m];
+  if (m === 'orbit') {
+    camera.position.set(6.5, 8.5, 9.5);
+    orbit.target.set(0, 0.6, 0);
+    if (document.pointerLockElement) document.exitPointerLock();
+  } else {
+    camPos.copy(camera.position);
+  }
+}
+
+// ---------- input ----------
+addEventListener('keydown', (e) => {
+  keys.add(e.code);
+  if (e.code === 'KeyC') state.crouch = !state.crouch;
+  if (e.code === 'KeyV') setMode(state.mode === 'first' ? 'third' : 'first');
+  if (e.code === 'KeyO') setMode(state.mode === 'orbit' ? 'third' : 'orbit');
+  if (e.code === 'KeyH') document.getElementById('panel').classList.toggle('hidden');
+});
+addEventListener('keyup', (e) => keys.delete(e.code));
+addEventListener('blur', () => keys.clear());
+renderer.domElement.addEventListener('click', () => {
+  if (state.mode !== 'orbit' && !document.pointerLockElement && renderer.domElement.requestPointerLock) {
+    // Pointer lock is optional; drag-to-look still works if the browser refuses it.
+    const r = renderer.domElement.requestPointerLock();
+    if (r && r.catch) r.catch(() => {});
+  }
+});
+addEventListener('mousemove', (e) => {
+  if (state.mode === 'orbit') return;
+  if (document.pointerLockElement || (e.buttons & 1)) {
+    state.yaw -= e.movementX * 0.0028;
+    state.pitch = THREE.MathUtils.clamp(state.pitch - e.movementY * 0.0024, -1.1, 0.9);
+  }
+});
+
+document.getElementById('btnShadows').addEventListener('click', (e) => {
+  state.shadows = !state.shadows;
+  renderer.shadowMap.enabled = state.shadows;
+  scene.traverse((o) => { if (o.material) [].concat(o.material).forEach((m) => (m.needsUpdate = true)); });
+  e.target.textContent = 'Shadows: ' + (state.shadows ? 'on' : 'off');
+  e.target.classList.toggle('on', state.shadows);
+});
+document.getElementById('btnModel').addEventListener('click', () => spawnPlayer(state.playerKey === 'mannequin' ? 'rogue' : 'mannequin'));
+
+function renderCredits() {
+  const ul = document.getElementById('credits');
+  const rows = [
+    ['Player: ' + CHAR_DEFS[state.playerKey].label, CHAR_DEFS[state.playerKey].pack,
+      state.playerKey === 'rogue' ? 'no crouch clip in pack: crouch plays idle / slow walk' : 'recoloured; walk, jog, crouch, idle clips'],
+    ['Guard: Mannequin', 'ual', 'recoloured; walk + torch-idle clips'],
+    ...[...credits.entries()].map(([label, c]) => [label, c.pack, c.detail]),
+  ];
+  ul.innerHTML = '';
+  for (const [label, pack, detail] of rows) {
+    const li = document.createElement('li');
+    const b = document.createElement('b'); b.textContent = label;
+    const s = document.createElement('span'); s.textContent = ` · ${PACKS[pack].name} (${PACKS[pack].licence})`;
+    li.title = detail;
+    li.append(b, s);
+    ul.appendChild(li);
+  }
+}
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+// ---------- boot ----------
+async function boot() {
+  const propLoads = propIds.map((id) => loadGltf(`${PH}${id}/${id}_1k.gltf`).then((g) => { props[id] = g.scene; }));
+  const charLoads = Object.entries(CHAR_DEFS).map(([k, d]) => loadGltf(d.url).then((g) => { charAssets[k] = { scene: g.scene, animations: sanitizeClips(g.animations) }; }));
+  await Promise.all([...propLoads, ...charLoads]);
+  buildProps();
+  guard = new Character('mannequin', GUARD_TINT);
+  scene.add(guard.root);
+  spawnPlayer('mannequin');
+  setMode('third');
+  document.getElementById('loading').remove();
+  let last = performance.now(), frames = 0, fpsT = 0;
+  renderer.setAnimationLoop((now) => {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    updatePlayer(dt);
+    updateGuard(dt, now / 1000);
+    player.mixer.update(dt);
+    guard.mixer.update(dt);
+    updateCamera(dt);
+    renderer.render(scene, camera);
+    frames++; fpsT += dt;
+    if (fpsT > 0.5) { document.getElementById('fps').textContent = Math.round(frames / fpsT); frames = 0; fpsT = 0; }
+  });
+  window.__viewer.ready = true;
+}
+
+// Test hook for the screenshot script: poses player, camera and guard deterministically.
+window.__viewer = {
+  ready: false,
+  setMode,
+  pose({ x, z, yaw, pitch, crouch, guardS, freezeGuard }) {
+    if (x !== undefined) state.pos.set(x, 0, z);
+    if (yaw !== undefined) { state.yaw = yaw; state.facing = yaw; }
+    if (pitch !== undefined) state.pitch = pitch;
+    if (crouch !== undefined) state.crouch = crouch;
+    if (guardS !== undefined) { G.s = guardS; G.pause = 0; }
+    if (freezeGuard !== undefined) G.frozen = freezeGuard;
+    if (freezeGuard) guard.play('walk', 0);
+    collide(state.pos);
+  },
+  dbg: () => ({ pivot: flashPivot.getWorldPosition(new THREE.Vector3()).toArray(), dir: flash.target.getWorldPosition(new THREE.Vector3()).toArray(), light: flash.getWorldPosition(new THREE.Vector3()).toArray(), handName: guard.hand && guard.hand.name, heading: G.heading, guard: guard.root.position.toArray() }),
+  info: () => ({ player: state.pos.toArray(), guard: guard.root.position.toArray(), hand: !!guard.hand, mode: state.mode, crouch: state.crouch, anim: player.current && player.current.getClip().name, calls: renderer.info.render.calls }),
+};
+
+boot().catch((err) => {
+  document.getElementById('loading').textContent = 'Failed to load: ' + err.message;
+  throw err;
+});
+</script>
+</body>
+</html>

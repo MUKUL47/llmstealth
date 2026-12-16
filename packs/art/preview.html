@@ -31,7 +31,7 @@
 </main>
 <script src="symbol.js"></script>
 <script>
-const TILE = 56, VW = 17.5, VH = 11.5, DPR = Math.min(2, devicePixelRatio || 1);
+const TILE = 64, VW = 980 / 64, VH = 644 / 64, DPR = Math.min(2, devicePixelRatio || 1);
 const MW = 44, MH = 28;
 let pack, icons = {}, manifest;
 
@@ -67,7 +67,7 @@ const PROPS = [
   ['plant.pot', 1.2, 14.2], ['plant.pot', 11, 27], ['plant.pot', 13, 9.8], ['plant.pot', 21, 1.2],
   ['server.rack', 24.6, 3.6], ['server.rack', 28.5, 3.6], ['server.rack', 32, 3.6, 0],
   ['keycard.reader', 38.2, 9.4, Math.PI / 2], ['light.switch', 12.4, 6, Math.PI], ['light.switch', 16.4, 13.4, -Math.PI / 2],
-  ['fuse.box', 22.4, 15], ['alarm.panel', 43.5, 12], ['radio.base', 41, 5.4], ['radio.base', 27, 21],
+  ['fuse.box', 22.4, 15], ['keycard.basic', 5.6, 3.1], ['alarm.panel', 43.5, 12], ['radio.base', 41, 5.4], ['radio.base', 27, 21],
   ['vent.wall', 2, 9.1], ['vent.wall', 30, 12.9, Math.PI],
   ['camera.cctv', 21.4, 0.6, Math.PI * 0.25], ['camera.cctv', 43.4, 9.6, Math.PI * 0.75], ['camera.cctv', 0.6, 9.6, Math.PI * 0.25],
   ['camera.cctv', 29.4, 13.6, Math.PI * 0.75], ['camera.cctv', 33.4, 0.6, Math.PI * 0.75]
@@ -94,12 +94,12 @@ function buildWalls() {
       from = p + 0.5;
     }
   }
-  for (const d of DOORS) if (d[3]) walls.push(d[0] === 'h' ? [d[2] - 0.5, d[1] - 0.1, 1, 0.2] : [d[1] - 0.1, d[2] - 0.5, 0.2, 1]);
+  for (const d of DOORS) if (d[3]) walls.push(d[0] === 'h' ? [d[2] - 0.5, d[1] - h, 1, T] : [d[1] - h, d[2] - 0.5, T, 1]);
 }
 
 const player = { x: START.x, y: START.y, rot: 0 }, cam = { x: START.x, y: START.y };
 const guards = []; const keys = new Set();
-const R = 0.3;
+let R = 0.35; // scale.player.collisionRadius
 
 function collide(nx, ny) {
   for (const [x, y, w, h] of walls) {
@@ -212,6 +212,7 @@ async function load() {
   const P = new URLSearchParams(location.search);
   if (P.has('px')) { player.x = cam.x = +P.get('px'); player.y = cam.y = +P.get('py'); }
   for (const g of DRONES.concat(GUARDS)) guards.push({ icon: g.path ? (DRONES.includes(g) ? 'drone.basic' : 'guard.basic') : '', x: g.path[0][0], y: g.path[0][1], i: g.path.length > 1 ? 1 : 0, rot: 0, path: g.path, state: g.state || 'idle' });
+  R = tokens.scale.player.collisionRadius;
   buildWalls();
   const gl = document.getElementById('glow');
   gl.value = P.has('glow') ? P.get('glow') : tokens.glow.global;

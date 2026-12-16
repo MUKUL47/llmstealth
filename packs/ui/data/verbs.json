@@ -1,0 +1,55 @@
+{
+  "_doc": "Contextual action prompt verbs (PROMPTS.md). One row per verb an interactable or NPC can offer. action = the input action whose glyph is shown and which fires it (game/packages/input actions; interactAlt is proposed). ticks at 20 Hz: how long the verb runs once started (ring fills over it). hold: the button must stay down until it finishes (release cancels). continuous: lasts while held, no end (ticks 0). danger: alert colour, always hold. requires: what must be true, else the row shows greyed with reasons[reason].",
+  "version": 1,
+  "tickHz": 20,
+  "slots": {
+    "primary": "interact",
+    "secondary": "interactAlt",
+    "radialOpenTicks": 5,
+    "radialMinVerbs": 3
+  },
+  "categories": {
+    "use":    { "tone": "use" },
+    "door":   { "tone": "use" },
+    "light":  { "tone": "use" },
+    "item":   { "tone": "tech" },
+    "hide":   { "tone": "hide" },
+    "read":   { "tone": "use" },
+    "subdue": { "tone": "use" },
+    "kill":   { "tone": "danger" },
+    "shoot":  { "tone": "danger" },
+    "gadget": { "tone": "tech" }
+  },
+  "reasons": {
+    "needs_key":    "Needs {item}",
+    "locked":       "Locked",
+    "occupied":     "Already in use",
+    "hands_full":   "Hands full",
+    "not_behind":   "Get behind them",
+    "aware":        "They have seen you",
+    "too_far":      "Get closer",
+    "no_sidearm":   "No sidearm",
+    "close_first":  "Close it first",
+    "blocked":      "Something is in the way"
+  },
+  "verbs": [
+    { "id": "open",      "label": "Open",       "category": "door",   "action": "interact", "ticks": 6,  "hold": false, "danger": false },
+    { "id": "close",     "label": "Close",      "category": "door",   "action": "interact", "ticks": 6,  "hold": false, "danger": false },
+    { "id": "unlock",    "label": "Unlock",     "category": "door",   "action": "interact", "ticks": 16, "hold": false, "danger": false, "requires": { "key": true } },
+    { "id": "lock",      "label": "Lock",       "category": "door",   "action": "interact", "ticks": 16, "hold": false, "danger": false, "requires": { "key": true } },
+    { "id": "peek",      "label": "Peek",       "category": "door",   "action": "interact", "ticks": 0,  "hold": true,  "continuous": true, "danger": false },
+    { "id": "toggle",    "label": "Switch",     "category": "light",  "action": "interact", "ticks": 4,  "hold": false, "danger": false, "stateLabels": { "on": "Lights off", "off": "Lights on" } },
+    { "id": "hide",      "label": "Hide",       "category": "hide",   "action": "interact", "ticks": 10, "hold": false, "danger": false },
+    { "id": "exit_hide", "label": "Step out",   "category": "hide",   "action": "interact", "ticks": 8,  "hold": false, "danger": false },
+    { "id": "search",    "label": "Search",     "category": "hide",   "action": "interact", "ticks": 30, "hold": false, "danger": false },
+    { "id": "hide_body", "label": "Hide body",  "category": "hide",   "action": "interact", "ticks": 20, "hold": false, "danger": false },
+    { "id": "pick_up",   "label": "Take",       "category": "item",   "action": "interact", "ticks": 6,  "hold": false, "danger": false },
+    { "id": "read",      "label": "Read",       "category": "read",   "action": "interact", "ticks": 4,  "hold": false, "danger": false },
+    { "id": "use",       "label": "Use",        "category": "use",    "action": "interact", "ticks": 10, "hold": false, "danger": false },
+    { "id": "hack",      "label": "Hack",       "category": "use",    "action": "interact", "ticks": 60, "hold": false, "danger": false },
+    { "id": "subdue",    "label": "Subdue",     "category": "subdue", "action": "interact", "ticks": 30, "hold": true,  "danger": false },
+    { "id": "drag",      "label": "Drag",       "category": "item",   "action": "interact", "ticks": 0,  "hold": true,  "continuous": true, "danger": false },
+    { "id": "kill",      "label": "Kill",       "category": "kill",   "action": "takedown", "ticks": 20, "hold": true,  "danger": true },
+    { "id": "shoot",     "label": "Shoot",      "category": "shoot",  "action": "gadget",   "ticks": 10, "hold": true,  "danger": true, "requires": { "item": "sidearm" } }
+  ]
+}

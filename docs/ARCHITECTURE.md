@@ -131,7 +131,7 @@ sequenceDiagram
 
   IN->>Q: raw input mapped to commands (tick N)
   S->>Q: drain commands for tick N
-  Q->>V: command {actor, action, target}
+  Q->>V: command {actor, type, payload}
   V-->>Q: reject (event action_refused) or accept
   V->>SYS: accepted: action.start()
   Note over SYS: 1 intents (AI behaviours, orders)<br/>2 actions tick<br/>3 movement and collision<br/>4 world rules (doors, lights, bodies)<br/>5 senses (vision, hearing)<br/>6 reactions (suspicion, states)<br/>7 objectives and win/lose
@@ -240,15 +240,24 @@ export interface ActionContext<P> extends TickContext {
   cause: GameEvent | null;
 }
 
-export interface Command {              // the only way anything changes from outside the sim
-  tick: number;
-  actor: EntityId;
-  action: string;
-  target?: EntityId;
-  params?: unknown;
-  source: "input" | "ai" | "director" | "script";
+export interface Command {              // the only way anything changes from outside the sim (packages/core/src/commands.ts)
+  tick: number;                         // applied in this tick; the queue drains in (tick, push order)
+  source: string;                       // "input" | "ai" | "director" | "script"
+  actor: number;                        // entity id
+  type: string;                         // action id ("move", "interact") or "cancel"
+  payload?: unknown;                    // checked by the action's parse() before anything else sees it
 }
 ```
+
+Built-in commands (base.actions, packages/actions):
+
+| type | payload | effect |
+|---|---|---|
+| `move` | `{ ix, iy, mode? }`: intent -127..127 per axis, mode `sneak` / `walk` (default) / `run` | sets the actor's Mover intent; `base.collision-move` does the step. A zero intent ends the move. |
+| `interact` | `{ verb? }`, absent = the target's first verb | picks the nearest enabled interactable in reach and in the facing cone, runs for the verb's ticks, then emits `interact {actor, target, verb, tick}`. `rules.world` turns that into door, switch, pickup, hide and exit events. |
+| `cancel` | none | ends the running action. |
+
+A refused command emits `action_refused {actor, action, reason, tick}`. There is no `target` field: the action finds its target from the actor's position and facing, so a recorded command replays the same way.
 
 An asset offers actions by id (section 3.5). The UI lists `canDo` results for the nearby or clicked entity, so a table with no `hideUnder` action offered simply has no such menu entry.
 
@@ -341,12 +350,16 @@ export interface Renderer {
   dispose(): void;
 }
 
-export interface InputAdapter {
-  id: string;                          // "keyboard-mouse", "bot", "replay"
-  // Called once per tick. Returns commands for that tick; the recorder logs them.
-  poll(tick: number, view: WorldView): Command[];
+// packages/input: devices bind to logical actions (moveUp.., sneak, run, interact, gadget, takedown, pause) as data.
+export class InputSampler {
+  constructor(actor: number, bindings?: Bindings);
+  // Called once per tick with the current raw frame (keys, mouse, pad). Pure: emits a `move` command only when the
+  // intent changes and press commands on their down edge; client-only actions (pause) never become commands.
+  poll(tick: number, now: RawFrame): Command[];
 }
 ```
+
+A bot or replay feeds the same queue directly; the headless play harness (`packages/headless/src/play.ts`) runs a scripted list of `go` waypoints and `use` steps as `move` / `interact` commands.
 
 `Overlay` is how modules draw extras (vision cones, noise rings, debug paths) without the renderer knowing about guards: a module registers `{ layer, draw(view, api) }` against the renderer capability set.
 

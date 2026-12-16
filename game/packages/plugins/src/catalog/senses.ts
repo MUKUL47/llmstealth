@@ -1,0 +1,32 @@
+import type { EventDecl, PluginEvents } from "@llmstealth/core";
+import { bool, ent, int, opt, str, tick, xy } from "./fields.js";
+
+const seen = { observer: ent(), target: ent() };
+
+export const SENSES_EVENTS: EventDecl[] = [
+  { name: "sight", version: 1, category: "sense", description: "First tick an observer's meter fills after being empty.", payload: { ...seen, tick } },
+  { name: "notice", version: 1, category: "sense", description: "Meter crossed into the suspicious stage; x, y is the target.", payload: { ...seen, ...xy, tick } },
+  { name: "spot", version: 1, category: "sense", description: "Meter full on a spot-kind observer, target not disguised.", payload: { ...seen, ...xy, tick } },
+  { name: "lost_sight", version: 1, category: "sense", description: "A seen target left sight; lastX, lastY is the last seen point.", payload: { ...seen, lastX: int("units"), lastY: int("units"), tick } },
+  { name: "witness", version: 1, category: "sense", description: "Meter full on a civilian observer.", payload: { ...seen, ...xy, tick } },
+  { name: "disguise_blown", version: 1, category: "sense", description: "Meter full while the target wore a valid disguise.", payload: { ...seen, ...xy, tick } },
+  {
+    name: "heard",
+    version: 1,
+    category: "sense",
+    description: "An observer heard a noise at x, y (the source, not where the player is now).",
+    payload: { observer: ent(), ...xy, level: int("1..100 after distance and damping"), source: str(), actor: ent(), investigate: bool("go and look at once"), tick },
+  },
+  {
+    name: "noise",
+    version: 1,
+    category: "stimulus",
+    description: "A sound at a point. Any package may emit it; level and radius, when given, win over hearing.sources[source].",
+    payload: { ...xy, source: str("footstep gait, subdue, kill, weapon id, ..."), level: opt(int()), radius: opt(int("units")), actor: opt(ent()), floor: opt(int("defaults to the actor's floor")), tick: opt(tick) },
+  },
+];
+
+export const SENSES_PLUGINS: Record<string, PluginEvents> = {
+  "senses.vision": { emits: ["sight", "notice", "spot", "lost_sight", "witness", "disguise_blown"] },
+  "senses.hearing": { emits: ["heard", "noise"], listens: ["noise", "door_opened", "door_closed"] },
+};

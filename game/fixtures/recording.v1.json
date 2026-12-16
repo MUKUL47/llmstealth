@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "kind": "recording",
   "engineVersion": "0.0.0",
-  "map": {"id": "test-map", "contentHash": "04ae51da6b46f5df"},
+  "map": {"id": "test-map", "contentHash": "e593797e5f05d78f"},
   "level": {"id": "test-level", "contentHash": "c58948a009cd5e2d"},
   "seed": 1,
   "tickRate": 60,
