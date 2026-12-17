@@ -64,6 +64,19 @@ for (const [level, file] of Object.entries(sets)) {
   copyFileSync(from, join(dest, file));
   console.log(`  set ${level.padEnd(8)} ${file}`);
 }
+// Stealth VFX for the iso stealth view (forge-map.json `vfx`); the forge manifest has no sha256 for these yet.
+const vfx = JSON.parse(readFileSync(mapFile, "utf8")).vfx ?? [];
+mkdirSync(join(dest, "vfx"), { recursive: true });
+for (const id of vfx) {
+  const from = join(src, "vfx", `${id}.glb`);
+  if (!existsSync(from)) {
+    console.error(`  missing vfx  vfx/${id}.glb`);
+    bad++;
+    continue;
+  }
+  copyFileSync(from, join(dest, "vfx", `${id}.glb`));
+}
+console.log(`  ${vfx.length} stealth vfx`);
 // Characters and their rigs' animation libraries, for the skinned figures the animation driver plays.
 const chars = [];
 const libs = [];

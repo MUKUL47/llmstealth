@@ -40,7 +40,7 @@ function setup(over?: DeepPartial<ActionsConfig>) {
 
 describe("move action", () => {
   it("follows the intent at the speed of each mode", () => {
-    for (const [mode, speed] of [["crouch", 10], ["sneak", 30], ["walk", 36], ["run", 44]] as const) {
+    for (const [mode, speed] of [["crouch", 10], ["sneak", 18], ["walk", 22], ["run", 44]] as const) {
       const g = setup();
       const x0 = g.pos().x;
       g.cmd("move", { ix: 127, iy: 0, mode });
@@ -90,7 +90,7 @@ describe("move action", () => {
     g.sched.step();
     const b = g.pos();
     expect(b.x).toBe(a.x);
-    expect(b.y - a.y).toBe(36);
+    expect(b.y - a.y).toBe(22);
     g.cmd("move", { ix: 0, iy: 0 });
     g.sched.step();
     const c = g.pos();

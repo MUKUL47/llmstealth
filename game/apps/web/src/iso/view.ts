@@ -78,8 +78,14 @@ export class IsoView {
     return this.r!.project(p);
   }
 
-  toWorld(sx: number, sy: number): { x: number; y: number } | undefined {
+  // The floor point and its tile under a CSS px position (the iso pick ray).
+  toWorld(sx: number, sy: number): { x: number; y: number; tx: number; ty: number } | undefined {
     return this.r!.unproject(sx, sy);
+  }
+
+  // Mouse wheel zoom of the follow camera, 1x to 2.6x.
+  zoom(deltaY: number): void {
+    this.r?.followCam.wheel(deltaY);
   }
 
   // Keys and the stick are screen directions; in the iso view screen up is a diagonal on the map.

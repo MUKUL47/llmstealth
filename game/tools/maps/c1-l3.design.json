@@ -133,13 +133,13 @@
       },
       {
         "id": "passage-check",
-        "at": "03:58:30",
+        "at": "03:57:40",
         "do": "check",
         "guard": "guard-teague",
         "targets": [
           "cabinet-passage"
         ],
-        "seconds": 40,
+        "seconds": 50,
         "label": "clock.check",
         "note": "before the vault opens Teague walks the passage and opens its cabinet (he is there by about 03:59:30): the passage holds you from 03:55 to about 03:59 only"
       },
@@ -189,7 +189,24 @@
           "y": 5,
           "face": 0
         },
-        "seconds": 13
+        "seconds": 10,
+        "options": [
+          {
+            "x": 32,
+            "y": 5,
+            "face": 0
+          },
+          {
+            "x": 33,
+            "y": 4,
+            "face": 0
+          },
+          {
+            "x": 31,
+            "y": 7,
+            "face": 90
+          }
+        ]
       },
       {
         "id": "sign-out",

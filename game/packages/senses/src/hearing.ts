@@ -129,7 +129,7 @@ function gaitOf(world: World, e: EntityId, speed: number, cfg: DetectionConfig):
   const at = world.componentType("action");
   const mode = at && world.has(e, at) ? (world.get(e, at) as { mode?: unknown }).mode : undefined;
   if (mode === "crouch" || mode === "sneak" || mode === "walk" || mode === "run") return mode;
-  const s = cfg.stance ?? { sneakSpeed: 30, walkSpeed: 36 };
+  const s = cfg.stance ?? { sneakSpeed: 18, walkSpeed: 22 };
   return speed <= s.sneakSpeed ? "sneak" : speed <= s.walkSpeed ? "walk" : "run";
 }
 

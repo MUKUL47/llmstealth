@@ -172,7 +172,7 @@ export const NPC_ROLE_SPECS: NpcRoleSpecs = {
 
 export const GUARD_SPEC: BrainSpec = {
   roles: ["guard", "captain"],
-  walkSpeed: 24,
+  walkSpeed: 12,
   runSpeed: 44,
   states: {
     patrol: { speed: "walk", ticks: 0, next: "patrol", rank: 0 },
@@ -197,7 +197,7 @@ export const GUARD_SPEC: BrainSpec = {
   fixDwellTicks: 20,
   openDoors: false,
   doorWaitTicks: 40,
-  cautiousSpeed: 12,
+  cautiousSpeed: 6,
   approach: { holdTicks: 30, stopUnits: 768, lookTicks: 50 },
   reactions: { noticeUnits: 1280, bodyUnits: 1536, bodyCosHalf: 853 },
   radio: { radiusUnits: 3072, meterPermille: 334 },

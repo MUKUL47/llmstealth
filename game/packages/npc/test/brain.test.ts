@@ -89,7 +89,7 @@ describe("guard reactions", () => {
     const { sim, g, p } = guardSim();
     sim.emit("notice", { observer: g, target: p, x: 6 * U + 128, y: 8 * U + 128, tick: sim.world.tick });
     runUntil(sim, 5, () => stateOf(sim, g) === "investigate");
-    runUntil(sim, 400, () => Math.floor(pos(sim, g).x) === 6 && Math.floor(pos(sim, g).y) === 8);
+    runUntil(sim, 800, () => Math.floor(pos(sim, g).x) === 6 && Math.floor(pos(sim, g).y) === 8);
     runUntil(sim, 2000, () => stateOf(sim, g) === "patrol");
     expect(states(sim.log, g)).toEqual(["investigate", "search", "return", "patrol"]);
   });

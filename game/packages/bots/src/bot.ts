@@ -45,6 +45,8 @@ export const EV = {
   spot: "spot",
   sight: "sight",
   exitReached: "exit_reached",
+  missionStarted: "mission_started",
+  missionWon: "mission_won",
   itemPicked: "item_picked",
   doorOpened: "door_opened",
   doorLocked: "door_locked",
@@ -499,16 +501,21 @@ export class Bot {
     let best: { cab: EntityId; score: number; path?: Tile[] } | undefined;
     const spots = this.hidingSpots().sort((a, b) => a - b);
     const named = prefer === undefined ? undefined : spots.find((e) => this.nameOf(e) === prefer);
-    for (const cab of named !== undefined ? [named] : spots) {
-      const extra = dist(cab) * WAIT_DIST_COST;
-      if (this.inReach(cab, centreUnits(from.x), centreUnits(from.y), -USE_MARGIN)) {
-        if (!best || extra < best.score) best = { cab, score: extra };
-        continue;
+    const pick = (list: readonly EntityId[]) => {
+      for (const cab of list) {
+        const extra = dist(cab) * WAIT_DIST_COST;
+        if (this.inReach(cab, centreUnits(from.x), centreUnits(from.y), -USE_MARGIN)) {
+          if (!best || extra < best.score) best = { cab, score: extra };
+          continue;
+        }
+        const k = this.centre(cab)!;
+        const r = findRoute(this.grid, { from, isGoal: (x, y) => this.inReach(cab, centreUnits(x), centreUnits(y), -USE_MARGIN), towards: { x: floorDiv(k.x, UNITS_PER_TILE), y: floorDiv(k.y, UNITS_PER_TILE) }, keys, tileCost });
+        if (r && (!best || r.cost + extra < best.score)) best = { cab, score: r.cost + extra, path: r.path };
       }
-      const k = this.centre(cab)!;
-      const r = findRoute(this.grid, { from, isGoal: (x, y) => this.inReach(cab, centreUnits(x), centreUnits(y), -USE_MARGIN), towards: { x: floorDiv(k.x, UNITS_PER_TILE), y: floorDiv(k.y, UNITS_PER_TILE) }, keys, tileCost });
-      if (r && (!best || r.cost + extra < best.score)) best = { cab, score: r.cost + extra, path: r.path };
-    }
+    };
+    // The named place may be shut off for now (behind a door still locked): then any other place will do.
+    pick(named !== undefined ? [named] : spots);
+    if (!best && named !== undefined) pick(spots);
     if (best && !best.path) {
       this.mode = { kind: "use", target: best.cab, verb: "hide", phase: "face", from: this.s.events.length, waited: 0, purpose: "hide" };
       return;
@@ -676,6 +683,9 @@ export class Bot {
     }
     const next = this.path[this.idx];
     if (!next) {
+      // An empty path while a lever waits for its hour means nowhere to hide, not arrival: forcing the use from afar
+      // made the interact take the nearest usable thing instead (c1-l3: the van doors at the spawn, a 2 s "win").
+      if (this.stillWaiting()) return this.idle();
       // On the goal tile but not yet in reach: step in against the prop or onto the item, then use it.
       const goal = this.goals[0];
       const c = goal ? this.centre(goal.target) : undefined;

@@ -47,10 +47,10 @@ function run(map: OccupancyMap, walkers: Walker[], limit: number): { sim: Sim; i
   throw new Error(`not through in ${limit} ticks: ${where.join(" | ")}`);
 }
 
-// 16 tiles at a walk (24 u/t) is ~170 ticks; the limits allow for meeting, giving way and a detour.
+// 16 tiles at a walk (12 u/t) is ~340 ticks; the limits allow for meeting, giving way and a detour.
 describe("NPC traffic", () => {
   it("two guards head-on in a 1-wide corridor both get through", () => {
-    run(corridor(1), [{ kind: "guard", from: [2, 2], to: [17, 2] }, { kind: "guard", from: [17, 2], to: [2, 2] }], 400);
+    run(corridor(1), [{ kind: "guard", from: [2, 2], to: [17, 2] }, { kind: "guard", from: [17, 2], to: [2, 2] }], 800);
   });
 
   it("a guard and a civilian head-on in a 2-wide corridor pass each other", () => {
@@ -74,7 +74,7 @@ describe("NPC traffic", () => {
   });
 
   it("resolves a meeting the same way every run", () => {
-    const go = () => stateHash(run(corridor(1), [{ kind: "guard", from: [2, 2], to: [17, 2] }, { kind: "guard", from: [17, 2], to: [2, 2] }], 400).sim.world);
+    const go = () => stateHash(run(corridor(1), [{ kind: "guard", from: [2, 2], to: [17, 2] }, { kind: "guard", from: [17, 2], to: [2, 2] }], 800).sim.world);
     expect(go()).toBe(go());
   });
 });

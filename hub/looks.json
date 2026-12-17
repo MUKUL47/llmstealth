@@ -237,6 +237,18 @@
       {
         "file": "forge-openers-ch2.png",
         "label": "Chapter-2 distraction props and states (amber = active lure): printer jam, phone ringing, lift called, lamp turned, chair turned, floor sign, kettle, blinds, bottle, radio"
+      },
+      {
+        "file": "game3d-step2-guards.png",
+        "label": "Game 3D step 2: animated forge guards patrolling c1-l3 in the real game (software GL capture)"
+      },
+      {
+        "file": "game3d-route-ghost.png",
+        "label": "Game 3D: hold Z for the route ghost (known guards' next 6 s, time slowed)"
+      },
+      {
+        "file": "game3d-hidden-traces.png",
+        "label": "Game 3D: a guard you can't see shows only as traces, even with walls cut away"
       }
     ]
   },

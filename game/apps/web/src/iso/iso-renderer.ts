@@ -3,6 +3,8 @@ import * as THREE from "./vendor/three.module.js";
 import { ForgeLib, SHADOW_LAYER, setFor, type ForgeModel } from "./forge.js";
 import { ForgeSet, bindEntities, collectSetNodes, forgeOf, instanceOf, parseSet, type BindReport, type Bound } from "./set-scene.js";
 import { Post, type Quality } from "./post.js";
+import { FollowCamera } from "./follow-camera.js";
+import { pickFloor, type FloorPick, type IsoCam } from "./pick.js";
 import {
   buildFloorGeometry,
   conePolygon,
@@ -191,6 +193,11 @@ export class IsoRenderer {
   private lastPlayer = { x: NaN, y: NaN };
   private lastTime = 0;
   private follow: { x: number; y: number } | undefined;
+  // Walk-mode follow (lag, look-ahead, wheel zoom); the camera of the last frame, for picking.
+  readonly followCam = new FollowCamera();
+  private camAt: IsoCam | undefined;
+  // False once the stealth view (stealth-view.ts) draws cones, ghosts and pulses instead.
+  private ownOverlays = true;
   private drawn = false;
   private vp: Viewport = { w: 0, h: 0, dpr: 1 };
   private colorCache = new Map<string, string>();
@@ -351,16 +358,10 @@ export class IsoRenderer {
     return { x: ((v.x + 1) / 2) * this.vp.w, y: ((1 - v.y) / 2) * this.vp.h };
   }
 
-  // The floor point under a CSS px position.
-  unproject(sx: number, sy: number): { x: number; y: number } | undefined {
-    if (!this.drawn || !this.vp.w) return undefined;
-    const nx = (sx / this.vp.w) * 2 - 1;
-    const ny = 1 - (sy / this.vp.h) * 2;
-    const o = new THREE.Vector3(nx, ny, -1).unproject(this.cam);
-    const d = new THREE.Vector3(0, 0, -1).transformDirection(this.cam.matrixWorld);
-    if (Math.abs(d.y) < 1e-6) return undefined;
-    const t = -o.y / d.y;
-    return { x: o.x + d.x * t, y: o.z + d.z * t };
+  // The floor point (and its tile) under a CSS px position: the pick ray of the last frame's camera.
+  unproject(sx: number, sy: number): FloorPick | undefined {
+    if (!this.drawn || !this.vp.w || !this.camAt) return undefined;
+    return pickFloor(this.camAt, sx, sy, this.vp.w, this.vp.h);
   }
 
   private color(key: string | undefined, fallback = "#ff00ff"): string {
@@ -632,17 +633,18 @@ export class IsoRenderer {
 
     // The 2D rig clamps to the map's flat edges, which mean nothing at this angle, so the view follows the player
     // itself; photo mode keeps the rig's free camera.
+    let zoom = 1;
     if (this.pin) this.follow = this.pin;
     else if (frame.photo || !player) this.follow = { x: frame.camera.x, y: frame.camera.y };
-    else if (!this.follow || frame.reducedMotion) this.follow = { x: player.x, y: player.y };
     else {
-      const k = Math.min(1, dt * 8);
-      this.follow = { x: this.follow.x + (player.x - this.follow.x) * k, y: this.follow.y + (player.y - this.follow.y) * k };
+      const f = this.followCam.update(player, dt, frame.reducedMotion);
+      this.follow = { x: f.x, y: f.y };
+      zoom = f.zoom;
     }
-    this.placeCamera({ ...frame.camera, ...this.follow }, vp);
+    this.placeCamera({ ...frame.camera, ...this.follow, zoom: frame.camera.zoom * zoom }, vp);
     this.updateEntities(view, frame, dt, focus);
     this.updateLights(view, focus);
-    this.updateCones(view);
+    if (this.ownOverlays) this.updateCones(view);
     this.updateFx(view);
     for (const u of this.updaters) u({ dt, time: frame.time, frame, renderer: this });
 
@@ -662,6 +664,7 @@ export class IsoRenderer {
     const halfW = vp.w / 2 / c.zoom / ZOOM;
     const halfH = vp.h / 2 / c.zoom / ZOOM;
     Object.assign(this.cam, { left: -halfW, right: halfW, top: halfH, bottom: -halfH });
+    this.camAt = { x: c.x, y: c.y, halfW, halfH };
     this.cam.updateProjectionMatrix();
     const tx = c.x;
     const tz = c.y;
@@ -1045,13 +1048,13 @@ export class IsoRenderer {
     }
     const floor = this.st!.floor;
     // Last-seen ghosts: a faint figure where the player last saw a guard.
-    for (const gh of view.ghosts ?? []) {
+    for (const gh of this.ownOverlays ? (view.ghosts ?? []) : []) {
       if (gh.floor !== floor) continue;
       const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.45, 3, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(this.color("role.guard")), transparent: true, opacity: 0.25 * gh.fade, depthWrite: false }));
       m.position.set(gh.x, 0.43, gh.y);
       this.fx.add(m);
     }
-    for (const h of view.heard ?? []) {
+    for (const h of this.ownOverlays ? (view.heard ?? []) : []) {
       if (h.floor !== floor) continue;
       const u = Math.min(1, h.age / 1.6);
       const r = 0.3 + u * (h.run ? 1.6 : 1.0);
@@ -1264,6 +1267,12 @@ export class IsoRenderer {
     const out = new Map<EntityId, T>();
     for (const [k, d] of this.dyn) if (d.kind === "char") out.set(Number(k.split(":")[1]), d.obj);
     return out;
+  }
+
+  // The stealth view takes over cones, last-seen ghosts and heard pulses; true hands them back.
+  setOwnOverlays(on: boolean): void {
+    this.ownOverlays = on;
+    if (!on) for (const ch of [...this.cones.children]) (this.cones.remove(ch), ch.geometry.dispose(), ch.material.dispose());
   }
 
   // Returns the remover.

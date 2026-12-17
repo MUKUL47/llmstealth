@@ -65,6 +65,9 @@ export function runBot(s: BotSession, o: RunOptions): RunResult {
   // Every guard gets a row, so one that never notices the player shows up as useless instead of missing.
   for (const e of w.query(Role)) if (["guard", "captain"].includes(w.get(e, Role)!.kind)) stat(e);
   const t0 = w.tick;
+  // With a mission, only its win counts: an exit reached without the objective is refused (objective_blocked) and
+  // play goes on, as in the game.
+  let withMission = s.events.some((e) => e.type === EV.missionStarted);
   let seen = s.events.length;
   let outcome: Outcome | undefined;
   let spots = 0;
@@ -103,7 +106,11 @@ export function runBot(s: BotSession, o: RunOptions): RunResult {
         caughtBy = stat(p.npc as EntityId).name;
         catchTile = tileOfPlayer();
         catchLight = bot.grid.lightAt(catchTile[0], catchTile[1]);
-      } else if (e.type === EV.exitReached && p.actor === s.player && outcome === undefined) {
+      } else if (e.type === EV.missionStarted) {
+        withMission = true;
+      } else if (e.type === EV.missionWon && outcome === undefined) {
+        outcome = "win";
+      } else if (e.type === EV.exitReached && p.actor === s.player && outcome === undefined && !withMission) {
         outcome = "win";
       }
     }

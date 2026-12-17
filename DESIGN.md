@@ -525,3 +525,42 @@ Four tracks run next to the engine chapters: art and visual style (`packs/art`),
     - the lit/dark floor tint is off over sets;
     - characters are still capsules until step 2.
   - The full game test suite takes over 10 minutes here.
+- **Speed set B chosen (owner, 2026-12-17: "go with recommendation").** At 1 m per tile, with units per tick × 20 / 256 = m/s:
+  - player walk 22 (1.72 m/s), sneak 18 (1.41), guard patrol walk 12 (0.94), guard cautious 6; run unchanged (3.44 m/s, 2× walk).
+  - It keeps the rules: sneak at least guard walk + 6, and walk clearly above sneak (critic G3-5).
+  - Hearing bands follow.
+  - A retune round restores every level's soak bands, c1-l3 first. The same round fixes three bugs found during the check:
+    - c1-l3 is already out of band (ghost 35 against 50-90);
+    - c1-l3's lever bot wins in 1.95 s (probable wiring bug);
+    - the prologue's normal style wins 72.5% against a recorded 7.5%.
+  - Supersedes the 1.75 m/s entry above (the sim needs whole units).
+- **3D step 2 done (2026-12-17): animated forge characters in the iso view.**
+  - The driver (iso/anim-driver.ts, pure, with 13 tests):
+    - chooses the gait by speed, at a rate of speed / gait speed;
+    - stop clips L/R by the nearest heel strike;
+    - turn clips at 90° or more from standstill (`turnClipMinDeg`; the forge contract says 45°, and 90° is kept for now);
+    - eased facing at 120°/s, 180°/s when alerted;
+    - one-shot clips fire their events once.
+  - Gaps:
+    - the sim owns position, so root motion is removed and stop clips slide 0.2-0.8 m;
+    - hide in/out doesn't play while the player is hidden;
+    - peek, listen and use_high aren't in the view data;
+    - the iso view draws the player twice (an older bug);
+    - crouch acts as a hold, but the design says toggle.
+  - Forge needs: in-place stop clips, a drag idle, a standing player idle, crouch turns and peeks.
+  - The full game test run had 8 unnamed failures in 6 files (output cut off); they get checked at the next integration run.
+- **3D steps 3 and 4 done (2026-12-17): the stealth view and camera in the iso view (c1-l3).**
+  - The owner's 4 rules:
+    1. Hidden guards show only as traces (last-seen ghost, footsteps, torchlight under a door). This reuses PlayerView `visibleNow`.
+    2. Hold **Z** for the route ghost: known guards' next 6 s as a dotted "ROUTINE" path, with time at 0.3x. The forecast replays a fresh run from the command log and never touches the live run.
+    3. Lure forecast: the hook and setting only (on for easy and normal, off on hard; using it voids the ghost star).
+    4. All known cones show at once, clipped by walls, with a wedge that fills with the meter.
+  - Also ported: role outlines, the x-ray rim, stage icons, noise rings, exit glow, LAST SEEN, all from forge VFX.
+  - Camera: follow at 0.22 s lag with 1.6 m look-ahead, wheel zoom 1-2.6x, left-click to move (the same steerIntent).
+  - To do:
+    - a world snapshot in the sim, because forecast replays slow down late in a level;
+    - fix the double-drawn player;
+    - on-screen hints for Z, click and zoom (an input-package binding);
+    - a pad button and the shell setting for the lure forecast;
+    - the x-ray limited to tall occluders, torch beam meshes, off-screen markers;
+    - forge: VFX sha in the manifest, a brighter ghost, a dashed path material, a thicker cone rim.

@@ -42,6 +42,7 @@ import verbsJson from "../../../../packs/ui/data/verbs.json?raw";
 import lanternTipsJson from "../../../../packs/ui/data/lantern-tips.json?raw";
 import { loadArtPack } from "./art.js";
 import { IsoView } from "./iso/view.js";
+import { LureForecastHook, ReplayFork, RouteGhost, lureForecastEnabled, type RouteForecast } from "./iso/route-ghost.js";
 // The HUD's CSS colours (--c-hud-*) come from the art pack.
 import "../../../../packs/art/tokens.css";
 import { createAudio, createMenuAudio, type AmbientSource, type GameAudio, type MenuAudio, type Settings as AudioSettings, type SoundCaption, type SoundsData } from "@llmstealth/audio";
@@ -232,6 +233,10 @@ function boot(levelId: string): void {
   };
   // Easy rewinds without limit, normal has 3 charges per run (GI-14), hard none.
   rewinder = new RunRewind(start, { charges: difficulty === "easy" ? Infinity : difficulty === "hard" ? 0 : REWIND_CHARGES_NORMAL });
+  // The route ghost forks the run the way rewind does: a fresh start fed the same command log.
+  routeGhost = new RouteGhost({ fork: new ReplayFork(start, () => rewinder?.commands ?? []) });
+  lureForecast.reset();
+  walkTarget = undefined;
   level = m.level;
   checkpoints = new CheckpointTracker(m.level.map as { floors: [] }, m.level.parTimeSeconds, m.level.checkpoints);
   lastCheckpoint = undefined;
@@ -435,11 +440,24 @@ function checkpointLabel(cp: RunCheckpoint): string {
 
 // Set once any assist was on during the run, for the receipt's stamp.
 let assistUsed = false;
+// Route ghost (owner answer 2): hold Z in the iso view to read the known guards' next 6 s; time slows while held.
+const ROUTE_KEY = "KeyZ";
+let routeKey = false;
+let routeGhost: RouteGhost<Demo> | undefined;
+let routeView: { forecast: RouteForecast | undefined; tick: number; pending: boolean } | undefined;
+// Lure forecast (owner answer 3): on for easy and normal, off on hard; ?lureforecast=0/1 overrides until the shell has
+// a setting. Using it voids the ghost star.
+const lureForecast = new LureForecastHook(() => lureForecastEnabled(difficulty, q.has("lureforecast") ? q.get("lureforecast") !== "0" : undefined));
+// Click-to-move in the iso view: a left click on the floor walks there with the same intent as steering.
+let walkTarget: { x: number; y: number; until: number } | undefined;
 
 // Everything a run owns goes, so a restart is the same as a fresh load: the world, scheduler, bus and plugins are
 // only reachable through `demo`, and the sound engine holds the AudioContext, loops, timer and page listeners.
 function teardown(): void {
   rewinder = undefined;
+  routeGhost = undefined;
+  routeView = undefined;
+  walkTarget = undefined;
   checkpoints = undefined;
   lastCheckpoint = undefined;
   waiting = false;
@@ -1155,6 +1173,19 @@ function steer(f: ReturnType<typeof input.frame>, mv: MovePayload): MovePayload 
   return steerIntent(v.fx, v.fy, mv.gait);
 }
 
+function walkToward(mv: MovePayload): MovePayload {
+  const pt = world().get(player(), Transform);
+  const t = walkTarget;
+  if (!pt || !t || performance.now() > t.until || Math.hypot(t.x - pt.x, t.y - pt.y) < STEER_STOP) {
+    walkTarget = undefined;
+    return mv;
+  }
+  const deg = degOf(t.x - pt.x, t.y - pt.y);
+  if (deg === undefined) return mv;
+  const v = degToVec(deg);
+  return steerIntent(v.fx, v.fy, mv.gait);
+}
+
 function updateFacing(f: ReturnType<typeof input.frame>, mv: MovePayload): void {
   const want = wantedFacing(f, mv);
   if (want === undefined) return;
@@ -1206,6 +1237,9 @@ function readInput(): void {
   if (paused || performance.now() < rewindHoldUntil) return;
   let mv = iso.move(moveIntent(f, bindingsNow));
   if (mv.ix === 0 && mv.iy === 0) mv = steer(f, mv);
+  // Any key or steer move takes over from a click target.
+  if (mv.ix !== 0 || mv.iy !== 0 || !iso.active || pressed("cancel")) walkTarget = undefined;
+  else if (walkTarget) mv = walkToward(mv);
   const fresh = (keys: string[]) => keys.some((k) => down.has(k) && !before.has(k));
   if (runToggle && fresh(RUN_KEYS)) {
     runOn = !runOn;
@@ -2248,7 +2282,7 @@ function storyOrder(): string[] {
 
 function showDebrief(): void {
   const r = demo!.mission.result();
-  const voided = r.stars.some((x) => x.met && ghostLost(x.kind)) ? ["ghost"] : [];
+  const voided = r.stars.some((x) => x.met && (ghostLost(x.kind) || (x.kind === "ghost" && lureForecast.costsGhost))) ? ["ghost"] : [];
   const rewinds = difficulty === "hard" ? null : (rewinder?.rewinds ?? 0);
   if (story) {
     // Read before debrief() records this run: par stays hidden until a run after the first clear (LI-14).
@@ -2930,6 +2964,64 @@ void iso
     ),
   )
   .catch((err) => console.info("[iso] skinned characters off, keeping the stand-ins:", String(err)));
+void iso
+  .whenReady()
+  .then((r) =>
+    import("./iso/stealth-view.js").then((m) =>
+      new m.StealthView(new URL("forge/", document.baseURI).href, {
+        art: () => art,
+        // The sim's own visibility (owner rule 1); the caught replay shows its own frame, catcher included.
+        knowledge: () => {
+          const d = demo;
+          if (!d || ended === "caught") return undefined;
+          const w = d.session.world;
+          return { known: (id) => pv.showAll || visibleNow.has(id), character: (id) => id >= 0 && isCharacter(w, id, d.session.player) };
+        },
+        lastSeen: () => (showLkp && lkp && !ended && difficulty !== "hard" ? lkp : undefined),
+        routes: () => routeView,
+      }).attach(r),
+    ),
+  )
+  .catch((err) => console.info("[iso] stealth view off, keeping the plain overlays:", String(err)));
+window.addEventListener("keydown", (e) => {
+  if (e.code !== ROUTE_KEY || !active || shell.isOpen || !iso.active) return;
+  e.preventDefault();
+  routeKey = true;
+});
+window.addEventListener("keyup", (e) => e.code === ROUTE_KEY && (routeKey = false));
+window.addEventListener("blur", () => (routeKey = false));
+window.addEventListener(
+  "wheel",
+  (e) => {
+    if (photo || !active || shell.isOpen || !iso.active) return;
+    e.preventDefault();
+    iso.zoom(e.deltaY);
+  },
+  { passive: false },
+);
+$("stage").addEventListener("mousedown", (e) => {
+  if (e.button !== 0 || !active || shell.isOpen || paused || ended || !iso.active) return;
+  const p = iso.toWorld(e.clientX, e.clientY);
+  if (p) walkTarget = { x: p.x, y: p.y, until: performance.now() + 10_000 };
+});
+// The route ghost's clock: 1 normally, easing to its slow scale while Z is held in the iso view.
+function routeFrame(now: number): number {
+  const rg = routeGhost;
+  const d = demo;
+  if (!rg || !d || !iso.active) {
+    routeView = undefined;
+    return 1;
+  }
+  const held = routeKey && active && !paused && !ended && !shell.isOpen && caughtAt < 0;
+  const w = d.session.world;
+  const guards = [...visibleNow].filter((id) => {
+    const k = id >= 0 && isCharacter(w, id, d.session.player) ? w.get(id, Role)?.kind : undefined;
+    return k === "guard" || k === "captain";
+  });
+  const r = rg.update(held, w.tick, guards, Math.min(0.1, (now - last) / 1000), now / 1000, reducedMotion);
+  routeView = held ? { forecast: r.forecast, tick: w.tick, pending: r.pending } : undefined;
+  return r.scale;
+}
 window.addEventListener("keydown", (e) => {
   if (e.code !== "F3" || shell.isOpen) return;
   e.preventDefault();
@@ -3137,7 +3229,7 @@ let last = t0;
 
 function frame(now: number): void {
   const dt = Math.min(0.1, (now - last) / 1000);
-  const { steps, alpha } = stepper.advance(now - last);
+  const { steps, alpha } = stepper.advance((now - last) * routeFrame(now));
   if (photo && paused) t0 += now - last;
   last = now;
   requestAnimationFrame(frame);

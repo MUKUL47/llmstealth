@@ -154,11 +154,11 @@ const entities = [
 
 // Sable's loop: cage (radio and paperwork), desk, cage, anteroom check.
 const routes = [
-  { id: "r-sable", mode: "loop", waypoints: [wp(22, 10, 380, 90), wp(22, 8), wp(17, 9, 100, 90), wp(22, 8), wp(28, 5, 60, 0), wp(22, 8)] },
+  { id: "r-sable", mode: "loop", waypoints: [wp(22, 10, 150, 90), wp(22, 8), wp(17, 9, 100, 90), wp(22, 8), wp(28, 5, 60, 0), wp(22, 8)] },
   // Early: a slow stacks loop and a full facility minute (400 ticks) at vending machine 2, the note's window.
   { id: "r-teague-early", mode: "loop", waypoints: [wp(12, 11, 400, 90), wp(12, 8), wp(12, 4), wp(1, 4), wp(1, 8), wp(7, 8)] },
   // Late: he sweeps the aisles with no machine stop, and looks down the dark passage from its archway.
-  { id: "r-teague-late", mode: "loop", waypoints: [wp(12, 8), wp(13, 0, 40, 0), wp(12, 4), wp(6, 4), wp(6, 1, 60, 270), wp(6, 4), wp(1, 4), wp(1, 1, 30, 270), wp(1, 8)] },
+  { id: "r-teague-late", mode: "loop", waypoints: [wp(12, 8), wp(13, 0, 120, 0), wp(12, 4), wp(6, 4), wp(6, 1, 60, 270), wp(6, 4), wp(1, 4), wp(1, 1, 30, 270), wp(1, 8)] },
   // At the ramp end of the desk: a runner for the dock passes within a tile of him (soak: reckless 17.5% -> 10%).
   // His chair: 12 s down the lit ramp, 8 s toward the vending corner. The ramp top is 3 tiles off, so the ramp is a
   // timed dash on his turn, not a one-tile catch (critic round 4 L4-5).

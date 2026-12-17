@@ -105,7 +105,7 @@ describe("footsteps by gait", () => {
     expect(run.heard()[0]).toMatchObject({ observer: run.obs, source: "footstep.run", investigate: true });
     expect(detectionOf(cfg, run.w, run.obs)!.meter).toBeGreaterThan(0);
 
-    const w = walk(31, 13, runR - 64);
+    const w = walk(22, 13, runR - 64);
     expect(w.noises.map((n) => n.source)).toContain("footstep.walk");
     expect(w.heard()).toEqual([]);
   });

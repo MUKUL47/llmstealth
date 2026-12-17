@@ -265,7 +265,7 @@ describe("footsteps", () => {
     const sim = makeSim();
     const g = character(sim.world, "guard", 2.5, 2.5, { route: "r" });
     bind(sim, OPEN_MAP, [route]);
-    sim.step(100);
+    sim.step(200);
     const steps = of(sim, "noise").map((e) => e.payload as { source: string; actor: number; audience: string });
     expect(steps.length).toBeGreaterThan(5);
     expect(steps.every((s) => s.actor === g && s.source === "footstep.walk" && s.audience === "player")).toBe(true);
