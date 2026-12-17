@@ -1,0 +1,17 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "dress.vent.wall",
+  "label": "Wall vent: a chunky grille with four slats, high on the wall.",
+  "tags": ["dressing", "wall", "vent"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "item",
+  "snap": { "grid": 1, "pivot": "tile" },
+  "footprint": { "w": 0.6, "d": 1, "h": 2.5, "fill": 0.05 },
+  "budget": { "triangles": 120 },
+  "parts": [
+    { "name": "frame", "type": "bevelBox", "size": [0.56, 0.34, 0.05], "bevel": 0.015, "at": [0, 2.25, -0.4125], "slot": "steel.edge" },
+    { "name": "slats", "type": "box", "size": [0.48, 0.04, 0.03], "at": [0, 2.13, -0.3825], "rot": [30, 0, 0], "slot": "steel", "repeat": { "count": 4, "step": [0, 0.08, 0] } }
+  ]
+}

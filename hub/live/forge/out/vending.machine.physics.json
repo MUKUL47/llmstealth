@@ -1,0 +1,67 @@
+{
+ "id": "vending.machine",
+ "units": "metres",
+ "vocabulary": "OMI_physics_shape",
+ "shapes": [
+  {
+   "node": "root",
+   "shape": "box",
+   "size": [
+    0.96,
+    0.3,
+    0.887
+   ],
+   "translation": [
+    0,
+    0.15,
+    0.0035
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "upper",
+   "shape": "box",
+   "size": [
+    0.96,
+    0.6,
+    0.865
+   ],
+   "translation": [
+    0,
+    0.6,
+    -0.0075
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "upper_low",
+   "shape": "box",
+   "size": [
+    0.96,
+    0.93,
+    0.873
+   ],
+   "translation": [
+    0,
+    1.365,
+    -0.0035
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ ]
+}

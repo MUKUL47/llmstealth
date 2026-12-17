@@ -1,0 +1,67 @@
+{
+ "id": "server.rack",
+ "units": "metres",
+ "vocabulary": "OMI_physics_shape",
+ "shapes": [
+  {
+   "node": "root",
+   "shape": "box",
+   "size": [
+    0.6,
+    0.3,
+    0.98
+   ],
+   "translation": [
+    0,
+    0.15,
+    0.01
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "upper",
+   "shape": "box",
+   "size": [
+    0.6,
+    0.6,
+    0.98
+   ],
+   "translation": [
+    0,
+    0.6,
+    0.01
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "upper_low",
+   "shape": "box",
+   "size": [
+    0.6,
+    1.083,
+    0.98
+   ],
+   "translation": [
+    0,
+    1.4415,
+    0.01
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ ]
+}

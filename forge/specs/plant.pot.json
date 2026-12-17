@@ -1,0 +1,20 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "plant.pot",
+  "label": "Potted plant: clay pot with two rings of leaf blades",
+  "tags": ["decoration", "furniture", "low"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "prop",
+  "snap": { "grid": 1, "pivot": "tile" },
+  "footprint": { "w": 0.6, "d": 0.6, "h": 0.9 },
+  "budget": { "triangles": 400 },
+  "parts": [
+    { "name": "pot", "type": "lathe", "profile": [[0, 0], [0.15, 0], [0.19, 0.34], [0.205, 0.34], [0.205, 0.37], [0.175, 0.37], [0.175, 0.33], [0, 0.33]], "at": [0, 0, 0], "slot": "clay", "segments": 10 },
+    { "name": "pot-band", "type": "decal", "size": [0.1, 0.03], "at": [0, 0.29, 0.186], "slot": "clay.edge", "rot": [6.7, 0, 0], "radial": { "count": 10, "axis": "y" } },
+    { "name": "soil", "type": "cylinder", "radius": 0.17, "height": 0.02, "at": [0, 0.335, 0], "slot": "putty.dark", "segments": 10 },
+    { "name": "blades-outer", "type": "extrude", "profile": [[0, 0], [0.055, 0.168], [0, 0.42], [-0.055, 0.168]], "depth": 0.012, "at": [0, 0.33, 0], "rot": [34, 0, 0], "slot": "foliage", "radial": { "count": 7, "axis": "y", "startDeg": 0 } },
+    { "name": "blades-inner", "type": "extrude", "profile": [[0, 0], [0.055, 0.2], [0, 0.5], [-0.055, 0.2]], "depth": 0.012, "at": [0, 0.33, 0], "rot": [12, 0, 0], "slot": "foliage.edge", "radial": { "count": 5, "axis": "y", "startDeg": 25 } }
+  ]
+}

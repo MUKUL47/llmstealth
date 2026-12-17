@@ -1,0 +1,27 @@
+{
+ "id": "chair.basic",
+ "units": "metres",
+ "vocabulary": "OMI_physics_shape",
+ "shapes": [
+  {
+   "node": "root",
+   "shape": "box",
+   "size": [
+    0.44,
+    0.89,
+    0.47
+   ],
+   "translation": [
+    0,
+    0.445,
+    0.01
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ ]
+}

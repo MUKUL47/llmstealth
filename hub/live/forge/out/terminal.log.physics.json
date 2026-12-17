@@ -1,0 +1,27 @@
+{
+ "id": "terminal.log",
+ "units": "metres",
+ "vocabulary": "OMI_physics_shape",
+ "shapes": [
+  {
+   "node": "root",
+   "shape": "box",
+   "size": [
+    0.74,
+    1.102,
+    0.56
+   ],
+   "translation": [
+    0,
+    0.551,
+    0.02
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ ]
+}

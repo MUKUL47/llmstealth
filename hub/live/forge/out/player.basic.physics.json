@@ -1,0 +1,24 @@
+{
+ "id": "player.basic",
+ "units": "metres",
+ "vocabulary": "OMI_physics_shape",
+ "shapes": [
+  {
+   "node": "root",
+   "shape": "capsule",
+   "radius": 0.27,
+   "height": 1.84,
+   "translation": [
+    0,
+    0.92,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ ]
+}

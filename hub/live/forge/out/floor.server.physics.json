@@ -1,0 +1,27 @@
+{
+ "id": "floor.server",
+ "units": "metres",
+ "vocabulary": "OMI_physics_shape",
+ "shapes": [
+  {
+   "node": "root",
+   "shape": "box",
+   "size": [
+    1,
+    0.022,
+    1
+   ],
+   "translation": [
+    0,
+    -0.009,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ ]
+}

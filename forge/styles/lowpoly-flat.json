@@ -1,0 +1,12 @@
+{
+  "$schema": "../schema/style.schema.json",
+  "styleVersion": 1,
+  "name": "lowpoly-flat",
+  "description": "Stylised low-poly for a fixed tilted camera: flat-shaded faces, small bevels on slabs, matte flat colours, details as thin decals.",
+  "segments": 12,
+  "bevel": 0.03,
+  "decalOffset": 0.002,
+  "roughness": 0.85,
+  "metallic": 0,
+  "budgets": { "kit": 300, "item": 200, "prop": 800, "structure": 1500, "vehicle": 1500 }
+}

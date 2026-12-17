@@ -1,0 +1,36 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "exit.street",
+  "label": "Street exit, 2 x 3: concrete path with a green tread strip and chevrons, bollards, lit EXIT sign on a post",
+  "tags": ["exit", "interactive", "yard"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "structure",
+  "snap": { "grid": 1, "pivot": "tile" },
+  "footprint": { "w": 2, "d": 3, "h": 2.6 },
+  "budget": { "triangles": 500 },
+  "signal": "exit",
+  "cut": { "at": 0.3, "low": 0.9 },
+  "sockets": [
+    { "name": "exit", "at": [0, 0, -1.4], "facing": "-z", "note": "Walking out this way leaves the level." },
+    { "name": "use", "at": [0, 0, 1.2], "facing": "-z" }
+  ],
+  "colliders": [
+    { "name": "bollard_l", "shape": "cylinder", "radius": 0.08, "height": 0.9, "at": [-0.8, 0.45, 1.3] },
+    { "name": "bollard_r", "shape": "cylinder", "radius": 0.08, "height": 0.9, "at": [0.8, 0.45, 1.3] },
+    { "name": "sign_post", "shape": "box", "size": [0.08, 2.3, 0.08], "at": [0.85, 1.15, -1.3] }
+  ],
+  "parts": [
+    { "name": "path", "type": "box", "size": [2, 0.03, 3], "at": [0, 0.015, 0], "slot": "floor.yard" },
+    { "name": "tread", "type": "box", "size": [0.9, 0.012, 2.84], "at": [0, 0.036, 0], "slot": "exit.tread" },
+    { "name": "chevrons", "type": "decal", "size": [0.5, 0.06], "at": [-0.17, 0.0445, 0.6], "slot": "sig.exit", "rot": [-90, 35, 0], "repeat": { "count": 3, "step": [0, 0, -0.6] } },
+    { "name": "chevrons-r", "type": "decal", "size": [0.5, 0.06], "at": [0.17, 0.0445, 0.6], "slot": "sig.exit", "rot": [-90, -35, 0], "repeat": { "count": 3, "step": [0, 0, -0.6] } },
+    { "name": "bollards", "type": "cylinder", "radius": 0.08, "height": 0.9, "at": [-0.8, 0.45, 1.3], "slot": "steel", "segments": 8, "mirror": "x" },
+    { "name": "bollard-bands", "type": "cylinder", "radius": 0.082, "height": 0.08, "at": [-0.8, 0.75, 1.3], "slot": "lit.exit", "segments": 8, "mirror": "x" },
+    { "name": "sign-post", "type": "box", "size": [0.08, 2.3, 0.08], "at": [0.85, 1.15, -1.3], "slot": "steel" },
+    { "name": "sign", "type": "bevelBox", "size": [0.6, 0.22, 0.06], "bevel": 0.01, "at": [0.55, 2.4, -1.3], "slot": "metal.dark" },
+    { "name": "sign-face", "type": "decal", "size": [0.52, 0.15], "at": [0.55, 2.4, -1.269], "slot": "lit.exit" },
+    { "name": "sign-back", "type": "decal", "size": [0.52, 0.15], "at": [0.55, 2.4, -1.331], "slot": "lit.exit", "rot": [0, 180, 0] }
+  ]
+}

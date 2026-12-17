@@ -1,0 +1,17 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "dress.sign.exit",
+  "label": "Exit sign: a lit box on the wall over a door, a green running figure field. Wall-mounted at 2.2 m.",
+  "tags": ["dressing", "wall", "sign", "light"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "item",
+  "snap": { "grid": 1, "pivot": "tile" },
+  "footprint": { "w": 0.44, "d": 1, "h": 2.4, "fill": 0.05 },
+  "budget": { "triangles": 80 },
+  "parts": [
+    { "name": "box", "type": "bevelBox", "size": [0.4, 0.18, 0.08], "bevel": 0.02, "at": [0, 2.2, -0.3975], "slot": "plastic.light" },
+    { "name": "face", "type": "decal", "size": [0.34, 0.12], "at": [0, 2.2, -0.3565], "slot": "lit.exit" }
+  ]
+}

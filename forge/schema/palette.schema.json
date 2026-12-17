@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "asset-forge/palette.schema.json",
+  "title": "asset-forge palette",
+  "description": "Flat colours by slot. Each slot becomes one glTF material named after the slot.",
+  "type": "object",
+  "required": [
+    "paletteVersion",
+    "name",
+    "slots"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "paletteVersion": {
+      "const": 1
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "source": {
+      "type": "string"
+    },
+    "slots": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "color"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "color": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "description": "sRGB hex."
+          },
+          "token": {
+            "type": "string",
+            "description": "Name of the colour in the source art tokens."
+          },
+          "emissive": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "Glow strength; the emissive colour is the base colour times this."
+          },
+          "roughness": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "metallic": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      }
+    },
+    "variants": {
+      "type": "object",
+      "description": "Named recolours (colour-blind set, furniture looks): variant -> slot -> sRGB hex. Built files use the base slots; a game swaps material colours by extras.slot.",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "slots"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "note": {
+            "type": "string"
+          },
+          "slots": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            }
+          }
+        }
+      }
+    }
+  }
+}

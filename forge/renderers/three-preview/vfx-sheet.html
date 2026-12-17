@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>asset-forge vfx sheet</title>
+<style>html,body{margin:0;background:#0b0e14}canvas{display:block}</style></head>
+<body>
+<canvas id="c"></canvas>
+<script type="module">
+import * as THREE from './vendor/three.module.js';
+import { parseVfxGlb, createVfxPlayer } from '/viewer/vfx-player.js';
+
+const TW = 360, TH = 300, COLS = 4, LABEL = 34;
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setScissorTest(true);
+
+// Night floor like the game's (background #0b0e14, floor #141922) so glows read as they will in play.
+function stage() {
+  const s = new THREE.Scene();
+  s.background = new THREE.Color(0x0b0e14);
+  s.add(new THREE.HemisphereLight(0xb8c4d8, 0x1a1e26, 0.9));
+  const key = new THREE.DirectionalLight(0xffffff, 1.2);
+  key.position.set(3, 6, 4);
+  s.add(key);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ color: 0x141922, roughness: 1 }));
+  floor.rotation.x = -Math.PI / 2;
+  s.add(floor);
+  const grid = new THREE.GridHelper(40, 40, 0x252c38, 0x1d232d);
+  grid.position.y = 0.001;
+  s.add(grid);
+  return s;
+}
+
+function isoCamera(b, aspect) {
+  const min = new THREE.Vector3(...b.min), max = new THREE.Vector3(...b.max);
+  const centre = min.clone().add(max).multiplyScalar(0.5);
+  const half = Math.max(0.35, max.clone().sub(min).length() / 2) * 0.95;
+  const cam = new THREE.OrthographicCamera(-half * aspect, half * aspect, half, -half, 0.01, 200);
+  const el = THREE.MathUtils.degToRad(35), az = THREE.MathUtils.degToRad(45);
+  cam.position.set(centre.x + 40 * Math.sin(az) * Math.cos(el), centre.y + 40 * Math.sin(el), centre.z + 40 * Math.cos(az) * Math.cos(el));
+  cam.lookAt(centre);
+  return cam;
+}
+
+window.renderSheet = async (effects) => {
+  const rows = Math.ceil(effects.length / COLS);
+  const W = TW * COLS, H = (TH + LABEL) * rows;
+  renderer.setSize(W, H, false);
+  const shots = [];
+  for (const [i, e] of effects.entries()) {
+    const buf = await (await fetch(`/out/${e.file}`)).arrayBuffer();
+    const player = createVfxPlayer(THREE, parseVfxGlb(THREE, buf), e);
+    const rt = e.runtime;
+    // Mid-life pose: shows the glTF animation and the manifest curves acting together.
+    const t = rt.duration * (rt.loop ? 0.35 : 0.4);
+    player.update(t);
+    const s = stage();
+    s.add(player.object);
+    const col = i % COLS, row = Math.floor(i / COLS);
+    const x = col * TW, yTop = row * (TH + LABEL);
+    renderer.setViewport(x, H - yTop - TH, TW, TH);
+    renderer.setScissor(x, H - yTop - TH, TW, TH);
+    renderer.render(s, isoCamera(e.boundsAnimated, TW / TH));
+    shots.push({ e, x, y: yTop + TH, t });
+  }
+  const out = document.createElement('canvas');
+  out.width = W; out.height = H;
+  const g = out.getContext('2d');
+  g.fillStyle = '#0b0e14';
+  g.fillRect(0, 0, W, H);
+  g.drawImage(canvas, 0, 0);
+  for (const { e, x, y, t } of shots) {
+    g.fillStyle = '#161a21';
+    g.fillRect(x, y, TW, LABEL);
+    g.fillStyle = '#d5dae2';
+    g.font = '600 13px ui-monospace, monospace';
+    g.fillText(e.id, x + 10, y + 15);
+    g.fillStyle = '#8a94a3';
+    g.font = '11px system-ui, sans-serif';
+    const anim = e.gltfAnimations.length ? `anim ${e.gltfAnimations[0].name}` : 'static mesh';
+    g.fillText(`${e.triangles} tris · ${e.category} · ${anim} · t=${t.toFixed(2)}s of ${e.runtime.duration}s${e.runtime.loop ? ' loop' : ''}`, x + 10, y + 29);
+    g.strokeStyle = '#2c333f';
+    g.strokeRect(x + 0.5, y - TH + 0.5, TW - 1, TH + LABEL - 1);
+  }
+  return out.toDataURL('image/png');
+};
+window.ready = true;
+</script>
+</body>
+</html>

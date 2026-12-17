@@ -456,3 +456,35 @@ Four tracks run next to the engine chapters: art and visual style (`packs/art`),
   - Main issues: the clock is optional (the early open and the loud route cost nothing); the golden path is about 3 minutes in one cabinet; bodies can be carried anywhere and are never found; the checkpoint isn't in the web build; the clock chatter never plays; the twist is printed rather than deduced; the clock sounds are out of earshot over most of the map; the vault door has no mass; level select crashes on Extras (hotfixed by the main agent).
   - Six fixers are running with the critics' recommendations applied.
 - Asset forge (owner, 2026-12-17): 3D assets will come from a separate, engine-agnostic generator at ~/mukul/asset-forge, not from this repo. Agents write JSON specs (parts, metres, palette slots, sockets); a Node + Three.js core builds deterministic glTF plus isometric preview PNGs and a manifest; validators check footprint, triangle budget and sockets. This game will only consume its out/ folder, keyed by our asset ids. A Blender backend for characters and rigs comes later, if the owner installs Blender. First slice: door.vault, locker.taped, vehicle.van. A playable isometric view (Three.js, same sim, F3 toggle) is being built to prove the sim is engine-agnostic.
+- **2D retired (owner, 2026-12-17): "consider from now that 2D is gone".** The game is now 3D isometric in the browser (Three.js, fixed camera), built from asset-forge outputs. The deterministic sim, the layers and the bus stay as they are; only the presentation layer changes. 2D sprite and art-pack work stops, and every new art, level and UI decision targets the 3D view. Open: whether prototype/index.html (layer 0) stays as a headless or debug control, and when the game freeze lifts for the 3D switch (the forge round 4 finishes first).
+- **Forge merges into this repo (owner, 2026-12-17).** ~/mukul/asset-forge moves to `forge/` as its own package. It still never imports the game; the game reads only `forge/out/` through game/tools/forge-sync.mjs. Reason: the forge had no version control, and it is now this game's only art pipeline. Ignored in git: out/, previews/, sources/ (third-party downloads pinned by the lock) and the critique shots. The move happens after the round-4 fixers and walk mode land.
+- **Difficulty direction for chapters 2-5 (owner, 2026-12-17).** Difficulty rises semi-exponentially across the campaign.
+  - Today a mission can be beaten by timing alone: wait for the guard to turn, slip behind him, move to the next room.
+  - Later missions must stop allowing that and force the player to *make* an opening: distract a guard first, move or hide bodies, kill or redirect light, use the sandbox's props.
+  - The ghost and no-subdue rating stays: a perfect run (never seen, nobody subdued) is the hardest and best-scored way through.
+  - The sandbox is the means: everything is a plug-and-play asset (forge props with sockets and states), so new opening-makers are data, not engine work.
+  - To do when the game unfreezes: the mission director revises CAMPAIGN-BIBLE.md section 3a, with per-chapter targets for "timing-only routes" (shrinking to none by chapter 4) and the minimum number of tools a ghost route needs.
+- **Performance headroom (owner, 2026-12-17):** expect frame rate to drop as gameplay systems land (CPU overhead of the sim, the director, VFX and UI). Plan for about 30% of the frame being taken by gameplay: the render budget targets about 70% of a 60 fps frame (about 11.5 ms) on the owner's laptop (AMD 780M), measured on the full levels.
+- **Open: wall occlusion in the 3D iso view (owner, 2026-12-17).** Walls hide the player and guards. What should the player be shown, and should the game show how a plan will play out (guard paths, vision, timing)? Research is running on how iso and tactics games solve it (team/research/iso-occlusion.md), because this game is not first person.
+- Iso occlusion research is done (team/research/iso-occlusion.md, 18 sources).
+  - **Rule:** rendering never hides what the player may know, and never reveals what the rules hide. With walls cut low, the camera sees every room, so a guard the character can't see must draw only as traces (footstep pulse, last-seen ghost, torch under the door). The game needs a per-guard "known" flag; the forge viewer currently shows everyone.
+  - **Occlusion:**
+    - walls down level-wide;
+    - tinted caps;
+    - an x-ray outline for the player, and for guards only while they are known;
+    - dither only on the remaining full walls;
+    - roof or upper-floor lift from c2-l1.
+  - **Info:** all known cones with detection wedges, off-screen markers, sound rings (Shadow Tactics, Desperados III, Mark of the Ninja).
+  - **Forecast:** the deterministic sim makes it cheap (copy the state, run it headless forward with the director off, label it "routine"; it obeys the known rule).
+    - First slice: hold a key to see known guards' next 6 s.
+    - From chapter 2: a lure forecast (who reacts, his path, his facing on arrival), which supports the "distract first" curve.
+    - Not doing: timeline scrub or Shadow-Mode queues.
+  - Owner questions are pending.
+  - **Owner answers (2026-12-17):**
+    1. Guards the character can't see draw as **traces only**, even with walls cut.
+    2. The route ghost (hold a key, known guards' next 6 s) **slows time** while held.
+    3. The lure forecast is an **assist**: on for easy and normal, off on hard, and using it costs the ghost star.
+    4. **All known cones show at once.**
+  - These go into the game's 3D stealth-view step. Walk mode in the forge viewer stays a look test and keeps showing everyone.
+- Forge moved to `forge/` (2026-12-17). game/tools/forge-sync.mjs and forge/tools/make-targets.mjs now point at the new layout. lock:check and the targeted tests pass after the move.
+- **Walk mode feedback (owner, 2026-12-17):** it works, but walk and run need improvement and the hand movement looks weird. A locomotion polish pass is running in the forge.

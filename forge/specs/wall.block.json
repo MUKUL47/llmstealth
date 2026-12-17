@@ -1,0 +1,19 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "wall.block",
+  "label": "Block tile: solid wall mass filling one tile (pillars, thick outer walls).",
+  "tags": ["kit", "wall", "structure"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "kit",
+  "snap": { "grid": 1, "pivot": "tile" },
+  "footprint": { "w": 1, "d": 1, "h": 2.8 },
+  "budget": { "triangles": 300 },
+  "cut": { "at": 0.3, "low": 0.9, "cap": "wall.cap" },
+  "parts": [
+    { "name": "mass", "type": "box", "size": [1, 2.7, 1], "at": [0, 1.35, 0], "slot": "wall.face" },
+    { "name": "skirting", "type": "box", "size": [1, 0.16, 1], "at": [0, 0.08, 0], "slot": "wall.edge", "bevel": 0 },
+    { "name": "mass-cap", "type": "box", "size": [1, 0.1, 1], "at": [0, 2.75, 0], "slot": "wall.cap" }
+  ]
+}

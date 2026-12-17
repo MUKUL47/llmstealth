@@ -1,0 +1,199 @@
+{
+  "$schema": "../schema/vfx.schema.json",
+  "vfxVersion": 1,
+  "id": "decal.footprints.guard",
+  "label": "Hidden-guard footprint pair with heading, ageing out",
+  "tags": [
+    "tracks",
+    "guard",
+    "assist"
+  ],
+  "category": "decal",
+  "size": {
+    "w": 0.32,
+    "d": 0.66,
+    "h": 0.01
+  },
+  "budget": {
+    "triangles": 40
+  },
+  "materials": {
+    "print": {
+      "color": "#d9677a",
+      "token": "role.guard",
+      "opacity": 0.55
+    }
+  },
+  "layers": [
+    {
+      "name": "foot_l",
+      "shape": "polygon",
+      "plane": "xz",
+      "material": "print",
+      "points": [
+        [
+          -0.04,
+          -0.13
+        ],
+        [
+          0.03,
+          -0.135
+        ],
+        [
+          0.05,
+          -0.09
+        ],
+        [
+          0.035,
+          -0.02
+        ],
+        [
+          0.05,
+          0.06
+        ],
+        [
+          0.045,
+          0.12
+        ],
+        [
+          0,
+          0.145
+        ],
+        [
+          -0.045,
+          0.12
+        ],
+        [
+          -0.055,
+          0.05
+        ],
+        [
+          -0.04,
+          -0.03
+        ],
+        [
+          -0.05,
+          -0.1
+        ]
+      ],
+      "at": [
+        -0.09,
+        0.006,
+        -0.16
+      ],
+      "rot": [
+        0,
+        -4,
+        0
+      ]
+    },
+    {
+      "name": "foot_r",
+      "shape": "polygon",
+      "plane": "xz",
+      "material": "print",
+      "points": [
+        [
+          0.04,
+          -0.13
+        ],
+        [
+          -0.03,
+          -0.135
+        ],
+        [
+          -0.05,
+          -0.09
+        ],
+        [
+          -0.035,
+          -0.02
+        ],
+        [
+          -0.05,
+          0.06
+        ],
+        [
+          -0.045,
+          0.12
+        ],
+        [
+          0,
+          0.145
+        ],
+        [
+          0.045,
+          0.12
+        ],
+        [
+          0.055,
+          0.05
+        ],
+        [
+          0.04,
+          -0.03
+        ],
+        [
+          0.05,
+          -0.1
+        ]
+      ],
+      "at": [
+        0.09,
+        0.006,
+        0.16
+      ],
+      "rot": [
+        0,
+        4,
+        0
+      ]
+    }
+  ],
+  "runtime": {
+    "duration": 12,
+    "loop": false,
+    "anchor": "floor",
+    "depthWrite": false,
+    "curves": [
+      {
+        "target": "*",
+        "property": "opacity",
+        "ease": "smooth",
+        "keys": [
+          [
+            0,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            12,
+            0
+          ]
+        ]
+      }
+    ],
+    "colorOverLife": [
+      {
+        "target": "print",
+        "keys": [
+          [
+            0,
+            "#d9677a",
+            1
+          ],
+          [
+            12,
+            "#7f8a99",
+            1
+          ]
+        ]
+      }
+    ],
+    "reducedMotion": "same",
+    "notes": "Spawn one pair every two steps on the guard path, +Z along the heading. Assist decision pending (2d-to-3d.md)."
+  }
+}

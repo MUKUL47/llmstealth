@@ -1,0 +1,21 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "partition.mesh",
+  "label": "Wire mesh partition, 1.6 m: steel frame with a wire grid on feet; see-through",
+  "tags": ["furniture", "partition", "mesh"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "prop",
+  "snap": { "grid": 1, "pivot": "edge" },
+  "footprint": { "w": 1.6, "d": 0.18, "h": 2.2 },
+  "budget": { "triangles": 950 },
+  "cut": { "at": 0.3, "low": 0.9 },
+  "parts": [
+    { "name": "posts", "type": "box", "size": [0.05, 2.2, 0.05], "at": [-0.775, 1.1, 0], "slot": "steel", "mirror": "x" },
+    { "name": "rails", "type": "box", "size": [1.5, 0.04, 0.04], "at": [0, 0.1, 0], "slot": "steel", "repeat": { "count": 3, "step": [0, 1.04, 0] } },
+    { "name": "feet", "type": "box", "size": [0.05, 0.03, 0.17], "at": [-0.775, 0.015, 0], "slot": "metal.dark", "mirror": "x" },
+    { "name": "wires-v", "type": "decal", "size": [0.006, 2.04], "at": [-0.7, 1.14, 0.004], "slot": "metal.edge", "repeat": { "count": 15, "step": [0.1, 0, 0] }, "mirror": "z" },
+    { "name": "wires-h", "type": "decal", "size": [1.5, 0.006], "at": [0, 0.2, 0.004], "slot": "metal.edge", "repeat": { "count": 19, "step": [0, 0.1, 0] }, "mirror": "z" }
+  ]
+}

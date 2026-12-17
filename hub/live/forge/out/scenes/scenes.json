@@ -1,0 +1,2228 @@
+{
+  "scenesVersion": 1,
+  "scenes": [
+    {
+      "id": "c1-l2-full",
+      "label": "c1-l2, the whole map at night, converted from the game map: every room, both guards on their map routes and the player at the start.",
+      "file": "scenes/c1-l2-full.gltf",
+      "sha256": "27e032dc39d053e88bbe84c2effa86721715a306b617f43606d8cfdbb8bf5517",
+      "bytes": 12865368,
+      "triangles": 243729,
+      "nodes": 1931,
+      "meshes": 384,
+      "materials": 46,
+      "lights": [
+        {
+          "name": "moon",
+          "type": "directional",
+          "intensity": 0.8,
+          "unit": "lx",
+          "castShadow": true
+        },
+        {
+          "name": "lamp_landing_light",
+          "type": "point",
+          "intensity": 42.5,
+          "unit": "cd",
+          "castShadow": false
+        },
+        {
+          "name": "lamp_lockers_light",
+          "type": "point",
+          "intensity": 40,
+          "unit": "cd",
+          "castShadow": false
+        },
+        {
+          "name": "lamp_electrical_light",
+          "type": "point",
+          "intensity": 30,
+          "unit": "cd",
+          "castShadow": false
+        },
+        {
+          "name": "lamp_corr_nw_light",
+          "type": "point",
+          "intensity": 37.5,
+          "unit": "cd",
+          "castShadow": false
+        },
+        {
+          "name": "lamp_corr_n_light",
+          "type": "point",
+          "intensity": 37.5,
+          "unit": "cd",
+          "castShadow": false
+        },
+        {
+          "name": "lamp_corr_ne_light",
+          "type": "point",
+          "intensity": 37.5,
+          "unit": "cd",
+          "castShadow": false
+        },
+        {
+          "name": "lamp_corr_e_light",
+          "type": "point",
+          "intensity": 27.5,
+          "unit": "cd",
+          "castShadow": false
+        },
+        {
+          "name": "lamp_corr_s_light",
+          "type": "point",
+          "intensity": 37.5,
+          "unit": "cd",
+          "castShadow": false
+        },
+        {
+          "name": "lamp_server_1_light",
+          "type": "point",
+          "intensity": 28.5,
+          "unit": "cd",
+          "castShadow": false
+        },
+        {
+          "name": "lamp_server_2_light",
+          "type": "point",
+          "intensity": 28.5,
+          "unit": "cd",
+          "castShadow": false
+        },
+        {
+          "name": "lamp_server_3_light",
+          "type": "point",
+          "intensity": 28.5,
+          "unit": "cd",
+          "castShadow": false
+        },
+        {
+          "name": "lamp_server_4_light",
+          "type": "point",
+          "intensity": 28.5,
+          "unit": "cd",
+          "castShadow": false
+        },
+        {
+          "name": "lamp_server_5_light",
+          "type": "point",
+          "intensity": 28.5,
+          "unit": "cd",
+          "castShadow": false
+        },
+        {
+          "name": "lamp_corr_w_light",
+          "type": "point",
+          "intensity": 42.5,
+          "unit": "cd",
+          "castShadow": false
+        },
+        {
+          "name": "lamp_ops_light",
+          "type": "point",
+          "intensity": 45,
+          "unit": "cd",
+          "castShadow": false
+        },
+        {
+          "name": "lamp_log_rack_light",
+          "type": "point",
+          "intensity": 20,
+          "unit": "cd",
+          "castShadow": false
+        },
+        {
+          "name": "lamp_ups_light",
+          "type": "point",
+          "intensity": 25,
+          "unit": "cd",
+          "castShadow": false
+        },
+        {
+          "name": "lamp_tape_light",
+          "type": "point",
+          "intensity": 35,
+          "unit": "cd",
+          "castShadow": false
+        },
+        {
+          "name": "lamp_service_light",
+          "type": "point",
+          "intensity": 40,
+          "unit": "cd",
+          "castShadow": false
+        },
+        {
+          "name": "lamp_exit_light",
+          "type": "point",
+          "intensity": 22.5,
+          "unit": "cd",
+          "castShadow": false
+        },
+        {
+          "name": "lamp_tech_light",
+          "type": "point",
+          "intensity": 42.5,
+          "unit": "cd",
+          "castShadow": false
+        },
+        {
+          "name": "lamp_restroom_light",
+          "type": "point",
+          "intensity": 37.5,
+          "unit": "cd",
+          "castShadow": false
+        },
+        {
+          "name": "guard_marrow_torch",
+          "type": "spot",
+          "intensity": 90,
+          "unit": "cd",
+          "castShadow": true
+        },
+        {
+          "name": "guard_pike_torch",
+          "type": "spot",
+          "intensity": 90,
+          "unit": "cd",
+          "castShadow": false
+        },
+        {
+          "name": "access_log_glow",
+          "type": "point",
+          "intensity": 3,
+          "unit": "cd",
+          "castShadow": false
+        },
+        {
+          "name": "exit_service_glow_light",
+          "type": "point",
+          "intensity": 3,
+          "unit": "cd",
+          "castShadow": false
+        },
+        {
+          "name": "exit_main_glow_light",
+          "type": "point",
+          "intensity": 3,
+          "unit": "cd",
+          "castShadow": false
+        }
+      ],
+      "cameras": [
+        "game",
+        "overview",
+        "close_objective",
+        "close_guard"
+      ],
+      "defaultCamera": "game",
+      "animation": {
+        "name": "c1_l2_full",
+        "duration": 55.4,
+        "channels": 141
+      },
+      "characters": [
+        {
+          "id": "player_start",
+          "character": "player.basic",
+          "clips": [
+            "crouch_idle"
+          ],
+          "rate": null
+        },
+        {
+          "id": "guard_marrow",
+          "character": "guard.basic",
+          "clips": [
+            "hold_torch_R",
+            "hand_belt_L",
+            "walk_guard",
+            "idle",
+            "turn_90_R",
+            "walk_guard_stop_L",
+            "look_around",
+            "turn_180_R",
+            "walk_guard_stop_R"
+          ],
+          "rate": 1
+        },
+        {
+          "id": "guard_pike",
+          "character": "guard.basic",
+          "clips": [
+            "hold_torch_R",
+            "hand_belt_L",
+            "walk_guard",
+            "idle",
+            "turn_90_L",
+            "turn_90_R",
+            "walk_guard_stop_L",
+            "look_around"
+          ],
+          "rate": 1
+        }
+      ],
+      "instances": 999,
+      "extensionsUsed": [
+        "KHR_lights_punctual"
+      ],
+      "rooms": [
+        "landing",
+        "lockers",
+        "electrical",
+        "electrical_2",
+        "corridor",
+        "corridor_2",
+        "corridor_3",
+        "corridor_4",
+        "server",
+        "server_2",
+        "server_3",
+        "ops",
+        "ops_2",
+        "ups",
+        "tape",
+        "service_stair",
+        "tech",
+        "restroom"
+      ],
+      "focus": "landing",
+      "budget": {
+        "figures": {
+          "mainDraws": 644,
+          "totalDraws": 1320,
+          "mainTriangles": 243729,
+          "totalTriangles": 468756,
+          "materials": 46,
+          "shadowLights": 2,
+          "shadowPasses": 2,
+          "lights": 26,
+          "viewMainDraws": 602,
+          "viewTotalDraws": 1190,
+          "viewMainTriangles": 236272,
+          "viewTotalTriangles": 446439,
+          "viewLights": 25
+        },
+        "limits": {
+          "tier": "level",
+          "views": "report",
+          "mainTriangles": 1200000,
+          "materials": 96,
+          "shadowLights": 2,
+          "shadowPasses": 8,
+          "lights": 32,
+          "viewLights": 8,
+          "viewMainDraws": 250,
+          "viewTotalDraws": 600,
+          "viewMainTriangles": 150000,
+          "viewTotalTriangles": 400000
+        },
+        "shadowPasses": [
+          {
+            "name": "guard_marrow_torch",
+            "type": "spot",
+            "draws": 125,
+            "triangles": 48590
+          },
+          {
+            "name": "moon",
+            "type": "directional",
+            "draws": 551,
+            "triangles": 176437
+          }
+        ],
+        "views": [
+          {
+            "id": "game",
+            "mainDraws": 507,
+            "totalDraws": 1012,
+            "mainTriangles": 220598,
+            "totalTriangles": 410301,
+            "lights": 23
+          },
+          {
+            "id": "room:landing",
+            "mainDraws": 313,
+            "totalDraws": 698,
+            "mainTriangles": 168228,
+            "totalTriangles": 324343,
+            "lights": 17
+          },
+          {
+            "id": "room:lockers",
+            "mainDraws": 349,
+            "totalDraws": 674,
+            "mainTriangles": 185414,
+            "totalTriangles": 329712,
+            "lights": 23
+          },
+          {
+            "id": "room:electrical",
+            "mainDraws": 381,
+            "totalDraws": 728,
+            "mainTriangles": 193186,
+            "totalTriangles": 344059,
+            "lights": 22
+          },
+          {
+            "id": "room:electrical_2",
+            "mainDraws": 389,
+            "totalDraws": 738,
+            "mainTriangles": 194569,
+            "totalTriangles": 340270,
+            "lights": 22
+          },
+          {
+            "id": "room:corridor",
+            "mainDraws": 491,
+            "totalDraws": 1050,
+            "mainTriangles": 209952,
+            "totalTriangles": 409711,
+            "lights": 25
+          },
+          {
+            "id": "room:corridor_2",
+            "mainDraws": 477,
+            "totalDraws": 985,
+            "mainTriangles": 207229,
+            "totalTriangles": 397028,
+            "lights": 23
+          },
+          {
+            "id": "room:corridor_3",
+            "mainDraws": 494,
+            "totalDraws": 1034,
+            "mainTriangles": 209604,
+            "totalTriangles": 386929,
+            "lights": 24
+          },
+          {
+            "id": "room:corridor_4",
+            "mainDraws": 491,
+            "totalDraws": 1040,
+            "mainTriangles": 224913,
+            "totalTriangles": 427090,
+            "lights": 23
+          },
+          {
+            "id": "room:server",
+            "mainDraws": 588,
+            "totalDraws": 1190,
+            "mainTriangles": 236272,
+            "totalTriangles": 446439,
+            "lights": 25
+          },
+          {
+            "id": "room:server_2",
+            "mainDraws": 545,
+            "totalDraws": 1069,
+            "mainTriangles": 224537,
+            "totalTriangles": 401578,
+            "lights": 25
+          },
+          {
+            "id": "room:server_3",
+            "mainDraws": 602,
+            "totalDraws": 1078,
+            "mainTriangles": 235330,
+            "totalTriangles": 405169,
+            "lights": 25
+          },
+          {
+            "id": "room:ops",
+            "mainDraws": 510,
+            "totalDraws": 945,
+            "mainTriangles": 209234,
+            "totalTriangles": 373209,
+            "lights": 24
+          },
+          {
+            "id": "room:ops_2",
+            "mainDraws": 523,
+            "totalDraws": 960,
+            "mainTriangles": 217988,
+            "totalTriangles": 370065,
+            "lights": 25
+          },
+          {
+            "id": "room:ups",
+            "mainDraws": 541,
+            "totalDraws": 1043,
+            "mainTriangles": 226377,
+            "totalTriangles": 423512,
+            "lights": 23
+          },
+          {
+            "id": "room:tape",
+            "mainDraws": 550,
+            "totalDraws": 1098,
+            "mainTriangles": 234155,
+            "totalTriangles": 420167,
+            "lights": 25
+          },
+          {
+            "id": "room:service_stair",
+            "mainDraws": 417,
+            "totalDraws": 824,
+            "mainTriangles": 171913,
+            "totalTriangles": 315674,
+            "lights": 21
+          },
+          {
+            "id": "room:tech",
+            "mainDraws": 455,
+            "totalDraws": 904,
+            "mainTriangles": 171195,
+            "totalTriangles": 319550,
+            "lights": 21
+          },
+          {
+            "id": "room:restroom",
+            "mainDraws": 403,
+            "totalDraws": 767,
+            "mainTriangles": 174318,
+            "totalTriangles": 309485,
+            "lights": 20
+          }
+        ],
+        "merged": {
+          "cell": 8,
+          "nodes": 340,
+          "parts": 4952
+        }
+      },
+      "motion": [
+        {
+          "id": "player_start",
+          "turns": [],
+          "runs": []
+        },
+        {
+          "id": "guard_marrow",
+          "turns": [
+            {
+              "at": [
+                17.5,
+                4.5
+              ],
+              "deg": -90,
+              "seconds": 1.37006,
+              "clip": "turn_90_R"
+            },
+            {
+              "at": [
+                21.5,
+                7.5
+              ],
+              "deg": -180,
+              "seconds": 2.500261,
+              "clip": "turn_180_R"
+            },
+            {
+              "at": [
+                17.5,
+                4.5
+              ],
+              "deg": -90,
+              "seconds": 1.37006,
+              "clip": "turn_90_R"
+            },
+            {
+              "at": [
+                22.5,
+                2.5
+              ],
+              "deg": -180,
+              "seconds": 2.500261,
+              "clip": "turn_180_R"
+            },
+            {
+              "at": [
+                21.5,
+                7.5
+              ],
+              "deg": -90,
+              "seconds": 1.37006,
+              "clip": "turn_90_R"
+            }
+          ],
+          "runs": [
+            {
+              "length": 6.613717,
+              "seconds": 3.952318,
+              "corners": [
+                {
+                  "at": [
+                    17.5,
+                    7.5
+                  ],
+                  "radius": 0.9,
+                  "deg": 90
+                }
+              ],
+              "stop": {
+                "clip": "walk_guard_stop_L",
+                "fromMetres": 6.107466
+              }
+            },
+            {
+              "length": 22.674275,
+              "seconds": 13.51544,
+              "corners": [
+                {
+                  "at": [
+                    16.5,
+                    7.5
+                  ],
+                  "radius": 0.9,
+                  "deg": 45
+                },
+                {
+                  "at": [
+                    15.5,
+                    6.5
+                  ],
+                  "radius": 0.9,
+                  "deg": 45
+                },
+                {
+                  "at": [
+                    10.5,
+                    6.5
+                  ],
+                  "radius": 0.9,
+                  "deg": 45
+                },
+                {
+                  "at": [
+                    9.5,
+                    7.5
+                  ],
+                  "radius": 0.263604,
+                  "deg": 135
+                },
+                {
+                  "at": [
+                    9.5,
+                    4.5
+                  ],
+                  "radius": 0.9,
+                  "deg": 90
+                }
+              ],
+              "stop": {
+                "clip": "walk_guard_stop_R",
+                "fromMetres": 22.289273
+              }
+            },
+            {
+              "length": 12.034292,
+              "seconds": 7.313783,
+              "corners": [
+                {
+                  "at": [
+                    17.5,
+                    7.5
+                  ],
+                  "radius": 0.9,
+                  "deg": 90
+                },
+                {
+                  "at": [
+                    21.5,
+                    7.5
+                  ],
+                  "radius": 0.9,
+                  "deg": 90
+                },
+                {
+                  "at": [
+                    21.5,
+                    2.5
+                  ],
+                  "radius": 0.45,
+                  "deg": 90
+                }
+              ],
+              "stop": {
+                "clip": "walk_guard_stop_L",
+                "fromMetres": 11.528041
+              }
+            },
+            {
+              "length": 5.806858,
+              "seconds": 3.992944,
+              "corners": [
+                {
+                  "at": [
+                    21.5,
+                    2.5
+                  ],
+                  "radius": 0.45,
+                  "deg": 90
+                }
+              ],
+              "stop": {
+                "clip": "walk_guard_stop_R",
+                "fromMetres": 5.421856
+              }
+            },
+            {
+              "length": 22.674275,
+              "seconds": 13.51544,
+              "corners": [
+                {
+                  "at": [
+                    16.5,
+                    7.5
+                  ],
+                  "radius": 0.9,
+                  "deg": 45
+                },
+                {
+                  "at": [
+                    15.5,
+                    6.5
+                  ],
+                  "radius": 0.9,
+                  "deg": 45
+                },
+                {
+                  "at": [
+                    10.5,
+                    6.5
+                  ],
+                  "radius": 0.9,
+                  "deg": 45
+                },
+                {
+                  "at": [
+                    9.5,
+                    7.5
+                  ],
+                  "radius": 0.263604,
+                  "deg": 135
+                },
+                {
+                  "at": [
+                    9.5,
+                    4.5
+                  ],
+                  "radius": 0.9,
+                  "deg": 90
+                }
+              ],
+              "stop": {
+                "clip": "walk_guard_stop_R",
+                "fromMetres": 22.289273
+              }
+            }
+          ],
+          "footLock": {
+            "frames": 2187
+          }
+        },
+        {
+          "id": "guard_pike",
+          "turns": [
+            {
+              "at": [
+                24.5,
+                9.5
+              ],
+              "deg": 90,
+              "seconds": 1.37006,
+              "clip": "turn_90_L"
+            },
+            {
+              "at": [
+                24.5,
+                9.5
+              ],
+              "deg": -90,
+              "seconds": 1.37006,
+              "clip": "turn_90_R"
+            }
+          ],
+          "runs": [
+            {
+              "length": 30.227433,
+              "seconds": 16.5463,
+              "corners": [
+                {
+                  "at": [
+                    24.5,
+                    16.5
+                  ],
+                  "radius": 0.9,
+                  "deg": 90
+                },
+                {
+                  "at": [
+                    7.5,
+                    16.5
+                  ],
+                  "radius": 0.9,
+                  "deg": 90
+                }
+              ],
+              "stop": {
+                "clip": "walk_guard_stop_L",
+                "fromMetres": 29.721182
+              }
+            },
+            {
+              "length": 32.227433,
+              "seconds": 17.612966,
+              "corners": [
+                {
+                  "at": [
+                    7.5,
+                    1.5
+                  ],
+                  "radius": 0.9,
+                  "deg": 90
+                },
+                {
+                  "at": [
+                    24.5,
+                    1.5
+                  ],
+                  "radius": 0.9,
+                  "deg": 90
+                }
+              ],
+              "stop": {
+                "clip": "walk_guard_stop_L",
+                "fromMetres": 31.721182
+              }
+            }
+          ],
+          "footLock": {
+            "frames": 2485
+          }
+        }
+      ],
+      "lint": [
+        "budget (views: report): viewMainDraws 602 > 250 (view room:server_3); viewTotalDraws 1,190 > 600 (view room:server); viewMainTriangles 236,272 > 150,000 (view room:server); viewTotalTriangles 446,439 > 400,000 (view room:server); viewLights 25 > 8 (view room:corridor)"
+      ],
+      "uses": {
+        "assets": [
+          "bin.waste",
+          "cabinet.hide",
+          "chair.basic",
+          "crate.small",
+          "desk.monitor",
+          "document.basic",
+          "door.basic",
+          "dress.binder.row",
+          "dress.board.notice",
+          "dress.box.archive",
+          "dress.box.stack",
+          "dress.cable.run",
+          "dress.clock.wall",
+          "dress.extinguisher",
+          "dress.mug",
+          "dress.paper.stack",
+          "dress.phone.desk",
+          "dress.plant.small",
+          "dress.vent.wall",
+          "floor.corridor",
+          "floor.lounge",
+          "floor.office",
+          "floor.restroom",
+          "floor.server",
+          "floor.stairwell",
+          "floor.storage",
+          "ground.apron",
+          "light.switch",
+          "note.readable",
+          "partition.panel",
+          "pickup.can",
+          "pickup.coin",
+          "plant.pot",
+          "printer.basic",
+          "server.rack",
+          "shelf.basic",
+          "sofa.basic",
+          "stairs.basic",
+          "table",
+          "terminal.basic",
+          "wall.corner",
+          "wall.end",
+          "wall.glass",
+          "wall.straight",
+          "wall.t"
+        ],
+        "vfx": [
+          "cone.torch.beam",
+          "cone.view.guard",
+          "glow.exit",
+          "marker.objective",
+          "pool.light.warm"
+        ],
+        "characters": [
+          "guard.basic",
+          "player.basic"
+        ],
+        "clips": [
+          "crouch_idle",
+          "hand_belt_L",
+          "hold_torch_R",
+          "idle",
+          "look_around",
+          "walk_guard",
+          "walk_guard_stop_L",
+          "walk_guard_stop_R"
+        ]
+      },
+      "inputs": {
+        "engine/gltf.mjs": "a79d77983452a88bbe8d37177b7ea9071dd90c4902bc82d6df1032fea99f56bc",
+        "engine/scene-ao.mjs": "38e45440e745e8c8f1c4a3a5f226e28e9a36f0fe196c19d361c35da456a9bc5c",
+        "engine/scene-budget.mjs": "f346f2d4f3c968dbf022ef59afc51bb3529bfbe9f273461b8cfc2738bf3c45e4",
+        "engine/scene-cli.mjs": "b2db59dfeb5e414633de1893aa59be4b1a860e6775d0589c4c977b3b0091a95a",
+        "lights/night.json": "8f9ff499e20e049eeb528cd5031ee4f5293dbb083adfc224a293cd413d0079ed",
+        "out/anim/humanoid-v2.glb": "67939cb0a9433e2ca0142b7c1b001da556fca617e840ca00bb6da4fa3d045a2d",
+        "out/bin.waste.glb": "3f83bf57d1491c50ae5c68d2cc565065aa010cc0ca33aa3256179f26aa294f77",
+        "out/cabinet.hide.glb": "31919a30dfab00f104318c11ac60f82839443622673118e3d2efdaf56cafae6d",
+        "out/chair.basic.glb": "36f6ed34a506d2033afd05fbc492df2c46dd9e4ffe1eb0db949e0b7769e0fd51",
+        "out/crate.small.glb": "8ccf023c4b851671fcfef763f9df9b9a9429f34b6a40d73efc3ab1f13a5706d4",
+        "out/desk.monitor.glb": "3e8cc16aded0f2596416bd43ce5d9e5412f1c900f1a73d4b423d09d93600db2d",
+        "out/document.basic.glb": "35cf7ef1834e151d4e529bbcea082acc17c678cb2466198d811b3bda687acf57",
+        "out/door.basic.glb": "1992b8efa60a10061e11417774916b8dc12538bc0210e13d6d8d84ce2c254c36",
+        "out/dress.binder.row.glb": "1b50d72143fda48c3a83b6b173bfeaed4823abddb0fbbc18bbd9728b3b3e80ea",
+        "out/dress.board.notice.glb": "f1ab3e7d665938a5460e15cc79a02c30b7c0eec2e1a515e70f9d4acf41d67e3a",
+        "out/dress.box.archive.glb": "0f6311d6aa851b8cc6a38a8b901f99f267ef588c9210bde68c9c3f90b2a7185d",
+        "out/dress.box.stack.glb": "b2c1af99bed1fa07f524c9390153104452468ad1a2c0e41f591738e6bb4ad4a3",
+        "out/dress.cable.run.glb": "2fa3efd5551a0164e98e2856ce6153ab5c54aa07565ad98a6f83a50ddd10b77f",
+        "out/dress.clock.wall.glb": "4df66295459080bb5c7d7758f01329aaacfb3d968ea1ca9116db8d31a8a31883",
+        "out/dress.extinguisher.glb": "8e134a985980ebb0e159cc9b12c216eb6d23c1a533ab953f355dece5d28ecf11",
+        "out/dress.mug.glb": "23ed3692069e152b9428567a48f92087847a7ea349f449040b08c0ebd11fc549",
+        "out/dress.paper.stack.glb": "e808c57c0a0d7499add9eb3c2dbf45be3aa1e4bc788cb4e7334ca86646052831",
+        "out/dress.phone.desk.glb": "526679890d05dd7236ed68401ab928f549c13178ce8f45d5e6945dbde71f5b7c",
+        "out/dress.plant.small.glb": "a129a6a1ebd2afa6f19cdd99944c96fc4cc363fff064a64d86d9d473f32aea6e",
+        "out/dress.vent.wall.glb": "c74256c6d5e4f4ad712d513683756bdc0c3b758125882f7f1fc21bb5caed6ffc",
+        "out/floor.corridor.glb": "61d0b69227b20ea033a7704c42f682c5f53a26c94bbab77616675266bee83074",
+        "out/floor.lounge.glb": "57232af69141a0383a53ad94f0cfe95dea8d8b16bd62365f9294fa582c741371",
+        "out/floor.office.glb": "a8592c22a5beba999bfea5f174ba072e24f239bc751f8745fffab33da5fcfe69",
+        "out/floor.restroom.glb": "7458b902b7335be60df3de740a753fde25e658cb4c19f913fe77c1587adff3aa",
+        "out/floor.server.glb": "d9065e1281cdaff37c80c008424e6c466c45c71cd5509705fdb9f879de097ba6",
+        "out/floor.stairwell.glb": "7f27d4d30cff787572df773125ec9bcfa82f6b3d2908568062500aed01a18578",
+        "out/floor.storage.glb": "2625525b49874f14ddedfb0eb95fd3f3088bfee34054801c1dc63720eac0e69c",
+        "out/ground.apron.glb": "120cdb6077307b10347d5fb5e44b1bff779fe31a3d438bad0e640dc573d0d93d",
+        "out/guard.basic.glb": "cd2b871b9d78ce8dfc33379b2cfbe8b7133f57b14a6ce27d9ab83082404af35f",
+        "out/light.switch.glb": "27863e31f74b2bf0b0db67cde23589e6430be89c2db2184bbb500aaffa81f0f1",
+        "out/manifest.json": "a9b9fb72517522af2581a258b370fb83f534bf491421854ab902273241b96818",
+        "out/note.readable.glb": "db87990c0c3d60dbcadd925a0954ea37cc67464a2d43941fa0b85efc5f6d0b01",
+        "out/partition.panel.glb": "53908aa9c4172b290f73bf74886a65d9e81478b5af82edbe95a451d6eaada246",
+        "out/pickup.can.glb": "ca3b1245fd9b258dcdf61d6c3f56acdfdee8b736e665669078707dfebbb0f053",
+        "out/pickup.coin.glb": "ba5ee2ea35e1872e96767f6da5a7fcdfe06a76a1468f43b7a37571695ae23767",
+        "out/plant.pot.glb": "1e66bbc07aba19c30e3f96645f5f15c60b909bbaeeca2750f1a2dfb241cd00a4",
+        "out/player.basic.glb": "007d9c15f291bea411df463677f4d955ec932ade8e5b3c1f29acd56050225eb1",
+        "out/printer.basic.glb": "d74c90f109783cc53c9b25f6c3ead1c904729874b1b5dfb6a8809f8a6a652b89",
+        "out/server.rack.glb": "4accd763136a115d654a04db99127b543d19db691b9afdb5464e7db4f816f074",
+        "out/shelf.basic.glb": "9e4155983b4d93e0f85e821695e8aa10e49d890ec0d84eca699584b82277f673",
+        "out/sofa.basic.glb": "9a1e796c73a575945f9764c8df84fda82b94182dde5f47e432308da8cdeafda8",
+        "out/stairs.basic.glb": "dee2d2ea8ded37565a664a749f89b3fbf46bcb46757909239373fe903c6552fb",
+        "out/table.glb": "93ca59bfc0ecca89b23fe90ab29beaa11479dd7f617c6214c06df52e213e2dae",
+        "out/terminal.basic.glb": "e4b66eb8512d6433bc1e06c95bbad273896e1a0f0f400586a957f7c42a44b81e",
+        "out/vfx-manifest.json": "bdd1fdda45d4c6ba7251f6622ad6079a3016828b7ead67272c070b7be5513d9a",
+        "out/vfx/cone.torch.beam.glb": "15f511a8be3ae514e7fff1dc1b959e49e9b60e12eba2f8f88d864cd8c44a39a0",
+        "out/vfx/cone.view.guard.glb": "1208b59ed0556471b4fa19c011027058daa208088d3db51d70a79a315a02726f",
+        "out/vfx/glow.exit.glb": "a7ae6c0444dd11c1c86fac8854e806f3d963491c9d2184984560e822b8b5b03b",
+        "out/vfx/marker.objective.glb": "42e70879b4bfe88bf85ba276f395dcb5591bf84b77f31240689037683be1d43a",
+        "out/vfx/pool.light.warm.glb": "bea079a2e82e76fc53e1ba4eb38fcc14d6d9ef93ae4383f54d1c217c301dd1d2",
+        "out/wall.corner.glb": "3b417756ad3259435b77d49708c01d2dfe6522640804252a6622b00ce6599bc3",
+        "out/wall.end.glb": "5779fe113bc290f822b5bc56dfe83770b9047047134e21ab5707aff2aaa671c1",
+        "out/wall.glass.glb": "3a02d228b756b501af5159774717a6670189ef3fac2651e5ca046c11f6291cd4",
+        "out/wall.straight.glb": "f96060858b919e2015bd226468ebcf53f2d0ee86624a800619babe1bc837391f",
+        "out/wall.t.glb": "fbc92c37896f9b2329875d7cf5760ad9c807c58a53b7da8fac69f5d080f6ce53",
+        "palettes/llm-stealth.json": "f4322e3b685fe24c9a4593a151fbf9b2133bb85e06a1bfe10d34ebc831367d49",
+        "scenes/c1-l2-full.json": "8b7e7b83b9388b1d4ebd29bc946eaefb9723dad3f6021e0a0c8e2c0fb6587833",
+        "scenes/mapping/map-mapping.json": "2bd1e6a7b1fc6c71dafd8d79b7dca379b46e715c52da7b624c4fb20d1fe19080",
+        "schema/scene.schema.json": "48f9289ff45f81482b0a78c8c4037c594666a07f3d0161800fbac7895b59381c",
+        "tools/map-to-scene.mjs": "3914902b064503ec41ec64c2001095be1af69653609973f4b14f107eae5087b1",
+        "validate/gltf-validate.mjs": "b8058242d0b6b3a77f2d9203b2510952728183075c61cba9b13903c6be6a49a6"
+      },
+      "lighting": {
+        "preset": "night",
+        "lightsVersion": 2,
+        "name": "night",
+        "units": {
+          "point": "cd",
+          "spot": "cd",
+          "directional": "lx",
+          "ambient": "lx",
+          "emissiveScale": "multiplier on glTF emissiveFactor"
+        },
+        "background": "#0b0e14",
+        "toneMapping": "aces-filmic",
+        "exposure": 1,
+        "emissiveScale": 1,
+        "post": {
+          "bloom": {
+            "threshold": 0.8,
+            "strength": 0.6,
+            "radius": 1,
+            "default": false,
+            "note": "Emissives over the threshold glow (viewer/scene-post.js). Off by default: a full-HD frame on SwiftShader pays far more than 1 ms for it; turn it on where the GPU has room."
+          }
+        },
+        "ambient": {
+          "sky": "#8fa6c8",
+          "ground": "#151a22",
+          "illuminance": 6,
+          "note": "Hemisphere fill. Core glTF and KHR_lights_punctual have no ambient light, so it travels in the scene's extras; an engine sets its environment or ambient colour from it."
+        }
+      }
+    },
+    {
+      "id": "records-vault-full",
+      "label": "Records Vault, the whole c1-l3 map at night: record stacks, locker room, vending corner, north service passage, security desk, supervisor's cage, vault corridor, anteroom and vault in the basement bar; the dock ramp, staff stair, dock yard with the van and the chained gate in the stem. Three guards on their map routes (Sable, Teague; Lowell at his desk post), the van driver, and the player at the van's rear doors.",
+      "file": "scenes/records-vault-full.gltf",
+      "sha256": "20f08e3c33b56f5fc3504b19c1c5bab08d262bc99f9d1fe3a8a08da0b188a694",
+      "bytes": 12994656,
+      "triangles": 254003,
+      "nodes": 1633,
+      "meshes": 274,
+      "materials": 55,
+      "lights": [
+        {
+          "name": "moon",
+          "type": "directional",
+          "intensity": 0.8,
+          "unit": "lx",
+          "castShadow": true
+        },
+        {
+          "name": "lamp_cross_w_light",
+          "type": "point",
+          "intensity": 37.5,
+          "unit": "cd",
+          "castShadow": false
+        },
+        {
+          "name": "lamp_cross_m_light",
+          "type": "point",
+          "intensity": 37.5,
+          "unit": "cd",
+          "castShadow": false
+        },
+        {
+          "name": "lamp_cross_e_light",
+          "type": "point",
+          "intensity": 37.5,
+          "unit": "cd",
+          "castShadow": false
+        },
+        {
+          "name": "lamp_vending_light",
+          "type": "point",
+          "intensity": 13.5,
+          "unit": "cd",
+          "castShadow": false
+        },
+        {
+          "name": "lamp_desk_light",
+          "type": "point",
+          "intensity": 42.5,
+          "unit": "cd",
+          "castShadow": false
+        },
+        {
+          "name": "lamp_cage_light",
+          "type": "point",
+          "intensity": 37.5,
+          "unit": "cd",
+          "castShadow": false
+        },
+        {
+          "name": "lamp_corridor_light",
+          "type": "point",
+          "intensity": 40,
+          "unit": "cd",
+          "castShadow": false
+        },
+        {
+          "name": "lamp_ante_light",
+          "type": "point",
+          "intensity": 42.5,
+          "unit": "cd",
+          "castShadow": false
+        },
+        {
+          "name": "lamp_ramp_light",
+          "type": "point",
+          "intensity": 40,
+          "unit": "cd",
+          "castShadow": false
+        },
+        {
+          "name": "lamp_canopy_light",
+          "type": "point",
+          "intensity": 37.5,
+          "unit": "cd",
+          "castShadow": false
+        },
+        {
+          "name": "lamp_van_light",
+          "type": "point",
+          "intensity": 37.5,
+          "unit": "cd",
+          "castShadow": false
+        },
+        {
+          "name": "lamp_gate_light",
+          "type": "point",
+          "intensity": 42.5,
+          "unit": "cd",
+          "castShadow": false
+        },
+        {
+          "name": "guard_sable_torch",
+          "type": "spot",
+          "intensity": 90,
+          "unit": "cd",
+          "castShadow": true
+        },
+        {
+          "name": "guard_teague_torch",
+          "type": "spot",
+          "intensity": 90,
+          "unit": "cd",
+          "castShadow": false
+        },
+        {
+          "name": "guard_lowell_torch",
+          "type": "spot",
+          "intensity": 90,
+          "unit": "cd",
+          "castShadow": false
+        },
+        {
+          "name": "ledger_glow",
+          "type": "point",
+          "intensity": 3,
+          "unit": "cd",
+          "castShadow": false
+        },
+        {
+          "name": "exit_van_glow_light",
+          "type": "point",
+          "intensity": 3,
+          "unit": "cd",
+          "castShadow": false
+        },
+        {
+          "name": "exit_gate_glow_light",
+          "type": "point",
+          "intensity": 3,
+          "unit": "cd",
+          "castShadow": false
+        }
+      ],
+      "cameras": [
+        "game",
+        "overview",
+        "close_objective",
+        "close_guard"
+      ],
+      "defaultCamera": "game",
+      "animation": {
+        "name": "records_vault_full",
+        "duration": 31.133333333333333,
+        "channels": 229
+      },
+      "characters": [
+        {
+          "id": "player_start",
+          "character": "player.basic",
+          "clips": [
+            "crouch_idle"
+          ],
+          "rate": null
+        },
+        {
+          "id": "guard_sable",
+          "character": "guard.basic",
+          "clips": [
+            "hold_torch_R",
+            "hand_belt_L",
+            "walk_guard",
+            "idle",
+            "turn_180_R",
+            "walk_guard_stop_R",
+            "look_around",
+            "turn_90_R",
+            "turn_135_R"
+          ],
+          "rate": 1
+        },
+        {
+          "id": "guard_teague",
+          "character": "guard.basic",
+          "clips": [
+            "hold_torch_R",
+            "hand_belt_L",
+            "walk_guard",
+            "idle",
+            "turn_90_R",
+            "turn_180_R",
+            "walk_guard_stop_R"
+          ],
+          "rate": 1
+        },
+        {
+          "id": "guard_lowell",
+          "character": "guard.basic",
+          "clips": [
+            "hold_torch_R",
+            "hand_belt_L",
+            "idle"
+          ],
+          "rate": null
+        },
+        {
+          "id": "civ_driver",
+          "character": "civilian.basic",
+          "clips": [
+            "hold_strap_L",
+            "idle"
+          ],
+          "rate": null
+        }
+      ],
+      "instances": 913,
+      "extensionsUsed": [
+        "KHR_lights_punctual"
+      ],
+      "rooms": [
+        "stacks",
+        "lockers",
+        "mouth",
+        "passage",
+        "passage_2",
+        "desk",
+        "cage",
+        "corridor",
+        "anteroom",
+        "vault",
+        "ramp",
+        "staff_stair",
+        "yard",
+        "gate"
+      ],
+      "focus": "yard",
+      "budget": {
+        "figures": {
+          "mainDraws": 474,
+          "totalDraws": 893,
+          "mainTriangles": 254003,
+          "totalTriangles": 480735,
+          "materials": 55,
+          "shadowLights": 2,
+          "shadowPasses": 2,
+          "lights": 17,
+          "viewMainDraws": 386,
+          "viewTotalDraws": 678,
+          "viewMainTriangles": 240836,
+          "viewTotalTriangles": 442865,
+          "viewLights": 16
+        },
+        "limits": {
+          "tier": "level",
+          "views": "report",
+          "mainTriangles": 1200000,
+          "materials": 96,
+          "shadowLights": 2,
+          "shadowPasses": 8,
+          "lights": 32,
+          "viewLights": 8,
+          "viewMainDraws": 250,
+          "viewTotalDraws": 600,
+          "viewMainTriangles": 150000,
+          "viewTotalTriangles": 400000
+        },
+        "shadowPasses": [
+          {
+            "name": "guard_sable_torch",
+            "type": "spot",
+            "draws": 39,
+            "triangles": 33263
+          },
+          {
+            "name": "moon",
+            "type": "directional",
+            "draws": 380,
+            "triangles": 193469
+          }
+        ],
+        "views": [
+          {
+            "id": "game",
+            "mainDraws": 299,
+            "totalDraws": 561,
+            "mainTriangles": 192267,
+            "totalTriangles": 371795,
+            "lights": 15
+          },
+          {
+            "id": "room:stacks",
+            "mainDraws": 324,
+            "totalDraws": 620,
+            "mainTriangles": 215981,
+            "totalTriangles": 400128,
+            "lights": 15
+          },
+          {
+            "id": "room:lockers",
+            "mainDraws": 300,
+            "totalDraws": 534,
+            "mainTriangles": 189847,
+            "totalTriangles": 351938,
+            "lights": 14
+          },
+          {
+            "id": "room:mouth",
+            "mainDraws": 364,
+            "totalDraws": 646,
+            "mainTriangles": 223340,
+            "totalTriangles": 407123,
+            "lights": 16
+          },
+          {
+            "id": "room:passage",
+            "mainDraws": 316,
+            "totalDraws": 574,
+            "mainTriangles": 186742,
+            "totalTriangles": 352798,
+            "lights": 15
+          },
+          {
+            "id": "room:passage_2",
+            "mainDraws": 318,
+            "totalDraws": 542,
+            "mainTriangles": 187267,
+            "totalTriangles": 333618,
+            "lights": 14
+          },
+          {
+            "id": "room:desk",
+            "mainDraws": 386,
+            "totalDraws": 678,
+            "mainTriangles": 240836,
+            "totalTriangles": 442865,
+            "lights": 16
+          },
+          {
+            "id": "room:cage",
+            "mainDraws": 352,
+            "totalDraws": 639,
+            "mainTriangles": 228586,
+            "totalTriangles": 396638,
+            "lights": 14
+          },
+          {
+            "id": "room:corridor",
+            "mainDraws": 362,
+            "totalDraws": 635,
+            "mainTriangles": 227652,
+            "totalTriangles": 400197,
+            "lights": 14
+          },
+          {
+            "id": "room:anteroom",
+            "mainDraws": 293,
+            "totalDraws": 527,
+            "mainTriangles": 184299,
+            "totalTriangles": 333678,
+            "lights": 13
+          },
+          {
+            "id": "room:vault",
+            "mainDraws": 177,
+            "totalDraws": 354,
+            "mainTriangles": 122445,
+            "totalTriangles": 247177,
+            "lights": 9
+          },
+          {
+            "id": "room:ramp",
+            "mainDraws": 358,
+            "totalDraws": 569,
+            "mainTriangles": 231285,
+            "totalTriangles": 386628,
+            "lights": 15
+          },
+          {
+            "id": "room:staff_stair",
+            "mainDraws": 286,
+            "totalDraws": 509,
+            "mainTriangles": 180427,
+            "totalTriangles": 335657,
+            "lights": 15
+          },
+          {
+            "id": "room:yard",
+            "mainDraws": 308,
+            "totalDraws": 622,
+            "mainTriangles": 202865,
+            "totalTriangles": 404881,
+            "lights": 13
+          },
+          {
+            "id": "room:gate",
+            "mainDraws": 267,
+            "totalDraws": 373,
+            "mainTriangles": 170261,
+            "totalTriangles": 255772,
+            "lights": 13
+          }
+        ],
+        "merged": {
+          "cell": 8,
+          "nodes": 186,
+          "parts": 4121
+        }
+      },
+      "motion": [
+        {
+          "id": "player_start",
+          "turns": [],
+          "runs": []
+        },
+        {
+          "id": "guard_sable",
+          "turns": [
+            {
+              "at": [
+                22.5,
+                10.5
+              ],
+              "deg": -180,
+              "seconds": 2.500261,
+              "clip": "turn_180_R"
+            },
+            {
+              "at": [
+                17.5,
+                9.5
+              ],
+              "deg": -180,
+              "seconds": 2.500261,
+              "clip": "turn_180_R"
+            },
+            {
+              "at": [
+                28.5,
+                5.5
+              ],
+              "deg": -45,
+              "seconds": 1.93256,
+              "clip": "turn_90_R"
+            },
+            {
+              "at": [
+                28.5,
+                5.5
+              ],
+              "deg": -135,
+              "seconds": 1.93741,
+              "clip": "turn_135_R"
+            }
+          ],
+          "runs": [
+            {
+              "length": 7.420575,
+              "seconds": 4.852919,
+              "corners": [
+                {
+                  "at": [
+                    22.5,
+                    8.5
+                  ],
+                  "radius": 0.9,
+                  "deg": 90
+                },
+                {
+                  "at": [
+                    17.5,
+                    8.5
+                  ],
+                  "radius": 0.45,
+                  "deg": 90
+                }
+              ],
+              "stop": {
+                "clip": "walk_guard_stop_R",
+                "fromMetres": 7.035573
+              }
+            },
+            {
+              "length": 13.010773,
+              "seconds": 7.835117,
+              "corners": [
+                {
+                  "at": [
+                    17.5,
+                    8.5
+                  ],
+                  "radius": 0.45,
+                  "deg": 90
+                },
+                {
+                  "at": [
+                    25.5,
+                    8.5
+                  ],
+                  "radius": 0.9,
+                  "deg": 45
+                }
+              ],
+              "stop": {
+                "clip": "walk_guard_stop_R",
+                "fromMetres": 12.625771
+              }
+            },
+            {
+              "length": 9.126462,
+              "seconds": 5.292449,
+              "corners": [
+                {
+                  "at": [
+                    26.5,
+                    7.5
+                  ],
+                  "radius": 0.9,
+                  "deg": 45
+                },
+                {
+                  "at": [
+                    23.5,
+                    7.5
+                  ],
+                  "radius": 0.9,
+                  "deg": 45
+                },
+                {
+                  "at": [
+                    22.5,
+                    8.5
+                  ],
+                  "radius": 0.9,
+                  "deg": 45
+                }
+              ],
+              "stop": {
+                "clip": "walk_guard_stop_R",
+                "fromMetres": 8.74146
+              }
+            }
+          ],
+          "footLock": {
+            "frames": 1325
+          }
+        },
+        {
+          "id": "guard_teague",
+          "turns": [
+            {
+              "at": [
+                12.5,
+                11.5
+              ],
+              "deg": -45,
+              "seconds": 1.93256,
+              "clip": "turn_90_R"
+            },
+            {
+              "at": [
+                12.5,
+                11.5
+              ],
+              "deg": -180,
+              "seconds": 2.500261,
+              "clip": "turn_180_R"
+            }
+          ],
+          "runs": [
+            {
+              "length": 33.045065,
+              "seconds": 18.049036,
+              "corners": [
+                {
+                  "at": [
+                    12.5,
+                    4.5
+                  ],
+                  "radius": 0.9,
+                  "deg": 90
+                },
+                {
+                  "at": [
+                    1.5,
+                    4.5
+                  ],
+                  "radius": 0.9,
+                  "deg": 90
+                },
+                {
+                  "at": [
+                    1.5,
+                    8.5
+                  ],
+                  "radius": 0.9,
+                  "deg": 90
+                },
+                {
+                  "at": [
+                    9.5,
+                    8.5
+                  ],
+                  "radius": 0.9,
+                  "deg": 45
+                }
+              ],
+              "stop": {
+                "clip": "walk_guard_stop_R",
+                "fromMetres": 32.660063
+              }
+            }
+          ],
+          "footLock": {
+            "frames": 1400
+          }
+        },
+        {
+          "id": "guard_lowell",
+          "turns": [],
+          "runs": []
+        },
+        {
+          "id": "civ_driver",
+          "turns": [],
+          "runs": []
+        }
+      ],
+      "lint": [
+        "door door_vault: its front faces away from the game camera, so the camera reads only the cues on its back and top (A3-8)",
+        "budget (views: report): viewMainDraws 386 > 250 (view room:desk); viewTotalDraws 678 > 600 (view room:desk); viewMainTriangles 240,836 > 150,000 (view room:desk); viewTotalTriangles 442,865 > 400,000 (view room:desk); viewLights 16 > 8 (view room:mouth)"
+      ],
+      "uses": {
+        "assets": [
+          "cabinet.hide",
+          "chair.basic",
+          "console.override",
+          "crate.small",
+          "desk.basic",
+          "desk.security",
+          "dock.plate",
+          "document.basic",
+          "door.basic",
+          "door.vault",
+          "dress.binder.row",
+          "dress.board.notice",
+          "dress.box.archive",
+          "dress.box.stack",
+          "dress.cable.run",
+          "dress.clock.wall",
+          "dress.extinguisher",
+          "dress.lamp.desk",
+          "dress.mug",
+          "dress.paper.stack",
+          "dress.plant.small",
+          "dress.vent.wall",
+          "exit.street",
+          "floor.corridor",
+          "floor.lounge",
+          "floor.office",
+          "floor.stacks",
+          "floor.stairwell",
+          "floor.vault",
+          "floor.yard",
+          "fuse.box",
+          "gate.chain",
+          "ground.apron",
+          "lift.basic",
+          "locker.hide",
+          "locker.row",
+          "locker.taped",
+          "marking.bays",
+          "note.readable",
+          "partition.mesh",
+          "pickup.can",
+          "pickup.coin",
+          "shelf.tall",
+          "shutter.roll",
+          "van.doors",
+          "vehicle.van",
+          "vending.machine",
+          "wall.corner",
+          "wall.end",
+          "wall.glass",
+          "wall.straight",
+          "wall.t"
+        ],
+        "vfx": [
+          "cone.torch.beam",
+          "cone.view.guard",
+          "glow.exit",
+          "marker.objective",
+          "pool.light.warm"
+        ],
+        "characters": [
+          "civilian.basic",
+          "guard.basic",
+          "player.basic"
+        ],
+        "clips": [
+          "crouch_idle",
+          "hand_belt_L",
+          "hold_strap_L",
+          "hold_torch_R",
+          "idle",
+          "look_around",
+          "walk_guard",
+          "walk_guard_stop_L",
+          "walk_guard_stop_R"
+        ]
+      },
+      "inputs": {
+        "engine/gltf.mjs": "a79d77983452a88bbe8d37177b7ea9071dd90c4902bc82d6df1032fea99f56bc",
+        "engine/scene-ao.mjs": "38e45440e745e8c8f1c4a3a5f226e28e9a36f0fe196c19d361c35da456a9bc5c",
+        "engine/scene-budget.mjs": "f346f2d4f3c968dbf022ef59afc51bb3529bfbe9f273461b8cfc2738bf3c45e4",
+        "engine/scene-cli.mjs": "b2db59dfeb5e414633de1893aa59be4b1a860e6775d0589c4c977b3b0091a95a",
+        "lights/night.json": "8f9ff499e20e049eeb528cd5031ee4f5293dbb083adfc224a293cd413d0079ed",
+        "out/anim/humanoid-v2.glb": "67939cb0a9433e2ca0142b7c1b001da556fca617e840ca00bb6da4fa3d045a2d",
+        "out/cabinet.hide.glb": "31919a30dfab00f104318c11ac60f82839443622673118e3d2efdaf56cafae6d",
+        "out/chair.basic.glb": "36f6ed34a506d2033afd05fbc492df2c46dd9e4ffe1eb0db949e0b7769e0fd51",
+        "out/civilian.basic.glb": "51793102f417838dcfe33bfa25dead2a9b1e709b956643bca14bc04a98492e52",
+        "out/console.override.glb": "ca3ab5070dac097b8dd4984a36faaaac12bdff88e4698e2631215fe9668831ac",
+        "out/crate.small.glb": "8ccf023c4b851671fcfef763f9df9b9a9429f34b6a40d73efc3ab1f13a5706d4",
+        "out/desk.basic.glb": "7e75c4602b393328dbfab8d437aa71ae3bd2338eb1573cb2496e844a716ddaf7",
+        "out/desk.security.glb": "5d204b9a4b50c725d837d502820b0acbeb7a73e94b7deb2448afa149cf548ad6",
+        "out/dock.plate.glb": "832b0a2c14fa40bbec2d0c8048465fc3a1d3376c5225dc12048195b72e5cd6d9",
+        "out/document.basic.glb": "35cf7ef1834e151d4e529bbcea082acc17c678cb2466198d811b3bda687acf57",
+        "out/door.basic.glb": "1992b8efa60a10061e11417774916b8dc12538bc0210e13d6d8d84ce2c254c36",
+        "out/door.vault.glb": "26d777c02ba845710b1c7b71e1d96015d862b71246d26f0691b219a21f010d28",
+        "out/dress.binder.row.glb": "1b50d72143fda48c3a83b6b173bfeaed4823abddb0fbbc18bbd9728b3b3e80ea",
+        "out/dress.board.notice.glb": "f1ab3e7d665938a5460e15cc79a02c30b7c0eec2e1a515e70f9d4acf41d67e3a",
+        "out/dress.box.archive.glb": "0f6311d6aa851b8cc6a38a8b901f99f267ef588c9210bde68c9c3f90b2a7185d",
+        "out/dress.box.stack.glb": "b2c1af99bed1fa07f524c9390153104452468ad1a2c0e41f591738e6bb4ad4a3",
+        "out/dress.cable.run.glb": "2fa3efd5551a0164e98e2856ce6153ab5c54aa07565ad98a6f83a50ddd10b77f",
+        "out/dress.clock.wall.glb": "4df66295459080bb5c7d7758f01329aaacfb3d968ea1ca9116db8d31a8a31883",
+        "out/dress.extinguisher.glb": "8e134a985980ebb0e159cc9b12c216eb6d23c1a533ab953f355dece5d28ecf11",
+        "out/dress.lamp.desk.glb": "3db20f53da98d0a51a2ace6c4fef82c679ffa1474eb6d2ff19442c23b8c8148f",
+        "out/dress.mug.glb": "23ed3692069e152b9428567a48f92087847a7ea349f449040b08c0ebd11fc549",
+        "out/dress.paper.stack.glb": "e808c57c0a0d7499add9eb3c2dbf45be3aa1e4bc788cb4e7334ca86646052831",
+        "out/dress.plant.small.glb": "a129a6a1ebd2afa6f19cdd99944c96fc4cc363fff064a64d86d9d473f32aea6e",
+        "out/dress.vent.wall.glb": "c74256c6d5e4f4ad712d513683756bdc0c3b758125882f7f1fc21bb5caed6ffc",
+        "out/exit.street.glb": "bd29c790b51c4f79276c1eb5dadd10d0456f0730c77beaea17b296e21660a7cf",
+        "out/floor.corridor.glb": "61d0b69227b20ea033a7704c42f682c5f53a26c94bbab77616675266bee83074",
+        "out/floor.lounge.glb": "57232af69141a0383a53ad94f0cfe95dea8d8b16bd62365f9294fa582c741371",
+        "out/floor.office.glb": "a8592c22a5beba999bfea5f174ba072e24f239bc751f8745fffab33da5fcfe69",
+        "out/floor.stacks.glb": "3bbdfda2317b40f3a9393cfa39138840f608634e65cf63687697406cdf6d16d1",
+        "out/floor.stairwell.glb": "7f27d4d30cff787572df773125ec9bcfa82f6b3d2908568062500aed01a18578",
+        "out/floor.vault.glb": "6d6e4ffe064d47df22912c7a2fc8b6fd13f855138d3c2dd244ab2a46a1105009",
+        "out/floor.yard.glb": "2bee9e12f7d023ce354ad19e9a4276c16e25fb534a735824e99a3ac020ff8910",
+        "out/fuse.box.glb": "a4e0a5c01d8a504e7d40daa3ecf423bae35c37f87cd06f158ea4970152863499",
+        "out/gate.chain.glb": "6c692ce07487c2c4b648ada85b4b97c39093b40318e7c5ab0727b44f5b9c12a5",
+        "out/ground.apron.glb": "120cdb6077307b10347d5fb5e44b1bff779fe31a3d438bad0e640dc573d0d93d",
+        "out/guard.basic.glb": "cd2b871b9d78ce8dfc33379b2cfbe8b7133f57b14a6ce27d9ab83082404af35f",
+        "out/lift.basic.glb": "a1321293a7a7a058a50dd1b676fb4f4104d7c8d0201228386513886a5ce6f82c",
+        "out/locker.hide.glb": "a1d8c01d0bdad61091a4dda81a6e37735e2be36f71813c7c437e9eee6889a999",
+        "out/locker.row.glb": "8b6b7b7b2e234ac009da9be8137c1e5e137e9cebb5c0a3336745297ff234e51e",
+        "out/locker.taped.glb": "103293b93f53b6e6bec1447a4dccf6ad399965b12979948bb70b8224acb0a276",
+        "out/manifest.json": "a9b9fb72517522af2581a258b370fb83f534bf491421854ab902273241b96818",
+        "out/marking.bays.glb": "fc834fcaa043222a952eb0362c7a6b4e0ef27df65b60b906d2efae8565c4faa6",
+        "out/note.readable.glb": "db87990c0c3d60dbcadd925a0954ea37cc67464a2d43941fa0b85efc5f6d0b01",
+        "out/partition.mesh.glb": "72ea02ba04563b383e23eb2a514da938c69e32ca094d231fe87059b97927e353",
+        "out/pickup.can.glb": "ca3b1245fd9b258dcdf61d6c3f56acdfdee8b736e665669078707dfebbb0f053",
+        "out/pickup.coin.glb": "ba5ee2ea35e1872e96767f6da5a7fcdfe06a76a1468f43b7a37571695ae23767",
+        "out/player.basic.glb": "007d9c15f291bea411df463677f4d955ec932ade8e5b3c1f29acd56050225eb1",
+        "out/shelf.tall.glb": "b5e9b72686136bfb408f27b29c11ac6391519edf59867d6e22228ce05b340ab0",
+        "out/shutter.roll.glb": "db77c0921a55d646806f51591bfad31e220b080bd59d37814248117a6bd14bd2",
+        "out/van.doors.glb": "1347968041d9b4bda28b61c60eb8cac121d0300c80280502af7b3db1dd4ba1e7",
+        "out/vehicle.van.glb": "8d176876575ce25db1af48075dabdea54003a6bd280dc199156d5014662c18c3",
+        "out/vending.machine.glb": "8f47e88a5c823df7781b9d882f24db248e0707fb745d7f629548fbaae12c5f37",
+        "out/vfx-manifest.json": "bdd1fdda45d4c6ba7251f6622ad6079a3016828b7ead67272c070b7be5513d9a",
+        "out/vfx/cone.torch.beam.glb": "15f511a8be3ae514e7fff1dc1b959e49e9b60e12eba2f8f88d864cd8c44a39a0",
+        "out/vfx/cone.view.guard.glb": "1208b59ed0556471b4fa19c011027058daa208088d3db51d70a79a315a02726f",
+        "out/vfx/glow.exit.glb": "a7ae6c0444dd11c1c86fac8854e806f3d963491c9d2184984560e822b8b5b03b",
+        "out/vfx/marker.objective.glb": "42e70879b4bfe88bf85ba276f395dcb5591bf84b77f31240689037683be1d43a",
+        "out/vfx/pool.light.warm.glb": "bea079a2e82e76fc53e1ba4eb38fcc14d6d9ef93ae4383f54d1c217c301dd1d2",
+        "out/wall.corner.glb": "3b417756ad3259435b77d49708c01d2dfe6522640804252a6622b00ce6599bc3",
+        "out/wall.end.glb": "5779fe113bc290f822b5bc56dfe83770b9047047134e21ab5707aff2aaa671c1",
+        "out/wall.glass.glb": "3a02d228b756b501af5159774717a6670189ef3fac2651e5ca046c11f6291cd4",
+        "out/wall.straight.glb": "f96060858b919e2015bd226468ebcf53f2d0ee86624a800619babe1bc837391f",
+        "out/wall.t.glb": "fbc92c37896f9b2329875d7cf5760ad9c807c58a53b7da8fac69f5d080f6ce53",
+        "palettes/llm-stealth.json": "f4322e3b685fe24c9a4593a151fbf9b2133bb85e06a1bfe10d34ebc831367d49",
+        "scenes/mapping/map-mapping.json": "2bd1e6a7b1fc6c71dafd8d79b7dca379b46e715c52da7b624c4fb20d1fe19080",
+        "scenes/records-vault-full.json": "29d910c78db68851e3fe821a8214e92d6633f7cb71c6fca413c4fe14495f34b9",
+        "schema/scene.schema.json": "48f9289ff45f81482b0a78c8c4037c594666a07f3d0161800fbac7895b59381c",
+        "tools/map-to-scene.mjs": "3914902b064503ec41ec64c2001095be1af69653609973f4b14f107eae5087b1",
+        "validate/gltf-validate.mjs": "b8058242d0b6b3a77f2d9203b2510952728183075c61cba9b13903c6be6a49a6"
+      },
+      "lighting": {
+        "preset": "night",
+        "lightsVersion": 2,
+        "name": "night",
+        "units": {
+          "point": "cd",
+          "spot": "cd",
+          "directional": "lx",
+          "ambient": "lx",
+          "emissiveScale": "multiplier on glTF emissiveFactor"
+        },
+        "background": "#0b0e14",
+        "toneMapping": "aces-filmic",
+        "exposure": 1,
+        "emissiveScale": 1,
+        "post": {
+          "bloom": {
+            "threshold": 0.8,
+            "strength": 0.6,
+            "radius": 1,
+            "default": false,
+            "note": "Emissives over the threshold glow (viewer/scene-post.js). Off by default: a full-HD frame on SwiftShader pays far more than 1 ms for it; turn it on where the GPU has room."
+          }
+        },
+        "ambient": {
+          "sky": "#8fa6c8",
+          "ground": "#151a22",
+          "illuminance": 6,
+          "note": "Hemisphere fill. Core glTF and KHR_lights_punctual have no ambient light, so it travels in the scene's extras; an engine sets its environment or ambient colour from it."
+        }
+      }
+    },
+    {
+      "id": "records-vault-night",
+      "label": "Records Vault at night: the east end of the c1-l3 basement. Vault corridor, the supervisor's cage office, the dark service passage, the anteroom with the time-lock vault door, and the vault with its stacks and server racks. One guard patrols the corridor to the anteroom with a torch; an archivist works late at the cage desk; the player crouches by the hiding locker.",
+      "file": "scenes/records-vault-night.gltf",
+      "sha256": "42e66480fe7a8001428d7c785efbc575ca6e3a4f2de913f45804df194e28510d",
+      "bytes": 3146708,
+      "triangles": 55851,
+      "nodes": 481,
+      "meshes": 119,
+      "materials": 47,
+      "lights": [
+        {
+          "name": "moon",
+          "type": "directional",
+          "intensity": 0.8,
+          "unit": "lx",
+          "castShadow": true
+        },
+        {
+          "name": "lamp_corridor",
+          "type": "point",
+          "intensity": 36,
+          "unit": "cd",
+          "castShadow": false
+        },
+        {
+          "name": "lamp_ante",
+          "type": "point",
+          "intensity": 42,
+          "unit": "cd",
+          "castShadow": false
+        },
+        {
+          "name": "lamp_cage",
+          "type": "point",
+          "intensity": 48,
+          "unit": "cd",
+          "castShadow": false
+        },
+        {
+          "name": "torch_sable",
+          "type": "spot",
+          "intensity": 90,
+          "unit": "cd",
+          "castShadow": true
+        },
+        {
+          "name": "racks_glow",
+          "type": "point",
+          "intensity": 12,
+          "unit": "cd",
+          "castShadow": false
+        },
+        {
+          "name": "objective_glow",
+          "type": "point",
+          "intensity": 3,
+          "unit": "cd",
+          "castShadow": false
+        },
+        {
+          "name": "vault_fill",
+          "type": "point",
+          "intensity": 8,
+          "unit": "cd",
+          "castShadow": false
+        }
+      ],
+      "cameras": [
+        "game",
+        "close"
+      ],
+      "defaultCamera": "game",
+      "animation": {
+        "name": "records_vault_night",
+        "duration": 17.966666666666665,
+        "channels": 133
+      },
+      "characters": [
+        {
+          "id": "guard_sable",
+          "character": "guard.basic",
+          "clips": [
+            "hold_torch_R",
+            "hand_belt_L",
+            "walk_guard",
+            "idle",
+            "turn_180",
+            "walk_guard_stop_L",
+            "look_around",
+            "turn_90_R"
+          ],
+          "rate": 1
+        },
+        {
+          "id": "archivist",
+          "character": "civilian.basic",
+          "clips": [
+            "hold_strap_L",
+            "idle"
+          ],
+          "rate": null
+        },
+        {
+          "id": "player",
+          "character": "player.basic",
+          "clips": [
+            "crouch_idle"
+          ],
+          "rate": null
+        }
+      ],
+      "instances": 177,
+      "extensionsUsed": [
+        "KHR_lights_punctual"
+      ],
+      "rooms": [
+        "passage",
+        "corridor",
+        "cage",
+        "anteroom",
+        "vault"
+      ],
+      "focus": "anteroom",
+      "budget": {
+        "figures": {
+          "mainDraws": 184,
+          "totalDraws": 338,
+          "mainTriangles": 55851,
+          "totalTriangles": 98848,
+          "materials": 47,
+          "shadowLights": 2,
+          "shadowPasses": 2,
+          "lights": 6,
+          "viewMainDraws": 184,
+          "viewTotalDraws": 338,
+          "viewMainTriangles": 55851,
+          "viewTotalTriangles": 98848,
+          "viewLights": 6
+        },
+        "limits": {
+          "tier": "room",
+          "views": "enforce",
+          "mainDraws": 250,
+          "totalDraws": 600,
+          "mainTriangles": 150000,
+          "totalTriangles": 400000,
+          "materials": 48,
+          "shadowLights": 2,
+          "shadowPasses": 8,
+          "lights": 8,
+          "viewLights": 8,
+          "viewMainDraws": 250,
+          "viewTotalDraws": 600,
+          "viewMainTriangles": 150000,
+          "viewTotalTriangles": 400000
+        },
+        "shadowPasses": [
+          {
+            "name": "torch_sable",
+            "type": "spot",
+            "draws": 15,
+            "triangles": 4540
+          },
+          {
+            "name": "moon",
+            "type": "directional",
+            "draws": 139,
+            "triangles": 38457
+          }
+        ],
+        "views": [
+          {
+            "id": "game",
+            "mainDraws": 184,
+            "totalDraws": 338,
+            "mainTriangles": 55851,
+            "totalTriangles": 98848,
+            "lights": 6
+          },
+          {
+            "id": "room:passage",
+            "mainDraws": 184,
+            "totalDraws": 337,
+            "mainTriangles": 55851,
+            "totalTriangles": 98320,
+            "lights": 6
+          },
+          {
+            "id": "room:corridor",
+            "mainDraws": 184,
+            "totalDraws": 335,
+            "mainTriangles": 55851,
+            "totalTriangles": 98758,
+            "lights": 6
+          },
+          {
+            "id": "room:cage",
+            "mainDraws": 176,
+            "totalDraws": 322,
+            "mainTriangles": 55497,
+            "totalTriangles": 95366,
+            "lights": 6
+          },
+          {
+            "id": "room:anteroom",
+            "mainDraws": 184,
+            "totalDraws": 338,
+            "mainTriangles": 55851,
+            "totalTriangles": 98848,
+            "lights": 6
+          },
+          {
+            "id": "room:vault",
+            "mainDraws": 184,
+            "totalDraws": 338,
+            "mainTriangles": 55851,
+            "totalTriangles": 98848,
+            "lights": 6
+          }
+        ],
+        "merged": {
+          "cell": 4,
+          "nodes": 74,
+          "parts": 807
+        }
+      },
+      "motion": [
+        {
+          "id": "guard_sable",
+          "turns": [
+            {
+              "at": [
+                23,
+                8
+              ],
+              "deg": 175.030259,
+              "seconds": 2.562382,
+              "clip": "turn_180"
+            },
+            {
+              "at": [
+                28.5,
+                5.3
+              ],
+              "deg": -64.290046,
+              "seconds": 1.691434,
+              "clip": "turn_90_R"
+            },
+            {
+              "at": [
+                28.5,
+                5.3
+              ],
+              "deg": -111.370622,
+              "seconds": 1.637193,
+              "clip": "turn_90_R"
+            }
+          ],
+          "runs": [
+            {
+              "length": 7.075421,
+              "seconds": 4.19856,
+              "corners": [
+                {
+                  "at": [
+                    27.2,
+                    8
+                  ],
+                  "radius": 0.9,
+                  "deg": 64.290046
+                }
+              ],
+              "stop": {
+                "clip": "walk_guard_stop_L",
+                "fromMetres": 6.56917
+              }
+            },
+            {
+              "length": 6.969795,
+              "seconds": 4.142226,
+              "corners": [
+                {
+                  "at": [
+                    27.6,
+                    7.6
+                  ],
+                  "radius": 0.9,
+                  "deg": 63.659637
+                }
+              ],
+              "stop": {
+                "clip": "walk_guard_stop_L",
+                "fromMetres": 6.463544
+              }
+            }
+          ],
+          "footLock": {
+            "frames": 795
+          }
+        },
+        {
+          "id": "archivist",
+          "turns": [],
+          "runs": []
+        },
+        {
+          "id": "player",
+          "turns": [],
+          "runs": []
+        }
+      ],
+      "lint": [
+        "door door_vault: its front faces away from the game camera, so the camera reads only the cues on its back and top (A3-8)"
+      ],
+      "uses": {
+        "assets": [
+          "cabinet.hide",
+          "chair.basic",
+          "desk.basic",
+          "desk.monitor",
+          "document.basic",
+          "door.basic",
+          "door.vault",
+          "floor.corridor",
+          "floor.lobby",
+          "floor.office",
+          "floor.vault",
+          "locker.hide",
+          "note.readable",
+          "partition.mesh",
+          "server.rack",
+          "shelf.tall",
+          "wall.glass",
+          "wall.straight"
+        ],
+        "vfx": [
+          "cone.torch.beam",
+          "cone.view.guard",
+          "marker.objective",
+          "pool.light.warm"
+        ],
+        "characters": [
+          "civilian.basic",
+          "guard.basic",
+          "player.basic"
+        ],
+        "clips": [
+          "crouch_idle",
+          "hand_belt_L",
+          "hold_strap_L",
+          "hold_torch_R",
+          "idle",
+          "look_around",
+          "walk_guard",
+          "walk_guard_stop_L"
+        ]
+      },
+      "inputs": {
+        "engine/gltf.mjs": "a79d77983452a88bbe8d37177b7ea9071dd90c4902bc82d6df1032fea99f56bc",
+        "engine/scene-ao.mjs": "38e45440e745e8c8f1c4a3a5f226e28e9a36f0fe196c19d361c35da456a9bc5c",
+        "engine/scene-budget.mjs": "f346f2d4f3c968dbf022ef59afc51bb3529bfbe9f273461b8cfc2738bf3c45e4",
+        "engine/scene-cli.mjs": "b2db59dfeb5e414633de1893aa59be4b1a860e6775d0589c4c977b3b0091a95a",
+        "lights/night.json": "8f9ff499e20e049eeb528cd5031ee4f5293dbb083adfc224a293cd413d0079ed",
+        "out/anim/humanoid-v2.glb": "67939cb0a9433e2ca0142b7c1b001da556fca617e840ca00bb6da4fa3d045a2d",
+        "out/cabinet.hide.glb": "31919a30dfab00f104318c11ac60f82839443622673118e3d2efdaf56cafae6d",
+        "out/chair.basic.glb": "36f6ed34a506d2033afd05fbc492df2c46dd9e4ffe1eb0db949e0b7769e0fd51",
+        "out/civilian.basic.glb": "51793102f417838dcfe33bfa25dead2a9b1e709b956643bca14bc04a98492e52",
+        "out/desk.basic.glb": "7e75c4602b393328dbfab8d437aa71ae3bd2338eb1573cb2496e844a716ddaf7",
+        "out/desk.monitor.glb": "3e8cc16aded0f2596416bd43ce5d9e5412f1c900f1a73d4b423d09d93600db2d",
+        "out/document.basic.glb": "35cf7ef1834e151d4e529bbcea082acc17c678cb2466198d811b3bda687acf57",
+        "out/door.basic.glb": "1992b8efa60a10061e11417774916b8dc12538bc0210e13d6d8d84ce2c254c36",
+        "out/door.vault.glb": "26d777c02ba845710b1c7b71e1d96015d862b71246d26f0691b219a21f010d28",
+        "out/floor.corridor.glb": "61d0b69227b20ea033a7704c42f682c5f53a26c94bbab77616675266bee83074",
+        "out/floor.lobby.glb": "268741d80df287910adc8b5a9f71f3114d212398bd4e9651398e54e5682fad45",
+        "out/floor.office.glb": "a8592c22a5beba999bfea5f174ba072e24f239bc751f8745fffab33da5fcfe69",
+        "out/floor.vault.glb": "6d6e4ffe064d47df22912c7a2fc8b6fd13f855138d3c2dd244ab2a46a1105009",
+        "out/guard.basic.glb": "cd2b871b9d78ce8dfc33379b2cfbe8b7133f57b14a6ce27d9ab83082404af35f",
+        "out/locker.hide.glb": "a1d8c01d0bdad61091a4dda81a6e37735e2be36f71813c7c437e9eee6889a999",
+        "out/manifest.json": "a9b9fb72517522af2581a258b370fb83f534bf491421854ab902273241b96818",
+        "out/note.readable.glb": "db87990c0c3d60dbcadd925a0954ea37cc67464a2d43941fa0b85efc5f6d0b01",
+        "out/partition.mesh.glb": "72ea02ba04563b383e23eb2a514da938c69e32ca094d231fe87059b97927e353",
+        "out/player.basic.glb": "007d9c15f291bea411df463677f4d955ec932ade8e5b3c1f29acd56050225eb1",
+        "out/server.rack.glb": "4accd763136a115d654a04db99127b543d19db691b9afdb5464e7db4f816f074",
+        "out/shelf.tall.glb": "b5e9b72686136bfb408f27b29c11ac6391519edf59867d6e22228ce05b340ab0",
+        "out/vfx-manifest.json": "bdd1fdda45d4c6ba7251f6622ad6079a3016828b7ead67272c070b7be5513d9a",
+        "out/vfx/cone.torch.beam.glb": "15f511a8be3ae514e7fff1dc1b959e49e9b60e12eba2f8f88d864cd8c44a39a0",
+        "out/vfx/cone.view.guard.glb": "1208b59ed0556471b4fa19c011027058daa208088d3db51d70a79a315a02726f",
+        "out/vfx/marker.objective.glb": "42e70879b4bfe88bf85ba276f395dcb5591bf84b77f31240689037683be1d43a",
+        "out/vfx/pool.light.warm.glb": "bea079a2e82e76fc53e1ba4eb38fcc14d6d9ef93ae4383f54d1c217c301dd1d2",
+        "out/wall.glass.glb": "3a02d228b756b501af5159774717a6670189ef3fac2651e5ca046c11f6291cd4",
+        "out/wall.straight.glb": "f96060858b919e2015bd226468ebcf53f2d0ee86624a800619babe1bc837391f",
+        "palettes/llm-stealth.json": "f4322e3b685fe24c9a4593a151fbf9b2133bb85e06a1bfe10d34ebc831367d49",
+        "scenes/records-vault-night.json": "d32f753166bb740903d254a583f0d343dc594a6d9371e379af5c76653f8b1681",
+        "schema/scene.schema.json": "48f9289ff45f81482b0a78c8c4037c594666a07f3d0161800fbac7895b59381c",
+        "validate/gltf-validate.mjs": "b8058242d0b6b3a77f2d9203b2510952728183075c61cba9b13903c6be6a49a6"
+      },
+      "lighting": {
+        "preset": "night",
+        "lightsVersion": 2,
+        "name": "night",
+        "units": {
+          "point": "cd",
+          "spot": "cd",
+          "directional": "lx",
+          "ambient": "lx",
+          "emissiveScale": "multiplier on glTF emissiveFactor"
+        },
+        "background": "#0b0e14",
+        "toneMapping": "aces-filmic",
+        "exposure": 1,
+        "emissiveScale": 1,
+        "post": {
+          "bloom": {
+            "threshold": 0.8,
+            "strength": 0.6,
+            "radius": 1,
+            "default": false,
+            "note": "Emissives over the threshold glow (viewer/scene-post.js). Off by default: a full-HD frame on SwiftShader pays far more than 1 ms for it; turn it on where the GPU has room."
+          }
+        },
+        "ambient": {
+          "sky": "#8fa6c8",
+          "ground": "#151a22",
+          "illuminance": 6,
+          "note": "Hemisphere fill. Core glTF and KHR_lights_punctual have no ambient light, so it travels in the scene's extras; an engine sets its environment or ambient colour from it."
+        }
+      }
+    }
+  ]
+}

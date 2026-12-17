@@ -1,0 +1,922 @@
+{
+  "$schema": "../schema/character.schema.json",
+  "kind": "character",
+  "characterVersion": 1,
+  "id": "guard.basic",
+  "label": "Night guard, chunky cartoon build on the Quaternius CC0 base (big head and hands, stocky body): uniform jacket with rose shoulder yoke, trousers, rose peaked cap, rounded boots, torch in the right hand, radio on the belt",
+  "tags": [
+    "character",
+    "guard",
+    "humanoid"
+  ],
+  "palette": "llm-stealth",
+  "style": "lowpoly-flat",
+  "rig": "humanoid-v2",
+  "footprint": {
+    "w": 2.1,
+    "d": 0.84,
+    "h": 1.98
+  },
+  "budget": {
+    "triangles": 4000
+  },
+  "outfit": {
+    "cloth": "char.guard.uniform",
+    "cloth.dark": "char.guard.trousers",
+    "yoke": "char.guard.rose",
+    "crown": "char.guard.rose",
+    "band": "char.guard.brim",
+    "sole": "char.sole",
+    "skin": "skin",
+    "trim": "role.guard",
+    "glove": "char.toon.boot",
+    "boots": "char.toon.boot",
+    "belt": "char.toon.belt",
+    "brows": "hair",
+    "brim": "char.guard.brim",
+    "kit": "plastic.dark",
+    "metal": "steel.edge",
+    "lamp": "lit.torch",
+    "eye": "char.toon.eye",
+    "glint": "char.toon.glint",
+    "mouth": "char.toon.eye"
+  },
+  "base": {
+    "name": "ubc-chunky",
+    "triangles": {
+      "SuperHero_Male": 1700
+    },
+    "slim": {
+      "spine_03": 1.02,
+      "spine_02": 1.28,
+      "spine_01": 1.3,
+      "pelvis": 1.25,
+      "clavicle": 1.08,
+      "upperarm": 1.3,
+      "lowerarm": 1.35,
+      "thigh": 1.24,
+      "calf": 1.31,
+      "neck_01": 1.2
+    },
+    "regions": [
+      {
+        "slot": "skin",
+        "bones": [
+          "head"
+        ]
+      },
+      {
+        "slot": "skin",
+        "bones": [
+          "neck"
+        ]
+      },
+      {
+        "slot": "glove",
+        "bones": [
+          "Hand",
+          "ThumbMetacarpal",
+          "ThumbProximal",
+          "IndexProximal",
+          "IndexIntermediate",
+          "MiddleProximal",
+          "MiddleIntermediate",
+          "RingProximal",
+          "RingIntermediate",
+          "LittleProximal",
+          "LittleIntermediate"
+        ]
+      },
+      {
+        "slot": "boots",
+        "bones": [
+          "Foot"
+        ]
+      },
+      {
+        "slot": "boots",
+        "bones": [
+          "LowerLeg"
+        ],
+        "yMax": 0.26
+      },
+      {
+        "slot": "cloth.dark",
+        "bones": [
+          "UpperLeg",
+          "LowerLeg"
+        ]
+      },
+      {
+        "slot": "cloth.dark",
+        "bones": [
+          "hips"
+        ]
+      },
+      {
+        "slot": "cloth.dark",
+        "bones": [
+          "LowerArm"
+        ],
+        "absXMin": 0.64,
+        "note": "cuffs"
+      },
+      {
+        "slot": "cloth"
+      }
+    ],
+    "clothes": [
+      {
+        "name": "trousers",
+        "slot": "cloth.dark",
+        "offset": 0.016,
+        "hem": 0.004,
+        "smooth": 24,
+        "loosen": [
+          {
+            "at": [
+              0,
+              0.84,
+              0.07
+            ],
+            "radius": 0.13,
+            "offset": 0.04,
+            "note": "bridged crotch: one block, no anatomy"
+          },
+          {
+            "at": [
+              0,
+              0.86,
+              -0.1
+            ],
+            "radius": 0.13,
+            "offset": 0.015,
+            "note": "seat"
+          }
+        ],
+        "covers": [
+          {
+            "bones": [
+              "hips"
+            ],
+            "yMax": 0.99
+          },
+          {
+            "bones": [
+              "UpperLeg"
+            ]
+          },
+          {
+            "bones": [
+              "LowerLeg"
+            ],
+            "yMin": 0.22
+          }
+        ]
+      },
+      {
+        "name": "jacket",
+        "slot": "cloth",
+        "offset": 0.022,
+        "hem": 0.01,
+        "smooth": 36,
+        "regions": [
+          {
+            "slot": "yoke",
+            "bones": [
+              "chest",
+              "Shoulder",
+              "UpperArm",
+              "neck"
+            ],
+            "yMin": 1.425,
+            "absXMax": 0.34,
+            "note": "rose shoulder yoke, cut straight (replaces the plank epaulettes): the role read from above"
+          }
+        ],
+        "loosen": [
+          {
+            "at": [
+              0,
+              1.3,
+              0.14
+            ],
+            "radius": 0.15,
+            "offset": 0.012,
+            "note": "chest"
+          },
+          {
+            "at": [
+              0,
+              1.1,
+              0.13
+            ],
+            "radius": 0.14,
+            "offset": 0.016,
+            "note": "belly"
+          }
+        ],
+        "covers": [
+          {
+            "bones": [
+              "hips"
+            ],
+            "yMin": 0.99
+          },
+          {
+            "bones": [
+              "spine",
+              "chest",
+              "Shoulder"
+            ]
+          },
+          {
+            "bones": [
+              "UpperArm"
+            ]
+          },
+          {
+            "bones": [
+              "LowerArm"
+            ],
+            "absXMax": 0.64
+          }
+        ]
+      }
+    ],
+    "straps": [
+      {
+        "name": "belt",
+        "slot": "belt",
+        "from": [
+          -0.2,
+          0.968,
+          0
+        ],
+        "to": [
+          0.2,
+          0.968,
+          0
+        ],
+        "width": 0.05,
+        "offset": 0.008,
+        "segments": 24,
+        "bones": [
+          "hips"
+        ],
+        "note": "Round the waist just under the jacket hem."
+      }
+    ],
+    "drop": [
+      "Eyes",
+      "Eyebrows"
+    ]
+  },
+  "attachments": [
+    {
+      "name": "boot_l",
+      "bone": "leftFoot",
+      "parts": [
+        {
+          "type": "bevelBox",
+          "size": [
+            0.1,
+            0.026,
+            0.27
+          ],
+          "bevel": 0.012,
+          "bevelSegments": 2,
+          "shading": "smooth",
+          "at": [
+            0,
+            -0.077,
+            0.045
+          ],
+          "slot": "sole"
+        },
+        {
+          "type": "lathe",
+          "axis": "z",
+          "segments": 12,
+          "shading": "smooth",
+          "at": [
+            0,
+            -0.03,
+            0
+          ],
+          "slot": "boots",
+          "profile": [
+            [
+              0,
+              -0.1
+            ],
+            [
+              0.035,
+              -0.098
+            ],
+            [
+              0.055,
+              -0.08
+            ],
+            [
+              0.06,
+              -0.03
+            ],
+            [
+              0.06,
+              0.05
+            ],
+            [
+              0.055,
+              0.12
+            ],
+            [
+              0.04,
+              0.17
+            ],
+            [
+              0.018,
+              0.192
+            ],
+            [
+              0,
+              0.196
+            ]
+          ]
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.06,
+          "height": 0.09,
+          "segments": 12,
+          "shading": "smooth",
+          "at": [
+            0,
+            0.02,
+            -0.012
+          ],
+          "slot": "boots"
+        }
+      ]
+    },
+    {
+      "name": "boot_r",
+      "bone": "rightFoot",
+      "parts": [
+        {
+          "type": "bevelBox",
+          "size": [
+            0.1,
+            0.026,
+            0.27
+          ],
+          "bevel": 0.012,
+          "bevelSegments": 2,
+          "shading": "smooth",
+          "at": [
+            0,
+            -0.077,
+            0.045
+          ],
+          "slot": "sole"
+        },
+        {
+          "type": "lathe",
+          "axis": "z",
+          "segments": 12,
+          "shading": "smooth",
+          "at": [
+            0,
+            -0.03,
+            0
+          ],
+          "slot": "boots",
+          "profile": [
+            [
+              0,
+              -0.1
+            ],
+            [
+              0.035,
+              -0.098
+            ],
+            [
+              0.055,
+              -0.08
+            ],
+            [
+              0.06,
+              -0.03
+            ],
+            [
+              0.06,
+              0.05
+            ],
+            [
+              0.055,
+              0.12
+            ],
+            [
+              0.04,
+              0.17
+            ],
+            [
+              0.018,
+              0.192
+            ],
+            [
+              0,
+              0.196
+            ]
+          ]
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.06,
+          "height": 0.09,
+          "segments": 12,
+          "shading": "smooth",
+          "at": [
+            0,
+            0.02,
+            -0.012
+          ],
+          "slot": "boots"
+        }
+      ]
+    },
+    {
+      "name": "cap",
+      "bone": "head",
+      "parts": [
+        {
+          "type": "lathe",
+          "segments": 16,
+          "shading": "smooth",
+          "at": [
+            0.0,
+            0.2348,
+            0.055
+          ],
+          "slot": "crown",
+          "profile": [
+            [
+              0.207,
+              0.0
+            ],
+            [
+              0.2128,
+              0.0342
+            ],
+            [
+              0.228,
+              0.076
+            ],
+            [
+              0.2432,
+              0.1064
+            ],
+            [
+              0.2356,
+              0.1254
+            ],
+            [
+              0.1976,
+              0.1386
+            ],
+            [
+              0.1046,
+              0.1462
+            ],
+            [
+              0.0,
+              0.1482
+            ]
+          ]
+        },
+        {
+          "type": "lathe",
+          "segments": 16,
+          "shading": "smooth",
+          "at": [
+            0.0,
+            0.212,
+            0.055
+          ],
+          "slot": "band",
+          "profile": [
+            [
+              0.2128,
+              0.0
+            ],
+            [
+              0.2166,
+              0.0304
+            ],
+            [
+              0.2128,
+              0.0608
+            ]
+          ]
+        },
+        {
+          "type": "extrude",
+          "depth": 0.014,
+          "at": [
+            0.0,
+            0.2196,
+            0.2635
+          ],
+          "rot": [
+            100,
+            0,
+            0
+          ],
+          "slot": "brim",
+          "profile": [
+            [
+              -0.19,
+              0.0
+            ],
+            [
+              -0.1786,
+              0.0474
+            ],
+            [
+              -0.1444,
+              0.0912
+            ],
+            [
+              -0.0912,
+              0.1216
+            ],
+            [
+              0.0,
+              0.1368
+            ],
+            [
+              0.0912,
+              0.1216
+            ],
+            [
+              0.1444,
+              0.0912
+            ],
+            [
+              0.1786,
+              0.0474
+            ],
+            [
+              0.19,
+              0.0
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "torch",
+      "bone": "rightHand",
+      "parts": [
+        {
+          "type": "group",
+          "at": [
+            -0.098,
+            -0.045,
+            0
+          ],
+          "slot": "kit",
+          "parts": [
+            {
+              "type": "cylinder",
+              "radius": 0.024,
+              "height": 0.15,
+              "axis": "z",
+              "segments": 10,
+              "shading": "smooth",
+              "at": [
+                0,
+                0,
+                0.01
+              ]
+            },
+            {
+              "type": "cylinder",
+              "radius": 0.04,
+              "height": 0.06,
+              "axis": "z",
+              "segments": 12,
+              "shading": "smooth",
+              "at": [
+                0,
+                0,
+                0.11
+              ]
+            },
+            {
+              "type": "cylinder",
+              "radius": 0.035,
+              "height": 0.006,
+              "axis": "z",
+              "segments": 12,
+              "at": [
+                0,
+                0,
+                0.141
+              ],
+              "slot": "lamp"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "radio",
+      "bone": "hips",
+      "parts": [
+        {
+          "type": "bevelBox",
+          "size": [
+            0.06,
+            0.12,
+            0.085
+          ],
+          "bevel": 0.015,
+          "at": [
+            0.245,
+            0.0,
+            0.0
+          ],
+          "slot": "kit"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.008,
+          "height": 0.08,
+          "segments": 6,
+          "at": [
+            0.245,
+            0.1,
+            -0.025
+          ],
+          "slot": "kit"
+        },
+        {
+          "type": "decal",
+          "size": [
+            0.02,
+            0.02
+          ],
+          "at": [
+            0.245,
+            0.03,
+            0.0436
+          ],
+          "slot": "trim"
+        }
+      ]
+    },
+    {
+      "name": "eyes",
+      "bone": "head",
+      "parts": [
+        {
+          "type": "cylinder",
+          "radius": 0.034,
+          "height": 0.018,
+          "axis": "z",
+          "segments": 12,
+          "shading": "smooth",
+          "at": [
+            0.0734,
+            0.1411,
+            0.219
+          ],
+          "rot": [
+            0,
+            20,
+            0
+          ],
+          "slot": "eye",
+          "mirror": "x"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.01,
+          "height": 0.004,
+          "axis": "z",
+          "segments": 6,
+          "at": [
+            0.0839,
+            0.1542,
+            0.229
+          ],
+          "rot": [
+            0,
+            20,
+            0
+          ],
+          "slot": "glint",
+          "mirror": "x"
+        }
+      ]
+    },
+    {
+      "name": "face",
+      "bone": "head",
+      "parts": [
+        {
+          "type": "lathe",
+          "axis": "z",
+          "segments": 10,
+          "shading": "smooth",
+          "at": [
+            0,
+            0.075,
+            0.214
+          ],
+          "slot": "skin",
+          "profile": [
+            [
+              0,
+              0
+            ],
+            [
+              0.016,
+              0.002
+            ],
+            [
+              0.022,
+              0.01
+            ],
+            [
+              0.02,
+              0.019
+            ],
+            [
+              0.011,
+              0.026
+            ],
+            [
+              0,
+              0.028
+            ]
+          ]
+        },
+        {
+          "type": "box",
+          "size": [
+            0.052,
+            0.008,
+            0.008
+          ],
+          "at": [
+            0,
+            0.008,
+            0.208
+          ],
+          "slot": "mouth"
+        },
+        {
+          "type": "box",
+          "size": [
+            0.05,
+            0.012,
+            0.012
+          ],
+          "at": [
+            0.076,
+            0.198,
+            0.214
+          ],
+          "rot": [
+            0,
+            14,
+            -8
+          ],
+          "slot": "brows",
+          "mirror": "x"
+        }
+      ]
+    }
+  ],
+  "sockets": [
+    {
+      "name": "torch_grip",
+      "bone": "rightHand",
+      "at": [
+        -0.098,
+        -0.045,
+        0
+      ],
+      "note": "Right-hand grip point inside the fist; +Z runs along the torch, out of the thumb side."
+    },
+    {
+      "name": "torch_beam",
+      "bone": "rightHand",
+      "at": [
+        -0.098,
+        -0.045,
+        0.145
+      ],
+      "note": "Torch lens; +Z is the beam. Hang the light cone here. Play hold_torch_R over the base clip to aim it ahead and down."
+    },
+    {
+      "name": "hand_l",
+      "bone": "leftHand",
+      "at": [
+        0.09,
+        0,
+        0.01
+      ],
+      "note": "Free hand: clipboard, keys, snack."
+    },
+    {
+      "name": "head_top",
+      "bone": "head",
+      "at": [
+        0.0,
+        0.4529,
+        0.0524
+      ],
+      "rot": [
+        -90,
+        0,
+        0
+      ],
+      "note": "Above the cap; +Z points up. Alert icons and speech bubbles."
+    },
+    {
+      "name": "belt_radio",
+      "bone": "hips",
+      "at": [
+        0.245,
+        0,
+        0
+      ],
+      "note": "Radio on the left hip."
+    },
+    {
+      "name": "belt_thumb",
+      "bone": "hips",
+      "at": [
+        0.18,
+        0.02,
+        0.13
+      ],
+      "note": "Belt surface at the front of the left hip (measured on the built body): hand_belt_L puts the left hand's grip point here."
+    },
+    {
+      "name": "torch_carry",
+      "bone": "chest",
+      "at": [
+        -0.1,
+        -0.07,
+        0.26
+      ],
+      "note": "Torch fist at the sternum line, about 25 cm out from the chest: hold_torch_R puts the right hand's grip point here."
+    },
+    {
+      "name": "gaze",
+      "bone": "head",
+      "at": [
+        0.0,
+        0.145,
+        0.131
+      ],
+      "note": "Between the eyes. Hang the view cone here and keep only its yaw (flatten pitch and roll), so the cone turns with the head in look_around and turns."
+    }
+  ],
+  "clips": [
+    "idle",
+    "walk",
+    "sneak",
+    "run",
+    "crouch_idle",
+    "crouch_walk",
+    "look_around",
+    "hold_torch_R",
+    "walk_guard",
+    "hand_belt_L",
+    "walk_cautious",
+    "turn_90_L",
+    "turn_90_R",
+    "turn_180",
+    "turn_180_R",
+    "turn_135_L",
+    "turn_135_R",
+    "walk_guard_stop_L",
+    "walk_guard_stop_R",
+    "walk_cautious_stop_L",
+    "walk_cautious_stop_R",
+    "run_stop_L",
+    "run_stop_R",
+    "listen",
+    "caught",
+    "use_high"
+  ],
+  "collider": {
+    "radius": 0.27,
+    "height": 1.84
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "../schema/style.schema.json",
+  "styleVersion": 1,
+  "name": "chunky",
+  "description": "Default prop and kit style from art round 3 (owner: chunky, KayKit-style cartoon). lowpoly-soft with bigger chamfers, small parts left out and thin slabs thickened, and a softer, simpler baked COLOR_0 gradient (KayKit's one-ramp look: little contact darkening, little jitter). Learned from KayKit City Builder, Dungeon Remastered and Furniture Bits (thick slabs, round chunky edges, one soft gradient, a hero feature per piece) and the Kenney kits (fewer, bigger parts; one accent).",
+  "segments": 10,
+  "bevel": 0.04,
+  "decalOffset": 0.002,
+  "roughness": 0.85,
+  "metallic": 0,
+  "autoBevel": { "max": 0.05, "ratio": 0.22, "min": 0.008 },
+  "bevelNormals": "weighted",
+  "chunk": { "dropBelow": 0.035, "minThickness": 0.03, "thinFrom": 0.011 },
+  "shade": {
+    "gradient": [0.72, 1.0],
+    "shadeTint": [0.94, 0.96, 1.0],
+    "lightTint": [1.0, 0.98, 0.95],
+    "contact": 0.78,
+    "contactReach": 0.12,
+    "touch": 0.9,
+    "touchReach": 0.012,
+    "jitter": 0.04,
+    "edge": 1.12,
+    "wall": { "peak": 0.935, "top": 0.84 }
+  },
+  "budgets": { "kit": 1300, "item": 300, "prop": 3200, "structure": 3000, "vehicle": 3000 }
+}

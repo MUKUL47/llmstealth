@@ -1,0 +1,18 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "dress.mug",
+  "label": "Mug: a fat cylinder with a ring handle. Desk scatter.",
+  "tags": ["dressing", "desk", "mug"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "item",
+  "snap": { "grid": 1, "pivot": "tile" },
+  "footprint": { "w": 0.2, "d": 0.12, "h": 0.12 },
+  "budget": { "triangles": 200 },
+  "parts": [
+    { "name": "body", "type": "cylinder", "radius": 0.05, "height": 0.11, "bevel": 0.012, "bevelSegments": 2, "segments": 10, "at": [0, 0.055, 0], "slot": "clay" },
+    { "name": "coffee", "type": "decal", "shape": "circle", "segments": 10, "size": [0.08, 0.08], "at": [0, 0.111, 0], "rot": [-90, 0, 0], "slot": "putty.dark" },
+    { "name": "handle", "type": "torus", "radius": 0.028, "tube": 0.011, "segments": 8, "tubeSegments": 4, "axis": "z", "at": [0.06, 0.06, 0], "slot": "clay" }
+  ]
+}

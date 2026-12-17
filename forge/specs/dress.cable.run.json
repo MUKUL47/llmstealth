@@ -1,0 +1,17 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "dress.cable.run",
+  "label": "Floor cable run: two fat cables under a taped cover strip, 1 m. Floor scatter along walls.",
+  "tags": ["dressing", "ground", "cable"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "item",
+  "snap": { "grid": 1, "pivot": "tile" },
+  "footprint": { "w": 1, "d": 0.16, "h": 0.04 },
+  "budget": { "triangles": 80 },
+  "parts": [
+    { "name": "cover", "type": "bevelBox", "size": [0.96, 0.025, 0.12], "bevel": 0.01, "at": [0, 0.0125, 0], "slot": "plastic.dark", "chunk": false },
+    { "name": "stripe", "type": "decal", "size": [0.9, 0.03], "at": [0, 0.026, 0], "rot": [-90, 0, 0], "slot": "cable.amber" }
+  ]
+}

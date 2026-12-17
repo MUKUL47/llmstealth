@@ -1,0 +1,326 @@
+# asset-forge decisions
+
+Written by the main agent only. Newest at the bottom.
+
+- 2026-12-17: separate repo, engine-agnostic. Versioned JSON specs with published schemas; a pure-JS core and its own glTF 2.0 writer (core features only: metres, +Y up, +Z front, origin at the footprint's floor centre); Three.js only in the swappable preview renderer; an engine-neutral manifest; palettes and styles as data; validation with Node built-ins and an independent .glb reader.
+- 2026-12-17: spec version 2 adds a detail level, smooth/flat shading with a crease angle, fillets, lathe, sweep, along-curve arrays and round decals. Version 1 outputs stay byte-identical. High-poly examples: server.rack.hi (19,468 tris), chair.office.hi (18,380).
+- 2026-12-17 (owner): scope is the built scope first (what the 4 playable Ghost Ledger levels use: about 16 characters, 40 prop kinds, 8 room kits, 80 clips), then the full campaign if time allows. Forge models replace the boxes and capsules in the game's playable isometric view as they're made. At most 3 heavy agents at a time. Characters and rigs go through a Blender backend (the owner installs Blender), run headless on the CPU. Critic loops run repeatedly, as they did for the game, with demos in the hub artifact from time to time.
+- Hub note: the artifact server doesn't serve .glb, so the hub copy of out/ wraps each model as base64 JSON (<id>.glb.json), and the hub viewer decodes it.
+- 2026-12-17: Blender 5.3.1 installed by the owner (snap). It runs headless (blender -b) with glTF export available, on the CPU only. The Blender backend is next, for characters and rigs: segmented stylised humans, one shared skeleton, code-made idle, walk, sneak and crouch clips.
+- 2026-12-17 (owner): the forge comes first. The game moves from 2D to 3D isometric only once all assets work as expected. Game fixers are paused until then; the extra agents work on the forge only. The isometric view work (forge models in the game's iso renderer) continues as the bridge for that move.
+- 2026-12-17 (owner): research, don't invent. When an agent is unsure of a technique (animation, rigs, shading, physics), it uses real online references. A reference library lives in references/ (built by a research agent), and each agent cites its sources.
+- 2026-12-17, tech critic round 1: 6/10. Applied: movable parts become pivot child nodes with a manifest state table (no per-state file copies); bones use VRM 1.0 humanoid names with a T-pose reference; clips carry no game units, and the torch hold is an overlay rather than baked in; no dots or spaces in names; validators move into the build (inside-out, degenerate and budget checks with a hard ceiling); Khronos-style validation rules; input hashes and a lockfile; a Blender import smoke test.
+- 2026-12-17, VFX module: 13 effects, each a core-glTF mesh (one node per layer, emissive colour, BLEND alpha, fades in COLOR_0 vertex alpha) plus out/vfx-manifest.json for what glTF can't hold (duration, curves, colour over life, particles, game inputs, colour-blind sets, reduced motion). The contract: mesh plus manifest params is the whole effect. Opaque VFX must write depth. Parameter names follow Unity and Godot particle modules. Props still use no vertex colours.
+- 2026-12-17, the reference library (references/, 7 topics with sourced rules) is adopted:
+  - palette sRGB converted to linear, with metallicFactor 0 always;
+  - T-pose rest with VRM 1.0 names and a separate root bone;
+  - skins: at most 4 influences, no bone scale, translation only on root and hips;
+  - clips at natural reference speeds (sneak about 0.5 m/s, plus a jog at about 1.4) played at 0.8-1.25x, with the game mapping kept out of the forge;
+  - paired clips share frame 0, with the victim's root as the origin;
+  - attach points are socket_<name> nodes;
+  - collision shapes go in a sidecar file with OMI-style names, because glTF physics extensions are still drafts.
+- 2026-12-17 (owner OK): real animation data. CC0 libraries (Quaternius Universal Animation Library, KayKit) and the CMU mocap database (BVH, free for any use) are downloaded into sources/ with their licences, then retargeted in headless Blender onto the VRM T-pose rig. Baked clips carry provenance. Never Mixamo, AMASS or SMPL.
+- 2026-12-17, built-scope props: 69 assets (44 props, 23 room-kit pieces, 2 hi-poly) cover every id the 4 maps place except the characters and the editor marker.
+  - Movable parts are pivot child nodes with a manifest state table; `variantOf` is only for real shape changes.
+  - Names use `_`; materials carry `extras.slot`.
+  - Collision goes in per-asset `<id>.physics.json` (OMI shape names).
+  - Triangle budgets per class: kit 300, item 200, prop 800, structure 1500, vehicle 1500, hero 20000.
+  - Walls are real scale (2.8 m); the game's isometric view squashes height to 0.6.
+  - The wall kit follows Ian London's modular-kit rules (centred origins, 0.125 m walls, dedicated corners).
+- 2026-12-17, iso view v2 (in the game, the bridge for the move):
+  - post pass: SSAO, bloom, outlines, fog, ACES, colour grade;
+  - 5 forge models mapped via forge-map.json;
+  - drops to low quality automatically under 55 fps, because the 780M can't hold 60 on high.
+  - On the hub, models load from base64 .glb.json wrappers.
+- 2026-12-17, core fixer round 1:
+  - checks run in the build: inside-out parts, degenerate geometry, a 200k hard ceiling, class caps, footprint;
+  - Khronos-style validation rules in pure Node, run on every build;
+  - forge.lock.json pins input and output hashes and the Blender version (`npm run lock` after any deliberate rebuild);
+  - a Blender import smoke test (83/83 clean);
+  - CLI exit codes: 0 built, 1 refused, 2 usage or drift;
+  - validator warnings fail tests;
+  - PENDING: VFX dotted names, and the guard's skinned mesh not at the root.
+- 2026-12-17, first character, guard.basic, built through Blender:
+  - 18-bone VRM 1.0 rig plus `root`, in a T-pose facing +Z;
+  - rigid parts, each bound 100% to one bone; 1,314 triangles against a budget of 2,500;
+  - one shared clip file per rig (out/anim/humanoid-v1.glb);
+  - clips in m/s only: walk 1.3, sneak 0.5, jog 1.4, run 3.0, crouch_walk 0.3125;
+  - the torch hold is an overlay clip on the right arm only;
+  - 0 mm foot slide, checked with independent forward kinematics;
+  - byte-identical across Blender runs, after rounding Blender's float noise;
+  - the game's speeds map in targets/ghost-ledger-characters.json.
+- 2026-12-17, sneak speed: the game sneaks at 0.94 m/s and the reference sneak is 0.5. Following the recommendation to keep the game frozen, the forge adds a `sneak_fast` clip authored at about 0.94 m/s (a stylised fast sneak), and the plain sneak stays at the reference speed.
+- 2026-12-17 (owner OK): character bodies move to artist-made CC0 bodies (Quaternius base characters; KayKit as fallback), retargeted in Blender onto our humanoid-v1 rig. Our rig, clips and checks stay the truth. Guard, civilian and player come from one base, and the box guard is kept for comparison.
+- 2026-12-17, art critic round 1 scored 5/10. The set is coherent, but it isn't built for a 35° camera at night with cut walls. Applied, following the critic's recommendations:
+  - a signal layer: interactable class colours from art-direction.md, a badge visible from above, a minimum pickup read size, distinct hide-spot silhouettes;
+  - a brightness fix with a contrast check: dark wall faces with a light top band, distinct floors, light edges, metallic 0 everywhere;
+  - a cut-ready kit: a hideable upper node with a dark cut cap, ceiling lamps hidden in the iso view in favour of a floor light pool, floor badges for wall controls;
+  - door locked and propped states;
+  - a repeatable readability room (`npm run readability`).
+- 2026-12-17, real animation data:
+  - Downloaded about 105 MB into sources/: Quaternius UAL (CC0, 42 clips), KayKit 1.1 (CC0, 131 clips) and 48 CMU BVH takes (free for all uses; no reselling the raw data; credit line kept).
+  - Real coverage of the game's 85 clips: 31% direct, 60% counting near matches. For the stealth-specific clips it is 17% direct, 48% with near matches.
+  - 19 clips are retargeted into clips-imported/ by copying each bone's world rotation relative to the T-pose and locking planted feet with IK, giving 0 mm slide.
+  - Gaps that have to be made by hand: stand/crouch transitions, peek and cover, hiding in and out, paired takedowns, the body drag.
+  - KayKit's chibi proportions only suit idle and pickup.
+- 2026-12-17, animation critic round 1 scored 5/10.
+  - True game speeds (256 units per tile, 20 ticks a second): walk 2.81, sneak 2.34, run 3.44, crouch 0.78; guard walk 1.875, guard cautious and body drag 0.94 m/s. The earlier 32 units-per-metre assumption was wrong by 2.5x, which replaces the sneak_fast note above.
+  - Applied, following the critic's recommendations: world scale 1.25 m per tile; the player's sneak is a fast, quiet stride at the game's speed; the targets are generated from the game config behind a speed-band test; mocap is the base for locomotion; a secondary-motion pass on the procedural clips; role gait signatures and height tiers; a torch carry based on Quaternius Idle_Torch_Loop; engine mapping kits (Godot, Unity, Unreal, Blender).
+- 2026-12-17 (owner): from round 2 on, each loop adds a visual quality critic. It scores beauty and polish on its own, against Quaternius, KayKit, Kenney and Synty, separately from the art critic's game-fit score.
+- 2026-12-17, characters on CC0 bodies: the guard, civilian and player use the Quaternius Universal Base Characters, Standard tier (CC0; the free tier has only the "Superhero" build, so they look muscular).
+  - The mesh is fitted to our rig rather than the rig to the mesh: legs differ by under 10%, so vertices move onto our joints and the weights move to our bones (top 4, normalised).
+  - About 4.2k triangles each; colour bands are rigid pieces, because bands painted on a decimated body break up.
+  - The box guard is kept as guard.blocky for comparison.
+  - The source zip came from the owner's own ~/Downloads, because auto mode blocks scripted itch.io downloads.
+- 2026-12-17, owner review of civilian.basic ("is this final?" — no). Queued for the round-2 character pass:
+  - smooth shading on character bodies;
+  - the character budget raised to about 8-10k triangles, with less reduction on the head and hands;
+  - clothes as separate, slightly larger skinned shells with simple folds, so the body doesn't show through;
+  - a bag strap skinned to follow the body, and a softer bag shape;
+  - the viewer's socket markers off by default.
+- 2026-12-17, art fixer round 1: 19 fixed, 7 half, 4 deferred. Contract additions: signal, cut {at, nodes}, iso {hide, standIn}, materialStates, proxy, palette variants. Padlock left out, because core glTF has no visibility flag.
+- 2026-12-17 (owner): run 3 more critic and fix iterations (rounds 2, 3 and 4) after round 1 lands. Each round has 4 critics (tech, art/game fit, animation, visual quality), then fixers, then a hub update. Deadline 2026-12-19.
+- 2026-12-17, animation fixer round 1: 421 tests pass.
+  - The targets are generated from the game config, with a speed-band test (all 10 gaits within 0.93-1.16x).
+  - Mocap is the base: the CMU jog gives jog, run and sneak_fast, CMU 139_29 gives sneak. A plausibility gate drops the bad Quaternius run, sprint and crouches. The knee floor is down to 3°.
+  - Secondary motion added: arm lag, springs, chest counter-rotation, push-off.
+  - Height tiers: walk 98%, sneak 85%, crouch 72%.
+  - Role overlays: guard hand on belt, civilian holding the strap; the torch carry comes from Idle_Torch_Loop.
+  - Engine kits in kits/ (Godot, Unity and Unreal are untested; the Blender helper is verified).
+- OPEN (scale): the critic recommended 1.25 m per tile, but the arithmetic was off. At 1.25 the player walk is 3.52 m/s, a jog, and the props sit on a 1 m grid. Built at 1.25 for now; switching is one command (`tools/make-targets.mjs --metres-per-tile X`). The round-2 animation and art critics will judge 0.8, 1.0 and 1.25 together with the prop grid, and it goes to the owner on their return.
+- 2026-12-17, character polish from the owner review of civilian.basic (all five queued items done):
+  - smooth shading on bodies, clothes and straps; the importer merges UV-seam vertices so normals have no seams; rigid parts stay flat unless smooth is asked for (the civilian's bag, the thief's hood, the guard's arm bands);
+  - budget 10,000 per character (built: civilian 9,766, guard 9,248, player 9,030). Body 7,500 with 3,600 kept on the face and hands by two vertex-group Decimate passes; eyes 192, brows 160, hair 600. This overrides references/04's 1,000-1,500 community figure, on the owner's call;
+  - clothes are separate skinned shells (shirt, trousers, the guard's jacket, the thief's hoodie): body faces copied, Taubin-smoothed, held outside the smoothed body by Shrinkwrap (Outside), folds and hems, body weights. Covered body faces are removed;
+  - straps follow the body: the civilian's bag strap and the guard's and thief's belts are skinned ribbons on the outer surface; the bag is a rounded box with a tab up to the strap;
+  - the viewer's socket markers are off by default (the Sockets toggle shows them);
+  - colour bands drawn as regions on a shell break into saw-teeth, so cuffs and the civilian belt are gone; hems give the cuff read. Silhouette cues kept: guard cap and torch, civilian bag, thief hood (previews/_characters.png).
+- 2026-12-17, tech critic round 2 scored 7/10 (round 1: 6).
+  - Scale settled, following the critic's recommendation: **1.0 m per tile forge-wide**. Props already sit on a 1 m grid, the game's character radius comes out as a human 0.35 m, and every gait is in band once the civilian walk maps to `walk` and the civilian run to `jog`. This replaces the 1.25 OPEN entry; the owner can still override it.
+  - Applied:
+    - lock and input-hash coverage for manifests, physics, clips, Blender scripts and sources;
+    - glTF asset.copyright, SPDX provenance and a generated CREDITS.md with the CMU credit line;
+    - the imported clip library managed: manifest, lock, tests, clean names, uniform channels;
+    - a consumer test that must reach every triangle through a standard loader.
+  - Waiting for the owner:
+    - switching the game's iso loader to GLTFLoader (the game is frozen; today's loader drops child nodes, so 30 of 69 assets would lose geometry);
+    - installing Godot 4 and the Khronos validator;
+    - the CMU credit in the game's own credits.
+  - Shoulder bones (needed for Godot's humanoid profile) go to the next character and animation pass.
+- 2026-12-17, visual-quality critic round 2 scored 4.5/10 overall, about 45% of Quaternius/KayKit (props 5, room kit 3.5, characters 4, VFX 5, cohesion 4). The office uses only 0.18 of the brightness range; KayKit and Kenney use 0.60-0.69.
+  - Queued, following the critic's recommendations: colour ramps per material (warm light, cool shadow); one accent per object; a brightness-spread check in the build; bevels on every box by default, with light edge tint; vertex-colour baked shading (a height gradient plus contact darkening), which lifts the props' "no vertex colours" rule; wall and floor trim.
+  - Character pass queued: restore the CC0 eye texture (eyes are solid black now), looser clothes with fewer tight folds, better shoes and guard cap, a face for the player.
+- 2026-12-17, round 2 scores: tech 7 (was 6), art 6 (was 5), animation 6 (was 5), visual quality 4.5 (new).
+  - Art/visual fixer (props, kit, VFX): floor at y=0; colour ramps with a brightness-spread check; bevel by default; baked COLOR_0 shading (the "no vertex colours on props" rule is lifted); room-kit trim; cuts that keep signal and identity; states readable from above; a fairer readability room with lights in real units.
+  - Character/animation fixer (after the hood fix), with the owner questions answered by the critic's recommendations:
+    - grounded quiet sneak;
+    - **100STYLE allowed** (free, CC BY 4.0, with a credit line in CREDITS.md);
+    - slimmer "Superhero" bodies in the fit;
+    - hand poses as morph targets;
+    - the guard gets their own walk.
+  - Also: hold poses solved to body sockets (hand within 4 cm), a naturalness test (cadence, step length, no flight on quiet gaits), shoulder bones, eye texture restored, coverage raised from about 18% to about 32% with free clips already on disk plus the CMU takes.
+- 2026-12-17 (owner): the forge gets scenes. scenes/<id>.json places assets, characters with patrols, VFX, lights in real units and a camera, and exports to one glTF scene (KHR_lights_punctual is the only extension, because core glTF has no lights). First demo: records-vault-night, a slice of the c1-l3 map, viewable in the viewer and on the hub.
+- 2026-12-17, tech fixer round 2: 531 tests pass.
+  - 1.0 m per tile is enforced: the manifest records metresPerTile, and a test fails on any mismatch.
+  - The lock pins every output and every build input; the critic's three tampers now fail.
+  - Credits: per-file copyright, SPDX entries in the manifest, a generated out/CREDITS.md.
+  - The imported library is managed, with uniform channels (pose leak down from 75.7 to 0.001 mm).
+  - The consumer test loads every file through Three's GLTFLoader. It finds 43 files (30 props, 13 VFX) that the game's current loader would break.
+  - Open: shoulder bones; clip lists in the character specs (a todo test); Godot and the Khronos validator (owner installs); the game loader switch (owner).
+- 2026-12-17, thief head from the owner's close-up ("looks like a submarine diver": a rigid dome, a thick green torus round a black hole, no face):
+  - the hood is now soft cloth built as its own grid (`base.hood`): rows from the crown to a hem on the shoulders and upper back, the face opening as a gap in each row, radii from rays onto the body and hoodie plus 2.5 cm, smoothed as an upper envelope so it bridges the neck, a soft peak up and back, skin weights from the surface under it;
+  - first tried as a clothes shell from the head faces (like the hoodie): the opening became a saw-tooth and the shell folded at the ears, so that route was dropped;
+  - the CC0 face shows in the opening, framed by a dark lining (shadow slot); a dark cloth mask (cloth.dark shell) covers the face from the nose down; the eyebrows are back;
+  - role.player is now a thin 8 mm trim along the opening (plus the belt), not a ring;
+  - body target lowered to 6,700 triangles for this character; 9,162 in all. Rig, clips, floor and foot-slide tests unchanged and passing.
+- 2026-12-17, thief hood rebuilt after the owner said it looked like a submarine diver. The hood is now its own mesh (base.hood): soft cloth draping onto the shoulders, the face visible, a dark cloth mask over the lower face, and a thin role.player trim. The silhouette leads; the colour stays small (Mark of the Ninja's shape-first readability). Player at 9,162 triangles.
+- 2026-12-17, art/visual fixer round 2: 18 fixed, 15 half, 4 deferred.
+  - New default style `lowpoly-soft`: auto-bevel with weighted normals and a light edge, plus baked COLOR_0 shading (warm/cool, contact darkening).
+  - Room kit trim (skirting, wainscot, rail, coping, seams); floors at y=0; cuts keep signals and identity, with a lint.
+  - States read from above; `lock.padlock` added; lights in candela as data (lights/night.json, lights/neutral.json).
+  - Brightness spread for the office went from 0.18 to 0.29; the packs sit at 0.60-0.69, so it is still short.
+  - The game's iso loader ignores COLOR_0; switching it to GLTFLoader (owner, game frozen) fixes that too.
+- 2026-12-17, scenes landed: scenes/<id>.json (schema/scene.schema.json) -> out/scenes/<id>.glb, built by engine/scene-cli.mjs.
+  - One looping animation carries every clip, patrol and effect, because engines play one animation at a time.
+  - KHR_lights_punctual is used but not required; the cameras include the game's orthographic iso view.
+  - First scene: records-vault-night, 71.5k triangles, 5.7 MB (hand-pose morphs stored uncompressed).
+- 2026-12-17, the viewer shows FPS, the worst frame time, draw calls and triangles. The records-vault-night scene measured about 5,977 draw calls and 1.2M triangles a frame, with the 7 shadow-casting lights each re-drawing the scene. A scene-performance budget (instancing or merging static props, fewer shadow casters) goes to the round-3 tech critic.
+- 2026-12-17, character/animation fixer round 2:
+  - eyes restored;
+  - hold poses solved to body sockets (a 4 cm test), with hand morphs: relaxed, grip, fist, point;
+  - new gaits with a naturalness test: grounded sneak at 164 spm, run at 164 spm, CMU 91_18 cautious walk at 100 spm, walk_guard at 133 spm, drag at 124 spm;
+  - role colour visible from above: guard rose cap crown and shoulder boards, civilian muted lavender, player green hood crown one value step above the floors;
+  - slimmer bodies and looser clothes;
+  - the validator now checks sparse accessors properly.
+  Not done: shoulder bones (need rig v2) and 100STYLE. The scene was rebuilt with the new characters.
+- 2026-12-17, round 3 started: 4 critics (tech with a scene performance budget, art/game-fit judged on the scene, animation including in-scene patrols, visual quality with a new "scene mood" score).
+- 2026-12-17, visual critic round 3 scored 5.5/10 (was 4.5), about 55% of Quaternius/KayKit: props 6.5, room kit 5, characters 5.5, VFX 5.5, cohesion 5.5, scene mood 4.5.
+  - V3-1 bug: doors don't draw in the scene view (scene-player or loader path).
+  - V3-14: a character view right after a scene renders black.
+  - Queued: bloom and AO in the lighting preset; a palette pass (floors the lightest surface, walls get a hue); a set-dressing pack with scatter sockets; player belt and hood fixes.
+  - Owner asked about a more cartoonish style (2026-12-17); pending the owner's answer, which decides the round-3 character and prop fix direction.
+- 2026-12-17 (owner): **style switch to chunky, KayKit-style cartoon** for rounds 3-4. Characters get chunkier proportions, bigger heads and hands, simpler faces and flat colour blocks, at about 3k triangles. Props get chunkier shapes, bigger bevels, fewer small parts and brighter flat colours. Lighting moves toward a simple toon look. The semi-realistic close-up detail is traded for readability at game zoom and performance. Performance fixes (shadow casters, instancing, merging, a draw budget) go ahead regardless.
+- 2026-12-17, animation critic round 3 scored 6.5/10 (clips about 7.5; the guard in the scene about 5). Coverage is 33% of 83 clips, 22% of the stealth clips.
+  - Adopted for the round-3 fixers:
+    - stop skating: stepping turns, eased starts and stops, rounded patrol corners;
+    - guard turn speed 180°/s alerted, 120°/s relaxed (critic's suggestion, owner answers by default);
+    - the view cone hangs on the head;
+    - hand and role poses reach the scene and engines (the scene shows open hands now);
+    - scene tests for foot slide, turn rate, and head against cone;
+    - the shoulder rig (v2) before more clip imports.
+  - Coverage plan: 100STYLE plus clips already on disk, up to about 45%. Peek, hide, body handling and takedowns must be authored.
+  - The rig upgrade is folded into the chunky cartoon restyle.
+- 2026-12-17, art critic round 3 scored 6/10 (same as round 2): the assets are better, but the scene fails as a stealth view.
+  - Root cause of the missing doors and the NaN bounds: the forge's `extras.pivot` clashes with a reserved field in Three r187's GLTFLoader, so those nodes' positions become NaN. Rename it to `extras.forge.pivot` and add a finite-position loader test. This matters for the game too, which bundles r187.
+  - Adopted:
+    - cut walls by the room in focus, with role-coloured silhouettes for characters behind walls;
+    - one brighter night preset (ambient x4, lamps x1.5, about 0.53 spread) and a **night** brightness target instead of the packs' daylight 0.60-0.69;
+    - walls never brighter than floors;
+    - a player rim or outline as data;
+    - cones clipped in scenes;
+    - door states readable from the camera side.
+  - Owner questions are answered by the critic's recommendations by default.
+- 2026-12-17, tech critic round 3 scored 7/10 (same as round 2).
+  - T3-1 confirmed: `extras.pivot` is the cause of the NaN, affecting 12 props and every scene door. **All forge extras move under `extras.forge`**, and the consumer test checks world positions.
+  - Performance contract adopted, per scene:
+    - 250 draws in the main pass, 600 including shadows, 400k triangles;
+    - at most 2 shadow lights, with a per-light shadow flag (default off; the moon and the guard torch on);
+    - static meshes merged per room cell and material, keeping named, pivot, cut and signal nodes;
+    - characters culled with padded bounds;
+    - optionally, a web copy with EXT_mesh_gpu_instancing.
+    The critic's bench: 4,760 calls (46 ms) down to 165 calls (3.2 ms).
+  - Scenes go into the lock; a stale scene fails.
+  - The Godot kit sets vertex colour as albedo.
+- 2026-12-17, round 3 fixers (3 in parallel):
+  - props, kit and look: the extras.forge rename and the chunky restyle;
+  - characters and animation: chunky, rig v2 with shoulders, stepping turns, poses baked into clips;
+  - tech, performance and scene: the budget, merging, shadow flags, cut by focus room, silhouettes, clipped cones, patrol easing.
+- 2026-12-17, props/kit/look fixer round 3: 14 fixed, 5 half.
+  - Every forge key is under `extras.forge`; manifestVersion and vfxManifestVersion are 2; the FORGE_EXTRAS_RESERVED rule refuses a plain extras.pivot.
+  - The consumer test checks finite world matrices and bounds against the manifest; the doors draw again.
+  - `chunky` is the default style; 15 `dress.*` set-dressing items with scatter_* sockets.
+  - Floors are the lightest big surface; walls are green-grey and never brighter than floors, with a test.
+  - One night preset (lightsVersion 2): ambient 6 lx, lamps x1.5, a vault fill light. Night targets live in the preset with night.test.mjs; the readability night office spread went 0.42 -> 0.58.
+  - Every state colour needs an up-facing face.
+- 2026-12-17, character and animation fixer round 3 (owner: chunky KayKit-style cartoon; critic answers taken as owner answers).
+  - **Method: reshape, not replace.** The chunky look is the current CC0 Quaternius base reshaped per bone (head 1.45, hands 1.3, bulk by `slim` up to 1.4, softened face, button eyes) with leg length kept. KayKit's own bodies were rejected again: hips at 0.41 m would scale every clip's legs by 2.2 and break the speed band and naturalness tests (see the round 2 entry). KayKit Adventurers characters run about 4.3k-6.5k triangles (third-party Unity listing); ours are 3.3k-3.7k.
+  - **Rig v2 now** (owner question 4): VRM shoulders and two-joint fingers; legs identical to v1, so no clip changed speed. All 55 imported jobs and 19 authored clips were rebuilt on it; v1 files stay on disk, out of the manifest.
+  - **Hand poses as bone keys, not glTF morph weights** (NI3-4 done another way): Quaternius and KayKit ship hand poses as bone keys too, and keys need no per-engine weights channel.
+  - **Turn rates** (owner question 1): 120°/s relaxed, 180°/s alerted, stepping turn clips over 45°; corners filleted at speed / turn rate, at least 0.4 m. The contract is data in targets and the manifest; the scene runtime that uses it belongs to the tech fixer.
+  - **Walk vs run at 55 px:** 0.82 -> 0.74 best-phase IoU (run lean 20°, bigger arm pump, knee lift). The critic's 0.45 is not reachable for two running gaits of one body at the game's 2.81 m/s walk; owner question 3 (drop the walk speed to about 2 m/s) is the real fix and stays open.
+  - **100STYLE** (CC BY 4.0) fetched from the official Zenodo record by HTTP range reads (4 takes, about 15 MB of a 1.47 GB zip): Crouched and InTheDark walks and idles, credited in clip references, manifest provenance and CREDITS.md.
+- 2026-12-17, character/animation fixer round 3:
+  - **Chunky characters** reshaped from the CC0 Quaternius body (bases/ubc-chunky.json), about 3.3-3.7k triangles. KayKit bodies were rejected: their short legs would stretch every clip 2.2x and break the speed band.
+  - **Rig humanoid-v2**: 40 bones with shoulders and two-joint fingers. All clips are rebuilt with 0 mm foot slide. Hand poses are finger bone keys inside every clip, so engines and scenes get them; v1 is retired from the manifest.
+  - Stepping turns at 120°/s (play at 1.5x for alerted); guard bob down to 3.8 cm; viewer gait blend 0.25 s.
+  - The contract carries turn rates, a corner radius per gait, eases, heel-strike frames, role idle overlays and a gaze socket.
+  - 100STYLE: 4 takes (crouched walk and idle, dark walk and idle), CC BY 4.0, credited. The imported library has 49 clips.
+  - Open owner question: walk and run can't separate fully at 55 px while the game walk is 2.81 m/s. The critic suggests about 2 m/s; this is a game-design call.
+- 2026-12-17, tech/performance/scene fixer round 3. On records-vault-night: draws about 4,900 -> 341-363, triangles 1.17M -> about 100k, frame 20-25 ms -> about 2 ms (SwiftShader), shadow lights 6 -> 2, file 5.67 -> 4.03 MB.
+  - engine/scene-budget.mjs: scene tier and level tier (2500 / 5000 draws, 3M triangles, at most 2 shadow lights); `--allow-over` to measure.
+  - Statics merged per 4 m cell and material; plain colours moved into vertex colour; shadows opt-in through extras.forge.shadow; characters culled with a hip-following sphere.
+  - Scenes are in the lock.
+  - Stealth view: cut by the room in focus, role-coloured silhouettes behind walls, cones and beams clipped by walls and following the head, rounded and eased patrols, turns of 120°/s or less.
+  - Foot slide at stops only reduced (1.39 m/s worst): it needs stop clips or foot IK in round 4.
+  - Godot kit forge_import.gd (vertex colour, shadows, bounds); not run in any engine.
+- 2026-12-17 (owner asked for a bigger map): tools/map-to-scene.mjs converts the game's map design files into scene specs through a data-driven mapping table (scenes/mapping/map-mapping.json), with seeded set dressing and a conversion report of unmapped items.
+  - records-vault-full: the whole c1-l3, 36x26 tiles, 14 rooms, 380 placements, 3 guards on their real routes; level tier, 524 / 945 draws, 15.5 MB.
+  - c1-l2-full: 30x18; its diagonal glass and curved walls are unmapped, because scenes have no scale or arc pieces.
+  - Patrol paths avoid tiles with tall props.
+  - Open for round 4: the exporter's stop easing before pauses, and loop seams (the scene loop must be a whole multiple of each patrol loop). Both full scenes fail the planted-foot test at stops (1.6-2.3 m/s against a 1.5 limit).
+- 2026-12-17 (owner): **keep animation simple.** No elaborate paired takedowns or complex choreography. Simple movement is enough: walk, run, sneak, crouch, idle, turn, simple hide enter and exit, a simple peek, a simple drag, and short simple reactions. Takedowns can be a short single-character strike plus the victim's fall, or a cut. Clip authoring is scoped to simple clips only.
+- 2026-12-17, visual critic round 4 scored 6.0/10 (trend 4.5 -> 5.5 -> 6.0), about 60% of KayKit: props 7, kit 6, characters 5, VFX 6, cohesion 5.5, mood 5.5. Verdict: a prototype, a strong jam game at overview zoom.
+  - Queued for the round-4 fixers:
+    - baked scene AO in vertex colour, plus bloom;
+    - real chunky proportions (head about 1.9x, round skull, mouth line, mitten hands, thicker limbs, legs kept);
+    - camera-side walls at about 0.9 m with a darker coping;
+    - x-ray as an outline, not a solid fill;
+    - a ground apron and the camera fitted to about 80% of the frame;
+    - a warm KayKit palette pass;
+    - fix the close_objective camera.
+- 2026-12-17 (owner): the game's 2D view is retired, and the forge's output is now THE game's art. Browser (Three.js) is the primary target; engine kits stay standard but untested. Priorities: browser file size and compression, load order, performance tiers, simple clips only.
+- 2026-12-17, animation critic round 4 scored 7/10 (5 -> 6 -> 6.5 -> 7): clips about 8, characters about 6, guards in levels about 6.5. Ready for the 3D move with the locomotion core. Coverage is about 59% of the owner's simple scope (~37 of ~63).
+  - Fix first:
+    - foot lock or stop clips;
+    - the c1-l2 loop seam;
+    - mirrored left 135/180 turns;
+    - scene patrols use the game gait and speed (1.875 m/s), not the cautious walk;
+    - the face: a mouth line, no beak.
+  - Owner questions, answered by default:
+    - chunky by proportion and mass (head about 1.9x, round skull, mitten hands, thicker limbs, legs kept), not true 3-head bodies, because those break every retarget;
+    - takedowns are one strike plus the victim's existing fall;
+    - scenes may use the imported sit and radio clips;
+    - player walk at about 2 m/s is RECOMMENDED but is a game change; it waits for the game unfreeze.
+  - The simple-scope clip plan: about 20 small clips (crouch transitions, peek, hide in and out, body pick-up and drop, strike, caught, listen, use high, ...), about 4-5 agent-days.
+- 2026-12-17, art critic round 4 scored 7/10 (5 -> 6 -> 6 -> 7). Both full levels read as one chunky diorama and the night is right; all A3 blockers are fixed. Verdict: start the 3D port with c1-l3.
+  - Must-fix:
+    - A4-1: the focus-only cut hides other rooms. Default chosen: **walls-down policy** (camera-side walls low on every room, the focus room fully cut).
+    - A4-2: black cut caps. Default: tint the caps with the material colour.
+    - c1-l2 exit glow hidden under the stairs.
+    - Lamps at least 1 m off walls.
+    - A role outline on visible characters.
+  - Before c1-l2: angle and arc wall pieces.
+  - Defaults:
+    - keep both the floor cone and the torch beam;
+    - port c1-l3 first;
+    - accept semi-chunky characters while the round-4 character fixer improves them;
+    - the owner clears the stale per-state files by hand.
+  - The round-4 art, visual and scene-look fixer was launched with these.
+- 2026-12-17, tech critic round 4 scored 7.5/10 (6 -> 7 -> 7 -> 7.5). Round-3 performance verified: 337 calls in Three, within 5% of the forge estimate; the lock catches all 9 scene tampers; the converter is deterministic. The tree was handed over red: 3 of 707 tests fail and lock:check exits 2, because the full scenes are not in the lock.
+  - Found:
+    - The level budget counts the whole file, not the view: the full scenes draw 685 and 921 calls from the game camera, and the moon shadow covers the whole level.
+    - Characters and animation libraries still carry un-namespaced extras.
+    - Vertex colour is stored as 32-bit floats.
+    - A scene spec can raise the shadow cap.
+    - There is no limit on non-shadow lights.
+    - scenes.json inputs depend on build order.
+    - The c1-l2 seam moves a guard 7-10 m in 0.25 s.
+  - Adopted:
+    - a per-view budget at the game camera (600 / 250 main), measured;
+    - normalised UNORM vertex colour and quantised rotations in core glTF (about 26% smaller);
+    - a static-only scene file carrying the game's entity ids for the game loader;
+    - the hub ships standard embedded .gltf instead of base64 wrappers.
+  - The gltfpack meshopt web copy waits for an owner install OK.
+  - Readiness: a static 3D build is about 1.5 days away. Game-side sizes: loader 2-4 h, hinges and vertex colour 0.5 day, manifest re-sync under 2 h, level loading 0.5 day or more, characters with a locomotion runtime 2-4 days. Engine kits are frozen until an engine is chosen.
+- 2026-12-17 (owner): a walk mode in the viewer, to see how a camera following the protagonist looks in 3D iso on the full levels. It has no game logic (no detection).
+  - Controls: WASD or click to move, Shift to run, C to crouch, E for locker or door.
+  - Gait speeds and turn rates come from the manifest; collision comes from the physics files.
+  - The camera is a damped follow with a look-ahead, and the cut-away follows the player's room.
+  - It is built in viewer/walk-mode.js and hooks in after the round-4 art and tech fixers land.
+  - It doubles as the spike for the game's 3D camera and controls step.
+- 2026-12-17, character and locomotion fixer round 4.
+  - Face: no beak; a round nose nub, a mouth line and box brows; button eyes kept.
+  - Chunky by proportion: head 1.9x with a round skull, mitten hands (finger bones kept), thicker limbs and torso, legs unchanged; about 4.7 heads tall; 3.4-3.7k triangles.
+  - 12 stop clips (L/R per gait) with planted feet at 0.00 m/s.
+  - Turn table completed (L/R at 90/135/180).
+  - The manifest carries the game gait table (guard.walk 1.875 m/s), stops per gait and a foot-lock table.
+  - Imported clip glitches fixed.
+  - 18 new simple single-character clips: crouch in and out, peek L/R, hide in and out, body pick-up and drop, strike with an impact event, caught, listen, use high. No paired clips.
+  - Still to make: crouch peeks and turns, door close, point and shout, cower, seated typing and phone, the dragged victim pose.
+- 2026-12-17, tech fixer round 4.
+  - Patrol loops equal the scene loop, so there is no seam: top root speed 1.88 m/s, was 42.7.
+  - Patrols use the game gait with stop clips, a cross-fade and a foot lock: worst slide 0.03-0.13 m/s, was up to 2.26.
+  - Core-glTF quantisation: full scenes about 13 MB, the hub moved to embedded .gltf (38 MB, was 47.5).
+  - Per-view budget at the game camera, with the shadow fitted to the focus room plus 4 m and a pool of 8 lit lamps. The two full levels are still over (386/678 and 602/1190 against 250/600) and are set to `views: "report"` until the art fixer's cut-away layout settles.
+  - A spec can no longer raise the shadow cap; the forge namespace is complete on characters.
+  - Static `<id>.set.glb` with `extras.forge.entityId` for the game loader.
+  - Open: manifestVersion 3; the per-view overrun; the owner deletes old hub wrappers (about 69 MB) and the retired files.
+- 2026-12-17: the 70% frame target (about 11.5 ms render on the 780M) is noted in the README budget section. Fallback if measured over: a lower tier at about 175 main / 420 with shadows / 6 lit lights. Not yet measured on the owner's GPU; walk mode's FPS readout will give the first real number.
+- 2026-12-17, art/visual/scene-look fixer round 4 (critique/round4-art-fixes.md).
+  - **Walls down is the default cut policy**: a second cut at `cut.low` 0.9 m on walls, doors and tall props; `cutBand: "low"` nodes hide level-wide, the focus room drops to the 0.3 m stub; `walls-up` stays as a toggle. Room floor visible: 0.33 -> 0.73 (records-vault-full), 0.20 -> 0.63 (c1-l2-full).
+  - Cut caps take the cut solid's own slot, shaded darker (`cap: "own"`); the coping (`wall.cap`) is one step darker than the wall face.
+  - Characters: role-colour hull outline on visible bodies, a body value lift, and the x-ray as a rim with dither, not a fill. Player Michelson -0.20 -> +0.21.
+  - Baked AO at scene build into the merged statics' COLOR_0 (voxel grid, 12 hemisphere rays, 0.6 m), not per prop, because the AO that matters is between objects. Bloom ships as an option, off by default (100-430 ms on SwiftShader).
+  - The map converter moves lamps off walls, puts exit glows at the foot of tall exits, aims close_objective at the objective, clamps the game camera to the map, adds a ground apron, and maps angled and arc walls as stretched wall pieces (placement `scale`); c1-l2 converts with 0 unmapped.
+  - Warm palette pass within the existing lints; the server room uses dark neutral metal and a desaturated light at 0.6x.
+- 2026-12-17: walk mode landed (viewer/walk-mode.js, Walk button in Scenes).
+  - Controls: WASD relative to the camera, click to move, Shift to run, C to sneak or crouch, E for doors (hinge) and for hiding in lockers, Esc to leave.
+  - Gaits come from locomotion.gaits; clips play at speed / (gait speed x rate). The 90/135/180 L/R turn clips and L/R stop clips are used. Collision is a 0.28 m circle against the physics boxes.
+  - Follow camera: 0.22 s lag, 1.6 m look-ahead, zoom 1-2.6x, and the cut-away holds the last room in doorways.
+  - Felt slow: reversing from a standstill takes about 1.6 s under the 120°/s turn contract. Owner to judge on a real GPU.
+  - Gaps:
+    - guards aren't solid;
+    - cones ignore door state;
+    - crouched turns have no clip;
+    - about a 0.3 m snap onto a locker's use spot.
+  - Spike for the game's camera and controls step.

@@ -1,0 +1,30 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "console.override",
+  "label": "Override console: steel pedestal with a sloped screen face and a guarded switch",
+  "tags": ["device", "tech", "interactive", "low"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "prop",
+  "snap": { "grid": 1, "pivot": "tile" },
+  "footprint": { "w": 1, "d": 0.7, "h": 1 },
+  "budget": { "triangles": 400 },
+  "signal": "switch",
+  "sockets": [
+    { "name": "use", "at": [0, 0, 0.75], "facing": "-z", "note": "Hold-to-use spot." },
+    { "name": "screen", "at": [0, 0.865, 0.125], "facing": "+z" }
+  ],
+  "parts": [
+    { "name": "body", "type": "extrude", "profile": [[-0.3, 0], [0.3, 0], [0.3, 0.75], [-0.05, 0.98], [-0.3, 0.98]], "depth": 0.9, "rot": [0, -90, 0], "slot": "metal" },
+    { "name": "kick", "type": "box", "size": [0.86, 0.08, 0.02], "at": [0, 0.04, 0.3], "slot": "metal.dark" },
+    { "name": "face", "type": "group", "at": [0, 0.865, 0.125], "rot": [-56.7, 0, 0], "parts": [
+      { "name": "screen", "type": "decal", "size": [0.5, 0.26], "at": [-0.12, 0.02, 0], "slot": "lit.server", "layer": 1 },
+      { "name": "bezel", "type": "decal", "size": [0.56, 0.32], "at": [-0.12, 0.02, 0], "slot": "metal.dark" },
+      { "name": "switch-guard", "type": "cylinder", "radius": 0.06, "height": 0.04, "at": [0.3, 0, 0.02], "slot": "lit.warn", "axis": "z", "segments": 8 },
+      { "name": "keyslot", "type": "box", "size": [0.06, 0.03, 0.02], "at": [0.3, -0.12, 0.01], "slot": "metal.dark" }
+    ] },
+    { "name": "vent", "type": "decal", "size": [0.5, 0.15], "at": [0, 0.35, 0.301], "slot": "metal.dark" },
+    { "name": "badge", "type": "decal", "size": [0.5, 0.1], "at": [0, 0.98, -0.175], "rot": [-90, 0, 0], "slot": "sig.switch" }
+  ]
+}

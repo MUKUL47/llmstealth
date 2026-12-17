@@ -1,0 +1,67 @@
+{
+ "id": "wall.cross",
+ "units": "metres",
+ "vocabulary": "OMI_physics_shape",
+ "shapes": [
+  {
+   "node": "root",
+   "shape": "box",
+   "size": [
+    1,
+    0.3,
+    1
+   ],
+   "translation": [
+    0,
+    0.15,
+    0.00005
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "upper",
+   "shape": "box",
+   "size": [
+    1,
+    0.6,
+    1
+   ],
+   "translation": [
+    0,
+    0.6,
+    0.00005
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "upper_low",
+   "shape": "box",
+   "size": [
+    1,
+    1.9,
+    1
+   ],
+   "translation": [
+    0,
+    1.85,
+    0.00005
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ ]
+}

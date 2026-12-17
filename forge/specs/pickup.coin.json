@@ -1,0 +1,18 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "pickup.coin",
+  "label": "Coin (pick-up, throwable): read-scaled to 0.2 m (README: pickups at least 0.2 m on the longest side)",
+  "tags": ["item", "pickup", "throwable", "interactive"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "item",
+  "snap": { "grid": 1, "pivot": "tile" },
+  "footprint": { "w": 0.21, "d": 0.21, "h": 0.03, "fill": 0.6 },
+  "budget": { "triangles": 80 },
+  "signal": "lure",
+  "parts": [
+    { "name": "coin", "type": "cylinder", "radius": 0.1, "height": 0.02, "at": [0, 0.01, 0], "slot": "brass", "segments": 14 },
+    { "name": "face", "type": "decal", "size": [0.15, 0.15], "at": [0, 0.02, 0], "slot": "sig.lure", "rot": [-90, 0, 0], "shape": "circle", "segments": 10 }
+  ]
+}

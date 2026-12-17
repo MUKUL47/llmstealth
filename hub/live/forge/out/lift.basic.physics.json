@@ -1,0 +1,187 @@
+{
+ "id": "lift.basic",
+ "units": "metres",
+ "vocabulary": "OMI_physics_shape",
+ "shapes": [
+  {
+   "node": "root",
+   "shape": "box",
+   "size": [
+    2,
+    0.302,
+    1.994
+   ],
+   "translation": [
+    0,
+    0.151,
+    -0.003
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "door_l",
+   "shape": "box",
+   "size": [
+    0.54,
+    0.3,
+    0.03
+   ],
+   "translation": [
+    0,
+    0.15,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "door_l_upper",
+   "shape": "box",
+   "size": [
+    0.54,
+    0.6,
+    0.03
+   ],
+   "translation": [
+    0,
+    0.6,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "door_l_upper_low",
+   "shape": "box",
+   "size": [
+    0.54,
+    1.2,
+    0.03
+   ],
+   "translation": [
+    0,
+    1.5,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "door_r",
+   "shape": "box",
+   "size": [
+    0.54,
+    0.3,
+    0.03
+   ],
+   "translation": [
+    0,
+    0.15,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "door_r_upper",
+   "shape": "box",
+   "size": [
+    0.54,
+    0.6,
+    0.03
+   ],
+   "translation": [
+    0,
+    0.6,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "door_r_upper_low",
+   "shape": "box",
+   "size": [
+    0.54,
+    1.2,
+    0.03
+   ],
+   "translation": [
+    0,
+    1.5,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "upper",
+   "shape": "box",
+   "size": [
+    2,
+    0.6,
+    1.994
+   ],
+   "translation": [
+    0,
+    0.6,
+    -0.003
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "upper_low",
+   "shape": "box",
+   "size": [
+    2,
+    1.902,
+    1.994
+   ],
+   "translation": [
+    0,
+    1.851,
+    -0.003
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ ]
+}

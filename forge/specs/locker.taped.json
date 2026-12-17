@@ -1,0 +1,44 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "locker.taped",
+  "label": "Taped locker with a number plate: the door (with tape and plate) is a pivot node (states closed, open)",
+  "tags": ["furniture", "locker", "readable"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "prop",
+  "states": { "closed": {}, "open": { "door": { "rot": [0, -100, 0] } } },
+  "snap": { "grid": 1, "pivot": "tile" },
+  "state": "closed",
+  "footprint": { "w": 1, "d": 1, "h": 2 },
+  "budget": { "triangles": 500 },
+  "cut": { "at": 0.3, "low": 0.9, "keep": ["paper"] },
+  "sockets": [
+    { "name": "door_hinge", "at": [-0.4, 0, 0.44], "facing": "+z", "note": "Door swing axis, vertical, on the left edge." },
+    { "name": "plate", "at": [0, 1.3, 0.455], "facing": "+z" },
+    { "name": "use", "at": [0, 0, 0.75], "facing": "-z" }
+  ],
+  "parts": [
+    { "name": "plinth", "type": "box", "size": [0.86, 0.06, 0.8], "at": [0, 0.03, -0.02], "slot": "metal.dark" },
+    { "name": "body", "type": "bevelBox", "size": [0.9, 1.84, 0.86], "bevel": 0.02, "at": [0, 0.98, -0.02], "slot": "putty" },
+    { "name": "door-hinge", "type": "group", "at": [-0.4, 0, 0.425], "pivot": "door", "parts": [
+      { "name": "door-body", "type": "group", "at": [0.4, 0, -0.425], "parts": [
+        { "name": "door", "type": "bevelBox", "size": [0.8, 1.72, 0.03], "bevel": 0.01, "at": [0, 0.98, 0.425], "slot": "putty" },
+        { "name": "vents", "type": "decal", "size": [0.4, 0.03], "at": [0, 1.66, 0.44], "repeat": { "count": 3, "step": [0, -0.07, 0] }, "slot": "putty.dark" },
+        { "name": "handle", "type": "handle", "length": 0.18, "at": [0.3, 1, 0.44], "slot": "putty.edge" },
+        { "name": "tape-x", "type": "decal", "size": [0.07, 1.8], "at": [0, 0.98, 0.44], "layer": 1, "slot": "paper", "rot": [0, 0, 24], "mirror": "x" },
+        { "name": "tape-edge", "type": "decal", "size": [0.06, 1.6], "at": [0.42, 0.98, 0.44], "layer": 2, "slot": "paper" },
+        { "name": "plate", "type": "bevelBox", "size": [0.34, 0.24, 0.012], "bevel": 0.004, "at": [0, 1.3, 0.448], "slot": "metal.dark" },
+        { "name": "plate-number", "type": "digits", "text": "14", "height": 0.15, "stroke": 0.024, "at": [0, 1.3, 0.454], "slot": "paper" }
+      ] }
+    ] },
+    { "name": "lid-tape", "type": "decal", "size": [0.07, 0.8], "at": [0, 1.901, -0.02], "rot": [-90, 40, 0], "slot": "paper", "mirror": "x" },
+    { "name": "lid-number", "type": "digits", "text": "14", "height": 0.22, "stroke": 0.035, "at": [0.25, 1.903, 0.2], "rot": [-90, 0, 0], "slot": "putty.dark" },
+    { "name": "stub-identity", "type": "group", "stub": true, "at": [0, 0.3, -0.02], "parts": [
+      { "name": "stub-tape", "type": "group", "at": [-0.18, 0, 0], "parts": [
+        { "name": "stub-tape-x", "type": "decal", "size": [0.05, 0.5], "at": [0, 0, 0], "rot": [-90, 40, 0], "slot": "paper", "mirror": "x" }
+      ] },
+      { "name": "stub-number", "type": "digits", "text": "14", "height": 0.2, "stroke": 0.035, "at": [0.2, 0, 0], "rot": [-90, 0, 0], "slot": "paper" }
+    ] }
+  ]
+}

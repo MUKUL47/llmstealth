@@ -1,0 +1,58 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "door.basic",
+  "label": "Door: frame with the leaf as a pivot node on the hinge (states closed, open: 90 degrees toward the front, propped: 30 degrees, locked: closed with the reader LED and floor badge in locked magenta).",
+  "tags": ["door", "structure", "interactive"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "structure",
+  "state": "closed",
+  "states": { "closed": {}, "open": { "leaf": { "rot": [0, -90, 0] } }, "propped": { "leaf": { "rot": [0, -30, 0] } }, "locked": {} },
+  "snap": { "grid": 1, "pivot": "edge" },
+  "footprint": { "w": 1, "d": 0.4, "h": 2.8 },
+  "budget": { "triangles": 700 },
+  "materialStates": { "locked": { "lit.ok": "lit.locked", "sig.use": "sig.locked" } },
+  "signal": "use",
+  "cut": { "at": 0.3, "low": 0.9 },
+  "sockets": [
+    { "name": "hinge", "at": [-0.385, 0, 0], "facing": "+z", "note": "Vertical swing axis on the leaf edge; the leaf turns about +Y here." },
+    { "name": "reader", "at": [0.47, 1.15, 0.0825], "facing": "+z" },
+    { "name": "use", "at": [0, 0, 0.6], "facing": "-z", "note": "Where a character stands to work the door (front side)." },
+    { "name": "use_back", "at": [0, 0, -0.6], "facing": "+z" },
+    { "name": "lock", "at": [0.3, 1, 0.08], "facing": "+z", "note": "Where the game hangs lock.padlock in the locked state (core glTF has no visibility flag)." }
+  ],
+  "colliders": [
+    { "name": "jamb_l", "shape": "box", "size": [0.06, 2.16, 0.165], "at": [-0.4175, 1.08, 0] },
+    { "name": "jamb_r", "shape": "box", "size": [0.06, 2.16, 0.165], "at": [0.4175, 1.08, 0] },
+    { "name": "header", "shape": "box", "size": [0.895, 0.6799999999999997, 0.165], "at": [0, 2.44, 0] },
+    { "name": "leaf", "shape": "box", "size": [0.77, 2.07, 0.04], "at": [0.385, 1.045, 0], "node": "leaf" }
+  ],
+  "parts": [
+    { "name": "jambs", "type": "box", "size": [0.06, 2.16, 0.165], "at": [0.4175, 1.08, 0], "slot": "wall.trim", "mirror": "x" },
+    { "name": "head", "type": "box", "size": [0.895, 0.06, 0.165], "at": [0, 2.13, 0], "slot": "wall.trim" },
+    { "name": "header", "type": "box", "size": [0.875, 0.62, 0.125], "at": [0, 2.47, 0], "slot": "wall.face" },
+    { "name": "header-cap", "type": "box", "size": [0.875, 0.02, 0.125], "at": [0, 2.79, 0], "slot": "wall.cap" },
+    { "name": "threshold", "type": "box", "size": [0.775, 0.012, 0.125], "at": [0, 0.006, 0], "slot": "metal.dark" },
+    { "name": "reader", "type": "group", "at": [0.47, 1.15, 0.0625], "parts": [
+      { "name": "body", "type": "box", "size": [0.05, 0.1, 0.03], "at": [0, 0, 0.015], "slot": "plastic.dark" },
+      { "name": "led", "type": "decal", "size": [0.02, 0.012], "at": [0, 0.03, 0.03], "slot": "lit.ok" },
+      { "name": "led-top", "type": "decal", "size": [0.04, 0.024], "at": [0, 0.05, 0.015], "rot": [-90, 0, 0], "slot": "lit.ok" }
+    ] },
+    { "name": "leaf", "type": "group", "at": [-0.385, 0, 0], "pivot": "leaf", "parts": [
+      { "name": "leaf-body", "type": "group", "at": [0.385, 0, 0], "parts": [
+        { "name": "slab", "type": "bevelBox", "size": [0.77, 2.07, 0.04], "bevel": 0.008, "at": [0, 1.045, 0], "slot": "door" },
+        { "name": "kick", "type": "decal", "size": [0.71, 0.2], "at": [0, 0.13, 0.02], "slot": "metal.edge" },
+        { "name": "kick-back", "type": "decal", "size": [0.71, 0.2], "at": [0, 0.13, -0.02], "slot": "metal.edge", "rot": [0, 180, 0] },
+        { "name": "panel", "type": "decal", "size": [0.57, 0.012], "at": [0, 1.6, 0.02], "slot": "wall.trim" },
+        { "name": "levers", "type": "group", "at": [0.305, 1, 0], "mirror": "z", "parts": [
+          { "name": "rose", "type": "cylinder", "radius": 0.028, "height": 0.012, "at": [0, 0, 0.026], "slot": "metal.edge", "axis": "z", "segments": 8 },
+          { "name": "grip", "type": "box", "size": [0.12, 0.02, 0.02], "at": [-0.05, 0, 0.05], "slot": "metal.edge" },
+          { "name": "neck", "type": "box", "size": [0.02, 0.02, 0.03], "at": [0, 0, 0.035], "slot": "metal.edge" }
+        ] },
+        { "name": "top-edge", "type": "box", "size": [0.77, 0.008, 0.04], "at": [0, 2.084, 0], "slot": "sig.use", "bevel": 0 }
+      ] }
+    ] },
+    { "name": "badge", "type": "decal", "size": [0.6, 0.06], "at": [0, 0.006, 0.15], "rot": [-90, 0, 0], "slot": "sig.use", "mirror": "z" }
+  ]
+}

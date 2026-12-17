@@ -1,0 +1,949 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "asset-forge/vfx.schema.json",
+  "title": "asset-forge VFX spec",
+  "description": "One visual effect. The mesh layers become a core glTF 2.0 file (emissive, alpha-blended, small); everything glTF cannot express goes into `runtime` and is copied to out/vfx-manifest.json. The mesh plus the runtime params is the whole effect. Units: metres and seconds. +Y up, +Z front (the effect's facing), origin at the anchor point.",
+  "type": "object",
+  "required": [
+    "vfxVersion",
+    "id",
+    "category",
+    "size",
+    "budget",
+    "materials",
+    "layers",
+    "runtime"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "vfxVersion": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(\\.[a-z0-9_-]+)*$"
+    },
+    "label": {
+      "type": "string"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "category": {
+      "enum": [
+        "decal",
+        "light",
+        "marker",
+        "burst",
+        "ambient",
+        "silhouette",
+        "beacon"
+      ]
+    },
+    "size": {
+      "description": "Box the effect fits at rest, in metres: w along X centred on the origin, z from zMin (default -d/2) to zMin + d, y from yMin (default 0) to yMin + h.",
+      "type": "object",
+      "required": [
+        "w",
+        "d",
+        "h"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "w": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 30
+        },
+        "d": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 30
+        },
+        "h": {
+          "type": "number",
+          "minimum": 0.001,
+          "maximum": 30
+        },
+        "yMin": {
+          "type": "number",
+          "minimum": -10,
+          "maximum": 10
+        },
+        "zMin": {
+          "type": "number",
+          "minimum": -30,
+          "maximum": 30
+        }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "required": [
+        "triangles"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "triangles": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000
+        }
+      }
+    },
+    "materials": {
+      "description": "Named materials. Colour is carried by emissiveFactor so the effect reads the same under any lighting; the name lets a game swap colours (or switch to its own unlit shader) at load time.",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/material"
+      }
+    },
+    "layers": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+        "$ref": "#/$defs/layer"
+      }
+    },
+    "animations": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "$ref": "#/$defs/animation"
+      }
+    },
+    "runtime": {
+      "$ref": "#/$defs/runtime"
+    }
+  },
+  "$defs": {
+    "vec3": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "vec2": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "hex": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "unit": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "material": {
+      "type": "object",
+      "required": [
+        "color"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "color": {
+          "$ref": "#/$defs/hex"
+        },
+        "token": {
+          "type": "string",
+          "description": "the game's colour token, for traceability"
+        },
+        "opacity": {
+          "$ref": "#/$defs/unit",
+          "description": "baseColor alpha; under 1 sets alphaMode BLEND"
+        },
+        "emissive": {
+          "$ref": "#/$defs/unit",
+          "description": "emissiveFactor = colour x this (default 1)"
+        },
+        "lit": {
+          "$ref": "#/$defs/unit",
+          "description": "baseColor = colour x this (default 0: pure emissive, ignores scene light)"
+        },
+        "blend": {
+          "enum": [
+            "alpha",
+            "additive"
+          ],
+          "description": "glTF only knows alpha; additive is a hint in extras and the manifest"
+        },
+        "doubleSided": {
+          "type": "boolean"
+        }
+      }
+    },
+    "fade": {
+      "description": "Alpha ramp written as COLOR_0 (RGB 1, alpha from -> to). radial: centre to rim; length: cone apex to far end; u, v: across and along a quad.",
+      "type": "object",
+      "required": [
+        "along",
+        "from",
+        "to"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "along": {
+          "enum": [
+            "radial",
+            "length",
+            "u",
+            "v"
+          ]
+        },
+        "from": {
+          "$ref": "#/$defs/unit"
+        },
+        "to": {
+          "$ref": "#/$defs/unit"
+        },
+        "power": {
+          "type": "number",
+          "minimum": 0.2,
+          "maximum": 5
+        }
+      }
+    },
+    "layer": {
+      "type": "object",
+      "required": [
+        "name",
+        "shape",
+        "material"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "shape": {
+          "enum": [
+            "disc",
+            "cone",
+            "quad",
+            "polygon",
+            "octahedron",
+            "blob",
+            "capsule"
+          ]
+        },
+        "material": {
+          "type": "string"
+        },
+        "at": {
+          "$ref": "#/$defs/vec3"
+        },
+        "rot": {
+          "$ref": "#/$defs/vec3"
+        },
+        "fade": {
+          "$ref": "#/$defs/fade"
+        },
+        "radius": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 30
+        },
+        "innerRadius": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30
+        },
+        "angleDeg": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 360
+        },
+        "segments": {
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 64
+        },
+        "rings": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "dashes": {
+          "type": "object",
+          "required": [
+            "count"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "count": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 48
+            },
+            "duty": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 0.9
+            }
+          }
+        },
+        "length": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 30
+        },
+        "radiusStart": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30
+        },
+        "size": {
+          "$ref": "#/$defs/vec2"
+        },
+        "plane": {
+          "enum": [
+            "xz",
+            "xy"
+          ],
+          "description": "xz lies on the floor facing +Y; xy stands up facing +Z"
+        },
+        "points": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/vec2"
+          }
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 30
+        },
+        "scaleY": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 10
+        },
+        "copies": {
+          "description": "Repeated instances, each its own node so tracks with target copies animate every instance in its own frame (radial copies face outward along their local +Z).",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "radial": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 32
+            },
+            "startDeg": {
+              "type": "number"
+            },
+            "repeat": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 32
+            },
+            "step": {
+              "$ref": "#/$defs/vec3"
+            },
+            "jitter": {
+              "$ref": "#/$defs/vec3",
+              "description": "deterministic per-copy offset amplitude (hash of the copy index, not a random source)"
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "shape": {
+                "const": "disc"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "radius",
+              "segments"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "shape": {
+                "const": "cone"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "length",
+              "radius",
+              "segments"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "shape": {
+                "const": "quad"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "size",
+              "plane"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "shape": {
+                "const": "polygon"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "points",
+              "plane"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "shape": {
+                "const": "octahedron"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "radius",
+              "height"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "shape": {
+                "const": "blob"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "radius"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "shape": {
+                "const": "capsule"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "radius",
+              "height",
+              "segments"
+            ]
+          }
+        }
+      ]
+    },
+    "animation": {
+      "description": "Becomes a core glTF animation. translation keys are offsets added to the layer's `at`; rotation keys are Euler degrees (X, then Y, then Z) replacing `rot`; scale keys are absolute. With target copies the keys apply to every copy in its own frame (rest = identity).",
+      "type": "object",
+      "required": [
+        "name",
+        "duration",
+        "tracks"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "duration": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 60
+        },
+        "loop": {
+          "type": "boolean"
+        },
+        "tracks": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "required": [
+              "layer",
+              "path",
+              "keys"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "layer": {
+                "$ref": "#/$defs/name"
+              },
+              "target": {
+                "enum": [
+                  "layer",
+                  "copies"
+                ]
+              },
+              "path": {
+                "enum": [
+                  "translation",
+                  "rotation",
+                  "scale"
+                ]
+              },
+              "interpolation": {
+                "enum": [
+                  "LINEAR",
+                  "STEP"
+                ]
+              },
+              "keys": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 64,
+                "items": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "$ref": "#/$defs/vec3"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "curve": {
+      "description": "Keyframes [time s, value], times ascending within [0, duration].",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 2,
+        "maxItems": 2
+      }
+    },
+    "runtime": {
+      "description": "Engine-neutral params for what glTF cannot carry. A game or engine implements each field once, generically.",
+      "type": "object",
+      "required": [
+        "duration",
+        "loop",
+        "anchor"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "duration": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 60
+        },
+        "loop": {
+          "type": "boolean"
+        },
+        "anchor": {
+          "type": "string",
+          "pattern": "^(floor|world|overhead|socket:[a-z0-9_]+)$"
+        },
+        "billboard": {
+          "type": "boolean"
+        },
+        "depthWrite": {
+          "type": "boolean"
+        },
+        "playGltfAnimation": {
+          "type": "string"
+        },
+        "scaleBy": {
+          "type": "object",
+          "required": [
+            "param",
+            "unit",
+            "axes"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "param": {
+              "type": "string"
+            },
+            "unit": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "the param value the mesh is built for, in metres"
+            },
+            "axes": {
+              "enum": [
+                "xyz",
+                "xz",
+                "z"
+              ]
+            }
+          }
+        },
+        "curves": {
+          "description": "Property curves over the effect life; values multiply the authored value (1 = as built).",
+          "type": "array",
+          "maxItems": 24,
+          "items": {
+            "type": "object",
+            "required": [
+              "target",
+              "property",
+              "keys"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "target": {
+                "type": "string",
+                "pattern": "^(\\*|[a-z][a-z0-9_]*)$"
+              },
+              "property": {
+                "enum": [
+                  "opacity",
+                  "emissive",
+                  "scale",
+                  "visible"
+                ]
+              },
+              "keys": {
+                "$ref": "#/$defs/curve"
+              },
+              "ease": {
+                "enum": [
+                  "linear",
+                  "step",
+                  "smooth"
+                ]
+              }
+            }
+          }
+        },
+        "colorOverLife": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "required": [
+              "target",
+              "keys"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "target": {
+                "type": "string"
+              },
+              "keys": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 16,
+                "items": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "$ref": "#/$defs/hex"
+                    },
+                    {
+                      "$ref": "#/$defs/unit"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "particles": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "required": [
+              "template",
+              "lifetime",
+              "speed"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "template": {
+                "$ref": "#/$defs/name",
+                "description": "layer whose mesh is the particle"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 64,
+                "description": "burst size at t = 0"
+              },
+              "rate": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200,
+                "description": "per second while the effect plays"
+              },
+              "emitter": {
+                "type": "object",
+                "required": [
+                  "shape"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "shape": {
+                    "enum": [
+                      "point",
+                      "line",
+                      "disc"
+                    ]
+                  },
+                  "size": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 30
+                  },
+                  "at": {
+                    "$ref": "#/$defs/vec3"
+                  }
+                }
+              },
+              "lifetime": {
+                "$ref": "#/$defs/vec2"
+              },
+              "speed": {
+                "$ref": "#/$defs/vec2"
+              },
+              "direction": {
+                "$ref": "#/$defs/vec3"
+              },
+              "spreadDeg": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 360
+              },
+              "gravity": {
+                "type": "number",
+                "minimum": -20,
+                "maximum": 20
+              },
+              "drag": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 20
+              },
+              "sizeOverLife": {
+                "$ref": "#/$defs/curve"
+              },
+              "opacityOverLife": {
+                "$ref": "#/$defs/curve"
+              }
+            }
+          }
+        },
+        "bindings": {
+          "description": "Game inputs (not time) driving a property: map is [[input, value]...] interpolated linearly.",
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "required": [
+              "input",
+              "target",
+              "property",
+              "map"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "input": {
+                "type": "string"
+              },
+              "target": {
+                "type": "string"
+              },
+              "property": {
+                "enum": [
+                  "opacity",
+                  "emissive",
+                  "scale",
+                  "offsetX",
+                  "offsetZ",
+                  "angleDeg"
+                ]
+              },
+              "map": {
+                "$ref": "#/$defs/curve"
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "states": {
+          "description": "Named colour sets: state -> { material -> hex }.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/$defs/hex"
+            }
+          }
+        },
+        "light": {
+          "description": "A real light the engine should add with the mesh (the mesh is the visible glow, the light lights the scene).",
+          "type": "object",
+          "required": [
+            "type",
+            "color",
+            "intensity",
+            "range"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "enum": [
+                "point",
+                "spot"
+              ]
+            },
+            "color": {
+              "$ref": "#/$defs/hex"
+            },
+            "intensity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "range": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 50
+            },
+            "angleDeg": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 180
+            },
+            "at": {
+              "$ref": "#/$defs/vec3"
+            },
+            "unit": {
+              "enum": [
+                "candela"
+              ],
+              "description": "Point and spot intensity in candela, as KHR_lights_punctual defines it (Three.js, Godot and Unity HDRP read it the same way). Range in metres."
+            }
+          }
+        },
+        "screen": {
+          "description": "Screen-space part (flash, vignette); keys are opacity over time.",
+          "type": "object",
+          "required": [
+            "color",
+            "keys"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "color": {
+              "$ref": "#/$defs/hex"
+            },
+            "keys": {
+              "$ref": "#/$defs/curve"
+            },
+            "edgeOnly": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "reducedMotion": {
+          "enum": [
+            "static",
+            "hide",
+            "fade-only",
+            "same"
+          ]
+        },
+        "notes": {
+          "type": "string"
+        },
+        "occlusion": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "method"
+          ],
+          "description": "How the engine should clip the effect by walls. Data and recipe only; the engine owns the pass.",
+          "properties": {
+            "method": {
+              "enum": [
+                "shadowmap",
+                "rayfan"
+              ]
+            },
+            "eye": {
+              "type": "string"
+            },
+            "rangeParam": {
+              "type": "string"
+            },
+            "fovDeg": {
+              "type": "number"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+ "id": "crate.small",
+ "units": "metres",
+ "vocabulary": "OMI_physics_shape",
+ "shapes": [
+  {
+   "node": "root",
+   "shape": "box",
+   "size": [
+    0.67,
+    0.6,
+    0.68
+   ],
+   "translation": [
+    0,
+    0.3,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ ]
+}

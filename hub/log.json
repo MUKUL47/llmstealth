@@ -573,5 +573,20 @@
     "date": "2026-12-17",
     "tag": "Mission",
     "text": "Records Vault (c1-l3) is playable: the 4th mission, after Dead Hours. New facility clock (3x): shift change 03:55, vault opens 04:00, van leaves 04:10 (the gate still counts after). Three routes (ghost, breaker and console, loud). New art (vault door, shutter, van, taped locker 14), its own music and clock sounds, new driver Osgood. Bot soak: ghost 60%, normal 30%, reckless 10%; par 6:10. Next: critic round 4."
+  },
+  {
+    "date": "2026-12-17",
+    "tag": "3D",
+    "text": "Playable isometric view: same sim and HUD drawn in Three.js (fixed 35° camera, walls cut near the player, guard torches and cones, hidden-guard rule kept). Open the demo with &view=iso or press F3. Started asset-forge, a separate engine-agnostic repo: JSON specs become standard glTF (pure JS core, own glTF writer), with previews and validators; first props: vault door, taped locker 14, van. Also: all levels temporarily unlocked for playtesting; the level select crash is fixed. Round-4 fixes are paused mid-way (CPU overload); the art fixes are in."
+  },
+  {
+    "date": "2026-12-17",
+    "tag": "Asset forge",
+    "text": "Asset forge critic loop. Scores out of 10 by round (1 / 2 / 3): tech 6 / 7 / 7; art 5 / 6 / 6; animation 5 / 6 / 6.5; visual quality - / 4.5 / 5.5 (about 55% of Quaternius/KayKit). Built: 69 bevelled props with baked shading, a trimmed room kit, 13 effects, 3 CC0-based characters (real clothes, eyes, hand poses, the thief hood rebuilt), mocap-based gaits at 1.0 m per tile, a lock and credits on every file, and scenes: Records Vault at night in the viewer (Scenes section), with an FPS counter. Found: the scene runs at 41 fps on the owner's laptop (about 6,000 draws, 7 shadow lights); the guard skates at corners; doors are missing in the scene view (root cause: a glTF field name clash with Three.js); at the game camera, walls still hide the player. Owner decisions: switch to a chunky KayKit-style cartoon look; performance fixes next (shadows on the moon and torch only, instancing, merged statics, a 300-draw budget). Round 3 fixers running: chunky props and kit, chunky characters on a new skeleton with shoulders, and scene performance plus the stealth view (cut-away by room, silhouettes behind walls, clipped cones, smooth patrol turns)."
+  },
+  {
+    "date": "2026-12-17",
+    "tag": "Asset forge",
+    "text": "Round 4 (final) critics done. Scores R1/R2/R3/R4: tech 6/7/7/7.5, art and game fit 5/6/6/7, animation 5/6/6.5/7, visual quality -/4.5/5.5/6 (about 60% of KayKit; 'prototype, strong jam game at overview zoom'). All four critics say the forge is ready to start the 3D move: a static 3D build is about 1.5 days away, and moving characters 2-4 days more. Found: the budget counted the whole file, not the camera view (the full maps draw 685-921 calls from the game camera); a loop seam teleports a guard in c1-l2; feet slide at stops; faces have a beak nose and no mouth; bodies are not chunky enough; other rooms are hidden by the focus-only cut; cut caps are black. Owner decisions: 2D is retired, the game is 3D in the browser; simple animation only, no paired takedowns. Round 4 fixers running: tech (green tests, per-view budget, seam and stops, smaller files, a static scene for the game), characters (face, chunkier bodies, stop clips, first simple clips), art and visual (walls down, tinted cuts, outlines, baked shading, warm palette, diagonal and curved walls)."
   }
 ]

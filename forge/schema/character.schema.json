@@ -1,0 +1,810 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "asset-forge/character.schema.json",
+  "title": "asset-forge character spec",
+  "description": "A rigged character on a shared rig. Either `segments` (rigid parts bound 100% to one bone, nothing deforms) or `base` (an artist-made skinned body from bases/, fitted onto the rig and coloured by regions), plus rigid attachments and sockets. Positions are relative to the bone's joint in the rest pose (the rig's T-pose); units metres, +Y up, +Z front, the character's left is +X, origin on the floor between the feet.",
+  "type": "object",
+  "required": [
+    "kind",
+    "characterVersion",
+    "id",
+    "palette",
+    "rig",
+    "footprint",
+    "budget",
+    "clips"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "kind": {
+      "const": "character"
+    },
+    "characterVersion": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(\\.[a-z0-9_-]+)*$"
+    },
+    "label": {
+      "type": "string"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "palette": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "style": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "rig": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "footprint": {
+      "type": "object",
+      "required": [
+        "w",
+        "d",
+        "h"
+      ],
+      "additionalProperties": false,
+      "description": "Box the rest (T) pose must fit, metres.",
+      "properties": {
+        "w": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "d": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "h": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "required": [
+        "triangles"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "triangles": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "outfit": {
+      "type": "object",
+      "description": "Role slots: maps names parts use (cloth, trim, skin...) to palette slots, so a variant recolours a character by swapping this map. Material names in the output are the palette slots.",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "mirrorSides": {
+      "type": "boolean",
+      "description": "A segment for a left* bone with no right* segment is mirrored across X onto the right* bone (and the other way round)."
+    },
+    "segments": {
+      "type": "object",
+      "description": "Bone name -> parts bound to that bone.",
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "$ref": "spec.schema.json#/$defs/part"
+        }
+      }
+    },
+    "attachments": {
+      "type": "array",
+      "description": "Role props (cap, torch, radio). Bound to one bone like a segment, named so variants can drop or swap them.",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "bone",
+          "parts"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "bone": {
+            "type": "string"
+          },
+          "parts": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "spec.schema.json#/$defs/part"
+            }
+          }
+        }
+      }
+    },
+    "sockets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "bone",
+          "at"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "bone": {
+            "type": "string"
+          },
+          "at": {
+            "$ref": "#/$defs/vec3",
+            "description": "Relative to the bone's joint, rest pose."
+          },
+          "rot": {
+            "$ref": "#/$defs/vec3",
+            "description": "Degrees about X, then Y, then Z; the socket's +Z points along the result. Default: +Z."
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "clips": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-zA-Z][a-zA-Z0-9_]*$"
+      },
+      "description": "Clips of the rig's animation library (clips/<name>.json) this character uses. They are not baked into the character's glb."
+    },
+    "collider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "radius",
+        "height"
+      ],
+      "description": "Upright capsule for <id>.physics.json (OMI_physics_shape vocabulary), standing on the floor at the origin and riding on the root bone. Default: radius 0.25, the rig's height.",
+      "properties": {
+        "radius": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Total height, tip to tip."
+        }
+      }
+    },
+    "base": {
+      "type": "object",
+      "required": [
+        "name",
+        "regions"
+      ],
+      "additionalProperties": false,
+      "description": "Skinned body from bases/<name>.json. Faces are coloured by the first region that matches the bone carrying most of their weight and their centre (rest pose, model space); other base meshes take outfit[their role].",
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "regions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "slot"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "slot": {
+                "type": "string",
+                "description": "Role slot (outfit) or palette slot."
+              },
+              "bones": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Rig bone names; a capitalised name (UpperLeg) matches both sides."
+              },
+              "yMin": {
+                "type": "number"
+              },
+              "yMax": {
+                "type": "number"
+              },
+              "zMin": {
+                "type": "number"
+              },
+              "zMax": {
+                "type": "number"
+              },
+              "absXMin": {
+                "type": "number"
+              },
+              "absXMax": {
+                "type": "number"
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "extras": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "slot"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "slot": {
+                "type": "string"
+              },
+              "triangles": {
+                "type": "integer",
+                "minimum": 4
+              }
+            }
+          },
+          "description": "Extra meshes of the base (hairstyles) with their role slot and decimation target."
+        },
+        "triangles": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 4
+          },
+          "description": "Per base mesh decimation target, overriding the base's."
+        },
+        "slim": {
+          "type": "object",
+          "description": "Source bone (side suffix dropped) -> scale of the muscle volume round it, applied before the fit: the free Superhero build deflated per role. Values over 1 add bulk (the chunky cartoon build).",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0.6,
+            "maximum": 1.4
+          }
+        },
+        "drop": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Base meshes to leave out (eyebrows under a hood)."
+        },
+        "clothes": {
+          "type": "array",
+          "description": "Clothes as separate skinned shells over the body (the way modular outfit packs sit on a base body): body faces matched by `covers` are copied, smoothed so the muscle shape is lost, pushed outside the body by `offset` (Blender Shrinkwrap, nearest surface point, Outside mode) and given folds and hems. They keep the body's skin weights. Body faces fully under one garment, further than `keepRing` rings from its edge, are removed.",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "slot",
+              "covers"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "slot": {
+                "type": "string",
+                "description": "Role slot (outfit) or palette slot of the garment."
+              },
+              "covers": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "bones": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Rig bone names; a capitalised name (UpperLeg) matches both sides."
+                    },
+                    "yMin": {
+                      "type": "number"
+                    },
+                    "yMax": {
+                      "type": "number"
+                    },
+                    "zMin": {
+                      "type": "number"
+                    },
+                    "zMax": {
+                      "type": "number"
+                    },
+                    "absXMin": {
+                      "type": "number"
+                    },
+                    "absXMax": {
+                      "type": "number"
+                    },
+                    "note": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "description": "Body faces this garment takes, matched like regions (first garment wins)."
+              },
+              "regions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "slot"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "slot": {
+                      "type": "string",
+                      "description": "Role slot (outfit) or palette slot."
+                    },
+                    "bones": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Rig bone names; a capitalised name (UpperLeg) matches both sides."
+                    },
+                    "yMin": {
+                      "type": "number"
+                    },
+                    "yMax": {
+                      "type": "number"
+                    },
+                    "zMin": {
+                      "type": "number"
+                    },
+                    "zMax": {
+                      "type": "number"
+                    },
+                    "absXMin": {
+                      "type": "number"
+                    },
+                    "absXMax": {
+                      "type": "number"
+                    },
+                    "note": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "description": "Colours inside the garment (belt, cuffs); unmatched faces take `slot`."
+              },
+              "offset": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 0.08,
+                "description": "Minimum gap to the body in metres (default 0.012)."
+              },
+              "smooth": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 60,
+                "description": "Taubin smoothing passes (shell and the body it keeps clear of) before the push-out (default 10); open edges smooth only along themselves."
+              },
+              "hem": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 0.04,
+                "description": "Extra push on the garment's open edges, so cuffs and hems read."
+              },
+              "keepRing": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4,
+                "description": "Body face rings kept under the garment's edges (default 1)."
+              },
+              "straightHem": {
+                "type": "boolean",
+                "description": "Cut each ring-shaped open edge (cuff, waist, collar) straight across its bone (default true)."
+              },
+              "loosen": {
+                "type": "array",
+                "description": "Zones where the cloth stands further off the body (crotch, chest), so it hides anatomy: a push along the normal with a Gaussian falloff, then relaxed.",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "at",
+                    "radius",
+                    "offset"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "at": {
+                      "$ref": "#/$defs/vec3"
+                    },
+                    "radius": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 0.4
+                    },
+                    "offset": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 0.06
+                    },
+                    "mirror": {
+                      "type": "boolean"
+                    },
+                    "note": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "folds": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "bones",
+                    "amplitude",
+                    "wavelength"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "bones": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Rig bones (UpperArm matches both sides); the ripple runs along each bone."
+                    },
+                    "amplitude": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 0.03
+                    },
+                    "wavelength": {
+                      "type": "number",
+                      "exclusiveMinimum": 0.01
+                    },
+                    "from": {
+                      "type": "number",
+                      "description": "Start along the bone, 0 at its joint, 1 at its child's joint (default 0)."
+                    },
+                    "to": {
+                      "type": "number",
+                      "description": "End along the bone (default 1)."
+                    },
+                    "note": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "hood": {
+          "type": "object",
+          "description": "A soft hood built as its own grid (rows from the crown to a hem on the shoulders, columns round the head) with the face opening as a gap in each row, so its edge is clean. Each point sits `offset` outside the outermost surface of `onBones` (body and garments) on its ray from `centre`; radii are then smoothed as an upper envelope `drape` times, so the cloth bridges the neck. Angles in degrees: azimuth 0 is the front (+Z), elevation 90 is straight up from `centre`.",
+          "required": [
+            "slot",
+            "centre",
+            "hem",
+            "opening",
+            "onBones",
+            "lining",
+            "trim"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "slot": {
+              "type": "string"
+            },
+            "centre": {
+              "$ref": "#/$defs/vec3"
+            },
+            "reach": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Ray start distance from the centre (default 0.6)."
+            },
+            "offset": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.08,
+              "description": "Gap over the surface (default 0.03)."
+            },
+            "rows": {
+              "type": "integer",
+              "minimum": 4,
+              "maximum": 64
+            },
+            "cols": {
+              "type": "integer",
+              "minimum": 8,
+              "maximum": 96
+            },
+            "top": {
+              "type": "number",
+              "description": "Elevation of the first row; a fan closes the crown (default 86)."
+            },
+            "hem": {
+              "type": "object",
+              "required": [
+                "front",
+                "back"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "front": {
+                  "type": "number"
+                },
+                "back": {
+                  "type": "number"
+                }
+              },
+              "description": "Hem elevation at the front and the back, eased between."
+            },
+            "opening": {
+              "type": "object",
+              "required": [
+                "width",
+                "height",
+                "centre"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "width": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Azimuth half-width."
+                },
+                "height": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Elevation half-height."
+                },
+                "centre": {
+                  "type": "number",
+                  "description": "Elevation of the opening's centre."
+                }
+              }
+            },
+            "drape": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 200,
+              "description": "Upper-envelope smoothing passes (default 20)."
+            },
+            "weightSmooth": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 20,
+              "description": "Skin weight smoothing passes along the cloth (default 3)."
+            },
+            "onBones": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Faces (body and garments) whose main bone is listed form the surface the hood lies on."
+            },
+            "hides": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Body faces on these bones deep inside the hood are removed (default head, neck)."
+            },
+            "hideBeyond": {
+              "type": "number",
+              "exclusiveMinimum": 1,
+              "description": "How deep, in opening radii (default 1.6)."
+            },
+            "bumps": {
+              "type": "array",
+              "description": "Soft shape changes after the drape (the peak): points move by `move` times exp(-(d/radius)^2).",
+              "items": {
+                "type": "object",
+                "required": [
+                  "at",
+                  "radius",
+                  "move"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "at": {
+                    "$ref": "#/$defs/vec3"
+                  },
+                  "radius": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "move": {
+                    "$ref": "#/$defs/vec3"
+                  },
+                  "mirror": {
+                    "type": "boolean",
+                    "description": "Also at -x."
+                  },
+                  "note": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "lining": {
+              "type": "object",
+              "required": [
+                "slot"
+              ],
+              "additionalProperties": false,
+              "description": "Inside of the hood round the opening, facing the head, so the hollow reads as shadow.",
+              "properties": {
+                "slot": {
+                  "type": "string"
+                },
+                "reach": {
+                  "type": "number",
+                  "exclusiveMinimum": 1,
+                  "description": "In opening radii (default 1.9)."
+                },
+                "inset": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 0.02
+                }
+              }
+            },
+            "trim": {
+              "type": "object",
+              "required": [
+                "slot"
+              ],
+              "additionalProperties": false,
+              "description": "Thin ribbon along the opening's edge.",
+              "properties": {
+                "slot": {
+                  "type": "string"
+                },
+                "width": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 0.05
+                },
+                "lift": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 0.02
+                }
+              }
+            },
+            "crown": {
+              "type": "object",
+              "required": [
+                "slot",
+                "above"
+              ],
+              "additionalProperties": false,
+              "description": "Hood faces above this elevation (degrees from the centre) take this slot: the top-visible colour mass.",
+              "properties": {
+                "slot": {
+                  "type": "string"
+                },
+                "above": {
+                  "type": "number",
+                  "minimum": -90,
+                  "maximum": 90
+                }
+              }
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "straps": {
+          "type": "array",
+          "description": "Skinned straps that follow the outer surface (body and clothes): a ribbon where the plane through `from` and `to` (and the front axis) cuts the torso, each point weighted like the surface under it.",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "slot",
+              "from",
+              "to"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "slot": {
+                "type": "string"
+              },
+              "from": {
+                "$ref": "#/$defs/vec3"
+              },
+              "to": {
+                "$ref": "#/$defs/vec3"
+              },
+              "width": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "Default 0.045."
+              },
+              "offset": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "Gap over the surface, default 0.006."
+              },
+              "segments": {
+                "type": "integer",
+                "minimum": 8,
+                "maximum": 128,
+                "description": "Default 48."
+              },
+              "bones": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string"
+                },
+                "description": "Rig bones the strap may follow (belts: hips only, so the pelvis carries them); default every bone under it."
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "vec3": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    }
+  }
+}

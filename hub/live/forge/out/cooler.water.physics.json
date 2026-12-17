@@ -1,0 +1,27 @@
+{
+ "id": "cooler.water",
+ "units": "metres",
+ "vocabulary": "OMI_physics_shape",
+ "shapes": [
+  {
+   "node": "root",
+   "shape": "box",
+   "size": [
+    0.4,
+    1.09,
+    0.4
+   ],
+   "translation": [
+    0.03,
+    0.545,
+    0.03
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ ]
+}

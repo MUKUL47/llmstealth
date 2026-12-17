@@ -1,0 +1,867 @@
+{
+  "$comment": "Game map -> asset-forge scene mapping for tools/map-to-scene.mjs. All game-specific knowledge lives here: asset ids, override keys, zone kinds, light colours, characters. The converter only reads this table.",
+  "mappingVersion": 1,
+  "units": {
+    "unitsPerTile": 256,
+    "ticksPerSecond": 20,
+    "headingZeroDeg": "east, angles turn toward +y (south)"
+  },
+  "overrideKeys": {
+    "route": "routine.route",
+    "span": "solid.w",
+    "solidActive": "solid.active",
+    "lightOn": "light.on",
+    "lightRadius": "light.radius",
+    "lightColor": "light.color",
+    "lightIntensity": "light.intensity",
+    "pickupItem": "pickup.item"
+  },
+  "floors": {
+    "default": "floor.corridor",
+    "byKind": {
+      "stacks": "floor.stacks",
+      "lounge": "floor.lounge",
+      "corridor": "floor.corridor",
+      "office": "floor.office",
+      "vault": "floor.vault",
+      "stairwell": "floor.stairwell",
+      "yard": "floor.yard",
+      "server": "floor.server",
+      "storage": "floor.storage",
+      "restroom": "floor.restroom",
+      "lobby": "floor.lobby"
+    }
+  },
+  "walls": {
+    "straight": "wall.straight",
+    "corner": "wall.corner",
+    "t": "wall.t",
+    "cross": "wall.cross",
+    "end": "wall.end",
+    "seeThrough": "wall.glass",
+    "arms": {
+      "wall.straight": [
+        "W",
+        "E"
+      ],
+      "wall.corner": [
+        "E",
+        "S"
+      ],
+      "wall.t": [
+        "W",
+        "E",
+        "S"
+      ],
+      "wall.cross": [
+        "N",
+        "E",
+        "S",
+        "W"
+      ],
+      "wall.end": [
+        "E"
+      ]
+    },
+    "angled": {
+      "unitsPerTile": 16,
+      "solid": "wall.straight",
+      "overlap": 1.06,
+      "note": "Map segments and arc chords (sixteenths of a tile) as wall.straight or wall.glass stretched along X; arc chords overlap 6% to close the outer gaps."
+    }
+  },
+  "assets": {
+    "bin.waste": {
+      "kind": "prop",
+      "forge": "bin.waste",
+      "footprint": [
+        1,
+        1
+      ],
+      "blocks": "move"
+    },
+    "cabinet.hide": {
+      "kind": "prop",
+      "forge": "cabinet.hide",
+      "footprint": [
+        1,
+        1
+      ],
+      "blocks": "both",
+      "orient": "back-to-wall",
+      "states": [
+        {
+          "when": {
+            "lockable.locked": true
+          },
+          "state": "locked"
+        },
+        {
+          "when": {
+            "solid.active": false
+          },
+          "state": "open"
+        },
+        {
+          "state": "closed"
+        }
+      ]
+    },
+    "canopy.dock": {
+      "kind": "prop",
+      "forge": "canopy.dock",
+      "footprint": [
+        6,
+        2
+      ],
+      "blocks": "none"
+    },
+    "chair.basic": {
+      "kind": "prop",
+      "forge": "chair.office.hi",
+      "footprint": [
+        1,
+        1
+      ],
+      "blocks": "move",
+      "rotY": 90,
+      "note": "as the game iso view (forge-map.json); form iso draws the play proxy chair.basic"
+    },
+    "console.override": {
+      "kind": "prop",
+      "forge": "console.override",
+      "footprint": [
+        1,
+        1
+      ],
+      "blocks": "move"
+    },
+    "cooler.water": {
+      "kind": "prop",
+      "forge": "cooler.water",
+      "footprint": [
+        1,
+        1
+      ],
+      "blocks": "move",
+      "orient": "back-to-wall"
+    },
+    "crate.small": {
+      "kind": "prop",
+      "forge": "crate.small",
+      "footprint": [
+        1,
+        1
+      ],
+      "blocks": "move"
+    },
+    "desk.basic": {
+      "kind": "prop",
+      "forge": "desk.basic",
+      "footprint": [
+        2,
+        1
+      ],
+      "blocks": "move"
+    },
+    "desk.monitor": {
+      "kind": "prop",
+      "forge": "desk.monitor",
+      "footprint": [
+        2,
+        1
+      ],
+      "blocks": "move"
+    },
+    "desk.security": {
+      "kind": "prop",
+      "forge": "desk.security",
+      "footprint": [
+        3,
+        1
+      ],
+      "blocks": "move"
+    },
+    "dock.plate": {
+      "kind": "prop",
+      "forge": "dock.plate",
+      "footprint": [
+        4,
+        1
+      ],
+      "blocks": "none"
+    },
+    "document.basic": {
+      "kind": "prop",
+      "forge": "document.basic",
+      "footprint": [
+        1,
+        1
+      ],
+      "blocks": "none"
+    },
+    "door.basic": {
+      "kind": "edge",
+      "forge": "door.basic",
+      "footprint": [
+        1,
+        1
+      ],
+      "blocks": "both",
+      "states": [
+        {
+          "when": {
+            "lockable.locked": true
+          },
+          "state": "locked"
+        },
+        {
+          "when": {
+            "solid.active": false
+          },
+          "state": "open"
+        },
+        {
+          "state": "closed"
+        }
+      ]
+    },
+    "door.vault": {
+      "kind": "edge",
+      "forge": "door.vault",
+      "footprint": [
+        2,
+        1
+      ],
+      "blocks": "both",
+      "faceAwayFrom": [
+        "vault"
+      ],
+      "states": [
+        {
+          "when": {
+            "lockable.locked": true
+          },
+          "state": "locked"
+        },
+        {
+          "when": {
+            "solid.active": false
+          },
+          "state": "open"
+        },
+        {
+          "state": "closed"
+        }
+      ]
+    },
+    "exit.street": {
+      "kind": "prop",
+      "forge": "exit.street",
+      "footprint": [
+        2,
+        3
+      ],
+      "blocks": "none"
+    },
+    "fuse.box": {
+      "kind": "prop",
+      "forge": "fuse.box",
+      "footprint": [
+        1,
+        1
+      ],
+      "blocks": "none",
+      "orient": "back-to-wall"
+    },
+    "gate.chain": {
+      "kind": "edge",
+      "forge": "gate.chain",
+      "footprint": [
+        3,
+        1
+      ],
+      "blocks": "move",
+      "states": [
+        {
+          "when": {
+            "lockable.locked": true
+          },
+          "state": "locked"
+        },
+        {
+          "when": {
+            "solid.active": false
+          },
+          "state": "open"
+        },
+        {
+          "state": "closed"
+        }
+      ]
+    },
+    "keycard.basic": {
+      "kind": "prop",
+      "forge": "keycard.basic",
+      "footprint": [
+        1,
+        1
+      ],
+      "blocks": "none"
+    },
+    "lamp.ceiling": {
+      "kind": "lamp",
+      "forge": "lamp.ceiling",
+      "footprint": [
+        1,
+        1
+      ],
+      "blocks": "none"
+    },
+    "lift.basic": {
+      "kind": "prop",
+      "forge": "lift.basic",
+      "footprint": [
+        2,
+        2
+      ],
+      "blocks": "both",
+      "states": [
+        {
+          "when": {
+            "lockable.locked": true
+          },
+          "state": "locked"
+        },
+        {
+          "when": {
+            "solid.active": false
+          },
+          "state": "open"
+        },
+        {
+          "state": "closed"
+        }
+      ]
+    },
+    "light.switch": {
+      "kind": "prop",
+      "forge": "light.switch",
+      "footprint": [
+        1,
+        1
+      ],
+      "blocks": "none",
+      "orient": "back-to-wall"
+    },
+    "locker.hide": {
+      "kind": "prop",
+      "forge": "locker.hide",
+      "footprint": [
+        1,
+        1
+      ],
+      "blocks": "both",
+      "rotY": 90,
+      "orient": "back-to-wall",
+      "states": [
+        {
+          "when": {
+            "lockable.locked": true
+          },
+          "state": "locked"
+        },
+        {
+          "when": {
+            "solid.active": false
+          },
+          "state": "open"
+        },
+        {
+          "state": "closed"
+        }
+      ]
+    },
+    "locker.row": {
+      "kind": "prop",
+      "forge": "locker.row",
+      "footprint": [
+        1,
+        1
+      ],
+      "blocks": "both",
+      "rotY": 90,
+      "orient": "back-to-wall"
+    },
+    "locker.taped": {
+      "kind": "prop",
+      "forge": "locker.taped",
+      "footprint": [
+        1,
+        1
+      ],
+      "blocks": "both",
+      "rotY": 90,
+      "orient": "back-to-wall",
+      "states": [
+        {
+          "when": {
+            "lockable.locked": true
+          },
+          "state": "locked"
+        },
+        {
+          "when": {
+            "solid.active": false
+          },
+          "state": "open"
+        },
+        {
+          "state": "closed"
+        }
+      ]
+    },
+    "marking.bays": {
+      "kind": "prop",
+      "forge": "marking.bays",
+      "footprint": [
+        6,
+        4
+      ],
+      "blocks": "none"
+    },
+    "note.readable": {
+      "kind": "prop",
+      "forge": "note.readable",
+      "footprint": [
+        1,
+        1
+      ],
+      "blocks": "none"
+    },
+    "partition.mesh": {
+      "kind": "edge",
+      "forge": "partition.mesh",
+      "footprint": [
+        2,
+        1
+      ],
+      "blocks": "move"
+    },
+    "partition.panel": {
+      "kind": "edge",
+      "forge": "partition.panel",
+      "footprint": [
+        2,
+        1
+      ],
+      "blocks": "both"
+    },
+    "pickup.can": {
+      "kind": "prop",
+      "forge": "pickup.can",
+      "footprint": [
+        1,
+        1
+      ],
+      "blocks": "none"
+    },
+    "pickup.coin": {
+      "kind": "prop",
+      "forge": "pickup.coin",
+      "footprint": [
+        1,
+        1
+      ],
+      "blocks": "none"
+    },
+    "plant.pot": {
+      "kind": "prop",
+      "forge": "plant.pot",
+      "footprint": [
+        1,
+        1
+      ],
+      "blocks": "move"
+    },
+    "player.spawn": {
+      "kind": "spawn",
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    "printer.basic": {
+      "kind": "prop",
+      "forge": "printer.basic",
+      "footprint": [
+        1,
+        1
+      ],
+      "blocks": "move",
+      "orient": "back-to-wall"
+    },
+    "server.rack": {
+      "kind": "prop",
+      "forge": "server.rack.hi",
+      "footprint": [
+        1,
+        1
+      ],
+      "blocks": "both"
+    },
+    "shelf.basic": {
+      "kind": "prop",
+      "forge": "shelf.basic",
+      "footprint": [
+        2,
+        1
+      ],
+      "blocks": "both",
+      "orient": "back-to-wall"
+    },
+    "shelf.tall": {
+      "kind": "prop",
+      "forge": "shelf.tall",
+      "footprint": [
+        3,
+        1
+      ],
+      "blocks": "both"
+    },
+    "shutter.roll": {
+      "kind": "edge",
+      "forge": "shutter.roll",
+      "footprint": [
+        4,
+        1
+      ],
+      "blocks": "both",
+      "states": [
+        {
+          "when": {
+            "lockable.locked": true
+          },
+          "state": "locked"
+        },
+        {
+          "when": {
+            "solid.active": false
+          },
+          "state": "open"
+        },
+        {
+          "state": "closed"
+        }
+      ]
+    },
+    "sofa.basic": {
+      "kind": "prop",
+      "forge": "sofa.basic",
+      "footprint": [
+        2,
+        1
+      ],
+      "blocks": "move",
+      "orient": "back-to-wall"
+    },
+    "stairs.basic": {
+      "kind": "prop",
+      "forge": "stairs.basic",
+      "footprint": [
+        2,
+        3
+      ],
+      "blocks": "none"
+    },
+    "table": {
+      "kind": "prop",
+      "forge": "table",
+      "footprint": [
+        2,
+        1
+      ],
+      "blocks": "move"
+    },
+    "terminal.basic": {
+      "kind": "prop",
+      "forge": "terminal.basic",
+      "footprint": [
+        1,
+        1
+      ],
+      "blocks": "move",
+      "orient": "back-to-wall"
+    },
+    "terminal.log": {
+      "kind": "prop",
+      "forge": "terminal.log",
+      "footprint": [
+        1,
+        1
+      ],
+      "blocks": "move",
+      "orient": "back-to-wall"
+    },
+    "van.doors": {
+      "kind": "prop",
+      "forge": "van.doors",
+      "footprint": [
+        1,
+        3
+      ],
+      "blocks": "none",
+      "rotY": 90,
+      "states": [
+        {
+          "when": {
+            "lockable.locked": true
+          },
+          "state": "locked"
+        },
+        {
+          "when": {
+            "solid.active": false
+          },
+          "state": "open"
+        },
+        {
+          "state": "closed"
+        }
+      ]
+    },
+    "vehicle.van": {
+      "kind": "prop",
+      "forge": "vehicle.van",
+      "footprint": [
+        4,
+        3
+      ],
+      "blocks": "both",
+      "rotY": 90
+    },
+    "vending.machine": {
+      "kind": "prop",
+      "forge": "vending.machine",
+      "footprint": [
+        1,
+        1
+      ],
+      "blocks": "both",
+      "orient": "back-to-wall"
+    }
+  },
+  "characters": {
+    "guard.basic": {
+      "character": "guard.basic",
+      "role": "guard",
+      "clip": "idle",
+      "overlays": [
+        "hold_torch_R",
+        "hand_belt_L"
+      ],
+      "patrol": {
+        "gait": "guard.walk"
+      },
+      "pauseClip": "look_around",
+      "vfx": [
+        {
+          "suffix": "cone",
+          "vfx": "cone.view.guard",
+          "attach": {
+            "socket": "gaze"
+          },
+          "scale": [
+            5,
+            1,
+            5
+          ],
+          "clip": "walls"
+        },
+        {
+          "suffix": "beam",
+          "vfx": "cone.torch.beam",
+          "attach": {
+            "socket": "torch_beam",
+            "aim": "gaze"
+          },
+          "clip": "walls"
+        }
+      ],
+      "lights": [
+        {
+          "suffix": "torch",
+          "type": "spot",
+          "color": "#ffe2a6",
+          "intensity": 90,
+          "range": 9,
+          "innerConeDeg": 14,
+          "outerConeDeg": 27.5,
+          "attach": {
+            "socket": "torch_beam",
+            "aim": "gaze"
+          },
+          "castShadow": "first"
+        }
+      ]
+    },
+    "civilian.basic": {
+      "character": "civilian.basic",
+      "role": "civilian",
+      "clip": "idle",
+      "overlays": [
+        "hold_strap_L"
+      ],
+      "patrol": {
+        "gait": "civilian.walk"
+      }
+    },
+    "player.spawn": {
+      "character": "player.basic",
+      "role": "player",
+      "clip": "crouch_idle"
+    }
+  },
+  "pauses": {
+    "scale": 0.25,
+    "min": 1.5,
+    "max": 6
+  },
+  "lamps": {
+    "height": 2.4,
+    "intensityScale": 0.5,
+    "rangeScale": 2,
+    "minRange": 4,
+    "colors": {
+      "light.office": "#efc58a",
+      "light.corridor": "#e6dcc4",
+      "light.storage": "#d8c7a4",
+      "light.server": "#8ea2c2",
+      "light.vault": "#8f7fd9",
+      "light.stairwell": "#b8c0cc",
+      "exit": "#c8f5d2"
+    },
+    "defaultColor": "#e6dcc4",
+    "note": "Colours from the game tokens (packs/art/tokens.json), with corridor, storage and stairwell warmed to the night preset look (warm lamp pools, scenes/records-vault-night). Round 4: server light desaturated and at 0.6x (V4-6); lamps on a wall tile move half a tile off the wall (A4-4).",
+    "intensityByColor": {
+      "light.server": 0.6
+    },
+    "wallOffset": 0.5
+  },
+  "objective": {
+    "vfx": "marker.objective",
+    "light": {
+      "color": "#fbf8f0",
+      "intensity": 3,
+      "range": 2,
+      "height": 1.2
+    }
+  },
+  "exits": {
+    "vfx": "glow.exit",
+    "light": {
+      "color": "#c8f5d2",
+      "intensity": 3,
+      "range": 3,
+      "height": 0.6,
+      "note": "A small pool under every exit glow (A4-3)."
+    }
+  },
+  "dressing": {
+    "seed": 1,
+    "scatter": {
+      "parents": {
+        "desk.basic": "desk",
+        "desk.monitor": "desk",
+        "desk.security": "desk",
+        "table": "desk",
+        "shelf.basic": "shelf",
+        "shelf.tall": "shelf"
+      },
+      "pools": {
+        "desk": [
+          "dress.paper.stack",
+          "dress.mug",
+          "dress.phone.desk",
+          "dress.clipboard",
+          "dress.lamp.desk",
+          "dress.plant.small"
+        ],
+        "shelf": [
+          "dress.binder.row",
+          "dress.box.archive",
+          "dress.paper.stack"
+        ]
+      },
+      "fill": 0.85
+    },
+    "wall": {
+      "pool": [
+        "dress.board.notice",
+        "dress.clock.wall",
+        "dress.extinguisher",
+        "dress.vent.wall"
+      ],
+      "density": {
+        "office": 0.55,
+        "corridor": 0.35,
+        "lounge": 0.55,
+        "stacks": 0.3,
+        "storage": 0.35,
+        "vault": 0.25,
+        "stairwell": 0.25,
+        "server": 0.3,
+        "restroom": 0.3,
+        "lobby": 0.45,
+        "yard": 0.12
+      },
+      "sides": [
+        "N",
+        "W"
+      ]
+    },
+    "ground": {
+      "pool": [
+        "dress.box.stack",
+        "dress.box.archive",
+        "dress.cable.run"
+      ],
+      "density": {
+        "storage": 0.5,
+        "stacks": 0.3,
+        "yard": 0.25,
+        "vault": 0.3,
+        "server": 0.25,
+        "office": 0.12,
+        "lounge": 0.12,
+        "corridor": 0.08,
+        "stairwell": 0.15
+      },
+      "inset": 0.25
+    }
+  },
+  "cameras": {
+    "game": {
+      "elevationDeg": 35,
+      "yawDeg": 45,
+      "distance": 60,
+      "ymag": 7.06,
+      "aspect": 1.7778,
+      "note": "The game iso camera (game/apps/web/src/iso/iso-renderer.ts) on the player."
+    },
+    "overviewMarginM": 1.5,
+    "clampMarginM": 1,
+    "objective": {
+      "back": 3,
+      "height": 6.5
+    }
+  },
+  "budget": {
+    "tier": "level",
+    "views": "report"
+  },
+  "apron": {
+    "asset": "ground.apron",
+    "marginM": 3
+  }
+}

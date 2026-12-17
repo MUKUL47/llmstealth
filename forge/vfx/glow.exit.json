@@ -1,0 +1,253 @@
+{
+  "$schema": "../schema/vfx.schema.json",
+  "vfxVersion": 1,
+  "id": "glow.exit",
+  "label": "Exit glow from under the stairs with two climbing chevrons",
+  "tags": [
+    "exit",
+    "marker",
+    "light"
+  ],
+  "category": "marker",
+  "size": {
+    "w": 1.02,
+    "d": 1.22,
+    "h": 0.03
+  },
+  "budget": {
+    "triangles": 60
+  },
+  "materials": {
+    "glow": {
+      "color": "#c8f5d2",
+      "token": "interact.exit",
+      "opacity": 0.6,
+      "blend": "additive"
+    },
+    "chevron": {
+      "color": "#c8f5d2",
+      "token": "interact.exit",
+      "opacity": 0.9
+    }
+  },
+  "layers": [
+    {
+      "name": "glow",
+      "shape": "quad",
+      "plane": "xz",
+      "material": "glow",
+      "size": [
+        1,
+        1.2
+      ],
+      "rings": 4,
+      "fade": {
+        "along": "v",
+        "from": 0,
+        "to": 1,
+        "power": 1.4
+      },
+      "at": [
+        0,
+        0.01,
+        0
+      ]
+    },
+    {
+      "name": "chev_a",
+      "shape": "polygon",
+      "plane": "xz",
+      "material": "chevron",
+      "points": [
+        [
+          0,
+          0.12
+        ],
+        [
+          -0.22,
+          -0.06
+        ],
+        [
+          -0.22,
+          -0.14
+        ],
+        [
+          0,
+          0.04
+        ],
+        [
+          0.22,
+          -0.14
+        ],
+        [
+          0.22,
+          -0.06
+        ]
+      ],
+      "at": [
+        0,
+        0.02,
+        -0.4
+      ]
+    },
+    {
+      "name": "chev_b",
+      "shape": "polygon",
+      "plane": "xz",
+      "material": "chevron",
+      "points": [
+        [
+          0,
+          0.12
+        ],
+        [
+          -0.22,
+          -0.06
+        ],
+        [
+          -0.22,
+          -0.14
+        ],
+        [
+          0,
+          0.04
+        ],
+        [
+          0.22,
+          -0.14
+        ],
+        [
+          0.22,
+          -0.06
+        ]
+      ],
+      "at": [
+        0,
+        0.021,
+        -0.05
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "name": "climb",
+      "duration": 1.2,
+      "loop": true,
+      "tracks": [
+        {
+          "layer": "chev_a",
+          "path": "translation",
+          "keys": [
+            [
+              0,
+              [
+                0,
+                0,
+                0
+              ]
+            ],
+            [
+              1.2,
+              [
+                0,
+                0,
+                0.35
+              ]
+            ]
+          ]
+        },
+        {
+          "layer": "chev_b",
+          "path": "translation",
+          "keys": [
+            [
+              0,
+              [
+                0,
+                0,
+                0
+              ]
+            ],
+            [
+              1.2,
+              [
+                0,
+                0,
+                0.35
+              ]
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "runtime": {
+    "duration": 1.2,
+    "loop": true,
+    "anchor": "floor",
+    "depthWrite": false,
+    "playGltfAnimation": "climb",
+    "curves": [
+      {
+        "target": "chev_a",
+        "property": "opacity",
+        "ease": "smooth",
+        "keys": [
+          [
+            0,
+            0
+          ],
+          [
+            0.3,
+            1
+          ],
+          [
+            0.9,
+            1
+          ],
+          [
+            1.2,
+            0
+          ]
+        ]
+      },
+      {
+        "target": "chev_b",
+        "property": "opacity",
+        "ease": "smooth",
+        "keys": [
+          [
+            0,
+            0
+          ],
+          [
+            0.3,
+            1
+          ],
+          [
+            0.9,
+            1
+          ],
+          [
+            1.2,
+            0
+          ]
+        ]
+      }
+    ],
+    "light": {
+      "type": "point",
+      "color": "#c8f5d2",
+      "intensity": 2,
+      "range": 3,
+      "at": [
+        0,
+        0.3,
+        0.45
+      ],
+      "unit": "candela"
+    },
+    "reducedMotion": "static",
+    "notes": "+Z points up the stairs (out of the level). Never dimmed as inactive."
+  }
+}

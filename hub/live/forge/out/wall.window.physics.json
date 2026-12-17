@@ -1,0 +1,67 @@
+{
+ "id": "wall.window",
+ "units": "metres",
+ "vocabulary": "OMI_physics_shape",
+ "shapes": [
+  {
+   "node": "root",
+   "shape": "box",
+   "size": [
+    1,
+    0.3,
+    0.175
+   ],
+   "translation": [
+    0,
+    0.15,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "upper",
+   "shape": "box",
+   "size": [
+    1,
+    0.6,
+    0.125
+   ],
+   "translation": [
+    0,
+    0.6,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "upper_low",
+   "shape": "box",
+   "size": [
+    1,
+    1.9,
+    0.2
+   ],
+   "translation": [
+    0,
+    1.85,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ ]
+}

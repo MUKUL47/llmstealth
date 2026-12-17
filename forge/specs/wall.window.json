@@ -1,0 +1,26 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "wall.window",
+  "label": "Wall with a window band: sill to 0.9 m, glass to 2.1 m, header above. Skirting, a proud frame with a deep sill, coping; runs of windows share their end posts.",
+  "tags": ["kit", "wall", "window", "structure"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "kit",
+  "snap": { "grid": 1, "pivot": "edge" },
+  "footprint": { "w": 1, "d": 0.2, "h": 2.8 },
+  "budget": { "triangles": 500 },
+  "cut": { "at": 0.3, "low": 0.9, "cap": "wall.cap" },
+  "parts": [
+    { "name": "sill-wall", "type": "box", "size": [1, 0.9, 0.125], "at": [0, 0.45, 0], "slot": "wall.panel" },
+    { "name": "skirting", "type": "box", "size": [1, 0.16, 0.175], "at": [0, 0.08, 0], "slot": "wall.edge" },
+    { "name": "header", "type": "box", "size": [1, 0.6, 0.125], "at": [0, 2.4, 0], "slot": "wall.face" },
+    { "name": "coping", "type": "box", "size": [1, 0.1, 0.195], "at": [0, 2.75, 0], "slot": "wall.cap" },
+    { "name": "sill", "type": "box", "size": [1, 0.06, 0.2], "at": [0, 0.93, 0], "slot": "wall.cap" },
+    { "name": "glass", "type": "box", "size": [1, 1.15, 0.03], "at": [0, 1.515, 0], "slot": "window", "bevel": 0 },
+    { "name": "posts", "type": "box", "size": [0.06, 1.15, 0.15], "at": [-0.47, 1.515, 0], "slot": "wall.edge", "mirror": "x" },
+    { "name": "mullion", "type": "box", "size": [0.05, 1.15, 0.07], "at": [0, 1.515, 0], "slot": "wall.edge" },
+    { "name": "head-trim", "type": "box", "size": [1, 0.07, 0.16], "at": [0, 2.07, 0], "slot": "wall.edge" },
+    { "name": "glint", "type": "decal", "size": [0.08, 0.9], "at": [-0.25, 1.5, 0.016], "rot": [0, 0, 20], "slot": "window.line", "mirror": "z" }
+  ]
+}

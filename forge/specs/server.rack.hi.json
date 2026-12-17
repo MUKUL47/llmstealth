@@ -1,0 +1,162 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "server.rack.hi",
+  "label": "Server rack, high detail: perforated door, 2U storage nodes, patch cables",
+  "tags": ["furniture", "server", "tech", "hack", "highpoly"],
+  "palette": "llm-stealth",
+  "style": "detailed-smooth",
+  "class": "hero",
+  "state": "closed",
+  "states": { "closed": {}, "open": { "door": { "rot": [0, -110, 0] } } },
+  "snap": { "grid": 1, "pivot": "tile" },
+  "detail": "medium",
+  "footprint": { "w": 0.62, "d": 1.08, "h": 2.02 },
+  "budget": { "triangles": 20000 },
+  "cut": { "at": 0.3 },
+  "proxy": { "id": "server.rack", "use": "play", "note": "19k smooth triangles is about 3 per pixel at game zoom; draw the flat server.rack in play, keep this for photo mode and close-ups." },
+  "sockets": [
+    { "name": "door_hinge", "at": [-0.293, 0.15, 0.485], "facing": "+z", "note": "Door swing axis, vertical, on the left edge." },
+    { "name": "panel", "at": [0, 1.36, 0.5], "facing": "+z", "note": "Switch and patch panel, the hack point behind the door." },
+    { "name": "cable_top", "at": [0.18, 2, -0.15], "facing": "+y", "note": "Where the cable bundle leaves through the roof." },
+    { "name": "use", "at": [0, 0, 0.85], "facing": "-z", "note": "Where a character stands to open the rack." }
+  ],
+  "parts": [
+    { "name": "feet", "type": "group", "mirror": "z", "parts": [
+      { "name": "foot", "type": "cylinder", "radius": 0.024, "height": 0.05, "segments": 6, "at": [0.24, 0.025, 0.42], "mirror": "x", "slot": "rubber" }
+    ] },
+    { "name": "plinth", "type": "bevelBox", "size": [0.58, 0.07, 0.96], "bevel": 0.01, "bevelSegments": 2, "at": [0, 0.085, 0], "slot": "metal.dark" },
+    { "name": "side-panels", "type": "bevelBox", "size": [0.02, 1.86, 0.98], "bevel": 0.008, "bevelSegments": 2, "at": [0.29, 1.05, 0], "mirror": "x", "slot": "steel" },
+    { "name": "side-louvres", "type": "decal", "size": [0.34, 0.012], "at": [0.3, 1.75, -0.1], "rot": [0, 90, 0], "repeat": { "count": 8, "step": [0, -0.026, 0] }, "mirror": "x", "slot": "metal.dark" },
+    { "name": "top-cover", "type": "bevelBox", "size": [0.6, 0.04, 1], "bevel": 0.015, "bevelSegments": 2, "at": [0, 1.98, 0], "slot": "steel" },
+    { "name": "rear-panel", "type": "bevelBox", "size": [0.56, 1.86, 0.016], "bevel": 0.004, "at": [0, 1.05, -0.485], "slot": "steel" },
+    { "name": "floor", "type": "box", "size": [0.56, 0.02, 0.94], "at": [0, 0.13, 0], "slot": "metal.dark" },
+    { "name": "roof-inner", "type": "box", "size": [0.56, 0.02, 0.94], "at": [0, 1.95, 0], "slot": "metal.dark" },
+    { "name": "fans", "type": "group", "at": [0, 2, 0], "repeat": { "count": 2, "step": [0, 0, -0.44] }, "slot": "metal.edge", "parts": [
+      { "name": "fan-well", "type": "cylinder", "radius": 0.085, "height": 0.004, "segments": 12, "at": [0, 0, 0.22], "slot": "metal.dark" },
+      { "name": "fan-rings", "type": "torus", "radius": 0.03, "tube": 0.003, "segments": 6, "tubeSegments": 3, "axis": "y", "at": [0, 0.004, 0.22] },
+      { "name": "fan-ring-out", "type": "torus", "radius": 0.078, "tube": 0.003, "segments": 10, "tubeSegments": 3, "axis": "y", "at": [0, 0.004, 0.22] },
+      { "name": "fan-spokes", "type": "box", "size": [0.16, 0.004, 0.006], "at": [0, 0.004, 0.22], "radial": { "count": 4, "axis": "y", "center": [0, 0, 0.22], "startDeg": 45 } },
+      { "name": "fan-hub", "type": "cylinder", "radius": 0.016, "height": 0.008, "segments": 6, "at": [0, 0.004, 0.22] }
+    ] },
+    { "name": "rails", "type": "group", "mirror": "x", "parts": [
+      { "name": "rail", "type": "box", "size": [0.03, 1.78, 0.02], "at": [0.236, 1.05, 0.418], "slot": "steel.edge" },
+      { "name": "rail-holes", "type": "decal", "size": [0.008, 0.008], "at": [0.236, 0.1674, 0.4281], "repeat": { "count": 59, "step": [0, 0.0296, 0] }, "slot": "metal.dark" }
+    ] },
+    { "name": "server-2u", "type": "group", "at": [0, 0.338, 0.43], "repeat": { "count": 8, "step": [0, 0.089, 0] }, "parts": [
+      { "name": "chassis", "type": "box", "size": [0.44, 0.086, 0.6], "at": [0, 0.0445, -0.3], "slot": "steel" },
+      { "name": "bays", "type": "group", "repeat": { "count": 3, "step": [0, 0.0278, 0] }, "parts": [
+        { "name": "bay-row", "type": "group", "at": [-0.1575, 0.003, 0], "repeat": { "count": 4, "step": [0.105, 0, 0] }, "parts": [
+          { "name": "bay", "type": "group", "parts": [
+            { "name": "caddy", "type": "box", "size": [0.099, 0.026, 0.012], "at": [0, 0.0135, 0.006], "slot": "plastic" },
+            { "name": "latch", "type": "box", "size": [0.07, 0.007, 0.004], "at": [-0.008, 0.007, 0.014], "slot": "plastic.edge" },
+            { "name": "grip-slots", "type": "decal", "size": [0.002, 0.009], "at": [0.008, 0.019, 0.0121], "repeat": { "count": 2, "step": [0.008, 0, 0] }, "slot": "plastic.dark" },
+            { "name": "led-power", "type": "decal", "shape": "circle", "segments": 3, "size": [0.004, 0.004], "at": [0.041, 0.02, 0.0121], "slot": "lit.ok" }
+          ] }
+        ] }
+      ] },
+      { "name": "s2-ears", "type": "bevelBox", "size": [0.024, 0.087, 0.005], "bevel": 0.0015, "at": [0.233, 0.0445, 0.0025], "mirror": "x", "slot": "steel.edge" },
+      { "name": "s2-handles", "type": "handle", "length": 0.0623, "thickness": 0.006, "standoff": 0.012, "at": [0.233, 0.0445, 0.005], "mirror": "x", "slot": "metal.edge" },
+      { "name": "power", "type": "cylinder", "radius": 0.004, "height": 0.004, "segments": 4, "axis": "z", "at": [0.233, 0.073, 0.007], "slot": "lit.server" }
+    ] },
+    { "name": "ups", "type": "group", "at": [0, 0.16, 0.43], "parts": [
+      { "name": "ups-body", "type": "bevelBox", "size": [0.44, 0.085, 0.62], "bevel": 0.008, "bevelSegments": 2, "at": [0, 0.0445, -0.31], "slot": "putty" },
+      { "name": "ups-face", "type": "bevelBox", "size": [0.42, 0.077, 0.01], "bevel": 0.003, "at": [0, 0.0445, 0.004], "slot": "putty.dark" },
+      { "name": "ups-vents", "type": "decal", "size": [0.003, 0.05], "at": [-0.19, 0.0445, 0.0095], "repeat": { "count": 15, "step": [0.016, 0, 0] }, "slot": "metal.dark" },
+      { "name": "ups-screen", "type": "decal", "size": [0.07, 0.03], "at": [0.14, 0.0525, 0.0095], "slot": "glass" },
+      { "name": "ups-buttons", "type": "cylinder", "radius": 0.005, "height": 0.006, "segments": 4, "axis": "z", "at": [0.12, 0.0225, 0.011], "repeat": { "count": 3, "step": [0.02, 0, 0] }, "slot": "plastic.edge" },
+      { "name": "ups-led", "type": "decal", "shape": "circle", "segments": 4, "size": [0.006, 0.006], "at": [0.2, 0.0525, 0.0095], "slot": "lit.ok" },
+      { "name": "ups-ears", "type": "bevelBox", "size": [0.024, 0.087, 0.005], "bevel": 0.0015, "at": [0.233, 0.0445, 0.0025], "mirror": "x", "slot": "steel.edge" },
+      { "name": "ups-handles", "type": "handle", "length": 0.0623, "thickness": 0.006, "standoff": 0.012, "at": [0.233, 0.0445, 0.005], "mirror": "x", "slot": "metal.edge" }
+    ] },
+    { "name": "server-1u", "type": "group", "at": [0, 1.051, 0.43], "repeat": { "count": 3, "step": [0, 0.0445, 0] }, "parts": [
+      { "name": "chassis", "type": "box", "size": [0.44, 0.0425, 0.7], "at": [0, 0.0222, -0.35], "slot": "steel" },
+      { "name": "face", "type": "box", "size": [0.42, 0.0405, 0.004], "at": [0, 0.0222, 0.002], "slot": "steel.edge" },
+      { "name": "sbays", "type": "group", "at": [-0.19, 0, 0], "repeat": { "count": 10, "step": [0.019, 0, 0] }, "parts": [
+        { "name": "sbay", "type": "group", "parts": [
+          { "name": "scaddy", "type": "box", "size": [0.0175, 0.039, 0.01], "at": [0, 0.0215, 0.005], "slot": "plastic.dark" },
+          { "name": "slatch", "type": "box", "size": [0.012, 0.006, 0.003], "at": [0, 0.034, 0.0115], "slot": "plastic.edge" },
+          { "name": "sled", "type": "decal", "shape": "circle", "segments": 3, "size": [0.003, 0.003], "at": [0, 0.008, 0.0101], "slot": "lit.server" }
+        ] }
+      ] },
+      { "name": "vent-holes", "type": "decal", "shape": "circle", "segments": 3, "size": [0.005, 0.005], "at": [0.05, 0.008, 0.0041], "repeat": { "count": 8, "step": [0.0142, 0, 0] }, "slot": "metal.dark" },
+      { "name": "vent-holes-2", "type": "decal", "shape": "circle", "segments": 3, "size": [0.005, 0.005], "at": [0.0548, 0.0165, 0.0041], "repeat": { "count": 8, "step": [0.0142, 0, 0] }, "slot": "metal.dark" },
+      { "name": "vent-holes-3", "type": "decal", "shape": "circle", "segments": 3, "size": [0.005, 0.005], "at": [0.05, 0.025, 0.0041], "repeat": { "count": 8, "step": [0.0142, 0, 0] }, "slot": "metal.dark" },
+      { "name": "id-tag", "type": "decal", "size": [0.03, 0.01], "at": [0.185, 0.03, 0.0041], "slot": "paper" },
+      { "name": "s1-ears", "type": "bevelBox", "size": [0.024, 0.0425, 0.005], "bevel": 0.0015, "at": [0.233, 0.0222, 0.0025], "mirror": "x", "slot": "steel.edge" },
+      { "name": "s1-handles", "type": "handle", "length": 0.0311, "thickness": 0.006, "standoff": 0.012, "at": [0.233, 0.0222, 0.005], "mirror": "x", "slot": "metal.edge" }
+    ] },
+    { "name": "switch", "type": "group", "at": [0, 1.4515, 0.43], "parts": [
+      { "name": "sw-body", "type": "bevelBox", "size": [0.44, 0.0415, 0.3], "bevel": 0.003, "at": [0, 0.0222, -0.15], "slot": "plastic.dark" },
+      { "name": "sw-ports", "type": "group", "at": [-0.17, 0.012, 0.0012], "repeat": { "count": 2, "step": [0, 0.016, 0] }, "parts": [
+        { "name": "port", "type": "decal", "size": [0.011, 0.009], "repeat": { "count": 24, "step": [0.0135, 0, 0] }, "slot": "rubber" }
+      ] },
+      { "name": "sw-leds", "type": "decal", "shape": "circle", "segments": 3, "size": [0.0025, 0.0025], "at": [-0.165, 0.0365, 0.0012], "repeat": { "count": 12, "step": [0.027, 0, 0] }, "slot": "lit.ok" },
+      { "name": "sw-leds-b", "type": "decal", "shape": "circle", "segments": 3, "size": [0.0025, 0.0025], "at": [-0.1515, 0.0365, 0.0012], "repeat": { "count": 12, "step": [0.027, 0, 0] }, "slot": "lit.warn" },
+      { "name": "sw-uplinks", "type": "decal", "size": [0.014, 0.012], "at": [0.17, 0.022, 0.0012], "repeat": { "count": 2, "step": [0.018, 0, 0] }, "slot": "metal.edge" },
+      { "name": "sw-ears", "type": "bevelBox", "size": [0.024, 0.0425, 0.005], "bevel": 0.0015, "at": [0.233, 0.0222, 0.0025], "mirror": "x", "slot": "steel.edge" },
+      { "name": "sw-handles", "type": "handle", "length": 0.0311, "thickness": 0.006, "standoff": 0.012, "at": [0.233, 0.0222, 0.005], "mirror": "x", "slot": "metal.edge" }
+    ] },
+    { "name": "patch", "type": "group", "at": [0, 1.496, 0.43], "parts": [
+      { "name": "pp-body", "type": "box", "size": [0.44, 0.0415, 0.12], "at": [0, 0.0222, -0.06], "slot": "metal.dark" },
+      { "name": "pp-ports", "type": "decal", "size": [0.011, 0.01], "at": [-0.17, 0.02, 0.0012], "repeat": { "count": 24, "step": [0.0135, 0, 0] }, "slot": "rubber" },
+      { "name": "pp-labels", "type": "decal", "size": [0.011, 0.005], "at": [-0.17, 0.034, 0.0012], "repeat": { "count": 24, "step": [0.0135, 0, 0] }, "slot": "paper" },
+      { "name": "pp-ears", "type": "bevelBox", "size": [0.024, 0.0425, 0.005], "bevel": 0.0015, "at": [0.233, 0.0222, 0.0025], "mirror": "x", "slot": "steel.edge" },
+      { "name": "pp-handles", "type": "handle", "length": 0.0311, "thickness": 0.006, "standoff": 0.012, "at": [0.233, 0.0222, 0.005], "mirror": "x", "slot": "metal.edge" }
+    ] },
+    { "name": "switch", "type": "group", "at": [0, 1.5405, 0.43], "parts": [
+      { "name": "sw-body", "type": "bevelBox", "size": [0.44, 0.0415, 0.3], "bevel": 0.003, "at": [0, 0.0222, -0.15], "slot": "plastic.dark" },
+      { "name": "sw-ports", "type": "group", "at": [-0.17, 0.012, 0.0012], "repeat": { "count": 2, "step": [0, 0.016, 0] }, "parts": [
+        { "name": "port", "type": "decal", "size": [0.011, 0.009], "repeat": { "count": 24, "step": [0.0135, 0, 0] }, "slot": "rubber" }
+      ] },
+      { "name": "sw-leds", "type": "decal", "shape": "circle", "segments": 3, "size": [0.0025, 0.0025], "at": [-0.165, 0.0365, 0.0012], "repeat": { "count": 12, "step": [0.027, 0, 0] }, "slot": "lit.ok" },
+      { "name": "sw-leds-b", "type": "decal", "shape": "circle", "segments": 3, "size": [0.0025, 0.0025], "at": [-0.1515, 0.0365, 0.0012], "repeat": { "count": 12, "step": [0.027, 0, 0] }, "slot": "lit.warn" },
+      { "name": "sw-uplinks", "type": "decal", "size": [0.014, 0.012], "at": [0.17, 0.022, 0.0012], "repeat": { "count": 2, "step": [0.018, 0, 0] }, "slot": "metal.edge" },
+      { "name": "sw-ears", "type": "bevelBox", "size": [0.024, 0.0425, 0.005], "bevel": 0.0015, "at": [0.233, 0.0222, 0.0025], "mirror": "x", "slot": "steel.edge" },
+      { "name": "sw-handles", "type": "handle", "length": 0.0311, "thickness": 0.006, "standoff": 0.012, "at": [0.233, 0.0222, 0.005], "mirror": "x", "slot": "metal.edge" }
+    ] },
+    { "name": "patch", "type": "group", "at": [0, 1.585, 0.43], "parts": [
+      { "name": "pp-body", "type": "box", "size": [0.44, 0.0415, 0.12], "at": [0, 0.0222, -0.06], "slot": "metal.dark" },
+      { "name": "pp-ports", "type": "decal", "size": [0.011, 0.01], "at": [-0.17, 0.02, 0.0012], "repeat": { "count": 24, "step": [0.0135, 0, 0] }, "slot": "rubber" },
+      { "name": "pp-labels", "type": "decal", "size": [0.011, 0.005], "at": [-0.17, 0.034, 0.0012], "repeat": { "count": 24, "step": [0.0135, 0, 0] }, "slot": "paper" },
+      { "name": "pp-ears", "type": "bevelBox", "size": [0.024, 0.0425, 0.005], "bevel": 0.0015, "at": [0.233, 0.0222, 0.0025], "mirror": "x", "slot": "steel.edge" },
+      { "name": "pp-handles", "type": "handle", "length": 0.0311, "thickness": 0.006, "standoff": 0.012, "at": [0.233, 0.0222, 0.005], "mirror": "x", "slot": "metal.edge" }
+    ] },
+    { "name": "blanks", "type": "bevelBox", "size": [0.44, 0.0415, 0.004], "bevel": 0.0012, "at": [0, 1.6517, 0.432], "repeat": { "count": 5, "step": [0, 0.0445, 0] }, "slot": "steel" },
+    { "name": "blank-vents", "type": "decal", "size": [0.3, 0.006], "at": [0, 1.6517, 0.4342], "repeat": { "count": 5, "step": [0, 0.0445, 0] }, "slot": "metal.dark" },
+    { "name": "blank-low", "type": "bevelBox", "size": [0.44, 0.0415, 0.004], "bevel": 0.0012, "at": [0, 1.2057, 0.432], "repeat": { "count": 6, "step": [0, 0.0445, 0] }, "slot": "steel" },
+    { "name": "blank-ups", "type": "bevelBox", "size": [0.44, 0.086, 0.004], "bevel": 0.0012, "at": [0, 0.2935, 0.432], "slot": "steel" },
+    { "name": "blank-ups-vents", "type": "decal", "size": [0.003, 0.06], "at": [-0.2, 0.2935, 0.4342], "repeat": { "count": 51, "step": [0.008, 0, 0] }, "slot": "metal.dark" },
+    { "name": "patch-cable.blue", "type": "sweep", "radius": 0.0026, "segments": 3, "pathSegments": 2, "path": [[0, 1.516, 0.43], [0, 1.516, 0.448], [0, 1.4897, 0.464], [0, 1.4635, 0.448], [0, 1.4635, 0.43]], "at": [-0.17, 0, 0], "repeat": { "count": 3, "step": [0.081, 0, 0] }, "slot": "cable.blue" },
+    { "name": "patch-cable.amber", "type": "sweep", "radius": 0.0026, "segments": 3, "pathSegments": 2, "path": [[0, 1.516, 0.43], [0, 1.516, 0.448], [0, 1.4897, 0.464], [0, 1.4635, 0.448], [0, 1.4635, 0.43]], "at": [-0.1295, 0, 0], "repeat": { "count": 3, "step": [0.081, 0, 0] }, "slot": "rubber" },
+    { "name": "patch-cable.blue", "type": "sweep", "radius": 0.0026, "segments": 3, "pathSegments": 2, "path": [[0, 1.605, 0.43], [0, 1.605, 0.448], [0, 1.5787, 0.464], [0, 1.5525, 0.448], [0, 1.5525, 0.43]], "at": [-0.17, 0, 0], "repeat": { "count": 3, "step": [0.081, 0, 0] }, "slot": "cable.blue" },
+    { "name": "patch-cable.amber", "type": "sweep", "radius": 0.0026, "segments": 3, "pathSegments": 2, "path": [[0, 1.605, 0.43], [0, 1.605, 0.448], [0, 1.5787, 0.464], [0, 1.5525, 0.448], [0, 1.5525, 0.43]], "at": [-0.1295, 0, 0], "repeat": { "count": 3, "step": [0.081, 0, 0] }, "slot": "rubber" },
+    { "name": "bundle", "type": "group", "parts": [
+      { "name": "bundle-a", "type": "sweep", "radius": 0.007, "segments": 4, "pathSegments": 2, "path": [[0.262, 0.2, 0.4], [0.262, 0.6, 0.395], [0.262, 1.2, 0.405], [0.262, 1.7, 0.4], [0.256, 1.88, 0.33], [0.2, 1.93, 0.1], [0.18, 1.94, -0.15]], "slot": "cable.blue" },
+      { "name": "bundle-b", "type": "sweep", "radius": 0.0055, "segments": 4, "pathSegments": 2, "path": [[0.253, 0.2, 0.406], [0.253, 0.6, 0.401], [0.253, 1.2, 0.41100000000000003], [0.253, 1.7, 0.406], [0.247, 1.88, 0.336], [0.191, 1.93, 0.10600000000000001], [0.17099999999999999, 1.94, -0.144]], "slot": "rubber" },
+      { "name": "bundle-c", "type": "sweep", "radius": 0.0055, "segments": 4, "pathSegments": 2, "path": [[0.266, 0.2, 0.39], [0.266, 0.6, 0.385], [0.266, 1.2, 0.395], [0.266, 1.7, 0.39], [0.26, 1.88, 0.32], [0.20400000000000001, 1.93, 0.09000000000000001], [0.184, 1.94, -0.16]], "slot": "rubber" },
+      { "name": "ties", "type": "torus", "radius": 0.0135, "tube": 0.0018, "segments": 4, "tubeSegments": 3, "along": { "path": [[0.262, 0.2, 0.4], [0.262, 0.6, 0.395], [0.262, 1.2, 0.405], [0.262, 1.7, 0.4], [0.256, 1.88, 0.33], [0.2, 1.93, 0.1], [0.18, 1.94, -0.15]], "count": 6, "pathSegments": 4 }, "slot": "plastic.dark" }
+    ] },
+    { "name": "fanout-0", "type": "sweep", "radius": 0.004, "segments": 4, "pathSegments": 4, "path": [[0.16, 1.516, 0.43], [0.18, 1.516, 0.455], [0.235, 1.486, 0.42], [0.258, 1.436, 0.402]], "slot": "cable.blue" },
+    { "name": "fanout-1", "type": "sweep", "radius": 0.004, "segments": 4, "pathSegments": 4, "path": [[0.16, 1.605, 0.43], [0.18, 1.605, 0.455], [0.235, 1.575, 0.42], [0.258, 1.525, 0.402]], "slot": "cable.blue" },
+    { "name": "door-hinge", "type": "group", "at": [-0.293, 0, 0.485], "pivot": "door", "parts": [
+      { "name": "door", "type": "group", "at": [0.293, 0, 0], "parts": [
+        { "name": "stiles", "type": "bevelBox", "size": [0.04, 1.8, 0.022], "bevel": 0.006, "at": [0.27, 1.05, 0], "mirror": "x", "slot": "steel" },
+        { "name": "rails-h", "type": "bevelBox", "size": [0.5, 0.1, 0.022], "bevel": 0.006, "at": [0, 0.2, 0], "repeat": { "count": 2, "step": [0, 1.7, 0] }, "slot": "steel" },
+        { "name": "grille-v", "type": "box", "size": [0.006, 1.6, 0.004], "at": [-0.2405, 1.05, 0], "repeat": { "count": 14, "step": [0.037, 0, 0] }, "slot": "steel" },
+        { "name": "grille-h", "type": "box", "size": [0.5, 0.006, 0.004], "at": [0, 0.262, 0], "repeat": { "count": 46, "step": [0, 0.035, 0] }, "slot": "steel" },
+        { "name": "perf-bottom", "type": "group", "at": [-0.22, 0.17, 0.0112], "repeat": { "count": 2, "step": [0, 0.035, 0] }, "parts": [
+          { "name": "perf", "type": "decal", "shape": "circle", "segments": 3, "size": [0.008, 0.008], "repeat": { "count": 23, "step": [0.02, 0, 0] }, "slot": "metal.dark" }
+        ] },
+        { "name": "perf-top", "type": "group", "at": [-0.22, 1.87, 0.0112], "repeat": { "count": 2, "step": [0, 0.035, 0] }, "parts": [
+          { "name": "perf", "type": "decal", "shape": "circle", "segments": 3, "size": [0.008, 0.008], "repeat": { "count": 23, "step": [0.02, 0, 0] }, "slot": "metal.dark" }
+        ] },
+        { "name": "handle-plate", "type": "bevelBox", "size": [0.03, 0.26, 0.006], "bevel": 0.003, "bevelSegments": 2, "at": [0.27, 1.05, 0.013], "slot": "metal.dark" },
+        { "name": "handle", "type": "handle", "rounded": true, "length": 0.2, "thickness": 0.014, "standoff": 0.03, "segments": 6, "at": [0.27, 1.05, 0.016], "slot": "metal.edge" },
+        { "name": "lock", "type": "cylinder", "radius": 0.008, "height": 0.008, "segments": 6, "axis": "z", "at": [0.27, 1.21, 0.019], "slot": "steel.edge" },
+        { "name": "keyway", "type": "decal", "size": [0.002, 0.008], "at": [0.27, 1.21, 0.0235], "slot": "metal.dark" },
+        { "name": "hinges", "type": "cylinder", "radius": 0.009, "height": 0.08, "segments": 6, "at": [-0.293, 0.35, 0], "repeat": { "count": 3, "step": [0, 0.7, 0] }, "slot": "metal.edge" }
+      ] }
+    ] }
+  ]
+}

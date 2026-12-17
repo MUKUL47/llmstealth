@@ -230,7 +230,9 @@ export function radioChecks(c: Ctx, guards: readonly EntityId[]): void {
     }
     b.missed = false;
     b.checkAt = ROLL_DONE;
-    if (b.reported || world.get(g, NpcMark)?.found) return;
+    // On a clock level the roll call is the facility's count, so a body already found is still named missing there
+    // (art A4-18: the clock's stair lock keys on guard_missing).
+    if (b.reported || (!c.env.clockRollCalls && world.get(g, NpcMark)?.found)) return;
     const partner = nearestPartner(c, guards, g, true) ?? nearestPartner(c, guards, g, false);
     if (partner === undefined) return;
     b.reported = true;

@@ -1,0 +1,23 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "partition.panel",
+  "label": "Office partition panel, 1.6 m: teal felt panel in a light frame on feet, a pinned note",
+  "tags": ["furniture", "office", "cover", "blocks-sight"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "prop",
+  "snap": { "grid": 1, "pivot": "edge" },
+  "footprint": { "w": 1.6, "d": 0.18, "h": 1.6 },
+  "budget": { "triangles": 400 },
+  "cut": { "at": 0.3, "low": 0.9 },
+  "parts": [
+    { "name": "panel", "type": "bevelBox", "size": [1.54, 1.48, 0.05], "bevel": 0.01, "at": [0, 0.82, 0], "slot": "fabric.teal" },
+    { "name": "top-rail", "type": "box", "size": [1.58, 0.03, 0.06], "at": [0, 1.575, 0], "slot": "metal.edge" },
+    { "name": "side-rails", "type": "box", "size": [0.02, 1.5, 0.06], "at": [-0.78, 0.81, 0], "slot": "metal.edge", "mirror": "x" },
+    { "name": "feet", "type": "box", "size": [0.06, 0.04, 0.17], "at": [-0.65, 0.02, 0], "slot": "metal.dark", "mirror": "x" },
+    { "name": "stems", "type": "box", "size": [0.03, 0.06, 0.03], "at": [-0.65, 0.07, 0], "slot": "metal.dark", "mirror": "x" },
+    { "name": "note", "type": "decal", "size": [0.14, 0.16], "at": [0.35, 1.2, 0.027], "slot": "paper", "rot": [0, 0, 4] },
+    { "name": "seam", "type": "decal", "size": [1.5, 0.008], "at": [0, 0.4, 0.026], "slot": "fabric.teal.cushion", "mirror": "z" }
+  ]
+}

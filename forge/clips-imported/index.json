@@ -1,0 +1,1699 @@
+{
+ "clips": [
+  {
+   "name": "careful_walk",
+   "want": "walk_cautious",
+   "library": "CMU Graphics Lab Motion Capture Database (BVH conversion by B. Hahne)",
+   "licence": "CMU: free for all uses; may be included in commercial products, not resold as data",
+   "url": "http://mocap.cs.cmu.edu/",
+   "file": "sources/cmu-mocap/bvh/91_18.bvh",
+   "original": "91_18.bvh",
+   "legScale": 0.0623,
+   "frames": 64,
+   "loop": true,
+   "speed": 0.556,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 53,
+    "right": 57.6
+   },
+   "note": "cycle frames 50-114 of the 30 fps window (turn 0.4 deg); facing -10 deg",
+   "gate": {
+    "ok": true,
+    "stepPerLeg": 0.65,
+    "cadence": 56.3,
+    "facing": -10,
+    "chestTiltMax": 13
+   }
+  },
+  {
+   "name": "careful_walk_B",
+   "want": "walk_cautious",
+   "library": "CMU Graphics Lab Motion Capture Database (BVH conversion by B. Hahne)",
+   "licence": "CMU: free for all uses; may be included in commercial products, not resold as data",
+   "url": "http://mocap.cs.cmu.edu/",
+   "file": "sources/cmu-mocap/bvh/77_28.bvh",
+   "original": "77_28.bvh",
+   "legScale": 0.05969,
+   "frames": 55,
+   "loop": true,
+   "speed": 0.576,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 263.8,
+    "right": 21.1
+   },
+   "note": "cycle frames 50-105 of the 30 fps window (turn 1.2 deg); facing 1 deg",
+   "gate": {
+    "ok": true,
+    "stepPerLeg": 0.57,
+    "cadence": 65.5,
+    "facing": 1,
+    "chestTiltMax": 9,
+    "warnings": [
+     "feet slid 263.8 mm before the lock (warn above 60 mm at 0.576 m/s)"
+    ]
+   }
+  },
+  {
+   "name": "crawl",
+   "want": "crawl",
+   "library": "KayKit Character Animations 1.1 (Kay Lousberg)",
+   "licence": "CC0 1.0",
+   "url": "https://kaylousberg.itch.io/kaykit-character-animations",
+   "file": "sources/kaykit-anim/extracted/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_MovementAdvanced.glb",
+   "original": "Crawling",
+   "legScale": 2.21917,
+   "frames": 32,
+   "loop": true,
+   "speed": 0,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 5.8,
+    "right": 6.2
+   },
+   "note": "facing -71 deg",
+   "gate": {
+    "ok": false,
+    "facing": -71,
+    "chestTiltMax": 62,
+    "reasons": [
+     "body faces -71 deg off the travel"
+    ]
+   },
+   "excluded": "body faces -71 deg off the travel"
+  },
+  {
+   "name": "crouch_idle",
+   "want": "crouch_idle",
+   "library": "Quaternius Universal Animation Library (Standard, v3.0)",
+   "licence": "CC0 1.0",
+   "url": "https://quaternius.itch.io/universal-animation-library",
+   "file": "sources/quaternius-ual/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb",
+   "original": "Crouch_Idle_Loop",
+   "legScale": 1.00193,
+   "frames": 88,
+   "loop": true,
+   "speed": 0,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 2,
+    "right": 1.4
+   },
+   "note": "facing 0 deg",
+   "gate": {
+    "ok": false,
+    "facing": 0,
+    "chestTiltMax": 81,
+    "reasons": [
+     "chest leans 79 deg from vertical on average (max 60)"
+    ]
+   },
+   "excluded": "chest leans 79 deg from vertical on average (max 60)"
+  },
+  {
+   "name": "crouch_walk",
+   "want": "crouch_walk",
+   "library": "Quaternius Universal Animation Library (Standard, v3.0)",
+   "licence": "CC0 1.0",
+   "url": "https://quaternius.itch.io/universal-animation-library",
+   "file": "sources/quaternius-ual/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb",
+   "original": "Crouch_Fwd_Loop",
+   "legScale": 1.00193,
+   "frames": 60,
+   "loop": true,
+   "speed": 0.751,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 75.5,
+    "right": 30.7
+   },
+   "note": "facing -10 deg",
+   "gate": {
+    "ok": false,
+    "stepPerLeg": 0.82,
+    "cadence": 60,
+    "facing": -10,
+    "chestTiltMax": 80,
+    "warnings": [
+     "feet slid 75.5 mm before the lock (warn above 60 mm at 0.751 m/s)"
+    ],
+    "reasons": [
+     "chest leans 77 deg from vertical on average (max 60)"
+    ]
+   },
+   "excluded": "chest leans 77 deg from vertical on average (max 60)"
+  },
+  {
+   "name": "dead_a",
+   "want": "dead_pose",
+   "library": "KayKit Character Animations 1.1 (Kay Lousberg)",
+   "licence": "CC0 1.0",
+   "url": "https://kaylousberg.itch.io/kaykit-character-animations",
+   "file": "sources/kaykit-anim/extracted/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_General.glb",
+   "original": "Death_A_Pose",
+   "legScale": 2.21917,
+   "frames": 30,
+   "loop": true,
+   "speed": 0,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 0,
+    "right": 0
+   },
+   "note": "facing 0 deg",
+   "gate": {
+    "ok": true,
+    "facing": 0,
+    "chestTiltMax": 79
+   }
+  },
+  {
+   "name": "dead_b",
+   "want": "dead_pose",
+   "library": "KayKit Character Animations 1.1 (Kay Lousberg)",
+   "licence": "CC0 1.0",
+   "url": "https://kaylousberg.itch.io/kaykit-character-animations",
+   "file": "sources/kaykit-anim/extracted/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_General.glb",
+   "original": "Death_B_Pose",
+   "legScale": 2.21917,
+   "frames": 30,
+   "loop": true,
+   "speed": 0,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 0,
+    "right": 0
+   },
+   "note": "facing 0 deg",
+   "gate": {
+    "ok": true,
+    "facing": 0,
+    "chestTiltMax": 79
+   }
+  },
+  {
+   "name": "death_a",
+   "want": "death",
+   "library": "KayKit Character Animations 1.1 (Kay Lousberg)",
+   "licence": "CC0 1.0",
+   "url": "https://kaylousberg.itch.io/kaykit-character-animations",
+   "file": "sources/kaykit-anim/extracted/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_General.glb",
+   "original": "Death_A",
+   "legScale": 2.21917,
+   "frames": 25,
+   "loop": false,
+   "speed": 0,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 2.9,
+    "right": 9.7
+   },
+   "note": "facing 4 deg",
+   "gate": {
+    "ok": true,
+    "facing": 4,
+    "chestTiltMax": 79
+   }
+  },
+  {
+   "name": "death_b",
+   "want": "death",
+   "library": "KayKit Character Animations 1.1 (Kay Lousberg)",
+   "licence": "CC0 1.0",
+   "url": "https://kaylousberg.itch.io/kaykit-character-animations",
+   "file": "sources/kaykit-anim/extracted/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_General.glb",
+   "original": "Death_B",
+   "legScale": 2.21917,
+   "frames": 80,
+   "loop": false,
+   "speed": 0,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 24.9,
+    "right": 78.7
+   },
+   "note": "facing 7 deg",
+   "gate": {
+    "ok": true,
+    "facing": 7,
+    "chestTiltMax": 86
+   }
+  },
+  {
+   "name": "door_open_push",
+   "want": "door_open_push",
+   "library": "Quaternius Universal Animation Library (Standard, v3.0)",
+   "licence": "CC0 1.0",
+   "url": "https://quaternius.itch.io/universal-animation-library",
+   "file": "sources/quaternius-ual/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb",
+   "original": "Interact",
+   "legScale": 1.00193,
+   "frames": 61,
+   "loop": false,
+   "speed": 0,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 1.2,
+    "right": 2.2
+   },
+   "note": "facing 0 deg",
+   "gate": {
+    "ok": true,
+    "facing": 0,
+    "chestTiltMax": 17
+   }
+  },
+  {
+   "name": "drag_heavy",
+   "want": "drag_body",
+   "library": "CMU Graphics Lab Motion Capture Database (BVH conversion by B. Hahne)",
+   "licence": "CMU: free for all uses; may be included in commercial products, not resold as data",
+   "url": "http://mocap.cs.cmu.edu/",
+   "file": "sources/cmu-mocap/bvh/81_08.bvh",
+   "original": "81_08.bvh",
+   "legScale": 0.05973,
+   "frames": 37,
+   "loop": true,
+   "speed": 0.086,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 137.4,
+    "right": 194.5
+   },
+   "note": "cycle frames 4-41 of the 30 fps window (turn 4.4 deg); facing -1 deg",
+   "gate": {
+    "ok": false,
+    "stepPerLeg": 0.06,
+    "cadence": 97.3,
+    "facing": -1,
+    "chestTiltMax": 79,
+    "warnings": [
+     "feet slid 194.5 mm before the lock (warn above 60 mm at 0.086 m/s)"
+    ],
+    "reasons": [
+     "chest leans 71 deg from vertical on average (max 60)"
+    ]
+   },
+   "excluded": "chest leans 71 deg from vertical on average (max 60)"
+  },
+  {
+   "name": "hit_a",
+   "want": "hit",
+   "library": "KayKit Character Animations 1.1 (Kay Lousberg)",
+   "licence": "CC0 1.0",
+   "url": "https://kaylousberg.itch.io/kaykit-character-animations",
+   "file": "sources/kaykit-anim/extracted/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_General.glb",
+   "original": "Hit_A",
+   "legScale": 2.21917,
+   "frames": 21,
+   "loop": false,
+   "speed": 0,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 23.1,
+    "right": 22.8
+   },
+   "note": "facing 0 deg",
+   "gate": {
+    "ok": true,
+    "facing": 0,
+    "chestTiltMax": 33
+   }
+  },
+  {
+   "name": "hit_b",
+   "want": "hit",
+   "library": "KayKit Character Animations 1.1 (Kay Lousberg)",
+   "licence": "CC0 1.0",
+   "url": "https://kaylousberg.itch.io/kaykit-character-animations",
+   "file": "sources/kaykit-anim/extracted/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_General.glb",
+   "original": "Hit_B",
+   "legScale": 2.21917,
+   "frames": 27,
+   "loop": false,
+   "speed": 0,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 4.4,
+    "right": 83
+   },
+   "note": "facing 0 deg",
+   "gate": {
+    "ok": true,
+    "facing": 0,
+    "chestTiltMax": 13
+   }
+  },
+  {
+   "name": "hit_chest",
+   "want": "hit",
+   "library": "Quaternius Universal Animation Library (Standard, v3.0)",
+   "licence": "CC0 1.0",
+   "url": "https://quaternius.itch.io/universal-animation-library",
+   "file": "sources/quaternius-ual/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb",
+   "original": "Hit_Chest",
+   "legScale": 1.00193,
+   "frames": 11,
+   "loop": false,
+   "speed": 0,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 12.4,
+    "right": 11.5
+   },
+   "note": "facing 0 deg",
+   "gate": {
+    "ok": true,
+    "facing": 0,
+    "chestTiltMax": 16
+   }
+  },
+  {
+   "name": "idle",
+   "want": "idle",
+   "library": "Quaternius Universal Animation Library (Standard, v3.0)",
+   "licence": "CC0 1.0",
+   "url": "https://quaternius.itch.io/universal-animation-library",
+   "file": "sources/quaternius-ual/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb",
+   "original": "Idle_Loop",
+   "legScale": 1.00193,
+   "frames": 75,
+   "loop": true,
+   "speed": 0,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 0.9,
+    "right": 2.2
+   },
+   "note": "facing 0 deg",
+   "gate": {
+    "ok": true,
+    "facing": 0,
+    "chestTiltMax": 18
+   }
+  },
+  {
+   "name": "idle_B",
+   "want": "idle_B",
+   "library": "KayKit Character Animations 1.1 (Kay Lousberg)",
+   "licence": "CC0 1.0",
+   "url": "https://kaylousberg.itch.io/kaykit-character-animations",
+   "file": "sources/kaykit-anim/extracted/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_General.glb",
+   "original": "Idle_B",
+   "legScale": 2.21917,
+   "frames": 64,
+   "loop": true,
+   "speed": 0,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 54.7,
+    "right": 48
+   },
+   "note": "facing 0 deg",
+   "gate": {
+    "ok": true,
+    "facing": 0,
+    "chestTiltMax": 15
+   }
+  },
+  {
+   "name": "interact",
+   "want": "use_high",
+   "library": "KayKit Character Animations 1.1 (Kay Lousberg)",
+   "licence": "CC0 1.0",
+   "url": "https://kaylousberg.itch.io/kaykit-character-animations",
+   "file": "sources/kaykit-anim/extracted/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_General.glb",
+   "original": "Interact",
+   "legScale": 2.21917,
+   "frames": 40,
+   "loop": false,
+   "speed": 0,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 83.3,
+    "right": 87
+   },
+   "note": "facing 0 deg",
+   "gate": {
+    "ok": true,
+    "facing": 0,
+    "chestTiltMax": 11
+   }
+  },
+  {
+   "name": "jog",
+   "want": "jog",
+   "library": "CMU Graphics Lab Motion Capture Database (BVH conversion by B. Hahne)",
+   "licence": "CMU: free for all uses; may be included in commercial products, not resold as data",
+   "url": "http://mocap.cs.cmu.edu/",
+   "file": "sources/cmu-mocap/bvh/35_17.bvh",
+   "original": "35_17.bvh",
+   "legScale": 0.05413,
+   "frames": 23,
+   "loop": true,
+   "speed": 3.031,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 10.8,
+    "right": 6.5
+   },
+   "note": "cycle frames 10-33 of the 30 fps window (turn 0.3 deg); facing -1 deg",
+   "gate": {
+    "ok": true,
+    "stepPerLeg": 1.26,
+    "cadence": 156.5,
+    "facing": -1,
+    "chestTiltMax": 13
+   }
+  },
+  {
+   "name": "kneel_check",
+   "want": "check_body",
+   "library": "Quaternius Universal Animation Library (Standard, v3.0)",
+   "licence": "CC0 1.0",
+   "url": "https://quaternius.itch.io/universal-animation-library",
+   "file": "sources/quaternius-ual/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb",
+   "original": "Fixing_Kneeling",
+   "legScale": 1.00193,
+   "frames": 156,
+   "loop": true,
+   "speed": 0,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 9.6,
+    "right": 32.1
+   },
+   "note": "facing 9 deg",
+   "gate": {
+    "ok": true,
+    "facing": 9,
+    "chestTiltMax": 95
+   }
+  },
+  {
+   "name": "knocked_down",
+   "want": "knocked_down",
+   "library": "Quaternius Universal Animation Library (Standard, v3.0)",
+   "licence": "CC0 1.0",
+   "url": "https://quaternius.itch.io/universal-animation-library",
+   "file": "sources/quaternius-ual/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb",
+   "original": "Death01",
+   "legScale": 1.00193,
+   "frames": 73,
+   "loop": false,
+   "speed": 0,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 29.9,
+    "right": 51
+   },
+   "note": "facing -28 deg",
+   "gate": {
+    "ok": true,
+    "facing": -28,
+    "chestTiltMax": 77
+   }
+  },
+  {
+   "name": "lie_down",
+   "want": "knocked_out",
+   "library": "KayKit Character Animations 1.1 (Kay Lousberg)",
+   "licence": "CC0 1.0",
+   "url": "https://kaylousberg.itch.io/kaykit-character-animations",
+   "file": "sources/kaykit-anim/extracted/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_Simulation.glb",
+   "original": "Lie_Down",
+   "legScale": 2.21917,
+   "frames": 91,
+   "loop": false,
+   "speed": 0,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 0,
+    "right": 36.1
+   },
+   "note": "facing 56 deg",
+   "gate": {
+    "ok": true,
+    "facing": 56,
+    "chestTiltMax": 93
+   }
+  },
+  {
+   "name": "lie_idle",
+   "want": "knocked_out",
+   "library": "KayKit Character Animations 1.1 (Kay Lousberg)",
+   "licence": "CC0 1.0",
+   "url": "https://kaylousberg.itch.io/kaykit-character-animations",
+   "file": "sources/kaykit-anim/extracted/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_Simulation.glb",
+   "original": "Lie_Idle",
+   "legScale": 2.21917,
+   "frames": 80,
+   "loop": true,
+   "speed": 0,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 0.6,
+    "right": 0.6
+   },
+   "note": "facing 0 deg",
+   "gate": {
+    "ok": true,
+    "facing": 0,
+    "chestTiltMax": 93
+   }
+  },
+  {
+   "name": "lie_stand_up",
+   "want": "wake_up",
+   "library": "KayKit Character Animations 1.1 (Kay Lousberg)",
+   "licence": "CC0 1.0",
+   "url": "https://kaylousberg.itch.io/kaykit-character-animations",
+   "file": "sources/kaykit-anim/extracted/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_Simulation.glb",
+   "original": "Lie_StandUp",
+   "legScale": 2.21917,
+   "frames": 71,
+   "loop": false,
+   "speed": 0,
+   "slideMm": {
+    "left": 0,
+    "right": 87.4
+   },
+   "slideMmBeforeLock": {
+    "left": 0,
+    "right": 0
+   },
+   "note": "facing -61 deg",
+   "gate": {
+    "ok": true,
+    "facing": -61,
+    "chestTiltMax": 93
+   }
+  },
+  {
+   "name": "lockpick",
+   "want": "lockpick",
+   "library": "KayKit Character Animations 1.1 (Kay Lousberg)",
+   "licence": "CC0 1.0",
+   "url": "https://kaylousberg.itch.io/kaykit-character-animations",
+   "file": "sources/kaykit-anim/extracted/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_Tools.glb",
+   "original": "Lockpicking",
+   "legScale": 2.21917,
+   "frames": 70,
+   "loop": true,
+   "speed": 0,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 8.9,
+    "right": 8.6
+   },
+   "note": "facing 0 deg",
+   "gate": {
+    "ok": true,
+    "facing": 0,
+    "chestTiltMax": 15
+   }
+  },
+  {
+   "name": "lockpick_start",
+   "want": "lockpick",
+   "library": "KayKit Character Animations 1.1 (Kay Lousberg)",
+   "licence": "CC0 1.0",
+   "url": "https://kaylousberg.itch.io/kaykit-character-animations",
+   "file": "sources/kaykit-anim/extracted/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_Tools.glb",
+   "original": "Lockpick",
+   "legScale": 2.21917,
+   "frames": 91,
+   "loop": false,
+   "speed": 0,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 25.3,
+    "right": 47.6
+   },
+   "note": "facing 0 deg",
+   "gate": {
+    "ok": true,
+    "facing": 0,
+    "chestTiltMax": 15
+   }
+  },
+  {
+   "name": "look_around",
+   "want": "look_around",
+   "library": "CMU Graphics Lab Motion Capture Database (BVH conversion by B. Hahne)",
+   "licence": "CMU: free for all uses; may be included in commercial products, not resold as data",
+   "url": "http://mocap.cs.cmu.edu/",
+   "file": "sources/cmu-mocap/bvh/77_04.bvh",
+   "original": "77_04.bvh",
+   "legScale": 0.05969,
+   "frames": 221,
+   "loop": false,
+   "speed": 0,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 253.7,
+    "right": 302.5
+   },
+   "note": "facing -6 deg",
+   "gate": {
+    "ok": true,
+    "facing": -6,
+    "chestTiltMax": 62
+   }
+  },
+  {
+   "name": "look_around_B",
+   "want": "look_around_B",
+   "library": "CMU Graphics Lab Motion Capture Database (BVH conversion by B. Hahne)",
+   "licence": "CMU: free for all uses; may be included in commercial products, not resold as data",
+   "url": "http://mocap.cs.cmu.edu/",
+   "file": "sources/cmu-mocap/bvh/77_01.bvh",
+   "original": "77_01.bvh",
+   "legScale": 0.05969,
+   "frames": 253,
+   "loop": false,
+   "speed": 0,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 309,
+    "right": 318.1
+   },
+   "note": "facing -10 deg",
+   "gate": {
+    "ok": true,
+    "facing": -10,
+    "chestTiltMax": 74
+   }
+  },
+  {
+   "name": "pickup_floor",
+   "want": "pickup_floor",
+   "library": "KayKit Character Animations 1.1 (Kay Lousberg)",
+   "licence": "CC0 1.0",
+   "url": "https://kaylousberg.itch.io/kaykit-character-animations",
+   "file": "sources/kaykit-anim/extracted/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_General.glb",
+   "original": "PickUp",
+   "legScale": 2.21917,
+   "frames": 40,
+   "loop": false,
+   "speed": 0,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 100.1,
+    "right": 71.1
+   },
+   "note": "facing 0 deg",
+   "gate": {
+    "ok": true,
+    "facing": 0,
+    "chestTiltMax": 33
+   }
+  },
+  {
+   "name": "pickup_table",
+   "want": "pickup_table",
+   "library": "Quaternius Universal Animation Library (Standard, v3.0)",
+   "licence": "CC0 1.0",
+   "url": "https://quaternius.itch.io/universal-animation-library",
+   "file": "sources/quaternius-ual/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb",
+   "original": "PickUp_Table",
+   "legScale": 1.00193,
+   "frames": 26,
+   "loop": false,
+   "speed": 0,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 19.9,
+    "right": 24.9
+   },
+   "note": "facing -12 deg",
+   "gate": {
+    "ok": true,
+    "facing": -12,
+    "chestTiltMax": 29
+   }
+  },
+  {
+   "name": "pistol_aim",
+   "want": "aim",
+   "library": "Quaternius Universal Animation Library (Standard, v3.0)",
+   "licence": "CC0 1.0",
+   "url": "https://quaternius.itch.io/universal-animation-library",
+   "file": "sources/quaternius-ual/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb",
+   "original": "Pistol_Aim_Neutral",
+   "legScale": 1.00193,
+   "frames": 5,
+   "loop": true,
+   "speed": 0,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 0,
+    "right": 0
+   },
+   "note": "facing 0 deg",
+   "gate": {
+    "ok": true,
+    "facing": 0,
+    "chestTiltMax": 12
+   }
+  },
+  {
+   "name": "pistol_idle",
+   "want": "pistol",
+   "library": "Quaternius Universal Animation Library (Standard, v3.0)",
+   "licence": "CC0 1.0",
+   "url": "https://quaternius.itch.io/universal-animation-library",
+   "file": "sources/quaternius-ual/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb",
+   "original": "Pistol_Idle_Loop",
+   "legScale": 1.00193,
+   "frames": 50,
+   "loop": true,
+   "speed": 0,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 0,
+    "right": 0
+   },
+   "note": "facing 0 deg",
+   "gate": {
+    "ok": true,
+    "facing": 0,
+    "chestTiltMax": 16
+   }
+  },
+  {
+   "name": "pistol_reload",
+   "want": "pistol",
+   "library": "Quaternius Universal Animation Library (Standard, v3.0)",
+   "licence": "CC0 1.0",
+   "url": "https://quaternius.itch.io/universal-animation-library",
+   "file": "sources/quaternius-ual/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb",
+   "original": "Pistol_Reload",
+   "legScale": 1.00193,
+   "frames": 51,
+   "loop": false,
+   "speed": 0,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 2,
+    "right": 1.7
+   },
+   "note": "facing -1 deg",
+   "gate": {
+    "ok": true,
+    "facing": -1,
+    "chestTiltMax": 12
+   }
+  },
+  {
+   "name": "pistol_shoot",
+   "want": "fire_pistol",
+   "library": "Quaternius Universal Animation Library (Standard, v3.0)",
+   "licence": "CC0 1.0",
+   "url": "https://quaternius.itch.io/universal-animation-library",
+   "file": "sources/quaternius-ual/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb",
+   "original": "Pistol_Shoot",
+   "legScale": 1.00193,
+   "frames": 20,
+   "loop": false,
+   "speed": 0,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 0,
+    "right": 0
+   },
+   "note": "facing 0 deg",
+   "gate": {
+    "ok": true,
+    "facing": 0,
+    "chestTiltMax": 12
+   }
+  },
+  {
+   "name": "push_door",
+   "want": "force_door",
+   "library": "Quaternius Universal Animation Library (Standard, v3.0)",
+   "licence": "CC0 1.0",
+   "url": "https://quaternius.itch.io/universal-animation-library",
+   "file": "sources/quaternius-ual/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb",
+   "original": "Push_Loop",
+   "legScale": 1.00193,
+   "frames": 80,
+   "loop": true,
+   "speed": 0.301,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 85.5,
+    "right": 82.5
+   },
+   "note": "facing -21 deg",
+   "gate": {
+    "ok": false,
+    "stepPerLeg": 0.44,
+    "cadence": 45,
+    "facing": -21,
+    "chestTiltMax": 52,
+    "warnings": [
+     "feet slid 85.5 mm before the lock (warn above 60 mm at 0.301 m/s)"
+    ],
+    "reasons": [
+     "body faces -21 deg off the travel"
+    ]
+   },
+   "excluded": "body faces -21 deg off the travel"
+  },
+  {
+   "name": "read_document",
+   "want": "read_document",
+   "library": "KayKit Character Animations 1.1 (Kay Lousberg)",
+   "licence": "CC0 1.0",
+   "url": "https://kaylousberg.itch.io/kaykit-character-animations",
+   "file": "sources/kaykit-anim/extracted/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_Tools.glb",
+   "original": "Holding_A",
+   "legScale": 2.21917,
+   "frames": 30,
+   "loop": true,
+   "speed": 0,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 12.8,
+    "right": 12.8
+   },
+   "note": "facing 0 deg",
+   "gate": {
+    "ok": true,
+    "facing": 0,
+    "chestTiltMax": 4
+   }
+  },
+  {
+   "name": "run",
+   "want": "run",
+   "library": "Quaternius Universal Animation Library (Standard, v3.0)",
+   "licence": "CC0 1.0",
+   "url": "https://quaternius.itch.io/universal-animation-library",
+   "file": "sources/quaternius-ual/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb",
+   "original": "Jog_Fwd_Loop",
+   "legScale": 1.00193,
+   "frames": 28,
+   "loop": true,
+   "speed": 5.367,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 75.7,
+    "right": 75.7
+   },
+   "note": "facing 0 deg",
+   "gate": {
+    "ok": false,
+    "stepPerLeg": 2.72,
+    "cadence": 128.6,
+    "facing": 0,
+    "chestTiltMax": 51,
+    "reasons": [
+     "step 2.50 m is 2.72 leg lengths at 5.367 m/s (max 1.8)",
+     "cadence 128.6 spm outside 150-210 at 5.367 m/s"
+    ]
+   },
+   "excluded": "step 2.50 m is 2.72 leg lengths at 5.367 m/s (max 1.8); cadence 128.6 spm outside 150-210 at 5.367 m/s"
+  },
+  {
+   "name": "search_walk",
+   "want": "investigate",
+   "library": "CMU Graphics Lab Motion Capture Database (BVH conversion by B. Hahne)",
+   "licence": "CMU: free for all uses; may be included in commercial products, not resold as data",
+   "url": "http://mocap.cs.cmu.edu/",
+   "file": "sources/cmu-mocap/bvh/77_25.bvh",
+   "original": "77_25.bvh",
+   "legScale": 0.05969,
+   "frames": 166,
+   "loop": false,
+   "speed": 0,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 267,
+    "right": 306.5
+   },
+   "note": "facing -22 deg",
+   "gate": {
+    "ok": true,
+    "facing": -22,
+    "chestTiltMax": 50
+   }
+  },
+  {
+   "name": "sit_chair_down",
+   "want": "sit",
+   "library": "KayKit Character Animations 1.1 (Kay Lousberg)",
+   "licence": "CC0 1.0",
+   "url": "https://kaylousberg.itch.io/kaykit-character-animations",
+   "file": "sources/kaykit-anim/extracted/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_Simulation.glb",
+   "original": "Sit_Chair_Down",
+   "legScale": 2.21917,
+   "frames": 25,
+   "loop": false,
+   "speed": 0,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 0,
+    "right": 0
+   },
+   "note": "facing -3 deg",
+   "gate": {
+    "ok": true,
+    "facing": -3,
+    "chestTiltMax": 16
+   }
+  },
+  {
+   "name": "sit_chair_idle",
+   "want": "sit",
+   "library": "KayKit Character Animations 1.1 (Kay Lousberg)",
+   "licence": "CC0 1.0",
+   "url": "https://kaylousberg.itch.io/kaykit-character-animations",
+   "file": "sources/kaykit-anim/extracted/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_Simulation.glb",
+   "original": "Sit_Chair_Idle",
+   "legScale": 2.21917,
+   "frames": 108,
+   "loop": true,
+   "speed": 0,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 0,
+    "right": 0
+   },
+   "note": "facing 0 deg",
+   "gate": {
+    "ok": true,
+    "facing": 0,
+    "chestTiltMax": 6
+   }
+  },
+  {
+   "name": "sit_chair_up",
+   "want": "sit",
+   "library": "KayKit Character Animations 1.1 (Kay Lousberg)",
+   "licence": "CC0 1.0",
+   "url": "https://kaylousberg.itch.io/kaykit-character-animations",
+   "file": "sources/kaykit-anim/extracted/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_Simulation.glb",
+   "original": "Sit_Chair_StandUp",
+   "legScale": 2.21917,
+   "frames": 25,
+   "loop": false,
+   "speed": 0,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 0,
+    "right": 24.2
+   },
+   "note": "facing 2 deg",
+   "gate": {
+    "ok": true,
+    "facing": 2,
+    "chestTiltMax": 19
+   }
+  },
+  {
+   "name": "sit_enter",
+   "want": "sit",
+   "library": "Quaternius Universal Animation Library (Standard, v3.0)",
+   "licence": "CC0 1.0",
+   "url": "https://quaternius.itch.io/universal-animation-library",
+   "file": "sources/quaternius-ual/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb",
+   "original": "Sitting_Enter",
+   "legScale": 1.00193,
+   "frames": 40,
+   "loop": false,
+   "speed": 0,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 29.1,
+    "right": 12
+   },
+   "note": "facing 11 deg",
+   "gate": {
+    "ok": true,
+    "facing": 11,
+    "chestTiltMax": 47
+   }
+  },
+  {
+   "name": "sit_exit",
+   "want": "sit",
+   "library": "Quaternius Universal Animation Library (Standard, v3.0)",
+   "licence": "CC0 1.0",
+   "url": "https://quaternius.itch.io/universal-animation-library",
+   "file": "sources/quaternius-ual/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb",
+   "original": "Sitting_Exit",
+   "legScale": 1.00193,
+   "frames": 32,
+   "loop": false,
+   "speed": 0,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 13.2,
+    "right": 6.7
+   },
+   "note": "facing -2 deg",
+   "gate": {
+    "ok": true,
+    "facing": -2,
+    "chestTiltMax": 74
+   }
+  },
+  {
+   "name": "sit_idle",
+   "want": "sit",
+   "library": "Quaternius Universal Animation Library (Standard, v3.0)",
+   "licence": "CC0 1.0",
+   "url": "https://quaternius.itch.io/universal-animation-library",
+   "file": "sources/quaternius-ual/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb",
+   "original": "Sitting_Idle_Loop",
+   "legScale": 1.00193,
+   "frames": 50,
+   "loop": true,
+   "speed": 0,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 0,
+    "right": 0
+   },
+   "note": "facing 0 deg",
+   "gate": {
+    "ok": true,
+    "facing": 0,
+    "chestTiltMax": 23
+   }
+  },
+  {
+   "name": "sneak",
+   "want": "sneak",
+   "library": "CMU Graphics Lab Motion Capture Database (BVH conversion by B. Hahne)",
+   "licence": "CMU: free for all uses; may be included in commercial products, not resold as data",
+   "url": "http://mocap.cs.cmu.edu/",
+   "file": "sources/cmu-mocap/bvh/139_29.bvh",
+   "original": "139_29.bvh",
+   "legScale": 0.05969,
+   "frames": 52,
+   "loop": true,
+   "speed": 0.601,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 312.2,
+    "right": 290.2
+   },
+   "note": "cycle frames 397-449 of the 30 fps window (turn 0.6 deg); facing -13 deg",
+   "gate": {
+    "ok": true,
+    "stepPerLeg": 0.57,
+    "cadence": 69.2,
+    "facing": -13,
+    "chestTiltMax": 54,
+    "warnings": [
+     "feet slid 312.2 mm before the lock (warn above 60 mm at 0.601 m/s)"
+    ]
+   }
+  },
+  {
+   "name": "sneak_B",
+   "want": "sneak_B",
+   "library": "CMU Graphics Lab Motion Capture Database (BVH conversion by B. Hahne)",
+   "licence": "CMU: free for all uses; may be included in commercial products, not resold as data",
+   "url": "http://mocap.cs.cmu.edu/",
+   "file": "sources/cmu-mocap/bvh/142_22.bvh",
+   "original": "142_22.bvh",
+   "legScale": 0.0578,
+   "frames": 108,
+   "loop": true,
+   "speed": 0.416,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 318.9,
+    "right": 37.6
+   },
+   "note": "cycle frames 74-182 of the 30 fps window (turn 2.2 deg); facing -23 deg",
+   "gate": {
+    "ok": false,
+    "stepPerLeg": 0.81,
+    "cadence": 33.3,
+    "facing": -23,
+    "chestTiltMax": 62,
+    "warnings": [
+     "feet slid 318.9 mm before the lock (warn above 60 mm at 0.416 m/s)"
+    ],
+    "reasons": [
+     "cadence 33.3 spm outside 40-140 at 0.416 m/s",
+     "body faces -23 deg off the travel"
+    ]
+   },
+   "excluded": "cadence 33.3 spm outside 40-140 at 0.416 m/s; body faces -23 deg off the travel"
+  },
+  {
+   "name": "sneak_sidestep",
+   "want": "sneak_sidestep",
+   "library": "CMU Graphics Lab Motion Capture Database (BVH conversion by B. Hahne)",
+   "licence": "CMU: free for all uses; may be included in commercial products, not resold as data",
+   "url": "http://mocap.cs.cmu.edu/",
+   "file": "sources/cmu-mocap/bvh/17_03.bvh",
+   "original": "17_03.bvh",
+   "legScale": 0.05607,
+   "frames": 41,
+   "loop": true,
+   "speed": 0.529,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 258.7,
+    "right": 36
+   },
+   "note": "cycle frames 300-341 of the 30 fps window (turn 1.8 deg); facing 93 deg",
+   "gate": {
+    "ok": true,
+    "stepPerLeg": 0.39,
+    "cadence": 87.8,
+    "facing": 93,
+    "chestTiltMax": 44,
+    "warnings": [
+     "feet slid 258.7 mm before the lock (warn above 60 mm at 0.529 m/s)"
+    ]
+   }
+  },
+  {
+   "name": "sneak_slow",
+   "want": "sneak_slow",
+   "library": "CMU Graphics Lab Motion Capture Database (BVH conversion by B. Hahne)",
+   "licence": "CMU: free for all uses; may be included in commercial products, not resold as data",
+   "url": "http://mocap.cs.cmu.edu/",
+   "file": "sources/cmu-mocap/bvh/17_04.bvh",
+   "original": "17_04.bvh",
+   "legScale": 0.05607,
+   "frames": 49,
+   "loop": true,
+   "speed": 0.342,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 12,
+    "right": 133.6
+   },
+   "note": "cycle frames 36-85 of the 30 fps window (turn 3.9 deg); facing -4 deg",
+   "gate": {
+    "ok": true,
+    "stepPerLeg": 0.3,
+    "cadence": 73.5,
+    "facing": -4,
+    "chestTiltMax": 49,
+    "warnings": [
+     "feet slid 133.6 mm before the lock (warn above 60 mm at 0.342 m/s)"
+    ]
+   }
+  },
+  {
+   "name": "sprint",
+   "want": "sprint",
+   "library": "Quaternius Universal Animation Library (Standard, v3.0)",
+   "licence": "CC0 1.0",
+   "url": "https://quaternius.itch.io/universal-animation-library",
+   "file": "sources/quaternius-ual/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb",
+   "original": "Sprint_Loop",
+   "legScale": 1.00193,
+   "frames": 20,
+   "loop": true,
+   "speed": 8.266,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 29.7,
+    "right": 27.9
+   },
+   "note": "facing 0 deg",
+   "gate": {
+    "ok": false,
+    "stepPerLeg": 2.99,
+    "cadence": 180,
+    "facing": 0,
+    "chestTiltMax": 57,
+    "reasons": [
+     "step 2.76 m is 2.99 leg lengths at 8.266 m/s (max 1.8)"
+    ]
+   },
+   "excluded": "step 2.76 m is 2.99 leg lengths at 8.266 m/s (max 1.8)"
+  },
+  {
+   "name": "startled",
+   "want": "startled",
+   "library": "CMU Graphics Lab Motion Capture Database (BVH conversion by B. Hahne)",
+   "licence": "CMU: free for all uses; may be included in commercial products, not resold as data",
+   "url": "http://mocap.cs.cmu.edu/",
+   "file": "sources/cmu-mocap/bvh/79_73.bvh",
+   "original": "79_73.bvh",
+   "legScale": 0.05526,
+   "frames": 72,
+   "loop": false,
+   "speed": 0,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 49.5,
+    "right": 47.5
+   },
+   "note": "facing -24 deg",
+   "gate": {
+    "ok": true,
+    "facing": -24,
+    "chestTiltMax": 24
+   }
+  },
+  {
+   "name": "style_crouch_idle",
+   "want": "style_crouch_idle",
+   "library": "100STYLE locomotion dataset (Mason, Starke, Komura 2022)",
+   "licence": "CC BY 4.0",
+   "url": "https://zenodo.org/records/8127870",
+   "file": "sources/100style/bvh/Crouched_ID.bvh",
+   "original": "Crouched_ID.bvh",
+   "legScale": 0.00954,
+   "frames": 240,
+   "loop": true,
+   "speed": 0,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 2.2,
+    "right": 3.5
+   },
+   "note": "facing 0 deg",
+   "gate": {
+    "ok": true,
+    "facing": 0,
+    "chestTiltMax": 32
+   }
+  },
+  {
+   "name": "style_crouch_walk",
+   "want": "style_crouch_walk",
+   "library": "100STYLE locomotion dataset (Mason, Starke, Komura 2022)",
+   "licence": "CC BY 4.0",
+   "url": "https://zenodo.org/records/8127870",
+   "file": "sources/100style/bvh/Crouched_FW.bvh",
+   "original": "Crouched_FW.bvh",
+   "legScale": 0.00954,
+   "frames": 36,
+   "loop": true,
+   "speed": 0.668,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 291.8,
+    "right": 272.3
+   },
+   "note": "cycle frames 66-102 of the 30 fps window (turn 2.8 deg); facing 8 deg",
+   "gate": {
+    "ok": true,
+    "stepPerLeg": 0.44,
+    "cadence": 100,
+    "facing": 8,
+    "chestTiltMax": 42,
+    "warnings": [
+     "feet slid 291.8 mm before the lock (warn above 60 mm at 0.668 m/s)"
+    ]
+   }
+  },
+  {
+   "name": "style_dark_idle",
+   "want": "style_dark_idle",
+   "library": "100STYLE locomotion dataset (Mason, Starke, Komura 2022)",
+   "licence": "CC BY 4.0",
+   "url": "https://zenodo.org/records/8127870",
+   "file": "sources/100style/bvh/InTheDark_ID.bvh",
+   "original": "InTheDark_ID.bvh",
+   "legScale": 0.00954,
+   "frames": 240,
+   "loop": true,
+   "speed": 0,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 11.9,
+    "right": 8.2
+   },
+   "note": "facing 5 deg",
+   "gate": {
+    "ok": true,
+    "facing": 5,
+    "chestTiltMax": 11
+   }
+  },
+  {
+   "name": "style_dark_walk",
+   "want": "style_dark_walk",
+   "library": "100STYLE locomotion dataset (Mason, Starke, Komura 2022)",
+   "licence": "CC BY 4.0",
+   "url": "https://zenodo.org/records/8127870",
+   "file": "sources/100style/bvh/InTheDark_FW.bvh",
+   "original": "InTheDark_FW.bvh",
+   "legScale": 0.00954,
+   "frames": 46,
+   "loop": true,
+   "speed": 0.527,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 275.1,
+    "right": 305.4
+   },
+   "note": "cycle frames 52-98 of the 30 fps window (turn 1.8 deg); facing -1 deg",
+   "gate": {
+    "ok": true,
+    "stepPerLeg": 0.44,
+    "cadence": 78.3,
+    "facing": -1,
+    "chestTiltMax": 32,
+    "warnings": [
+     "feet slid 305.4 mm before the lock (warn above 60 mm at 0.527 m/s)"
+    ]
+   }
+  },
+  {
+   "name": "talk_radio",
+   "want": "radio_talk",
+   "library": "Quaternius Universal Animation Library (Standard, v3.0)",
+   "licence": "CC0 1.0",
+   "url": "https://quaternius.itch.io/universal-animation-library",
+   "file": "sources/quaternius-ual/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb",
+   "original": "Idle_Talking_Loop",
+   "legScale": 1.00193,
+   "frames": 88,
+   "loop": true,
+   "speed": 0,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 0.6,
+    "right": 1.5
+   },
+   "note": "facing 0 deg",
+   "gate": {
+    "ok": true,
+    "facing": 0,
+    "chestTiltMax": 17
+   }
+  },
+  {
+   "name": "throw",
+   "want": "throw",
+   "library": "KayKit Character Animations 1.1 (Kay Lousberg)",
+   "licence": "CC0 1.0",
+   "url": "https://kaylousberg.itch.io/kaykit-character-animations",
+   "file": "sources/kaykit-anim/extracted/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_General.glb",
+   "original": "Throw",
+   "legScale": 2.21917,
+   "frames": 42,
+   "loop": false,
+   "speed": 0,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 141.6,
+    "right": 3
+   },
+   "note": "facing 2 deg",
+   "gate": {
+    "ok": true,
+    "facing": 2,
+    "chestTiltMax": 31
+   }
+  },
+  {
+   "name": "torch_idle",
+   "want": "torch_idle",
+   "library": "Quaternius Universal Animation Library (Standard, v3.0)",
+   "licence": "CC0 1.0",
+   "url": "https://quaternius.itch.io/universal-animation-library",
+   "file": "sources/quaternius-ual/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb",
+   "original": "Idle_Torch_Loop",
+   "legScale": 1.00193,
+   "frames": 38,
+   "loop": true,
+   "speed": 0,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 1,
+    "right": 2.1
+   },
+   "note": "facing 0 deg",
+   "gate": {
+    "ok": true,
+    "facing": 0,
+    "chestTiltMax": 17
+   }
+  },
+  {
+   "name": "use_item",
+   "want": "use_item",
+   "library": "KayKit Character Animations 1.1 (Kay Lousberg)",
+   "licence": "CC0 1.0",
+   "url": "https://kaylousberg.itch.io/kaykit-character-animations",
+   "file": "sources/kaykit-anim/extracted/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_General.glb",
+   "original": "Use_Item",
+   "legScale": 2.21917,
+   "frames": 49,
+   "loop": false,
+   "speed": 0,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 19.6,
+    "right": 25.5
+   },
+   "note": "facing 0 deg",
+   "gate": {
+    "ok": true,
+    "facing": 0,
+    "chestTiltMax": 23
+   }
+  },
+  {
+   "name": "walk",
+   "want": "walk",
+   "library": "Quaternius Universal Animation Library (Standard, v3.0)",
+   "licence": "CC0 1.0",
+   "url": "https://quaternius.itch.io/universal-animation-library",
+   "file": "sources/quaternius-ual/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb",
+   "original": "Walk_Loop",
+   "legScale": 1.00193,
+   "frames": 40,
+   "loop": true,
+   "speed": 0.977,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 227,
+    "right": 227
+   },
+   "note": "facing 0 deg",
+   "gate": {
+    "ok": true,
+    "stepPerLeg": 0.71,
+    "cadence": 90,
+    "facing": 0,
+    "chestTiltMax": 18,
+    "warnings": [
+     "feet slid 227 mm before the lock (warn above 60 mm at 0.977 m/s)"
+    ]
+   }
+  },
+  {
+   "name": "walk_backwards",
+   "want": "drag_body",
+   "library": "KayKit Character Animations 1.1 (Kay Lousberg)",
+   "licence": "CC0 1.0",
+   "url": "https://kaylousberg.itch.io/kaykit-character-animations",
+   "file": "sources/kaykit-anim/extracted/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_MovementAdvanced.glb",
+   "original": "Walking_Backwards",
+   "legScale": 2.21917,
+   "frames": 32,
+   "loop": true,
+   "speed": 0,
+   "slideMm": {
+    "left": 0,
+    "right": 0
+   },
+   "slideMmBeforeLock": {
+    "left": 0,
+    "right": 0
+   },
+   "note": "facing 0 deg",
+   "gate": {
+    "ok": false,
+    "facing": 0,
+    "chestTiltMax": 7,
+    "reasons": [
+     "KayKit source is in place, so its travel speed is unknown and the feet would lock in a march"
+    ]
+   },
+   "excluded": "KayKit source is in place, so its travel speed is unknown and the feet would lock in a march"
+  }
+ ],
+ "note": "Excluded clips (failed the plausibility gate in tools/retarget-clean.mjs) stay on disk but are left out of the imported library. Clips retargeted onto rigs/humanoid-v2.json from free sources (see sources/SOURCES.md). Same schema as clips/. slideMm: worst planted heel/toe drift per foot at the authored speed, measured like validate/character.test.mjs."
+}

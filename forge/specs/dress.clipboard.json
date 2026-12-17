@@ -1,0 +1,18 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "dress.clipboard",
+  "label": "Clipboard with a sheet and a fat clip, lying flat. Desk scatter.",
+  "tags": ["dressing", "desk", "paper"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "item",
+  "snap": { "grid": 1, "pivot": "tile" },
+  "footprint": { "w": 0.28, "d": 0.36, "h": 0.05 },
+  "budget": { "triangles": 100 },
+  "parts": [
+    { "name": "board", "type": "bevelBox", "size": [0.24, 0.015, 0.32], "bevel": 0.006, "at": [0, 0.0075, 0], "slot": "wood", "chunk": false },
+    { "name": "sheet", "type": "decal", "size": [0.2, 0.26], "at": [0, 0.016, 0.02], "rot": [-90, 0, 0], "slot": "paper" },
+    { "name": "clip", "type": "bevelBox", "size": [0.1, 0.03, 0.05], "bevel": 0.01, "at": [0, 0.025, -0.14], "slot": "steel.edge" }
+  ]
+}

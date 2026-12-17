@@ -1,0 +1,31 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "terminal.log",
+  "label": "Terminal with a log printer: the terminal plus a dot-matrix printer feeding a printout",
+  "tags": ["device", "tech", "interactive", "hackable", "readable", "low"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "prop",
+  "snap": { "grid": 1, "pivot": "tile" },
+  "footprint": { "w": 0.8, "d": 0.6, "h": 1.15 },
+  "budget": { "triangles": 500 },
+  "signal": "switch",
+  "sockets": [
+    { "name": "use", "at": [0, 0, 0.65], "facing": "-z" },
+    { "name": "screen", "at": [0, 0.94, 0.05], "facing": "+z" },
+    { "name": "printout", "at": [0.3, 0.76, 0.2], "facing": "+z" }
+  ],
+  "parts": [
+    { "name": "cabinet", "type": "bevelBox", "size": [0.7, 0.72, 0.5], "bevel": 0.015, "at": [0, 0.36, 0], "slot": "metal" },
+    { "name": "vent", "type": "decal", "size": [0.4, 0.12], "at": [0, 0.18, 0.251], "slot": "metal.dark" },
+    { "name": "shelf", "type": "bevelBox", "size": [0.74, 0.03, 0.56], "bevel": 0.006, "at": [0, 0.735, 0.02], "slot": "steel.edge" },
+    { "name": "monitor", "type": "bevelBox", "size": [0.44, 0.34, 0.26], "bevel": 0.02, "at": [0, 0.93, -0.08], "slot": "plastic.dark" },
+    { "name": "screen", "type": "decal", "size": [0.36, 0.26], "at": [0, 0.94, 0.051], "slot": "lit.server" },
+    { "name": "keyboard", "type": "box", "size": [0.42, 0.025, 0.14], "at": [0, 0.76, 0.18], "slot": "plastic.dark" },
+    { "name": "status", "type": "decal", "size": [0.05, 0.015], "at": [-0.25, 0.6, 0.251], "slot": "lit.ok", "repeat": { "count": 3, "step": [0, -0.03, 0] } },
+    { "name": "printer", "type": "box", "size": [0.16, 0.08, 0.2], "at": [0.29, 0.79, -0.1], "slot": "plastic.light" },
+    { "name": "printout", "type": "sweep", "profile": [[-0.06, -0.002], [0.06, -0.002], [0.06, 0.002], [-0.06, 0.002]], "path": [[0.29, 0.83, -0.05], [0.29, 0.86, 0.05], [0.29, 0.78, 0.18], [0.29, 0.62, 0.22]], "pathSegments": 3, "slot": "paper" },
+    { "name": "badge", "type": "decal", "size": [0.3, 0.08], "at": [0, 1.1, -0.08], "rot": [-90, 0, 0], "slot": "sig.switch" }
+  ]
+}

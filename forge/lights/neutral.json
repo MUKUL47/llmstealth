@@ -1,0 +1,16 @@
+{
+  "$schema": "../schema/lights.schema.json",
+  "lightsVersion": 2,
+  "name": "neutral",
+  "description": "Neutral key plus hemisphere, no effect lights and no post: the light the visual critic measures brightness spread under (value p10-p90 of the frame), so nothing is flattered by night lighting.",
+  "units": { "point": "cd", "spot": "cd", "directional": "lx", "ambient": "lx", "emissiveScale": "multiplier on glTF emissiveFactor" },
+  "background": "#1b2029",
+  "toneMapping": "aces-filmic",
+  "exposure": 1.15,
+  "emissiveScale": 1,
+  "ambient": { "sky": "#e4ebf5", "ground": "#2a2e36", "illuminance": 1.5 },
+  "lights": [
+    { "id": "key", "type": "directional", "color": "#ffffff", "intensity": 2.6, "at": [3, 6, 4], "aim": [0, 0, 0] }
+  ],
+  "effectLights": false
+}

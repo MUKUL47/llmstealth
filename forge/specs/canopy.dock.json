@@ -1,0 +1,31 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "canopy.dock",
+  "label": "Loading dock canopy: sloped steel roof on three posts, with a floodlight",
+  "tags": ["dock", "yard", "overhead"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "structure",
+  "snap": { "grid": 1, "pivot": "tile" },
+  "footprint": { "w": 6, "d": 2, "h": 3.45 },
+  "budget": { "triangles": 700 },
+  "iso": { "hide": true, "note": "Roof over the dock; hide it in a top-down or iso view." },
+  "sockets": [
+    { "name": "light", "at": [0, 3.05, 0.2], "facing": "-y", "note": "Floodlight emitter." }
+  ],
+  "colliders": [
+    { "name": "post_0", "shape": "box", "size": [0.15, 3.2, 0.15], "at": [-2.85, 1.6, 0.85] },
+    { "name": "post_1", "shape": "box", "size": [0.15, 3.2, 0.15], "at": [0, 1.6, 0.85] },
+    { "name": "post_2", "shape": "box", "size": [0.15, 3.2, 0.15], "at": [2.85, 1.6, 0.85] }
+  ],
+  "parts": [
+    { "name": "roof", "type": "box", "size": [6, 0.08, 1.96], "at": [0, 3.3, 0], "slot": "metal.dark", "rot": [4, 0, 0] },
+    { "name": "fascia", "type": "box", "size": [6, 0.16, 0.04], "at": [0, 3.22, 0.96], "slot": "steel" },
+    { "name": "ribs", "type": "box", "size": [0.06, 0.1, 1.9], "at": [-2.4, 3.2, 0], "slot": "steel", "repeat": { "count": 5, "step": [1.2, 0, 0] } },
+    { "name": "posts", "type": "box", "size": [0.15, 3.2, 0.15], "at": [-2.85, 1.6, 0.85], "slot": "steel", "repeat": { "count": 3, "step": [2.85, 0, 0] } },
+    { "name": "feet", "type": "box", "size": [0.3, 0.04, 0.3], "at": [-2.85, 0.02, 0.84], "slot": "metal.dark", "repeat": { "count": 3, "step": [2.85, 0, 0] } },
+    { "name": "lamp", "type": "box", "size": [0.4, 0.1, 0.2], "at": [0, 3.12, 0.2], "slot": "steel" },
+    { "name": "lamp-lens", "type": "decal", "size": [0.34, 0.14], "at": [0, 3.068, 0.2], "slot": "lit.office", "rot": [90, 0, 0] }
+  ]
+}

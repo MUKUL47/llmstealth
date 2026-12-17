@@ -1,0 +1,313 @@
+{
+  "$schema": "../schema/vfx.schema.json",
+  "vfxVersion": 1,
+  "id": "marker.objective",
+  "label": "Objective marker anchored at its item: floor ring and stem, a diamond at 0.65 m with breathing halo and a ping every 3.6 s",
+  "tags": [
+    "marker",
+    "objective"
+  ],
+  "category": "marker",
+  "size": {
+    "w": 1.12,
+    "d": 1.12,
+    "h": 0.83
+  },
+  "budget": {
+    "triangles": 280
+  },
+  "materials": {
+    "diamond": {
+      "color": "#fbf8f0",
+      "token": "interact.objective",
+      "emissive": 0.9,
+      "lit": 0.3
+    },
+    "halo": {
+      "color": "#fbf8f0",
+      "token": "interact.objective",
+      "opacity": 0.45,
+      "blend": "additive"
+    },
+    "ping": {
+      "color": "#fbf8f0",
+      "token": "interact.objective",
+      "opacity": 0.9
+    },
+    "stem": {
+      "color": "#fbf8f0",
+      "token": "interact.objective",
+      "opacity": 0.7
+    }
+  },
+  "layers": [
+    {
+      "name": "diamond",
+      "shape": "octahedron",
+      "material": "diamond",
+      "radius": 0.14,
+      "height": 0.34,
+      "at": [
+        0,
+        0.65,
+        0
+      ]
+    },
+    {
+      "name": "halo",
+      "shape": "disc",
+      "material": "halo",
+      "radius": 0.55,
+      "segments": 24,
+      "rings": 2,
+      "fade": {
+        "along": "radial",
+        "from": 1,
+        "to": 0
+      },
+      "at": [
+        0,
+        0.015,
+        0
+      ]
+    },
+    {
+      "name": "ping",
+      "shape": "disc",
+      "material": "ping",
+      "radius": 0.5,
+      "innerRadius": 0.465,
+      "segments": 32,
+      "at": [
+        0,
+        0.02,
+        0
+      ]
+    },
+    {
+      "name": "stem",
+      "shape": "capsule",
+      "material": "stem",
+      "radius": 0.012,
+      "height": 0.42,
+      "at": [
+        0,
+        0.27,
+        0
+      ],
+      "segments": 6
+    },
+    {
+      "name": "base",
+      "shape": "disc",
+      "material": "ping",
+      "radius": 0.26,
+      "innerRadius": 0.22,
+      "segments": 24,
+      "at": [
+        0,
+        0.012,
+        0
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "name": "idle",
+      "duration": 3.6,
+      "loop": true,
+      "tracks": [
+        {
+          "layer": "diamond",
+          "path": "rotation",
+          "keys": [
+            [
+              0,
+              [
+                0,
+                0,
+                0
+              ]
+            ],
+            [
+              1.2,
+              [
+                0,
+                120,
+                0
+              ]
+            ],
+            [
+              2.4,
+              [
+                0,
+                240,
+                0
+              ]
+            ],
+            [
+              3.6,
+              [
+                0,
+                360,
+                0
+              ]
+            ]
+          ]
+        },
+        {
+          "layer": "diamond",
+          "path": "translation",
+          "keys": [
+            [
+              0,
+              [
+                0,
+                0,
+                0
+              ]
+            ],
+            [
+              0.9,
+              [
+                0,
+                0.06,
+                0
+              ]
+            ],
+            [
+              1.8,
+              [
+                0,
+                0,
+                0
+              ]
+            ],
+            [
+              2.7,
+              [
+                0,
+                0.06,
+                0
+              ]
+            ],
+            [
+              3.6,
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          ]
+        },
+        {
+          "layer": "ping",
+          "path": "scale",
+          "keys": [
+            [
+              0,
+              [
+                0.3,
+                1,
+                0.3
+              ]
+            ],
+            [
+              1.2,
+              [
+                1.8,
+                1,
+                1.8
+              ]
+            ],
+            [
+              1.21,
+              [
+                0.001,
+                1,
+                0.001
+              ]
+            ],
+            [
+              3.59,
+              [
+                0.001,
+                1,
+                0.001
+              ]
+            ],
+            [
+              3.6,
+              [
+                0.3,
+                1,
+                0.3
+              ]
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "runtime": {
+    "duration": 3.6,
+    "loop": true,
+    "anchor": "floor",
+    "depthWrite": false,
+    "playGltfAnimation": "idle",
+    "curves": [
+      {
+        "target": "ping",
+        "property": "opacity",
+        "keys": [
+          [
+            0,
+            1
+          ],
+          [
+            1.2,
+            0
+          ],
+          [
+            3.6,
+            0
+          ]
+        ]
+      },
+      {
+        "target": "halo",
+        "property": "opacity",
+        "ease": "smooth",
+        "keys": [
+          [
+            0,
+            0.6
+          ],
+          [
+            1.8,
+            1
+          ],
+          [
+            3.6,
+            0.6
+          ]
+        ]
+      }
+    ],
+    "light": {
+      "type": "point",
+      "color": "#fbf8f0",
+      "intensity": 1.5,
+      "unit": "candela",
+      "range": 1.5,
+      "at": [
+        0,
+        0.65,
+        0
+      ]
+    },
+    "reducedMotion": "static",
+    "notes": "The only breathing, pinging marker (current objective). The base ring and stem tie it to the item at the anchor, so place the anchor on the item, not above it. Pair with an outline glow on the item itself."
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "../schema/style.schema.json",
+  "styleVersion": 1,
+  "name": "lowpoly-soft",
+  "description": "lowpoly-flat plus the round-2 finish: every box chamfered, chamfers blended between their faces (weighted normals) and tinted lighter, and baked COLOR_0 shading (cool shade at the base to warm light at the top, contact darkening, per-part value jitter). Learned from KayKit City Builder and Dungeon (bevelled, smooth-shaded edges and a gradient atlas) and Kenney Building Kit (rounded corners, trim).",
+  "segments": 12,
+  "bevel": 0.03,
+  "decalOffset": 0.002,
+  "roughness": 0.85,
+  "metallic": 0,
+  "autoBevel": { "max": 0.025, "ratio": 0.12, "min": 0.004 },
+  "bevelNormals": "weighted",
+  "shade": {
+    "gradient": [0.42, 1.0],
+    "shadeTint": [0.88, 0.93, 1.0],
+    "lightTint": [1.0, 0.97, 0.9],
+    "contact": 0.5,
+    "contactReach": 0.18,
+    "touch": 0.8,
+    "touchReach": 0.012,
+    "jitter": 0.1,
+    "edge": 1.18
+  },
+  "budgets": { "kit": 1000, "item": 300, "prop": 2500, "structure": 3000, "vehicle": 3000 }
+}

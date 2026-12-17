@@ -1,0 +1,863 @@
+{
+  "scene": "c1-l2-full",
+  "unmapped": [],
+  "mapped": [
+    {
+      "ref": "exit-service",
+      "asset": "stairs.basic",
+      "as": "stairs.basic",
+      "placement": "exit_service"
+    },
+    {
+      "ref": "exit-main",
+      "asset": "stairs.basic",
+      "as": "stairs.basic",
+      "placement": "exit_main"
+    },
+    {
+      "ref": "door-lockers",
+      "asset": "door.basic",
+      "as": "door.basic",
+      "placement": "door_lockers",
+      "state": "closed"
+    },
+    {
+      "ref": "door-electrical",
+      "asset": "door.basic",
+      "as": "door.basic",
+      "placement": "door_electrical",
+      "state": "closed"
+    },
+    {
+      "ref": "door-landing-electrical",
+      "asset": "door.basic",
+      "as": "door.basic",
+      "placement": "door_landing_electrical",
+      "state": "closed"
+    },
+    {
+      "ref": "door-server-w",
+      "asset": "door.basic",
+      "as": "door.basic",
+      "placement": "door_server_w",
+      "state": "closed"
+    },
+    {
+      "ref": "door-server-e",
+      "asset": "door.basic",
+      "as": "door.basic",
+      "placement": "door_server_e",
+      "state": "locked"
+    },
+    {
+      "ref": "door-ops",
+      "asset": "door.basic",
+      "as": "door.basic",
+      "placement": "door_ops",
+      "state": "locked"
+    },
+    {
+      "ref": "door-ops-server",
+      "asset": "door.basic",
+      "as": "door.basic",
+      "placement": "door_ops_server",
+      "state": "open"
+    },
+    {
+      "ref": "door-tape-server",
+      "asset": "door.basic",
+      "as": "door.basic",
+      "placement": "door_tape_server",
+      "state": "closed"
+    },
+    {
+      "ref": "door-ups",
+      "asset": "door.basic",
+      "as": "door.basic",
+      "placement": "door_ups",
+      "state": "open"
+    },
+    {
+      "ref": "door-ups-tape",
+      "asset": "door.basic",
+      "as": "door.basic",
+      "placement": "door_ups_tape",
+      "state": "open"
+    },
+    {
+      "ref": "door-tape-e",
+      "asset": "door.basic",
+      "as": "door.basic",
+      "placement": "door_tape_e",
+      "state": "closed"
+    },
+    {
+      "ref": "door-service",
+      "asset": "door.basic",
+      "as": "door.basic",
+      "placement": "door_service",
+      "state": "closed"
+    },
+    {
+      "ref": "door-tech",
+      "asset": "door.basic",
+      "as": "door.basic",
+      "placement": "door_tech",
+      "state": "closed"
+    },
+    {
+      "ref": "door-restroom",
+      "asset": "door.basic",
+      "as": "door.basic",
+      "placement": "door_restroom",
+      "state": "closed"
+    },
+    {
+      "ref": "plant.pot#19",
+      "asset": "plant.pot",
+      "as": "plant.pot",
+      "placement": "plant_pot_19"
+    },
+    {
+      "ref": "note-landing",
+      "asset": "note.readable",
+      "as": "note.readable",
+      "placement": "note_landing"
+    },
+    {
+      "ref": "fuse-box",
+      "asset": "note.readable",
+      "as": "note.readable",
+      "placement": "fuse_box"
+    },
+    {
+      "ref": "shelf.basic#22",
+      "asset": "shelf.basic",
+      "as": "shelf.basic",
+      "placement": "shelf_basic_22"
+    },
+    {
+      "ref": "crate.small#23",
+      "asset": "crate.small",
+      "as": "crate.small",
+      "placement": "crate_small_23"
+    },
+    {
+      "ref": "cabinet-electrical",
+      "asset": "cabinet.hide",
+      "as": "cabinet.hide",
+      "placement": "cabinet_electrical",
+      "state": "closed"
+    },
+    {
+      "ref": "switch-electrical",
+      "asset": "light.switch",
+      "as": "light.switch",
+      "placement": "switch_electrical"
+    },
+    {
+      "ref": "shelf.basic#26",
+      "asset": "shelf.basic",
+      "as": "shelf.basic",
+      "placement": "shelf_basic_26"
+    },
+    {
+      "ref": "shelf.basic#27",
+      "asset": "shelf.basic",
+      "as": "shelf.basic",
+      "placement": "shelf_basic_27"
+    },
+    {
+      "ref": "sofa.basic#28",
+      "asset": "sofa.basic",
+      "as": "sofa.basic",
+      "placement": "sofa_basic_28"
+    },
+    {
+      "ref": "table#29",
+      "asset": "table",
+      "as": "table",
+      "placement": "table_29"
+    },
+    {
+      "ref": "note-rota",
+      "asset": "note.readable",
+      "as": "note.readable",
+      "placement": "note_rota"
+    },
+    {
+      "ref": "coin-lockers-1",
+      "asset": "pickup.coin",
+      "as": "pickup.coin",
+      "placement": "coin_lockers_1"
+    },
+    {
+      "ref": "coin-lockers-2",
+      "asset": "pickup.coin",
+      "as": "pickup.coin",
+      "placement": "coin_lockers_2"
+    },
+    {
+      "ref": "server.rack#33",
+      "asset": "server.rack",
+      "as": "server.rack.hi",
+      "placement": "server_rack_33"
+    },
+    {
+      "ref": "server.rack#34",
+      "asset": "server.rack",
+      "as": "server.rack.hi",
+      "placement": "server_rack_34"
+    },
+    {
+      "ref": "server.rack#35",
+      "asset": "server.rack",
+      "as": "server.rack.hi",
+      "placement": "server_rack_35"
+    },
+    {
+      "ref": "server.rack#36",
+      "asset": "server.rack",
+      "as": "server.rack.hi",
+      "placement": "server_rack_36"
+    },
+    {
+      "ref": "server.rack#37",
+      "asset": "server.rack",
+      "as": "server.rack.hi",
+      "placement": "server_rack_37"
+    },
+    {
+      "ref": "server.rack#38",
+      "asset": "server.rack",
+      "as": "server.rack.hi",
+      "placement": "server_rack_38"
+    },
+    {
+      "ref": "server.rack#39",
+      "asset": "server.rack",
+      "as": "server.rack.hi",
+      "placement": "server_rack_39"
+    },
+    {
+      "ref": "server.rack#40",
+      "asset": "server.rack",
+      "as": "server.rack.hi",
+      "placement": "server_rack_40"
+    },
+    {
+      "ref": "server.rack#41",
+      "asset": "server.rack",
+      "as": "server.rack.hi",
+      "placement": "server_rack_41"
+    },
+    {
+      "ref": "server.rack#42",
+      "asset": "server.rack",
+      "as": "server.rack.hi",
+      "placement": "server_rack_42"
+    },
+    {
+      "ref": "server.rack#43",
+      "asset": "server.rack",
+      "as": "server.rack.hi",
+      "placement": "server_rack_43"
+    },
+    {
+      "ref": "server.rack#44",
+      "asset": "server.rack",
+      "as": "server.rack.hi",
+      "placement": "server_rack_44"
+    },
+    {
+      "ref": "server.rack#45",
+      "asset": "server.rack",
+      "as": "server.rack.hi",
+      "placement": "server_rack_45"
+    },
+    {
+      "ref": "server.rack#46",
+      "asset": "server.rack",
+      "as": "server.rack.hi",
+      "placement": "server_rack_46"
+    },
+    {
+      "ref": "server.rack#47",
+      "asset": "server.rack",
+      "as": "server.rack.hi",
+      "placement": "server_rack_47"
+    },
+    {
+      "ref": "server.rack#48",
+      "asset": "server.rack",
+      "as": "server.rack.hi",
+      "placement": "server_rack_48"
+    },
+    {
+      "ref": "server.rack#49",
+      "asset": "server.rack",
+      "as": "server.rack.hi",
+      "placement": "server_rack_49"
+    },
+    {
+      "ref": "server.rack#50",
+      "asset": "server.rack",
+      "as": "server.rack.hi",
+      "placement": "server_rack_50"
+    },
+    {
+      "ref": "server.rack#51",
+      "asset": "server.rack",
+      "as": "server.rack.hi",
+      "placement": "server_rack_51"
+    },
+    {
+      "ref": "server.rack#52",
+      "asset": "server.rack",
+      "as": "server.rack.hi",
+      "placement": "server_rack_52"
+    },
+    {
+      "ref": "server.rack#53",
+      "asset": "server.rack",
+      "as": "server.rack.hi",
+      "placement": "server_rack_53"
+    },
+    {
+      "ref": "server.rack#54",
+      "asset": "server.rack",
+      "as": "server.rack.hi",
+      "placement": "server_rack_54"
+    },
+    {
+      "ref": "crate.small#55",
+      "asset": "crate.small",
+      "as": "crate.small",
+      "placement": "crate_small_55"
+    },
+    {
+      "ref": "server.rack#56",
+      "asset": "server.rack",
+      "as": "server.rack.hi",
+      "placement": "server_rack_56"
+    },
+    {
+      "ref": "server.rack#57",
+      "asset": "server.rack",
+      "as": "server.rack.hi",
+      "placement": "server_rack_57"
+    },
+    {
+      "ref": "crate.small#58",
+      "asset": "crate.small",
+      "as": "crate.small",
+      "placement": "crate_small_58"
+    },
+    {
+      "ref": "access-log",
+      "asset": "document.basic",
+      "as": "document.basic",
+      "placement": "access_log"
+    },
+    {
+      "ref": "switch-server",
+      "asset": "light.switch",
+      "as": "light.switch",
+      "placement": "switch_server"
+    },
+    {
+      "ref": "desk.monitor#61",
+      "asset": "desk.monitor",
+      "as": "desk.monitor",
+      "placement": "desk_monitor_61"
+    },
+    {
+      "ref": "chair.basic#62",
+      "asset": "chair.basic",
+      "as": "chair.office.hi",
+      "placement": "chair_basic_62"
+    },
+    {
+      "ref": "bin.waste#63",
+      "asset": "bin.waste",
+      "as": "bin.waste",
+      "placement": "bin_waste_63"
+    },
+    {
+      "ref": "printer-ops",
+      "asset": "printer.basic",
+      "as": "printer.basic",
+      "placement": "printer_ops"
+    },
+    {
+      "ref": "terminal.basic#65",
+      "asset": "terminal.basic",
+      "as": "terminal.basic",
+      "placement": "terminal_basic_65"
+    },
+    {
+      "ref": "cabinet-ops",
+      "asset": "cabinet.hide",
+      "as": "cabinet.hide",
+      "placement": "cabinet_ops",
+      "state": "closed"
+    },
+    {
+      "ref": "note-ops",
+      "asset": "note.readable",
+      "as": "note.readable",
+      "placement": "note_ops"
+    },
+    {
+      "ref": "switch-ops",
+      "asset": "light.switch",
+      "as": "light.switch",
+      "placement": "switch_ops"
+    },
+    {
+      "ref": "server.rack#69",
+      "asset": "server.rack",
+      "as": "server.rack.hi",
+      "placement": "server_rack_69"
+    },
+    {
+      "ref": "server.rack#70",
+      "asset": "server.rack",
+      "as": "server.rack.hi",
+      "placement": "server_rack_70"
+    },
+    {
+      "ref": "server.rack#71",
+      "asset": "server.rack",
+      "as": "server.rack.hi",
+      "placement": "server_rack_71"
+    },
+    {
+      "ref": "server.rack#72",
+      "asset": "server.rack",
+      "as": "server.rack.hi",
+      "placement": "server_rack_72"
+    },
+    {
+      "ref": "server.rack#73",
+      "asset": "server.rack",
+      "as": "server.rack.hi",
+      "placement": "server_rack_73"
+    },
+    {
+      "ref": "server.rack#74",
+      "asset": "server.rack",
+      "as": "server.rack.hi",
+      "placement": "server_rack_74"
+    },
+    {
+      "ref": "can-ups",
+      "asset": "pickup.can",
+      "as": "pickup.can",
+      "placement": "can_ups"
+    },
+    {
+      "ref": "breaker-ups",
+      "asset": "note.readable",
+      "as": "note.readable",
+      "placement": "breaker_ups"
+    },
+    {
+      "ref": "note-breaker",
+      "asset": "note.readable",
+      "as": "note.readable",
+      "placement": "note_breaker"
+    },
+    {
+      "ref": "shelf.basic#78",
+      "asset": "shelf.basic",
+      "as": "shelf.basic",
+      "placement": "shelf_basic_78"
+    },
+    {
+      "ref": "shelf.basic#79",
+      "asset": "shelf.basic",
+      "as": "shelf.basic",
+      "placement": "shelf_basic_79"
+    },
+    {
+      "ref": "shelf.basic#80",
+      "asset": "shelf.basic",
+      "as": "shelf.basic",
+      "placement": "shelf_basic_80"
+    },
+    {
+      "ref": "shelf.basic#81",
+      "asset": "shelf.basic",
+      "as": "shelf.basic",
+      "placement": "shelf_basic_81"
+    },
+    {
+      "ref": "cabinet-tape",
+      "asset": "cabinet.hide",
+      "as": "cabinet.hide",
+      "placement": "cabinet_tape",
+      "state": "closed"
+    },
+    {
+      "ref": "plant.pot#83",
+      "asset": "plant.pot",
+      "as": "plant.pot",
+      "placement": "plant_pot_83"
+    },
+    {
+      "ref": "desk.monitor#84",
+      "asset": "desk.monitor",
+      "as": "desk.monitor",
+      "placement": "desk_monitor_84"
+    },
+    {
+      "ref": "chair.basic#85",
+      "asset": "chair.basic",
+      "as": "chair.office.hi",
+      "placement": "chair_basic_85"
+    },
+    {
+      "ref": "printer-tech",
+      "asset": "printer.basic",
+      "as": "printer.basic",
+      "placement": "printer_tech"
+    },
+    {
+      "ref": "cabinet-tech",
+      "asset": "cabinet.hide",
+      "as": "cabinet.hide",
+      "placement": "cabinet_tech",
+      "state": "closed"
+    },
+    {
+      "ref": "can-tech",
+      "asset": "pickup.can",
+      "as": "pickup.can",
+      "placement": "can_tech"
+    },
+    {
+      "ref": "partition.panel#89",
+      "asset": "partition.panel",
+      "as": "partition.panel",
+      "placement": "partition_panel_89"
+    },
+    {
+      "ref": "partition.panel#90",
+      "asset": "partition.panel",
+      "as": "partition.panel",
+      "placement": "partition_panel_90"
+    },
+    {
+      "ref": "bin.waste#91",
+      "asset": "bin.waste",
+      "as": "bin.waste",
+      "placement": "bin_waste_91"
+    },
+    {
+      "ref": "lamp-landing",
+      "asset": "lamp.ceiling",
+      "as": "lamp.ceiling + point light",
+      "placement": "lamp_landing"
+    },
+    {
+      "ref": "lamp-lockers",
+      "asset": "lamp.ceiling",
+      "as": "lamp.ceiling + point light",
+      "placement": "lamp_lockers"
+    },
+    {
+      "ref": "lamp-electrical",
+      "asset": "lamp.ceiling",
+      "as": "lamp.ceiling + point light",
+      "placement": "lamp_electrical"
+    },
+    {
+      "ref": "lamp-corr-nw",
+      "asset": "lamp.ceiling",
+      "as": "lamp.ceiling + point light",
+      "placement": "lamp_corr_nw"
+    },
+    {
+      "ref": "lamp-corr-n",
+      "asset": "lamp.ceiling",
+      "as": "lamp.ceiling + point light",
+      "placement": "lamp_corr_n"
+    },
+    {
+      "ref": "lamp-corr-ne",
+      "asset": "lamp.ceiling",
+      "as": "lamp.ceiling + point light",
+      "placement": "lamp_corr_ne"
+    },
+    {
+      "ref": "lamp-corr-e",
+      "asset": "lamp.ceiling",
+      "as": "lamp.ceiling + point light",
+      "placement": "lamp_corr_e"
+    },
+    {
+      "ref": "lamp-corr-s",
+      "asset": "lamp.ceiling",
+      "as": "lamp.ceiling + point light",
+      "placement": "lamp_corr_s"
+    },
+    {
+      "ref": "lamp-server-1",
+      "asset": "lamp.ceiling",
+      "as": "lamp.ceiling + point light",
+      "placement": "lamp_server_1"
+    },
+    {
+      "ref": "lamp-server-2",
+      "asset": "lamp.ceiling",
+      "as": "lamp.ceiling + point light",
+      "placement": "lamp_server_2"
+    },
+    {
+      "ref": "lamp-server-3",
+      "asset": "lamp.ceiling",
+      "as": "lamp.ceiling + point light",
+      "placement": "lamp_server_3"
+    },
+    {
+      "ref": "lamp-server-4",
+      "asset": "lamp.ceiling",
+      "as": "lamp.ceiling + point light",
+      "placement": "lamp_server_4"
+    },
+    {
+      "ref": "lamp-server-5",
+      "asset": "lamp.ceiling",
+      "as": "lamp.ceiling + point light",
+      "placement": "lamp_server_5"
+    },
+    {
+      "ref": "lamp-corr-w",
+      "asset": "lamp.ceiling",
+      "as": "lamp.ceiling + point light",
+      "placement": "lamp_corr_w"
+    },
+    {
+      "ref": "lamp-ops",
+      "asset": "lamp.ceiling",
+      "as": "lamp.ceiling + point light",
+      "placement": "lamp_ops"
+    },
+    {
+      "ref": "lamp-log-rack",
+      "asset": "lamp.ceiling",
+      "as": "lamp.ceiling + point light",
+      "placement": "lamp_log_rack"
+    },
+    {
+      "ref": "lamp-ups",
+      "asset": "lamp.ceiling",
+      "as": "lamp.ceiling + point light",
+      "placement": "lamp_ups"
+    },
+    {
+      "ref": "lamp-tape",
+      "asset": "lamp.ceiling",
+      "as": "lamp.ceiling + point light",
+      "placement": "lamp_tape"
+    },
+    {
+      "ref": "lamp-service",
+      "asset": "lamp.ceiling",
+      "as": "lamp.ceiling + point light",
+      "placement": "lamp_service"
+    },
+    {
+      "ref": "lamp-exit",
+      "asset": "lamp.ceiling",
+      "as": "lamp.ceiling + point light",
+      "placement": "lamp_exit"
+    },
+    {
+      "ref": "lamp-tech",
+      "asset": "lamp.ceiling",
+      "as": "lamp.ceiling + point light",
+      "placement": "lamp_tech"
+    },
+    {
+      "ref": "lamp-restroom",
+      "asset": "lamp.ceiling",
+      "as": "lamp.ceiling + point light",
+      "placement": "lamp_restroom"
+    },
+    {
+      "ref": "player-start",
+      "asset": "player.spawn",
+      "as": "player.basic",
+      "character": "player_start"
+    },
+    {
+      "ref": "guard-marrow",
+      "asset": "guard.basic",
+      "as": "guard.basic",
+      "character": "guard_marrow",
+      "route": "r-marrow"
+    },
+    {
+      "ref": "guard-pike",
+      "asset": "guard.basic",
+      "as": "guard.basic",
+      "character": "guard_pike",
+      "route": "r-pike"
+    },
+    {
+      "ref": "ops-glass-diag",
+      "as": "angled wall"
+    },
+    {
+      "ref": "ring-nw",
+      "as": "curved wall, 6 chords"
+    },
+    {
+      "ref": "ring-se",
+      "as": "curved wall, 6 chords"
+    }
+  ],
+  "adjusted": [
+    {
+      "ref": "switch-electrical",
+      "note": "no wall behind it on any side; kept the map rotation"
+    },
+    {
+      "ref": "sofa.basic#28",
+      "note": "no wall behind it on any side; kept the map rotation"
+    },
+    {
+      "ref": "switch-server",
+      "note": "turned 180 deg so its back is on the wall"
+    },
+    {
+      "ref": "terminal.basic#65",
+      "note": "turned 180 deg so its back is on the wall"
+    },
+    {
+      "ref": "cabinet-ops",
+      "note": "turned 90 deg so its back is on the wall"
+    },
+    {
+      "ref": "switch-ops",
+      "note": "no wall behind it on any side; kept the map rotation"
+    },
+    {
+      "ref": "shelf.basic#78",
+      "note": "no wall behind it on any side; kept the map rotation"
+    },
+    {
+      "ref": "shelf.basic#79",
+      "note": "no wall behind it on any side; kept the map rotation"
+    },
+    {
+      "ref": "shelf.basic#80",
+      "note": "no wall behind it on any side; kept the map rotation"
+    },
+    {
+      "ref": "shelf.basic#81",
+      "note": "no wall behind it on any side; kept the map rotation"
+    },
+    {
+      "ref": "printer-tech",
+      "note": "turned 270 deg so its back is on the wall"
+    },
+    {
+      "ref": "cabinet-tech",
+      "note": "turned 180 deg so its back is on the wall"
+    },
+    {
+      "ref": "lamp-corr-nw",
+      "note": "lamp moved -0.5, 0 off the wall"
+    },
+    {
+      "ref": "lamp-corr-n",
+      "note": "lamp moved 0, 0.5 off the wall"
+    },
+    {
+      "ref": "lamp-corr-ne",
+      "note": "lamp moved 0.5, 0 off the wall"
+    },
+    {
+      "ref": "lamp-corr-e",
+      "note": "lamp moved 0.5, 0 off the wall"
+    },
+    {
+      "ref": "lamp-corr-s",
+      "note": "lamp moved 0, -0.5 off the wall"
+    },
+    {
+      "ref": "lamp-exit",
+      "note": "lamp moved 0, 0.5 off the wall"
+    },
+    {
+      "ref": "exit-service",
+      "note": "exit glow on 27,5, off the exit's footprint"
+    },
+    {
+      "ref": "exit-main",
+      "note": "exit glow on 0,17, off the exit's footprint"
+    }
+  ],
+  "walls": {
+    "wall.corner": 12,
+    "wall.straight": 170,
+    "wall.t": 13,
+    "wall.end": 29,
+    "wall.glass": 9,
+    "wall.glass (angled)": 1,
+    "wall.straight (angled)": 12
+  },
+  "floors": {
+    "floor.lounge": 42,
+    "floor.corridor": 136,
+    "floor.stairwell": 66,
+    "floor.server": 121,
+    "floor.office": 47,
+    "floor.storage": 102,
+    "floor.restroom": 24
+  },
+  "dressing": {
+    "dress.binder.row": 3,
+    "dress.box.archive": 14,
+    "dress.paper.stack": 5,
+    "dress.mug": 1,
+    "dress.plant.small": 3,
+    "dress.phone.desk": 1,
+    "dress.board.notice": 11,
+    "dress.extinguisher": 11,
+    "dress.vent.wall": 8,
+    "dress.clock.wall": 11,
+    "dress.cable.run": 10,
+    "dress.box.stack": 15
+  },
+  "routes": [
+    {
+      "character": "guard_marrow",
+      "route": "r-marrow",
+      "waypoints": 12,
+      "points": 20
+    },
+    {
+      "character": "guard_pike",
+      "route": "r-pike",
+      "waypoints": 6,
+      "points": 6
+    }
+  ],
+  "counts": {
+    "tiles": 540,
+    "floorTiles": 538,
+    "placements": 468,
+    "characters": 3,
+    "vfx": 7,
+    "lights": 27,
+    "entities": 114
+  },
+  "size": {
+    "w": 30,
+    "h": 18
+  }
+}

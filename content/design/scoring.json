@@ -15,7 +15,8 @@
     "optionalTotal": "optional objectives in the level",
     "noticed": "count of noticed events on the player (npc escalation: one per observer per 100 ticks); the debrief's Noticed N and the never-noticed badge",
     "reflexTakedowns": "count of player take-downs landed in a guard's reaction beat (takedown reflex: true); each costs the ghost star",
-    "rollCallsMissed": "count of radio_check events with missed: true (a downed guard's call went unanswered); on a clock level the count is how a body is found, so any miss costs the ghost star (critic round 4 G4-3, owner yes)"
+    "rollCallsMissed": "count of radio_check events with missed: true (a downed guard's call went unanswered); on a clock level the count is how a body is found, so any miss costs the ghost star (critic round 4 G4-3, owner yes)",
+    "openedEarly": "1 if a facility clock's time lock was opened by its override before the clock opened it (Records Vault console), else 0; the override prints to the supervisor's sheet, so it costs the ghost star even when the run ends before the sheet is read (critic round 4 L4-1, owner yes)"
   },
   "rules": [
     { "id": "base", "kind": "flat", "when": [{ "stat": "completed", "op": "==", "value": 1 }], "points": 1000 },
@@ -27,7 +28,8 @@
         { "stat": "alarms", "op": "==", "value": 0 },
         { "stat": "bodiesFound", "op": "==", "value": 0 },
         { "stat": "kills", "op": "==", "value": 0 },
-        { "stat": "rollCallsMissed", "op": "==", "value": 0 }
+        { "stat": "rollCallsMissed", "op": "==", "value": 0 },
+        { "stat": "openedEarly", "op": "==", "value": 0 }
       ],
       "points": 1000
     },
@@ -54,7 +56,8 @@
           { "stat": "bodiesFound", "op": "==", "value": 0 },
           { "stat": "kills", "op": "==", "value": 0 },
           { "stat": "reflexTakedowns", "op": "==", "value": 0 },
-          { "stat": "rollCallsMissed", "op": "==", "value": 0 }
+          { "stat": "rollCallsMissed", "op": "==", "value": 0 },
+          { "stat": "openedEarly", "op": "==", "value": 0 }
         ]
       },
       "nonLethal": { "when": [{ "stat": "completed", "op": "==", "value": 1 }, { "stat": "kills", "op": "==", "value": 0 }] },
@@ -98,7 +101,8 @@
         "optionalTotal": 2,
         "noticed": 0,
         "reflexTakedowns": 0,
-        "rollCallsMissed": 0
+        "rollCallsMissed": 0,
+        "openedEarly": 0
       },
       "expect": {
         "rows": { "base": 1000, "ghost": 1000, "nonlethal": 800, "time": 800, "noalarm": 600, "optional": 400 },
@@ -126,7 +130,8 @@
         "optionalTotal": 2,
         "noticed": 0,
         "reflexTakedowns": 0,
-        "rollCallsMissed": 0
+        "rollCallsMissed": 0,
+        "openedEarly": 0
       },
       "expect": {
         "rows": { "base": 1000, "nonlethal": 800, "optional": 200, "pen_body": -100, "pen_spot": -150, "pen_alarm": -150, "pen_civilian": -300 },
@@ -154,7 +159,8 @@
         "optionalTotal": 2,
         "noticed": 0,
         "reflexTakedowns": 0,
-        "rollCallsMissed": 0
+        "rollCallsMissed": 0,
+        "openedEarly": 0
       },
       "expect": {
         "rows": { "base": 1000, "noalarm": 600, "pen_body": -100, "pen_spot": -50 },

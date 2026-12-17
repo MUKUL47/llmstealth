@@ -1,0 +1,16 @@
+{
+  "about": "Game asset id (the entity's sprite) to asset-forge model id, for the isometric view. A sprite with no entry, or whose model is not in public/forge/manifest.json, keeps the box look. rotY: degrees about +Y that turn the model's +Z front onto the game icon's heading at rot 0. door: an edge door that swings about the named socket by swingDeg when open; faceAwayFrom: room kinds the model's front must not face. Run game/tools/forge-sync.mjs after the forge changes.",
+  "version": 1,
+  "defaults": {
+    "yScale": 0.6,
+    "emissive": 2.5,
+    "shadowProxyOver": 3000
+  },
+  "assets": {
+    "door.vault": { "forge": "door.vault", "door": { "hinge": "hinge", "swingDeg": -100 }, "faceAwayFrom": ["vault"] },
+    "locker.taped": { "forge": "locker.taped", "rotY": 90 },
+    "vehicle.van": { "forge": "vehicle.van", "rotY": 90 },
+    "server.rack": { "forge": "server.rack.hi", "rotY": 0 },
+    "chair.basic": { "forge": "chair.office.hi", "rotY": 90 }
+  }
+}

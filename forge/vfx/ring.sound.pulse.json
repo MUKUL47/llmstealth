@@ -1,0 +1,169 @@
+{
+ "$schema": "../schema/vfx.schema.json",
+ "vfxVersion": 1,
+ "id": "ring.sound.pulse",
+ "label": "Noise ripple: two rings expanding to the honest hearing reach",
+ "tags": [
+  "sound",
+  "noise",
+  "assist"
+ ],
+ "category": "decal",
+ "size": {
+  "w": 2,
+  "d": 2,
+  "h": 0.03
+ },
+ "budget": {
+  "triangles": 180
+ },
+ "materials": {
+  "ring": {
+   "color": "#dfe6f0",
+   "token": "fx.noise",
+   "opacity": 0.8
+  },
+  "echo": {
+   "color": "#dfe6f0",
+   "token": "fx.noise",
+   "opacity": 0.4
+  }
+ },
+ "layers": [
+  {
+   "name": "ring",
+   "shape": "disc",
+   "material": "ring",
+   "radius": 1,
+   "innerRadius": 0.86,
+   "segments": 40,
+   "at": [
+    0,
+    0.02,
+    0
+   ]
+  },
+  {
+   "name": "echo",
+   "shape": "disc",
+   "material": "echo",
+   "radius": 1,
+   "innerRadius": 0.92,
+   "segments": 40,
+   "at": [
+    0,
+    0.018,
+    0
+   ]
+  }
+ ],
+ "animations": [
+  {
+   "name": "pulse",
+   "duration": 0.9,
+   "loop": false,
+   "tracks": [
+    {
+     "layer": "ring",
+     "path": "scale",
+     "keys": [
+      [
+       0,
+       [
+        0.1,
+        1,
+        0.1
+       ]
+      ],
+      [
+       0.9,
+       [
+        1,
+        1,
+        1
+       ]
+      ]
+     ]
+    },
+    {
+     "layer": "echo",
+     "path": "scale",
+     "keys": [
+      [
+       0,
+       [
+        0.05,
+        1,
+        0.05
+       ]
+      ],
+      [
+       0.25,
+       [
+        0.1,
+        1,
+        0.1
+       ]
+      ],
+      [
+       0.9,
+       [
+        0.75,
+        1,
+        0.75
+       ]
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "runtime": {
+  "duration": 0.9,
+  "loop": false,
+  "anchor": "floor",
+  "depthWrite": false,
+  "playGltfAnimation": "pulse",
+  "scaleBy": {
+   "param": "hearingReach",
+   "unit": 1,
+   "axes": "xz"
+  },
+  "curves": [
+   {
+    "target": "ring",
+    "property": "opacity",
+    "keys": [
+     [
+      0,
+      1
+     ],
+     [
+      0.9,
+      0
+     ]
+    ]
+   },
+   {
+    "target": "echo",
+    "property": "opacity",
+    "keys": [
+     [
+      0,
+      0
+     ],
+     [
+      0.25,
+      1
+     ],
+     [
+      0.9,
+      0
+     ]
+    ]
+   }
+  ],
+  "reducedMotion": "fade-only",
+  "notes": "One pulse per noise event; scaled to the reach the sim actually used, clipped by walls like the 2D rings."
+ }
+}

@@ -1,0 +1,204 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "asset-forge/lights.schema.json",
+  "title": "asset-forge light preset",
+  "description": "The one light preset format (lightsVersion 2), read by the viewer, the readability room, scenes (engine/scene-cli.mjs) and a game's iso view, so every engine reproduces the same night. Point and spot intensities are candela and directional lux (KHR_lights_punctual); ambient is a hemisphere fill in lux.",
+  "type": "object",
+  "required": [
+    "lightsVersion",
+    "name",
+    "background",
+    "exposure",
+    "ambient",
+    "lights"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "lightsVersion": {
+      "const": 2
+    },
+    "name": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "units": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "background": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "toneMapping": {
+      "enum": [
+        "aces-filmic",
+        "none"
+      ]
+    },
+    "exposure": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "emissiveScale": {
+      "type": "number",
+      "minimum": 0
+    },
+    "ambient": {
+      "type": "object",
+      "required": [
+        "sky",
+        "ground",
+        "illuminance"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "sky": {
+          "type": "string"
+        },
+        "ground": {
+          "type": "string"
+        },
+        "illuminance": {
+          "type": "number",
+          "minimum": 0
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "lights": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "color",
+          "intensity"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "directional",
+              "point",
+              "spot"
+            ]
+          },
+          "color": {
+            "type": "string"
+          },
+          "intensity": {
+            "type": "number",
+            "minimum": 0
+          },
+          "at": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "aim": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "range": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "castShadow": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "shadows": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "point": {
+          "type": "boolean"
+        },
+        "mapSize": {
+          "type": "integer"
+        }
+      }
+    },
+    "effectLights": {
+      "type": "boolean",
+      "description": "false: leave out the lights effects ship (a neutral measuring light). Default true."
+    },
+    "targets": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Brightness targets at the game camera for this preset.",
+      "properties": {
+        "note": {
+          "type": "string"
+        },
+        "spread": {
+          "type": "number"
+        },
+        "darkToLit": {
+          "type": "number"
+        },
+        "characterContrast": {
+          "type": "number"
+        }
+      }
+    },
+    "post": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Post-effect hints for renderers that have them (art round 4).",
+      "properties": {
+        "bloom": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "threshold",
+            "strength"
+          ],
+          "properties": {
+            "threshold": {
+              "type": "number",
+              "minimum": 0
+            },
+            "strength": {
+              "type": "number",
+              "minimum": 0
+            },
+            "radius": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "default": {
+              "type": "boolean",
+              "description": "On by default. false: an option, because it costs more than 1 ms on the reference renderer."
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

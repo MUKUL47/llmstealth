@@ -1,0 +1,310 @@
+{
+ "$schema": "../schema/rig.schema.json",
+ "rigVersion": 2,
+ "name": "humanoid-v2",
+ "description": "Shared humanoid skeleton for the chunky cartoon characters (owner decision 2026-12-17). VRM 1.0 humanBone names plus a non-humanoid `root` on the floor; rest pose the VRM T-pose (on y = 0, facing +Z, arms along X, palms down, the character's left at +X); every joint's rest rotation is identity. Against humanoid-v1: the legs, feet and foot contacts are identical (so every gait keeps its stride, speed and 0 mm foot lock); the torso is 5 cm shorter and the arms 5 cm lower and 3 cm shorter, for a big-headed stocky build; VRM leftShoulder/rightShoulder sit between chest and upper arm (Godot SkeletonProfileHumanoid requires them); each finger has two joints (proximal and intermediate, the thumb metacarpal and proximal) so hand poses travel as bone keys in every clip. `curl` is the axis a finger joint turns about to close towards the palm; `hands.poses` give the angles per finger joint.",
+ "height": 1.84,
+ "humanoid": "vrm-1.0",
+ "footContacts": {
+  "heel": [0, -0.09, -0.085],
+  "toe": [0, -0.09, 0.175],
+  "note": "Sole points relative to each foot joint at rest, unchanged from humanoid-v1. Characters on this rig put their soles here; clips roll the foot about them and the foot-slide check measures them."
+ },
+ "hands": {
+  "default": "relaxed",
+  "grip": [0.098, -0.045, 0],
+  "note": "Degrees about each finger joint's `curl` axis, [first joint, second joint]. The second joint carries the source finger's last two segments, so its angle is about their sum. `grip` is the left hand's grip point in the hand bone's rest frame (mirror x for the right): where a held object sits and where role overlays put the hand.",
+  "poses": {
+   "relaxed": {
+    "thumb": [10, 14],
+    "index": [12, 30],
+    "middle": [16, 36],
+    "ring": [20, 42],
+    "little": [24, 46]
+   },
+   "grip": {
+    "thumb": [30, 42],
+    "index": [55, 95],
+    "middle": [60, 98],
+    "ring": [62, 100],
+    "little": [64, 100]
+   },
+   "fist": {
+    "thumb": [40, 58],
+    "index": [85, 120],
+    "middle": [88, 120],
+    "ring": [90, 120],
+    "little": [90, 120]
+   },
+   "point": {
+    "thumb": [36, 50],
+    "index": [4, 6],
+    "middle": [88, 120],
+    "ring": [90, 120],
+    "little": [90, 120]
+   }
+  }
+ },
+ "bones": [
+  {
+   "name": "root",
+   "parent": null,
+   "head": [0, 0, 0],
+   "tail": [0, 0, 0.25]
+  },
+  {
+   "name": "hips",
+   "parent": "root",
+   "head": [0, 0.95, 0],
+   "tail": [0, 1.04, 0]
+  },
+  {
+   "name": "spine",
+   "parent": "hips",
+   "head": [0, 1.04, 0],
+   "tail": [0, 1.22, 0]
+  },
+  {
+   "name": "chest",
+   "parent": "spine",
+   "head": [0, 1.22, 0],
+   "tail": [0, 1.47, 0]
+  },
+  {
+   "name": "neck",
+   "parent": "chest",
+   "head": [0, 1.47, 0],
+   "tail": [0, 1.535, 0]
+  },
+  {
+   "name": "head",
+   "parent": "neck",
+   "head": [0, 1.535, 0],
+   "tail": [0, 1.84, 0]
+  },
+  {
+   "name": "leftShoulder",
+   "parent": "chest",
+   "head": [0.045, 1.4, 0],
+   "tail": [0.21, 1.4, 0]
+  },
+  {
+   "name": "leftUpperArm",
+   "parent": "leftShoulder",
+   "head": [0.21, 1.4, 0],
+   "tail": [0.46, 1.4, 0]
+  },
+  {
+   "name": "leftLowerArm",
+   "parent": "leftUpperArm",
+   "head": [0.46, 1.4, 0],
+   "tail": [0.695, 1.4, 0]
+  },
+  {
+   "name": "leftHand",
+   "parent": "leftLowerArm",
+   "head": [0.695, 1.4, 0],
+   "tail": [0.84, 1.4, 0]
+  },
+  {
+   "name": "leftThumbMetacarpal",
+   "parent": "leftHand",
+   "head": [0.7389, 1.3642, 0.0534],
+   "tail": [0.7794, 1.3393, 0.0729],
+   "curl": [0.4368, 0.874, 0.213]
+  },
+  {
+   "name": "leftThumbProximal",
+   "parent": "leftThumbMetacarpal",
+   "head": [0.7794, 1.3393, 0.0729],
+   "tail": [0.8864, 1.2733, 0.1245],
+   "curl": [0.4368, 0.874, 0.213]
+  },
+  {
+   "name": "leftIndexProximal",
+   "parent": "leftHand",
+   "head": [0.8476, 1.3906, 0.0528],
+   "tail": [0.89, 1.3891, 0.0523],
+   "curl": [-0.0142, 0, -0.9999]
+  },
+  {
+   "name": "leftIndexIntermediate",
+   "parent": "leftIndexProximal",
+   "head": [0.89, 1.3891, 0.0523],
+   "tail": [0.9888, 1.3853, 0.0507],
+   "curl": [-0.0142, 0, -0.9999]
+  },
+  {
+   "name": "leftMiddleProximal",
+   "parent": "leftHand",
+   "head": [0.845, 1.3939, 0.0196],
+   "tail": [0.8938, 1.3921, 0.0185],
+   "curl": [-0.0239, 0, -0.9997]
+  },
+  {
+   "name": "leftMiddleIntermediate",
+   "parent": "leftMiddleProximal",
+   "head": [0.8938, 1.3921, 0.0185],
+   "tail": [1.0122, 1.3875, 0.0159],
+   "curl": [-0.0239, 0, -0.9997]
+  },
+  {
+   "name": "leftRingProximal",
+   "parent": "leftHand",
+   "head": [0.8372, 1.3938, -0.0161],
+   "tail": [0.884, 1.3921, -0.0159],
+   "curl": [0.0051, 0, -1]
+  },
+  {
+   "name": "leftRingIntermediate",
+   "parent": "leftRingProximal",
+   "head": [0.884, 1.3921, -0.0159],
+   "tail": [0.9963, 1.3878, -0.0152],
+   "curl": [0.0051, 0, -1]
+  },
+  {
+   "name": "leftLittleProximal",
+   "parent": "leftHand",
+   "head": [0.8231, 1.3922, -0.045],
+   "tail": [0.8641, 1.3906, -0.0463],
+   "curl": [-0.0309, 0, -0.9995]
+  },
+  {
+   "name": "leftLittleIntermediate",
+   "parent": "leftLittleProximal",
+   "head": [0.8641, 1.3906, -0.0463],
+   "tail": [0.9557, 1.3871, -0.0493],
+   "curl": [-0.0309, 0, -0.9995]
+  },
+  {
+   "name": "rightShoulder",
+   "parent": "chest",
+   "head": [-0.045, 1.4, 0],
+   "tail": [-0.21, 1.4, 0]
+  },
+  {
+   "name": "rightUpperArm",
+   "parent": "rightShoulder",
+   "head": [-0.21, 1.4, 0],
+   "tail": [-0.46, 1.4, 0]
+  },
+  {
+   "name": "rightLowerArm",
+   "parent": "rightUpperArm",
+   "head": [-0.46, 1.4, 0],
+   "tail": [-0.695, 1.4, 0]
+  },
+  {
+   "name": "rightHand",
+   "parent": "rightLowerArm",
+   "head": [-0.695, 1.4, 0],
+   "tail": [-0.84, 1.4, 0]
+  },
+  {
+   "name": "rightThumbMetacarpal",
+   "parent": "rightHand",
+   "head": [-0.7389, 1.3642, 0.0534],
+   "tail": [-0.7794, 1.3393, 0.0729],
+   "curl": [0.4368, -0.874, -0.213]
+  },
+  {
+   "name": "rightThumbProximal",
+   "parent": "rightThumbMetacarpal",
+   "head": [-0.7794, 1.3393, 0.0729],
+   "tail": [-0.8864, 1.2733, 0.1245],
+   "curl": [0.4368, -0.874, -0.213]
+  },
+  {
+   "name": "rightIndexProximal",
+   "parent": "rightHand",
+   "head": [-0.8476, 1.3906, 0.0528],
+   "tail": [-0.89, 1.3891, 0.0523],
+   "curl": [-0.0142, 0, 0.9999]
+  },
+  {
+   "name": "rightIndexIntermediate",
+   "parent": "rightIndexProximal",
+   "head": [-0.89, 1.3891, 0.0523],
+   "tail": [-0.9888, 1.3853, 0.0507],
+   "curl": [-0.0142, 0, 0.9999]
+  },
+  {
+   "name": "rightMiddleProximal",
+   "parent": "rightHand",
+   "head": [-0.845, 1.3939, 0.0196],
+   "tail": [-0.8938, 1.3921, 0.0185],
+   "curl": [-0.0239, 0, 0.9997]
+  },
+  {
+   "name": "rightMiddleIntermediate",
+   "parent": "rightMiddleProximal",
+   "head": [-0.8938, 1.3921, 0.0185],
+   "tail": [-1.0122, 1.3875, 0.0159],
+   "curl": [-0.0239, 0, 0.9997]
+  },
+  {
+   "name": "rightRingProximal",
+   "parent": "rightHand",
+   "head": [-0.8372, 1.3938, -0.0161],
+   "tail": [-0.884, 1.3921, -0.0159],
+   "curl": [0.0051, 0, 1]
+  },
+  {
+   "name": "rightRingIntermediate",
+   "parent": "rightRingProximal",
+   "head": [-0.884, 1.3921, -0.0159],
+   "tail": [-0.9963, 1.3878, -0.0152],
+   "curl": [0.0051, 0, 1]
+  },
+  {
+   "name": "rightLittleProximal",
+   "parent": "rightHand",
+   "head": [-0.8231, 1.3922, -0.045],
+   "tail": [-0.8641, 1.3906, -0.0463],
+   "curl": [-0.0309, 0, 0.9995]
+  },
+  {
+   "name": "rightLittleIntermediate",
+   "parent": "rightLittleProximal",
+   "head": [-0.8641, 1.3906, -0.0463],
+   "tail": [-0.9557, 1.3871, -0.0493],
+   "curl": [-0.0309, 0, 0.9995]
+  },
+  {
+   "name": "leftUpperLeg",
+   "parent": "hips",
+   "head": [0.1, 0.92, 0],
+   "tail": [0.1, 0.5, 0]
+  },
+  {
+   "name": "leftLowerLeg",
+   "parent": "leftUpperLeg",
+   "head": [0.1, 0.5, 0],
+   "tail": [0.1, 0.09, 0]
+  },
+  {
+   "name": "leftFoot",
+   "parent": "leftLowerLeg",
+   "head": [0.1, 0.09, 0],
+   "tail": [0.1, 0, 0.2]
+  },
+  {
+   "name": "rightUpperLeg",
+   "parent": "hips",
+   "head": [-0.1, 0.92, 0],
+   "tail": [-0.1, 0.5, 0]
+  },
+  {
+   "name": "rightLowerLeg",
+   "parent": "rightUpperLeg",
+   "head": [-0.1, 0.5, 0],
+   "tail": [-0.1, 0.09, 0]
+  },
+  {
+   "name": "rightFoot",
+   "parent": "rightLowerLeg",
+   "head": [-0.1, 0.09, 0],
+   "tail": [-0.1, 0, 0.2]
+  }
+ ]
+}

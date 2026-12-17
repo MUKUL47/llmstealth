@@ -1,0 +1,22 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "document.basic",
+  "label": "Document (pick-up): manila folder with papers and a clip; about 1.5x life size so it reads from the game camera",
+  "tags": ["item", "pickup", "document", "interactive"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "item",
+  "snap": { "grid": 1, "pivot": "tile" },
+  "footprint": { "w": 0.4, "d": 0.32, "h": 0.04 },
+  "budget": { "triangles": 120 },
+  "signal": "doc",
+  "parts": [
+    { "name": "folder", "type": "bevelBox", "size": [0.36, 0.014, 0.26], "bevel": 0.003, "at": [0, 0.007, 0], "slot": "cardboard.edge" },
+    { "name": "tab", "type": "box", "size": [0.1, 0.012, 0.03], "at": [-0.1, 0.006, -0.14], "slot": "cardboard.edge" },
+    { "name": "papers", "type": "box", "size": [0.32, 0.012, 0.23], "at": [0.01, 0.02, 0.005], "slot": "paper" },
+    { "name": "lines", "type": "decal", "size": [0.22, 0.008], "at": [0, 0.0265, -0.05], "slot": "putty.dark", "rot": [-90, 0, 0], "repeat": { "count": 4, "step": [0, 0, 0.035] } },
+    { "name": "clip", "type": "box", "size": [0.05, 0.012, 0.03], "at": [0, 0.03, -0.11], "slot": "metal.edge" },
+    { "name": "badge", "type": "decal", "size": [0.3, 0.035], "at": [0.01, 0.0265, 0.09], "rot": [-90, 0, 0], "slot": "sig.doc" }
+  ]
+}

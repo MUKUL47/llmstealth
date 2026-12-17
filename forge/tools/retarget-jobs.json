@@ -1,0 +1,584 @@
+{
+ "note": "Clips to retarget onto humanoid-v2. `file` is relative to the forge root; glb sources name an `action`, BVH sources are 30 fps after import. `from`/`to` (seconds) cut a window from long mocap takes; tools/retarget-clean.mjs then picks the loop cycle. `want` is the forge clip name it fills. `allowFacing` lets a clip face away from its travel on purpose; `armAdduct` (degrees) brings a wide-bodied source's upper arms toward the body (KayKit); `reject` keeps a job out of the library with a reason.",
+ "clips": [
+  {
+   "name": "walk",
+   "source": "quaternius-ual",
+   "rig": "ue",
+   "file": "sources/quaternius-ual/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb",
+   "action": "Walk_Loop",
+   "loop": true
+  },
+  {
+   "name": "sneak",
+   "source": "cmu-mocap",
+   "rig": "cmu",
+   "file": "sources/cmu-mocap/bvh/139_29.bvh",
+   "to": 17,
+   "loop": true
+  },
+  {
+   "name": "sneak_B",
+   "source": "cmu-mocap",
+   "rig": "cmu",
+   "file": "sources/cmu-mocap/bvh/142_22.bvh",
+   "to": 12,
+   "loop": true
+  },
+  {
+   "name": "sneak_slow",
+   "source": "cmu-mocap",
+   "rig": "cmu",
+   "file": "sources/cmu-mocap/bvh/17_04.bvh",
+   "to": 13,
+   "loop": true
+  },
+  {
+   "name": "sneak_sidestep",
+   "label": "Sneak sidestep: body faces +X, travels along +Z (wall shuffle)",
+   "source": "cmu-mocap",
+   "rig": "cmu",
+   "file": "sources/cmu-mocap/bvh/17_03.bvh",
+   "to": 12,
+   "loop": true,
+   "allowFacing": "a wall shuffle: the body faces +X on purpose"
+  },
+  {
+   "name": "jog",
+   "source": "cmu-mocap",
+   "rig": "cmu",
+   "file": "sources/cmu-mocap/bvh/35_17.bvh",
+   "loop": true
+  },
+  {
+   "name": "run",
+   "source": "quaternius-ual",
+   "rig": "ue",
+   "file": "sources/quaternius-ual/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb",
+   "action": "Jog_Fwd_Loop",
+   "loop": true
+  },
+  {
+   "name": "sprint",
+   "source": "quaternius-ual",
+   "rig": "ue",
+   "file": "sources/quaternius-ual/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb",
+   "action": "Sprint_Loop",
+   "loop": true
+  },
+  {
+   "name": "crouch_idle",
+   "source": "quaternius-ual",
+   "rig": "ue",
+   "file": "sources/quaternius-ual/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb",
+   "action": "Crouch_Idle_Loop",
+   "loop": true,
+   "still": true
+  },
+  {
+   "name": "crouch_walk",
+   "source": "quaternius-ual",
+   "rig": "ue",
+   "file": "sources/quaternius-ual/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb",
+   "action": "Crouch_Fwd_Loop",
+   "loop": true
+  },
+  {
+   "name": "idle",
+   "source": "quaternius-ual",
+   "rig": "ue",
+   "file": "sources/quaternius-ual/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb",
+   "action": "Idle_Loop",
+   "loop": true,
+   "still": true
+  },
+  {
+   "name": "idle_B",
+   "source": "kaykit",
+   "rig": "kaykit",
+   "file": "sources/kaykit-anim/extracted/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_General.glb",
+   "action": "Idle_B",
+   "loop": true,
+   "still": true,
+   "armAdduct": 30
+  },
+  {
+   "name": "look_around",
+   "source": "cmu-mocap",
+   "rig": "cmu",
+   "file": "sources/cmu-mocap/bvh/77_04.bvh",
+   "loop": false
+  },
+  {
+   "name": "door_open_push",
+   "source": "quaternius-ual",
+   "rig": "ue",
+   "file": "sources/quaternius-ual/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb",
+   "action": "Interact",
+   "loop": false
+  },
+  {
+   "name": "pickup_floor",
+   "source": "kaykit",
+   "rig": "kaykit",
+   "file": "sources/kaykit-anim/extracted/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_General.glb",
+   "action": "PickUp",
+   "loop": false
+  },
+  {
+   "name": "pickup_table",
+   "source": "quaternius-ual",
+   "rig": "ue",
+   "file": "sources/quaternius-ual/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb",
+   "action": "PickUp_Table",
+   "loop": false
+  },
+  {
+   "name": "startled",
+   "source": "cmu-mocap",
+   "rig": "cmu",
+   "file": "sources/cmu-mocap/bvh/79_73.bvh",
+   "loop": false,
+   "window": [
+    150,
+    222
+   ],
+   "windowNote": "critic N2-13: the take stands about 5 s before the startle at about 5.6 s; keep the startle and its settle"
+  },
+  {
+   "name": "knocked_down",
+   "source": "quaternius-ual",
+   "rig": "ue",
+   "file": "sources/quaternius-ual/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb",
+   "action": "Death01",
+   "loop": false
+  },
+  {
+   "name": "look_around_B",
+   "source": "cmu-mocap",
+   "rig": "cmu",
+   "file": "sources/cmu-mocap/bvh/77_01.bvh",
+   "loop": false,
+   "window": [
+    20,
+    273
+   ],
+   "windowNote": "critic N2-13: drop the still lead-in"
+  },
+  {
+   "name": "torch_idle",
+   "label": "Torch idle (source for the hold_torch_R overlay)",
+   "source": "quaternius-ual",
+   "rig": "ue",
+   "file": "sources/quaternius-ual/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb",
+   "action": "Idle_Torch_Loop",
+   "loop": true,
+   "still": true
+  },
+  {
+   "name": "careful_walk",
+   "source": "cmu-mocap",
+   "rig": "cmu",
+   "file": "sources/cmu-mocap/bvh/91_18.bvh",
+   "from": 18.0,
+   "to": 26.0,
+   "loop": true,
+   "want": "walk_cautious",
+   "label": "Careful walk, looking around (CMU 91_18)"
+  },
+  {
+   "name": "careful_walk_B",
+   "source": "cmu-mocap",
+   "rig": "cmu",
+   "file": "sources/cmu-mocap/bvh/77_28.bvh",
+   "from": 2.0,
+   "to": 10.0,
+   "loop": true,
+   "want": "walk_cautious",
+   "label": "Careful walk (CMU 77_28)"
+  },
+  {
+   "name": "search_walk",
+   "source": "cmu-mocap",
+   "rig": "cmu",
+   "file": "sources/cmu-mocap/bvh/77_25.bvh",
+   "loop": false,
+   "want": "investigate",
+   "label": "Careful walk and search (CMU 77_25)"
+  },
+  {
+   "name": "drag_heavy",
+   "source": "cmu-mocap",
+   "rig": "cmu",
+   "file": "sources/cmu-mocap/bvh/81_08.bvh",
+   "from": 1.0,
+   "to": 10.0,
+   "loop": true,
+   "allowFacing": "drags a heavy object: the body faces away from its travel",
+   "want": "drag_body",
+   "label": "Drag a heavy object (CMU 81_08)"
+  },
+  {
+   "name": "lockpick",
+   "source": "kaykit",
+   "rig": "kaykit",
+   "file": "sources/kaykit-anim/extracted/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_Tools.glb",
+   "action": "Lockpicking",
+   "armAdduct": 30,
+   "loop": true,
+   "still": true,
+   "want": "lockpick"
+  },
+  {
+   "name": "lockpick_start",
+   "source": "kaykit",
+   "rig": "kaykit",
+   "file": "sources/kaykit-anim/extracted/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_Tools.glb",
+   "action": "Lockpick",
+   "armAdduct": 30,
+   "loop": false,
+   "want": "lockpick"
+  },
+  {
+   "name": "throw",
+   "source": "kaykit",
+   "rig": "kaykit",
+   "file": "sources/kaykit-anim/extracted/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_General.glb",
+   "action": "Throw",
+   "armAdduct": 30,
+   "loop": false,
+   "want": "throw"
+  },
+  {
+   "name": "use_item",
+   "source": "kaykit",
+   "rig": "kaykit",
+   "file": "sources/kaykit-anim/extracted/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_General.glb",
+   "action": "Use_Item",
+   "armAdduct": 30,
+   "loop": false,
+   "want": "use_item"
+  },
+  {
+   "name": "sit_chair_down",
+   "source": "kaykit",
+   "rig": "kaykit",
+   "file": "sources/kaykit-anim/extracted/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_Simulation.glb",
+   "action": "Sit_Chair_Down",
+   "armAdduct": 30,
+   "loop": false,
+   "want": "sit"
+  },
+  {
+   "name": "sit_chair_idle",
+   "source": "kaykit",
+   "rig": "kaykit",
+   "file": "sources/kaykit-anim/extracted/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_Simulation.glb",
+   "action": "Sit_Chair_Idle",
+   "armAdduct": 30,
+   "loop": true,
+   "still": true,
+   "want": "sit"
+  },
+  {
+   "name": "sit_chair_up",
+   "source": "kaykit",
+   "rig": "kaykit",
+   "file": "sources/kaykit-anim/extracted/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_Simulation.glb",
+   "action": "Sit_Chair_StandUp",
+   "armAdduct": 30,
+   "loop": false,
+   "want": "sit"
+  },
+  {
+   "name": "lie_down",
+   "source": "kaykit",
+   "rig": "kaykit",
+   "file": "sources/kaykit-anim/extracted/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_Simulation.glb",
+   "action": "Lie_Down",
+   "armAdduct": 30,
+   "loop": false,
+   "want": "knocked_out"
+  },
+  {
+   "name": "lie_idle",
+   "source": "kaykit",
+   "rig": "kaykit",
+   "file": "sources/kaykit-anim/extracted/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_Simulation.glb",
+   "action": "Lie_Idle",
+   "armAdduct": 30,
+   "loop": true,
+   "still": true,
+   "want": "knocked_out",
+   "allowLean": "lying on the floor (knocked out)"
+  },
+  {
+   "name": "lie_stand_up",
+   "source": "kaykit",
+   "rig": "kaykit",
+   "file": "sources/kaykit-anim/extracted/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_Simulation.glb",
+   "action": "Lie_StandUp",
+   "armAdduct": 30,
+   "loop": false,
+   "want": "wake_up"
+  },
+  {
+   "name": "hit_a",
+   "source": "kaykit",
+   "rig": "kaykit",
+   "file": "sources/kaykit-anim/extracted/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_General.glb",
+   "action": "Hit_A",
+   "armAdduct": 30,
+   "loop": false,
+   "want": "hit"
+  },
+  {
+   "name": "hit_b",
+   "source": "kaykit",
+   "rig": "kaykit",
+   "file": "sources/kaykit-anim/extracted/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_General.glb",
+   "action": "Hit_B",
+   "armAdduct": 30,
+   "loop": false,
+   "want": "hit"
+  },
+  {
+   "name": "read_document",
+   "source": "kaykit",
+   "rig": "kaykit",
+   "file": "sources/kaykit-anim/extracted/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_Tools.glb",
+   "action": "Holding_A",
+   "armAdduct": 30,
+   "loop": true,
+   "still": true,
+   "want": "read_document",
+   "prop": {
+    "asset": "document.basic",
+    "socket": "hand_l",
+    "note": "the held paper (critic round 4, N4-7): attach document.basic to the left hand socket while this clip plays"
+   }
+  },
+  {
+   "name": "walk_backwards",
+   "source": "kaykit",
+   "rig": "kaykit",
+   "file": "sources/kaykit-anim/extracted/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_MovementAdvanced.glb",
+   "action": "Walking_Backwards",
+   "armAdduct": 30,
+   "loop": true,
+   "allowFacing": "walks backwards on purpose",
+   "want": "drag_body",
+   "reject": "KayKit source is in place, so its travel speed is unknown and the feet would lock in a march"
+  },
+  {
+   "name": "crawl",
+   "source": "kaykit",
+   "rig": "kaykit",
+   "file": "sources/kaykit-anim/extracted/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_MovementAdvanced.glb",
+   "action": "Crawling",
+   "armAdduct": 30,
+   "loop": true,
+   "want": "crawl"
+  },
+  {
+   "name": "talk_radio",
+   "source": "quaternius-ual",
+   "rig": "ue",
+   "file": "sources/quaternius-ual/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb",
+   "action": "Idle_Talking_Loop",
+   "loop": true,
+   "still": true,
+   "want": "radio_talk"
+  },
+  {
+   "name": "push_door",
+   "source": "quaternius-ual",
+   "rig": "ue",
+   "file": "sources/quaternius-ual/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb",
+   "action": "Push_Loop",
+   "loop": true,
+   "want": "force_door"
+  },
+  {
+   "name": "kneel_check",
+   "source": "quaternius-ual",
+   "rig": "ue",
+   "file": "sources/quaternius-ual/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb",
+   "action": "Fixing_Kneeling",
+   "loop": true,
+   "still": true,
+   "want": "check_body",
+   "allowLean": "kneeling over to check a body or a lock"
+  },
+  {
+   "name": "hit_chest",
+   "source": "quaternius-ual",
+   "rig": "ue",
+   "file": "sources/quaternius-ual/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb",
+   "action": "Hit_Chest",
+   "loop": false,
+   "want": "hit"
+  },
+  {
+   "name": "sit_idle",
+   "source": "quaternius-ual",
+   "rig": "ue",
+   "file": "sources/quaternius-ual/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb",
+   "action": "Sitting_Idle_Loop",
+   "loop": true,
+   "still": true,
+   "want": "sit"
+  },
+  {
+   "name": "sit_enter",
+   "source": "quaternius-ual",
+   "rig": "ue",
+   "file": "sources/quaternius-ual/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb",
+   "action": "Sitting_Enter",
+   "loop": false,
+   "want": "sit"
+  },
+  {
+   "name": "sit_exit",
+   "source": "quaternius-ual",
+   "rig": "ue",
+   "file": "sources/quaternius-ual/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb",
+   "action": "Sitting_Exit",
+   "loop": false,
+   "want": "sit"
+  },
+  {
+   "name": "dead_a",
+   "source": "kaykit",
+   "rig": "kaykit",
+   "file": "sources/kaykit-anim/extracted/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_General.glb",
+   "action": "Death_A_Pose",
+   "armAdduct": 30,
+   "loop": true,
+   "still": true,
+   "want": "dead_pose",
+   "allowLean": "lying dead on the floor"
+  },
+  {
+   "name": "dead_b",
+   "source": "kaykit",
+   "rig": "kaykit",
+   "file": "sources/kaykit-anim/extracted/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_General.glb",
+   "action": "Death_B_Pose",
+   "armAdduct": 30,
+   "loop": true,
+   "still": true,
+   "want": "dead_pose",
+   "allowLean": "lying dead on the floor",
+   "lieFlat": {
+    "ankle": 0.1
+   }
+  },
+  {
+   "name": "death_a",
+   "source": "kaykit",
+   "rig": "kaykit",
+   "file": "sources/kaykit-anim/extracted/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_General.glb",
+   "action": "Death_A",
+   "armAdduct": 30,
+   "loop": false,
+   "want": "death"
+  },
+  {
+   "name": "death_b",
+   "source": "kaykit",
+   "rig": "kaykit",
+   "file": "sources/kaykit-anim/extracted/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_General.glb",
+   "action": "Death_B",
+   "armAdduct": 30,
+   "loop": false,
+   "want": "death"
+  },
+  {
+   "name": "interact",
+   "source": "kaykit",
+   "rig": "kaykit",
+   "file": "sources/kaykit-anim/extracted/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_General.glb",
+   "action": "Interact",
+   "armAdduct": 30,
+   "loop": false,
+   "want": "use_high"
+  },
+  {
+   "name": "pistol_idle",
+   "source": "quaternius-ual",
+   "rig": "ue",
+   "file": "sources/quaternius-ual/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb",
+   "action": "Pistol_Idle_Loop",
+   "loop": true,
+   "still": true,
+   "want": "pistol"
+  },
+  {
+   "name": "pistol_aim",
+   "source": "quaternius-ual",
+   "rig": "ue",
+   "file": "sources/quaternius-ual/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb",
+   "action": "Pistol_Aim_Neutral",
+   "loop": true,
+   "still": true,
+   "want": "aim"
+  },
+  {
+   "name": "pistol_shoot",
+   "source": "quaternius-ual",
+   "rig": "ue",
+   "file": "sources/quaternius-ual/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb",
+   "action": "Pistol_Shoot",
+   "loop": false,
+   "want": "fire_pistol"
+  },
+  {
+   "name": "pistol_reload",
+   "source": "quaternius-ual",
+   "rig": "ue",
+   "file": "sources/quaternius-ual/extracted/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb",
+   "action": "Pistol_Reload",
+   "loop": false,
+   "want": "pistol"
+  },
+  {
+   "name": "style_crouch_walk",
+   "source": "100style",
+   "rig": "100style",
+   "file": "sources/100style/bvh/Crouched_FW.bvh",
+   "from": 10.2,
+   "to": 15.5,
+   "loop": true
+  },
+  {
+   "name": "style_dark_walk",
+   "source": "100style",
+   "rig": "100style",
+   "file": "sources/100style/bvh/InTheDark_FW.bvh",
+   "from": 6.0,
+   "to": 11.0,
+   "loop": true
+  },
+  {
+   "name": "style_crouch_idle",
+   "source": "100style",
+   "rig": "100style",
+   "file": "sources/100style/bvh/Crouched_ID.bvh",
+   "from": 10,
+   "to": 18,
+   "loop": true,
+   "still": true
+  },
+  {
+   "name": "style_dark_idle",
+   "source": "100style",
+   "rig": "100style",
+   "file": "sources/100style/bvh/InTheDark_ID.bvh",
+   "from": 10,
+   "to": 18,
+   "loop": true,
+   "still": true
+  }
+ ]
+}

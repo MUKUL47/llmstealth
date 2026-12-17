@@ -1,0 +1,91 @@
+{
+ "id": "shutter.roll",
+ "units": "metres",
+ "vocabulary": "OMI_physics_shape",
+ "shapes": [
+  {
+   "node": "root",
+   "name": "guide_l",
+   "shape": "box",
+   "size": [
+    0.08,
+    2.5,
+    0.12
+   ],
+   "translation": [
+    -1.96,
+    1.25,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "root",
+   "name": "guide_r",
+   "shape": "box",
+   "size": [
+    0.08,
+    2.5,
+    0.12
+   ],
+   "translation": [
+    1.96,
+    1.25,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "root",
+   "name": "head",
+   "shape": "box",
+   "size": [
+    4,
+    0.42,
+    0.42
+   ],
+   "translation": [
+    0,
+    2.59,
+    -0.02
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "curtain",
+   "name": "curtain",
+   "shape": "box",
+   "size": [
+    3.84,
+    2.4,
+    0.06
+   ],
+   "translation": [
+    0,
+    -1.2,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ ]
+}

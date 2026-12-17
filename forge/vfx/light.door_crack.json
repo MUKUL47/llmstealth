@@ -1,0 +1,178 @@
+{
+  "$schema": "../schema/vfx.schema.json",
+  "vfxVersion": 1,
+  "id": "light.door_crack",
+  "label": "Torchlight spilling under a closed door as a guard passes",
+  "tags": [
+    "light",
+    "tracks",
+    "door",
+    "guard"
+  ],
+  "category": "light",
+  "size": {
+    "w": 0.92,
+    "d": 0.57,
+    "h": 0.02,
+    "zMin": -0.005
+  },
+  "budget": {
+    "triangles": 30
+  },
+  "materials": {
+    "spill": {
+      "color": "#ffe6b8",
+      "token": "light.torch",
+      "opacity": 0.55,
+      "blend": "additive"
+    },
+    "gap": {
+      "color": "#ffe6b8",
+      "token": "light.torch",
+      "opacity": 0.9,
+      "blend": "additive"
+    }
+  },
+  "layers": [
+    {
+      "name": "spill",
+      "shape": "quad",
+      "plane": "xz",
+      "material": "spill",
+      "size": [
+        0.5,
+        0.55
+      ],
+      "rings": 3,
+      "fade": {
+        "along": "v",
+        "from": 1,
+        "to": 0,
+        "power": 1.3
+      },
+      "at": [
+        0,
+        0.008,
+        0.275
+      ]
+    },
+    {
+      "name": "gap",
+      "shape": "quad",
+      "plane": "xz",
+      "material": "gap",
+      "size": [
+        0.9,
+        0.025
+      ],
+      "at": [
+        0,
+        0.009,
+        0.0125
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "name": "pass",
+      "duration": 2.4,
+      "loop": true,
+      "tracks": [
+        {
+          "layer": "spill",
+          "path": "translation",
+          "keys": [
+            [
+              0,
+              [
+                -0.2,
+                0,
+                0
+              ]
+            ],
+            [
+              1.2,
+              [
+                0.2,
+                0,
+                0
+              ]
+            ],
+            [
+              2.4,
+              [
+                -0.2,
+                0,
+                0
+              ]
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "runtime": {
+    "duration": 2.4,
+    "loop": true,
+    "anchor": "socket:gap",
+    "depthWrite": false,
+    "playGltfAnimation": "pass",
+    "curves": [
+      {
+        "target": "*",
+        "property": "opacity",
+        "ease": "smooth",
+        "keys": [
+          [
+            0,
+            0.3
+          ],
+          [
+            1.2,
+            1
+          ],
+          [
+            2.4,
+            0.3
+          ]
+        ]
+      }
+    ],
+    "bindings": [
+      {
+        "input": "torchOffset",
+        "target": "spill",
+        "property": "offsetX",
+        "map": [
+          [
+            -1,
+            -0.2
+          ],
+          [
+            1,
+            0.2
+          ]
+        ],
+        "note": "torch position along the door, -1..1"
+      },
+      {
+        "input": "torchDistance",
+        "target": "*",
+        "property": "opacity",
+        "map": [
+          [
+            0,
+            1
+          ],
+          [
+            4,
+            0
+          ]
+        ],
+        "note": "metres from the door"
+      }
+    ],
+    "reducedMotion": "static",
+    "notes": "Origin at the door bottom centre, +Z toward the player side. In game: driven by bindings; the glTF animation is the demo loop."
+  }
+}

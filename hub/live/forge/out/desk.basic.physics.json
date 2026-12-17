@@ -1,0 +1,27 @@
+{
+ "id": "desk.basic",
+ "units": "metres",
+ "vocabulary": "OMI_physics_shape",
+ "shapes": [
+  {
+   "node": "root",
+   "shape": "box",
+   "size": [
+    1.92,
+    0.772,
+    0.92
+   ],
+   "translation": [
+    0,
+    0.386,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "dress.phone.desk",
+  "label": "Desk phone: wedge body, fat handset and a lit line key.",
+  "tags": ["dressing", "desk", "phone"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "item",
+  "snap": { "grid": 1, "pivot": "tile" },
+  "footprint": { "w": 0.24, "d": 0.22, "h": 0.12 },
+  "budget": { "triangles": 160 },
+  "parts": [
+    { "name": "body", "type": "extrude", "depth": 0.2, "rot": [0, 90, 0], "profile": [[-0.1, 0], [0.1, 0], [0.1, 0.05], [-0.1, 0.08]], "at": [0, 0, 0], "slot": "plastic.dark" },
+    { "name": "handset", "type": "bevelBox", "size": [0.2, 0.035, 0.06], "bevel": 0.015, "at": [0, 0.09, -0.04], "rot": [6, 0, 0], "slot": "plastic" },
+    { "name": "keys", "type": "decal", "size": [0.12, 0.06], "at": [-0.02, 0.071, 0.05], "rot": [-81, 0, 0], "slot": "plastic.edge" },
+    { "name": "line", "type": "decal", "size": [0.03, 0.03], "at": [0.07, 0.072, 0.05], "rot": [-81, 0, 0], "slot": "lit.ok" }
+  ]
+}

@@ -1,0 +1,957 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "asset-forge/spec.schema.json",
+  "title": "asset-forge asset spec",
+  "description": "Declarative asset. Units: metres. +Y up, +Z front, origin at the footprint's floor centre. Rotations in degrees about X, then Y, then Z (fixed axes). specVersion 1 is the low-poly core; specVersion 2 adds detail, smooth shading, fillets, lathe, sweep, decal shapes and arrays along curves.",
+  "type": "object",
+  "required": [
+    "specVersion",
+    "id",
+    "palette",
+    "footprint",
+    "budget",
+    "parts"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "specVersion": {
+      "enum": [
+        1,
+        2
+      ]
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(\\.[a-z0-9_-]+)*$"
+    },
+    "label": {
+      "type": "string"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "palette": {
+      "type": "string",
+      "description": "Name of a file in palettes/ (without .json).",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "style": {
+      "type": "string",
+      "description": "Name of a file in styles/ (without .json). Default: lowpoly-flat.",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "class": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "Asset class; the style's budgets[class] caps budget.triangles."
+    },
+    "state": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "Name of the state this file shows (closed, open, on, off...). A base asset names its default state."
+    },
+    "variantOf": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(\\.[a-z0-9_-]+)*$",
+      "description": "Id of the base asset this is a silhouette variant of (broken, destroyed). Moving parts use pivots and states instead."
+    },
+    "states": {
+      "type": "object",
+      "description": "State table: state name -> pivot name -> { at, rot } (the node pose in that state; omitted fields keep the rest pose). The default state is `state`.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "at": {
+              "$ref": "#/$defs/vec3"
+            },
+            "rot": {
+              "$ref": "#/$defs/vec3"
+            },
+            "scale": {
+              "$ref": "#/$defs/vec3"
+            }
+          }
+        }
+      }
+    },
+    "snap": {
+      "type": "object",
+      "required": [
+        "grid",
+        "pivot"
+      ],
+      "additionalProperties": false,
+      "description": "Placement rule for kit pieces and props.",
+      "properties": {
+        "grid": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "pivot": {
+          "enum": [
+            "tile",
+            "edge",
+            "vertex"
+          ],
+          "description": "tile: origin on a tile centre; edge: on a tile-edge midpoint, the piece along X; vertex: on a grid point."
+        }
+      }
+    },
+    "detail": {
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "description": "specVersion 2. Multiplies every segment count by 1, 2 or 3. Default low."
+    },
+    "shading": {
+      "$ref": "#/$defs/shading",
+      "description": "specVersion 2. Default shading for parts; else the style's, else flat."
+    },
+    "footprint": {
+      "type": "object",
+      "description": "Box the asset must fit, centred on the origin in X and Z, from the floor up.",
+      "required": [
+        "w",
+        "d",
+        "h"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "w": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Width along X (m)."
+        },
+        "d": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Depth along Z (m)."
+        },
+        "h": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Height along Y (m)."
+        },
+        "fill": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "description": "Minimum share of each footprint dimension the mesh must span. Default 0.7."
+        }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "required": [
+        "triangles"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "triangles": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "sockets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/socket"
+      }
+    },
+    "colliders": {
+      "type": "array",
+      "description": "Collision shapes for <id>.physics.json (OMI_physics_shape vocabulary). Omit for the default: one box per node around its mesh.",
+      "items": {
+        "type": "object",
+        "required": [
+          "shape"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "shape": {
+            "enum": [
+              "box",
+              "sphere",
+              "capsule",
+              "cylinder"
+            ]
+          },
+          "size": {
+            "$ref": "#/$defs/vec3"
+          },
+          "radius": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "height": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Total height, tip to tip, along local +Y."
+          },
+          "at": {
+            "$ref": "#/$defs/vec3"
+          },
+          "rot": {
+            "$ref": "#/$defs/vec3"
+          },
+          "node": {
+            "type": "string",
+            "description": "Pivot node the shape rides on; default the root."
+          }
+        }
+      }
+    },
+    "parts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/part"
+      }
+    },
+    "signal": {
+      "enum": [
+        "objective",
+        "key",
+        "switch",
+        "lure",
+        "doc",
+        "hide",
+        "use",
+        "locked",
+        "exit"
+      ],
+      "description": "Interactable class (art direction). The asset must show the palette slot sig.<signal> on a face visible from above."
+    },
+    "cut": {
+      "type": "object",
+      "required": [
+        "at"
+      ],
+      "additionalProperties": false,
+      "description": "Cut-away: the build splits every node at height `at` (m, rest pose) and moves what is above into a child node (<node>_upper, root: upper). Hiding those nodes shows the asset cut, with no scaling. With `low`, each of those is split again at `low` into <node>_low (the walls-down band). Parts marked `stub` stay on the stub (identity decals on the cap). Caps take each cut solid's own slot, shaded darker (cap \"own\", the default); walls cap in wall.cap, the coping tone.",
+      "properties": {
+        "at": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "cap": {
+          "type": "string",
+          "description": "Palette slot for the cut caps, or \"own\" (default): each cap takes its solid's slot, shaded darker."
+        },
+        "keep": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Palette slots that must stay on the stub (signal strip, identity cue); the build refuses the asset otherwise."
+        },
+        "low": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Second cut height (m), above `at`: the walls-down band. The game hides the <cut node>_low nodes level-wide on camera-side pieces and the whole cut nodes in the focus room."
+        }
+      }
+    },
+    "iso": {
+      "type": "object",
+      "required": [
+        "hide"
+      ],
+      "additionalProperties": false,
+      "description": "Hints for a top-down or isometric view.",
+      "properties": {
+        "hide": {
+          "type": "boolean",
+          "description": "Leave the asset out of the iso view (ceiling pieces)."
+        },
+        "standIn": {
+          "type": "string",
+          "description": "VFX id (out/vfx-manifest.json) to draw on the floor instead."
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "materialStates": {
+      "type": "object",
+      "description": "Colour-only state changes: state -> palette slot used in the file -> slot to show in that state.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
+      }
+    },
+    "proxy": {
+      "type": "object",
+      "required": [
+        "id",
+        "use"
+      ],
+      "additionalProperties": false,
+      "description": "Lighter asset to draw instead in a given view (hi-poly heroes at play zoom).",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "use": {
+          "enum": [
+            "play"
+          ]
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "vec3": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "vec2": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "axis": {
+      "enum": [
+        "x",
+        "y",
+        "z"
+      ]
+    },
+    "facing": {
+      "enum": [
+        "+x",
+        "-x",
+        "+y",
+        "-y",
+        "+z",
+        "-z"
+      ]
+    },
+    "socket": {
+      "type": "object",
+      "required": [
+        "name",
+        "at"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "at": {
+          "$ref": "#/$defs/vec3"
+        },
+        "facing": {
+          "$ref": "#/$defs/facing",
+          "description": "Direction the socket's +Z points. Default +z."
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "part": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "group",
+            "box",
+            "bevelBox",
+            "cylinder",
+            "torus",
+            "extrude",
+            "lathe",
+            "sweep",
+            "decal",
+            "digits",
+            "bolt",
+            "handle"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "slot": {
+          "type": "string",
+          "description": "Palette slot. Inherited from the enclosing group."
+        },
+        "at": {
+          "$ref": "#/$defs/vec3"
+        },
+        "rot": {
+          "$ref": "#/$defs/vec3"
+        },
+        "parts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/part"
+          }
+        },
+        "size": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "minItems": 2,
+          "maxItems": 3
+        },
+        "bevel": {
+          "type": "number",
+          "minimum": 0
+        },
+        "radius": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "length": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "tube": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "thickness": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "standoff": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "stroke": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "depth": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "segments": {
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 96
+        },
+        "tubeSegments": {
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 32
+        },
+        "axis": {
+          "$ref": "#/$defs/axis"
+        },
+        "profile": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/vec2"
+          },
+          "description": "extrude: XY outline (3+ points). lathe: (r, y) outline revolved about the axis. sweep: closed cross-section in the path's normal/binormal plane."
+        },
+        "text": {
+          "type": "string",
+          "pattern": "^[0-9-]+$"
+        },
+        "layer": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8,
+          "description": "Decal stacking order; higher sits further off the surface."
+        },
+        "repeat": {
+          "type": "object",
+          "required": [
+            "count",
+            "step"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "count": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "step": {
+              "$ref": "#/$defs/vec3"
+            }
+          }
+        },
+        "radial": {
+          "type": "object",
+          "required": [
+            "count"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "count": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "axis": {
+              "$ref": "#/$defs/axis"
+            },
+            "center": {
+              "$ref": "#/$defs/vec3"
+            },
+            "startDeg": {
+              "type": "number"
+            }
+          }
+        },
+        "mirror": {
+          "$ref": "#/$defs/axis",
+          "description": "Also emit a copy mirrored across the parent's plane through its origin."
+        },
+        "bevelSegments": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16,
+          "description": "specVersion 2. Steps across a bevel: 1 is a chamfer, 2+ a round fillet (bevelBox, and cylinder when bevel is set)."
+        },
+        "shading": {
+          "$ref": "#/$defs/shading",
+          "description": "specVersion 2. smooth shares vertex normals across faces meeting under creaseDeg. Inherited from the enclosing group."
+        },
+        "creaseDeg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 180,
+          "description": "specVersion 2. Smooth parts keep a hard edge where faces meet at more than this. Default: style's, else 40."
+        },
+        "closed": {
+          "type": "boolean",
+          "description": "lathe: join the last outline point to the first. sweep: the path is a loop."
+        },
+        "caps": {
+          "type": "boolean",
+          "description": "sweep: close the ends of an open path. Default true."
+        },
+        "path": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/vec3"
+          },
+          "description": "sweep: centre line points."
+        },
+        "pathSegments": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 32,
+          "description": "Catmull-Rom steps between path points; leave out for straight segments."
+        },
+        "shape": {
+          "enum": [
+            "rect",
+            "circle"
+          ],
+          "description": "decal: rect (default) or an ellipse with `segments` sides."
+        },
+        "rounded": {
+          "type": "boolean",
+          "description": "handle: one round bar with curved bends instead of three boxes."
+        },
+        "along": {
+          "type": "object",
+          "required": [
+            "path",
+            "count"
+          ],
+          "additionalProperties": false,
+          "description": "specVersion 2. Copies spaced evenly by arc length along a path; with align (default true) local X/Y/Z follow the path normal/binormal/tangent.",
+          "properties": {
+            "path": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "$ref": "#/$defs/vec3"
+              }
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "closed": {
+              "type": "boolean"
+            },
+            "pathSegments": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 32
+            },
+            "align": {
+              "type": "boolean"
+            }
+          }
+        },
+        "pivot": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "description": "Group only: write this group as its own glTF node named so, origin at the group at, rest rotation its rot. States move it."
+        },
+        "stub": {
+          "type": "boolean",
+          "description": "Keep this part on the cut stub even above cut.at (an identity decal on the cap, a class strip). Only with cut."
+        },
+        "chunk": {
+          "const": false,
+          "description": "Opt out of the chunky style's small-part drop and slab thickening for this part."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "group"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "parts"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "box"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "size"
+            ],
+            "properties": {
+              "size": {
+                "minItems": 3
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "bevelBox"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "size"
+            ],
+            "properties": {
+              "size": {
+                "minItems": 3
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "cylinder"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "radius",
+              "height"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "torus"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "radius",
+              "tube"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "extrude"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "profile",
+              "depth"
+            ],
+            "properties": {
+              "profile": {
+                "minItems": 3
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "lathe"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "profile"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "sweep"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "path"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "decal"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "size"
+            ],
+            "properties": {
+              "size": {
+                "maxItems": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "digits"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "text",
+              "height"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "bolt"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "radius",
+              "length"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "handle"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "length"
+            ]
+          }
+        }
+      ]
+    },
+    "shading": {
+      "enum": [
+        "flat",
+        "smooth"
+      ]
+    },
+    "partV1": {
+      "description": "Restricts specVersion 1 specs to the low-poly core so their output never moves.",
+      "properties": {
+        "type": {
+          "enum": [
+            "group",
+            "box",
+            "bevelBox",
+            "cylinder",
+            "torus",
+            "extrude",
+            "decal",
+            "digits",
+            "bolt",
+            "handle"
+          ]
+        },
+        "parts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/partV1"
+          }
+        },
+        "segments": {
+          "maximum": 64
+        },
+        "bevelSegments": {
+          "not": {},
+          "description": "specVersion 2 only."
+        },
+        "shading": {
+          "not": {},
+          "description": "specVersion 2 only."
+        },
+        "creaseDeg": {
+          "not": {},
+          "description": "specVersion 2 only."
+        },
+        "closed": {
+          "not": {},
+          "description": "specVersion 2 only."
+        },
+        "caps": {
+          "not": {},
+          "description": "specVersion 2 only."
+        },
+        "path": {
+          "not": {},
+          "description": "specVersion 2 only."
+        },
+        "pathSegments": {
+          "not": {},
+          "description": "specVersion 2 only."
+        },
+        "shape": {
+          "not": {},
+          "description": "specVersion 2 only."
+        },
+        "rounded": {
+          "not": {},
+          "description": "specVersion 2 only."
+        },
+        "along": {
+          "not": {},
+          "description": "specVersion 2 only."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "cylinder"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "bevel": {
+                "not": {}
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "specVersion": {
+            "const": 1
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "detail": {
+            "not": {},
+            "description": "specVersion 2 only."
+          },
+          "shading": {
+            "not": {},
+            "description": "specVersion 2 only."
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/partV1"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

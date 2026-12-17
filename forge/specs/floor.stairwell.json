@@ -1,0 +1,18 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "floor.stairwell",
+  "label": "Floor tile, stairwell (concrete), 1 x 1 m: two poured bays with a saw-cut joint and a few pits. The top is the floor surface at y = 0; the slab lies below it.",
+  "tags": ["kit", "floor", "stairwell", "concrete"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "kit",
+  "snap": { "grid": 1, "pivot": "tile" },
+  "footprint": { "w": 1, "d": 1, "h": 0.025 },
+  "budget": { "triangles": 260 },
+  "parts": [
+    { "name": "grout", "type": "box", "size": [1, 0.012, 1], "at": [0, -0.014, 0], "slot": "floor.grid", "bevel": 0, "chunk": false },
+    { "name": "bay", "type": "bevelBox", "size": [0.49, 0.02, 1], "bevel": 0.008, "chunk": false, "at": [-0.25, -0.01, 0], "slot": "floor.stairwell", "mirror": "x" },
+    { "name": "pits", "type": "decal", "size": [0.04, 0.03], "at": [0.21, 0, -0.17], "slot": "floor.grid", "rot": [-90, 0, 0], "shape": "circle", "segments": 5, "radial": { "count": 3, "axis": "y", "startDeg": 20 } }
+  ]
+}

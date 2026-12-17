@@ -1,0 +1,142 @@
+{
+ "$schema": "../schema/vfx.schema.json",
+ "vfxVersion": 1,
+ "id": "cone.torch.beam",
+ "label": "Guard torch beam haze matching the vision cone: a soft outer cone, a brighter core and a few dust motes, all additive and fading to nothing along the length (round 3, V3-7: no hard paper wedge)",
+ "tags": [
+  "light",
+  "guard",
+  "torch"
+ ],
+ "category": "light",
+ "size": {
+  "w": 2.24,
+  "d": 4.52,
+  "h": 2.24,
+  "yMin": -1.12,
+  "zMin": -0.01
+ },
+ "budget": {
+  "triangles": 280
+ },
+ "materials": {
+  "beam": {
+   "color": "#ffe6b8",
+   "token": "light.torch",
+   "opacity": 0.14,
+   "blend": "additive"
+  },
+  "core": {
+   "color": "#fff0d0",
+   "token": "light.torch",
+   "opacity": 0.24,
+   "blend": "additive"
+  },
+  "mote": {
+   "color": "#fff6e0",
+   "opacity": 0.55,
+   "blend": "additive"
+  },
+  "lens": {
+   "color": "#fff6e0",
+   "emissive": 1
+  }
+ },
+ "layers": [
+  {
+   "name": "beam",
+   "shape": "cone",
+   "material": "beam",
+   "length": 4.5,
+   "radius": 1.1,
+   "radiusStart": 0.05,
+   "segments": 14,
+   "rings": 4,
+   "fade": {
+    "along": "length",
+    "from": 0.8,
+    "to": 0,
+    "power": 0.7
+   }
+  },
+  {
+   "name": "core",
+   "shape": "cone",
+   "material": "core",
+   "length": 3.4,
+   "radius": 0.45,
+   "radiusStart": 0.03,
+   "segments": 10,
+   "rings": 4,
+   "fade": {
+    "along": "length",
+    "from": 1,
+    "to": 0,
+    "power": 0.9
+   }
+  },
+  {
+   "name": "motes",
+   "shape": "octahedron",
+   "material": "mote",
+   "radius": 0.018,
+   "height": 0.036,
+   "at": [
+    -0.25,
+    -0.15,
+    0.7
+   ],
+   "copies": {
+    "repeat": 7,
+    "step": [
+     0,
+     0,
+     0.42
+    ],
+    "jitter": [
+     0.5,
+     0.4,
+     0.2
+    ]
+   }
+  },
+  {
+   "name": "lens",
+   "shape": "disc",
+   "material": "lens",
+   "radius": 0.045,
+   "segments": 10,
+   "rot": [
+    90,
+    0,
+    0
+   ]
+  }
+ ],
+ "runtime": {
+  "duration": 1,
+  "loop": true,
+  "anchor": "socket:torch",
+  "depthWrite": false,
+  "scaleBy": {
+   "param": "torchRange",
+   "unit": 4.5,
+   "axes": "xyz"
+  },
+  "light": {
+   "type": "spot",
+   "color": "#ffe6b8",
+   "intensity": 40,
+   "range": 6,
+   "angleDeg": 27.5,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "unit": "candela"
+  },
+  "reducedMotion": "same",
+  "notes": "The mesh is the visible haze; the spot light does the lighting. Keep the spot angle equal to the gameplay cone."
+ }
+}

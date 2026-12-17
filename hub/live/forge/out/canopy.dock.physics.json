@@ -1,0 +1,70 @@
+{
+ "id": "canopy.dock",
+ "units": "metres",
+ "vocabulary": "OMI_physics_shape",
+ "shapes": [
+  {
+   "node": "root",
+   "name": "post_0",
+   "shape": "box",
+   "size": [
+    0.15,
+    3.2,
+    0.15
+   ],
+   "translation": [
+    -2.85,
+    1.6,
+    0.85
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "root",
+   "name": "post_1",
+   "shape": "box",
+   "size": [
+    0.15,
+    3.2,
+    0.15
+   ],
+   "translation": [
+    0,
+    1.6,
+    0.85
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "root",
+   "name": "post_2",
+   "shape": "box",
+   "size": [
+    0.15,
+    3.2,
+    0.15
+   ],
+   "translation": [
+    2.85,
+    1.6,
+    0.85
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ ]
+}

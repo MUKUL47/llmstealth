@@ -1,0 +1,524 @@
+{
+  "manifestVersion": 1,
+  "conventions": {
+    "format": "glTF 2.0 binary (.glb), core features only",
+    "units": "metres",
+    "up": "+Y",
+    "front": "+Z",
+    "origin": "footprint floor centre",
+    "handedness": "right"
+  },
+  "assets": [
+    {
+      "id": "chair.office.hi",
+      "label": "Office chair, high detail: five-star base on casters, gas lift, curved back, armrests",
+      "class": "hero",
+      "file": "chair.office.hi.glb",
+      "footprint": {
+        "w": 0.7,
+        "d": 0.72,
+        "h": 1.15
+      },
+      "bounds": {
+        "min": [
+          -0.33036,
+          0,
+          -0.33313
+        ],
+        "max": [
+          0.33036,
+          1.04785,
+          0.342
+        ]
+      },
+      "triangles": 18380,
+      "sockets": [
+        {
+          "name": "sit",
+          "node": "socket_sit",
+          "translation": [
+            0,
+            0.565,
+            0.02
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "note": "Seat top; a seated character's hips go here, facing +Z."
+        },
+        {
+          "name": "swivel",
+          "node": "socket_swivel",
+          "translation": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            -0.707107,
+            0,
+            0,
+            0.707107
+          ],
+          "note": "The seat spins about +Y here."
+        },
+        {
+          "name": "use",
+          "node": "socket_use",
+          "translation": [
+            0,
+            0,
+            0.6
+          ],
+          "rotation": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "note": "Where a character stands before sitting."
+        }
+      ],
+      "palette": "llm-stealth",
+      "materials": [
+        "plastic.dark",
+        "steel.edge",
+        "plastic",
+        "rubber",
+        "metal.dark",
+        "fabric.cushion",
+        "fabric"
+      ],
+      "tags": [
+        "furniture",
+        "chair",
+        "office",
+        "sit",
+        "highpoly"
+      ],
+      "sha256": "3dcea42b5f88d40fc532b252ca8c93a7412984501501b1dd7ca9ab0d29ec2821"
+    },
+    {
+      "id": "door.vault",
+      "label": "Vault door with time-lock dial",
+      "class": "structure",
+      "state": "closed",
+      "file": "door.vault.glb",
+      "footprint": {
+        "w": 2,
+        "d": 0.76,
+        "h": 2.3
+      },
+      "bounds": {
+        "min": [
+          -1,
+          0.02,
+          -0.225
+        ],
+        "max": [
+          1,
+          2.22,
+          0.37
+        ]
+      },
+      "triangles": 724,
+      "sockets": [
+        {
+          "name": "hinge",
+          "node": "socket_hinge",
+          "translation": [
+            -0.93,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "note": "Vertical swing axis on the left edge; the slab turns about +Y here."
+        },
+        {
+          "name": "wheel",
+          "node": "socket_wheel",
+          "translation": [
+            -0.42,
+            1.2,
+            0.37
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "dial",
+          "node": "socket_dial",
+          "translation": [
+            0.38,
+            1.3,
+            0.34
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "note": "Pointer spins about the socket's Z."
+        },
+        {
+          "name": "use",
+          "node": "socket_use",
+          "translation": [
+            0,
+            0,
+            0.6
+          ],
+          "rotation": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "note": "Where a character stands to work the door."
+        }
+      ],
+      "palette": "llm-stealth",
+      "materials": [
+        "steel",
+        "steel.edge",
+        "metal.dark",
+        "metal.edge",
+        "putty",
+        "putty.dark",
+        "putty.edge",
+        "lit.vault"
+      ],
+      "tags": [
+        "door",
+        "vault",
+        "dial",
+        "structure"
+      ],
+      "sha256": "378a81abc486626088af444fda469800415905c98028bf5d3418ef8053b7b213"
+    },
+    {
+      "id": "locker.taped",
+      "label": "Taped locker with a number plate",
+      "class": "prop",
+      "state": "closed",
+      "file": "locker.taped.glb",
+      "footprint": {
+        "w": 1,
+        "d": 1,
+        "h": 2
+      },
+      "bounds": {
+        "min": [
+          -0.45,
+          0,
+          -0.45
+        ],
+        "max": [
+          0.45,
+          1.9,
+          0.4925
+        ]
+      },
+      "triangles": 204,
+      "sockets": [
+        {
+          "name": "door_hinge",
+          "node": "socket_door_hinge",
+          "translation": [
+            -0.4,
+            0,
+            0.44
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "note": "Door swing axis, vertical, on the left edge."
+        },
+        {
+          "name": "plate",
+          "node": "socket_plate",
+          "translation": [
+            0,
+            1.3,
+            0.455
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "use",
+          "node": "socket_use",
+          "translation": [
+            0,
+            0,
+            0.75
+          ],
+          "rotation": [
+            0,
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "palette": "llm-stealth",
+      "materials": [
+        "metal.dark",
+        "putty",
+        "putty.dark",
+        "putty.edge",
+        "paper"
+      ],
+      "tags": [
+        "furniture",
+        "locker",
+        "readable"
+      ],
+      "sha256": "ea08e7ba00691a5ecd9439e63b21bf31ff7c630406fa617b3e02057ee51eec56"
+    },
+    {
+      "id": "server.rack.hi",
+      "label": "Server rack, high detail: perforated door, 2U storage nodes, patch cables",
+      "class": "hero",
+      "file": "server.rack.hi.glb",
+      "footprint": {
+        "w": 0.62,
+        "d": 1.08,
+        "h": 2.02
+      },
+      "bounds": {
+        "min": [
+          -0.302,
+          0,
+          -0.5
+        ],
+        "max": [
+          0.3004,
+          2.008,
+          0.538
+        ]
+      },
+      "triangles": 19468,
+      "sockets": [
+        {
+          "name": "door_hinge",
+          "node": "socket_door_hinge",
+          "translation": [
+            -0.293,
+            0.15,
+            0.485
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "note": "Door swing axis, vertical, on the left edge."
+        },
+        {
+          "name": "panel",
+          "node": "socket_panel",
+          "translation": [
+            0,
+            1.36,
+            0.5
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "note": "Switch and patch panel, the hack point behind the door."
+        },
+        {
+          "name": "cable_top",
+          "node": "socket_cable_top",
+          "translation": [
+            0.18,
+            2,
+            -0.15
+          ],
+          "rotation": [
+            -0.707107,
+            0,
+            0,
+            0.707107
+          ],
+          "note": "Where the cable bundle leaves through the roof."
+        },
+        {
+          "name": "use",
+          "node": "socket_use",
+          "translation": [
+            0,
+            0,
+            0.85
+          ],
+          "rotation": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "note": "Where a character stands to open the rack."
+        }
+      ],
+      "palette": "llm-stealth",
+      "materials": [
+        "rubber",
+        "metal.dark",
+        "steel",
+        "metal.edge",
+        "steel.edge",
+        "plastic",
+        "plastic.edge",
+        "plastic.dark",
+        "lit.ok",
+        "lit.server",
+        "putty",
+        "putty.dark",
+        "glass",
+        "paper",
+        "lit.warn",
+        "cable.blue",
+        "cable.amber"
+      ],
+      "tags": [
+        "furniture",
+        "server",
+        "tech",
+        "hack",
+        "highpoly"
+      ],
+      "sha256": "24a0a5d52c39430663eb627432de88912b101f492de6c9be0bc1996e62bc2196"
+    },
+    {
+      "id": "vehicle.van",
+      "label": "Delivery van",
+      "class": "vehicle",
+      "file": "vehicle.van.glb",
+      "footprint": {
+        "w": 3,
+        "d": 4,
+        "h": 2.4
+      },
+      "bounds": {
+        "min": [
+          -1.24,
+          0,
+          -1.97
+        ],
+        "max": [
+          1.24,
+          2.18,
+          1.97
+        ]
+      },
+      "triangles": 346,
+      "sockets": [
+        {
+          "name": "door_rear",
+          "node": "socket_door_rear",
+          "translation": [
+            0,
+            0,
+            -1.9
+          ],
+          "rotation": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "note": "Rear doors, the exit; a character stands behind this point."
+        },
+        {
+          "name": "cab",
+          "node": "socket_cab",
+          "translation": [
+            1.15,
+            0,
+            0.6
+          ],
+          "rotation": [
+            0,
+            0.707107,
+            0,
+            0.707107
+          ],
+          "note": "Driver's door."
+        },
+        {
+          "name": "exhaust",
+          "node": "socket_exhaust",
+          "translation": [
+            0.6,
+            0.28,
+            -1.95
+          ],
+          "rotation": [
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "hide",
+          "node": "socket_hide",
+          "translation": [
+            0,
+            0.45,
+            -0.9
+          ],
+          "rotation": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "note": "Crouch spot inside the cargo bay."
+        }
+      ],
+      "palette": "llm-stealth",
+      "materials": [
+        "putty",
+        "rubber",
+        "metal.dark",
+        "glass",
+        "putty.dark",
+        "putty.edge",
+        "paper",
+        "lamp.rear"
+      ],
+      "tags": [
+        "vehicle",
+        "hide",
+        "exit"
+      ],
+      "sha256": "6b6c9e3d4d0a1152d2b6a21986950d054cf3435527482704196ce6849529e052"
+    }
+  ]
+}

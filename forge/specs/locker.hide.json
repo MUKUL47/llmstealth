@@ -1,0 +1,40 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "locker.hide",
+  "label": "Hiding locker: one wide steel locker, hollow, sloped lid with the hide trim; door is a pivot node (states closed, open)",
+  "tags": ["furniture", "locker", "hide", "interactive", "blocks-sight"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "prop",
+  "state": "closed",
+  "states": { "closed": {}, "open": { "door": { "rot": [0, -105, 0] } } },
+  "snap": { "grid": 1, "pivot": "tile" },
+  "footprint": { "w": 1, "d": 1, "h": 2.1, "fill": 0.65 },
+  "budget": { "triangles": 700 },
+  "signal": "hide",
+  "cut": { "at": 0.3, "low": 0.9 },
+  "sockets": [
+    { "name": "door_hinge", "at": [-0.35, 0, 0.2825], "facing": "+z", "note": "Door turns about +Y here." },
+    { "name": "hide", "at": [0, 0.06, -0.04], "facing": "+z" },
+    { "name": "use", "at": [0, 0, 0.8], "facing": "-z" }
+  ],
+  "parts": [
+    { "name": "plinth", "type": "box", "size": [0.76, 0.06, 0.6], "at": [0, 0.03, -0.04], "slot": "metal.dark" },
+    { "name": "sides", "type": "bevelBox", "size": [0.03, 1.84, 0.62], "bevel": 0.008, "at": [0.385, 0.98, -0.04], "slot": "metal", "mirror": "x" },
+    { "name": "back", "type": "box", "size": [0.74, 1.84, 0.03], "at": [0, 0.98, -0.335], "slot": "metal" },
+    { "name": "floor-panel", "type": "box", "size": [0.74, 0.03, 0.59], "at": [0, 0.075, -0.025], "slot": "metal" },
+    { "name": "roof", "type": "box", "size": [0.74, 0.03, 0.59], "at": [0, 1.885, -0.025], "slot": "metal" },
+    { "name": "cavity", "type": "decal", "size": [0.72, 1.78], "at": [0, 0.98, -0.32], "slot": "metal.dark" },
+    { "name": "lid", "type": "extrude", "profile": [[-0.31, 0], [0.31, 0], [0.31, 0.04], [-0.31, 0.16]], "depth": 0.8, "at": [0, 1.9, -0.04], "rot": [0, -90, 0], "slot": "metal" },
+    { "name": "door", "type": "group", "at": [-0.35, 0, 0.2825], "pivot": "door", "parts": [
+      { "name": "leaf", "type": "bevelBox", "size": [0.7, 1.72, 0.025], "bevel": 0.008, "at": [0.35, 0.98, 0], "slot": "metal" },
+      { "name": "vents", "type": "decal", "size": [0.36, 0.025], "at": [0.35, 1.7, 0.013], "slot": "metal.dark", "repeat": { "count": 4, "step": [0, -0.06, 0] } },
+      { "name": "vents-low", "type": "decal", "size": [0.36, 0.025], "at": [0.35, 0.3, 0.013], "slot": "metal.dark", "repeat": { "count": 3, "step": [0, -0.06, 0] } },
+      { "name": "handle", "type": "handle", "length": 0.18, "thickness": 0.022, "standoff": 0.035, "at": [0.62, 1, 0.0125], "slot": "metal.edge" }
+    ] },
+    { "name": "lid-trim", "type": "box", "size": [0.72, 0.02, 0.08], "at": [0, 1.955, 0.2], "slot": "sig.hide" },
+    { "name": "lid-rim", "type": "box", "size": [0.8, 0.02, 0.03], "at": [0, 1.93, 0.27], "slot": "metal.edge" },
+    { "name": "badge", "type": "decal", "size": [0.6, 0.06], "at": [0, 0.006, 0.42], "rot": [-90, 0, 0], "slot": "sig.hide" }
+  ]
+}

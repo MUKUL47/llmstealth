@@ -1,0 +1,29 @@
+{
+  "$schema": "../schema/rig.schema.json",
+  "rigVersion": 1,
+  "name": "humanoid-v1",
+  "description": "Shared humanoid skeleton for every forge character. Bone names are VRM 1.0 humanBone names (plus a non-humanoid `root` on the floor that carries the whole skeleton); the rest pose is the VRM 1.0 T-pose: standing on y = 0, facing +Z, arms straight out along X, feet along +Z, the character's left at +X. Every joint's rest rotation is identity, so a bone's local axes are the model axes at rest and a clip rotation reads the same on every bone.",
+  "height": 1.8,
+  "humanoid": "vrm-1.0",
+  "footContacts": { "heel": [0, -0.09, -0.085], "toe": [0, -0.09, 0.175], "note": "Sole points relative to each foot joint at rest. Characters on this rig put their boot soles here; clips roll the foot about them and the foot-slide check measures them." },
+  "bones": [
+    { "name": "root",          "parent": null,            "head": [0, 0, 0],          "tail": [0, 0, 0.25] },
+    { "name": "hips",          "parent": "root",          "head": [0, 0.95, 0],       "tail": [0, 1.05, 0] },
+    { "name": "spine",         "parent": "hips",          "head": [0, 1.05, 0],       "tail": [0, 1.25, 0] },
+    { "name": "chest",         "parent": "spine",         "head": [0, 1.25, 0],       "tail": [0, 1.5, 0] },
+    { "name": "neck",          "parent": "chest",         "head": [0, 1.5, 0],        "tail": [0, 1.58, 0] },
+    { "name": "head",          "parent": "neck",          "head": [0, 1.58, 0],       "tail": [0, 1.8, 0] },
+    { "name": "leftUpperArm",  "parent": "chest",         "head": [0.21, 1.45, 0],    "tail": [0.49, 1.45, 0] },
+    { "name": "leftLowerArm",  "parent": "leftUpperArm",  "head": [0.49, 1.45, 0],    "tail": [0.74, 1.45, 0] },
+    { "name": "leftHand",      "parent": "leftLowerArm",  "head": [0.74, 1.45, 0],    "tail": [0.88, 1.45, 0] },
+    { "name": "rightUpperArm", "parent": "chest",         "head": [-0.21, 1.45, 0],   "tail": [-0.49, 1.45, 0] },
+    { "name": "rightLowerArm", "parent": "rightUpperArm", "head": [-0.49, 1.45, 0],   "tail": [-0.74, 1.45, 0] },
+    { "name": "rightHand",     "parent": "rightLowerArm", "head": [-0.74, 1.45, 0],   "tail": [-0.88, 1.45, 0] },
+    { "name": "leftUpperLeg",  "parent": "hips",          "head": [0.1, 0.92, 0],     "tail": [0.1, 0.5, 0] },
+    { "name": "leftLowerLeg",  "parent": "leftUpperLeg",  "head": [0.1, 0.5, 0],      "tail": [0.1, 0.09, 0] },
+    { "name": "leftFoot",      "parent": "leftLowerLeg",  "head": [0.1, 0.09, 0],     "tail": [0.1, 0.0, 0.2] },
+    { "name": "rightUpperLeg", "parent": "hips",          "head": [-0.1, 0.92, 0],    "tail": [-0.1, 0.5, 0] },
+    { "name": "rightLowerLeg", "parent": "rightUpperLeg", "head": [-0.1, 0.5, 0],     "tail": [-0.1, 0.09, 0] },
+    { "name": "rightFoot",     "parent": "rightLowerLeg", "head": [-0.1, 0.09, 0],    "tail": [-0.1, 0.0, 0.2] }
+  ]
+}

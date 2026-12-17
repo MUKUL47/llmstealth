@@ -1,0 +1,314 @@
+{
+  "$schema": "../schema/base.schema.json",
+  "baseVersion": 1,
+  "name": "ubc-chunky",
+  "label": "Quaternius Universal Base Characters, Superhero male (Standard, CC0), reshaped into a chunky cartoon build for rig humanoid-v2",
+  "licence": "CC0-1.0",
+  "source": "sources/quaternius-chars/extracted/Universal Base Characters[Standard]/Base Characters/Godot - UE/Superhero_Male_FullBody.gltf",
+  "rig": "humanoid-v2",
+  "note": "Same CC0 source and the same fit as ubc-superhero-male (each source bone's affine map onto our joint, every vertex moved by its own skin weights), onto humanoid-v2's shorter torso. Then `proportions` reshape the fitted body in rig space, each vertex by its weight on the listed bones and their children: the head 1.45x about the head joint and the hands 1.3x about the wrist (KayKit-style big head and hands). Characters add bulk per source bone with `base.slim` values over 1. Fingers keep their own skin weights on the rig's finger joints (two per finger), so hand poses are bone rotations; clavicles go to the VRM shoulder bones.",
+  "offset": [
+    0,
+    0,
+    0.04
+  ],
+  "mirror": true,
+  "meshes": [
+    {
+      "name": "SuperHero_Male",
+      "role": "body",
+      "triangles": 1700,
+      "keep": {
+        "bones": [
+          "Head",
+          "hand_l",
+          "hand_r"
+        ],
+        "triangles": 620
+      }
+    },
+    {
+      "name": "Eyes",
+      "role": "eyes",
+      "triangles": 768,
+      "texture": {
+        "path": "sources/quaternius-chars/extracted/Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Eye_Brown.png",
+        "classes": [
+          {
+            "role": "eyes_pupil",
+            "maxLum": 0.14,
+            "note": "pupil (and the painted catchlight's dark ring)"
+          },
+          {
+            "role": "eyes_iris",
+            "minSat": 0.5,
+            "note": "brown iris"
+          },
+          {
+            "role": "eyes",
+            "note": "sclera and the painted lid shading"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Eyebrows",
+      "role": "brows",
+      "triangles": 60
+    }
+  ],
+  "boneMap": {
+    "root": "hips",
+    "pelvis": "hips",
+    "spine_01": "spine",
+    "spine_02": "spine",
+    "spine_03": "chest",
+    "clavicle_l": "leftShoulder",
+    "neck_01": "neck",
+    "Head": "head",
+    "upperarm_l": "leftUpperArm",
+    "lowerarm_l": "leftLowerArm",
+    "hand_l": "leftHand",
+    "thigh_l": "leftUpperLeg",
+    "calf_l": "leftLowerLeg",
+    "foot_l": "leftFoot",
+    "thumb_01_l": "leftThumbMetacarpal",
+    "thumb_02_l": "leftThumbProximal",
+    "index_01_l": "leftIndexProximal",
+    "index_02_l": "leftIndexIntermediate",
+    "middle_01_l": "leftMiddleProximal",
+    "middle_02_l": "leftMiddleIntermediate",
+    "ring_01_l": "leftRingProximal",
+    "ring_02_l": "leftRingIntermediate",
+    "pinky_01_l": "leftLittleProximal",
+    "pinky_02_l": "leftLittleIntermediate"
+  },
+  "fit": {
+    "pelvis": {
+      "src": [
+        "pelvis",
+        "neck_01"
+      ],
+      "dst": [
+        "hips",
+        "neck"
+      ],
+      "axes": "y",
+      "rotate": false
+    },
+    "spine_01": {
+      "same": "pelvis"
+    },
+    "spine_02": {
+      "same": "pelvis"
+    },
+    "spine_03": {
+      "same": "pelvis"
+    },
+    "clavicle_l": {
+      "same": "pelvis"
+    },
+    "neck_01": {
+      "src": [
+        "neck_01",
+        "Head"
+      ],
+      "dst": [
+        "neck",
+        "head"
+      ],
+      "axes": "y",
+      "rotate": false
+    },
+    "Head": {
+      "src": [
+        "Head"
+      ],
+      "dst": [
+        "head"
+      ],
+      "axes": "y"
+    },
+    "upperarm_l": {
+      "src": [
+        "upperarm_l",
+        "lowerarm_l"
+      ],
+      "dst": [
+        "leftUpperArm",
+        "leftLowerArm"
+      ]
+    },
+    "lowerarm_l": {
+      "src": [
+        "lowerarm_l",
+        "hand_l"
+      ],
+      "dst": [
+        "leftLowerArm",
+        "leftHand"
+      ]
+    },
+    "hand_l": {
+      "src": [
+        "hand_l"
+      ],
+      "dst": [
+        "leftHand"
+      ]
+    },
+    "thigh_l": {
+      "src": [
+        "thigh_l",
+        "calf_l"
+      ],
+      "dst": [
+        "leftUpperLeg",
+        "leftLowerLeg"
+      ]
+    },
+    "calf_l": {
+      "src": [
+        "calf_l",
+        "foot_l"
+      ],
+      "dst": [
+        "leftLowerLeg",
+        "leftFoot"
+      ]
+    },
+    "foot_l": {
+      "src": [
+        [
+          0.114,
+          -0.01,
+          -0.142
+        ],
+        [
+          0.114,
+          -0.01,
+          0.128
+        ]
+      ],
+      "dst": [
+        [
+          0.1,
+          0,
+          -0.085
+        ],
+        [
+          0.1,
+          0,
+          0.175
+        ]
+      ],
+      "note": "Sole heel and toe tip of the source foot onto the rig's footContacts, so the mesh sole rolls on the points the clips plant."
+    }
+  },
+  "extras": {
+    "Hair_SimpleParted": {
+      "source": "sources/quaternius-chars/extracted/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_SimpleParted.gltf",
+      "mesh": "Hair_SimpleParted"
+    },
+    "Hair_Buzzed": {
+      "source": "sources/quaternius-chars/extracted/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Buzzed.gltf",
+      "mesh": "Hair_Buzzed"
+    }
+  },
+  "proportions": [
+    {
+      "bone": "spine",
+      "only": true,
+      "scale": [
+        1.06,
+        1.0,
+        1.04
+      ],
+      "note": "squarer torso (critic round 4, N4-5 / VI4-2: torso about 1.1x in X)"
+    },
+    {
+      "bone": "hips",
+      "only": true,
+      "scale": [
+        1.08,
+        1.0,
+        1.05
+      ],
+      "note": "hips follow the wider torso"
+    },
+    {
+      "bone": "head",
+      "scale": 1.9,
+      "note": "big cartoon head (critic round 4, VI4-2: about 1.9x), scaled about a point 5 cm above the head joint so it grows up more than down and the chin stays clear of the collar; neck vertices shared with the head blend into it",
+      "at": [
+        0,
+        0.05,
+        0
+      ]
+    },
+    {
+      "bone": "neck",
+      "only": true,
+      "scale": [
+        1.3,
+        1.0,
+        1.25
+      ],
+      "note": "a neck that carries the big head"
+    },
+    {
+      "bone": "leftHand",
+      "scale": 1.3,
+      "mirror": true,
+      "note": "big hands; the rig finger joints are the source joints scaled the same way (tools/make-rig-v2.mjs)"
+    },
+    {
+      "bone": "leftHand",
+      "scale": [
+        1.0,
+        1.22,
+        0.72
+      ],
+      "at": [
+        0.11,
+        0,
+        0.02
+      ],
+      "mirror": true,
+      "note": "mittens (critic round 4, VI4-2): the fingers squeezed together across the palm and thickened, so the hand reads as one rounded block; every finger keeps its bones and weights, so grip and fist poses still close"
+    }
+  ],
+  "soften": [
+    {
+      "bone": "head",
+      "only": true,
+      "passes": 8,
+      "minWeight": 0.6,
+      "note": "simple cartoon face: nose, lips and cheekbones melt into one form; the eyes are separate button attachments"
+    },
+    {
+      "bone": "leftHand",
+      "mirror": true,
+      "passes": 6,
+      "minWeight": 0.5,
+      "note": "rounds the squeezed fingers into one mitten"
+    }
+  ],
+  "headShape": {
+    "centre": [
+      0,
+      0.16,
+      0.03
+    ],
+    "radius": 0.19,
+    "round": 0.4,
+    "roundFrom": -0.04,
+    "face": {
+      "below": 0.12,
+      "front": 0.19,
+      "scale": 0.35,
+      "fade": 0.04
+    },
+    "note": "Critic round 4 (N4-4, VI4-2): a rounder skull (sphere blend 0.4) and a flat lower face, so the nose and lips stop forming a beak; the characters add a nose nub and a mouth line"
+  }
+}

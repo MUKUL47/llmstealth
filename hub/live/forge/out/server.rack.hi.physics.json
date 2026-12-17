@@ -1,0 +1,87 @@
+{
+ "id": "server.rack.hi",
+ "units": "metres",
+ "vocabulary": "OMI_physics_shape",
+ "shapes": [
+  {
+   "node": "root",
+   "shape": "box",
+   "size": [
+    0.6,
+    0.3,
+    0.983
+   ],
+   "translation": [
+    0,
+    0.15,
+    -0.0015
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "door",
+   "shape": "box",
+   "size": [
+    0.58,
+    0.15,
+    0.0226
+   ],
+   "translation": [
+    0.293,
+    0.225,
+    0.0003
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "door_upper",
+   "shape": "box",
+   "size": [
+    0.592,
+    1.65,
+    0.064
+   ],
+   "translation": [
+    0.287,
+    1.125,
+    0.021
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "upper",
+   "shape": "box",
+   "size": [
+    0.6008,
+    1.708,
+    1
+   ],
+   "translation": [
+    0,
+    1.154,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ ]
+}

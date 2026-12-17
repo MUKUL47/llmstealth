@@ -1,0 +1,19 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "dress.clock.wall",
+  "label": "Wall clock: fat rim, pale face and two dark hands. Wall-mounted at 2.0 m.",
+  "tags": ["dressing", "wall", "clock"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "item",
+  "snap": { "grid": 1, "pivot": "tile" },
+  "footprint": { "w": 0.4, "d": 1, "h": 2.2, "fill": 0.05 },
+  "budget": { "triangles": 200 },
+  "parts": [
+    { "name": "rim", "type": "cylinder", "radius": 0.17, "height": 0.06, "bevel": 0.02, "bevelSegments": 2, "segments": 14, "axis": "z", "at": [0, 2, -0.4075], "slot": "steel" },
+    { "name": "face", "type": "decal", "shape": "circle", "segments": 14, "size": [0.27, 0.27], "at": [0, 2, -0.3765], "slot": "paper" },
+    { "name": "hour", "type": "decal", "size": [0.03, 0.08], "at": [0.02, 2.03, -0.3755], "rot": [0, 0, -35], "layer": 1, "slot": "putty.dark" },
+    { "name": "minute", "type": "decal", "size": [0.025, 0.11], "at": [-0.01, 1.95, -0.3755], "rot": [0, 0, 160], "layer": 1, "slot": "putty.dark" }
+  ]
+}

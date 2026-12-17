@@ -1,0 +1,27 @@
+{
+ "id": "sofa.basic",
+ "units": "metres",
+ "vocabulary": "OMI_physics_shape",
+ "shapes": [
+  {
+   "node": "root",
+   "shape": "box",
+   "size": [
+    1.78,
+    0.811,
+    0.76
+   ],
+   "translation": [
+    0,
+    0.4055,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ ]
+}

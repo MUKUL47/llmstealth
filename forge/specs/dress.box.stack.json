@@ -1,0 +1,19 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "dress.box.stack",
+  "label": "Archive box stack: two boxes, the top one turned, for floors and corners.",
+  "tags": ["dressing", "ground", "box"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "item",
+  "snap": { "grid": 1, "pivot": "tile" },
+  "footprint": { "w": 0.52, "d": 0.44, "h": 0.58 },
+  "budget": { "triangles": 280 },
+  "parts": [
+    { "name": "low", "type": "bevelBox", "size": [0.4, 0.28, 0.3], "bevel": 0.015, "at": [0, 0.14, 0], "slot": "cardboard" },
+    { "name": "low-label", "type": "decal", "size": [0.16, 0.08], "at": [-0.06, 0.15, 0.151], "slot": "paper" },
+    { "name": "high", "type": "bevelBox", "size": [0.4, 0.28, 0.3], "bevel": 0.015, "at": [0.02, 0.42, 0.02], "rot": [0, 18, 0], "slot": "cardboard.edge" },
+    { "name": "tape", "type": "decal", "size": [0.42, 0.05], "at": [0.02, 0.561, 0.02], "rot": [-90, 18, 0], "slot": "putty" }
+  ]
+}

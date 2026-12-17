@@ -1,0 +1,19 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "pickup.can",
+  "label": "Drink can (pick-up, throwable): read-scaled to 0.2 m tall, neutral body, lure-mint lid",
+  "tags": ["item", "pickup", "throwable", "interactive"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "item",
+  "snap": { "grid": 1, "pivot": "tile" },
+  "footprint": { "w": 0.13, "d": 0.13, "h": 0.21 },
+  "budget": { "triangles": 120 },
+  "signal": "lure",
+  "parts": [
+    { "name": "can", "type": "lathe", "profile": [[0, 0], [0.05, 0], [0.06, 0.015], [0.06, 0.18], [0.05, 0.195], [0, 0.195]], "at": [0, 0, 0], "slot": "plastic.light", "segments": 10 },
+    { "name": "lid", "type": "cylinder", "radius": 0.048, "height": 0.006, "at": [0, 0.198, 0], "slot": "sig.lure", "segments": 10 },
+    { "name": "label", "type": "decal", "size": [0.05, 0.08], "at": [0, 0.09, 0.061], "slot": "paper" }
+  ]
+}

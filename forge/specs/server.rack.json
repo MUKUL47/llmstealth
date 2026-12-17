@@ -1,0 +1,30 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "server.rack",
+  "label": "Server rack (low-poly): near-black cabinet with four blades and a lit LED column. Hero: LED dot rows in three colours and a light frame.",
+  "tags": ["device", "tech", "server", "blocks-sight"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "prop",
+  "snap": { "grid": 1, "pivot": "tile" },
+  "footprint": { "w": 0.62, "d": 1, "h": 2 },
+  "budget": { "triangles": 500 },
+  "cut": { "at": 0.3, "low": 0.9 },
+  "sockets": [
+    { "name": "use", "at": [0, 0, 0.8], "facing": "-z" },
+    { "name": "leds", "at": [0.2, 1.1, 0.48], "facing": "+z" }
+  ],
+  "parts": [
+    { "name": "cabinet", "type": "bevelBox", "size": [0.6, 1.96, 0.96], "bevel": 0.015, "at": [0, 1, 0], "slot": "metal.dark" },
+    { "name": "plinth", "type": "box", "size": [0.58, 0.04, 0.94], "at": [0, 0.02, 0], "slot": "rubber" },
+    { "name": "frame", "type": "box", "size": [0.04, 1.86, 0.02], "at": [-0.26, 1, 0.485], "slot": "metal.edge", "mirror": "x" },
+    { "name": "blades", "type": "box", "size": [0.48, 0.16, 0.03], "at": [0, 0.45, 0.47], "slot": "plastic.dark", "repeat": { "count": 4, "step": [0, 0.36, 0] } },
+    { "name": "blade-lines", "type": "decal", "size": [0.4, 0.01], "at": [-0.02, 0.45, 0.487], "slot": "steel.edge", "repeat": { "count": 4, "step": [0, 0.36, 0] } },
+    { "name": "leds", "type": "decal", "size": [0.02, 0.02], "at": [0.2, 0.48, 0.487], "slot": "lit.server", "shape": "circle", "segments": 6, "repeat": { "count": 4, "step": [0, 0.36, 0] } },
+    { "name": "led-column", "type": "decal", "size": [0.02, 1.5], "at": [0.245, 1.05, 0.496], "slot": "lit.ok" },
+    { "name": "top-vent", "type": "decal", "size": [0.4, 0.6], "at": [0, 1.981, 0], "slot": "steel.edge", "rot": [-90, 0, 0] },
+    { "name": "leds-ok", "type": "decal", "size": [0.03, 0.03], "at": [0.15, 0.48, 0.487], "slot": "lit.ok", "shape": "circle", "segments": 6, "repeat": { "count": 4, "step": [0, 0.36, 0] } },
+    { "name": "leds-warn", "type": "decal", "size": [0.03, 0.03], "at": [0.1, 0.48, 0.487], "slot": "lit.warn", "shape": "circle", "segments": 6, "repeat": { "count": 2, "step": [0, 0.72, 0] } }
+  ]
+}

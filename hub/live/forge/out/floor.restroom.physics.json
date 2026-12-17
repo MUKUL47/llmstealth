@@ -1,0 +1,27 @@
+{
+ "id": "floor.restroom",
+ "units": "metres",
+ "vocabulary": "OMI_physics_shape",
+ "shapes": [
+  {
+   "node": "root",
+   "shape": "box",
+   "size": [
+    1,
+    0.02,
+    1
+   ],
+   "translation": [
+    0,
+    -0.01,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ ]
+}

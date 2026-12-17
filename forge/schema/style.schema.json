@@ -1,0 +1,232 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "asset-forge/style.schema.json",
+  "title": "asset-forge style preset",
+  "type": "object",
+  "required": [
+    "styleVersion",
+    "name",
+    "segments",
+    "bevel",
+    "decalOffset",
+    "roughness",
+    "metallic"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "styleVersion": {
+      "const": 1
+    },
+    "name": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "segments": {
+      "type": "integer",
+      "minimum": 3,
+      "description": "Default sides for round parts."
+    },
+    "bevel": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Default bevel for bevelBox (m)."
+    },
+    "decalOffset": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "Lift of decals off their surface per layer (m), against z-fighting."
+    },
+    "roughness": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "metallic": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "shading": {
+      "enum": [
+        "flat",
+        "smooth"
+      ],
+      "description": "Default part shading. Default flat."
+    },
+    "creaseDeg": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 180,
+      "description": "Smooth parts keep a hard edge above this angle. Default 40."
+    },
+    "budgets": {
+      "type": "object",
+      "description": "Triangle cap per asset class; a spec with that class may not set a higher budget.",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "autoBevel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max",
+        "ratio",
+        "min"
+      ],
+      "description": "Chamfer every box part: bevel = min(max, ratio x smallest side); under min the box stays square. A part opts out with bevel 0.",
+      "properties": {
+        "max": {
+          "type": "number",
+          "minimum": 0
+        },
+        "ratio": {
+          "type": "number",
+          "minimum": 0
+        },
+        "min": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "bevelNormals": {
+      "enum": [
+        "flat",
+        "weighted"
+      ],
+      "description": "weighted: chamfer corners take the normal of the face whose plane they lie on, so big faces stay flat and chamfers blend between them. Default flat."
+    },
+    "shade": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gradient",
+        "shadeTint",
+        "lightTint",
+        "contact",
+        "contactReach",
+        "touch",
+        "touchReach",
+        "jitter",
+        "edge"
+      ],
+      "description": "Baked COLOR_0 shading (linear multiplier on the base colour, values clamped to [0, 1]). Absent: no COLOR_0.",
+      "properties": {
+        "gradient": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "Value at y = 0 and at footprint.h."
+        },
+        "shadeTint": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "RGB tint at the base (cool)."
+        },
+        "lightTint": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "RGB tint at the top (warm)."
+        },
+        "contact": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Multiplier on non-upward faces at the floor."
+        },
+        "contactReach": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Height (m) over which floor contact fades out."
+        },
+        "touch": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Multiplier where a vertex lies within touchReach of another part."
+        },
+        "touchReach": {
+          "type": "number",
+          "minimum": 0
+        },
+        "jitter": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.5,
+          "description": "Per-part value jitter (hash of asset id and part), so copies differ."
+        },
+        "edge": {
+          "type": "number",
+          "minimum": 1,
+          "description": "Multiplier on chamfer faces (a lighter edge)."
+        },
+        "wall": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "peak",
+            "top"
+          ],
+          "description": "Kit walls (tag wall): lightest at the rail height `peak` (m), darker toward the coping (`top` times the light value at footprint.h), so a 2.8 m back wall never outshines the floor (A3-6).",
+          "properties": {
+            "peak": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "top": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        }
+      }
+    },
+    "chunk": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Chunky cartoon finish (art round 3): leave out small parts and thicken thin slabs. Signal (sig.*), glowing and cut-keep slots are never dropped. A part with chunk: false opts out.",
+      "properties": {
+        "dropBelow": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Box, cylinder or torus parts whose largest extent is under this (m) are left out."
+        },
+        "minThickness": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Box sides under this (m) grow to it."
+        },
+        "thinFrom": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Sides under this stay as they are (papers, decal-thin plates)."
+        }
+      }
+    }
+  }
+}

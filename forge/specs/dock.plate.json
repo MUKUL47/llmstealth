@@ -1,0 +1,20 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "dock.plate",
+  "label": "Loading dock plate, 4 x 1: olive tread plate with a hazard edge",
+  "tags": ["dock", "yard", "flat"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "prop",
+  "snap": { "grid": 1, "pivot": "tile" },
+  "footprint": { "w": 4, "d": 1, "h": 0.08 },
+  "budget": { "triangles": 200 },
+  "parts": [
+    { "name": "plate", "type": "box", "size": [4, 0.06, 0.96], "at": [0, 0.03, 0], "slot": "olive" },
+    { "name": "treads", "type": "decal", "size": [0.012, 0.8], "at": [-1.8, 0.06, -0.06], "slot": "olive.dark", "rot": [-90, 0, 0], "repeat": { "count": 10, "step": [0.4, 0, 0] } },
+    { "name": "edge", "type": "decal", "size": [4, 0.14], "at": [0, 0.06, 0.41], "slot": "metal.dark", "rot": [-90, 0, 0] },
+    { "name": "hazard", "type": "decal", "size": [0.2, 0.1], "at": [-1.8, 0.06, 0.41], "slot": "cardboard", "rot": [-90, 0, 0], "layer": 1, "repeat": { "count": 10, "step": [0.4, 0, 0] } },
+    { "name": "lip", "type": "box", "size": [4, 0.04, 0.04], "at": [0, 0.02, 0.48], "slot": "metal.dark" }
+  ]
+}

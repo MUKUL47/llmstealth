@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "asset-forge/vfx-manifest.schema.json",
+  "title": "asset-forge VFX manifest",
+  "description": "Engine-neutral index of out/vfx/. Each effect is its .glb (meshes, materials, optional node animations) plus `runtime`: the params a game implements once, generically (curves, colour over life, particles, bindings, states, lights, screen flashes). The mesh plus the runtime params is the whole effect.",
+  "type": "object",
+  "required": ["vfxManifestVersion", "conventions", "effects"],
+  "additionalProperties": false,
+  "properties": {
+    "vfxManifestVersion": { "const": 2, "description": "2: forge keys in glTF extras live under extras.forge." },
+    "conventions": {
+      "type": "object",
+      "required": ["format", "units", "up", "front", "origin", "handedness", "contract"],
+      "additionalProperties": false,
+      "properties": {
+        "format": { "const": "glTF 2.0 binary (.glb), core features only" },
+        "units": { "const": "metres, seconds" },
+        "up": { "const": "+Y" },
+        "front": { "const": "+Z" },
+        "origin": { "const": "effect anchor point" },
+        "handedness": { "const": "right" },
+        "contract": { "const": "the mesh plus the runtime params is the whole effect" }
+      }
+    },
+    "effects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "file", "category", "tags", "size", "bounds", "boundsAnimated", "triangles", "layers", "materials", "gltfAnimations", "runtime", "sha256"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "label": { "type": "string" },
+          "file": { "type": "string", "pattern": "^vfx/.+\\.glb(\\.json)?$" },
+          "category": { "type": "string" },
+          "tags": { "type": "array", "items": { "type": "string" } },
+          "size": { "type": "object", "required": ["w", "d", "h", "yMin", "zMin"] },
+          "bounds": { "$ref": "#/$defs/box" },
+          "boundsAnimated": { "$ref": "#/$defs/box" },
+          "triangles": { "type": "integer", "minimum": 1 },
+          "layers": {
+            "type": "array",
+            "items": {
+              "type": "object", "required": ["name", "material", "shape", "nodes"], "additionalProperties": false,
+              "properties": { "name": { "type": "string" }, "material": { "type": "string" }, "shape": { "type": "string" }, "nodes": { "type": "array", "items": { "type": "string" } } }
+            }
+          },
+          "materials": {
+            "type": "array",
+            "items": {
+              "type": "object", "required": ["name", "color", "opacity", "emissive", "blend", "alphaMode"], "additionalProperties": false,
+              "properties": {
+                "name": { "type": "string" }, "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+                "opacity": { "type": "number", "minimum": 0, "maximum": 1 }, "emissive": { "type": "number", "minimum": 0, "maximum": 1 },
+                "blend": { "enum": ["alpha", "additive"] }, "alphaMode": { "enum": ["OPAQUE", "BLEND"] }, "token": { "type": "string" }
+              }
+            }
+          },
+          "gltfAnimations": {
+            "type": "array",
+            "items": {
+              "type": "object", "required": ["name", "duration", "loop"], "additionalProperties": false,
+              "properties": { "name": { "type": "string" }, "duration": { "type": "number" }, "loop": { "type": "boolean" } }
+            }
+          },
+          "runtime": { "type": "object", "required": ["duration", "loop", "anchor"] },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "vec3": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+    "box": { "type": "object", "required": ["min", "max"], "additionalProperties": false, "properties": { "min": { "$ref": "#/$defs/vec3" }, "max": { "$ref": "#/$defs/vec3" } } }
+  }
+}

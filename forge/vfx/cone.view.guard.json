@@ -1,0 +1,243 @@
+{
+  "$schema": "../schema/vfx.schema.json",
+  "vfxVersion": 1,
+  "id": "cone.view.guard",
+  "label": "Guard view cone floor assist: fill, crisp rim, dashed dark-range arc",
+  "tags": [
+    "vision",
+    "assist",
+    "guard"
+  ],
+  "category": "decal",
+  "size": {
+    "w": 1.45,
+    "d": 1.02,
+    "h": 0.03,
+    "zMin": -0.01
+  },
+  "budget": {
+    "triangles": 220
+  },
+  "materials": {
+    "fill": {
+      "color": "#e0a24a",
+      "token": "cone.suspicious",
+      "opacity": 0.22
+    },
+    "rim": {
+      "color": "#e0a24a",
+      "token": "cone.suspicious",
+      "opacity": 0.85
+    },
+    "arc": {
+      "color": "#e0a24a",
+      "token": "cone.suspicious",
+      "opacity": 0.6
+    }
+  },
+  "layers": [
+    {
+      "name": "fill",
+      "shape": "disc",
+      "material": "fill",
+      "radius": 1,
+      "angleDeg": 90,
+      "segments": 16,
+      "rings": 3,
+      "fade": {
+        "along": "radial",
+        "from": 1,
+        "to": 0.35
+      },
+      "at": [
+        0,
+        0.01,
+        0
+      ]
+    },
+    {
+      "name": "rim",
+      "shape": "disc",
+      "material": "rim",
+      "radius": 1,
+      "innerRadius": 0.975,
+      "angleDeg": 90,
+      "segments": 16,
+      "at": [
+        0,
+        0.014,
+        0
+      ]
+    },
+    {
+      "name": "edge_l",
+      "shape": "quad",
+      "plane": "xz",
+      "material": "rim",
+      "size": [
+        0.012,
+        1
+      ],
+      "at": [
+        -0.35355,
+        0.014,
+        0.35355
+      ],
+      "rot": [
+        0,
+        -45,
+        0
+      ]
+    },
+    {
+      "name": "edge_r",
+      "shape": "quad",
+      "plane": "xz",
+      "material": "rim",
+      "size": [
+        0.012,
+        1
+      ],
+      "at": [
+        0.35355,
+        0.014,
+        0.35355
+      ],
+      "rot": [
+        0,
+        45,
+        0
+      ]
+    },
+    {
+      "name": "dark_arc",
+      "shape": "disc",
+      "material": "arc",
+      "radius": 0.6,
+      "innerRadius": 0.585,
+      "angleDeg": 90,
+      "segments": 18,
+      "dashes": {
+        "count": 9,
+        "duty": 0.55
+      },
+      "at": [
+        0,
+        0.016,
+        0
+      ]
+    }
+  ],
+  "runtime": {
+    "duration": 1,
+    "loop": true,
+    "anchor": "socket:head",
+    "depthWrite": false,
+    "scaleBy": {
+      "param": "viewRange",
+      "unit": 1,
+      "axes": "xz"
+    },
+    "bindings": [
+      {
+        "input": "meter",
+        "target": "fill",
+        "property": "opacity",
+        "map": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "note": "detection 0..1; pair with angleDeg below"
+      },
+      {
+        "input": "meter",
+        "target": "fill",
+        "property": "emissive",
+        "map": [
+          [
+            0,
+            0.7
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "input": "darkRangeFraction",
+        "target": "dark_arc",
+        "property": "scale",
+        "map": [
+          [
+            0.05,
+            0.05
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "note": "dark range / full range"
+      },
+      {
+        "input": "fovDeg",
+        "target": "*",
+        "property": "angleDeg",
+        "map": [
+          [
+            10,
+            10
+          ],
+          [
+            180,
+            180
+          ]
+        ],
+        "note": "rebuild or mask the fan when the field of view differs from 90"
+      }
+    ],
+    "states": {
+      "suspicious": {
+        "fill": "#e0a24a",
+        "rim": "#e0a24a",
+        "arc": "#e0a24a"
+      },
+      "alert": {
+        "fill": "#ec5b6f",
+        "rim": "#ec5b6f",
+        "arc": "#ec5b6f"
+      },
+      "camera": {
+        "fill": "#b987e6",
+        "rim": "#b987e6",
+        "arc": "#b987e6"
+      },
+      "cb_suspicious": {
+        "fill": "#f0e442",
+        "rim": "#f0e442",
+        "arc": "#f0e442"
+      },
+      "cb_alert": {
+        "fill": "#d55e00",
+        "rim": "#d55e00",
+        "arc": "#d55e00"
+      }
+    },
+    "reducedMotion": "same",
+    "notes": "Optional assist, off by default in 3D. Origin at the guard head on the floor, +Z along the head. The game clips it by walls (stencil or a floor shadow test) and draws it under walls.",
+    "occlusion": {
+      "method": "shadowmap",
+      "eye": "socket:head",
+      "rangeParam": "viewRange",
+      "fovDeg": 90,
+      "note": "Clip the fan by walls: render depth from the guard eye (range, FOV), then colour the fan only where the floor point is visible from the eye (stencil or decal pass). Shadow Tactics does it this way. Fallback: a ray fan, one vertex per arc step, whose radius the game sets each frame from a wall raycast."
+    }
+  }
+}

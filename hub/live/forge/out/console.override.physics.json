@@ -1,0 +1,27 @@
+{
+ "id": "console.override",
+ "units": "metres",
+ "vocabulary": "OMI_physics_shape",
+ "shapes": [
+  {
+   "node": "root",
+   "shape": "box",
+   "size": [
+    0.9,
+    0.982,
+    0.615
+   ],
+   "translation": [
+    0,
+    0.491,
+    0.0075
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ ]
+}

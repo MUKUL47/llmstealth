@@ -1,0 +1,70 @@
+{
+ "id": "door.frame",
+ "units": "metres",
+ "vocabulary": "OMI_physics_shape",
+ "shapes": [
+  {
+   "node": "root",
+   "name": "jamb_l",
+   "shape": "box",
+   "size": [
+    0.06,
+    2.16,
+    0.165
+   ],
+   "translation": [
+    -0.4175,
+    1.08,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "root",
+   "name": "jamb_r",
+   "shape": "box",
+   "size": [
+    0.06,
+    2.16,
+    0.165
+   ],
+   "translation": [
+    0.4175,
+    1.08,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "root",
+   "name": "header",
+   "shape": "box",
+   "size": [
+    0.895,
+    0.6799999999999997,
+    0.165
+   ],
+   "translation": [
+    0,
+    2.44,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ ]
+}

@@ -1,0 +1,57 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "door.vault",
+  "label": "Vault door with time-lock dial: slab, wheel and dial pointer are pivot nodes (states closed, unlocked, open). A steel frame and a wall header to 2.8 m stay when the slab swings open. The state reads from either side: the lintel-top status bars and the floor badge sit on both faces.",
+  "tags": ["door", "vault", "dial", "structure", "interactive"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "structure",
+  "state": "closed",
+  "states": { "closed": {}, "unlocked": { "wheel": { "rot": [0, 0, 90] }, "pointer": { "rot": [0, 0, -150] } }, "open": { "slab": { "rot": [0, -90, 0] }, "wheel": { "rot": [0, 0, 90] }, "pointer": { "rot": [0, 0, -150] } } },
+  "snap": { "grid": 1, "pivot": "edge" },
+  "footprint": { "w": 2, "d": 0.76, "h": 2.8 },
+  "budget": { "triangles": 1400 },
+  "cut": { "at": 0.3, "low": 0.9 },
+  "sockets": [
+    { "name": "hinge", "at": [-0.93, 0, 0], "facing": "+z", "note": "Vertical swing axis on the left edge; the slab turns about +Y here." },
+    { "name": "wheel", "at": [-0.42, 1.2, 0.37], "facing": "+z" },
+    { "name": "dial", "at": [0.38, 1.3, 0.34], "facing": "+z", "note": "Pointer spins about the socket's Z." },
+    { "name": "use", "at": [0, 0, 0.6], "facing": "-z", "note": "Where a character stands to work the door." }
+  ],
+  "parts": [
+    { "name": "slab-hinge", "type": "group", "at": [-0.93, 0, 0], "pivot": "slab", "parts": [
+      { "name": "slab-body", "type": "group", "at": [0.93, 0, 0], "parts": [
+        { "name": "slab", "type": "bevelBox", "size": [1.86, 2.2, 0.45], "bevel": 0.04, "at": [0, 1.12, 0], "slot": "steel" },
+        { "name": "face-panel", "type": "bevelBox", "size": [1.62, 1.96, 0.04], "bevel": 0.015, "at": [0, 1.12, 0.235], "slot": "steel" },
+        { "name": "seam-top", "type": "decal", "size": [1.6, 0.025], "at": [0, 2.1, 0.255], "slot": "steel.edge" },
+        { "name": "seam-bottom", "type": "decal", "size": [1.6, 0.025], "at": [0, 0.14, 0.255], "slot": "metal.dark" },
+        { "name": "hinge-barrels", "type": "cylinder", "radius": 0.07, "height": 0.5, "segments": 8, "at": [-0.93, 0.55, 0.16], "repeat": { "count": 2, "step": [0, 1.14, 0] }, "slot": "metal.dark" },
+        { "name": "bolt-pins", "type": "bolt", "radius": 0.055, "length": 0.08, "segments": 8, "axis": "x", "at": [0.96, 0.5, 0], "repeat": { "count": 4, "step": [0, 0.4, 0] }, "slot": "steel.edge" },
+        { "name": "wheel", "type": "group", "at": [-0.42, 1.2, 0.225], "slot": "metal.edge", "pivot": "wheel", "parts": [
+          { "name": "hub", "type": "cylinder", "radius": 0.06, "height": 0.12, "segments": 8, "axis": "z", "at": [0, 0, 0.06] },
+          { "name": "rim", "type": "torus", "radius": 0.2, "tube": 0.025, "segments": 12, "tubeSegments": 4, "at": [0, 0, 0.12] },
+          { "name": "spoke", "type": "box", "size": [0.4, 0.03, 0.03], "at": [0, 0, 0.12], "radial": { "count": 3, "axis": "z" } }
+        ] },
+        { "name": "dial", "type": "group", "at": [0.38, 1.3, 0.255], "parts": [
+          { "name": "dial-base", "type": "cylinder", "radius": 0.28, "height": 0.04, "segments": 16, "axis": "z", "at": [0, 0, 0.02], "slot": "putty" },
+          { "name": "dial-face", "type": "cylinder", "radius": 0.18, "height": 0.03, "segments": 16, "axis": "z", "at": [0, 0, 0.055], "slot": "putty.dark" },
+          { "name": "dial-knob", "type": "cylinder", "radius": 0.06, "height": 0.05, "segments": 8, "axis": "z", "at": [0, 0, 0.085], "slot": "metal.dark" },
+          { "name": "pointer", "type": "group", "at": [0, 0, 0.075], "pivot": "pointer", "parts": [
+            { "name": "pointer", "type": "box", "size": [0.025, 0.13, 0.01], "at": [0, 0.1, 0], "slot": "putty.edge" }
+          ] },
+          { "name": "ticks", "type": "box", "size": [0.022, 0.05, 0.012], "at": [0, 0.24, 0.046], "radial": { "count": 12, "axis": "z" }, "slot": "lit.vault" }
+        ] }
+      ] }
+    ] },
+    { "name": "jambs", "type": "box", "size": [0.05, 2.25, 0.5], "at": [0.975, 1.125, 0], "slot": "steel.edge", "mirror": "x" },
+    { "name": "lintel", "type": "box", "size": [2, 0.06, 0.5], "at": [0, 2.28, 0], "slot": "steel.edge" },
+    { "name": "sill", "type": "box", "size": [1.9, 0.02, 0.5], "at": [0, 0.01, 0], "slot": "metal.dark" },
+    { "name": "header", "type": "box", "size": [2, 0.49, 0.125], "at": [0, 2.555, 0], "slot": "wall.face" },
+    { "name": "header-cap", "type": "box", "size": [2, 0.02, 0.125], "at": [0, 2.79, 0], "slot": "wall.cap" },
+    { "name": "badge", "type": "decal", "size": [1.6, 0.04], "at": [0, 0.006, 0.355], "rot": [-90, 0, 0], "slot": "sig.locked", "mirror": "z" },
+    { "name": "status-bar", "type": "box", "size": [1.9, 0.015, 0.15], "at": [0, 2.3175, 0.16], "slot": "lit.vault", "bevel": 0, "mirror": "z" }
+  ],
+  "signal": "locked",
+  "materialStates": { "unlocked": { "lit.vault": "lit.exit", "sig.locked": "sig.use" }, "open": { "lit.vault": "lit.exit", "sig.locked": "sig.use" } }
+}

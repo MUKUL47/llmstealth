@@ -1,0 +1,25 @@
+{
+  "$schema": "../schema/style.schema.json",
+  "styleVersion": 1,
+  "name": "detailed-smooth",
+  "description": "High-detail props for close or rotating cameras: smooth shading on round parts with hard edges kept above 40 degrees, thin bevels, satin finish.",
+  "segments": 8,
+  "bevel": 0.004,
+  "decalOffset": 0.0004,
+  "roughness": 0.7,
+  "metallic": 0,
+  "shading": "smooth",
+  "creaseDeg": 40,
+  "shade": {
+    "gradient": [0.58, 0.9],
+    "shadeTint": [0.88, 0.93, 1.0],
+    "lightTint": [1.0, 0.97, 0.9],
+    "contact": 0.55,
+    "contactReach": 0.18,
+    "touch": 0.85,
+    "touchReach": 0.004,
+    "jitter": 0.06,
+    "edge": 1.12
+  },
+  "budgets": { "hero": 20000 }
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "crate.small",
+  "label": "Small wooden crate with corner posts and battens",
+  "tags": ["furniture", "cover", "storage", "low"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "prop",
+  "snap": { "grid": 1, "pivot": "tile" },
+  "footprint": { "w": 0.7, "d": 0.7, "h": 0.6 },
+  "budget": { "triangles": 400 },
+  "parts": [
+    { "name": "body", "type": "box", "size": [0.6, 0.56, 0.6], "at": [0, 0.29, 0], "slot": "wood" },
+    { "name": "posts", "type": "box", "size": [0.07, 0.6, 0.07], "at": [-0.3, 0.3, -0.3], "slot": "wood.edge", "repeat": { "count": 2, "step": [0, 0, 0.6] }, "mirror": "x" },
+    { "name": "battens-z", "type": "box", "size": [0.54, 0.07, 0.03], "at": [0, 0.06, 0.31], "slot": "wood.edge", "repeat": { "count": 2, "step": [0, 0.48, 0] }, "mirror": "z" },
+    { "name": "battens-x", "type": "box", "size": [0.03, 0.07, 0.54], "at": [0.31, 0.06, 0], "slot": "wood.edge", "repeat": { "count": 2, "step": [0, 0.48, 0] }, "mirror": "x" },
+    { "name": "brace", "type": "box", "size": [0.03, 0.66, 0.06], "at": [0, 0.29, 0.31], "slot": "wood.edge", "rot": [0, 0, 52], "mirror": "z" },
+    { "name": "lid-gaps", "type": "decal", "size": [0.6, 0.01], "at": [0, 0.571, -0.1], "slot": "wood.grain", "rot": [-90, 0, 0], "repeat": { "count": 2, "step": [0, 0, 0.2] } },
+    { "name": "stencil", "type": "decal", "size": [0.2, 0.08], "at": [0.12, 0.42, 0.301], "slot": "cardboard.edge" }
+  ]
+}

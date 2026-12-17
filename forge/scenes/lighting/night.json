@@ -1,0 +1,3 @@
+{
+  "retired": "2026-12-17, art round 3 (A3-5): merged into lights/night.json, the one night preset. Scenes read lights/<preset>.json; this file is kept only because deletes are not allowed in that round."
+}

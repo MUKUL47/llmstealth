@@ -1,0 +1,907 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "asset-forge/manifest.schema.json",
+  "title": "asset-forge output manifest",
+  "description": "Engine-neutral index of out/. Games map their own ids to these entries.",
+  "type": "object",
+  "required": [
+    "manifestVersion",
+    "conventions",
+    "assets"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "manifestVersion": {
+      "description": "2: every forge key in glTF extras lives under extras.forge (was plain extras.pivot, extras.socket, extras.slot, extras.id).",
+      "const": 2
+    },
+    "conventions": {
+      "type": "object",
+      "required": [
+        "format",
+        "units",
+        "up",
+        "front",
+        "origin",
+        "handedness",
+        "metresPerTile"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "const": "glTF 2.0 binary (.glb), core features only"
+        },
+        "units": {
+          "const": "metres"
+        },
+        "up": {
+          "const": "+Y"
+        },
+        "front": {
+          "const": "+Z"
+        },
+        "origin": {
+          "const": "footprint floor centre"
+        },
+        "handedness": {
+          "const": "right"
+        },
+        "metresPerTile": {
+          "const": 1,
+          "description": "One game tile is this many metres; every asset's snap.grid equals it (validate/speed-band.test.mjs)."
+        },
+        "floorTop": {
+          "type": "number",
+          "description": "World height of the walkable floor surface. Floor kit slabs sit below it; everything else stands on it."
+        },
+        "decalLift": {
+          "type": "number",
+          "description": "Floor decals and floor effects lift at least this far (m) above floorTop."
+        }
+      }
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "file",
+          "footprint",
+          "bounds",
+          "triangles",
+          "sockets",
+          "palette",
+          "materials",
+          "tags",
+          "sha256"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "class": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "variantOf": {
+            "type": "string",
+            "description": "Base asset id; this file is that asset in another state."
+          },
+          "file": {
+            "type": "string",
+            "pattern": "\\.glb$"
+          },
+          "footprint": {
+            "type": "object",
+            "required": [
+              "w",
+              "d",
+              "h"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "w": {
+                "type": "number"
+              },
+              "d": {
+                "type": "number"
+              },
+              "h": {
+                "type": "number"
+              }
+            }
+          },
+          "bounds": {
+            "type": "object",
+            "required": [
+              "min",
+              "max"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "min": {
+                "$ref": "#/$defs/vec3"
+              },
+              "max": {
+                "$ref": "#/$defs/vec3"
+              }
+            }
+          },
+          "triangles": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "snap": {
+            "type": "object"
+          },
+          "nodes": {
+            "type": "array",
+            "description": "Pivot nodes (movable parts) at rest, in the parent node space.",
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "translation",
+                "rotation"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "parent": {
+                  "type": "string"
+                },
+                "translation": {
+                  "$ref": "#/$defs/vec3"
+                },
+                "rotation": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 4,
+                  "maxItems": 4
+                },
+                "scale": {
+                  "$ref": "#/$defs/vec3"
+                }
+              }
+            }
+          },
+          "states": {
+            "type": "object",
+            "description": "State name -> pivot node name -> local transform. Tween or snap between them.",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "required": [
+                  "translation",
+                  "rotation"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "translation": {
+                    "$ref": "#/$defs/vec3"
+                  },
+                  "rotation": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 4,
+                    "maxItems": 4
+                  },
+                  "scale": {
+                    "$ref": "#/$defs/vec3"
+                  }
+                }
+              }
+            }
+          },
+          "sockets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "node",
+                "translation",
+                "rotation"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "node": {
+                  "type": "string",
+                  "description": "glTF node name holding this transform."
+                },
+                "translation": {
+                  "$ref": "#/$defs/vec3"
+                },
+                "rotation": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 4,
+                  "maxItems": 4,
+                  "description": "Quaternion x, y, z, w."
+                },
+                "note": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "palette": {
+            "type": "string"
+          },
+          "materials": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "glTF material names, one per palette slot used."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "specVersion": {
+            "type": "integer"
+          },
+          "inputs": {
+            "type": "object",
+            "description": "sha256 of the parsed spec, palette and style (sorted keys): tells a game which input changed.",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "engine": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "signal": {
+            "enum": [
+              "objective",
+              "key",
+              "switch",
+              "lure",
+              "doc",
+              "hide",
+              "use",
+              "locked",
+              "exit"
+            ],
+            "description": "Interactable class; the material sig_<signal> carries its hue on a top-visible face."
+          },
+          "cut": {
+            "type": "object",
+            "required": [
+              "at",
+              "nodes"
+            ],
+            "additionalProperties": false,
+            "description": "Cut-away: hide these nodes to show the asset cut at height `at` (m). Nothing outside them rises above `at` in the rest pose, except parts kept on the stub (cap decals, at most a few mm).",
+            "properties": {
+              "at": {
+                "type": "number"
+              },
+              "nodes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "stub": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Palette slots still drawn when every cut node is hidden."
+              },
+              "cap": {
+                "type": "string",
+                "description": "Palette slot of the stub caps: wall.cap on walls (the coping tone); \"own\" elsewhere (each cap in its solid's slot, shaded darker)."
+              },
+              "low": {
+                "type": "object",
+                "required": [
+                  "at",
+                  "nodes"
+                ],
+                "additionalProperties": false,
+                "description": "Walls-down band: hide these nodes (children of `nodes`) to show the asset at height `at`.",
+                "properties": {
+                  "at": {
+                    "type": "number"
+                  },
+                  "nodes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "iso": {
+            "type": "object",
+            "required": [
+              "hide"
+            ],
+            "additionalProperties": false,
+            "description": "Hints for a top-down or isometric view.",
+            "properties": {
+              "hide": {
+                "type": "boolean",
+                "description": "Leave the asset out of the iso view (ceiling pieces)."
+              },
+              "standIn": {
+                "type": "string",
+                "description": "VFX id (out/vfx-manifest.json) to draw on the floor instead."
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          },
+          "materialStates": {
+            "type": "object",
+            "description": "State -> glTF material name -> the material to show in that state (linear factors, as in the file).",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "required": [
+                  "slot",
+                  "baseColor",
+                  "metallic",
+                  "roughness"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "slot": {
+                    "type": "string"
+                  },
+                  "baseColor": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  "emissive": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  "metallic": {
+                    "type": "number"
+                  },
+                  "roughness": {
+                    "type": "number"
+                  }
+                }
+              }
+            }
+          },
+          "proxy": {
+            "type": "object",
+            "required": [
+              "id",
+              "use"
+            ],
+            "additionalProperties": false,
+            "description": "Lighter asset to draw instead in a given view (hi-poly heroes at play zoom).",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "use": {
+                "enum": [
+                  "play"
+                ]
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "characters": {
+      "type": "array",
+      "description": "Rigged characters built by backends/blender (schema/character.schema.json): one skinned mesh bound rigidly to the shared rig, plus sockets. Clips live in the rig's animation library.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "file",
+          "node",
+          "kind",
+          "rig",
+          "animations",
+          "clips",
+          "bones",
+          "footprint",
+          "bounds",
+          "triangles",
+          "sockets",
+          "palette",
+          "materials",
+          "slots",
+          "tags",
+          "backend",
+          "generator",
+          "sha256",
+          "structureHash"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "file": {
+            "type": "string",
+            "pattern": "\\.glb$"
+          },
+          "node": {
+            "type": "string",
+            "description": "Name of the skinned mesh node, a scene root (the id without dots, plus _mesh). The glTF scene is named after the id without dots."
+          },
+          "kind": {
+            "const": "character"
+          },
+          "rig": {
+            "type": "string"
+          },
+          "animations": {
+            "type": "string",
+            "description": "File of the rig's animation library."
+          },
+          "clips": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Library clips this character uses."
+          },
+          "bones": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "footprint": {
+            "type": "object",
+            "required": [
+              "w",
+              "d",
+              "h"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "w": {
+                "type": "number"
+              },
+              "d": {
+                "type": "number"
+              },
+              "h": {
+                "type": "number"
+              }
+            }
+          },
+          "bounds": {
+            "type": "object",
+            "required": [
+              "min",
+              "max"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "min": {
+                "$ref": "#/$defs/vec3"
+              },
+              "max": {
+                "$ref": "#/$defs/vec3"
+              }
+            },
+            "description": "Rest (T) pose."
+          },
+          "triangles": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "sockets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "node",
+                "bone",
+                "translation",
+                "rotation"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "node": {
+                  "type": "string"
+                },
+                "bone": {
+                  "type": "string",
+                  "description": "Joint the socket node is a child of."
+                },
+                "translation": {
+                  "$ref": "#/$defs/vec3",
+                  "description": "Relative to the joint, rest pose."
+                },
+                "rotation": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 4,
+                  "maxItems": 4
+                },
+                "note": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "palette": {
+            "type": "string"
+          },
+          "materials": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "glTF material names: the palette slots with dots turned into underscores."
+          },
+          "slots": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Palette slot of each material, same order."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "backend": {
+            "const": "blender"
+          },
+          "generator": {
+            "type": "string",
+            "description": "glTF asset.generator of the file (the Blender exporter version)."
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "structureHash": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "sha256 of the engine-visible structure with floats rounded to 1e-5 (engine/character.mjs structureHash)."
+          },
+          "provenance": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/provenance"
+            }
+          },
+          "locomotion": {
+            "type": "object",
+            "description": "Turning, path and idle rules shared by every gait of this character (copied from targets/<game>-characters.json `locomotion`): turn rates, stepping-turn clips, corner fillet radius, eased start/stop times, role idle overlays.",
+            "additionalProperties": true
+          },
+          "gaze": {
+            "type": "string",
+            "description": "Socket the view cone hangs on (head bone, between the eyes). Keep only its yaw."
+          }
+        }
+      }
+    },
+    "animationLibraries": {
+      "type": "array",
+      "description": "One glb per rig holding the skeleton and every clip for it (one glTF animation per clip). Engines bind the clips to any character on that rig by joint name.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rig",
+          "file",
+          "bones",
+          "clips",
+          "backend",
+          "generator",
+          "sha256",
+          "structureHash"
+        ],
+        "properties": {
+          "rig": {
+            "type": "string"
+          },
+          "file": {
+            "type": "string",
+            "pattern": "\\.glb$"
+          },
+          "humanoid": {
+            "type": "string"
+          },
+          "bones": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "clips": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "frames",
+                "fps",
+                "duration",
+                "loop",
+                "layer",
+                "speed"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "glTF animation name."
+                },
+                "label": {
+                  "type": "string"
+                },
+                "frames": {
+                  "type": "integer"
+                },
+                "fps": {
+                  "type": "number"
+                },
+                "duration": {
+                  "type": "number",
+                  "description": "Seconds; frames / fps."
+                },
+                "loop": {
+                  "type": "boolean"
+                },
+                "layer": {
+                  "enum": [
+                    "base",
+                    "overlay"
+                  ]
+                },
+                "hands": {
+                  "type": "object",
+                  "description": "Hand pose per side while the clip plays (rig `hands.poses`). Rig humanoid-v2 keys it into the clip's finger joints, so engines need do nothing; humanoid-v1 used morphs hand{L,R}_<pose>.",
+                  "additionalProperties": false,
+                  "properties": {
+                    "left": {
+                      "type": "string"
+                    },
+                    "right": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "mask": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "overlay: the only bones it drives; drop these bones from the base clip while it plays."
+                },
+                "speed": {
+                  "type": "number",
+                  "description": "In-place clip: move the entity along +Z at this many m/s while it plays."
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                },
+                "rootMotion": {
+                  "enum": [
+                    "in-place",
+                    "root"
+                  ],
+                  "description": "root: the clip moves the root bone itself (a one-shot such as a fall); the engine applies or bakes it."
+                },
+                "delta": {
+                  "$ref": "#/$defs/vec3",
+                  "description": "rootMotion root: root travel from the first to the last frame, metres."
+                },
+                "contacts": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "description": "Looping gait: frames where each foot's heel lands (start of each planted run). A stop that eases out of the gait ends on the next one, both feet down.",
+                  "properties": {
+                    "left": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer"
+                      }
+                    },
+                    "right": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer"
+                      }
+                    }
+                  }
+                },
+                "turn": {
+                  "type": "number",
+                  "description": "Root-motion turn clip: degrees the root yaws from the first to the last frame (positive toward +X, the character's left). Add it to the entity's facing when the clip ends."
+                },
+                "events": {
+                  "type": "array",
+                  "description": "Named frames a game acts on (an impact, a grab, the frame to start this clip from a gait). Extra keys say what to do; engines may ignore them.",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "frame"
+                    ],
+                    "additionalProperties": true,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]*$"
+                      },
+                      "frame": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "note": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "prop": {
+                  "type": "object",
+                  "required": [
+                    "asset",
+                    "socket"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A prop the clip needs in a hand: attach the asset's origin to the character's socket while the clip plays.",
+                  "properties": {
+                    "asset": {
+                      "type": "string"
+                    },
+                    "socket": {
+                      "type": "string"
+                    },
+                    "note": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "backend": {
+            "const": "blender"
+          },
+          "generator": {
+            "type": "string",
+            "description": "glTF asset.generator of the file (the Blender exporter version)."
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "structureHash": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "sha256 of the engine-visible structure with floats rounded to 1e-5 (engine/character.mjs structureHash)."
+          },
+          "imported": {
+            "type": "boolean",
+            "description": "Retargeted clips from free libraries (tools/retarget-library.mjs), names prefixed imp_; not the rig's main library."
+          },
+          "provenance": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Third-party libraries in this file (engine/provenance.mjs LIBRARIES ids)."
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "vec3": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "provenance": {
+      "type": "object",
+      "required": [
+        "origin"
+      ],
+      "additionalProperties": false,
+      "description": "Where the content came from. forge: made here. third-party: a free library (engine/provenance.mjs LIBRARIES); out/CREDITS.md lists them.",
+      "properties": {
+        "origin": {
+          "enum": [
+            "forge",
+            "third-party"
+          ]
+        },
+        "library": {
+          "type": "string"
+        },
+        "spdx": {
+          "type": "string",
+          "description": "SPDX licence id, or LicenseRef-* for terms with no SPDX id."
+        },
+        "file": {
+          "type": "string",
+          "description": "Source file, relative to the forge root."
+        },
+        "sha256": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "take": {
+          "type": "string",
+          "description": "Clip, take or mesh names inside the source."
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

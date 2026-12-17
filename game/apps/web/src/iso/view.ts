@@ -40,6 +40,10 @@ export class IsoView {
     this.set(!this.wanted);
   }
 
+  cycleQuality(): void {
+    this.r?.cycleQuality();
+  }
+
   setArt(art: ArtPack): void {
     this.r?.setArt(art);
   }

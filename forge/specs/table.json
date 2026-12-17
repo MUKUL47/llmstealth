@@ -1,0 +1,26 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "table",
+  "label": "Table, 2 x 1: rounded wood slab on four legs with a glass jug",
+  "tags": ["furniture", "cover", "low"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "prop",
+  "snap": { "grid": 1, "pivot": "tile" },
+  "footprint": { "w": 2, "d": 1, "h": 1 },
+  "budget": { "triangles": 500 },
+  "sockets": [
+    { "name": "top", "at": [0, 0.76, 0], "facing": "+y" },
+    { "name": "scatter_1", "at": [-0.5, 0.76, 0], "facing": "+y", "note": "Set-dressing scatter slot: a scene may put one small dress.* item here (seeded pick)." },
+    { "name": "scatter_2", "at": [0.5, 0.76, 0.1], "facing": "+y", "note": "Set-dressing scatter slot: a scene may put one small dress.* item here (seeded pick)." }
+  ],
+  "parts": [
+    { "name": "slab", "type": "bevelBox", "size": [1.9, 0.05, 0.9], "bevel": 0.02, "at": [0, 0.735, 0], "slot": "wood", "bevelSegments": 2 },
+    { "name": "grain", "type": "decal", "size": [1.6, 0.012], "at": [0, 0.761, -0.15], "slot": "wood.grain", "rot": [-90, 0, 0], "repeat": { "count": 2, "step": [0, 0, 0.3] } },
+    { "name": "legs", "type": "bevelBox", "size": [0.06, 0.71, 0.06], "bevel": 0.008, "at": [-0.85, 0.355, -0.37], "slot": "wood.edge", "repeat": { "count": 2, "step": [0, 0, 0.74] }, "mirror": "x" },
+    { "name": "apron", "type": "box", "size": [1.6, 0.08, 0.02], "at": [0, 0.67, -0.37], "slot": "wood", "mirror": "z" },
+    { "name": "jug", "type": "lathe", "profile": [[0, 0.76], [0.06, 0.76], [0.07, 0.86], [0.05, 0.93], [0.055, 0.96], [0, 0.96]], "at": [0.4, 0, 0.1], "slot": "glass", "segments": 8 },
+    { "name": "jug-handle", "type": "box", "size": [0.015, 0.1, 0.04], "at": [0.48, 0.87, 0.1], "slot": "glass.edge" }
+  ]
+}

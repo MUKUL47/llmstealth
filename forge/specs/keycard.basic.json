@@ -1,0 +1,20 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "keycard.basic",
+  "label": "Keycard (pick-up): white card with a stripe and chip; about 2x life size for the game camera",
+  "tags": ["item", "pickup", "tech", "access", "interactive"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "item",
+  "snap": { "grid": 1, "pivot": "tile" },
+  "footprint": { "w": 0.22, "d": 0.15, "h": 0.025 },
+  "budget": { "triangles": 100 },
+  "signal": "key",
+  "parts": [
+    { "name": "card", "type": "bevelBox", "size": [0.2, 0.02, 0.13], "bevel": 0.004, "at": [0, 0.01, 0], "slot": "plastic.light.edge" },
+    { "name": "stripe", "type": "decal", "size": [0.2, 0.025], "at": [0, 0.0205, -0.04], "slot": "sig.key", "rot": [-90, 0, 0] },
+    { "name": "chip", "type": "decal", "size": [0.035, 0.03], "at": [-0.06, 0.0205, 0.02], "slot": "brass", "rot": [-90, 0, 0] },
+    { "name": "photo", "type": "decal", "size": [0.04, 0.05], "at": [0.06, 0.0205, 0.025], "slot": "plastic.dark", "rot": [-90, 0, 0] }
+  ]
+}

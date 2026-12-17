@@ -2921,7 +2921,9 @@ if (q.get("view") === "iso") iso.set(true);
 window.addEventListener("keydown", (e) => {
   if (e.code !== "F3" || shell.isOpen) return;
   e.preventDefault();
-  iso.toggle();
+  // Shift+F3 switches the iso view between high and low quality.
+  if (e.shiftKey) iso.cycleQuality();
+  else iso.toggle();
 });
 function worldToScreen(cam: Parameters<typeof worldToScreen2d>[0], vp: Parameters<typeof worldToScreen2d>[1], p: { x: number; y: number }): { x: number; y: number } {
   return iso.active ? iso.toScreen(p) : worldToScreen2d(cam, vp, p);

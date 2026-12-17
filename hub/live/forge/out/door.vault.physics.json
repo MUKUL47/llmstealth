@@ -1,0 +1,167 @@
+{
+ "id": "door.vault",
+ "units": "metres",
+ "vocabulary": "OMI_physics_shape",
+ "shapes": [
+  {
+   "node": "root",
+   "shape": "box",
+   "size": [
+    2,
+    0.3,
+    0.75
+   ],
+   "translation": [
+    0,
+    0.15,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "slab",
+   "shape": "box",
+   "size": [
+    1.86,
+    0.28,
+    0.482
+   ],
+   "translation": [
+    0.93,
+    0.16,
+    0.016
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "wheel_upper_low",
+   "shape": "box",
+   "size": [
+    0.45,
+    0.45,
+    0.145
+   ],
+   "translation": [
+    0,
+    0,
+    0.0725
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "pointer_upper_low",
+   "shape": "box",
+   "size": [
+    0.03,
+    0.13,
+    0.01
+   ],
+   "translation": [
+    0,
+    0.1,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "slab_upper",
+   "shape": "box",
+   "size": [
+    2,
+    0.6,
+    0.48
+   ],
+   "translation": [
+    0.93,
+    0.6,
+    0.015
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "slab_upper_low",
+   "shape": "box",
+   "size": [
+    2,
+    1.32,
+    0.59
+   ],
+   "translation": [
+    0.93,
+    1.56,
+    0.07
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "upper",
+   "shape": "box",
+   "size": [
+    2,
+    0.6,
+    0.5
+   ],
+   "translation": [
+    0,
+    0.6,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "upper_low",
+   "shape": "box",
+   "size": [
+    2,
+    1.9,
+    0.5
+   ],
+   "translation": [
+    0,
+    1.85,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ ]
+}

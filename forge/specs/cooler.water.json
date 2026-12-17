@@ -1,0 +1,22 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "cooler.water",
+  "label": "Water cooler: off-white cabinet with a glass bottle on top. Hero: a big bright water bottle and a cup stack.",
+  "tags": ["furniture", "office", "low"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "prop",
+  "snap": { "grid": 1, "pivot": "tile" },
+  "footprint": { "w": 0.46, "d": 0.46, "h": 1.1 },
+  "budget": { "triangles": 400 },
+  "parts": [
+    { "name": "cabinet", "type": "bevelBox", "size": [0.34, 0.82, 0.34], "bevel": 0.02, "at": [0, 0.41, 0], "slot": "plastic.light" },
+    { "name": "recess", "type": "decal", "size": [0.2, 0.16], "at": [0, 0.66, 0.171], "slot": "plastic.light.dark" },
+    { "name": "taps", "type": "box", "size": [0.03, 0.05, 0.04], "at": [-0.04, 0.7, 0.19], "slot": "lamp.rear", "repeat": { "count": 2, "step": [0.08, 0, 0] } },
+    { "name": "tray", "type": "box", "size": [0.18, 0.02, 0.06], "at": [0, 0.6, 0.2], "slot": "plastic.light.dark" },
+    { "name": "bottle", "type": "lathe", "profile": [[0, 0.82], [0.05, 0.82], [0.05, 0.86], [0.15, 0.91], [0.15, 1.05], [0.12, 1.09], [0, 1.09]], "at": [0, 0, 0], "slot": "glass.edge", "segments": 10 },
+    { "name": "collar", "type": "cylinder", "radius": 0.09, "height": 0.03, "at": [0, 0.835, 0], "slot": "plastic.light.edge", "segments": 10 },
+    { "name": "cups", "type": "cylinder", "radius": 0.035, "height": 0.12, "segments": 8, "at": [0.195, 0.66, 0.1], "slot": "paper" }
+  ]
+}

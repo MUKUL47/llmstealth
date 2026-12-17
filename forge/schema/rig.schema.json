@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "asset-forge/rig.schema.json",
+  "title": "asset-forge rig",
+  "description": "A shared skeleton. Bones are listed parents first. The rest pose is the reference pose (a T-pose for humanoids). Joint rest rotations are identity: a bone's local axes are the model axes (+Y up, +Z front) in the rest pose, so clip rotations mean the same thing on every bone. Units: metres.",
+  "type": "object",
+  "required": [
+    "rigVersion",
+    "name",
+    "height",
+    "bones"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "rigVersion": {
+      "enum": [
+        1,
+        2
+      ],
+      "description": "2: humanoid-v2 adds shoulders, finger joints with `curl` axes and `hands` poses."
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "description": {
+      "type": "string"
+    },
+    "height": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "Standing height in the rest pose, metres."
+    },
+    "humanoid": {
+      "const": "vrm-1.0",
+      "description": "Bone names follow this humanoid standard, so engines can map them without a hand-made table. Bones outside it (root) are extra."
+    },
+    "footContacts": {
+      "type": "object",
+      "required": [
+        "heel",
+        "toe"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "heel": {
+          "$ref": "#/$defs/vec3"
+        },
+        "toe": {
+          "$ref": "#/$defs/vec3"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "bones": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "parent",
+          "head",
+          "tail"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_]*$"
+          },
+          "parent": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "head": {
+            "$ref": "#/$defs/vec3",
+            "description": "Joint position in the rest pose, model space."
+          },
+          "tail": {
+            "$ref": "#/$defs/vec3",
+            "description": "Where the bone points, for display only. It does not change the joint's frame."
+          },
+          "curl": {
+            "$ref": "#/$defs/vec3",
+            "description": "Finger joints: unit axis (model space, rest) the joint turns about to close towards the palm. Hand poses turn it by the pose's angle."
+          }
+        }
+      }
+    },
+    "hands": {
+      "type": "object",
+      "required": [
+        "default",
+        "poses"
+      ],
+      "additionalProperties": false,
+      "description": "Hand poses as finger-joint angles about each joint's `curl` axis. Clips name a pose per side (`hands`); libraries key every finger joint from it, so the pose travels to every engine as ordinary bone rotations.",
+      "properties": {
+        "default": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "poses": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "thumb": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": -30,
+                  "maximum": 130
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "index": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": -30,
+                  "maximum": 130
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "middle": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": -30,
+                  "maximum": 130
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "ring": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": -30,
+                  "maximum": 130
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "little": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": -30,
+                  "maximum": 130
+                },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        },
+        "grip": {
+          "$ref": "#/$defs/vec3",
+          "description": "Left hand grip point in the hand bone's rest frame (mirror x for the right)."
+        }
+      }
+    }
+  },
+  "$defs": {
+    "vec3": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "../schema/lights.schema.json",
+  "lightsVersion": 1,
+  "name": "night",
+  "description": "The game's night: cool dim ambient, a weak moon, warm pools from the lamps. Unlit floor reads about a third of a pool-lit floor (art direction). Lamps and torches are not listed here: each effect ships its own light in out/vfx-manifest.json runtime.light (candela), and lamp.ceiling draws pool.light.warm through iso.standIn.",
+  "units": { "point": "candela", "spot": "candela", "directional": "lux", "hemisphere": "lux", "emissiveScale": "multiplier on glTF emissiveFactor" },
+  "background": "#0b0e14",
+  "toneMapping": "aces-filmic",
+  "exposure": 1.0,
+  "emissiveScale": 1.0,
+  "hemisphere": { "sky": "#8fa6c8", "ground": "#151a22", "intensity": 0.55 },
+  "directional": [
+    { "name": "moon", "color": "#9fb6ff", "intensity": 0.5, "direction": [10, -22, -14], "shadows": false }
+  ],
+  "shadows": { "point": true, "mapSize": 512 }
+}

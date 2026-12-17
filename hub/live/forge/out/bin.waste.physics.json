@@ -1,0 +1,27 @@
+{
+ "id": "bin.waste",
+ "units": "metres",
+ "vocabulary": "OMI_physics_shape",
+ "shapes": [
+  {
+   "node": "root",
+   "shape": "box",
+   "size": [
+    0.4,
+    0.49098,
+    0.41021
+   ],
+   "translation": [
+    0,
+    0.24549,
+    0.01489
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ ]
+}

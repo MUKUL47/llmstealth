@@ -1,151 +1,384 @@
 [
- {
-  "title": "Dead Hours: top-down vs isometric (2026-12-17)",
-  "items": [
-   {
-    "file": "dh-today.png",
-    "label": "Today: current top-down view (photo mode, F2)"
-   },
-   {
-    "file": "dh-iso-2d.png",
-    "label": "Fake isometric: same map on a 2D canvas, simple wall heights, game colours"
-   },
-   {
-    "file": "dh-iso-3d.png",
-    "label": "Fixed-camera 3D: Three.js low-poly boxes, orthographic 35°, walls cut low near camera"
-   }
-  ]
- },
- {
-  "title": "Current direction (2026-12-16)",
-  "items": [
-   {
-    "file": "art-map-start.png",
-    "label": "Big map, camera on player (art slice 2)"
-   },
-   {
-    "file": "art-map-moved.png",
-    "label": "After walking, camera followed"
-   },
-   {
-    "file": "ui-hud-720p.png",
-    "label": "HUD mockup"
-   },
-   {
-    "file": "ui-results-720p.png",
-    "label": "Results mockup"
-   }
-  ]
- },
- {
-  "title": "Top-down art directions (2026-12-15)",
-  "items": [
-   {
-    "file": "01-flat.png",
-    "label": "Flat floor plan"
-   },
-   {
-    "file": "02-blueprint.png",
-    "label": "Blueprint"
-   },
-   {
-    "file": "03-noir-neon.png",
-    "label": "Noir neon"
-   },
-   {
-    "file": "04-paper-sketch.png",
-    "label": "Paper sketch"
-   },
-   {
-    "file": "05-pixel.png",
-    "label": "Pixel"
-   },
-   {
-    "file": "06-three-quarter.png",
-    "label": "Three-quarter"
-   },
-   {
-    "file": "07-isometric-2d.png",
-    "label": "Isometric 2D"
-   },
-   {
-    "file": "08-monochrome-ink.png",
-    "label": "Monochrome ink"
-   },
-   {
-    "file": "09-tactical-hud.png",
-    "label": "Tactical HUD"
-   }
-  ]
- },
- {
-  "title": "First-person directions (2026-12-15)",
-  "items": [
-   {
-    "file": "fpv-01-flat-lowpoly.png",
-    "label": "Flat low-poly"
-   },
-   {
-    "file": "fpv-02-blueprint.png",
-    "label": "Blueprint"
-   },
-   {
-    "file": "fpv-03-noir-neon.png",
-    "label": "Noir neon"
-   },
-   {
-    "file": "fpv-04-paper-sketch.png",
-    "label": "Paper sketch"
-   },
-   {
-    "file": "fpv-05-pixel.png",
-    "label": "Pixel"
-   },
-   {
-    "file": "fpv-06-monochrome-ink.png",
-    "label": "Monochrome ink"
-   },
-   {
-    "file": "fpv-07-tactical-hud.png",
-    "label": "Tactical HUD"
-   },
-   {
-    "file": "fpv-08-hybrid-minimap.png",
-    "label": "Hybrid with minimap"
-   }
-  ]
- },
- {
-  "title": "Asset and consistency tests (2026-12-16)",
-  "items": [
-   {
-    "file": "kenney-showcase.png",
-    "label": "Kenney assets, rejected: mixed camera and style"
-   },
-   {
-    "file": "A-flat-symbols.png",
-    "label": "A: flat plan symbols"
-   },
-   {
-    "file": "B-3d-one-camera.png",
-    "label": "B: all 3D, one camera"
-   },
-   {
-    "file": "C-illustrated.png",
-    "label": "C: illustrated"
-   },
-   {
-    "file": "sheet.png",
-    "label": "Six character concepts"
-   },
-   {
-    "file": "night.png",
-    "label": "Neon hint with figures, rejected"
-   },
-   {
-    "file": "caught.png",
-    "label": "Neon with circles, current (too strong)"
-   }
-  ]
- }
+  {
+    "title": "Playable isometric view + asset-forge first props (2026-12-17)",
+    "items": [
+      {
+        "file": "iso-play-c1-l3.png",
+        "label": "Records Vault in the playable iso view (demo: add &view=iso, or press F3 in game)"
+      },
+      {
+        "file": "iso-play-c1-l2.png",
+        "label": "Dead Hours in the playable iso view: same sim, same HUD"
+      },
+      {
+        "file": "forge-door.vault.png",
+        "label": "asset-forge: vault door from a JSON spec (724 tris); pink dots are sockets"
+      },
+      {
+        "file": "forge-locker.taped.png",
+        "label": "asset-forge: Haskett's taped locker 14 (204 tris)"
+      },
+      {
+        "file": "forge-vehicle.van.png",
+        "label": "asset-forge: the van (346 tris)"
+      },
+      {
+        "file": "forge-server.rack.hi.png",
+        "label": "asset-forge high-poly: server rack (19,468 tris)"
+      },
+      {
+        "file": "forge-chair.office.hi.png",
+        "label": "asset-forge high-poly: office chair (18,380 tris)"
+      },
+      {
+        "file": "forge-vfx-sheet.png",
+        "label": "asset-forge VFX: 13 effects as glTF + engine-neutral params (view cone, torch beam, footprints, sound ring, markers, exit glow, alarm beacon…)"
+      },
+      {
+        "file": "forge-props-sheet.png",
+        "label": "asset-forge: 69 assets covering all 4 levels (44 props, 23 room-kit pieces, 2 hi-poly) — doors/lockers/vault open via pivot states"
+      },
+      {
+        "file": "iso-v2-c1-l3.png",
+        "label": "Isometric v2, Records Vault: before / after the lighting pass (SSAO, bloom, glowing lamps, floor tiles, door frames, forge models)"
+      },
+      {
+        "file": "iso-v2-c1-l2.png",
+        "label": "Isometric v2, Dead Hours: before / after"
+      },
+      {
+        "file": "forge-guard-poses.png",
+        "label": "asset-forge first character: guard.basic built in Blender — VRM T-pose rig, 1,314 tris, walk/sneak/jog/run/crouch/idle/look-around + torch overlay, 0 mm foot slide"
+      },
+      {
+        "file": "forge-characters-cc0.png",
+        "label": "asset-forge characters on the Quaternius CC0 base body (free tier): civilian, guard, old box guard (for comparison), player thief — ~4.2k tris each, same rig + clips"
+      },
+      {
+        "file": "forge-read-before.png",
+        "label": "Forge readability room, BEFORE art fix 1: bright walls, dark props vanish, hides look like racks"
+      },
+      {
+        "file": "forge-read-after.png",
+        "label": "Forge readability room, AFTER art fix 1: dark walls + light top band, lifted floors, signal badges, cut-away wall tops"
+      },
+      {
+        "file": "forge-civilian-polish.png",
+        "label": "Civilian after polish: smooth shading, ~9.8k tris, real shirt/trouser shells, skinned strap, rounded bag (compare: previous faceted version)"
+      },
+      {
+        "file": "forge-characters-polish.png",
+        "label": "Character line-up after polish pass"
+      },
+      {
+        "file": "forge-player-head-before.png",
+        "label": "Thief head BEFORE: rigid dome + green ring ('submarine diver')"
+      },
+      {
+        "file": "forge-player-head-after.png",
+        "label": "Thief head AFTER: soft cloth hood, face visible, cloth mask, thin green trim"
+      },
+      {
+        "file": "forge-scene-vault-night.png",
+        "label": "SCENE: Records Vault at night, game camera (guard patrol + torch, archivist, player by locker, lamps, cut walls, objective)"
+      },
+      {
+        "file": "forge-scene-vault-night-close.png",
+        "label": "SCENE: Records Vault at night, close orbit"
+      },
+      {
+        "file": "forge-r2-before-office-viewer-close.png",
+        "label": "Round 2 BEFORE: office"
+      },
+      {
+        "file": "forge-r2-after-office-viewer-close.png",
+        "label": "Round 2 AFTER (bevels, baked shading, wall trim, floor variation): office"
+      },
+      {
+        "file": "forge-r2-before-office-night-cut.png",
+        "label": "Round 2 BEFORE: office at night, cut walls"
+      },
+      {
+        "file": "forge-r2-after-office-night-cut.png",
+        "label": "Round 2 AFTER (bevels, baked shading, wall trim, floor variation): office at night, cut walls"
+      },
+      {
+        "file": "forge-r2-before-signals-cut.png",
+        "label": "Round 2 BEFORE: signals after cut"
+      },
+      {
+        "file": "forge-r2-after-signals-cut.png",
+        "label": "Round 2 AFTER (bevels, baked shading, wall trim, floor variation): signals after cut"
+      },
+      {
+        "file": "forge-r2c-before.png",
+        "label": "Characters round 2 BEFORE at game zoom"
+      },
+      {
+        "file": "forge-r2c-after.png",
+        "label": "Characters round 2 AFTER: role colours from above, slimmer, new sneak/run/guard walk, hands on strap/belt"
+      },
+      {
+        "file": "forge-r2c-faces.png",
+        "label": "Faces after round 2: real eyes restored"
+      },
+      {
+        "file": "forge-r3-props-sheet.png",
+        "label": "Round 3: all props in the new CHUNKY cartoon style"
+      },
+      {
+        "file": "forge-r3-before-office-viewer-close.png",
+        "label": "Round 3 BEFORE: office"
+      },
+      {
+        "file": "forge-r3-after-office-viewer-close.png",
+        "label": "Round 3 AFTER (chunky style, lighter floors, green-grey walls, new night light): office"
+      },
+      {
+        "file": "forge-r3-before-corridor-night.png",
+        "label": "Round 3 BEFORE: corridor at night"
+      },
+      {
+        "file": "forge-r3-after-corridor-night.png",
+        "label": "Round 3 AFTER (chunky style, lighter floors, green-grey walls, new night light): corridor at night"
+      },
+      {
+        "file": "forge-r3-before-doors-night.png",
+        "label": "Round 3 BEFORE: doors at night"
+      },
+      {
+        "file": "forge-r3-after-doors-night.png",
+        "label": "Round 3 AFTER (chunky style, lighter floors, green-grey walls, new night light): doors at night"
+      },
+      {
+        "file": "forge-r3c-lineup.png",
+        "label": "Round 3: CHUNKY characters line-up (rig v2 with shoulders + fingers)"
+      },
+      {
+        "file": "forge-r3c-after.png",
+        "label": "Round 3 chunky characters at game zoom, all gaits"
+      },
+      {
+        "file": "forge-r3c-faces.png",
+        "label": "Round 3 chunky faces (button eyes)"
+      },
+      {
+        "file": "forge-r3-scene.png",
+        "label": "Round 3 scene: chunky style, 2 shadow lights, merged statics (~350 draws, was ~4,900), cones clipped by walls, silhouettes behind walls"
+      },
+      {
+        "file": "forge-full.overview.png",
+        "label": "FULL MAP: the whole Records Vault (c1-l3), 36x26 tiles, 14 rooms, 380 placements, 3 guards on real patrols"
+      },
+      {
+        "file": "forge-full.png",
+        "label": "Full map at the game camera"
+      },
+      {
+        "file": "forge-full.close1.png",
+        "label": "Full map: vault and objective"
+      },
+      {
+        "file": "forge-full.close2.png",
+        "label": "Full map: the cage office"
+      },
+      {
+        "file": "forge-r4-c1l2-overview.png",
+        "label": "Round 4 critic: c1-l2 full level (art critic: 'looks like a real game level')"
+      },
+      {
+        "file": "forge-r4-rv-allcut.png",
+        "label": "Round 4 critic: Records Vault full level, all walls cut"
+      },
+      {
+        "file": "forge-r4-faces.png",
+        "label": "Round 4 critic: faces (beak nose, no mouth; being fixed)"
+      },
+      {
+        "file": "forge-r4-bodies.png",
+        "label": "Round 4 critic: bodies about 5.3 heads tall, not KayKit's 3 (being made chunkier)"
+      },
+      {
+        "file": "forge-r4-vs-kaykit-chars.png",
+        "label": "Round 4 visual critic: our characters vs KayKit (40% of KayKit)"
+      },
+      {
+        "file": "forge-r4-vs-kaykit-room.png",
+        "label": "Round 4 visual critic: our room vs KayKit (55%)"
+      },
+      {
+        "file": "forge_r4c_after.png",
+        "label": "Round 4 fix: chunkier characters (head 1.9x, mitten hands, about 4.7 heads tall)"
+      },
+      {
+        "file": "forge_r4c_faces.png",
+        "label": "Round 4 fix: faces with no beak, a round nose nub, a mouth line and brows"
+      },
+      {
+        "file": "forge_r4_clips.png",
+        "label": "Round 4 fix: 18 new simple clips (crouch, peek, hide, body pick-up and drop, strike, caught, listen, use high) plus 12 stop clips"
+      },
+      {
+        "file": "forge-r4-after-rv.png",
+        "label": "Round 4 final: walls down, role outlines, x-ray rims, baked AO, tinted cuts (Records Vault full, game camera)"
+      },
+      {
+        "file": "forge-r4-after-c1l2.png",
+        "label": "Round 4 final: c1-l2 full, with diagonal and curved walls now mapped"
+      },
+      {
+        "file": "forge-r4-after-desk.png",
+        "label": "Round 4 final: desk close-up with baked AO"
+      }
+    ]
+  },
+  {
+    "title": "Dead Hours: top-down vs isometric (2026-12-17)",
+    "items": [
+      {
+        "file": "dh-today.png",
+        "label": "Today: current top-down view (photo mode, F2)"
+      },
+      {
+        "file": "dh-iso-2d.png",
+        "label": "Fake isometric: same map on a 2D canvas, simple wall heights, game colours"
+      },
+      {
+        "file": "dh-iso-3d.png",
+        "label": "Fixed-camera 3D: Three.js low-poly boxes, orthographic 35°, walls cut low near camera"
+      }
+    ]
+  },
+  {
+    "title": "Current direction (2026-12-16)",
+    "items": [
+      {
+        "file": "art-map-start.png",
+        "label": "Big map, camera on player (art slice 2)"
+      },
+      {
+        "file": "art-map-moved.png",
+        "label": "After walking, camera followed"
+      },
+      {
+        "file": "ui-hud-720p.png",
+        "label": "HUD mockup"
+      },
+      {
+        "file": "ui-results-720p.png",
+        "label": "Results mockup"
+      }
+    ]
+  },
+  {
+    "title": "Top-down art directions (2026-12-15)",
+    "items": [
+      {
+        "file": "01-flat.png",
+        "label": "Flat floor plan"
+      },
+      {
+        "file": "02-blueprint.png",
+        "label": "Blueprint"
+      },
+      {
+        "file": "03-noir-neon.png",
+        "label": "Noir neon"
+      },
+      {
+        "file": "04-paper-sketch.png",
+        "label": "Paper sketch"
+      },
+      {
+        "file": "05-pixel.png",
+        "label": "Pixel"
+      },
+      {
+        "file": "06-three-quarter.png",
+        "label": "Three-quarter"
+      },
+      {
+        "file": "07-isometric-2d.png",
+        "label": "Isometric 2D"
+      },
+      {
+        "file": "08-monochrome-ink.png",
+        "label": "Monochrome ink"
+      },
+      {
+        "file": "09-tactical-hud.png",
+        "label": "Tactical HUD"
+      }
+    ]
+  },
+  {
+    "title": "First-person directions (2026-12-15)",
+    "items": [
+      {
+        "file": "fpv-01-flat-lowpoly.png",
+        "label": "Flat low-poly"
+      },
+      {
+        "file": "fpv-02-blueprint.png",
+        "label": "Blueprint"
+      },
+      {
+        "file": "fpv-03-noir-neon.png",
+        "label": "Noir neon"
+      },
+      {
+        "file": "fpv-04-paper-sketch.png",
+        "label": "Paper sketch"
+      },
+      {
+        "file": "fpv-05-pixel.png",
+        "label": "Pixel"
+      },
+      {
+        "file": "fpv-06-monochrome-ink.png",
+        "label": "Monochrome ink"
+      },
+      {
+        "file": "fpv-07-tactical-hud.png",
+        "label": "Tactical HUD"
+      },
+      {
+        "file": "fpv-08-hybrid-minimap.png",
+        "label": "Hybrid with minimap"
+      }
+    ]
+  },
+  {
+    "title": "Asset and consistency tests (2026-12-16)",
+    "items": [
+      {
+        "file": "kenney-showcase.png",
+        "label": "Kenney assets, rejected: mixed camera and style"
+      },
+      {
+        "file": "A-flat-symbols.png",
+        "label": "A: flat plan symbols"
+      },
+      {
+        "file": "B-3d-one-camera.png",
+        "label": "B: all 3D, one camera"
+      },
+      {
+        "file": "C-illustrated.png",
+        "label": "C: illustrated"
+      },
+      {
+        "file": "sheet.png",
+        "label": "Six character concepts"
+      },
+      {
+        "file": "night.png",
+        "label": "Neon hint with figures, rejected"
+      },
+      {
+        "file": "caught.png",
+        "label": "Neon with circles, current (too strong)"
+      }
+    ]
+  }
 ]

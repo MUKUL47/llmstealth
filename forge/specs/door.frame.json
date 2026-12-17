@@ -1,0 +1,36 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "door.frame",
+  "label": "Door frame for a 1 m gap between two wall.end pieces: casings, head, header wall to the wall top, threshold, card reader.",
+  "tags": ["kit", "door", "structure"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "kit",
+  "snap": { "grid": 1, "pivot": "edge" },
+  "footprint": { "w": 1, "d": 0.2, "h": 2.8 },
+  "budget": { "triangles": 450 },
+  "cut": { "at": 0.3, "low": 0.9 },
+  "sockets": [
+    { "name": "hinge", "at": [-0.385, 0, 0], "facing": "+z", "note": "Vertical swing axis on the leaf edge; the leaf turns about +Y here." },
+    { "name": "reader", "at": [0.47, 1.15, 0.0825], "facing": "+z" },
+    { "name": "use", "at": [0, 0, 0.6], "facing": "-z", "note": "Where a character stands to work the door (front side)." },
+    { "name": "use_back", "at": [0, 0, -0.6], "facing": "+z" }
+  ],
+  "colliders": [
+    { "name": "jamb_l", "shape": "box", "size": [0.06, 2.16, 0.165], "at": [-0.4175, 1.08, 0] },
+    { "name": "jamb_r", "shape": "box", "size": [0.06, 2.16, 0.165], "at": [0.4175, 1.08, 0] },
+    { "name": "header", "shape": "box", "size": [0.895, 0.6799999999999997, 0.165], "at": [0, 2.44, 0] }
+  ],
+  "parts": [
+    { "name": "jambs", "type": "box", "size": [0.06, 2.16, 0.165], "at": [0.4175, 1.08, 0], "slot": "wall.trim", "mirror": "x" },
+    { "name": "head", "type": "box", "size": [0.895, 0.06, 0.165], "at": [0, 2.13, 0], "slot": "wall.trim" },
+    { "name": "header", "type": "box", "size": [0.875, 0.62, 0.125], "at": [0, 2.47, 0], "slot": "wall.face" },
+    { "name": "header-cap", "type": "box", "size": [0.875, 0.02, 0.125], "at": [0, 2.79, 0], "slot": "wall.cap" },
+    { "name": "threshold", "type": "box", "size": [0.775, 0.012, 0.125], "at": [0, 0.006, 0], "slot": "metal.dark" },
+    { "name": "reader", "type": "group", "at": [0.47, 1.15, 0.0625], "parts": [
+      { "name": "body", "type": "box", "size": [0.05, 0.1, 0.02], "at": [0, 0, 0.01], "slot": "plastic.dark" },
+      { "name": "led", "type": "decal", "size": [0.02, 0.012], "at": [0, 0.03, 0.02], "slot": "lit.ok" }
+    ] }
+  ]
+}

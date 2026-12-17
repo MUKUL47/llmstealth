@@ -1,0 +1,27 @@
+{
+ "id": "chair.office.hi",
+ "units": "metres",
+ "vocabulary": "OMI_physics_shape",
+ "shapes": [
+  {
+   "node": "root",
+   "shape": "box",
+   "size": [
+    0.66072,
+    1.04785,
+    0.67513
+   ],
+   "translation": [
+    0,
+    0.52393,
+    0.00444
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ ]
+}

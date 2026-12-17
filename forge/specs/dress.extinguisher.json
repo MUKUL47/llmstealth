@@ -1,0 +1,19 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "dress.extinguisher",
+  "label": "Fire extinguisher on a wall bracket: a fat red cylinder with a black hose. Floor or wall.",
+  "tags": ["dressing", "wall", "safety"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "item",
+  "snap": { "grid": 1, "pivot": "tile" },
+  "footprint": { "w": 0.3, "d": 1, "h": 0.75, "fill": 0.05 },
+  "budget": { "triangles": 280 },
+  "parts": [
+    { "name": "body", "type": "cylinder", "radius": 0.08, "height": 0.5, "bevel": 0.03, "bevelSegments": 2, "segments": 10, "at": [0, 0.4, -0.3375], "slot": "paint.red" },
+    { "name": "head", "type": "box", "size": [0.06, 0.08, 0.06], "at": [0, 0.69, -0.3375], "slot": "plastic.dark" },
+    { "name": "hose", "type": "box", "size": [0.04, 0.3, 0.04], "at": [0.09, 0.52, -0.3075], "rot": [0, 0, 8], "slot": "plastic.dark" },
+    { "name": "bracket", "type": "box", "size": [0.12, 0.04, 0.04], "at": [0, 0.48, -0.4175], "slot": "steel" }
+  ]
+}

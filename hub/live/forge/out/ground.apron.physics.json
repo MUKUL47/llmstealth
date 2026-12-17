@@ -1,0 +1,6 @@
+{
+ "id": "ground.apron",
+ "units": "metres",
+ "vocabulary": "OMI_physics_shape",
+ "shapes": []
+}

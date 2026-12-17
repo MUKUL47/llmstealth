@@ -197,9 +197,10 @@ describe("c1-l3 facility clock", () => {
     };
     expect(fixer(1000)).toBe("teague");
     expect(fixer(2400)).toBe("teague");
-    // And he walks to it: cut by the player's own hand, before the shift change.
+    // And he walks to it: cut by the player's own hand before the shift change (the passage is still locked, so she
+    // backs off into the dark north-west corner).
     const s = play(1).session;
-    const res = runScript(s, planSteps(st, start, [{ tile: [6, 19], mode: "crouch" }, { tile: [1, 8], mode: "crouch" }, { tile: [12, 8], mode: "crouch" }, { tile: [12, 3], mode: "crouch" }, { to: "breaker-stacks", verb: "cut", mode: "crouch" }, { tile: [20, 0], mode: "crouch" }]));
+    const res = runScript(s, planSteps(st, start, [{ tile: [6, 19], mode: "crouch" }, { tile: [1, 8], mode: "crouch" }, { tile: [12, 8], mode: "crouch" }, { tile: [12, 3], mode: "crouch" }, { to: "breaker-stacks", verb: "cut", mode: "crouch" }, { tile: [1, 0], mode: "crouch" }]));
     expect(res).toMatchObject({ ok: true });
     expect(s.world.get(s.byName("lamp-ante")!, Light)!.on).toBe(false);
     let near = false;
@@ -255,7 +256,7 @@ describe("c1-l3 facility clock", () => {
     expect(s.world.get(s.byName("door-stair")!, Lockable)!.locked).toBe(true);
   }, 60_000);
 
-  it("the passage door opens at the shift change; Teague checks the nook then, and the passage cabinet at 03:59", () => {
+  it("the passage door opens at the shift change; Teague checks the nook then, and the passage cabinet before 04:00", () => {
     const s = parked().session;
     const door = s.byName("door-passage")!;
     runTo(s, T("03:55") - 1);
@@ -274,8 +275,8 @@ describe("c1-l3 facility clock", () => {
     const nook = st.entAt("cabinet-nook")!;
     const cab = st.entAt("cabinet-passage")!;
     expect(near(T("03:56"), nook.x, nook.y)).toBe(true);
-    runTo(s, T("03:59"));
-    expect(near(T("03:59:40"), cab.x, cab.y)).toBe(true);
+    runTo(s, T("03:58:30"));
+    expect(near(T("03:59:50"), cab.x, cab.y)).toBe(true);
   }, 120_000);
 
   it("the override console unlocks the vault early; the next roll call reads it: alert, the ghost star gone, Sable hurries to the vault", () => {

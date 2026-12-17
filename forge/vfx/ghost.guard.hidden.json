@@ -1,0 +1,120 @@
+{
+  "$schema": "../schema/vfx.schema.json",
+  "vfxVersion": 1,
+  "id": "ghost.guard.hidden",
+  "label": "Last-seen ghost: faded guard silhouette with his dashed cone, ageing over 20 s",
+  "tags": [
+    "ghost",
+    "guard",
+    "memory"
+  ],
+  "category": "silhouette",
+  "size": {
+    "w": 1.74,
+    "d": 1.47,
+    "h": 1.76,
+    "zMin": -0.25
+  },
+  "budget": {
+    "triangles": 260
+  },
+  "materials": {
+    "ghost": {
+      "color": "#8fb4d9",
+      "token": "state.hidden",
+      "opacity": 0.2,
+      "emissive": 0.45
+    },
+    "cone": {
+      "color": "#8fb4d9",
+      "token": "state.hidden",
+      "opacity": 0.5
+    },
+    "cone_fill": {
+      "color": "#8fb4d9",
+      "token": "state.hidden",
+      "opacity": 0.08
+    }
+  },
+  "layers": [
+    {
+      "name": "body",
+      "shape": "capsule",
+      "material": "ghost",
+      "radius": 0.2,
+      "height": 1.45,
+      "segments": 10,
+      "at": [
+        0,
+        0.725,
+        0
+      ]
+    },
+    {
+      "name": "head",
+      "shape": "blob",
+      "material": "ghost",
+      "radius": 0.12,
+      "at": [
+        0,
+        1.62,
+        0
+      ]
+    },
+    {
+      "name": "cone_rim",
+      "shape": "disc",
+      "material": "cone",
+      "radius": 1.2,
+      "innerRadius": 1.17,
+      "angleDeg": 90,
+      "segments": 18,
+      "dashes": {
+        "count": 6,
+        "duty": 0.5
+      },
+      "at": [
+        0,
+        0.015,
+        0
+      ]
+    },
+    {
+      "name": "cone",
+      "shape": "disc",
+      "material": "cone_fill",
+      "radius": 1.2,
+      "angleDeg": 90,
+      "segments": 12,
+      "at": [
+        0,
+        0.012,
+        0
+      ]
+    }
+  ],
+  "runtime": {
+    "duration": 20,
+    "loop": false,
+    "anchor": "floor",
+    "depthWrite": false,
+    "curves": [
+      {
+        "target": "*",
+        "property": "opacity",
+        "keys": [
+          [
+            0,
+            1
+          ],
+          [
+            20,
+            0
+          ]
+        ]
+      }
+    ],
+    "reducedMotion": "same",
+    "notes": "Placed where the player last saw a guard, facing his last heading; removed on Hard. A game with skinned guards can swap the capsule for the guard mesh in the ghost material."
+  }
+}

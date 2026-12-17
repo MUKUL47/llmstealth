@@ -1,0 +1,17 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "floor.vault",
+  "label": "Floor tile, vault (tile), 1 x 1 m: 2 x 2 bevelled tiles of 0.5 m over dark grout. The top is the floor surface at y = 0; the slab lies below it.",
+  "tags": ["kit", "floor", "vault", "tile"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "kit",
+  "snap": { "grid": 1, "pivot": "tile" },
+  "footprint": { "w": 1, "d": 1, "h": 0.025 },
+  "budget": { "triangles": 260 },
+  "parts": [
+    { "name": "grout", "type": "box", "size": [1, 0.012, 1], "at": [0, -0.014, 0], "slot": "floor.grid", "bevel": 0, "chunk": false },
+    { "name": "tiles", "type": "bevelBox", "size": [0.49, 0.02, 0.49], "bevel": 0.01, "chunk": false, "at": [-0.25, -0.01, -0.25], "slot": "floor.vault", "repeat": { "count": 2, "step": [0.5, 0, 0] }, "mirror": "z" }
+  ]
+}

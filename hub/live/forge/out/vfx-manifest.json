@@ -1,0 +1,2089 @@
+{
+  "vfxManifestVersion": 2,
+  "conventions": {
+    "format": "glTF 2.0 binary (.glb), core features only",
+    "units": "metres, seconds",
+    "up": "+Y",
+    "front": "+Z",
+    "origin": "effect anchor point",
+    "handedness": "right",
+    "contract": "the mesh plus the runtime params is the whole effect"
+  },
+  "effects": [
+    {
+      "id": "beacon.alarm",
+      "label": "Alarm beacon: rotating twin beams, floor flash, screen edge flash",
+      "file": "vfx/beacon.alarm.gltf",
+      "category": "beacon",
+      "tags": [
+        "alarm",
+        "beacon",
+        "light"
+      ],
+      "size": {
+        "yMin": 0,
+        "zMin": -2,
+        "w": 4,
+        "d": 4,
+        "h": 2.8
+      },
+      "bounds": {
+        "min": [
+          -2,
+          0.01,
+          -2
+        ],
+        "max": [
+          2,
+          2.73287,
+          2
+        ]
+      },
+      "boundsAnimated": {
+        "min": [
+          -2,
+          0.01,
+          -2
+        ],
+        "max": [
+          2,
+          2.73287,
+          2
+        ]
+      },
+      "triangles": 172,
+      "layers": [
+        {
+          "name": "lamp",
+          "material": "lamp",
+          "shape": "blob",
+          "nodes": [
+            "lamp"
+          ]
+        },
+        {
+          "name": "beam",
+          "material": "beam",
+          "shape": "cone",
+          "nodes": [
+            "beam_0",
+            "beam_1"
+          ]
+        },
+        {
+          "name": "flash",
+          "material": "flash",
+          "shape": "disc",
+          "nodes": [
+            "flash"
+          ]
+        }
+      ],
+      "materials": [
+        {
+          "name": "lamp",
+          "color": "#ec5b6f",
+          "opacity": 1,
+          "emissive": 1,
+          "blend": "alpha",
+          "alphaMode": "OPAQUE",
+          "token": "state.alert"
+        },
+        {
+          "name": "beam",
+          "color": "#ec5b6f",
+          "opacity": 0.3,
+          "emissive": 1,
+          "blend": "additive",
+          "alphaMode": "BLEND",
+          "token": "state.alert"
+        },
+        {
+          "name": "flash",
+          "color": "#ec5b6f",
+          "opacity": 0.35,
+          "emissive": 1,
+          "blend": "additive",
+          "alphaMode": "BLEND",
+          "token": "state.alert"
+        }
+      ],
+      "gltfAnimations": [
+        {
+          "name": "spin",
+          "duration": 1,
+          "loop": true
+        }
+      ],
+      "runtime": {
+        "duration": 1,
+        "loop": true,
+        "anchor": "floor",
+        "depthWrite": false,
+        "playGltfAnimation": "spin",
+        "curves": [
+          {
+            "target": "flash",
+            "property": "opacity",
+            "ease": "smooth",
+            "keys": [
+              [
+                0,
+                1
+              ],
+              [
+                0.25,
+                0
+              ],
+              [
+                0.5,
+                1
+              ],
+              [
+                0.75,
+                0
+              ],
+              [
+                1,
+                1
+              ]
+            ]
+          }
+        ],
+        "light": {
+          "type": "point",
+          "color": "#ec5b6f",
+          "intensity": 30,
+          "range": 6,
+          "at": [
+            0,
+            2.4,
+            0
+          ],
+          "unit": "candela"
+        },
+        "screen": {
+          "color": "#ec5b6f",
+          "keys": [
+            [
+              0,
+              0.12
+            ],
+            [
+              0.25,
+              0
+            ],
+            [
+              0.5,
+              0.12
+            ],
+            [
+              0.75,
+              0
+            ],
+            [
+              1,
+              0.12
+            ]
+          ],
+          "edgeOnly": 0.6
+        },
+        "states": {
+          "lockdown": {
+            "lamp": "#e0a24a",
+            "beam": "#e0a24a",
+            "flash": "#e0a24a"
+          }
+        },
+        "reducedMotion": "static",
+        "notes": "Lamp at 2.4 m over the anchor (wall mount). screen: edge vignette, centre 60% clear, off with reduced motion."
+      },
+      "sha256": "69463458c9704b79bd166a473c54a11794195d455e12325d363d67b4f2221749"
+    },
+    {
+      "id": "burst.takedown",
+      "label": "Takedown impact: eight rounded dust puffs that rise and fade, a quick core flash, and a fast ring gone by 0.25 s",
+      "file": "vfx/burst.takedown.gltf",
+      "category": "burst",
+      "tags": [
+        "takedown",
+        "dust",
+        "impact"
+      ],
+      "size": {
+        "yMin": 0,
+        "zMin": -0.51,
+        "w": 1.02,
+        "d": 1.02,
+        "h": 0.5
+      },
+      "bounds": {
+        "min": [
+          -0.5,
+          0.00849,
+          -0.5
+        ],
+        "max": [
+          0.5,
+          0.29888,
+          0.5
+        ]
+      },
+      "boundsAnimated": {
+        "min": [
+          -0.5,
+          -0.00333,
+          -0.5
+        ],
+        "max": [
+          0.5,
+          0.54838,
+          0.5
+        ]
+      },
+      "triangles": 228,
+      "layers": [
+        {
+          "name": "puff",
+          "material": "dust",
+          "shape": "blob",
+          "nodes": [
+            "puff_0",
+            "puff_1",
+            "puff_2",
+            "puff_3",
+            "puff_4",
+            "puff_5",
+            "puff_6",
+            "puff_7"
+          ]
+        },
+        {
+          "name": "flash",
+          "material": "flash",
+          "shape": "blob",
+          "nodes": [
+            "flash"
+          ]
+        },
+        {
+          "name": "ring",
+          "material": "ring",
+          "shape": "disc",
+          "nodes": [
+            "ring"
+          ]
+        }
+      ],
+      "materials": [
+        {
+          "name": "dust",
+          "color": "#b3a998",
+          "opacity": 0.6,
+          "emissive": 0.3,
+          "blend": "alpha",
+          "alphaMode": "BLEND",
+          "token": "mat.metal.putty.edge"
+        },
+        {
+          "name": "flash",
+          "color": "#9be3a3",
+          "opacity": 0.7,
+          "emissive": 1,
+          "blend": "additive",
+          "alphaMode": "BLEND",
+          "token": "role.player"
+        },
+        {
+          "name": "ring",
+          "color": "#b3a998",
+          "opacity": 0.5,
+          "emissive": 0.35,
+          "blend": "alpha",
+          "alphaMode": "BLEND"
+        }
+      ],
+      "gltfAnimations": [
+        {
+          "name": "burst",
+          "duration": 0.6,
+          "loop": false
+        }
+      ],
+      "runtime": {
+        "duration": 0.6,
+        "loop": false,
+        "anchor": "floor",
+        "depthWrite": false,
+        "playGltfAnimation": "burst",
+        "curves": [
+          {
+            "target": "puff",
+            "property": "opacity",
+            "keys": [
+              [
+                0,
+                1
+              ],
+              [
+                0.6,
+                0
+              ]
+            ]
+          },
+          {
+            "target": "flash",
+            "property": "opacity",
+            "keys": [
+              [
+                0,
+                1
+              ],
+              [
+                0.2,
+                0
+              ]
+            ]
+          },
+          {
+            "target": "ring",
+            "property": "opacity",
+            "keys": [
+              [
+                0,
+                1
+              ],
+              [
+                0.25,
+                0
+              ]
+            ]
+          }
+        ],
+        "particles": [
+          {
+            "template": "puff",
+            "count": 8,
+            "emitter": {
+              "shape": "point",
+              "at": [
+                0,
+                0.14,
+                0
+              ]
+            },
+            "lifetime": [
+              0.45,
+              0.6
+            ],
+            "speed": [
+              0.5,
+              0.9
+            ],
+            "direction": [
+              0,
+              0.6,
+              1
+            ],
+            "spreadDeg": 360,
+            "gravity": 0.4,
+            "drag": 3,
+            "sizeOverLife": [
+              [
+                0,
+                0.6
+              ],
+              [
+                0.4,
+                1.3
+              ],
+              [
+                1,
+                0.4
+              ]
+            ],
+            "opacityOverLife": [
+              [
+                0,
+                0.8
+              ],
+              [
+                1,
+                0
+              ]
+            ]
+          }
+        ],
+        "reducedMotion": "fade-only",
+        "notes": "Plays on the drop beat of the takedown. Puffs are round and rise, so a frozen frame never reads as floor tiles; the ring is gone by 0.25 s. Engines with particles use `particles`; others play the glTF animation."
+      },
+      "sha256": "e56969b698495099f9d96c32ecaed6c5472368d65660db22a0b6fd4728b107bd"
+    },
+    {
+      "id": "cone.torch.beam",
+      "label": "Guard torch beam haze matching the vision cone: a soft outer cone, a brighter core and a few dust motes, all additive and fading to nothing along the length (round 3, V3-7: no hard paper wedge)",
+      "file": "vfx/cone.torch.beam.gltf",
+      "category": "light",
+      "tags": [
+        "light",
+        "guard",
+        "torch"
+      ],
+      "size": {
+        "yMin": -1.12,
+        "zMin": -0.01,
+        "w": 2.24,
+        "d": 4.52,
+        "h": 2.24
+      },
+      "bounds": {
+        "min": [
+          -1.1,
+          -1.07242,
+          0
+        ],
+        "max": [
+          1.1,
+          1.07242,
+          4.5
+        ]
+      },
+      "boundsAnimated": {
+        "min": [
+          -1.1,
+          -1.07242,
+          0
+        ],
+        "max": [
+          1.1,
+          1.07242,
+          4.5
+        ]
+      },
+      "triangles": 258,
+      "layers": [
+        {
+          "name": "beam",
+          "material": "beam",
+          "shape": "cone",
+          "nodes": [
+            "beam"
+          ]
+        },
+        {
+          "name": "core",
+          "material": "core",
+          "shape": "cone",
+          "nodes": [
+            "core"
+          ]
+        },
+        {
+          "name": "motes",
+          "material": "mote",
+          "shape": "octahedron",
+          "nodes": [
+            "motes_0",
+            "motes_1",
+            "motes_2",
+            "motes_3",
+            "motes_4",
+            "motes_5",
+            "motes_6"
+          ]
+        },
+        {
+          "name": "lens",
+          "material": "lens",
+          "shape": "disc",
+          "nodes": [
+            "lens"
+          ]
+        }
+      ],
+      "materials": [
+        {
+          "name": "beam",
+          "color": "#ffe6b8",
+          "opacity": 0.14,
+          "emissive": 1,
+          "blend": "additive",
+          "alphaMode": "BLEND",
+          "token": "light.torch"
+        },
+        {
+          "name": "core",
+          "color": "#fff0d0",
+          "opacity": 0.24,
+          "emissive": 1,
+          "blend": "additive",
+          "alphaMode": "BLEND",
+          "token": "light.torch"
+        },
+        {
+          "name": "mote",
+          "color": "#fff6e0",
+          "opacity": 0.55,
+          "emissive": 1,
+          "blend": "additive",
+          "alphaMode": "BLEND"
+        },
+        {
+          "name": "lens",
+          "color": "#fff6e0",
+          "opacity": 1,
+          "emissive": 1,
+          "blend": "alpha",
+          "alphaMode": "OPAQUE"
+        }
+      ],
+      "gltfAnimations": [],
+      "runtime": {
+        "duration": 1,
+        "loop": true,
+        "anchor": "socket:torch",
+        "depthWrite": false,
+        "scaleBy": {
+          "param": "torchRange",
+          "unit": 4.5,
+          "axes": "xyz"
+        },
+        "light": {
+          "type": "spot",
+          "color": "#ffe6b8",
+          "intensity": 40,
+          "range": 6,
+          "angleDeg": 27.5,
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "unit": "candela"
+        },
+        "reducedMotion": "same",
+        "notes": "The mesh is the visible haze; the spot light does the lighting. Keep the spot angle equal to the gameplay cone."
+      },
+      "sha256": "15f511a8be3ae514e7fff1dc1b959e49e9b60e12eba2f8f88d864cd8c44a39a0"
+    },
+    {
+      "id": "cone.view.guard",
+      "label": "Guard view cone floor assist: fill, crisp rim, dashed dark-range arc",
+      "file": "vfx/cone.view.guard.gltf",
+      "category": "decal",
+      "tags": [
+        "vision",
+        "assist",
+        "guard"
+      ],
+      "size": {
+        "yMin": 0,
+        "zMin": -0.01,
+        "w": 1.45,
+        "d": 1.02,
+        "h": 0.03
+      },
+      "bounds": {
+        "min": [
+          -0.71135,
+          0.01,
+          -0.00425
+        ],
+        "max": [
+          0.71135,
+          0.016,
+          1
+        ]
+      },
+      "boundsAnimated": {
+        "min": [
+          -0.71135,
+          0.01,
+          -0.00425
+        ],
+        "max": [
+          0.71135,
+          0.016,
+          1
+        ]
+      },
+      "triangles": 152,
+      "layers": [
+        {
+          "name": "fill",
+          "material": "fill",
+          "shape": "disc",
+          "nodes": [
+            "fill"
+          ]
+        },
+        {
+          "name": "rim",
+          "material": "rim",
+          "shape": "disc",
+          "nodes": [
+            "rim"
+          ]
+        },
+        {
+          "name": "edge_l",
+          "material": "rim",
+          "shape": "quad",
+          "nodes": [
+            "edge_l"
+          ]
+        },
+        {
+          "name": "edge_r",
+          "material": "rim",
+          "shape": "quad",
+          "nodes": [
+            "edge_r"
+          ]
+        },
+        {
+          "name": "dark_arc",
+          "material": "arc",
+          "shape": "disc",
+          "nodes": [
+            "dark_arc"
+          ]
+        }
+      ],
+      "materials": [
+        {
+          "name": "fill",
+          "color": "#e0a24a",
+          "opacity": 0.22,
+          "emissive": 1,
+          "blend": "alpha",
+          "alphaMode": "BLEND",
+          "token": "cone.suspicious"
+        },
+        {
+          "name": "rim",
+          "color": "#e0a24a",
+          "opacity": 0.85,
+          "emissive": 1,
+          "blend": "alpha",
+          "alphaMode": "BLEND",
+          "token": "cone.suspicious"
+        },
+        {
+          "name": "arc",
+          "color": "#e0a24a",
+          "opacity": 0.6,
+          "emissive": 1,
+          "blend": "alpha",
+          "alphaMode": "BLEND",
+          "token": "cone.suspicious"
+        }
+      ],
+      "gltfAnimations": [],
+      "runtime": {
+        "duration": 1,
+        "loop": true,
+        "anchor": "socket:head",
+        "depthWrite": false,
+        "scaleBy": {
+          "param": "viewRange",
+          "unit": 1,
+          "axes": "xz"
+        },
+        "bindings": [
+          {
+            "input": "meter",
+            "target": "fill",
+            "property": "opacity",
+            "map": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "note": "detection 0..1; pair with angleDeg below"
+          },
+          {
+            "input": "meter",
+            "target": "fill",
+            "property": "emissive",
+            "map": [
+              [
+                0,
+                0.7
+              ],
+              [
+                1,
+                1
+              ]
+            ]
+          },
+          {
+            "input": "darkRangeFraction",
+            "target": "dark_arc",
+            "property": "scale",
+            "map": [
+              [
+                0.05,
+                0.05
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "note": "dark range / full range"
+          },
+          {
+            "input": "fovDeg",
+            "target": "*",
+            "property": "angleDeg",
+            "map": [
+              [
+                10,
+                10
+              ],
+              [
+                180,
+                180
+              ]
+            ],
+            "note": "rebuild or mask the fan when the field of view differs from 90"
+          }
+        ],
+        "states": {
+          "suspicious": {
+            "fill": "#e0a24a",
+            "rim": "#e0a24a",
+            "arc": "#e0a24a"
+          },
+          "alert": {
+            "fill": "#ec5b6f",
+            "rim": "#ec5b6f",
+            "arc": "#ec5b6f"
+          },
+          "camera": {
+            "fill": "#b987e6",
+            "rim": "#b987e6",
+            "arc": "#b987e6"
+          },
+          "cb_suspicious": {
+            "fill": "#f0e442",
+            "rim": "#f0e442",
+            "arc": "#f0e442"
+          },
+          "cb_alert": {
+            "fill": "#d55e00",
+            "rim": "#d55e00",
+            "arc": "#d55e00"
+          }
+        },
+        "reducedMotion": "same",
+        "notes": "Optional assist, off by default in 3D. Origin at the guard head on the floor, +Z along the head. The game clips it by walls (stencil or a floor shadow test) and draws it under walls.",
+        "occlusion": {
+          "method": "shadowmap",
+          "eye": "socket:head",
+          "rangeParam": "viewRange",
+          "fovDeg": 90,
+          "note": "Clip the fan by walls: render depth from the guard eye (range, FOV), then colour the fan only where the floor point is visible from the eye (stencil or decal pass). Shadow Tactics does it this way. Fallback: a ray fan, one vertex per arc step, whose radius the game sets each frame from a wall raycast."
+        }
+      },
+      "sha256": "1208b59ed0556471b4fa19c011027058daa208088d3db51d70a79a315a02726f"
+    },
+    {
+      "id": "decal.footprints.guard",
+      "label": "Hidden-guard footprint pair with heading, ageing out",
+      "file": "vfx/decal.footprints.guard.gltf",
+      "category": "decal",
+      "tags": [
+        "tracks",
+        "guard",
+        "assist"
+      ],
+      "size": {
+        "yMin": 0,
+        "zMin": -0.33,
+        "w": 0.32,
+        "d": 0.66,
+        "h": 0.01
+      },
+      "bounds": {
+        "min": [
+          -0.14835,
+          0.006,
+          -0.29258
+        ],
+        "max": [
+          0.14835,
+          0.006,
+          0.30465
+        ]
+      },
+      "boundsAnimated": {
+        "min": [
+          -0.14835,
+          0.006,
+          -0.29258
+        ],
+        "max": [
+          0.14835,
+          0.006,
+          0.30465
+        ]
+      },
+      "triangles": 18,
+      "layers": [
+        {
+          "name": "foot_l",
+          "material": "print",
+          "shape": "polygon",
+          "nodes": [
+            "foot_l"
+          ]
+        },
+        {
+          "name": "foot_r",
+          "material": "print",
+          "shape": "polygon",
+          "nodes": [
+            "foot_r"
+          ]
+        }
+      ],
+      "materials": [
+        {
+          "name": "print",
+          "color": "#d9677a",
+          "opacity": 0.55,
+          "emissive": 1,
+          "blend": "alpha",
+          "alphaMode": "BLEND",
+          "token": "role.guard"
+        }
+      ],
+      "gltfAnimations": [],
+      "runtime": {
+        "duration": 12,
+        "loop": false,
+        "anchor": "floor",
+        "depthWrite": false,
+        "curves": [
+          {
+            "target": "*",
+            "property": "opacity",
+            "ease": "smooth",
+            "keys": [
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                12,
+                0
+              ]
+            ]
+          }
+        ],
+        "colorOverLife": [
+          {
+            "target": "print",
+            "keys": [
+              [
+                0,
+                "#d9677a",
+                1
+              ],
+              [
+                12,
+                "#7f8a99",
+                1
+              ]
+            ]
+          }
+        ],
+        "reducedMotion": "same",
+        "notes": "Spawn one pair every two steps on the guard path, +Z along the heading. Assist decision pending (2d-to-3d.md)."
+      },
+      "sha256": "bdd1fbb11c8b9784bf218f8519b479f0dedca3a8c1e29b4225e88cc8be74b84d"
+    },
+    {
+      "id": "dust.fall",
+      "label": "Dust falling in a line (shutter landing, ceiling dust, motes in light)",
+      "file": "vfx/dust.fall.gltf",
+      "category": "ambient",
+      "tags": [
+        "dust",
+        "ambient",
+        "shutter"
+      ],
+      "size": {
+        "yMin": 1.5,
+        "zMin": -0.07,
+        "w": 2.2,
+        "d": 0.14,
+        "h": 0.8
+      },
+      "bounds": {
+        "min": [
+          -1.07531,
+          1.60121,
+          -0.0613
+        ],
+        "max": [
+          0.99872,
+          2.25042,
+          0.06128
+        ]
+      },
+      "boundsAnimated": {
+        "min": [
+          -1.07531,
+          0.10121,
+          -0.0613
+        ],
+        "max": [
+          0.99872,
+          2.25042,
+          0.06128
+        ]
+      },
+      "triangles": 180,
+      "layers": [
+        {
+          "name": "motes",
+          "material": "mote",
+          "shape": "blob",
+          "nodes": [
+            "motes_0",
+            "motes_1",
+            "motes_2",
+            "motes_3",
+            "motes_4",
+            "motes_5",
+            "motes_6",
+            "motes_7",
+            "motes_8"
+          ]
+        }
+      ],
+      "materials": [
+        {
+          "name": "mote",
+          "color": "#cbc4ad",
+          "opacity": 0.7,
+          "emissive": 0.4,
+          "blend": "alpha",
+          "alphaMode": "BLEND",
+          "token": "mat.paper"
+        }
+      ],
+      "gltfAnimations": [
+        {
+          "name": "fall",
+          "duration": 1.6,
+          "loop": true
+        }
+      ],
+      "runtime": {
+        "duration": 1.6,
+        "loop": true,
+        "anchor": "world",
+        "depthWrite": false,
+        "playGltfAnimation": "fall",
+        "curves": [
+          {
+            "target": "motes",
+            "property": "opacity",
+            "ease": "smooth",
+            "keys": [
+              [
+                0,
+                0
+              ],
+              [
+                0.3,
+                1
+              ],
+              [
+                1.3,
+                1
+              ],
+              [
+                1.6,
+                0
+              ]
+            ]
+          }
+        ],
+        "particles": [
+          {
+            "template": "motes",
+            "rate": 10,
+            "emitter": {
+              "shape": "line",
+              "size": 2.2,
+              "at": [
+                0,
+                2.2,
+                0
+              ]
+            },
+            "lifetime": [
+              1.2,
+              1.8
+            ],
+            "speed": [
+              0.4,
+              0.9
+            ],
+            "direction": [
+              0,
+              -1,
+              0
+            ],
+            "spreadDeg": 15,
+            "gravity": -2,
+            "drag": 1.5,
+            "opacityOverLife": [
+              [
+                0,
+                0
+              ],
+              [
+                0.15,
+                1
+              ],
+              [
+                0.8,
+                1
+              ],
+              [
+                1,
+                0
+              ]
+            ]
+          }
+        ],
+        "reducedMotion": "hide",
+        "notes": "Shutter landing: a single burst (count 12, rate 0) along the shutter width. Light-beam motes: rate 2, gravity 0."
+      },
+      "sha256": "4055611c895eecf468f3fcd11d99a3e637532f5324a75bc5234022f94b7fe9df"
+    },
+    {
+      "id": "ghost.guard.hidden",
+      "label": "Last-seen ghost: faded guard silhouette with his dashed cone, ageing over 20 s",
+      "file": "vfx/ghost.guard.hidden.gltf",
+      "category": "silhouette",
+      "tags": [
+        "ghost",
+        "guard",
+        "memory"
+      ],
+      "size": {
+        "yMin": 0,
+        "zMin": -0.25,
+        "w": 1.74,
+        "d": 1.47,
+        "h": 1.76
+      },
+      "bounds": {
+        "min": [
+          -0.84853,
+          0,
+          -0.2
+        ],
+        "max": [
+          0.84853,
+          1.72208,
+          1.2
+        ]
+      },
+      "boundsAnimated": {
+        "min": [
+          -0.84853,
+          0,
+          -0.2
+        ],
+        "max": [
+          0.84853,
+          1.72208,
+          1.2
+        ]
+      },
+      "triangles": 188,
+      "layers": [
+        {
+          "name": "body",
+          "material": "ghost",
+          "shape": "capsule",
+          "nodes": [
+            "body"
+          ]
+        },
+        {
+          "name": "head",
+          "material": "ghost",
+          "shape": "blob",
+          "nodes": [
+            "head"
+          ]
+        },
+        {
+          "name": "cone_rim",
+          "material": "cone",
+          "shape": "disc",
+          "nodes": [
+            "cone_rim"
+          ]
+        },
+        {
+          "name": "cone",
+          "material": "cone_fill",
+          "shape": "disc",
+          "nodes": [
+            "cone"
+          ]
+        }
+      ],
+      "materials": [
+        {
+          "name": "ghost",
+          "color": "#8fb4d9",
+          "opacity": 0.2,
+          "emissive": 0.45,
+          "blend": "alpha",
+          "alphaMode": "BLEND",
+          "token": "state.hidden"
+        },
+        {
+          "name": "cone",
+          "color": "#8fb4d9",
+          "opacity": 0.5,
+          "emissive": 1,
+          "blend": "alpha",
+          "alphaMode": "BLEND",
+          "token": "state.hidden"
+        },
+        {
+          "name": "cone_fill",
+          "color": "#8fb4d9",
+          "opacity": 0.08,
+          "emissive": 1,
+          "blend": "alpha",
+          "alphaMode": "BLEND",
+          "token": "state.hidden"
+        }
+      ],
+      "gltfAnimations": [],
+      "runtime": {
+        "duration": 20,
+        "loop": false,
+        "anchor": "floor",
+        "depthWrite": false,
+        "curves": [
+          {
+            "target": "*",
+            "property": "opacity",
+            "keys": [
+              [
+                0,
+                1
+              ],
+              [
+                20,
+                0
+              ]
+            ]
+          }
+        ],
+        "reducedMotion": "same",
+        "notes": "Placed where the player last saw a guard, facing his last heading; removed on Hard. A game with skinned guards can swap the capsule for the guard mesh in the ghost material."
+      },
+      "sha256": "43ec3196e8f4bcd3ddcaf867c8939a575d5fe450f982d25a0dfeb6b20a8b7fa1"
+    },
+    {
+      "id": "glow.exit",
+      "label": "Exit glow from under the stairs with two climbing chevrons",
+      "file": "vfx/glow.exit.gltf",
+      "category": "marker",
+      "tags": [
+        "exit",
+        "marker",
+        "light"
+      ],
+      "size": {
+        "yMin": 0,
+        "zMin": -0.61,
+        "w": 1.02,
+        "d": 1.22,
+        "h": 0.03
+      },
+      "bounds": {
+        "min": [
+          -0.5,
+          0.01,
+          -0.6
+        ],
+        "max": [
+          0.5,
+          0.021,
+          0.6
+        ]
+      },
+      "boundsAnimated": {
+        "min": [
+          -0.5,
+          0.01,
+          -0.6
+        ],
+        "max": [
+          0.5,
+          0.021,
+          0.6
+        ]
+      },
+      "triangles": 16,
+      "layers": [
+        {
+          "name": "glow",
+          "material": "glow",
+          "shape": "quad",
+          "nodes": [
+            "glow"
+          ]
+        },
+        {
+          "name": "chev_a",
+          "material": "chevron",
+          "shape": "polygon",
+          "nodes": [
+            "chev_a"
+          ]
+        },
+        {
+          "name": "chev_b",
+          "material": "chevron",
+          "shape": "polygon",
+          "nodes": [
+            "chev_b"
+          ]
+        }
+      ],
+      "materials": [
+        {
+          "name": "glow",
+          "color": "#c8f5d2",
+          "opacity": 0.6,
+          "emissive": 1,
+          "blend": "additive",
+          "alphaMode": "BLEND",
+          "token": "interact.exit"
+        },
+        {
+          "name": "chevron",
+          "color": "#c8f5d2",
+          "opacity": 0.9,
+          "emissive": 1,
+          "blend": "alpha",
+          "alphaMode": "BLEND",
+          "token": "interact.exit"
+        }
+      ],
+      "gltfAnimations": [
+        {
+          "name": "climb",
+          "duration": 1.2,
+          "loop": true
+        }
+      ],
+      "runtime": {
+        "duration": 1.2,
+        "loop": true,
+        "anchor": "floor",
+        "depthWrite": false,
+        "playGltfAnimation": "climb",
+        "curves": [
+          {
+            "target": "chev_a",
+            "property": "opacity",
+            "ease": "smooth",
+            "keys": [
+              [
+                0,
+                0
+              ],
+              [
+                0.3,
+                1
+              ],
+              [
+                0.9,
+                1
+              ],
+              [
+                1.2,
+                0
+              ]
+            ]
+          },
+          {
+            "target": "chev_b",
+            "property": "opacity",
+            "ease": "smooth",
+            "keys": [
+              [
+                0,
+                0
+              ],
+              [
+                0.3,
+                1
+              ],
+              [
+                0.9,
+                1
+              ],
+              [
+                1.2,
+                0
+              ]
+            ]
+          }
+        ],
+        "light": {
+          "type": "point",
+          "color": "#c8f5d2",
+          "intensity": 2,
+          "range": 3,
+          "at": [
+            0,
+            0.3,
+            0.45
+          ],
+          "unit": "candela"
+        },
+        "reducedMotion": "static",
+        "notes": "+Z points up the stairs (out of the level). Never dimmed as inactive."
+      },
+      "sha256": "a7ae6c0444dd11c1c86fac8854e806f3d963491c9d2184984560e822b8b5b03b"
+    },
+    {
+      "id": "light.door_crack",
+      "label": "Torchlight spilling under a closed door as a guard passes",
+      "file": "vfx/light.door_crack.gltf",
+      "category": "light",
+      "tags": [
+        "light",
+        "tracks",
+        "door",
+        "guard"
+      ],
+      "size": {
+        "yMin": 0,
+        "zMin": -0.005,
+        "w": 0.92,
+        "d": 0.57,
+        "h": 0.02
+      },
+      "bounds": {
+        "min": [
+          -0.45,
+          0.008,
+          0
+        ],
+        "max": [
+          0.45,
+          0.009,
+          0.55
+        ]
+      },
+      "boundsAnimated": {
+        "min": [
+          -0.45,
+          0.008,
+          0
+        ],
+        "max": [
+          0.45,
+          0.009,
+          0.55
+        ]
+      },
+      "triangles": 8,
+      "layers": [
+        {
+          "name": "spill",
+          "material": "spill",
+          "shape": "quad",
+          "nodes": [
+            "spill"
+          ]
+        },
+        {
+          "name": "gap",
+          "material": "gap",
+          "shape": "quad",
+          "nodes": [
+            "gap"
+          ]
+        }
+      ],
+      "materials": [
+        {
+          "name": "spill",
+          "color": "#ffe6b8",
+          "opacity": 0.55,
+          "emissive": 1,
+          "blend": "additive",
+          "alphaMode": "BLEND",
+          "token": "light.torch"
+        },
+        {
+          "name": "gap",
+          "color": "#ffe6b8",
+          "opacity": 0.9,
+          "emissive": 1,
+          "blend": "additive",
+          "alphaMode": "BLEND",
+          "token": "light.torch"
+        }
+      ],
+      "gltfAnimations": [
+        {
+          "name": "pass",
+          "duration": 2.4,
+          "loop": true
+        }
+      ],
+      "runtime": {
+        "duration": 2.4,
+        "loop": true,
+        "anchor": "socket:gap",
+        "depthWrite": false,
+        "playGltfAnimation": "pass",
+        "curves": [
+          {
+            "target": "*",
+            "property": "opacity",
+            "ease": "smooth",
+            "keys": [
+              [
+                0,
+                0.3
+              ],
+              [
+                1.2,
+                1
+              ],
+              [
+                2.4,
+                0.3
+              ]
+            ]
+          }
+        ],
+        "bindings": [
+          {
+            "input": "torchOffset",
+            "target": "spill",
+            "property": "offsetX",
+            "map": [
+              [
+                -1,
+                -0.2
+              ],
+              [
+                1,
+                0.2
+              ]
+            ],
+            "note": "torch position along the door, -1..1"
+          },
+          {
+            "input": "torchDistance",
+            "target": "*",
+            "property": "opacity",
+            "map": [
+              [
+                0,
+                1
+              ],
+              [
+                4,
+                0
+              ]
+            ],
+            "note": "metres from the door"
+          }
+        ],
+        "reducedMotion": "static",
+        "notes": "Origin at the door bottom centre, +Z toward the player side. In game: driven by bindings; the glTF animation is the demo loop."
+      },
+      "sha256": "61e97d3e51b46ec571850c6527831abe9726e16fc204a0ffb574eb6e111910e8"
+    },
+    {
+      "id": "marker.last_seen",
+      "label": "LAST SEEN marker where a guard believes the player is",
+      "file": "vfx/marker.last_seen.gltf",
+      "category": "marker",
+      "tags": [
+        "marker",
+        "guard",
+        "belief"
+      ],
+      "size": {
+        "yMin": 0,
+        "zMin": -0.46,
+        "w": 0.92,
+        "d": 0.92,
+        "h": 1.86
+      },
+      "bounds": {
+        "min": [
+          -0.44911,
+          0.02,
+          -0.45
+        ],
+        "max": [
+          0.44911,
+          1.83,
+          0.45
+        ]
+      },
+      "boundsAnimated": {
+        "min": [
+          -0.45001,
+          0.02,
+          -0.45
+        ],
+        "max": [
+          0.45001,
+          1.89,
+          0.45
+        ]
+      },
+      "triangles": 84,
+      "layers": [
+        {
+          "name": "ring",
+          "material": "mark",
+          "shape": "disc",
+          "nodes": [
+            "ring"
+          ]
+        },
+        {
+          "name": "dot",
+          "material": "mark",
+          "shape": "disc",
+          "nodes": [
+            "dot"
+          ]
+        },
+        {
+          "name": "stem",
+          "material": "line",
+          "shape": "quad",
+          "nodes": [
+            "stem"
+          ]
+        },
+        {
+          "name": "pin",
+          "material": "mark",
+          "shape": "octahedron",
+          "nodes": [
+            "pin"
+          ]
+        }
+      ],
+      "materials": [
+        {
+          "name": "mark",
+          "color": "#e0a24a",
+          "opacity": 0.85,
+          "emissive": 1,
+          "blend": "alpha",
+          "alphaMode": "BLEND",
+          "token": "state.suspicious"
+        },
+        {
+          "name": "line",
+          "color": "#e0a24a",
+          "opacity": 0.5,
+          "emissive": 1,
+          "blend": "alpha",
+          "alphaMode": "BLEND",
+          "token": "state.suspicious"
+        }
+      ],
+      "gltfAnimations": [
+        {
+          "name": "idle",
+          "duration": 8,
+          "loop": true
+        }
+      ],
+      "runtime": {
+        "duration": 8,
+        "loop": true,
+        "anchor": "floor",
+        "depthWrite": false,
+        "playGltfAnimation": "idle",
+        "reducedMotion": "static",
+        "notes": "Shown while a guard searches a believed position; removed when the belief changes. Spawn with a 0.2 s scale pop (engine side)."
+      },
+      "sha256": "c18e860d65200ff4837d2a1070b277725df8ebc74420b209146b52e5791d50f5"
+    },
+    {
+      "id": "marker.objective",
+      "label": "Objective marker anchored at its item: floor ring and stem, a diamond at 0.65 m with breathing halo and a ping every 3.6 s",
+      "file": "vfx/marker.objective.gltf",
+      "category": "marker",
+      "tags": [
+        "marker",
+        "objective"
+      ],
+      "size": {
+        "yMin": 0,
+        "zMin": -0.56,
+        "w": 1.12,
+        "d": 1.12,
+        "h": 0.83
+      },
+      "bounds": {
+        "min": [
+          -0.55,
+          0.012,
+          -0.55
+        ],
+        "max": [
+          0.55,
+          0.82,
+          0.55
+        ]
+      },
+      "boundsAnimated": {
+        "min": [
+          -0.9,
+          0.012,
+          -0.9
+        ],
+        "max": [
+          0.9,
+          0.88,
+          0.9
+        ]
+      },
+      "triangles": 264,
+      "layers": [
+        {
+          "name": "diamond",
+          "material": "diamond",
+          "shape": "octahedron",
+          "nodes": [
+            "diamond"
+          ]
+        },
+        {
+          "name": "halo",
+          "material": "halo",
+          "shape": "disc",
+          "nodes": [
+            "halo"
+          ]
+        },
+        {
+          "name": "ping",
+          "material": "ping",
+          "shape": "disc",
+          "nodes": [
+            "ping"
+          ]
+        },
+        {
+          "name": "stem",
+          "material": "stem",
+          "shape": "capsule",
+          "nodes": [
+            "stem"
+          ]
+        },
+        {
+          "name": "base",
+          "material": "ping",
+          "shape": "disc",
+          "nodes": [
+            "base"
+          ]
+        }
+      ],
+      "materials": [
+        {
+          "name": "diamond",
+          "color": "#fbf8f0",
+          "opacity": 1,
+          "emissive": 0.9,
+          "blend": "alpha",
+          "alphaMode": "OPAQUE",
+          "token": "interact.objective"
+        },
+        {
+          "name": "halo",
+          "color": "#fbf8f0",
+          "opacity": 0.45,
+          "emissive": 1,
+          "blend": "additive",
+          "alphaMode": "BLEND",
+          "token": "interact.objective"
+        },
+        {
+          "name": "ping",
+          "color": "#fbf8f0",
+          "opacity": 0.9,
+          "emissive": 1,
+          "blend": "alpha",
+          "alphaMode": "BLEND",
+          "token": "interact.objective"
+        },
+        {
+          "name": "stem",
+          "color": "#fbf8f0",
+          "opacity": 0.7,
+          "emissive": 1,
+          "blend": "alpha",
+          "alphaMode": "BLEND",
+          "token": "interact.objective"
+        }
+      ],
+      "gltfAnimations": [
+        {
+          "name": "idle",
+          "duration": 3.6,
+          "loop": true
+        }
+      ],
+      "runtime": {
+        "duration": 3.6,
+        "loop": true,
+        "anchor": "floor",
+        "depthWrite": false,
+        "playGltfAnimation": "idle",
+        "curves": [
+          {
+            "target": "ping",
+            "property": "opacity",
+            "keys": [
+              [
+                0,
+                1
+              ],
+              [
+                1.2,
+                0
+              ],
+              [
+                3.6,
+                0
+              ]
+            ]
+          },
+          {
+            "target": "halo",
+            "property": "opacity",
+            "ease": "smooth",
+            "keys": [
+              [
+                0,
+                0.6
+              ],
+              [
+                1.8,
+                1
+              ],
+              [
+                3.6,
+                0.6
+              ]
+            ]
+          }
+        ],
+        "light": {
+          "type": "point",
+          "color": "#fbf8f0",
+          "intensity": 1.5,
+          "unit": "candela",
+          "range": 1.5,
+          "at": [
+            0,
+            0.65,
+            0
+          ]
+        },
+        "reducedMotion": "static",
+        "notes": "The only breathing, pinging marker (current objective). The base ring and stem tie it to the item at the anchor, so place the anchor on the item, not above it. Pair with an outline glow on the item itself."
+      },
+      "sha256": "42e70879b4bfe88bf85ba276f395dcb5591bf84b77f31240689037683be1d43a"
+    },
+    {
+      "id": "pool.light.warm",
+      "label": "Warm light pool on the floor under a lamp (buzz flicker preset)",
+      "file": "vfx/pool.light.warm.gltf",
+      "category": "light",
+      "tags": [
+        "light",
+        "lamp",
+        "floor"
+      ],
+      "size": {
+        "yMin": 0,
+        "zMin": -1.5,
+        "w": 3,
+        "d": 3,
+        "h": 0.02
+      },
+      "bounds": {
+        "min": [
+          -1.5,
+          0.01,
+          -1.5
+        ],
+        "max": [
+          1.5,
+          0.01,
+          1.5
+        ]
+      },
+      "boundsAnimated": {
+        "min": [
+          -1.5,
+          0.01,
+          -1.5
+        ],
+        "max": [
+          1.5,
+          0.01,
+          1.5
+        ]
+      },
+      "triangles": 120,
+      "layers": [
+        {
+          "name": "pool",
+          "material": "pool",
+          "shape": "disc",
+          "nodes": [
+            "pool"
+          ]
+        }
+      ],
+      "materials": [
+        {
+          "name": "pool",
+          "color": "#f3d9a4",
+          "opacity": 0.3,
+          "emissive": 1,
+          "blend": "additive",
+          "alphaMode": "BLEND",
+          "token": "light.lamp.warm"
+        }
+      ],
+      "gltfAnimations": [],
+      "runtime": {
+        "duration": 2,
+        "loop": true,
+        "anchor": "floor",
+        "depthWrite": false,
+        "light": {
+          "type": "point",
+          "color": "#f3d9a4",
+          "intensity": 30,
+          "range": 5,
+          "at": [
+            0,
+            2.4,
+            0
+          ],
+          "unit": "candela"
+        },
+        "curves": [
+          {
+            "target": "*",
+            "property": "opacity",
+            "ease": "step",
+            "keys": [
+              [
+                0,
+                1
+              ],
+              [
+                0.9,
+                0.72
+              ],
+              [
+                0.95,
+                1
+              ],
+              [
+                1.6,
+                0.8
+              ],
+              [
+                1.66,
+                1
+              ]
+            ]
+          }
+        ],
+        "reducedMotion": "static",
+        "notes": "Curve is the buzz preset; steady = no curve. Drive the point light intensity with the same curve."
+      },
+      "sha256": "bea079a2e82e76fc53e1ba4eb38fcc14d6d9ef93ae4383f54d1c217c301dd1d2"
+    },
+    {
+      "id": "ring.sound.pulse",
+      "label": "Noise ripple: two rings expanding to the honest hearing reach",
+      "file": "vfx/ring.sound.pulse.gltf",
+      "category": "decal",
+      "tags": [
+        "sound",
+        "noise",
+        "assist"
+      ],
+      "size": {
+        "yMin": 0,
+        "zMin": -1,
+        "w": 2,
+        "d": 2,
+        "h": 0.03
+      },
+      "bounds": {
+        "min": [
+          -1,
+          0.018,
+          -1
+        ],
+        "max": [
+          1,
+          0.02,
+          1
+        ]
+      },
+      "boundsAnimated": {
+        "min": [
+          -1,
+          0.018,
+          -1
+        ],
+        "max": [
+          1,
+          0.02,
+          1
+        ]
+      },
+      "triangles": 160,
+      "layers": [
+        {
+          "name": "ring",
+          "material": "ring",
+          "shape": "disc",
+          "nodes": [
+            "ring"
+          ]
+        },
+        {
+          "name": "echo",
+          "material": "echo",
+          "shape": "disc",
+          "nodes": [
+            "echo"
+          ]
+        }
+      ],
+      "materials": [
+        {
+          "name": "ring",
+          "color": "#dfe6f0",
+          "opacity": 0.8,
+          "emissive": 1,
+          "blend": "alpha",
+          "alphaMode": "BLEND",
+          "token": "fx.noise"
+        },
+        {
+          "name": "echo",
+          "color": "#dfe6f0",
+          "opacity": 0.4,
+          "emissive": 1,
+          "blend": "alpha",
+          "alphaMode": "BLEND",
+          "token": "fx.noise"
+        }
+      ],
+      "gltfAnimations": [
+        {
+          "name": "pulse",
+          "duration": 0.9,
+          "loop": false
+        }
+      ],
+      "runtime": {
+        "duration": 0.9,
+        "loop": false,
+        "anchor": "floor",
+        "depthWrite": false,
+        "playGltfAnimation": "pulse",
+        "scaleBy": {
+          "param": "hearingReach",
+          "unit": 1,
+          "axes": "xz"
+        },
+        "curves": [
+          {
+            "target": "ring",
+            "property": "opacity",
+            "keys": [
+              [
+                0,
+                1
+              ],
+              [
+                0.9,
+                0
+              ]
+            ]
+          },
+          {
+            "target": "echo",
+            "property": "opacity",
+            "keys": [
+              [
+                0,
+                0
+              ],
+              [
+                0.25,
+                1
+              ],
+              [
+                0.9,
+                0
+              ]
+            ]
+          }
+        ],
+        "reducedMotion": "fade-only",
+        "notes": "One pulse per noise event; scaled to the reach the sim actually used, clipped by walls like the 2D rings."
+      },
+      "sha256": "6f20d1977d3a2c2ec86438cff06119456dbd8c162d84ed6e0517744cee50bf6e"
+    }
+  ]
+}

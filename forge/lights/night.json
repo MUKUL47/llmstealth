@@ -1,0 +1,61 @@
+{
+  "$schema": "../schema/lights.schema.json",
+  "lightsVersion": 2,
+  "name": "night",
+  "description": "The one night preset for the viewer, the readability room, scenes and the game (round 3, A3-4/A3-5: the two night files merged; scenes read this file). Cool ambient fill, a weak moon, warm pools from the lamps. Values follow the art critic's brighter night: lamps x1.5 (pool.light.warm 20 -> 30 cd; scene lamps x1.5) and ambient x5 of the old scene preset (1.2 -> 6 lx; the critic's table gives x4-x5). x4 (4.8 lx) left the unlit floor at 21% of a pool-lit floor, under the 25% target; x5 gives 26% (validate/night.test.mjs). Tuned for exposure 1 with ACES filmic, not a photometric survey.",
+  "units": {
+    "point": "cd",
+    "spot": "cd",
+    "directional": "lx",
+    "ambient": "lx",
+    "emissiveScale": "multiplier on glTF emissiveFactor"
+  },
+  "background": "#0b0e14",
+  "toneMapping": "aces-filmic",
+  "exposure": 1,
+  "emissiveScale": 1,
+  "post": {
+    "bloom": {
+      "threshold": 0.8,
+      "strength": 0.6,
+      "radius": 1,
+      "default": false,
+      "note": "Emissives over the threshold glow (viewer/scene-post.js). Off by default: a full-HD frame on SwiftShader pays far more than 1 ms for it; turn it on where the GPU has room."
+    }
+  },
+  "ambient": {
+    "sky": "#8fa6c8",
+    "ground": "#151a22",
+    "illuminance": 6,
+    "note": "Hemisphere fill. Core glTF and KHR_lights_punctual have no ambient light, so it travels in the scene's extras; an engine sets its environment or ambient colour from it."
+  },
+  "lights": [
+    {
+      "id": "moon",
+      "type": "directional",
+      "color": "#9fb6ff",
+      "intensity": 0.8,
+      "at": [
+        -10,
+        22,
+        14
+      ],
+      "aim": [
+        0,
+        0,
+        0
+      ],
+      "castShadow": true
+    }
+  ],
+  "shadows": {
+    "point": true,
+    "mapSize": 512
+  },
+  "targets": {
+    "note": "Night targets at the game camera (art critic round 3, AI3-2 and owner question 4), in place of the packs' daylight 0.60-0.69. Checked by validate/night.test.mjs.",
+    "spread": 0.5,
+    "darkToLit": 0.25,
+    "characterContrast": 0.25
+  }
+}

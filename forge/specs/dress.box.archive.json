@@ -1,0 +1,19 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "dress.box.archive",
+  "label": "Archive box: cardboard box with an overhanging lid, a hand hole and a white label. Shelf or floor scatter.",
+  "tags": ["dressing", "shelf", "ground", "box"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "item",
+  "snap": { "grid": 1, "pivot": "tile" },
+  "footprint": { "w": 0.44, "d": 0.34, "h": 0.3 },
+  "budget": { "triangles": 140 },
+  "parts": [
+    { "name": "box", "type": "bevelBox", "size": [0.4, 0.26, 0.3], "bevel": 0.015, "at": [0, 0.13, 0], "slot": "cardboard" },
+    { "name": "lid", "type": "bevelBox", "size": [0.42, 0.05, 0.32], "bevel": 0.015, "at": [0, 0.27, 0], "slot": "cardboard.edge" },
+    { "name": "label", "type": "decal", "size": [0.16, 0.08], "at": [-0.06, 0.15, 0.151], "slot": "paper" },
+    { "name": "hole", "type": "decal", "size": [0.09, 0.035], "at": [0.11, 0.17, 0.151], "slot": "putty.dark" }
+  ]
+}

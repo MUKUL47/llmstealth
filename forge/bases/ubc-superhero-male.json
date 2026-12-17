@@ -1,0 +1,72 @@
+{
+  "$schema": "../schema/base.schema.json",
+  "baseVersion": 1,
+  "name": "ubc-superhero-male",
+  "label": "Quaternius Universal Base Characters, Superhero male (Standard, free part of the kit)",
+  "licence": "CC0-1.0",
+  "source": "sources/quaternius-chars/extracted/Universal Base Characters[Standard]/Base Characters/Godot - UE/Superhero_Male_FullBody.gltf",
+  "rig": "humanoid-v1",
+  "note": "Fitted onto humanoid-v1 the way Blender's 'apply pose as rest pose' does: each source bone gets an affine map (move its head onto our joint, stretch and turn it along the bone onto ours), and every vertex moves by its own skin weights over those maps. Our rig, clips and contact points stay unchanged. The source is a UE-style skeleton whose joints sit 4-9 cm behind ours, so the whole body first moves forward by `offset`; torso bones then move only in height (axes y, no turn), so the spine's S-curve is kept; limbs move fully so elbows and knees pivot on our joints.",
+  "offset": [0, 0, 0.04],
+  "mirror": true,
+  "meshes": [
+    { "name": "SuperHero_Male", "role": "body", "triangles": 7000, "keep": { "bones": ["Head", "hand_l", "hand_r"], "triangles": 3600 } },
+    {
+      "name": "Eyes", "role": "eyes", "triangles": 768,
+      "texture": {
+        "path": "sources/quaternius-chars/extracted/Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Eye_Brown.png",
+        "classes": [
+          { "role": "eyes_pupil", "maxLum": 0.14, "note": "pupil (and the painted catchlight's dark ring)" },
+          { "role": "eyes_iris", "minSat": 0.5, "note": "brown iris" },
+          { "role": "eyes", "note": "sclera and the painted lid shading" }
+        ]
+      }
+    },
+    { "name": "Eyebrows", "role": "brows", "triangles": 160 }
+  ],
+  "hands": {
+    "default": "relaxed",
+    "note": "Source finger chains curled about their local X (closes towards the palm on both sides; measured in Blender 5.3 on this skeleton). Angles per joint 01, 02, 03.",
+    "poses": {
+      "relaxed": { "index": [12, 20, 12], "middle": [16, 24, 14], "ring": [20, 28, 16], "pinky": [24, 30, 18], "thumb": [10, 10, 6] },
+      "grip": { "index": [55, 70, 45], "middle": [60, 72, 45], "ring": [62, 74, 45], "pinky": [64, 74, 45], "thumb": [30, 28, 18] },
+      "fist": { "index": [85, 100, 70], "middle": [88, 100, 70], "ring": [90, 100, 70], "pinky": [90, 100, 70], "thumb": [40, 38, 24] },
+      "point": { "index": [4, 4, 2], "middle": [88, 100, 70], "ring": [90, 100, 70], "pinky": [90, 100, 70], "thumb": [36, 34, 20] }
+    }
+  },
+  "boneMap": {
+    "root": "hips",
+    "pelvis": "hips",
+    "spine_01": "spine",
+    "spine_02": "spine",
+    "spine_03": "chest",
+    "clavicle_l": "chest",
+    "neck_01": "neck",
+    "Head": "head",
+    "upperarm_l": "leftUpperArm",
+    "lowerarm_l": "leftLowerArm",
+    "hand_l": "leftHand",
+    "thigh_l": "leftUpperLeg",
+    "calf_l": "leftLowerLeg",
+    "foot_l": "leftFoot"
+  },
+  "fit": {
+    "pelvis": { "src": ["pelvis", "neck_01"], "dst": ["hips", "neck"], "axes": "y", "rotate": false },
+    "spine_01": { "same": "pelvis" },
+    "spine_02": { "same": "pelvis" },
+    "spine_03": { "same": "pelvis" },
+    "clavicle_l": { "same": "pelvis" },
+    "neck_01": { "src": ["neck_01", "Head"], "dst": ["neck", "head"], "axes": "y", "rotate": false },
+    "Head": { "src": ["Head"], "dst": ["head"], "axes": "y" },
+    "upperarm_l": { "src": ["upperarm_l", "lowerarm_l"], "dst": ["leftUpperArm", "leftLowerArm"] },
+    "lowerarm_l": { "src": ["lowerarm_l", "hand_l"], "dst": ["leftLowerArm", "leftHand"] },
+    "hand_l": { "src": ["hand_l"], "dst": ["leftHand"] },
+    "thigh_l": { "src": ["thigh_l", "calf_l"], "dst": ["leftUpperLeg", "leftLowerLeg"] },
+    "calf_l": { "src": ["calf_l", "foot_l"], "dst": ["leftLowerLeg", "leftFoot"] },
+    "foot_l": { "src": [[0.114, -0.01, -0.142], [0.114, -0.01, 0.128]], "dst": [[0.1, 0, -0.085], [0.1, 0, 0.175]], "note": "Sole heel and toe tip of the source foot onto the rig's footContacts, so the mesh sole rolls on the points the clips plant." }
+  },
+  "extras": {
+    "Hair_SimpleParted": { "source": "sources/quaternius-chars/extracted/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_SimpleParted.gltf", "mesh": "Hair_SimpleParted" },
+    "Hair_Buzzed": { "source": "sources/quaternius-chars/extracted/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Buzzed.gltf", "mesh": "Hair_Buzzed" }
+  }
+}

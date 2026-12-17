@@ -1,0 +1,600 @@
+{
+  "scene": "records-vault-full",
+  "unmapped": [],
+  "mapped": [
+    {
+      "ref": "exit-van",
+      "asset": "van.doors",
+      "as": "van.doors",
+      "placement": "exit_van",
+      "state": "closed"
+    },
+    {
+      "ref": "van",
+      "asset": "vehicle.van",
+      "as": "vehicle.van",
+      "placement": "van"
+    },
+    {
+      "ref": "exit-gate",
+      "asset": "exit.street",
+      "as": "exit.street",
+      "placement": "exit_gate"
+    },
+    {
+      "ref": "gate-yard",
+      "asset": "gate.chain",
+      "as": "gate.chain",
+      "placement": "gate_yard",
+      "state": "locked"
+    },
+    {
+      "ref": "door-passage",
+      "asset": "door.basic",
+      "as": "door.basic",
+      "placement": "door_passage",
+      "state": "locked"
+    },
+    {
+      "ref": "door-stair",
+      "asset": "door.basic",
+      "as": "door.basic",
+      "placement": "door_stair",
+      "state": "open"
+    },
+    {
+      "ref": "door-ante-w",
+      "asset": "door.basic",
+      "as": "door.basic",
+      "placement": "door_ante_w",
+      "state": "open"
+    },
+    {
+      "ref": "door-vault",
+      "asset": "door.vault",
+      "as": "door.vault",
+      "placement": "door_vault",
+      "state": "closed"
+    },
+    {
+      "ref": "door-cage",
+      "asset": "door.basic",
+      "as": "door.basic",
+      "placement": "door_cage",
+      "state": "open"
+    },
+    {
+      "ref": "door-ramp-shutter",
+      "asset": "shutter.roll",
+      "as": "shutter.roll",
+      "placement": "door_ramp_shutter",
+      "state": "open"
+    },
+    {
+      "ref": "dock.plate#15",
+      "asset": "dock.plate",
+      "as": "dock.plate",
+      "placement": "dock_plate_15"
+    },
+    {
+      "ref": "shelf.tall#16",
+      "asset": "shelf.tall",
+      "as": "shelf.tall",
+      "placement": "shelf_tall_16"
+    },
+    {
+      "ref": "shelf.tall#17",
+      "asset": "shelf.tall",
+      "as": "shelf.tall",
+      "placement": "shelf_tall_17"
+    },
+    {
+      "ref": "shelf.tall#18",
+      "asset": "shelf.tall",
+      "as": "shelf.tall",
+      "placement": "shelf_tall_18"
+    },
+    {
+      "ref": "shelf.tall#19",
+      "asset": "shelf.tall",
+      "as": "shelf.tall",
+      "placement": "shelf_tall_19"
+    },
+    {
+      "ref": "shelf.tall#20",
+      "asset": "shelf.tall",
+      "as": "shelf.tall",
+      "placement": "shelf_tall_20"
+    },
+    {
+      "ref": "shelf.tall#21",
+      "asset": "shelf.tall",
+      "as": "shelf.tall",
+      "placement": "shelf_tall_21"
+    },
+    {
+      "ref": "shelf.tall#22",
+      "asset": "shelf.tall",
+      "as": "shelf.tall",
+      "placement": "shelf_tall_22"
+    },
+    {
+      "ref": "shelf.tall#23",
+      "asset": "shelf.tall",
+      "as": "shelf.tall",
+      "placement": "shelf_tall_23"
+    },
+    {
+      "ref": "cabinet-nook",
+      "asset": "cabinet.hide",
+      "as": "cabinet.hide",
+      "placement": "cabinet_nook",
+      "state": "closed"
+    },
+    {
+      "ref": "breaker-stacks",
+      "asset": "fuse.box",
+      "as": "fuse.box",
+      "placement": "breaker_stacks"
+    },
+    {
+      "ref": "note-breaker",
+      "asset": "note.readable",
+      "as": "note.readable",
+      "placement": "note_breaker"
+    },
+    {
+      "ref": "vending-1",
+      "asset": "vending.machine",
+      "as": "vending.machine",
+      "placement": "vending_1"
+    },
+    {
+      "ref": "vending-2",
+      "asset": "vending.machine",
+      "as": "vending.machine",
+      "placement": "vending_2"
+    },
+    {
+      "ref": "note-vending",
+      "asset": "note.readable",
+      "as": "note.readable",
+      "placement": "note_vending"
+    },
+    {
+      "ref": "locker.row#30",
+      "asset": "locker.row",
+      "as": "locker.row",
+      "placement": "locker_row_30"
+    },
+    {
+      "ref": "locker-11",
+      "asset": "locker.hide",
+      "as": "locker.hide",
+      "placement": "locker_11",
+      "state": "closed"
+    },
+    {
+      "ref": "haskett-locker",
+      "asset": "locker.taped",
+      "as": "locker.taped",
+      "placement": "haskett_locker",
+      "state": "closed"
+    },
+    {
+      "ref": "locker-12",
+      "asset": "locker.hide",
+      "as": "locker.hide",
+      "placement": "locker_12",
+      "state": "closed"
+    },
+    {
+      "ref": "locker.row#34",
+      "asset": "locker.row",
+      "as": "locker.row",
+      "placement": "locker_row_34"
+    },
+    {
+      "ref": "crate.small#35",
+      "asset": "crate.small",
+      "as": "crate.small",
+      "placement": "crate_small_35"
+    },
+    {
+      "ref": "cabinet-passage",
+      "asset": "cabinet.hide",
+      "as": "cabinet.hide",
+      "placement": "cabinet_passage",
+      "state": "closed"
+    },
+    {
+      "ref": "cabinet-ante",
+      "asset": "cabinet.hide",
+      "as": "cabinet.hide",
+      "placement": "cabinet_ante",
+      "state": "closed"
+    },
+    {
+      "ref": "desk.security#38",
+      "asset": "desk.security",
+      "as": "desk.security",
+      "placement": "desk_security_38"
+    },
+    {
+      "ref": "chair.basic#39",
+      "asset": "chair.basic",
+      "as": "chair.office.hi",
+      "placement": "chair_basic_39"
+    },
+    {
+      "ref": "console-vault",
+      "asset": "console.override",
+      "as": "console.override",
+      "placement": "console_vault"
+    },
+    {
+      "ref": "lift-service",
+      "asset": "lift.basic",
+      "as": "lift.basic",
+      "placement": "lift_service",
+      "state": "closed"
+    },
+    {
+      "ref": "desk.basic#42",
+      "asset": "desk.basic",
+      "as": "desk.basic",
+      "placement": "desk_basic_42"
+    },
+    {
+      "ref": "roll-call",
+      "asset": "note.readable",
+      "as": "note.readable",
+      "placement": "roll_call"
+    },
+    {
+      "ref": "memo",
+      "asset": "document.basic",
+      "as": "document.basic",
+      "placement": "memo"
+    },
+    {
+      "ref": "chair.basic#45",
+      "asset": "chair.basic",
+      "as": "chair.office.hi",
+      "placement": "chair_basic_45"
+    },
+    {
+      "ref": "time-lock",
+      "asset": "note.readable",
+      "as": "note.readable",
+      "placement": "time_lock"
+    },
+    {
+      "ref": "shelf.tall#47",
+      "asset": "shelf.tall",
+      "as": "shelf.tall",
+      "placement": "shelf_tall_47"
+    },
+    {
+      "ref": "shelf.tall#48",
+      "asset": "shelf.tall",
+      "as": "shelf.tall",
+      "placement": "shelf_tall_48"
+    },
+    {
+      "ref": "ledger",
+      "asset": "document.basic",
+      "as": "document.basic",
+      "placement": "ledger"
+    },
+    {
+      "ref": "coin-van",
+      "asset": "pickup.coin",
+      "as": "pickup.coin",
+      "placement": "coin_van"
+    },
+    {
+      "ref": "partition.mesh#51",
+      "asset": "partition.mesh",
+      "as": "partition.mesh",
+      "placement": "partition_mesh_51"
+    },
+    {
+      "ref": "partition.mesh#52",
+      "asset": "partition.mesh",
+      "as": "partition.mesh",
+      "placement": "partition_mesh_52"
+    },
+    {
+      "ref": "partition.mesh#53",
+      "asset": "partition.mesh",
+      "as": "partition.mesh",
+      "placement": "partition_mesh_53"
+    },
+    {
+      "ref": "partition.mesh#54",
+      "asset": "partition.mesh",
+      "as": "partition.mesh",
+      "placement": "partition_mesh_54"
+    },
+    {
+      "ref": "crate.small#55",
+      "asset": "crate.small",
+      "as": "crate.small",
+      "placement": "crate_small_55"
+    },
+    {
+      "ref": "crate.small#56",
+      "asset": "crate.small",
+      "as": "crate.small",
+      "placement": "crate_small_56"
+    },
+    {
+      "ref": "crate.small#57",
+      "asset": "crate.small",
+      "as": "crate.small",
+      "placement": "crate_small_57"
+    },
+    {
+      "ref": "can-crates",
+      "asset": "pickup.can",
+      "as": "pickup.can",
+      "placement": "can_crates"
+    },
+    {
+      "ref": "crate.small#59",
+      "asset": "crate.small",
+      "as": "crate.small",
+      "placement": "crate_small_59"
+    },
+    {
+      "ref": "crate.small#60",
+      "asset": "crate.small",
+      "as": "crate.small",
+      "placement": "crate_small_60"
+    },
+    {
+      "ref": "canopy.dock#61",
+      "asset": "canopy.dock",
+      "as": "canopy.dock",
+      "placement": "canopy_dock_61"
+    },
+    {
+      "ref": "canopy.dock#62",
+      "asset": "canopy.dock",
+      "as": "canopy.dock",
+      "placement": "canopy_dock_62"
+    },
+    {
+      "ref": "marking.bays#63",
+      "asset": "marking.bays",
+      "as": "marking.bays",
+      "placement": "marking_bays_63"
+    },
+    {
+      "ref": "lamp-cross-w",
+      "asset": "lamp.ceiling",
+      "as": "lamp.ceiling + point light",
+      "placement": "lamp_cross_w"
+    },
+    {
+      "ref": "lamp-cross-m",
+      "asset": "lamp.ceiling",
+      "as": "lamp.ceiling + point light",
+      "placement": "lamp_cross_m"
+    },
+    {
+      "ref": "lamp-cross-e",
+      "asset": "lamp.ceiling",
+      "as": "lamp.ceiling + point light",
+      "placement": "lamp_cross_e"
+    },
+    {
+      "ref": "lamp-vending",
+      "asset": "lamp.ceiling",
+      "as": "lamp.ceiling + point light",
+      "placement": "lamp_vending"
+    },
+    {
+      "ref": "lamp-desk",
+      "asset": "lamp.ceiling",
+      "as": "lamp.ceiling + point light",
+      "placement": "lamp_desk"
+    },
+    {
+      "ref": "lamp-cage",
+      "asset": "lamp.ceiling",
+      "as": "lamp.ceiling + point light",
+      "placement": "lamp_cage"
+    },
+    {
+      "ref": "lamp-corridor",
+      "asset": "lamp.ceiling",
+      "as": "lamp.ceiling + point light",
+      "placement": "lamp_corridor"
+    },
+    {
+      "ref": "lamp-ante",
+      "asset": "lamp.ceiling",
+      "as": "lamp.ceiling + point light",
+      "placement": "lamp_ante"
+    },
+    {
+      "ref": "lamp-vault-1",
+      "asset": "lamp.ceiling",
+      "as": "off: no light, no pool"
+    },
+    {
+      "ref": "lamp-vault-2",
+      "asset": "lamp.ceiling",
+      "as": "off: no light, no pool"
+    },
+    {
+      "ref": "lamp-ramp",
+      "asset": "lamp.ceiling",
+      "as": "lamp.ceiling + point light",
+      "placement": "lamp_ramp"
+    },
+    {
+      "ref": "lamp-canopy",
+      "asset": "lamp.ceiling",
+      "as": "lamp.ceiling + point light",
+      "placement": "lamp_canopy"
+    },
+    {
+      "ref": "lamp-van",
+      "asset": "lamp.ceiling",
+      "as": "lamp.ceiling + point light",
+      "placement": "lamp_van"
+    },
+    {
+      "ref": "lamp-gate",
+      "asset": "lamp.ceiling",
+      "as": "lamp.ceiling + point light",
+      "placement": "lamp_gate"
+    },
+    {
+      "ref": "player-start",
+      "asset": "player.spawn",
+      "as": "player.basic",
+      "character": "player_start"
+    },
+    {
+      "ref": "guard-sable",
+      "asset": "guard.basic",
+      "as": "guard.basic",
+      "character": "guard_sable",
+      "route": "r-sable"
+    },
+    {
+      "ref": "guard-teague",
+      "asset": "guard.basic",
+      "as": "guard.basic",
+      "character": "guard_teague",
+      "route": "r-teague-early"
+    },
+    {
+      "ref": "guard-lowell",
+      "asset": "guard.basic",
+      "as": "guard.basic",
+      "character": "guard_lowell",
+      "route": "r-lowell-desk"
+    },
+    {
+      "ref": "civ-driver",
+      "asset": "civilian.basic",
+      "as": "civilian.basic",
+      "character": "civ_driver",
+      "route": "r-driver"
+    }
+  ],
+  "adjusted": [
+    {
+      "ref": "vending-1",
+      "note": "turned 180 deg so its back is on the wall"
+    },
+    {
+      "ref": "vending-2",
+      "note": "turned 180 deg so its back is on the wall"
+    },
+    {
+      "ref": "locker.row#34",
+      "note": "turned 180 deg so its back is on the wall"
+    },
+    {
+      "ref": "cabinet-passage",
+      "note": "turned 90 deg so its back is on the wall"
+    },
+    {
+      "ref": "lamp-corridor",
+      "note": "lamp moved 0, 0.5 off the wall"
+    },
+    {
+      "ref": "lamp-ramp",
+      "note": "lamp moved 0.5, 0 off the wall"
+    },
+    {
+      "ref": "lamp-van",
+      "note": "lamp moved 0.5, 0 off the wall"
+    },
+    {
+      "ref": "player-start",
+      "note": "moved to 6,20 off a prop on its tile"
+    },
+    {
+      "ref": "exit-van",
+      "note": "exit glow on 6,20, off the exit's footprint"
+    },
+    {
+      "ref": "exit-gate",
+      "note": "exit glow on 24,21, off the exit's footprint"
+    }
+  ],
+  "walls": {
+    "wall.corner": 31,
+    "wall.straight": 178,
+    "wall.t": 8,
+    "wall.end": 10,
+    "wall.glass": 2
+  },
+  "floors": {
+    "floor.stacks": 126,
+    "floor.corridor": 88,
+    "floor.vault": 40,
+    "floor.office": 50,
+    "floor.lounge": 32,
+    "floor.stairwell": 12,
+    "floor.yard": 186
+  },
+  "dressing": {
+    "dress.box.archive": 15,
+    "dress.binder.row": 9,
+    "dress.paper.stack": 4,
+    "dress.lamp.desk": 1,
+    "dress.mug": 1,
+    "dress.plant.small": 1,
+    "dress.board.notice": 7,
+    "dress.vent.wall": 6,
+    "dress.extinguisher": 4,
+    "dress.clock.wall": 5,
+    "dress.cable.run": 6,
+    "dress.box.stack": 7
+  },
+  "routes": [
+    {
+      "character": "guard_sable",
+      "route": "r-sable",
+      "waypoints": 6,
+      "points": 11
+    },
+    {
+      "character": "guard_teague",
+      "route": "r-teague-early",
+      "waypoints": 6,
+      "points": 7
+    },
+    {
+      "character": "guard_lowell",
+      "route": "r-lowell-desk",
+      "stationary": true
+    },
+    {
+      "character": "civ_driver",
+      "route": "r-driver",
+      "stationary": true
+    }
+  ],
+  "counts": {
+    "tiles": 936,
+    "floorTiles": 534,
+    "placements": 381,
+    "characters": 5,
+    "vfx": 9,
+    "lights": 18,
+    "entities": 78
+  },
+  "size": {
+    "w": 36,
+    "h": 26
+  }
+}

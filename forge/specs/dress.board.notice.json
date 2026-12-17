@@ -1,0 +1,19 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "dress.board.notice",
+  "label": "Notice board: cork panel in a wood frame with pinned sheets. Wall-mounted, centre at 1.5 m.",
+  "tags": ["dressing", "wall", "board"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "item",
+  "snap": { "grid": 1, "pivot": "tile" },
+  "footprint": { "w": 0.9, "d": 1, "h": 1.85, "fill": 0.04 },
+  "budget": { "triangles": 120 },
+  "parts": [
+    { "name": "frame", "type": "bevelBox", "size": [0.86, 0.6, 0.04], "bevel": 0.015, "at": [0, 1.5, -0.4175], "slot": "wood.edge" },
+    { "name": "cork", "type": "decal", "size": [0.78, 0.52], "at": [0, 1.5, -0.3965], "slot": "cardboard" },
+    { "name": "sheets", "type": "decal", "size": [0.16, 0.22], "at": [-0.25, 1.53, -0.3955], "layer": 1, "slot": "paper", "repeat": { "count": 3, "step": [0.24, -0.03, 0] } },
+    { "name": "memo", "type": "decal", "size": [0.12, 0.12], "at": [0.05, 1.33, -0.3955], "rot": [0, 0, 8], "layer": 2, "slot": "cable.amber" }
+  ]
+}

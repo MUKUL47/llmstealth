@@ -1,0 +1,187 @@
+{
+ "id": "cabinet.hide",
+ "units": "metres",
+ "vocabulary": "OMI_physics_shape",
+ "shapes": [
+  {
+   "node": "root",
+   "shape": "box",
+   "size": [
+    0.92,
+    0.3,
+    0.585
+   ],
+   "translation": [
+    0,
+    0.15,
+    0.0025
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "door_l",
+   "shape": "box",
+   "size": [
+    0.44,
+    0.18,
+    0.025
+   ],
+   "translation": [
+    0.22,
+    0.21,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "door_l_upper",
+   "shape": "box",
+   "size": [
+    0.44,
+    0.6,
+    0.025
+   ],
+   "translation": [
+    0.22,
+    0.6,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "door_l_upper_low",
+   "shape": "box",
+   "size": [
+    0.44,
+    0.84,
+    0.07
+   ],
+   "translation": [
+    0.22,
+    1.32,
+    0.0225
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "door_r",
+   "shape": "box",
+   "size": [
+    0.44,
+    0.18,
+    0.025
+   ],
+   "translation": [
+    -0.22,
+    0.21,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "door_r_upper",
+   "shape": "box",
+   "size": [
+    0.44,
+    0.6,
+    0.025
+   ],
+   "translation": [
+    -0.22,
+    0.6,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "door_r_upper_low",
+   "shape": "box",
+   "size": [
+    0.44,
+    0.84,
+    0.07
+   ],
+   "translation": [
+    -0.22,
+    1.32,
+    0.0225
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "upper",
+   "shape": "box",
+   "size": [
+    0.92,
+    0.6,
+    0.502
+   ],
+   "translation": [
+    0,
+    0.6,
+    -0.039
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "upper_low",
+   "shape": "box",
+   "size": [
+    0.92,
+    1.04,
+    0.51
+   ],
+   "translation": [
+    0,
+    1.42,
+    -0.035
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ ]
+}

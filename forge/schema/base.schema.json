@@ -1,0 +1,401 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "asset-forge/base.schema.json",
+  "title": "asset-forge base body",
+  "description": "An artist-made skinned body (glTF under sources/) and how to fit it onto one of our rigs. Positions are glTF metres, +Y up, +Z front. A point is a source or rig bone name (its head) or [x, y, z]; source points are taken before `offset` is added.",
+  "type": "object",
+  "required": [
+    "baseVersion",
+    "name",
+    "licence",
+    "source",
+    "rig",
+    "meshes",
+    "boneMap",
+    "fit"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "baseVersion": {
+      "const": 1
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "label": {
+      "type": "string"
+    },
+    "licence": {
+      "enum": [
+        "CC0-1.0"
+      ]
+    },
+    "source": {
+      "type": "string",
+      "pattern": "^sources/"
+    },
+    "rig": {
+      "type": "string"
+    },
+    "note": {
+      "type": "string"
+    },
+    "offset": {
+      "$ref": "#/$defs/vec3"
+    },
+    "mirror": {
+      "type": "boolean",
+      "description": "Copy every *_l / left* entry of boneMap and fit to *_r / right*, with x negated."
+    },
+    "meshes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "role",
+          "triangles"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "description": "Characters colour it by regions (role body) or by outfit[role]."
+          },
+          "triangles": {
+            "type": "integer",
+            "minimum": 4,
+            "description": "Decimation target."
+          },
+          "keep": {
+            "type": "object",
+            "required": [
+              "bones",
+              "triangles"
+            ],
+            "additionalProperties": false,
+            "description": "Detail kept where it reads (face, hands): two weighted Decimate passes, one per side of a vertex group made from these source bones and their children, so this many of the mesh's `triangles` stay on them.",
+            "properties": {
+              "bones": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "triangles": {
+                "type": "integer",
+                "minimum": 4
+              }
+            }
+          },
+          "texture": {
+            "type": "object",
+            "required": [
+              "path",
+              "classes"
+            ],
+            "additionalProperties": false,
+            "description": "The source's base-colour texture, read at build time only: each face takes the first class its texel matches (by luminance and saturation), coloured by outfit[role]. The mesh is not decimated.",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "classes": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "role"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "role": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
+                    },
+                    "maxLum": {
+                      "type": "number"
+                    },
+                    "minLum": {
+                      "type": "number"
+                    },
+                    "minSat": {
+                      "type": "number"
+                    },
+                    "note": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "hands": {
+      "type": "object",
+      "required": [
+        "default",
+        "poses"
+      ],
+      "additionalProperties": false,
+      "description": "Hand poses exported as morph targets hand{L,R}_<pose>: each pose curls the source finger bones (degrees per joint, about the bone's local X). `default` is the weight-1 pose in the file.",
+      "properties": {
+        "default": {
+          "type": "string"
+        },
+        "poses": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": -30,
+                "maximum": 120
+              },
+              "maxItems": 3
+            }
+          }
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "boneMap": {
+      "type": "object",
+      "description": "Source bone -> rig bone for the skin weights. Unlisted source bones use their nearest listed ancestor.",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "fit": {
+      "type": "object",
+      "description": "Source bone -> affine map. Unlisted bones use their nearest listed ancestor's map.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Either `same` (share another entry's map) or `src` and `dst`.",
+        "properties": {
+          "same": {
+            "type": "string"
+          },
+          "src": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 2
+          },
+          "dst": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 2
+          },
+          "axes": {
+            "type": "string",
+            "pattern": "^x?y?z?$",
+            "description": "Translation components applied (default xyz); the others keep the source's."
+          },
+          "rotate": {
+            "type": "boolean",
+            "description": "Turn src's direction onto dst's (default true); false scales along src's direction only."
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "extras": {
+      "type": "object",
+      "description": "Optional meshes on the same skeleton (hairstyles), picked by characters.",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "source",
+          "mesh"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "type": "string",
+            "pattern": "^sources/"
+          },
+          "mesh": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "proportions": {
+      "type": "array",
+      "description": "Reshapes the fitted body in rig space: each vertex moves by its skin weight on `bone` and the bones under it, scaled about that bone's joint. `mirror` repeats a left/right entry on the other side.",
+      "items": {
+        "type": "object",
+        "required": [
+          "bone",
+          "scale"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "bone": {
+            "type": "string"
+          },
+          "scale": {
+            "type": [
+              "number",
+              "array"
+            ],
+            "items": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "minItems": 3,
+            "maxItems": 3,
+            "exclusiveMinimum": 0,
+            "description": "One factor, or [x, y, z] in model axes."
+          },
+          "mirror": {
+            "type": "boolean"
+          },
+          "note": {
+            "type": "string"
+          },
+          "only": {
+            "type": "boolean",
+            "description": "Only this bone's weights, not the bones under it."
+          },
+          "at": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3,
+            "description": "Scale centre offset from the bone's joint (metres, rig space); x is mirrored on the other side."
+          }
+        }
+      }
+    },
+    "soften": {
+      "type": "array",
+      "description": "Cartoon simplification: Taubin smoothing (passes) of the body vertices mostly on `bone` (and the bones under it unless `only`), after the fit.",
+      "items": {
+        "type": "object",
+        "required": [
+          "bone",
+          "passes"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "bone": {
+            "type": "string"
+          },
+          "passes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60
+          },
+          "only": {
+            "type": "boolean"
+          },
+          "mirror": {
+            "type": "boolean"
+          },
+          "minWeight": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "headShape": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "centre",
+        "radius",
+        "round"
+      ],
+      "description": "Cartoon head (critic round 4, N4-4/VI4-2), after proportions and before soften. Skull: vertices weighted to the head move toward a sphere (`centre` from the head joint, `radius`), by `round` times their head weight, fading in above `roundFrom` (m from the centre's height). Face: body vertices under the eye line (`face.below`, m above the head joint) and in front of the cheek plane (`face.front`, z) are pushed back toward it by `face.scale`, fading over `face.fade` m, so nose and lips stop jutting.",
+      "properties": {
+        "centre": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "radius": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "round": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "roundFrom": {
+          "type": "number"
+        },
+        "face": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "below",
+            "front",
+            "scale"
+          ],
+          "properties": {
+            "below": {
+              "type": "number"
+            },
+            "front": {
+              "type": "number"
+            },
+            "scale": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "fade": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "vec3": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    }
+  }
+}

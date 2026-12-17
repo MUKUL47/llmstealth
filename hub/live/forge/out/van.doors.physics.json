@@ -1,0 +1,147 @@
+{
+ "id": "van.doors",
+ "units": "metres",
+ "vocabulary": "OMI_physics_shape",
+ "shapes": [
+  {
+   "node": "root",
+   "shape": "box",
+   "size": [
+    1.6,
+    0.01,
+    0.08
+   ],
+   "translation": [
+    0,
+    0.008,
+    0.3
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "leaf_l_upper",
+   "shape": "box",
+   "size": [
+    1.1,
+    0.55,
+    0.08
+   ],
+   "translation": [
+    0.55,
+    0.625,
+    0.015
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "leaf_l_upper_low",
+   "shape": "box",
+   "size": [
+    1.1,
+    1.15,
+    0.08
+   ],
+   "translation": [
+    0.55,
+    1.475,
+    0.015
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "leaf_r_upper",
+   "shape": "box",
+   "size": [
+    1.1,
+    0.55,
+    0.08
+   ],
+   "translation": [
+    -0.55,
+    0.625,
+    0.015
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "leaf_r_upper_low",
+   "shape": "box",
+   "size": [
+    1.1,
+    1.15,
+    0.08
+   ],
+   "translation": [
+    -0.55,
+    1.475,
+    0.015
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "upper",
+   "shape": "box",
+   "size": [
+    2.1,
+    0.56,
+    0.25
+   ],
+   "translation": [
+    0,
+    0.62,
+    -0.37
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "upper_low",
+   "shape": "box",
+   "size": [
+    2.1,
+    1.125,
+    0.01
+   ],
+   "translation": [
+    0,
+    1.4625,
+    -0.493
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ ]
+}

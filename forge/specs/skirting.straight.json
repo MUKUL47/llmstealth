@@ -1,0 +1,16 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "skirting.straight",
+  "label": "Skirting for a 1 m wall run, both faces; placed exactly like wall.straight.",
+  "tags": ["kit", "skirting", "dressing"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "kit",
+  "snap": { "grid": 1, "pivot": "edge" },
+  "footprint": { "w": 1, "d": 0.185, "h": 0.16 },
+  "budget": { "triangles": 40 },
+  "parts": [
+    { "name": "board", "type": "box", "size": [1, 0.16, 0.025], "at": [0, 0.08, 0.075], "slot": "wall.trim", "mirror": "z" }
+  ]
+}

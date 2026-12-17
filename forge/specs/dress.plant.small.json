@@ -1,0 +1,17 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "dress.plant.small",
+  "label": "Small desk plant: clay pot and three chunky leaves.",
+  "tags": ["dressing", "desk", "plant"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "item",
+  "snap": { "grid": 1, "pivot": "tile" },
+  "footprint": { "w": 0.2, "d": 0.2, "h": 0.28 },
+  "budget": { "triangles": 200 },
+  "parts": [
+    { "name": "pot", "type": "lathe", "profile": [[0, 0], [0.06, 0], [0.075, 0.11], [0, 0.11]], "segments": 10, "at": [0, 0, 0], "slot": "clay" },
+    { "name": "leaves", "type": "bevelBox", "size": [0.05, 0.14, 0.03], "bevel": 0.012, "at": [0, 0.17, 0.03], "rot": [20, 0, 0], "radial": { "count": 3, "axis": "y" }, "slot": "foliage" }
+  ]
+}

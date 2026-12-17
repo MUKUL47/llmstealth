@@ -1,0 +1,25 @@
+{
+  "name": "asset-forge",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Spec-driven 3D asset generator (low-poly to high-detail) with engine-agnostic glTF 2.0 output.",
+  "type": "module",
+  "scripts": {
+    "build": "node engine/cli.mjs",
+    "test": "node --test validate/*.test.mjs",
+    "preview": "node renderers/preview.mjs",
+    "build:vfx": "node engine/vfx-cli.mjs",
+    "preview:vfx": "node renderers/vfx-sheet.mjs",
+    "lock": "node engine/cli.mjs --accept",
+    "lock:check": "node engine/cli.mjs --check",
+    "validate:gltf": "node validate/gltf-validate.mjs out/*.glb out/anim/*.glb out/vfx/*.glb out/scenes/*.glb",
+    "smoke:blender": "node validate/blender-smoke.mjs",
+    "readability": "node tools/readability/shoot.mjs",
+    "build:scenes": "node engine/scene-cli.mjs",
+    "smoke:scenes": "node validate/scene-smoke.mjs",
+    "preview:scenes": "node renderers/scene-still.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

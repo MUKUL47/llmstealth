@@ -1,0 +1,701 @@
+{
+  "$schema": "../schema/character.schema.json",
+  "kind": "character",
+  "characterVersion": 1,
+  "id": "player.basic",
+  "label": "The thief, chunky cartoon build on the Quaternius CC0 base: dark hoodie and trousers, a soft green hood draped onto the shoulders with a bright green edge, button eyes above a dark cloth mask, dark belt with green piping, tool pouch at the back",
+  "tags": [
+    "character",
+    "player",
+    "humanoid"
+  ],
+  "palette": "llm-stealth",
+  "style": "lowpoly-flat",
+  "rig": "humanoid-v2",
+  "footprint": {
+    "w": 2.1,
+    "d": 0.6,
+    "h": 1.98
+  },
+  "budget": {
+    "triangles": 4000
+  },
+  "outfit": {
+    "cloth": "char.thief",
+    "cloth.dark": "char.thief.dark",
+    "sole": "char.sole",
+    "skin": "skin",
+    "accent": "role.player",
+    "glove": "char.toon.boot",
+    "boots": "char.toon.boot",
+    "shadow": "rubber",
+    "brows": "hair",
+    "hood": "char.toon.hood",
+    "belt": "char.toon.belt",
+    "eye": "char.toon.eye",
+    "glint": "char.toon.glint"
+  },
+  "base": {
+    "name": "ubc-chunky",
+    "triangles": {
+      "SuperHero_Male": 1700
+    },
+    "slim": {
+      "spine_03": 1.0,
+      "spine_02": 1.26,
+      "spine_01": 1.3,
+      "pelvis": 1.24,
+      "clavicle": 1.05,
+      "upperarm": 1.26,
+      "lowerarm": 1.31,
+      "thigh": 1.22,
+      "calf": 1.29,
+      "neck_01": 1.15
+    },
+    "regions": [
+      {
+        "slot": "skin",
+        "bones": [
+          "head"
+        ]
+      },
+      {
+        "slot": "cloth.dark",
+        "bones": [
+          "neck"
+        ]
+      },
+      {
+        "slot": "glove",
+        "bones": [
+          "Hand",
+          "ThumbMetacarpal",
+          "ThumbProximal",
+          "IndexProximal",
+          "IndexIntermediate",
+          "MiddleProximal",
+          "MiddleIntermediate",
+          "RingProximal",
+          "RingIntermediate",
+          "LittleProximal",
+          "LittleIntermediate"
+        ]
+      },
+      {
+        "slot": "boots",
+        "bones": [
+          "Foot"
+        ]
+      },
+      {
+        "slot": "cloth.dark",
+        "bones": [
+          "UpperLeg",
+          "LowerLeg"
+        ]
+      },
+      {
+        "slot": "cloth.dark",
+        "bones": [
+          "hips"
+        ]
+      },
+      {
+        "slot": "cloth.dark",
+        "bones": [
+          "LowerArm"
+        ],
+        "absXMin": 0.62,
+        "note": "wrist wraps"
+      },
+      {
+        "slot": "cloth"
+      }
+    ],
+    "clothes": [
+      {
+        "name": "trousers",
+        "slot": "cloth.dark",
+        "offset": 0.016,
+        "hem": 0.004,
+        "smooth": 24,
+        "loosen": [
+          {
+            "at": [
+              0,
+              0.84,
+              0.07
+            ],
+            "radius": 0.13,
+            "offset": 0.04,
+            "note": "bridged crotch: one block, no anatomy"
+          },
+          {
+            "at": [
+              0,
+              0.86,
+              -0.1
+            ],
+            "radius": 0.13,
+            "offset": 0.015,
+            "note": "seat"
+          }
+        ],
+        "covers": [
+          {
+            "bones": [
+              "hips"
+            ],
+            "yMax": 1.0
+          },
+          {
+            "bones": [
+              "UpperLeg"
+            ]
+          },
+          {
+            "bones": [
+              "LowerLeg"
+            ],
+            "yMin": 0.2
+          }
+        ]
+      },
+      {
+        "name": "hoodie",
+        "slot": "cloth",
+        "offset": 0.022,
+        "hem": 0.012,
+        "smooth": 36,
+        "loosen": [
+          {
+            "at": [
+              0,
+              1.3,
+              0.14
+            ],
+            "radius": 0.15,
+            "offset": 0.012,
+            "note": "chest"
+          },
+          {
+            "at": [
+              0,
+              1.1,
+              0.13
+            ],
+            "radius": 0.14,
+            "offset": 0.016,
+            "note": "belly"
+          }
+        ],
+        "covers": [
+          {
+            "bones": [
+              "hips"
+            ],
+            "yMin": 1.0
+          },
+          {
+            "bones": [
+              "spine",
+              "chest",
+              "neck",
+              "Shoulder"
+            ]
+          },
+          {
+            "bones": [
+              "UpperArm"
+            ]
+          },
+          {
+            "bones": [
+              "LowerArm"
+            ],
+            "absXMax": 0.62
+          }
+        ]
+      },
+      {
+        "name": "mask",
+        "slot": "cloth.dark",
+        "offset": 0.01,
+        "hem": 0.003,
+        "smooth": 14,
+        "straightHem": false,
+        "covers": [
+          {
+            "bones": [
+              "head"
+            ],
+            "zMin": 0.07,
+            "yMax": 1.648,
+            "note": "nose down, its sides tucked under the hood"
+          }
+        ],
+        "note": "Dark cloth over the lower face: the button eyes stay bare, which reads as a thief rather than a helmet."
+      }
+    ],
+    "hood": {
+      "slot": "hood",
+      "centre": [
+        0.0,
+        1.6472,
+        0.0262
+      ],
+      "offset": 0.03,
+      "rows": 11,
+      "cols": 20,
+      "hem": {
+        "front": -42,
+        "back": -54
+      },
+      "opening": {
+        "width": 48,
+        "height": 34,
+        "centre": -3
+      },
+      "onBones": [
+        "head",
+        "neck",
+        "chest",
+        "spine"
+      ],
+      "drape": 8,
+      "bumps": [
+        {
+          "at": [
+            0.0,
+            1.9945,
+            -0.1179
+          ],
+          "radius": 0.1441,
+          "move": [
+            0.0,
+            0.0655,
+            -0.1048
+          ],
+          "note": "soft peak, up and back"
+        },
+        {
+          "at": [
+            0.0,
+            1.8634,
+            0.2228
+          ],
+          "radius": 0.0917,
+          "move": [
+            0.0,
+            -0.0105,
+            0.021
+          ],
+          "note": "brow edge forward, shading the eyes"
+        }
+      ],
+      "lining": {
+        "slot": "shadow"
+      },
+      "trim": {
+        "slot": "accent",
+        "width": 0.014
+      },
+      "note": "The whole hood is the role green (one flat block, no beanie read), the opening lined dark and edged in bright green."
+    },
+    "straps": [
+      {
+        "name": "belt",
+        "slot": "belt",
+        "from": [
+          -0.2,
+          0.965,
+          0
+        ],
+        "to": [
+          0.2,
+          0.965,
+          0
+        ],
+        "width": 0.05,
+        "offset": 0.012,
+        "segments": 24,
+        "bones": [
+          "hips"
+        ],
+        "note": "Dark belt round the waist, under the hoodie hem; pelvis only, so it does not sag in a crouch."
+      },
+      {
+        "name": "belt_piping",
+        "slot": "accent",
+        "from": [
+          -0.2,
+          0.991,
+          0
+        ],
+        "to": [
+          0.2,
+          0.991,
+          0
+        ],
+        "width": 0.01,
+        "offset": 0.016,
+        "segments": 24,
+        "bones": [
+          "hips"
+        ],
+        "note": "Thin green piping along the belt's top edge (critic V3-9: the old wide green belt read as briefs)."
+      }
+    ],
+    "drop": [
+      "Eyes",
+      "Eyebrows"
+    ]
+  },
+  "attachments": [
+    {
+      "name": "shoe_l",
+      "bone": "leftFoot",
+      "parts": [
+        {
+          "type": "bevelBox",
+          "size": [
+            0.1,
+            0.026,
+            0.27
+          ],
+          "bevel": 0.012,
+          "bevelSegments": 2,
+          "shading": "smooth",
+          "at": [
+            0,
+            -0.077,
+            0.045
+          ],
+          "slot": "sole"
+        },
+        {
+          "type": "lathe",
+          "axis": "z",
+          "segments": 12,
+          "shading": "smooth",
+          "at": [
+            0,
+            -0.03,
+            0
+          ],
+          "slot": "boots",
+          "profile": [
+            [
+              0,
+              -0.1
+            ],
+            [
+              0.035,
+              -0.098
+            ],
+            [
+              0.055,
+              -0.08
+            ],
+            [
+              0.06,
+              -0.03
+            ],
+            [
+              0.06,
+              0.05
+            ],
+            [
+              0.055,
+              0.12
+            ],
+            [
+              0.04,
+              0.17
+            ],
+            [
+              0.018,
+              0.192
+            ],
+            [
+              0,
+              0.196
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "shoe_r",
+      "bone": "rightFoot",
+      "parts": [
+        {
+          "type": "bevelBox",
+          "size": [
+            0.1,
+            0.026,
+            0.27
+          ],
+          "bevel": 0.012,
+          "bevelSegments": 2,
+          "shading": "smooth",
+          "at": [
+            0,
+            -0.077,
+            0.045
+          ],
+          "slot": "sole"
+        },
+        {
+          "type": "lathe",
+          "axis": "z",
+          "segments": 12,
+          "shading": "smooth",
+          "at": [
+            0,
+            -0.03,
+            0
+          ],
+          "slot": "boots",
+          "profile": [
+            [
+              0,
+              -0.1
+            ],
+            [
+              0.035,
+              -0.098
+            ],
+            [
+              0.055,
+              -0.08
+            ],
+            [
+              0.06,
+              -0.03
+            ],
+            [
+              0.06,
+              0.05
+            ],
+            [
+              0.055,
+              0.12
+            ],
+            [
+              0.04,
+              0.17
+            ],
+            [
+              0.018,
+              0.192
+            ],
+            [
+              0,
+              0.196
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pouch",
+      "bone": "hips",
+      "parts": [
+        {
+          "type": "bevelBox",
+          "size": [
+            0.18,
+            0.12,
+            0.07
+          ],
+          "bevel": 0.025,
+          "bevelSegments": 2,
+          "shading": "smooth",
+          "at": [
+            0,
+            0.0,
+            -0.175
+          ],
+          "slot": "cloth.dark"
+        }
+      ]
+    },
+    {
+      "name": "eyes",
+      "bone": "head",
+      "parts": [
+        {
+          "type": "cylinder",
+          "radius": 0.034,
+          "height": 0.018,
+          "axis": "z",
+          "segments": 12,
+          "shading": "smooth",
+          "at": [
+            0.0734,
+            0.1411,
+            0.219
+          ],
+          "rot": [
+            0,
+            20,
+            0
+          ],
+          "slot": "eye",
+          "mirror": "x"
+        },
+        {
+          "type": "cylinder",
+          "radius": 0.01,
+          "height": 0.004,
+          "axis": "z",
+          "segments": 6,
+          "at": [
+            0.0839,
+            0.1542,
+            0.229
+          ],
+          "rot": [
+            0,
+            20,
+            0
+          ],
+          "slot": "glint",
+          "mirror": "x"
+        }
+      ]
+    },
+    {
+      "name": "face",
+      "bone": "head",
+      "parts": [
+        {
+          "type": "box",
+          "size": [
+            0.05,
+            0.012,
+            0.012
+          ],
+          "at": [
+            0.076,
+            0.198,
+            0.214
+          ],
+          "rot": [
+            0,
+            14,
+            -8
+          ],
+          "slot": "brows",
+          "mirror": "x"
+        }
+      ]
+    }
+  ],
+  "sockets": [
+    {
+      "name": "hand_r",
+      "bone": "rightHand",
+      "at": [
+        -0.09,
+        0,
+        0.01
+      ],
+      "rot": [
+        0,
+        -90,
+        0
+      ],
+      "note": "Right hand: lockpick, coin to throw, carried item."
+    },
+    {
+      "name": "hand_l",
+      "bone": "leftHand",
+      "at": [
+        0.09,
+        0,
+        0.01
+      ],
+      "note": "Left hand."
+    },
+    {
+      "name": "head_top",
+      "bone": "head",
+      "at": [
+        0.0,
+        0.5053,
+        0.0393
+      ],
+      "rot": [
+        -90,
+        0,
+        0
+      ],
+      "note": "Above the hood; +Z points up. Prompts and the noise ring centre."
+    },
+    {
+      "name": "pouch",
+      "bone": "hips",
+      "at": [
+        0,
+        0,
+        -0.21
+      ],
+      "note": "Tool pouch at the small of the back: loot and keycards."
+    },
+    {
+      "name": "gaze",
+      "bone": "head",
+      "at": [
+        0.0,
+        0.145,
+        0.131
+      ],
+      "note": "Between the eyes. Hang the view cone here and keep only its yaw (flatten pitch and roll), so the cone turns with the head."
+    }
+  ],
+  "clips": [
+    "idle",
+    "walk",
+    "sneak",
+    "sneak_fast",
+    "jog",
+    "run",
+    "crouch_idle",
+    "crouch_walk",
+    "look_around",
+    "drag_body",
+    "turn_90_L",
+    "turn_90_R",
+    "turn_180",
+    "turn_180_R",
+    "turn_135_L",
+    "turn_135_R",
+    "crouch_walk_stop_L",
+    "crouch_walk_stop_R",
+    "jog_stop_L",
+    "jog_stop_R",
+    "run_stop_L",
+    "run_stop_R",
+    "crouch_in",
+    "crouch_out",
+    "peek_L_in",
+    "peek_L_hold",
+    "peek_L_out",
+    "peek_R_in",
+    "peek_R_hold",
+    "peek_R_out",
+    "hide_in",
+    "hide_out",
+    "body_pickup",
+    "body_drop",
+    "strike",
+    "caught",
+    "use_high"
+  ],
+  "collider": {
+    "radius": 0.27,
+    "height": 1.84
+  }
+}

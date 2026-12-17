@@ -1,0 +1,39 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "shutter.roll",
+  "label": "Roll shutter, 4 m: slatted olive curtain (pivot node curtain; states closed, open) under a drum housing",
+  "tags": ["door", "shutter", "interactive"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "structure",
+  "state": "closed",
+  "states": { "closed": {}, "open": { "curtain": { "scale": [1, 0.03, 1] } } },
+  "snap": { "grid": 1, "pivot": "edge" },
+  "footprint": { "w": 4, "d": 0.5, "h": 2.8 },
+  "budget": { "triangles": 600 },
+  "signal": "use",
+  "cut": { "at": 0.3, "low": 0.9 },
+  "sockets": [
+    { "name": "drum", "at": [0, 2.6, -0.02], "facing": "+x", "note": "Curtain rolls up into the drum about +X." },
+    { "name": "use", "at": [0, 0, 0.6], "facing": "-z" }
+  ],
+  "colliders": [
+    { "name": "guide_l", "shape": "box", "size": [0.08, 2.5, 0.12], "at": [-1.96, 1.25, 0] },
+    { "name": "guide_r", "shape": "box", "size": [0.08, 2.5, 0.12], "at": [1.96, 1.25, 0] },
+    { "name": "head", "shape": "box", "size": [4, 0.42, 0.42], "at": [0, 2.59, -0.02] },
+    { "name": "curtain", "shape": "box", "size": [3.84, 2.4, 0.06], "at": [0, -1.2, 0], "node": "curtain" }
+  ],
+  "parts": [
+    { "name": "guides", "type": "box", "size": [0.08, 2.5, 0.12], "at": [-1.96, 1.25, 0], "slot": "steel", "mirror": "x" },
+    { "name": "drum", "type": "cylinder", "radius": 0.2, "height": 3.84, "at": [0, 2.6, -0.02], "slot": "steel", "axis": "x", "segments": 8 },
+    { "name": "header", "type": "box", "size": [4, 0.04, 0.3], "at": [0, 2.78, -0.02], "slot": "metal.dark" },
+    { "name": "curtain", "type": "group", "at": [0, 2.4, 0], "pivot": "curtain", "parts": [
+      { "name": "slab", "type": "box", "size": [3.84, 2.34, 0.03], "at": [0, -1.17, 0], "slot": "olive" },
+      { "name": "slats", "type": "decal", "size": [3.84, 0.012], "at": [0, -2.2, 0.016], "slot": "olive.dark", "repeat": { "count": 20, "step": [0, 0.11, 0] }, "mirror": "z" },
+      { "name": "bottom-bar", "type": "box", "size": [3.84, 0.06, 0.06], "at": [0, -2.37, 0], "slot": "metal.dark" },
+      { "name": "hazard", "type": "decal", "size": [0.3, 0.05], "at": [-1.65, -2.37, 0.031], "slot": "cardboard", "repeat": { "count": 6, "step": [0.66, 0, 0] } }
+    ] },
+    { "name": "badge", "type": "decal", "size": [3.2, 0.05], "at": [0, 0.006, 0.2], "rot": [-90, 0, 0], "slot": "sig.use" }
+  ]
+}

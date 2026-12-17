@@ -1,0 +1,40 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "desk.monitor",
+  "label": "Desk with monitor and keyboard; the screen is emissive. Hero: a big monitor with lit screen content and a mug.",
+  "tags": ["furniture", "office", "cover", "screen", "low"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "prop",
+  "snap": { "grid": 1, "pivot": "tile" },
+  "footprint": { "w": 2, "d": 1, "h": 1.25 },
+  "budget": { "triangles": 700 },
+  "sockets": [
+    { "name": "sit", "at": [-0.1, 0, 0.75], "facing": "-z", "note": "Chair spot." },
+    { "name": "screen", "at": [-0.1, 1.04, -0.16], "facing": "+z" },
+    { "name": "scatter_1", "at": [0.6, 0.76, -0.25], "facing": "+y", "note": "Set-dressing scatter slot: a scene may put one small dress.* item here (seeded pick)." },
+    { "name": "scatter_2", "at": [-0.7, 0.76, 0.1], "facing": "+y", "note": "Set-dressing scatter slot: a scene may put one small dress.* item here (seeded pick)." }
+  ],
+  "parts": [
+    { "name": "top", "type": "bevelBox", "size": [1.92, 0.04, 0.92], "bevel": 0.012, "at": [0, 0.74, 0], "slot": "wood" },
+    { "name": "grain", "type": "decal", "size": [1.6, 0.012], "at": [-0.05, 0.762, -0.18], "slot": "wood.grain", "rot": [-90, 0, 0], "repeat": { "count": 2, "step": [0.1, 0, 0.3] } },
+    { "name": "sides", "type": "box", "size": [0.04, 0.72, 0.86], "at": [-0.9, 0.36, 0], "slot": "wood.edge", "mirror": "x" },
+    { "name": "modesty", "type": "box", "size": [1.8, 0.45, 0.025], "at": [0, 0.47, -0.4], "slot": "wood" },
+    { "name": "pedestal", "type": "bevelBox", "size": [0.42, 0.68, 0.8], "bevel": 0.01, "at": [0.66, 0.36, 0.02], "slot": "wood" },
+    { "name": "drawers", "type": "decal", "size": [0.36, 0.008], "at": [0.66, 0.5, 0.421], "slot": "wood.grain", "repeat": { "count": 3, "step": [0, -0.2, 0] } },
+    { "name": "pulls", "type": "box", "size": [0.1, 0.015, 0.015], "at": [0.66, 0.6, 0.43], "slot": "metal.edge", "repeat": { "count": 3, "step": [0, -0.2, 0] } },
+    { "name": "monitor", "type": "group", "at": [-0.1, 0.76, -0.2], "parts": [
+      { "name": "foot", "type": "box", "size": [0.22, 0.015, 0.16], "at": [0, 0.0075, 0], "slot": "plastic.dark" },
+      { "name": "neck", "type": "box", "size": [0.04, 0.2, 0.03], "at": [0, 0.11, -0.02], "slot": "plastic.dark" },
+      { "name": "screen-case", "type": "bevelBox", "size": [0.64, 0.4, 0.05], "bevel": 0.02, "at": [0, 0.28, 0.02], "slot": "plastic.dark" },
+      { "name": "screen", "type": "decal", "size": [0.56, 0.32], "at": [0, 0.28, 0.046], "slot": "lit.server" },
+      { "name": "screen-rows", "type": "decal", "size": [0.4, 0.04], "at": [-0.04, 0.36, 0.046], "layer": 1, "slot": "plastic.dark", "repeat": { "count": 3, "step": [0, -0.07, 0] } }
+    ] },
+    { "name": "keyboard", "type": "box", "size": [0.46, 0.02, 0.15], "at": [-0.1, 0.77, 0.14], "slot": "plastic.dark" },
+    { "name": "keys", "type": "decal", "size": [0.42, 0.11], "at": [-0.1, 0.781, 0.14], "slot": "plastic", "rot": [-90, 0, 0] },
+    { "name": "mouse", "type": "box", "size": [0.05, 0.02, 0.08], "at": [0.24, 0.77, 0.15], "slot": "plastic.dark" },
+    { "name": "notes", "type": "box", "size": [0.22, 0.01, 0.16], "at": [0.55, 0.765, 0.05], "slot": "paper", "rot": [0, -6, 0] },
+    { "name": "mug", "type": "cylinder", "radius": 0.045, "height": 0.1, "segments": 8, "at": [0.32, 0.81, -0.12], "slot": "clay" }
+  ]
+}

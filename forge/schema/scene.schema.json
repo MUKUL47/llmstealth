@@ -1,0 +1,691 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "asset-forge/scene.schema.json",
+  "title": "asset-forge scene",
+  "description": "A set: forge assets, characters, effects, lights and cameras placed together. Exported to one glTF 2.0 scene (out/scenes/<id>.glb) by engine/scene-cli.mjs. Units: metres, seconds, degrees. +Y up. Positions are scene space: x and z are the game map's tile axes (1 tile = 1 m), so a tile's centre is (tx + 0.5, 0, ty + 0.5). rotY turns about +Y by the right-hand rule: 90 turns an asset's +Z front to +X.",
+  "type": "object",
+  "required": [
+    "sceneVersion",
+    "id",
+    "label",
+    "placements",
+    "cameras",
+    "lighting"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "sceneVersion": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "label": {
+      "type": "string"
+    },
+    "source": {
+      "description": "Where the layout comes from, for people: a game map and the tile window taken from it.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "map": {
+          "type": "string"
+        },
+        "window": {
+          "$ref": "#/$defs/rect"
+        },
+        "note": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "object",
+          "description": "sha256 of the game files the converter read (design, map), so a stale conversion shows in the spec.",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "generator": {
+          "type": "string",
+          "description": "The tool that wrote this spec, if generated; its code and mapping table become lock inputs of the scene."
+        }
+      }
+    },
+    "form": {
+      "description": "Default form for every placement: `full` (the asset as built), `play` (its `proxy` if it has one), `iso` (`play`, plus `iso.hide` assets drop out and `iso.standIn` effects take their place). Default `iso`.",
+      "$ref": "#/$defs/form"
+    },
+    "placements": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/placement"
+      }
+    },
+    "characters": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/character"
+      }
+    },
+    "vfx": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/vfx"
+      }
+    },
+    "lights": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/light"
+      }
+    },
+    "lighting": {
+      "description": "A lighting preset (lights/<name>.json, lightsVersion 2: ambient, sky light, exposure, targets) plus the scene's own `lights`.",
+      "type": "object",
+      "required": [
+        "preset"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "preset": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$"
+        }
+      }
+    },
+    "cameras": {
+      "description": "The first camera is the default view.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/camera"
+      }
+    },
+    "rooms": {
+      "description": "Rooms of the set, for the cut-away by focus (round-3 art A3-2, AI3-1): every piece with a `cut` that hides a room's floor from the game camera gets extras.forge.cutFor with that room, and the runtime hides it while the room is in focus.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/room"
+      }
+    },
+    "focus": {
+      "type": "string",
+      "description": "The room in focus when the scene opens. Default: the room the player character stands in."
+    },
+    "merge": {
+      "description": "Static batching (round-3 tech TI3-2): static meshes are merged per `cell` x `cell` metres and material. Pivots that move between states, interactive placements and signal or state-swapped slots stay their own nodes.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "cell": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "ao": {
+          "type": "boolean",
+          "description": "false skips the baked ambient occlusion in the merged statics (engine/scene-ao.mjs); default on."
+        }
+      }
+    },
+    "budget": {
+      "description": "Performance budget tier (engine/scene-budget.mjs). tier room (default): one game-camera window, 250 main draws, 600 with shadows. tier level: a whole level; draws are held to the room numbers in every game-camera view (one per room), the file totals only to the level memory limits. shadowLights (2) and shadowPasses (8) are never raised: a spec that sets them above the cap is refused. Other number overrides are for debugging.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mainDraws": {
+          "type": "number",
+          "minimum": 0
+        },
+        "totalDraws": {
+          "type": "number",
+          "minimum": 0
+        },
+        "mainTriangles": {
+          "type": "number",
+          "minimum": 0
+        },
+        "totalTriangles": {
+          "type": "number",
+          "minimum": 0
+        },
+        "materials": {
+          "type": "number",
+          "minimum": 0
+        },
+        "shadowLights": {
+          "type": "number",
+          "minimum": 0
+        },
+        "shadowPasses": {
+          "type": "number",
+          "minimum": 0
+        },
+        "tier": {
+          "enum": [
+            "room",
+            "level"
+          ]
+        },
+        "views": {
+          "enum": [
+            "enforce",
+            "report"
+          ],
+          "description": "enforce (default): the worst game-camera view is held to the view limits. report: the view figures are recorded in out/scenes/scenes.json and printed, but a view over them does not refuse the build; for whole levels whose game view sees most of the level (round-4 tech fixes: c1-l2-full and records-vault-full are 1.5-2.5x over)."
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "deg": {
+      "type": "number",
+      "minimum": -360,
+      "maximum": 360
+    },
+    "vec3": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "vec2": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "hex": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "form": {
+      "enum": [
+        "full",
+        "play",
+        "iso"
+      ]
+    },
+    "rect": {
+      "type": "object",
+      "required": [
+        "x",
+        "z",
+        "w",
+        "d"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "z": {
+          "type": "number"
+        },
+        "w": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "d": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "placement": {
+      "description": "One forge asset (a manifest id), or a run or fill of copies. `at` is the asset origin in scene space; for `run`, pieces go every metre from `from` to `to` (axis-aligned, an edge-snapped piece centred on each 1 m step, turned along the run); for `fill`, one copy on every tile centre of the rect.",
+      "type": "object",
+      "required": [
+        "id",
+        "asset"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "asset": {
+          "type": "string"
+        },
+        "at": {
+          "$ref": "#/$defs/vec3"
+        },
+        "rotY": {
+          "$ref": "#/$defs/deg"
+        },
+        "run": {
+          "type": "object",
+          "required": [
+            "from",
+            "to"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "from": {
+              "$ref": "#/$defs/vec2"
+            },
+            "to": {
+              "$ref": "#/$defs/vec2"
+            }
+          }
+        },
+        "fill": {
+          "$ref": "#/$defs/rect"
+        },
+        "state": {
+          "type": "string",
+          "description": "A manifest `states` key: pivot transforms."
+        },
+        "materialState": {
+          "type": "string",
+          "description": "A manifest `materialStates` key: colour swaps."
+        },
+        "cut": {
+          "type": "boolean",
+          "description": "Drop the asset's `cut.nodes` (the camera-side cut-away): only the stub and its cap stay."
+        },
+        "form": {
+          "$ref": "#/$defs/form"
+        },
+        "note": {
+          "type": "string"
+        },
+        "on": {
+          "$ref": "#/$defs/id",
+          "description": "An earlier placement this one stands on; `at`'s y must be that placement's top."
+        },
+        "mount": {
+          "type": "boolean",
+          "description": "Mounted off the floor (wall or ceiling fittings placed by y); otherwise y must be 0 or `on` another placement."
+        },
+        "merge": {
+          "type": "boolean",
+          "description": "false keeps this placement out of static merging (gameplay addresses it by node)."
+        },
+        "castShadow": {
+          "type": "boolean",
+          "description": "false: the placement casts no shadow (floors never do)."
+        },
+        "ref": {
+          "type": "string",
+          "description": "The game map entity id this placement came from; written to the placement root as extras.forge.entityId, so the game binds a node to its sim entity without a table."
+        },
+        "scale": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "Scale of a single placement (x, y, z), e.g. a wall piece stretched along X into a diagonal or arc chord. Not with run or fill."
+        }
+      }
+    },
+    "character": {
+      "description": "A character (manifest `characters` id) on its rig's shared clip library. Standing still it loops `clip`; with `patrol` it walks the path at `speed` with `patrol.clip`, pausing at waypoints with their own clip. `overlays` (overlay-layer clips) play on top throughout.",
+      "type": "object",
+      "required": [
+        "id",
+        "character",
+        "at",
+        "clip"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "character": {
+          "type": "string"
+        },
+        "at": {
+          "$ref": "#/$defs/vec3"
+        },
+        "rotY": {
+          "$ref": "#/$defs/deg"
+        },
+        "clip": {
+          "type": "string"
+        },
+        "overlays": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "patrol": {
+          "type": "object",
+          "required": [
+            "path"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "gait": {
+              "type": "string",
+              "description": "A game gait from the manifest's gait table (targets gaits, e.g. guard.walk): speed, clip, corner radius and turn rate come from it. Give either gait, or clip and speed."
+            },
+            "clip": {
+              "type": "string",
+              "description": "A base locomotion clip; its playback rate is speed / clip speed and must stay within 0.8-1.25. Taken from the gait when gait is given."
+            },
+            "speed": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "m/s along the path. Taken from the gait when gait is given."
+            },
+            "path": {
+              "description": "Closed loop of floor points; the character starts at the first, which must pause. Runs between pauses get rounded corners and eased starts and stops; turns at pauses are capped at 120 deg/s (180 alerted).",
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "type": "object",
+                "required": [
+                  "at"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "at": {
+                    "$ref": "#/$defs/vec2"
+                  },
+                  "pause": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "Seconds standing here."
+                  },
+                  "clip": {
+                    "type": "string",
+                    "description": "Clip while paused (default idle)."
+                  },
+                  "faceY": {
+                    "$ref": "#/$defs/deg",
+                    "description": "rotY while paused (default: the arrival heading)."
+                  }
+                }
+              }
+            },
+            "alert": {
+              "type": "boolean",
+              "description": "Alerted turn rate: 180 deg/s instead of 120."
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "not": {
+                  "required": [
+                    "gait"
+                  ]
+                }
+              },
+              "then": {
+                "required": [
+                  "clip",
+                  "speed"
+                ]
+              }
+            }
+          ]
+        },
+        "note": {
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "guard",
+            "player",
+            "civilian"
+          ],
+          "description": "Outline and silhouette colour (palette role.*). Default from the character's tags."
+        },
+        "ref": {
+          "type": "string",
+          "description": "The game map entity id this character came from; written to the scene node as extras.forge.entityId."
+        }
+      }
+    },
+    "vfx": {
+      "description": "An effect (vfx-manifest id) at a scene point, or attached to a character (`attach.to`) at its `root` (floor, follows the patrol) or a socket.",
+      "type": "object",
+      "required": [
+        "id",
+        "vfx"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "vfx": {
+          "type": "string"
+        },
+        "at": {
+          "$ref": "#/$defs/vec3"
+        },
+        "rotY": {
+          "$ref": "#/$defs/deg"
+        },
+        "scale": {
+          "$ref": "#/$defs/vec3"
+        },
+        "attach": {
+          "type": "object",
+          "required": [
+            "to"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "to": {
+              "$ref": "#/$defs/id"
+            },
+            "socket": {
+              "type": "string",
+              "description": "A socket name, root, or gaze (a baked node on the floor under the head that turns with the head's yaw)."
+            },
+            "aim": {
+              "enum": [
+                "socket",
+                "gaze"
+              ],
+              "description": "gaze: the socket's position with the head's yaw (a torch that follows the look)."
+            }
+          }
+        },
+        "state": {
+          "type": "string",
+          "description": "A runtime `states` key (colour set), e.g. alert."
+        },
+        "note": {
+          "type": "string"
+        },
+        "clip": {
+          "enum": [
+            "walls"
+          ],
+          "description": "walls: the runtime clips this effect against extras.forge.occluders (a view cone as a ray fan, a beam by its length)."
+        }
+      }
+    },
+    "light": {
+      "description": "A punctual light in photometric units, as KHR_lights_punctual: point and spot in candela (cd), directional in lux (lx). Lights shine along their node's -Z; `aim` gives the point they face. `attach` hangs the light on a character socket (a torch).",
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "color",
+        "intensity"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "enum": [
+            "point",
+            "spot",
+            "directional"
+          ]
+        },
+        "color": {
+          "$ref": "#/$defs/hex"
+        },
+        "intensity": {
+          "type": "number",
+          "minimum": 0,
+          "description": "cd for point and spot, lx for directional."
+        },
+        "range": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Metres; the light is cut off beyond it. Omit for an unlimited range."
+        },
+        "at": {
+          "$ref": "#/$defs/vec3"
+        },
+        "aim": {
+          "$ref": "#/$defs/vec3"
+        },
+        "innerConeDeg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 90
+        },
+        "outerConeDeg": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 90
+        },
+        "attach": {
+          "type": "object",
+          "required": [
+            "to",
+            "socket"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "to": {
+              "$ref": "#/$defs/id"
+            },
+            "socket": {
+              "type": "string"
+            },
+            "aim": {
+              "enum": [
+                "socket",
+                "gaze"
+              ]
+            }
+          }
+        },
+        "for": {
+          "type": "string",
+          "description": "The placement or character the light belongs to (a lamp's id), for people and tools."
+        },
+        "castShadow": {
+          "type": "boolean",
+          "description": "Casts shadows (extras.forge.shadow). Default false; the budget allows 2 shadow lights per scene."
+        }
+      }
+    },
+    "camera": {
+      "description": "`iso` is the game's fixed camera: orthographic, `elevationDeg` down and `yawDeg` around from +Z toward +X, looking at `target`, `ymag` metres from the centre to the top edge. `perspective` looks from `at` to `target` with a vertical `yfovDeg`.",
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "target"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "enum": [
+            "iso",
+            "perspective"
+          ]
+        },
+        "target": {
+          "$ref": "#/$defs/vec3"
+        },
+        "elevationDeg": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 90
+        },
+        "yawDeg": {
+          "$ref": "#/$defs/deg"
+        },
+        "distance": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "ymag": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "aspect": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "at": {
+          "$ref": "#/$defs/vec3"
+        },
+        "yfovDeg": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 170
+        },
+        "znear": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "zfar": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "room": {
+      "type": "object",
+      "required": [
+        "id",
+        "rects"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "type": "string"
+        },
+        "rects": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/rect"
+          }
+        }
+      }
+    }
+  }
+}

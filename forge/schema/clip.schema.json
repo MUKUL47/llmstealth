@@ -1,0 +1,275 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "asset-forge/clip.schema.json",
+  "title": "asset-forge animation clip",
+  "description": "Keyframed bone motion for one rig, engine- and game-neutral (speeds in m/s only). Rotations are unit quaternions [x, y, z, w] in the parent's frame (the rest rotation is identity, so this is the joint's full local rotation); translations are metres added to the joint's rest offset. Keys are linear (rotations: normalised lerp). A looping clip's last frame blends back into frame 0, so frame `frames` is not stored and the duration is frames / fps.",
+  "type": "object",
+  "required": [
+    "clipVersion",
+    "name",
+    "rig",
+    "fps",
+    "frames",
+    "loop",
+    "layer",
+    "rootMotion",
+    "tracks"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "clipVersion": {
+      "const": 1
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-zA-Z][a-zA-Z0-9_]*$"
+    },
+    "label": {
+      "type": "string"
+    },
+    "rig": {
+      "type": "string"
+    },
+    "fps": {
+      "const": 30
+    },
+    "frames": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "loop": {
+      "type": "boolean"
+    },
+    "layer": {
+      "enum": [
+        "base",
+        "overlay"
+      ],
+      "description": "base: drives the whole skeleton. overlay: drives only the bones in `mask` and replaces the base clip on them (an upper-body pose such as holding a torch), so one locomotion set serves every role."
+    },
+    "mask": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "description": "overlay only: the bones it owns."
+    },
+    "hands": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Hand pose to show while the clip plays: the morph target hand{L,R}_<pose> on the character (relaxed, grip, fist, point). An overlay's hand wins over its base clip's; unnamed sides stay relaxed.",
+      "properties": {
+        "left": {
+          "enum": [
+            "relaxed",
+            "grip",
+            "fist",
+            "point"
+          ]
+        },
+        "right": {
+          "enum": [
+            "relaxed",
+            "grip",
+            "fist",
+            "point"
+          ]
+        }
+      }
+    },
+    "events": {
+      "type": "array",
+      "description": "Named frames a game acts on (an impact, a grab, the frame to start this clip from a gait). Extra keys say what to do; engines may ignore them.",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "frame"
+        ],
+        "additionalProperties": true,
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "frame": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "prop": {
+      "type": "object",
+      "required": [
+        "asset",
+        "socket"
+      ],
+      "additionalProperties": false,
+      "description": "A prop the clip needs in a hand: attach the asset's origin to the character's socket while the clip plays.",
+      "properties": {
+        "asset": {
+          "type": "string"
+        },
+        "socket": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "source": {
+      "type": "string",
+      "description": "Tool that wrote the clip, if it was generated."
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Sources the timing and poses follow."
+    },
+    "rootMotion": {
+      "type": "object",
+      "required": [
+        "mode",
+        "direction",
+        "speed"
+      ],
+      "additionalProperties": false,
+      "description": "in-place: the clip never moves the root (its root translation spans under 1 cm); the entity moves along `direction` at `speed` m/s while it plays. root: a one-shot that moves the root bone itself (a fall, a startle); `delta` is the root's travel from the first to the last frame, and the engine applies it (root motion) or bakes it out.",
+      "properties": {
+        "mode": {
+          "enum": [
+            "in-place",
+            "root"
+          ]
+        },
+        "direction": {
+          "enum": [
+            "+z",
+            "-z"
+          ],
+          "description": "Travel direction in the character frame while it faces +Z: -z walks backwards (a body drag)."
+        },
+        "speed": {
+          "type": "number",
+          "minimum": 0
+        },
+        "stride": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "speed",
+            "period",
+            "cycle",
+            "step",
+            "stance",
+            "maths"
+          ],
+          "properties": {
+            "speed": {
+              "type": "number"
+            },
+            "period": {
+              "type": "number",
+              "description": "Seconds per cycle (two steps)."
+            },
+            "cycle": {
+              "type": "number",
+              "description": "Metres per cycle: speed × period."
+            },
+            "step": {
+              "type": "number"
+            },
+            "stance": {
+              "type": "number",
+              "description": "Fraction of the cycle a foot is planted (duty factor)."
+            },
+            "cadence": {
+              "type": "number",
+              "description": "Steps per minute."
+            },
+            "maths": {
+              "type": "string"
+            }
+          }
+        },
+        "delta": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "mode root: root travel, last frame minus first, metres (glTF axes)."
+        },
+        "turn": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360,
+          "description": "mode root: yaw the root bone turns from the first to the last frame, degrees (positive turns the +Z front toward +X, the character's left). The engine adds it to the entity's facing when the clip ends (or bakes it out)."
+        }
+      }
+    },
+    "tracks": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "rotation": {
+            "type": "array",
+            "minItems": 1,
+            "description": "[frame, x, y, z, w], ascending frames.",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 5,
+              "maxItems": 5
+            }
+          },
+          "translation": {
+            "type": "array",
+            "minItems": 1,
+            "description": "[frame, dx, dy, dz], ascending frames.",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 4,
+              "maxItems": 4
+            }
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "layer": {
+            "const": "overlay"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "mask"
+        ]
+      }
+    }
+  ]
+}

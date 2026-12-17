@@ -1,0 +1,18 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "dress.paper.stack",
+  "label": "Paper stack: three fat sheets, slightly turned, with a clip on top. Desk or shelf scatter.",
+  "tags": ["dressing", "desk", "paper"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "item",
+  "snap": { "grid": 1, "pivot": "tile" },
+  "footprint": { "w": 0.36, "d": 0.28, "h": 0.1 },
+  "budget": { "triangles": 200 },
+  "parts": [
+    { "name": "sheets", "type": "bevelBox", "size": [0.3, 0.02, 0.22], "bevel": 0.006, "at": [0, 0.01, 0], "slot": "paper", "repeat": { "count": 3, "step": [0, 0.022, 0] } },
+    { "name": "skew", "type": "bevelBox", "size": [0.3, 0.02, 0.22], "bevel": 0.006, "at": [0.01, 0.075, 0.005], "rot": [0, 7, 0], "slot": "paper" },
+    { "name": "clip", "type": "box", "size": [0.08, 0.012, 0.05], "at": [0, 0.09, -0.085], "slot": "metal.edge", "chunk": false }
+  ]
+}

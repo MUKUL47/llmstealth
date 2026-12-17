@@ -1,4 +1,6 @@
 import * as THREE from "./vendor/three.module.js";
+import { ForgeLib, SHADOW_LAYER, type ForgeModel } from "./forge.js";
+import { Post, type Quality } from "./post.js";
 import {
   buildFloorGeometry,
   conePolygon,
@@ -30,7 +32,45 @@ const WALL_T = 0.14;
 const ZOOM = 0.85;
 const LAMP_POOL = 8;
 const TORCH_POOL = 4;
+// Shadow-casting slots at the head of each pool: a point-light shadow redraws the scene six times.
+const LAMP_SHADOWS = 1;
+const TORCH_SHADOWS = 2;
 const PLAYER_ID = -1;
+const FIXTURE_MAX = 96;
+const QUALITY_KEY = "llmstealth.iso.quality";
+
+// Floor pattern per room kind; anything unlisted reads as bare concrete.
+const FLOOR_KIND: Record<string, number> = { office: 1, lobby: 1, corridor: 2, server: 3, vault: 3, storage: 3, stacks: 3, yard: 4, restroom: 5, lounge: 5 };
+
+const FLOOR_GLSL = /* glsl */ `
+varying vec2 vWp;
+varying float vKind;
+float fh21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float fnoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(fh21(i), fh21(i + vec2(1.0, 0.0)), f.x), mix(fh21(i + vec2(0.0, 1.0)), fh21(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+float fgrid(vec2 p, float cell, float w) {
+  vec2 g = abs(fract(p / cell - 0.5) - 0.5) * cell;
+  vec2 fw = fwidth(p);
+  vec2 l = 1.0 - smoothstep(vec2(w) - fw, vec2(w) + fw, g);
+  return max(l.x, l.y);
+}
+float floorPattern(vec2 p, float k) {
+  float n = fnoise(p * 3.0) * 0.5 + fnoise(p * 11.0) * 0.5;
+  if (k < 0.5) return 0.9 + 0.14 * n;
+  if (k < 1.5) {
+    vec2 c = floor(p * 2.0);
+    return (0.94 + 0.07 * mod(c.x + c.y, 2.0) + 0.06 * (fnoise(p * 40.0) - 0.5)) * (1.0 - 0.28 * fgrid(p, 0.5, 0.01));
+  }
+  if (k < 2.5) return (0.95 + 0.08 * n) * (1.0 - 0.4 * fgrid(p, 1.0, 0.014));
+  if (k < 3.5) return (1.0 + 0.05 * n) * (1.0 - 0.45 * fgrid(p, 0.6, 0.016)) * (1.0 + 0.15 * fgrid(p + 0.03, 0.6, 0.008));
+  if (k < 4.5) return 0.8 + 0.35 * fnoise(p * 6.0) * fnoise(p * 23.0);
+  return (0.97 + 0.05 * n) * (1.0 - 0.32 * fgrid(p, 0.25, 0.007));
+}
+`;
 
 type T = any;
 
@@ -53,6 +93,9 @@ interface StaticScene {
   walls: WallPiece[];
   wallMesh: T;
   capMesh: T;
+  capFull: T;
+  capCut: T;
+  areas: { rect: [number, number, number, number]; kind: string }[];
   massTiles: { x: number; y: number }[];
   massMesh: T;
   fieldTex: T;
@@ -70,6 +113,9 @@ interface Dyn {
   open?: number;
   faded?: boolean;
   mats: T[];
+  // Built from this forge model; undefined is the box look, rebuilt once a model for the sprite arrives.
+  model?: ForgeModel;
+  forgeVersion: number;
 }
 
 export class IsoRenderer {
@@ -89,8 +135,21 @@ export class IsoRenderer {
   private fx: T = new THREE.Group();
   private lamps: T[] = [];
   private torches: T[] = [];
+  private fixtures: T = null;
+  private post: Post | null = null;
+  private quality: Quality = "high";
+  // URL or saved choice: no automatic drop.
+  private qualityPinned = false;
+  private perf = { since: 0, frames: 0, slow: 0, last: 0, fps: 0 };
+  // ?isocam=x,y holds the view on a map point, for screenshots of a spot away from the player.
+  private pin = (() => {
+    const v = new URLSearchParams(location.search).get("isocam")?.split(",").map(Number);
+    return v?.length === 2 && v.every(Number.isFinite) ? { x: v[0]!, y: v[1]! } : undefined;
+  })();
+  private forge = new ForgeLib(new URL("forge/", document.baseURI).href);
   private lastPlayer = { x: NaN, y: NaN };
   private lastTime = 0;
+  private follow: { x: number; y: number } | undefined;
   private drawn = false;
   private vp: Viewport = { w: 0, h: 0, dpr: 1 };
   private colorCache = new Map<string, string>();
@@ -101,11 +160,12 @@ export class IsoRenderer {
     this.art = art;
     const wrap = document.createElement("div");
     wrap.style.cssText = "position:absolute;inset:0;z-index:1;display:none";
-    const gl = new THREE.WebGLRenderer({ antialias: true });
+    // Antialiasing comes from the multisampled scene target, not the canvas.
+    const gl = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" });
     gl.shadowMap.enabled = true;
     gl.shadowMap.type = THREE.PCFShadowMap;
-    gl.toneMapping = THREE.ACESFilmicToneMapping;
-    gl.toneMappingExposure = 1.1;
+    // Tone mapping and the sRGB encode happen in the post composite.
+    gl.toneMapping = THREE.NoToneMapping;
     gl.domElement.style.cssText = "position:absolute;inset:0;display:block;width:100%;height:100%";
     const hud = document.createElement("canvas");
     hud.style.cssText = "position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none";
@@ -120,24 +180,105 @@ export class IsoRenderer {
     const C = art.tokens.colors;
     this.scene.background = new THREE.Color(C.bg ?? "#0b0e14");
     this.scene.add(new THREE.HemisphereLight(0xa9bbdc, 0x262c3a, 2.0));
-    const key = new THREE.DirectionalLight(0xd6def0, 1.1);
+    const key = new THREE.DirectionalLight(0xd6def0, 1.2);
     key.castShadow = true;
-    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.bias = -0.0004;
+    key.shadow.normalBias = 0.02;
     Object.assign(key.shadow.camera, { left: -18, right: 18, top: 18, bottom: -18, near: 1, far: 80 });
     this.scene.add(key, key.target);
     this.key = key;
     for (let i = 0; i < LAMP_POOL; i++) {
       // A fixed pool: changing the light count recompiles every shader.
       const p = new THREE.PointLight(0xffffff, 0, 6, 1.4);
+      p.shadow.bias = -0.002;
+      p.shadow.normalBias = 0.03;
+      p.shadow.camera.near = 0.1;
       this.lamps.push(p);
       this.scene.add(p);
     }
     for (let i = 0; i < TORCH_POOL; i++) {
       const s = new THREE.SpotLight(new THREE.Color(C.torch ?? "#fff3d6"), 0, 9, 0.5, 0.5, 1);
+      s.shadow.bias = -0.0015;
+      s.shadow.normalBias = 0.03;
+      s.shadow.camera.near = 0.1;
       this.torches.push(s);
       this.scene.add(s, s.target);
     }
-    this.scene.add(this.cones, this.fx);
+    for (const l of [key, ...this.lamps, ...this.torches]) l.shadow.camera.layers.enable(SHADOW_LAYER);
+    // Ceiling fittings over each lit lamp: bright enough to bloom.
+    this.fixtures = new THREE.InstancedMesh(new THREE.BoxGeometry(0.34, 0.04, 0.34), new THREE.MeshBasicMaterial({ color: 0xffffff }), FIXTURE_MAX);
+    this.fixtures.count = 0;
+    this.fixtures.frustumCulled = false;
+    this.scene.add(this.cones, this.fx, this.fixtures);
+
+    const q = new URLSearchParams(location.search).get("isoq");
+    const saved = (() => {
+      try {
+        return localStorage.getItem(QUALITY_KEY);
+      } catch {
+        return null;
+      }
+    })();
+    const pick = q ?? saved;
+    this.qualityPinned = pick === "high" || pick === "low";
+    this.setQuality(pick === "low" ? "low" : "high");
+  }
+
+  setQuality(q: Quality): void {
+    this.quality = q;
+    this.post?.dispose();
+    this.post = this.gl ? new Post(this.gl, q) : null;
+    this.post?.setFog(this.color("bg", "#0b0e14"));
+    const high = q === "high";
+    this.key.shadow.mapSize.set(high ? 2048 : 1024, high ? 2048 : 1024);
+    this.key.shadow.map?.dispose();
+    this.key.shadow.map = null;
+    this.lamps.forEach((p, i) => {
+      p.castShadow = high && i < LAMP_SHADOWS;
+      p.shadow.mapSize.set(512, 512);
+    });
+    this.torches.forEach((s, i) => {
+      s.castShadow = high && i < TORCH_SHADOWS;
+      s.shadow.mapSize.set(512, 512);
+    });
+    this.vp = { w: 0, h: 0, dpr: 0 };
+    this.perf = { since: 0, frames: 0, slow: 0, last: 0, fps: 0 };
+  }
+
+  // Shift+F3: high, low, and back; the choice is kept for the next visit.
+  cycleQuality(): Quality {
+    const next: Quality = this.quality === "high" ? "low" : "high";
+    this.qualityPinned = true;
+    try {
+      localStorage.setItem(QUALITY_KEY, next);
+    } catch {
+      /* private mode: the choice lasts this visit only */
+    }
+    this.setQuality(next);
+    return next;
+  }
+
+  // One automatic drop to low when high cannot hold close to 60 fps for four seconds running.
+  private trackPerf(): void {
+    const now = performance.now();
+    const p = this.perf;
+    if (!p.since) p.since = now;
+    const dt = p.last ? now - p.last : 0;
+    p.last = now;
+    p.frames++;
+    if (now - p.since >= 1000) {
+      p.fps = (p.frames * 1000) / (now - p.since);
+      p.since = now;
+      p.frames = 0;
+      (window as unknown as { __isoStats?: object }).__isoStats = { quality: this.quality, fps: Math.round(p.fps) };
+      if (!this.qualityPinned && this.quality === "high" && dt < 250) {
+        p.slow = p.fps < 55 ? p.slow + 1 : 0;
+        if (p.slow >= 4) {
+          console.info("[iso] holding under 55 fps, dropping to low quality (Shift+F3 to change)");
+          this.setQuality("low");
+        }
+      }
+    }
   }
 
   setArt(art: ArtPack): void {
@@ -186,7 +327,8 @@ export class IsoRenderer {
     const icon = this.art?.icons.get(sprite);
     const prims = (icon?.prims ?? []) as { fill?: string }[];
     const fill = prims.find((p) => typeof p.fill === "string" && this.art!.tokens.colors[p.fill])?.fill;
-    c = this.color(fill ?? "mat.metal", "#5a6374");
+    // Lifted a little: the 2D pack's fills are tuned for a flat top view and read near black once lit from the side.
+    c = "#" + new THREE.Color(this.color(fill ?? "mat.metal", "#5a6374")).multiplyScalar(1.5).getHexString();
     this.colorCache.set(sprite, c);
     return c;
   }
@@ -210,15 +352,18 @@ export class IsoRenderer {
     const pos: number[] = [];
     const col: number[] = [];
     const uv: number[] = [];
+    const kinds: number[] = [];
     const idx: number[] = [];
     for (const a of geo.areas) {
       const [x, y, w, h] = a.rect;
       const c = new THREE.Color(a.tint).multiplyScalar(1.7);
       const n = pos.length / 3;
+      const k = FLOOR_KIND[a.kind] ?? 0;
       for (const [px, py] of [[x, y], [x + w, y], [x + w, y + h], [x, y + h]] as const) {
         pos.push(px, 0, py);
         col.push(c.r, c.g, c.b);
         uv.push(px / W, 1 - py / H);
+        kinds.push(k);
       }
       idx.push(n, n + 2, n + 1, n, n + 3, n + 2);
     }
@@ -226,6 +371,7 @@ export class IsoRenderer {
     fg.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
     fg.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
     fg.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+    fg.setAttribute("kindId", new THREE.Float32BufferAttribute(kinds, 1));
     fg.setIndex(idx);
     fg.computeVertexNormals();
     const field = view.detect?.lightField;
@@ -238,6 +384,15 @@ export class IsoRenderer {
     fieldTex.minFilter = THREE.LinearFilter;
     fieldTex.needsUpdate = true;
     const floorMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, emissive: new THREE.Color("#b9b3a2"), emissiveMap: fieldTex, emissiveIntensity: field ? 0.55 : 0 });
+    floorMat.onBeforeCompile = (sh: T) => {
+      sh.vertexShader = sh.vertexShader
+        .replace("#include <common>", "#include <common>\nattribute float kindId;\nvarying vec2 vWp;\nvarying float vKind;")
+        .replace("#include <begin_vertex>", "#include <begin_vertex>\nvWp = position.xz;\nvKind = kindId;");
+      sh.fragmentShader = sh.fragmentShader
+        .replace("#include <common>", "#include <common>\n" + FLOOR_GLSL)
+        .replace("#include <color_fragment>", "#include <color_fragment>\nfloat fpat = floorPattern(vWp, vKind);\ndiffuseColor.rgb *= fpat;")
+        .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance *= fpat;");
+    };
     const fm = new THREE.Mesh(fg, floorMat);
     fm.receiveShadow = true;
     group.add(fm);
@@ -277,14 +432,37 @@ export class IsoRenderer {
         pushRun(ch.pts[i]!, ch.pts[i + 1]!, ch.pts[i + 2]!, ch.pts[i + 3]!);
       }
     }
-    const wallMat = new THREE.MeshStandardMaterial({ color: new THREE.Color("#3c475c"), roughness: 0.85 });
-    const capMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(C["wall.band"] ?? "#a9b1be"), roughness: 0.6 });
+    const wallMat = new THREE.MeshStandardMaterial({ color: new THREE.Color("#46526a"), roughness: 0.85 });
+    // Darker toward the floor, so wall faces read as height and not flat paint.
+    wallMat.onBeforeCompile = (sh: T) => {
+      sh.vertexShader = sh.vertexShader
+        .replace("#include <common>", "#include <common>\nvarying float vLy;")
+        .replace("#include <begin_vertex>", "#include <begin_vertex>\nvLy = position.y + 0.5;");
+      sh.fragmentShader = sh.fragmentShader
+        .replace("#include <common>", "#include <common>\nvarying float vLy;")
+        .replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb *= mix(0.62, 1.1, smoothstep(0.0, 1.0, vLy));");
+    };
+    const capMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 });
     const wallMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), wallMat, Math.max(1, walls.length));
     const capMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), capMat, Math.max(1, walls.length));
-    wallMesh.count = capMesh.count = walls.length;
+    // Skirting both sides of every wall piece; it never changes height, so it is placed once.
+    const skirt = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: new THREE.Color("#1a1f2a"), roughness: 0.7 }), Math.max(1, walls.length));
+    wallMesh.count = capMesh.count = skirt.count = walls.length;
     wallMesh.castShadow = true;
     wallMesh.receiveShadow = true;
-    group.add(wallMesh, capMesh);
+    skirt.receiveShadow = true;
+    {
+      const m = new THREE.Matrix4();
+      const q = new THREE.Quaternion();
+      const up = new THREE.Vector3(0, 1, 0);
+      walls.forEach((w, i) => {
+        q.setFromAxisAngle(up, -w.ang);
+        m.compose(new THREE.Vector3(w.x, 0.04, w.y), q, new THREE.Vector3(w.len, 0.08, WALL_T + 0.035));
+        skirt.setMatrixAt(i, m);
+        capMesh.setColorAt(i, new THREE.Color(1, 1, 1));
+      });
+    }
+    group.add(wallMesh, capMesh, skirt);
 
     const massTiles: { x: number; y: number }[] = [];
     for (const [x, y, w, h] of geo.blocks) for (let ty = y; ty < y + h; ty++) for (let tx = x; tx < x + w; tx++) massTiles.push({ x: tx + 0.5, y: ty + 0.5 });
@@ -293,7 +471,10 @@ export class IsoRenderer {
     massMesh.castShadow = true;
     group.add(massMesh);
 
-    return { map: view.map, floor: floor.id, group, walls, wallMesh, capMesh, massTiles, massMesh, fieldTex, fieldData, fieldW: fw, fieldH: fh, floorMat };
+    // Cut walls show a warm section colour on top, full-height walls the 2D band colour.
+    const capFull = new THREE.Color(C["wall.band"] ?? "#a9b1be");
+    const capCut = new THREE.Color("#8a6a58");
+    return { map: view.map, floor: floor.id, group, walls, wallMesh, capMesh, capFull, capCut, areas: geo.areas.map((a) => ({ rect: a.rect as [number, number, number, number], kind: a.kind })), massTiles, massMesh, fieldTex, fieldData, fieldW: fw, fieldH: fh, floorMat };
   }
 
   // Walls on the camera side of the player, and right around him, drop to a stub so rooms stay readable.
@@ -305,10 +486,19 @@ export class IsoRenderer {
     return CUT + (TALL - CUT) * t;
   }
 
+  // Props only need cutting right in front of the player; a far rack row keeps its height.
+  private propHeight(x: number, y: number, p: { x: number; y: number }): number {
+    const dx = x - p.x;
+    const dy = y - p.y;
+    const along = dx * FWD.x + dy * FWD.y;
+    return CUT + (TALL - CUT) * Math.max(smooth(-0.2, 1.2, along), smooth(2.5, 4, Math.hypot(dx, dy)));
+  }
+
   private cutWalls(st: StaticScene, p: { x: number; y: number }): void {
     const m = new THREE.Matrix4();
     const q = new THREE.Quaternion();
     const up = new THREE.Vector3(0, 1, 0);
+    const tmp = new THREE.Color();
     st.walls.forEach((w, i) => {
       const h = this.wallHeight(w.x, w.y, p);
       q.setFromAxisAngle(up, -w.ang);
@@ -316,11 +506,14 @@ export class IsoRenderer {
       st.wallMesh.setMatrixAt(i, m);
       m.compose(new THREE.Vector3(w.x, h + 0.012, w.y), q, new THREE.Vector3(w.len + 0.005, 0.024, WALL_T + 0.01));
       st.capMesh.setMatrixAt(i, m);
+      st.capMesh.setColorAt(i, tmp.copy(st.capCut).lerp(st.capFull, (h - CUT) / (TALL - CUT)));
     });
     st.wallMesh.instanceMatrix.needsUpdate = true;
     st.capMesh.instanceMatrix.needsUpdate = true;
+    st.capMesh.instanceColor.needsUpdate = true;
     st.massTiles.forEach((t, i) => {
-      const h = this.wallHeight(t.x, t.y, p) - 0.01;
+      // Two heights only: a smooth ramp shows every mass tile as a step.
+      const h = (this.wallHeight(t.x, t.y, p) > (TALL + CUT) / 2 ? TALL : CUT) - 0.01;
       m.compose(new THREE.Vector3(t.x, h / 2, t.y), q.identity(), new THREE.Vector3(1, h, 1));
       st.massMesh.setMatrixAt(i, m);
     });
@@ -351,8 +544,11 @@ export class IsoRenderer {
     const vp = this.viewport();
     if (vp.w === 0 || vp.h === 0) return;
     if (vp.w !== this.vp.w || vp.h !== this.vp.h || vp.dpr !== this.vp.dpr) {
-      gl.setPixelRatio(Math.min(vp.dpr, 2));
+      // Low caps the backing store at 1x: on a HiDPI laptop that alone is most of the saving.
+      gl.setPixelRatio(Math.min(vp.dpr, this.quality === "high" ? 2 : 1));
       gl.setSize(vp.w, vp.h, false);
+      const db = gl.getDrawingBufferSize(new THREE.Vector2());
+      this.post?.setSize(db.x, db.y);
       if (this.hud) {
         this.hud.width = Math.round(vp.w * vp.dpr);
         this.hud.height = Math.round(vp.h * vp.dpr);
@@ -373,21 +569,33 @@ export class IsoRenderer {
     this.lastTime = frame.time;
 
     const player = view.entities.find((e) => e.id === PLAYER_ID);
-    const focus = player ?? { x: frame.camera.x, y: frame.camera.y };
+    const focus = this.pin ?? player ?? { x: frame.camera.x, y: frame.camera.y };
     if (Math.hypot(focus.x - this.lastPlayer.x, focus.y - this.lastPlayer.y) > 0.04 || Number.isNaN(this.lastPlayer.x)) {
       this.cutWalls(st, focus);
       this.lastPlayer = { x: focus.x, y: focus.y };
     }
     this.updateField(st, view.detect?.lightField);
 
-    this.placeCamera(frame.camera, vp);
+    // The 2D rig clamps to the map's flat edges, which mean nothing at this angle, so the view follows the player
+    // itself; photo mode keeps the rig's free camera.
+    if (this.pin) this.follow = this.pin;
+    else if (frame.photo || !player) this.follow = { x: frame.camera.x, y: frame.camera.y };
+    else if (!this.follow || frame.reducedMotion) this.follow = { x: player.x, y: player.y };
+    else {
+      const k = Math.min(1, dt * 8);
+      this.follow = { x: this.follow.x + (player.x - this.follow.x) * k, y: this.follow.y + (player.y - this.follow.y) * k };
+    }
+    this.placeCamera({ ...frame.camera, ...this.follow }, vp);
     this.updateEntities(view, frame, dt, focus);
-    this.updateLights(view, frame.camera);
+    this.updateLights(view, focus);
     this.updateCones(view);
-    this.updateFx(view, frame);
+    this.updateFx(view);
 
-    gl.render(this.scene, this.cam);
+    const fp = new THREE.Vector3(focus.x, 0.5, focus.y).applyMatrix4(this.cam.matrixWorldInverse);
+    if (this.post) this.post.render(this.scene, this.cam, -fp.z);
+    else gl.render(this.scene, this.cam);
     this.drawn = true;
+    this.trackPerf();
     this.drawHud(frame, vp);
   }
 
@@ -410,10 +618,76 @@ export class IsoRenderer {
     return new THREE.MeshStandardMaterial({ color: new THREE.Color(color), roughness: 0.8, metalness: 0.05, ...o });
   }
 
+  private roomKindAt(x: number, y: number): string | undefined {
+    return this.st?.areas.find((a) => x >= a.rect[0] && x < a.rect[0] + a.rect[2] && y >= a.rect[1] && y < a.rect[1] + a.rect[3])?.kind;
+  }
+
+  private stripMat(): T {
+    const c = this.color("interactive.use");
+    return new THREE.MeshStandardMaterial({ color: new THREE.Color(c), emissive: new THREE.Color(c), emissiveIntensity: 1.2 });
+  }
+
+  // A door model swings about its hinge socket and stretches along the edge; the front faces away from the listed room
+  // kinds (a vault's dial belongs on the anteroom side).
+  private makeForgeDoor(e: Readonly<EntityView>, model: ForgeModel): Dyn {
+    const ed = e.edge!;
+    const fp = model.asset.footprint;
+    const sx = ed.len / fp.w;
+    const hinge = model.sockets.get(model.entry.door?.hinge ?? "hinge");
+    const hx = (hinge?.translation[0] ?? -fp.w / 2) * sx;
+    const hz = hinge?.translation[2] ?? 0;
+    const inner = this.forge.build(model);
+    inner.scale.set(sx, model.yScale, 1);
+    inner.position.set(-hx, 0, -hz);
+    const pivot = new THREE.Group();
+    pivot.position.set(hx, 0, hz);
+    pivot.add(inner);
+    const g = new THREE.Group();
+    g.add(pivot);
+    const h = model.asset.bounds.max[1] * model.yScale;
+    const stripMat = this.stripMat();
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(ed.len, 0.03, 0.12), stripMat);
+    strip.position.y = h + 0.02;
+    g.add(strip);
+    const mx = ed.axis === "h" ? ed.x + ed.len / 2 : ed.x;
+    const my = ed.axis === "h" ? ed.y : ed.y + ed.len / 2;
+    g.position.set(mx, 0, my);
+    // Model +Z faces map +y on a horizontal edge and map -x on a vertical one.
+    const front = ed.axis === "h" ? { x: 0, y: 1 } : { x: -1, y: 0 };
+    const away = model.entry.faceAwayFrom ?? [];
+    const flip = away.includes(this.roomKindAt(mx + front.x * 0.5, my + front.y * 0.5) ?? "");
+    g.rotation.y = (ed.axis === "h" ? 0 : -Math.PI / 2) + (flip ? Math.PI : 0);
+    g.userData = { pivot, stripMat, h, swing: ((model.entry.door?.swingDeg ?? -90) * Math.PI) / 180, model: true };
+    this.scene.add(g);
+    return { obj: g, kind: "door", seen: true, mats: [stripMat], open: e.active === false ? 1 : 0, model, forgeVersion: this.forge.version };
+  }
+
+  private makeForgeProp(e: Readonly<EntityView>, model: ForgeModel): Dyn {
+    const g = new THREE.Group();
+    const inner = this.forge.build(model);
+    inner.scale.y = model.yScale;
+    g.add(inner);
+    // Objective marker: a pulsing ring on the floor, since the model's own materials are shared.
+    const fp = model.asset.footprint;
+    const r = Math.max(fp.w, fp.d) / 2 + 0.12;
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false });
+    const ring = new THREE.Mesh(new THREE.RingGeometry(r * 0.86, r, 48), ringMat);
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.03;
+    ring.visible = false;
+    g.add(ring);
+    g.userData = { h: model.asset.bounds.max[1] * model.yScale, inner, ring, ringMat, rotY: ((model.entry.rotY ?? 0) * Math.PI) / 180 };
+    this.scene.add(g);
+    return { obj: g, kind: "prop", seen: true, mats: [ringMat], model, forgeVersion: this.forge.version };
+  }
+
   private makeObj(e: Readonly<EntityView>, kind: string): Dyn {
     const art = this.art!;
     const entry = e.sprite ? art.entries.get(e.sprite) : undefined;
     const tags = entry?.tags ?? [];
+    const model = kind === "door" || kind === "prop" ? this.forge.get(e.sprite) : undefined;
+    if (model && kind === "door" && e.edge) return this.makeForgeDoor(e, model);
+    if (model && kind === "prop") return this.makeForgeProp(e, model);
     const g = new THREE.Group();
     const mats: T[] = [];
     const add = (geo: T, mat: T, x = 0, y = 0, z = 0) => {
@@ -447,7 +721,7 @@ export class IsoRenderer {
       const len = ed.len - 0.08;
       const pivot = new THREE.Group();
       const leafMat = this.std(this.color("door.fill", "#3a3226"));
-      const stripMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(this.color("interactive.use")), emissive: new THREE.Color(this.color("interactive.use")), emissiveIntensity: 0.6 });
+      const stripMat = this.stripMat();
       const leaf = new THREE.Mesh(new THREE.BoxGeometry(len, 1, 0.08), leafMat);
       leaf.position.set(len / 2, 0.5, 0);
       leaf.castShadow = true;
@@ -455,8 +729,18 @@ export class IsoRenderer {
       strip.position.set(len / 2, 1, 0);
       pivot.add(leaf, strip);
       g.add(pivot);
-      mats.push(leafMat, stripMat);
-      g.userData = { pivot, leaf, strip, stripMat, shutter: tags.includes("shutter") || tags.includes("gate") };
+      // Jambs either side of the opening, cut with the wall like the leaf.
+      const frame = new THREE.Group();
+      const frameMat = this.std("#5f6b80", { roughness: 0.55, metalness: 0.2 });
+      for (const fx of [-0.04, len + 0.04]) {
+        const j = new THREE.Mesh(new THREE.BoxGeometry(0.07, 1, WALL_T + 0.07), frameMat);
+        j.position.set(fx, 0.5, 0);
+        j.castShadow = true;
+        frame.add(j);
+      }
+      g.add(frame);
+      mats.push(leafMat, stripMat, frameMat);
+      g.userData = { pivot, leaf, strip, stripMat, frame, shutter: tags.includes("shutter") || tags.includes("gate") };
       if (ed.axis === "h") g.position.set(ed.x + 0.04, 0, ed.y);
       else (g.position.set(ed.x, 0, ed.y + 0.04), (g.rotation.y = -Math.PI / 2));
     } else if (kind === "partition") {
@@ -477,12 +761,12 @@ export class IsoRenderer {
       add(new THREE.BoxGeometry(box[0], h, box[1]), mat, 0, h / 2, 0);
       if (tags.includes("screen") || e.sprite === "terminal.basic" || e.sprite === "console.override") {
         const sc = this.color("interactive.tech");
-        add(new THREE.BoxGeometry(0.5, 0.28, 0.06), new THREE.MeshStandardMaterial({ color: new THREE.Color("#1a2030"), emissive: new THREE.Color(sc), emissiveIntensity: 0.5 }), 0, h + 0.14, 0);
+        add(new THREE.BoxGeometry(0.5, 0.28, 0.06), new THREE.MeshStandardMaterial({ color: new THREE.Color("#1a2030"), emissive: new THREE.Color(sc), emissiveIntensity: 1.8 }), 0, h + 0.14, 0);
       }
       g.userData = { h };
     }
     this.scene.add(g);
-    return { obj: g, kind, seen: true, mats, open: e.active === false ? 1 : 0 };
+    return { obj: g, kind, seen: true, mats, open: e.active === false ? 1 : 0, forgeVersion: this.forge.version };
   }
 
   private updateEntities(view: WorldView, frame: Frame, dt: number, focus: { x: number; y: number }): void {
@@ -497,10 +781,25 @@ export class IsoRenderer {
       const kind = e.edge ? (entry?.category === "structure" ? "door" : "partition") : entry?.category === "character" ? "char" : "prop";
       const k = `${kind}:${e.id}:${e.sprite ?? ""}`;
       let d = this.dyn.get(k);
+      if (d && !d.model && d.forgeVersion !== this.forge.version) {
+        if (kind !== "char" && this.forge.get(e.sprite)) {
+          this.drop(d);
+          d = undefined;
+        } else d.forgeVersion = this.forge.version;
+      }
       if (!d) this.dyn.set(k, (d = this.makeObj(e, kind)));
       d.seen = true;
       const o = d.obj;
       const alpha = e.alpha ?? 1;
+      if (alpha < 0.999 && d.model && !o.userData.ownMats) {
+        // Model materials are shared; a fading instance gets its own copies first.
+        o.userData.ownMats = true;
+        o.traverse((n: T) => {
+          if (!n.isMesh || n.layers.mask !== 1 || n === o.userData.ring) return;
+          n.material = n.material.clone();
+          d!.mats.push(n.material);
+        });
+      }
       if (alpha < 0.999 || d.faded) {
         for (const m of d.mats) (m.transparent = alpha < 0.999 || m.depthWrite === false), (m.opacity = alpha < 0.999 ? alpha : m.depthWrite === false ? m.opacity : 1);
         d.faded = alpha < 0.999;
@@ -519,7 +818,7 @@ export class IsoRenderer {
           const c = this.color(hidden ? "role.player.hidden" : crouch ? "role.player.crouch" : "role.player");
           d.mats[0].color.set(c);
           d.mats[0].emissive.set(c);
-          d.mats[0].emissiveIntensity = hidden ? 0.05 : 0.22;
+          d.mats[0].emissiveIntensity = hidden ? 0.05 : 0.4;
         } else d.mats[0].emissiveIntensity = down ? 0.02 : 0.18;
       } else if (kind === "door") {
         const u = o.userData;
@@ -530,24 +829,35 @@ export class IsoRenderer {
         const mx = ed.axis === "h" ? ed.x + ed.len / 2 : ed.x;
         const my = ed.axis === "h" ? ed.y : ed.y + ed.len / 2;
         const h = Math.max(0.2, this.wallHeight(mx, my, focus) - 0.04);
-        if (u.shutter) {
+        if (u.model) {
+          u.pivot.rotation.y = d.open! * u.swing;
+          o.scale.y = Math.min(1, h / u.h);
+        } else if (u.shutter) {
           u.pivot.rotation.y = 0;
           u.pivot.scale.y = h * (1 - 0.95 * d.open!);
         } else {
           u.pivot.rotation.y = (d.open! * Math.PI) / 2;
           u.pivot.scale.y = h;
         }
+        u.frame?.scale.set(1, h + 0.02, 1);
         const strip = e.locked ? "interactive.locked" : current.has(e.id) ? "interactive.objective" : "interactive.use";
         u.stripMat.color.set(this.color(strip));
         u.stripMat.emissive.set(this.color(strip));
       } else if (kind === "prop") {
         o.position.set(e.x, 0, e.y);
-        o.rotation.y = (-e.rot * Math.PI) / 180;
+        o.rotation.y = (o.userData.rotY ?? 0) - (e.rot * Math.PI) / 180;
         // Tall props on the camera side are cut like walls, or a van hides the player behind it.
         const ph = o.userData.h as number;
-        o.scale.y = ph > 0.6 ? Math.min(1, this.wallHeight(e.x, e.y, focus) / ph) : 1;
+        o.scale.y = ph > 0.6 ? Math.min(1, this.propHeight(e.x, e.y, focus) / ph) : 1;
         const mat = d.mats[0];
-        if (current.has(e.id)) {
+        if (d.model) {
+          const on = current.has(e.id);
+          o.userData.ring.visible = on;
+          if (on) {
+            mat.color.set(this.color(interactClass(art, entry, e.id, view.mission)?.color ?? "interactive.objective", "#fbf8f0")).multiplyScalar(2.2);
+            mat.opacity = 0.45 + 0.45 * pulse;
+          }
+        } else if (current.has(e.id)) {
           mat.emissive.set(this.color(interactClass(art, entry, e.id, view.mission)?.color ?? "interactive.objective", "#fbf8f0"));
           mat.emissiveIntensity = 0.25 + 0.35 * pulse;
         } else if (entry?.category !== "item") mat.emissiveIntensity = 0;
@@ -555,35 +865,63 @@ export class IsoRenderer {
     }
     for (const [k, d] of this.dyn) {
       if (d.seen) continue;
-      this.scene.remove(d.obj);
-      d.obj.traverse((n: T) => n.geometry?.dispose());
-      for (const m of d.mats) m.dispose();
+      this.drop(d);
       this.dyn.delete(k);
     }
   }
 
-  private updateLights(view: WorldView, c: Camera): void {
-    const lamps = view.entities
-      .filter((e) => e.light?.on && e.floor === this.st!.floor && e.id !== PLAYER_ID && e.light.intensity > 0)
-      .sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y));
+  private drop(d: Dyn): void {
+    this.scene.remove(d.obj);
+    d.obj.traverse((n: T) => {
+      if (!n.userData.shared) n.geometry?.dispose();
+    });
+    for (const m of d.mats) m.dispose();
+  }
+
+  private updateLights(view: WorldView, c: { x: number; y: number }): void {
+    const art = this.art!;
+    const floor = this.st!.floor;
+    const near = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y);
+    const lamps = view.entities.filter((e) => e.light?.on && e.floor === floor && e.id !== PLAYER_ID && e.light.intensity > 0).sort(near);
+    // Nearest first, so the shadow-casting slots go to the lamps around the player.
     this.lamps.forEach((p, i) => {
       const e = lamps[i];
+      p.shadow.autoUpdate = !!e;
       if (!e) return void (p.intensity = 0);
-      p.position.set(e.x, 1.5, e.y);
+      p.position.set(e.x, 1.45, e.y);
       p.color.set(this.color(e.light!.color, "#ffe9c4"));
       p.intensity = 4 * e.light!.intensity;
       p.distance = Math.max(2, e.light!.radius * 1.4);
     });
+    const fx = this.fixtures;
+    const m = new THREE.Matrix4();
+    const col = new THREE.Color();
+    let n = 0;
+    for (const e of view.entities) {
+      if (n >= FIXTURE_MAX || e.floor !== floor || !e.light || !e.sprite) continue;
+      // Only lamps the 2D view never draws as a prop of their own (ceiling lights).
+      if (!art.entries.get(e.sprite)?.tags.includes("editor-only")) continue;
+      m.makeTranslation(e.x, TALL + 0.12, e.y);
+      fx.setMatrixAt(n, m);
+      if (e.light.on && e.light.intensity > 0) col.set(this.color(e.light.color, "#ffe9c4")).multiplyScalar(4);
+      else col.set("#2a2f3a");
+      fx.setColorAt(n, col);
+      n++;
+    }
+    fx.count = n;
+    fx.instanceMatrix.needsUpdate = true;
+    if (fx.instanceColor) fx.instanceColor.needsUpdate = true;
     // Torches only on guards the player can see: the view already dropped the rest.
-    const guards = view.entities.filter((e) => e.sprite && this.art!.entries.get(e.sprite)?.tags.includes("guard") && e.state !== "ko" && e.state !== "dead" && e.floor === this.st!.floor);
+    const guards = view.entities.filter((e) => e.sprite && art.entries.get(e.sprite)?.tags.includes("guard") && e.state !== "ko" && e.state !== "dead" && e.floor === floor).sort(near);
     this.torches.forEach((s, i) => {
       const g = guards[i];
+      s.shadow.autoUpdate = !!g;
       if (!g) return void (s.intensity = 0);
       const a = (g.rot * Math.PI) / 180;
       s.position.set(g.x + Math.cos(a) * 0.25, 0.85, g.y + Math.sin(a) * 0.25);
       s.target.position.set(g.x + Math.cos(a) * 5, 0, g.y + Math.sin(a) * 5);
       s.target.updateMatrixWorld();
-      s.intensity = 18;
+      s.intensity = 9;
     });
   }
 
@@ -621,7 +959,7 @@ export class IsoRenderer {
     }
   }
 
-  private updateFx(view: WorldView, frame: Frame): void {
+  private updateFx(view: WorldView): void {
     for (const ch of [...this.fx.children]) {
       this.fx.remove(ch);
       ch.geometry.dispose();
@@ -650,7 +988,6 @@ export class IsoRenderer {
       m.position.set(t.x0 + (t.x1 - t.x0) * t.u, 0.1 + Math.sin(t.u * Math.PI) * 1.2, t.y0 + (t.y1 - t.y0) * t.u);
       this.fx.add(m);
     }
-    void frame;
   }
 
   private drawHud(frame: Frame, vp: Viewport): void {
@@ -668,6 +1005,8 @@ export class IsoRenderer {
   dispose(): void {
     for (const d of this.dyn.values()) this.scene.remove(d.obj);
     this.dyn.clear();
+    this.post?.dispose();
+    this.post = null;
     this.gl?.dispose();
     this.wrap?.remove();
     this.wrap = this.gl = this.hud = this.hudCtx = this.el = null;

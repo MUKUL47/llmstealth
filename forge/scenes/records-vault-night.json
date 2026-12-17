@@ -1,0 +1,854 @@
+{
+  "$schema": "../schema/scene.schema.json",
+  "sceneVersion": 1,
+  "id": "records-vault-night",
+  "label": "Records Vault at night: the east end of the c1-l3 basement. Vault corridor, the supervisor's cage office, the dark service passage, the anteroom with the time-lock vault door, and the vault with its stacks and server racks. One guard patrols the corridor to the anteroom with a torch; an archivist works late at the cage desk; the player crouches by the hiding locker.",
+  "source": {
+    "map": "llm-stealth game/maps/c1-l3.json (with game/tools/maps/c1-l3.design.json)",
+    "window": {
+      "x": 22,
+      "z": 1,
+      "w": 13,
+      "d": 11
+    },
+    "note": "Scene x = map x, scene z = map y, so ids and tiles line up with the map. Departures for the demo: the anteroom hide is a locker.hide (the map has cabinet.hide at 29,3); the vault holds two server-rack rows facing south next to the map's two stacks; the cage desk is a desk.monitor with a side desk; the archivist (civilian.basic) is added; the ledger lies on the vault floor at the map's 34,2."
+  },
+  "form": "iso",
+  "placements": [
+    {
+      "id": "floor_passage",
+      "asset": "floor.corridor",
+      "fill": {
+        "x": 24,
+        "z": 1,
+        "w": 2,
+        "d": 5
+      }
+    },
+    {
+      "id": "floor_corridor",
+      "asset": "floor.corridor",
+      "fill": {
+        "x": 22,
+        "z": 7,
+        "w": 4,
+        "d": 2
+      }
+    },
+    {
+      "id": "floor_cage",
+      "asset": "floor.office",
+      "fill": {
+        "x": 22,
+        "z": 9,
+        "w": 3,
+        "d": 3
+      }
+    },
+    {
+      "id": "floor_ante",
+      "asset": "floor.lobby",
+      "fill": {
+        "x": 26,
+        "z": 3,
+        "w": 4,
+        "d": 6
+      }
+    },
+    {
+      "id": "floor_vault",
+      "asset": "floor.vault",
+      "fill": {
+        "x": 30,
+        "z": 1,
+        "w": 5,
+        "d": 8
+      }
+    },
+    {
+      "id": "wall_corridor_n",
+      "asset": "wall.straight",
+      "run": {
+        "from": [
+          22,
+          7
+        ],
+        "to": [
+          26,
+          7
+        ]
+      }
+    },
+    {
+      "id": "wall_passage_w",
+      "asset": "wall.straight",
+      "run": {
+        "from": [
+          24,
+          1
+        ],
+        "to": [
+          24,
+          6
+        ]
+      }
+    },
+    {
+      "id": "wall_passage_e",
+      "asset": "wall.straight",
+      "run": {
+        "from": [
+          26,
+          1
+        ],
+        "to": [
+          26,
+          3
+        ]
+      }
+    },
+    {
+      "id": "glass_ante_w",
+      "asset": "wall.glass",
+      "run": {
+        "from": [
+          26,
+          3
+        ],
+        "to": [
+          26,
+          4
+        ]
+      },
+      "note": "The map's see-through edge (blocks move only) between the passage and the anteroom."
+    },
+    {
+      "id": "door_ante_w",
+      "asset": "door.basic",
+      "at": [
+        26,
+        0,
+        4.5
+      ],
+      "rotY": 90,
+      "state": "propped"
+    },
+    {
+      "id": "wall_ante_w",
+      "asset": "wall.straight",
+      "run": {
+        "from": [
+          26,
+          5
+        ],
+        "to": [
+          26,
+          7
+        ]
+      }
+    },
+    {
+      "id": "wall_ante_n",
+      "asset": "wall.straight",
+      "run": {
+        "from": [
+          26,
+          3
+        ],
+        "to": [
+          30,
+          3
+        ]
+      }
+    },
+    {
+      "id": "wall_vault_w1",
+      "asset": "wall.straight",
+      "run": {
+        "from": [
+          30,
+          1
+        ],
+        "to": [
+          30,
+          4
+        ]
+      }
+    },
+    {
+      "id": "door_vault",
+      "asset": "door.vault",
+      "at": [
+        30,
+        0,
+        5
+      ],
+      "rotY": 270,
+      "state": "closed",
+      "note": "Time lock, rows 4-5 of the vault's west wall; the front faces the anteroom."
+    },
+    {
+      "id": "wall_vault_w2",
+      "asset": "wall.straight",
+      "run": {
+        "from": [
+          30,
+          6
+        ],
+        "to": [
+          30,
+          9
+        ]
+      },
+      "note": "The anteroom's east wall: cut while the anteroom is in focus (rooms)."
+    },
+    {
+      "id": "wall_vault_n",
+      "asset": "wall.straight",
+      "run": {
+        "from": [
+          30,
+          1
+        ],
+        "to": [
+          35,
+          1
+        ]
+      }
+    },
+    {
+      "id": "door_cage",
+      "asset": "door.basic",
+      "at": [
+        22.5,
+        0,
+        9
+      ],
+      "state": "open"
+    },
+    {
+      "id": "mesh_cage_n",
+      "asset": "partition.mesh",
+      "at": [
+        23.8,
+        0,
+        9
+      ]
+    },
+    {
+      "id": "wall_passage_s",
+      "asset": "wall.straight",
+      "run": {
+        "from": [
+          24,
+          6
+        ],
+        "to": [
+          26,
+          6
+        ]
+      },
+      "cut": true
+    },
+    {
+      "id": "wall_corridor_s",
+      "asset": "wall.straight",
+      "run": {
+        "from": [
+          25,
+          9
+        ],
+        "to": [
+          26,
+          9
+        ]
+      },
+      "cut": true
+    },
+    {
+      "id": "wall_ante_s",
+      "asset": "wall.straight",
+      "run": {
+        "from": [
+          26,
+          9
+        ],
+        "to": [
+          30,
+          9
+        ]
+      },
+      "cut": true
+    },
+    {
+      "id": "wall_vault_s",
+      "asset": "wall.straight",
+      "run": {
+        "from": [
+          30,
+          9
+        ],
+        "to": [
+          35,
+          9
+        ]
+      },
+      "cut": true
+    },
+    {
+      "id": "wall_vault_e",
+      "asset": "wall.straight",
+      "run": {
+        "from": [
+          35,
+          1
+        ],
+        "to": [
+          35,
+          9
+        ]
+      },
+      "cut": true
+    },
+    {
+      "id": "wall_cage_e",
+      "asset": "wall.straight",
+      "run": {
+        "from": [
+          25,
+          9
+        ],
+        "to": [
+          25,
+          12
+        ]
+      },
+      "cut": true
+    },
+    {
+      "id": "wall_cage_s",
+      "asset": "wall.straight",
+      "run": {
+        "from": [
+          22,
+          12
+        ],
+        "to": [
+          25,
+          12
+        ]
+      },
+      "cut": true
+    },
+    {
+      "id": "cabinet_passage",
+      "asset": "cabinet.hide",
+      "at": [
+        24.36,
+        0,
+        3.5
+      ],
+      "rotY": 90
+    },
+    {
+      "id": "locker_ante",
+      "asset": "locker.hide",
+      "at": [
+        29.45,
+        0,
+        3.45
+      ]
+    },
+    {
+      "id": "chair_ante",
+      "asset": "chair.office.hi",
+      "at": [
+        28.5,
+        0,
+        7.5
+      ],
+      "rotY": 180,
+      "note": "Lowell's post; form iso draws its play proxy, chair.basic."
+    },
+    {
+      "id": "note_timelock",
+      "asset": "note.readable",
+      "at": [
+        28.9,
+        0,
+        6.4
+      ],
+      "rotY": 15
+    },
+    {
+      "id": "desk_cage",
+      "asset": "desk.monitor",
+      "at": [
+        23,
+        0,
+        11.5
+      ],
+      "rotY": 180
+    },
+    {
+      "id": "desk_cage_side",
+      "asset": "desk.basic",
+      "at": [
+        24.5,
+        0,
+        10
+      ],
+      "rotY": 270
+    },
+    {
+      "id": "memo",
+      "asset": "document.basic",
+      "at": [
+        24.45,
+        0.772,
+        10.35
+      ],
+      "rotY": 280,
+      "on": "desk_cage_side"
+    },
+    {
+      "id": "stack_vault_n",
+      "asset": "shelf.tall",
+      "at": [
+        31.5,
+        0,
+        1.5
+      ]
+    },
+    {
+      "id": "stack_vault_s",
+      "asset": "shelf.tall",
+      "at": [
+        31.5,
+        0,
+        8.5
+      ],
+      "cut": true
+    },
+    {
+      "id": "rack_1",
+      "asset": "server.rack.hi",
+      "at": [
+        32.4,
+        0,
+        4.0
+      ]
+    },
+    {
+      "id": "rack_2",
+      "asset": "server.rack.hi",
+      "at": [
+        33.02,
+        0,
+        4.0
+      ]
+    },
+    {
+      "id": "rack_3",
+      "asset": "server.rack.hi",
+      "at": [
+        33.64,
+        0,
+        4.0
+      ]
+    },
+    {
+      "id": "rack_4",
+      "asset": "server.rack.hi",
+      "at": [
+        34.26,
+        0,
+        4.0
+      ]
+    },
+    {
+      "id": "rack_5",
+      "asset": "server.rack.hi",
+      "at": [
+        32.4,
+        0,
+        6.3
+      ]
+    },
+    {
+      "id": "rack_6",
+      "asset": "server.rack.hi",
+      "at": [
+        33.02,
+        0,
+        6.3
+      ]
+    },
+    {
+      "id": "rack_7",
+      "asset": "server.rack.hi",
+      "at": [
+        33.64,
+        0,
+        6.3
+      ]
+    },
+    {
+      "id": "rack_8",
+      "asset": "server.rack.hi",
+      "at": [
+        34.26,
+        0,
+        6.3
+      ]
+    },
+    {
+      "id": "ledger",
+      "asset": "document.basic",
+      "at": [
+        34.4,
+        0,
+        2.4
+      ],
+      "rotY": 200
+    },
+    {
+      "id": "lamp_corridor",
+      "asset": "lamp.ceiling",
+      "at": [
+        22.5,
+        0,
+        7.5
+      ]
+    },
+    {
+      "id": "lamp_ante",
+      "asset": "lamp.ceiling",
+      "at": [
+        27.5,
+        0,
+        5.5
+      ]
+    },
+    {
+      "id": "lamp_cage",
+      "asset": "lamp.ceiling",
+      "at": [
+        22.5,
+        0,
+        10.5
+      ]
+    }
+  ],
+  "characters": [
+    {
+      "id": "guard_sable",
+      "character": "guard.basic",
+      "at": [
+        23,
+        0,
+        8
+      ],
+      "clip": "idle",
+      "overlays": [
+        "hold_torch_R",
+        "hand_belt_L"
+      ],
+      "patrol": {
+        "gait": "guard.walk",
+        "path": [
+          {
+            "at": [
+              23,
+              8
+            ],
+            "pause": 3,
+            "clip": "idle",
+            "faceY": 90
+          },
+          {
+            "at": [
+              27.2,
+              8
+            ]
+          },
+          {
+            "at": [
+              28.5,
+              5.3
+            ],
+            "pause": 5,
+            "clip": "look_around",
+            "faceY": 90
+          },
+          {
+            "at": [
+              27.6,
+              7.6
+            ]
+          }
+        ]
+      },
+      "note": "Sable's anteroom check from r-sable: down the corridor, a look at the vault door, back to the corridor's west end."
+    },
+    {
+      "id": "archivist",
+      "character": "civilian.basic",
+      "at": [
+        24.4,
+        0,
+        11.5
+      ],
+      "rotY": 270,
+      "clip": "idle",
+      "note": "Working late at the cage desk, bag strap in hand: at the desk's east end facing its monitor, on the camera side of the desk so the game camera sees him whole (art round 4, A3-12).",
+      "overlays": [
+        "hold_strap_L"
+      ]
+    },
+    {
+      "id": "player",
+      "character": "player.basic",
+      "at": [
+        28.55,
+        0,
+        3.6
+      ],
+      "rotY": 20,
+      "clip": "crouch_idle",
+      "note": "Crouched by the hiding locker, out of the guard's cone while he faces the vault door."
+    }
+  ],
+  "vfx": [
+    {
+      "id": "cone_sable",
+      "vfx": "cone.view.guard",
+      "attach": {
+        "to": "guard_sable",
+        "socket": "gaze"
+      },
+      "scale": [
+        5,
+        1,
+        5
+      ],
+      "note": "Floor view cone at a 5 m view range (scaleBy viewRange), on the head's yaw, clipped by walls at runtime.",
+      "clip": "walls"
+    },
+    {
+      "id": "beam_sable",
+      "vfx": "cone.torch.beam",
+      "attach": {
+        "to": "guard_sable",
+        "socket": "torch_beam",
+        "aim": "gaze"
+      },
+      "clip": "walls",
+      "note": "From the torch lens along the head's look."
+    },
+    {
+      "id": "marker_ledger",
+      "vfx": "marker.objective",
+      "at": [
+        34.4,
+        0,
+        2.4
+      ]
+    }
+  ],
+  "rooms": [
+    {
+      "id": "passage",
+      "label": "dark service passage",
+      "rects": [
+        {
+          "x": 24,
+          "z": 1,
+          "w": 2,
+          "d": 5
+        }
+      ]
+    },
+    {
+      "id": "corridor",
+      "label": "vault corridor",
+      "rects": [
+        {
+          "x": 22,
+          "z": 7,
+          "w": 4,
+          "d": 2
+        }
+      ]
+    },
+    {
+      "id": "cage",
+      "label": "supervisor's cage",
+      "rects": [
+        {
+          "x": 22,
+          "z": 9,
+          "w": 3,
+          "d": 3
+        }
+      ]
+    },
+    {
+      "id": "anteroom",
+      "label": "anteroom",
+      "rects": [
+        {
+          "x": 26,
+          "z": 3,
+          "w": 4,
+          "d": 6
+        }
+      ]
+    },
+    {
+      "id": "vault",
+      "label": "records vault",
+      "rects": [
+        {
+          "x": 30,
+          "z": 1,
+          "w": 5,
+          "d": 8
+        }
+      ]
+    }
+  ],
+  "focus": "anteroom",
+  "lighting": {
+    "preset": "night"
+  },
+  "lights": [
+    {
+      "id": "lamp_corridor",
+      "type": "point",
+      "color": "#e6dcc4",
+      "intensity": 36,
+      "range": 6,
+      "at": [
+        22.5,
+        2.4,
+        7.5
+      ],
+      "for": "lamp_corridor"
+    },
+    {
+      "id": "lamp_ante",
+      "type": "point",
+      "color": "#efd2a0",
+      "intensity": 42,
+      "range": 6,
+      "at": [
+        27.5,
+        2.4,
+        5.5
+      ],
+      "for": "lamp_ante"
+    },
+    {
+      "id": "lamp_cage",
+      "type": "point",
+      "color": "#efc58a",
+      "intensity": 48,
+      "range": 6,
+      "at": [
+        22.5,
+        2.4,
+        10.5
+      ],
+      "for": "lamp_cage"
+    },
+    {
+      "id": "torch_sable",
+      "type": "spot",
+      "color": "#ffe2a6",
+      "intensity": 90,
+      "range": 9,
+      "innerConeDeg": 14,
+      "outerConeDeg": 27.5,
+      "attach": {
+        "to": "guard_sable",
+        "socket": "torch_beam",
+        "aim": "gaze"
+      },
+      "castShadow": true
+    },
+    {
+      "id": "racks_glow",
+      "type": "point",
+      "color": "#5f8fd9",
+      "intensity": 12,
+      "range": 4.5,
+      "at": [
+        33.3,
+        1.3,
+        5.15
+      ],
+      "for": "rack_1"
+    },
+    {
+      "id": "objective_glow",
+      "type": "point",
+      "color": "#fbf8f0",
+      "intensity": 3,
+      "range": 2,
+      "at": [
+        34.4,
+        1.2,
+        2.4
+      ],
+      "for": "marker_ledger"
+    },
+    {
+      "id": "vault_fill",
+      "type": "point",
+      "color": "#9fb6ff",
+      "intensity": 8,
+      "range": 5,
+      "at": [
+        32.5,
+        2.5,
+        3.6
+      ]
+    }
+  ],
+  "cameras": [
+    {
+      "id": "game",
+      "type": "iso",
+      "target": [
+        28.5,
+        0,
+        6.5
+      ],
+      "elevationDeg": 35,
+      "yawDeg": 45,
+      "distance": 60,
+      "ymag": 7.06,
+      "aspect": 1.7778,
+      "znear": 0.1,
+      "zfar": 400,
+      "note": "The game's iso camera (game/apps/web/src/iso/iso-renderer.ts): orthographic, 35 deg down, 45 deg yaw, 60 m back; 12 tiles tall at play zoom over the 0.85 widening gives 6 / 0.85 = 7.06 m to the top edge. The game also squashes heights to 0.6 in its iso view; a scene keeps true heights."
+    },
+    {
+      "id": "close",
+      "type": "perspective",
+      "at": [
+        30.2,
+        3.4,
+        10.0
+      ],
+      "target": [
+        28.4,
+        0.8,
+        5.4
+      ],
+      "yfovDeg": 38,
+      "aspect": 1.7778
+    }
+  ]
+}

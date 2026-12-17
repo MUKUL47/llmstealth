@@ -1,0 +1,67 @@
+{
+ "id": "fuse.box",
+ "units": "metres",
+ "vocabulary": "OMI_physics_shape",
+ "shapes": [
+  {
+   "node": "root",
+   "shape": "box",
+   "size": [
+    0.4,
+    0.01,
+    0.1
+   ],
+   "translation": [
+    0,
+    0.008,
+    -0.25
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "lever_upper_low",
+   "shape": "box",
+   "size": [
+    0.04,
+    0.28,
+    0.04
+   ],
+   "translation": [
+    0,
+    0.14,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "upper_low",
+   "shape": "box",
+   "size": [
+    0.5,
+    1.16,
+    0.177
+   ],
+   "translation": [
+    0.02,
+    1.7,
+    -0.349
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ ]
+}

@@ -1,0 +1,42 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 1,
+  "id": "vehicle.van",
+  "label": "Delivery van. Hero: proud wheels with hubcaps.",
+  "tags": ["vehicle", "hide", "exit"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "vehicle",
+  "footprint": { "w": 3, "d": 4, "h": 2.4 },
+  "budget": { "triangles": 1200 },
+  "sockets": [
+    { "name": "door_rear", "at": [0, 0, -1.9], "facing": "-z", "note": "Rear doors, the exit; a character stands behind this point." },
+    { "name": "cab", "at": [1.15, 0, 0.6], "facing": "+x", "note": "Driver's door." },
+    { "name": "exhaust", "at": [0.6, 0.28, -1.95], "facing": "-z" },
+    { "name": "hide", "at": [0, 0.45, -0.9], "facing": "-z", "note": "Crouch spot inside the cargo bay." }
+  ],
+  "parts": [
+    { "name": "body", "type": "extrude", "depth": 2.3, "rot": [0, -90, 0], "slot": "putty", "profile": [[-1.88, 0.3], [1.88, 0.3], [1.88, 1.12], [1.78, 1.2], [1.42, 1.3], [0.95, 2.1], [0.85, 2.18], [-1.8, 2.18], [-1.88, 2.1]] },
+    { "name": "wheels", "type": "cylinder", "radius": 0.36, "height": 0.26, "segments": 10, "axis": "x", "at": [1.1, 0.36, -1.12], "repeat": { "count": 2, "step": [0, 0, 2.3] }, "mirror": "x", "slot": "rubber" },
+    { "name": "bumpers", "type": "box", "size": [2.3, 0.18, 0.1], "at": [0, 0.42, 1.92], "mirror": "z", "slot": "metal.dark" },
+    { "name": "windscreen", "type": "decal", "size": [2, 0.78], "at": [0, 1.7, 1.185], "rot": [-30.5, 0, 0], "slot": "glass" },
+    { "name": "cab-windows", "type": "decal", "size": [0.55, 0.55], "at": [1.15, 1.68, 0.7], "rot": [0, 90, 0], "mirror": "x", "slot": "glass" },
+    { "name": "cab-door-seam", "type": "decal", "size": [0.025, 1.6], "at": [1.15, 1.15, 0.3], "rot": [0, 90, 0], "mirror": "x", "slot": "putty.dark" },
+    { "name": "side-stripe", "type": "decal", "size": [3.4, 0.1], "at": [1.15, 1, -0.1], "rot": [0, 90, 0], "mirror": "x", "slot": "putty.edge" },
+    { "name": "mirrors", "type": "box", "size": [0.08, 0.18, 0.12], "at": [1.2, 1.55, 1], "mirror": "x", "slot": "metal.dark" },
+    { "name": "front", "type": "group", "at": [0, 0, 1.88], "parts": [
+      { "name": "grille", "type": "decal", "size": [1, 0.3], "at": [0, 0.8, 0], "slot": "metal.dark" },
+      { "name": "headlights", "type": "decal", "size": [0.36, 0.16], "at": [0.8, 0.9, 0], "mirror": "x", "slot": "paper" }
+    ] },
+    { "name": "rear", "type": "group", "at": [0, 0, -1.88], "rot": [0, 180, 0], "parts": [
+      { "name": "door-seam", "type": "decal", "size": [0.025, 1.6], "at": [0, 1.25, 0], "slot": "putty.dark" },
+      { "name": "rear-windows", "type": "decal", "size": [0.8, 0.42], "at": [0.52, 1.75, 0], "mirror": "x", "slot": "glass" },
+      { "name": "door-handles", "type": "handle", "length": 0.16, "rot": [0, 0, 90], "at": [0.16, 1.2, 0], "mirror": "x", "slot": "putty.edge" },
+      { "name": "tail-lights", "type": "decal", "size": [0.14, 0.34], "at": [1, 1, 0], "mirror": "x", "slot": "lamp.rear" }
+    ] },
+    { "name": "exhaust", "type": "cylinder", "radius": 0.04, "height": 0.2, "segments": 6, "axis": "z", "at": [0.6, 0.28, -1.85], "slot": "metal.dark" },
+    { "name": "badge", "type": "decal", "size": [0.06, 2.4], "at": [1.32, 0.006, 0], "rot": [-90, 0, 0], "slot": "sig.hide", "mirror": "x" },
+    { "name": "hubcaps", "type": "cylinder", "radius": 0.16, "height": 0.04, "segments": 8, "axis": "x", "at": [1.245, 0.36, -1.12], "repeat": { "count": 2, "step": [0, 0, 2.3] }, "mirror": "x", "slot": "steel.edge" }
+  ],
+  "signal": "hide"
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "wall.end",
+  "label": "Wall run end (free end or door gap): arm +X, extended 0.0625 m past the point with a dark jamb face, as the 2D walls end.",
+  "tags": ["kit", "wall", "structure"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "kit",
+  "snap": { "grid": 1, "pivot": "vertex" },
+  "cut": { "at": 0.3, "low": 0.9, "cap": "wall.cap" },
+  "footprint": { "w": 1, "d": 0.2, "h": 2.8, "fill": 0.5 },
+  "budget": { "triangles": 420 },
+  "parts": [
+    { "name": "run", "type": "box", "size": [0.5625, 0.88, 0.125], "at": [0.2188, 0.44, 0], "slot": "wall.face" },
+    { "name": "run-upper", "type": "box", "size": [0.5625, 1.82, 0.125], "at": [0.2188, 1.79, 0], "slot": "wall.face" },
+    { "name": "run-skirting", "type": "box", "size": [0.5625, 0.16, 0.175], "at": [0.2188, 0.08, 0], "slot": "wall.edge" },
+    { "name": "run-wainscot", "type": "box", "size": [0.5625, 0.72, 0.141], "at": [0.2188, 0.52, 0], "slot": "wall.panel" },
+    { "name": "run-rail", "type": "box", "size": [0.5625, 0.07, 0.169], "at": [0.2188, 0.915, 0], "slot": "wall.edge" },
+    { "name": "run-coping", "type": "box", "size": [0.5625, 0.1, 0.195], "at": [0.2188, 2.75, 0], "slot": "wall.cap" },
+    { "name": "jamb", "type": "decal", "size": [0.125, 2.6999999999999997], "at": [-0.0625, 1.35, 0], "slot": "wall.edge", "rot": [0, -90, 0] }
+  ]
+}

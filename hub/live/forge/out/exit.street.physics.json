@@ -1,0 +1,64 @@
+{
+ "id": "exit.street",
+ "units": "metres",
+ "vocabulary": "OMI_physics_shape",
+ "shapes": [
+  {
+   "node": "root",
+   "name": "bollard_l",
+   "shape": "cylinder",
+   "radius": 0.08,
+   "height": 0.9,
+   "translation": [
+    -0.8,
+    0.45,
+    1.3
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "root",
+   "name": "bollard_r",
+   "shape": "cylinder",
+   "radius": 0.08,
+   "height": 0.9,
+   "translation": [
+    0.8,
+    0.45,
+    1.3
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "root",
+   "name": "sign_post",
+   "shape": "box",
+   "size": [
+    0.08,
+    2.3,
+    0.08
+   ],
+   "translation": [
+    0.85,
+    1.15,
+    -1.3
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ ]
+}

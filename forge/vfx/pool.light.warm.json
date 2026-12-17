@@ -1,0 +1,98 @@
+{
+  "$schema": "../schema/vfx.schema.json",
+  "vfxVersion": 1,
+  "id": "pool.light.warm",
+  "label": "Warm light pool on the floor under a lamp (buzz flicker preset)",
+  "tags": [
+    "light",
+    "lamp",
+    "floor"
+  ],
+  "category": "light",
+  "size": {
+    "w": 3,
+    "d": 3,
+    "h": 0.02
+  },
+  "budget": {
+    "triangles": 160
+  },
+  "materials": {
+    "pool": {
+      "color": "#f3d9a4",
+      "token": "light.lamp.warm",
+      "opacity": 0.3,
+      "blend": "additive"
+    }
+  },
+  "layers": [
+    {
+      "name": "pool",
+      "shape": "disc",
+      "material": "pool",
+      "radius": 1.5,
+      "segments": 24,
+      "rings": 3,
+      "fade": {
+        "along": "radial",
+        "from": 1,
+        "to": 0,
+        "power": 1.5
+      },
+      "at": [
+        0,
+        0.01,
+        0
+      ]
+    }
+  ],
+  "runtime": {
+    "duration": 2,
+    "loop": true,
+    "anchor": "floor",
+    "depthWrite": false,
+    "light": {
+      "type": "point",
+      "color": "#f3d9a4",
+      "intensity": 30,
+      "range": 5,
+      "at": [
+        0,
+        2.4,
+        0
+      ],
+      "unit": "candela"
+    },
+    "curves": [
+      {
+        "target": "*",
+        "property": "opacity",
+        "ease": "step",
+        "keys": [
+          [
+            0,
+            1
+          ],
+          [
+            0.9,
+            0.72
+          ],
+          [
+            0.95,
+            1
+          ],
+          [
+            1.6,
+            0.8
+          ],
+          [
+            1.66,
+            1
+          ]
+        ]
+      }
+    ],
+    "reducedMotion": "static",
+    "notes": "Curve is the buzz preset; steady = no curve. Drive the point light intensity with the same curve."
+  }
+}

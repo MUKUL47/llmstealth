@@ -1,0 +1,85 @@
+{
+ "id": "gate.chain",
+ "units": "metres",
+ "vocabulary": "OMI_physics_shape",
+ "shapes": [
+  {
+   "node": "root",
+   "name": "post_l",
+   "shape": "cylinder",
+   "radius": 0.06,
+   "height": 2.2,
+   "translation": [
+    -1.43,
+    1.1,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "root",
+   "name": "post_r",
+   "shape": "cylinder",
+   "radius": 0.06,
+   "height": 2.2,
+   "translation": [
+    1.43,
+    1.1,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "leaf_l",
+   "name": "leaf_l",
+   "shape": "box",
+   "size": [
+    1.38,
+    1.95,
+    0.05
+   ],
+   "translation": [
+    0.695,
+    1.03,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "leaf_r",
+   "name": "leaf_r",
+   "shape": "box",
+   "size": [
+    1.38,
+    1.95,
+    0.05
+   ],
+   "translation": [
+    -0.695,
+    1.03,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ ]
+}

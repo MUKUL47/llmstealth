@@ -1,0 +1,16 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "ground.apron",
+  "label": "Ground apron, 1 x 1 m asphalt slab just under the floor line (top y = -0.03, under the floor slabs), scaled per level to sit the whole map on a ground instead of a void (art round 4, V4-5).",
+  "tags": ["floor", "ground", "flat"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "kit",
+  "snap": { "grid": 1, "pivot": "tile" },
+  "footprint": { "w": 1, "d": 1, "h": 0.075, "fill": 0.5 },
+  "budget": { "triangles": 40 },
+  "parts": [
+    { "name": "slab", "type": "box", "size": [1, 0.045, 1], "at": [0, -0.0525, 0], "slot": "ground.apron", "bevel": 0, "chunk": false }
+  ]
+}

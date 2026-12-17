@@ -1,0 +1,224 @@
+{
+  "$schema": "../schema/vfx.schema.json",
+  "vfxVersion": 1,
+  "id": "beacon.alarm",
+  "label": "Alarm beacon: rotating twin beams, floor flash, screen edge flash",
+  "tags": [
+    "alarm",
+    "beacon",
+    "light"
+  ],
+  "category": "beacon",
+  "size": {
+    "w": 4,
+    "d": 4,
+    "h": 2.8
+  },
+  "budget": {
+    "triangles": 220
+  },
+  "materials": {
+    "lamp": {
+      "color": "#ec5b6f",
+      "token": "state.alert",
+      "emissive": 1
+    },
+    "beam": {
+      "color": "#ec5b6f",
+      "token": "state.alert",
+      "opacity": 0.3,
+      "blend": "additive"
+    },
+    "flash": {
+      "color": "#ec5b6f",
+      "token": "state.alert",
+      "opacity": 0.35,
+      "blend": "additive"
+    }
+  },
+  "layers": [
+    {
+      "name": "lamp",
+      "shape": "blob",
+      "material": "lamp",
+      "radius": 0.09,
+      "scaleY": 0.7,
+      "at": [
+        0,
+        2.4,
+        0
+      ]
+    },
+    {
+      "name": "beam",
+      "shape": "cone",
+      "material": "beam",
+      "length": 1.6,
+      "radius": 0.35,
+      "radiusStart": 0.05,
+      "segments": 10,
+      "rings": 2,
+      "fade": {
+        "along": "length",
+        "from": 1,
+        "to": 0
+      },
+      "at": [
+        0,
+        2.4,
+        0
+      ],
+      "copies": {
+        "radial": 2
+      }
+    },
+    {
+      "name": "flash",
+      "shape": "disc",
+      "material": "flash",
+      "radius": 2,
+      "segments": 24,
+      "rings": 2,
+      "fade": {
+        "along": "radial",
+        "from": 1,
+        "to": 0
+      },
+      "at": [
+        0,
+        0.01,
+        0
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "name": "spin",
+      "duration": 1,
+      "loop": true,
+      "tracks": [
+        {
+          "layer": "beam",
+          "path": "rotation",
+          "keys": [
+            [
+              0,
+              [
+                0,
+                0,
+                0
+              ]
+            ],
+            [
+              0.3333,
+              [
+                0,
+                120,
+                0
+              ]
+            ],
+            [
+              0.6667,
+              [
+                0,
+                240,
+                0
+              ]
+            ],
+            [
+              1,
+              [
+                0,
+                360,
+                0
+              ]
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "runtime": {
+    "duration": 1,
+    "loop": true,
+    "anchor": "floor",
+    "depthWrite": false,
+    "playGltfAnimation": "spin",
+    "curves": [
+      {
+        "target": "flash",
+        "property": "opacity",
+        "ease": "smooth",
+        "keys": [
+          [
+            0,
+            1
+          ],
+          [
+            0.25,
+            0
+          ],
+          [
+            0.5,
+            1
+          ],
+          [
+            0.75,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "light": {
+      "type": "point",
+      "color": "#ec5b6f",
+      "intensity": 30,
+      "range": 6,
+      "at": [
+        0,
+        2.4,
+        0
+      ],
+      "unit": "candela"
+    },
+    "screen": {
+      "color": "#ec5b6f",
+      "keys": [
+        [
+          0,
+          0.12
+        ],
+        [
+          0.25,
+          0
+        ],
+        [
+          0.5,
+          0.12
+        ],
+        [
+          0.75,
+          0
+        ],
+        [
+          1,
+          0.12
+        ]
+      ],
+      "edgeOnly": 0.6
+    },
+    "states": {
+      "lockdown": {
+        "lamp": "#e0a24a",
+        "beam": "#e0a24a",
+        "flash": "#e0a24a"
+      }
+    },
+    "reducedMotion": "static",
+    "notes": "Lamp at 2.4 m over the anchor (wall mount). screen: edge vignette, centre 60% clear, off with reduced motion."
+  }
+}

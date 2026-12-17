@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>asset-forge preview</title>
+<style>html,body{margin:0;background:#20252e}canvas{display:block}</style></head>
+<body>
+<canvas id="c" width="1200" height="600"></canvas>
+<script type="module">
+import * as THREE from './vendor/three.module.js';
+
+// Reads the forge's .glb directly (core glTF, one mesh, socket child nodes); no loader dependency.
+// No flatShading: flat parts already carry per-face normals, smooth parts carry shared ones.
+function parseGlb(buf) {
+  const dv = new DataView(buf);
+  const jsonLen = dv.getUint32(12, true);
+  const gltf = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, jsonLen)));
+  const binStart = 20 + jsonLen + 8;
+  const T = { 5126: Float32Array, 5125: Uint32Array, 5123: Uint16Array, 5121: Uint8Array };
+  const acc = (i) => {
+    const a = gltf.accessors[i], v = gltf.bufferViews[a.bufferView];
+    const n = a.count * ({ VEC4: 4, VEC3: 3 }[a.type] ?? 1);
+    return new T[a.componentType](buf.slice(binStart + v.byteOffset, binStart + v.byteOffset + n * T[a.componentType].BYTES_PER_ELEMENT));
+  };
+  const root = gltf.nodes[gltf.scenes[0].nodes[0]];
+  const addMesh = (obj, mi) => {
+    for (const p of gltf.meshes[mi].primitives) {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(acc(p.attributes.POSITION), 3));
+      g.setAttribute('normal', new THREE.BufferAttribute(acc(p.attributes.NORMAL), 3));
+      // Baked shading (COLOR_0) multiplies the base colour, as glTF defines it.
+      const vc = p.attributes.COLOR_0 !== undefined;
+      // Normalized UNSIGNED_BYTE / UNSIGNED_SHORT VEC4 since round 4; older files: float VEC3.
+      if (vc) { const ca = gltf.accessors[p.attributes.COLOR_0]; g.setAttribute('color', new THREE.BufferAttribute(acc(p.attributes.COLOR_0), ca.type === 'VEC4' ? 4 : 3, Boolean(ca.normalized))); }
+      g.setIndex(new THREE.BufferAttribute(acc(p.indices), 1));
+      const m = gltf.materials[p.material];
+      const pbr = m.pbrMetallicRoughness;
+      const mat = new THREE.MeshStandardMaterial({
+        color: new THREE.Color().setRGB(...pbr.baseColorFactor.slice(0, 3), THREE.LinearSRGBColorSpace),
+        metalness: pbr.metallicFactor, roughness: pbr.roughnessFactor, vertexColors: vc,
+      });
+      if (m.emissiveFactor) mat.emissive = new THREE.Color().setRGB(...m.emissiveFactor, THREE.LinearSRGBColorSpace);
+      obj.add(new THREE.Mesh(g, mat));
+    }
+  };
+  // Pivot nodes (movable parts) keep their own transforms, so the preview shows the file's rest pose.
+  const addNode = (parent, i) => {
+    const n = gltf.nodes[i];
+    if (!n.extras?.forge?.pivot) return;
+    const o = new THREE.Group();
+    if (n.translation) o.position.fromArray(n.translation);
+    if (n.rotation) o.quaternion.fromArray(n.rotation);
+    if (n.scale) o.scale.fromArray(n.scale);
+    if (n.mesh !== undefined) addMesh(o, n.mesh);
+    (n.children ?? []).forEach((c) => addNode(o, c));
+    parent.add(o);
+  };
+  const group = new THREE.Group();
+  if (root.mesh !== undefined) addMesh(group, root.mesh);
+  (root.children ?? []).forEach((i) => addNode(group, i));
+  const sockets = (root.children ?? []).map((i) => gltf.nodes[i]).filter((n) => n.extras?.forge?.socket);
+  return { group, sockets };
+}
+
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setScissorTest(true);
+
+function scene(asset, view) {
+  const s = new THREE.Scene();
+  s.background = new THREE.Color(0x20252e);
+  s.add(new THREE.HemisphereLight(0xdfe6f0, 0x30343c, 1.6));
+  const sun = new THREE.DirectionalLight(0xffffff, 2.4);
+  sun.position.set(3, 6, 4);
+  s.add(sun);
+  const grid = new THREE.GridHelper(8, 8, 0x4a5568, 0x343b47);
+  s.add(grid);
+  s.add(view.group);
+  for (const n of view.sockets) {
+    const mk = new THREE.Mesh(new THREE.OctahedronGeometry(0.035), new THREE.MeshBasicMaterial({ color: 0xff3fb4 }));
+    mk.position.fromArray(n.translation);
+    s.add(mk);
+  }
+  return s;
+}
+
+function camera(bounds, elevDeg, azimDeg, aspect) {
+  const min = new THREE.Vector3(...bounds.min), max = new THREE.Vector3(...bounds.max);
+  const centre = min.clone().add(max).multiplyScalar(0.5);
+  const r = max.clone().sub(min).length() / 2;
+  const half = r * 1.1;
+  const cam = new THREE.OrthographicCamera(-half * aspect, half * aspect, half, -half, 0.01, 100);
+  const el = THREE.MathUtils.degToRad(elevDeg), az = THREE.MathUtils.degToRad(azimDeg);
+  cam.position.set(centre.x + 20 * Math.sin(az) * Math.cos(el), centre.y + 20 * Math.sin(el), centre.z + 20 * Math.cos(az) * Math.cos(el));
+  cam.lookAt(centre);
+  return cam;
+}
+
+window.renderAsset = async (entry) => {
+  const buf = await (await fetch(`/out/${entry.file}`)).arrayBuffer();
+  const view = parseGlb(buf);
+  const s = scene(entry, view);
+  const W = canvas.width / 2, H = canvas.height;
+  // Left: fixed 35 deg isometric game camera; right: straight front view.
+  const views = [[35, 45, 0], [0, 0, W]];
+  for (const [el, az, x] of views) {
+    renderer.setViewport(x, 0, W, H);
+    renderer.setScissor(x, 0, W, H);
+    renderer.render(s, camera(entry.bounds, el, az, W / H));
+  }
+  return canvas.toDataURL('image/png');
+};
+window.ready = true;
+</script>
+</body>
+</html>

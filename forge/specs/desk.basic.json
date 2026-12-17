@@ -1,0 +1,30 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "desk.basic",
+  "label": "Desk, 2 x 1: wood top, side panels, modesty panel, drawer pedestal, papers",
+  "tags": ["furniture", "office", "cover", "low"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "prop",
+  "snap": { "grid": 1, "pivot": "tile" },
+  "footprint": { "w": 2, "d": 1, "h": 0.8 },
+  "budget": { "triangles": 500 },
+  "sockets": [
+    { "name": "sit", "at": [-0.3, 0, 0.75], "facing": "-z", "note": "Chair spot." },
+    { "name": "top", "at": [0, 0.76, 0], "facing": "+y" },
+    { "name": "scatter_1", "at": [-0.65, 0.76, -0.15], "facing": "+y", "note": "Set-dressing scatter slot: a scene may put one small dress.* item here (seeded pick)." },
+    { "name": "scatter_2", "at": [0.55, 0.76, -0.2], "facing": "+y", "note": "Set-dressing scatter slot: a scene may put one small dress.* item here (seeded pick)." },
+    { "name": "scatter_3", "at": [0.1, 0.76, 0.25], "facing": "+y", "note": "Set-dressing scatter slot: a scene may put one small dress.* item here (seeded pick)." }
+  ],
+  "parts": [
+    { "name": "top", "type": "bevelBox", "size": [1.92, 0.04, 0.92], "bevel": 0.012, "at": [0, 0.74, 0], "slot": "wood" },
+    { "name": "grain", "type": "decal", "size": [1.6, 0.012], "at": [-0.05, 0.762, -0.18], "slot": "wood.grain", "rot": [-90, 0, 0], "repeat": { "count": 2, "step": [0.1, 0, 0.3] } },
+    { "name": "sides", "type": "box", "size": [0.04, 0.72, 0.86], "at": [-0.9, 0.36, 0], "slot": "wood.edge", "mirror": "x" },
+    { "name": "modesty", "type": "box", "size": [1.8, 0.45, 0.025], "at": [0, 0.47, -0.4], "slot": "wood" },
+    { "name": "pedestal", "type": "bevelBox", "size": [0.42, 0.68, 0.8], "bevel": 0.01, "at": [0.66, 0.36, 0.02], "slot": "wood" },
+    { "name": "drawers", "type": "decal", "size": [0.36, 0.008], "at": [0.66, 0.5, 0.421], "slot": "wood.grain", "repeat": { "count": 3, "step": [0, -0.2, 0] } },
+    { "name": "pulls", "type": "box", "size": [0.1, 0.015, 0.015], "at": [0.66, 0.6, 0.43], "slot": "metal.edge", "repeat": { "count": 3, "step": [0, -0.2, 0] } },
+    { "name": "papers", "type": "box", "size": [0.3, 0.012, 0.22], "at": [-0.45, 0.766, 0.1], "slot": "paper", "rot": [0, 8, 0] }
+  ]
+}

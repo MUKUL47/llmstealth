@@ -1,0 +1,21 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "marking.bays",
+  "label": "Painted parking bays, 6 x 4: three 2 m bays with numbered plates",
+  "tags": ["yard", "flat", "decal"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "prop",
+  "snap": { "grid": 1, "pivot": "tile" },
+  "footprint": { "w": 6, "d": 4, "h": 0.02, "fill": 0.45 },
+  "budget": { "triangles": 200 },
+  "parts": [
+    { "name": "dividers", "type": "box", "size": [0.08, 0.01, 3.8], "at": [-2.95, 0.005, 0.05], "slot": "paper", "repeat": { "count": 4, "step": [1.9667, 0, 0] } },
+    { "name": "back-line", "type": "box", "size": [5.98, 0.01, 0.08], "at": [0, 0.005, -1.95], "slot": "paper" },
+    { "name": "plates", "type": "decal", "size": [0.8, 0.14], "at": [-1.9667, 0.012, 1.7], "slot": "putty", "rot": [-90, 0, 0], "repeat": { "count": 3, "step": [1.9667, 0, 0] } },
+    { "name": "bay-1", "type": "digits", "text": "1", "height": 0.1, "stroke": 0.018, "at": [-1.9667, 0.014, 1.7], "rot": [-90, 0, 0], "slot": "paper" },
+    { "name": "bay-2", "type": "digits", "text": "2", "height": 0.1, "stroke": 0.018, "at": [0, 0.014, 1.7], "rot": [-90, 0, 0], "slot": "paper" },
+    { "name": "bay-3", "type": "digits", "text": "3", "height": 0.1, "stroke": 0.018, "at": [1.9667, 0.014, 1.7], "rot": [-90, 0, 0], "slot": "paper" }
+  ]
+}

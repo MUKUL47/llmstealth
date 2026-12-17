@@ -1,0 +1,22 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "wall.straight",
+  "label": "Wall, straight run (1 m, on a grid point or an edge midpoint; may be scaled along X for diagonal or arc chords). Skirting, two-tone wainscot, chair rail, overhanging coping and a mid panel seam; the cut stub is capped in wall.cap, one step darker than the wall face (the coping tone).",
+  "tags": ["kit", "wall", "structure"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "kit",
+  "snap": { "grid": 1, "pivot": "edge" },
+  "cut": { "at": 0.3, "low": 0.9, "cap": "wall.cap" },
+  "footprint": { "w": 1, "d": 0.2, "h": 2.8 },
+  "budget": { "triangles": 420 },
+  "parts": [
+    { "name": "run", "type": "box", "size": [1, 0.88, 0.125], "at": [0, 0.44, 0], "slot": "wall.face" },
+    { "name": "run-upper", "type": "box", "size": [1, 1.82, 0.125], "at": [0, 1.79, 0], "slot": "wall.face" },
+    { "name": "run-skirting", "type": "box", "size": [1, 0.16, 0.175], "at": [0, 0.08, 0], "slot": "wall.edge" },
+    { "name": "run-wainscot", "type": "box", "size": [1, 0.72, 0.141], "at": [0, 0.52, 0], "slot": "wall.panel" },
+    { "name": "run-rail", "type": "box", "size": [1, 0.07, 0.169], "at": [0, 0.915, 0], "slot": "wall.edge" },
+    { "name": "run-coping", "type": "box", "size": [1, 0.1, 0.195], "at": [0, 2.75, 0], "slot": "wall.cap" }
+  ]
+}

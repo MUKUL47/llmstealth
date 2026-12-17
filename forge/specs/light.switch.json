@@ -1,0 +1,33 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "light.switch",
+  "label": "Light switch: rocker is a pivot node (states on, off); the LED is lit.ok. Wall-mounted: the back sits on the wall face at the tile's -Z edge.",
+  "tags": ["device", "interactive", "light", "wall"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "item",
+  "state": "on",
+  "states": { "on": {}, "off": { "rocker": { "rot": [12, 0, 0] } } },
+  "snap": { "grid": 1, "pivot": "tile" },
+  "footprint": { "w": 0.3, "d": 1, "h": 1.35, "fill": 0.02 },
+  "budget": { "triangles": 120 },
+  "materialStates": { "off": { "lit.ok": "lit.off", "sig.switch": "lit.off" } },
+  "signal": "switch",
+  "cut": { "at": 0.3, "low": 0.9 },
+  "sockets": [
+    { "name": "use", "at": [0, 0, 0], "facing": "-z" },
+    { "name": "press", "at": [0, 1.2, -0.3975], "facing": "+z" }
+  ],
+  "parts": [
+    { "name": "plate", "type": "bevelBox", "size": [0.13, 0.2, 0.03], "bevel": 0.003, "at": [0, 1.2, -0.4225], "slot": "plastic.light.edge" },
+    { "name": "rocker", "type": "group", "at": [0, 1.2, -0.4025], "pivot": "rocker", "rot": [-12, 0, 0], "parts": [
+      { "name": "key", "type": "box", "size": [0.05, 0.08, 0.012], "at": [0, 0, 0], "slot": "plastic.light" }
+    ] },
+    { "name": "led", "type": "decal", "size": [0.02, 0.02], "at": [0, 1.28, -0.4065], "slot": "lit.ok", "shape": "circle", "segments": 6 },
+    { "name": "badge", "type": "decal", "size": [0.16, 0.08], "at": [0, 0.006, -0.3], "rot": [-90, 0, 0], "slot": "sig.switch" },
+    { "name": "badge-end", "type": "decal", "shape": "circle", "segments": 8, "size": [0.08, 0.08], "at": [-0.08, 0.006, -0.3], "rot": [-90, 0, 0], "slot": "sig.switch" },
+    { "name": "badge-end-r", "type": "decal", "shape": "circle", "segments": 8, "size": [0.08, 0.08], "at": [0.08, 0.006, -0.3], "rot": [-90, 0, 0], "slot": "sig.switch" },
+    { "name": "led-top", "type": "decal", "size": [0.08, 0.02], "at": [0, 1.301, -0.4225], "rot": [-90, 0, 0], "slot": "lit.ok" }
+  ]
+}

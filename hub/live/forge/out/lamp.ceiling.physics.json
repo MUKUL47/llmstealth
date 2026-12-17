@@ -1,0 +1,6 @@
+{
+ "id": "lamp.ceiling",
+ "units": "metres",
+ "vocabulary": "OMI_physics_shape",
+ "shapes": []
+}

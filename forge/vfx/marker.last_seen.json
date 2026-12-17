@@ -1,0 +1,230 @@
+{
+  "$schema": "../schema/vfx.schema.json",
+  "vfxVersion": 1,
+  "id": "marker.last_seen",
+  "label": "LAST SEEN marker where a guard believes the player is",
+  "tags": [
+    "marker",
+    "guard",
+    "belief"
+  ],
+  "category": "marker",
+  "size": {
+    "w": 0.92,
+    "d": 0.92,
+    "h": 1.86
+  },
+  "budget": {
+    "triangles": 120
+  },
+  "materials": {
+    "mark": {
+      "color": "#e0a24a",
+      "token": "state.suspicious",
+      "opacity": 0.85
+    },
+    "line": {
+      "color": "#e0a24a",
+      "token": "state.suspicious",
+      "opacity": 0.5
+    }
+  },
+  "layers": [
+    {
+      "name": "ring",
+      "shape": "disc",
+      "material": "mark",
+      "radius": 0.45,
+      "innerRadius": 0.41,
+      "segments": 30,
+      "dashes": {
+        "count": 10,
+        "duty": 0.6
+      },
+      "at": [
+        0,
+        0.02,
+        0
+      ]
+    },
+    {
+      "name": "dot",
+      "shape": "disc",
+      "material": "mark",
+      "radius": 0.05,
+      "segments": 10,
+      "at": [
+        0,
+        0.021,
+        0
+      ]
+    },
+    {
+      "name": "stem",
+      "shape": "quad",
+      "plane": "xy",
+      "material": "line",
+      "size": [
+        0.014,
+        1.5
+      ],
+      "rings": 3,
+      "fade": {
+        "along": "v",
+        "from": 0,
+        "to": 1
+      },
+      "at": [
+        0,
+        0.8,
+        0
+      ]
+    },
+    {
+      "name": "pin",
+      "shape": "octahedron",
+      "material": "mark",
+      "radius": 0.09,
+      "height": 0.26,
+      "at": [
+        0,
+        1.7,
+        0
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "name": "idle",
+      "duration": 8,
+      "loop": true,
+      "tracks": [
+        {
+          "layer": "ring",
+          "path": "rotation",
+          "keys": [
+            [
+              0,
+              [
+                0,
+                0,
+                0
+              ]
+            ],
+            [
+              2.6667,
+              [
+                0,
+                120,
+                0
+              ]
+            ],
+            [
+              5.3333,
+              [
+                0,
+                240,
+                0
+              ]
+            ],
+            [
+              8,
+              [
+                0,
+                360,
+                0
+              ]
+            ]
+          ]
+        },
+        {
+          "layer": "pin",
+          "path": "translation",
+          "keys": [
+            [
+              0,
+              [
+                0,
+                0,
+                0
+              ]
+            ],
+            [
+              1,
+              [
+                0,
+                0.06,
+                0
+              ]
+            ],
+            [
+              2,
+              [
+                0,
+                0,
+                0
+              ]
+            ],
+            [
+              3,
+              [
+                0,
+                0.06,
+                0
+              ]
+            ],
+            [
+              4,
+              [
+                0,
+                0,
+                0
+              ]
+            ],
+            [
+              5,
+              [
+                0,
+                0.06,
+                0
+              ]
+            ],
+            [
+              6,
+              [
+                0,
+                0,
+                0
+              ]
+            ],
+            [
+              7,
+              [
+                0,
+                0.06,
+                0
+              ]
+            ],
+            [
+              8,
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "runtime": {
+    "duration": 8,
+    "loop": true,
+    "anchor": "floor",
+    "depthWrite": false,
+    "playGltfAnimation": "idle",
+    "reducedMotion": "static",
+    "notes": "Shown while a guard searches a believed position; removed when the belief changes. Spawn with a 0.2 s scale pop (engine side)."
+  }
+}

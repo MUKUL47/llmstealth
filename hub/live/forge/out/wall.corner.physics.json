@@ -1,0 +1,67 @@
+{
+ "id": "wall.corner",
+ "units": "metres",
+ "vocabulary": "OMI_physics_shape",
+ "shapes": [
+  {
+   "node": "root",
+   "shape": "box",
+   "size": [
+    0.58755,
+    0.3,
+    0.58755
+   ],
+   "translation": [
+    0.20628,
+    0.15,
+    0.20628
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "upper",
+   "shape": "box",
+   "size": [
+    0.58455,
+    0.6,
+    0.58455
+   ],
+   "translation": [
+    0.20778,
+    0.6,
+    0.20778
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "upper_low",
+   "shape": "box",
+   "size": [
+    0.5976,
+    1.9,
+    0.59755
+   ],
+   "translation": [
+    0.20125,
+    1.85,
+    0.20128
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ ]
+}

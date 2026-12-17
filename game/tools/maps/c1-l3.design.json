@@ -133,7 +133,7 @@
       },
       {
         "id": "passage-check",
-        "at": "03:59",
+        "at": "03:58:30",
         "do": "check",
         "guard": "guard-teague",
         "targets": [
@@ -141,7 +141,7 @@
         ],
         "seconds": 40,
         "label": "clock.check",
-        "note": "before the vault opens Teague walks the passage and opens its cabinet: the passage holds you from 03:55 to 03:59 only"
+        "note": "before the vault opens Teague walks the passage and opens its cabinet (he is there by about 03:59:30): the passage holds you from 03:55 to about 03:59 only"
       },
       {
         "id": "sable-watch",
@@ -498,7 +498,7 @@
       },
       {
         "name": "cabinet-passage",
-        "until": "03:59"
+        "until": "03:58:30"
       },
       {
         "name": "cabinet-ante",

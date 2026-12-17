@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>forge readability room</title>
+<style>html,body{margin:0;background:#0b0e14;overflow:hidden}canvas{display:block}#lab{position:fixed;left:8px;top:6px;color:#cfd6e0;font:13px monospace;background:#0008;padding:3px 6px}</style>
+</head><body><canvas id="c"></canvas><div id="lab"></div>
+<script type="module">
+import * as THREE from '../../viewer/vendor/three.module.js';
+import { createCharacterPlayer } from '../../viewer/character-player.js';
+import { parseVfxGlb, createVfxPlayer } from '../../viewer/vfx-player.js';
+const P = new URLSearchParams(location.search);
+const SCENE = P.get('scene') || 'office';
+const LIGHT = P.get('light') || 'night';
+const CUT = P.get('cut') === '1';
+const HALF = parseFloat(P.get('half') || (6 / 0.85));
+const SIL = P.get('sil') === '1';
+const GREY = P.get('grey') === '1';
+const CHARS = P.get('chars') !== '0';
+const VFX = P.get('vfx') === '1';
+const W = parseInt(P.get('w') || '1600'), H = parseInt(P.get('h') || '900');
+document.getElementById('lab').textContent = `${SCENE} light=${LIGHT} cut=${CUT} halfH=${HALF.toFixed(2)}${SIL ? ' silhouette' : ''}${VFX ? ' vfx' : ''}`;
+if (P.get('nolab') === '1') document.getElementById('lab').style.display = 'none';
+
+const manifest = await (await fetch('../../out/manifest.json')).json();
+// Light presets are data (lights/*.json): the same night for the viewer, this room and the game.
+const PRESET = await (await fetch(`../../lights/${LIGHT === 'viewer' ? 'neutral' : 'night'}.json`)).json();
+const EMISSIVE = PRESET.emissiveScale ?? 1;
+const vfxManifest = await (await fetch('../../out/vfx-manifest.json')).json();
+const vfxById = Object.fromEntries(vfxManifest.effects.map((e) => [e.id, e]));
+const byId = Object.fromEntries(manifest.assets.map((a) => [a.id, a]));
+const cache = {};
+const loadGlb = (file) => (cache[file] ??= fetch('../../out/' + file).then((r) => r.arrayBuffer()));
+
+function build(buf, entry, state, kitSil) {
+  const dv = new DataView(buf);
+  const jsonLen = dv.getUint32(12, true);
+  const g = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, jsonLen)));
+  const bin = 20 + jsonLen + 8;
+  const T = { 5126: Float32Array, 5125: Uint32Array, 5123: Uint16Array, 5121: Uint8Array };
+  const N = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
+  const acc = (i) => { const a = g.accessors[i], v = g.bufferViews[a.bufferView]; const C = T[a.componentType]; const off = bin + (v.byteOffset || 0) + (a.byteOffset || 0); return new C(buf.slice(off, off + a.count * N[a.type] * C.BYTES_PER_ELEMENT)); };
+  const mats = {};
+  const mat = (i, vc) => {
+    const key = `${i}${vc ? 'v' : ''}`;
+    if (mats[key]) return mats[key];
+    const m = g.materials[i];
+    const swap = state && entry?.materialStates?.[state]?.[m.name];
+    const pbr = swap ? { ...m.pbrMetallicRoughness, baseColorFactor: [...swap.baseColor, 1] } : (m.pbrMetallicRoughness || {});
+    const em = swap ? swap.emissive : m.emissiveFactor;
+    const bc = pbr.baseColorFactor || [1, 1, 1, 1];
+    let mm;
+    if (SIL) mm = new THREE.MeshBasicMaterial({ color: kitSil ? 0xc8c8c8 : 0x000000 });
+    else {
+      mm = new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(bc[0], bc[1], bc[2], THREE.LinearSRGBColorSpace), metalness: pbr.metallicFactor ?? 1, roughness: pbr.roughnessFactor ?? 1, transparent: m.alphaMode === 'BLEND', opacity: bc[3], depthWrite: m.alphaMode !== 'BLEND' });
+      if (em) { mm.emissive = new THREE.Color().setRGB(...em, THREE.LinearSRGBColorSpace); mm.emissiveIntensity = EMISSIVE; }
+    }
+    mm.name = m.name;
+    if (vc && !SIL) mm.vertexColors = true;
+    return (mats[key] = mm);
+  };
+  const pivots = {};
+  const node = (i) => {
+    const n = g.nodes[i];
+    const o = new THREE.Group();
+    o.name = n.name || '';
+    if (n.translation) o.position.fromArray(n.translation);
+    if (n.rotation) o.quaternion.fromArray(n.rotation);
+    if (n.scale) o.scale.fromArray(n.scale);
+    if (n.extras?.forge?.pivot) pivots[n.extras.forge.pivot] = o;
+    if (n.name) pivots[n.name] ??= o;
+    if (n.mesh !== undefined && !n.extras?.forge?.socket) for (const p of g.meshes[n.mesh].primitives) {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(acc(p.attributes.POSITION), 3));
+      geo.setAttribute('normal', new THREE.BufferAttribute(acc(p.attributes.NORMAL), 3));
+      const vc = p.attributes.COLOR_0 !== undefined;
+      if (vc) { const a = g.accessors[p.attributes.COLOR_0]; geo.setAttribute('color', new THREE.BufferAttribute(acc(p.attributes.COLOR_0), a.type === 'VEC4' ? 4 : 3, Boolean(a.normalized))); }
+      geo.setIndex(new THREE.BufferAttribute(acc(p.indices), 1));
+      const me = new THREE.Mesh(geo, mat(p.material, vc)); me.castShadow = true; me.receiveShadow = true; o.add(me);
+    }
+    (n.children || []).forEach((c) => o.add(node(c)));
+    return o;
+  };
+  const root = new THREE.Group();
+  for (const i of g.scenes[0].nodes) root.add(node(i));
+  if (entry && state && entry.states?.[state]) for (const [k, t] of Object.entries(entry.states[state])) {
+    const o = pivots[k]; if (!o) continue;
+    o.position.fromArray(t.translation); o.quaternion.fromArray(t.rotation); if (t.scale) o.scale.fromArray(t.scale);
+  }
+  root.userData.pivots = pivots;
+  return root;
+}
+
+const scene = new THREE.Scene();
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.setPixelRatio(1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled = LIGHT !== 'viewer';
+const walls = [], cuttable = [];
+const extraLights = [];
+async function put(id, x, z, rotDeg = 0, opts = {}) {
+  const entry = byId[id];
+  if (!entry) { console.warn('missing', id); return null; }
+  if (entry.iso?.hide) {
+    if (SIL || !entry.iso.standIn) return null;
+    return putVfx(entry.iso.standIn, x, z, 0);
+  }
+  const o = build(await loadGlb(entry.file), entry, opts.state, /^(floor|wall|skirting)\./.test(id));
+  const outer = new THREE.Group();
+  outer.position.set(x, opts.y || 0, z);
+  outer.rotation.y = (rotDeg * Math.PI) / 180;
+  outer.add(o);
+  if (opts.wall) walls.push({ outer, x, z, entry, o }); else if (entry.cut) cuttable.push({ outer, x, z, entry, o, force: opts.cut });
+  scene.add(outer);
+  return outer;
+}
+const libBuf = loadGlb('anim/humanoid-v1.glb');
+const libImp = fetch('../../out/anim/humanoid-v1.imported.glb').then((r) => (r.ok ? r.arrayBuffer() : null));
+async function putChar(id, x, z, rotDeg, clip, overlay, t = 0.3) {
+  const entry = manifest.characters.find((c) => c.id === id);
+  const [cb, lb, ib] = await Promise.all([loadGlb(entry.file), libBuf, libImp]);
+  const pl = createCharacterPlayer(THREE, cb.slice(0), lb.slice(0), ib ? [ib.slice(0)] : []);
+  try { pl.setClip(clip); } catch (e) { console.warn('clip', clip, e); pl.setClip('idle'); }
+  if (overlay) pl.setOverlay(overlay);
+  pl.seek(t);
+  const outer = new THREE.Group();
+  outer.position.set(x, 0, z); outer.rotation.y = (rotDeg * Math.PI) / 180;
+  outer.add(pl.object);
+  pl.object.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (SIL) o.material = new THREE.MeshBasicMaterial({ color: 0 }); } });
+  scene.add(outer);
+  outer.updateMatrixWorld(true);
+  outer.userData.player = pl;
+  return outer;
+}
+const findNode = (root, name) => { let f = null; root.traverse((o) => { if (!f && o.name === name) f = o; }); return f; };
+async function putVfx(id, x, z, rotDeg = 0, opts = {}) {
+  if (SIL) return null;
+  const e = vfxById[id];
+  const parsed = parseVfxGlb(THREE, (await loadGlb(e.file)).slice(0));
+  const pl = createVfxPlayer(THREE, parsed, e);
+  pl.update(opts.t ?? 0.4);
+  const o = pl.object;
+  const outer = new THREE.Group();
+  if (opts.parent) { opts.parent.add(outer); } else { outer.position.set(x, opts.y || 0.004, z); outer.rotation.y = (rotDeg * Math.PI) / 180; scene.add(outer); }
+  if (opts.scale) outer.scale.set(...opts.scale);
+  outer.add(o);
+  const L = e.runtime?.light;
+  if (L && P.get('fxlights') !== '0' && PRESET.effectLights !== false) {
+    const k = parseFloat(P.get('fxk') || '1');
+    const col = new THREE.Color(L.color);
+    const l = L.type === 'spot' ? new THREE.SpotLight(col, L.intensity * k, L.range, (L.angleDeg * Math.PI) / 180, 0.4, 2) : new THREE.PointLight(col, L.intensity * k, L.range, 2);
+    l.position.fromArray(L.at);
+    if (L.type === 'spot') { const tg = new THREE.Object3D(); tg.position.set(0, 0, 1); outer.add(tg); l.target = tg; l.castShadow = true; }
+    outer.add(l); extraLights.push({ id, l });
+  }
+  return outer;
+}
+function capsule(x, z, color, h = 1.8) {
+  const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.25, h - 0.5, 6, 12), SIL ? new THREE.MeshBasicMaterial({ color: 0 }) : new THREE.MeshStandardMaterial({ color, roughness: 0.7, emissive: color, emissiveIntensity: 0.15 }));
+  m.position.set(x, h / 2, z); m.castShadow = true; scene.add(m); return m;
+}
+
+const tasks = [];
+const T = (...a) => tasks.push(put(...a));
+const W_ = { wall: true };
+const chars = [];
+if (SCENE === 'office') {
+  for (let x = 0; x < 6; x++) for (let z = 0; z < 5; z++) T('floor.office', x + 0.5, z + 0.5);
+  for (let x = 0; x < 6; x++) for (let z = -2; z < 0; z++) T('floor.corridor', x + 0.5, z + 0.5);
+  for (let x = 6; x < 8; x++) for (let z = 0; z < 5; z++) T('floor.server', x + 0.5, z + 0.5);
+  for (let x = 0; x < 6; x++) T('floor.lobby', x + 0.5, 5.5);
+  T('wall.corner', 0, 0, 0, W_); T('wall.straight', 0.5, 0, 0, W_); T('wall.straight', 1.5, 0, 0, W_);
+  T('wall.end', 2, 0, 180, W_); T('door.basic', 2.5, 0, 0, { state: P.get('door') || 'locked', wall: true }); T('wall.end', 3, 0, 0, W_);
+  T('wall.straight', 3.5, 0, 0, W_); T('wall.t', 4, 0, 0, W_); T('wall.straight', 4.5, 0, 0, W_); T('wall.window', 5.5, 0, 0, W_); T('wall.corner', 6, 0, -90, W_);
+  T('skirting.straight', 0.5, 0, 0); T('skirting.straight', 1.5, 0, 0); T('skirting.straight', 3.5, 0, 0);
+  T('wall.straight', 4, 0.5, 90, W_); T('wall.straight', 4, 1.5, 90, W_); T('wall.end', 4, 2, 90, W_);
+  T('wall.straight', 0, 0.5, 90, W_); T('wall.straight', 0, 1.5, 90, W_); T('wall.glass', 0, 2.5, 90, W_); T('wall.straight', 0, 3.5, 90, W_); T('wall.straight', 0, 4.5, 90, W_);
+  T('wall.corner', 0, 5, 90, W_);
+  for (let z = 0; z < 5; z++) T('wall.straight', 6, z + 0.5, 90, W_);
+  T('wall.corner', 6, 5, 180, W_);
+  T('wall.straight', 0.5, 5, 0, W_); T('wall.straight', 1.5, 5, 0, W_); T('wall.straight', 2.5, 5, 0, W_);
+  T('wall.end', 3, 5, 180, W_); T('door.basic', 3.5, 5, 180, { state: 'open', wall: true }); T('wall.end', 4, 5, 0, W_);
+  T('wall.straight', 4.5, 5, 0, W_); T('wall.straight', 5.5, 5, 0, W_);
+  T('desk.monitor', 2, 1.5, 0); T('chair.basic', 2, 2.45, 180); T('lamp.ceiling', 2, 1.5, 0); T('lamp.ceiling', 2.5, 3.9, 0);
+  T('keycard.basic', 1.4, 1.5, 0, { y: 0.765 });
+  T('cabinet.hide', 0.5, 3.5, 90); T('cooler.water', 0.5, 4.5, 90);
+  T('locker.hide', 5.5, 3.5, -90); T('plant.pot', 5.5, 4.5);
+  T('printer.basic', 4.5, 0.5, 0); T('bin.waste', 3.5, 0.5, 0); T('bin.waste', 5.5, 1.5, -90);
+  T('table', 2.5, 3.9, 0); T('note.readable', 2.1, 3.9, 20, { y: 0.76 });
+  T('pickup.coin', 3.6, 2.9); T('pickup.can', 4.7, 2.6);
+  T('light.switch', 1.5, 0.5, 0); T('light.switch', 1.5, 4.5, 180, { state: 'off' });
+  T('fuse.box', 4.5, -0.5, 180); T('vending.machine', 5.5, -1.5, 180);
+  T('server.rack', 6.5, 1.5, 90); T('server.rack', 6.5, 2.5, 90); T('server.rack', 7.5, 3.5, -90); T('terminal.log', 7.5, 1.5, -90);
+  T('document.basic', 4.6, 3.9, 30);
+  if (CHARS) {
+    chars.push(putChar('guard.basic', 1.0, -1.0, 90, P.get('gclip') || 'walk', 'hold_torch_R', 0.25).then((g) => (window.__guard = g)));
+    chars.push(putChar('civilian.basic', 3.0, 3.1, 200, 'idle', 'hold_strap_L', 0.5));
+    chars.push(putChar('player.basic', 3.3, 1.9, -60, P.get('pclip') || 'sneak', null, 0.3));
+  } else { capsule(3.5, 2.2, 0x6fcf7a, 1.8); }
+} else if (SCENE === 'doors') {
+  for (let x = -1; x < 15; x++) for (let z = -2; z < 3; z++) T(z < 0 ? 'floor.corridor' : 'floor.office', x + 0.5, z + 0.5);
+  const items = [['door.basic', 'closed'], ['door.basic', 'open'], ['door.basic', 'propped'], ['door.basic', 'locked'], ['door.vault', 'closed'], ['door.vault', 'unlocked'], ['door.vault', 'open'], ['gate.chain', 'closed'], ['gate.chain', 'open'], ['shutter.roll', 'closed'], ['shutter.roll', 'open']];
+  for (const lx of [3, 9, 14, 20]) T('lamp.ceiling', lx, 1.5, 0);
+  let x = 0.5;
+  for (const [id, st] of items) {
+    const wide = id === 'door.vault' || id === 'gate.chain' || id === 'shutter.roll';
+    T(id, x + (wide ? 0.5 : 0), 0, 0, { state: st, wall: true });
+    x += wide ? 2.5 : 1.3;
+  }
+} else if (SCENE === 'signals') {
+  for (let x = -1; x < 12; x++) for (let z = -1; z < 4; z++) T('floor.office', x + 0.5, z + 0.5);
+  for (let x = 0; x < 11; x++) T('wall.straight', x + 0.5, 0, 0, W_);
+  const ids = [['keycard.basic'], ['pickup.coin'], ['pickup.can'], ['note.readable'], ['document.basic'], ['light.switch', 'on'], ['light.switch', 'off'], ['fuse.box'], ['terminal.basic'], ['console.override'], ['cabinet.hide', 'closed'], ['locker.hide', 'closed'], ['locker.row'], ['locker.taped'], ['printer.basic'], ['vending.machine'], ['server.rack'], ['shelf.tall']];
+  T('lamp.ceiling', 3, 1.6, 0); T('lamp.ceiling', 8, 1.6, 0);
+  let i = 0;
+  for (const [id, st] of ids) {
+    const row = i < 10 ? 0 : 1; const col = row ? i - 10 : i;
+    T(id, col + 0.5 + (row ? 0.5 : 0), row ? 2.5 : 0.5, 0, { state: st, y: (!row && P.get('lift') === '1') ? 0.022 : 0 });
+    i++;
+  }
+  if (CHARS) chars.push(putChar('player.basic', 10.5, 1.6, -30, 'idle', null, 0.3));
+} else if (SCENE === 'archive') {
+  for (let x = 0; x < 9; x++) for (let z = 0; z < 6; z++) T('floor.stacks', x + 0.5, z + 0.5);
+  for (let x = 0; x < 9; x++) for (let z = -3; z < 0; z++) T('floor.vault', x + 0.5, z + 0.5);
+  T('wall.corner', 0, 0, 0, W_);
+  T('wall.straight', 0.5, 0, 0, W_); T('wall.straight', 1.5, 0, 0, W_); T('wall.straight', 2.5, 0, 0, W_);
+  T('door.vault', 4, 0, 0, { state: P.get('vault') || 'closed', wall: true });
+  T('wall.straight', 5.5, 0, 0, W_); T('wall.straight', 6.5, 0, 0, W_); T('gate.chain', 7.5, 0, 0, { wall: true }); T('wall.corner', 9, 0, -90, W_);
+  for (let z = 0; z < 6; z++) T('wall.straight', 0, z + 0.5, 90, W_);
+  for (let z = 0; z < 6; z++) T('wall.straight', 9, z + 0.5, 90, W_);
+  T('shelf.tall', 1.5, 2.5, 0); T('shelf.tall', 1.5, 4.0, 180); T('shelf.tall', 6.5, 2.5, 0); T('shelf.tall', 6.5, 4.0, 180);
+  T('locker.row', 0.5, 0.6, 0); T('locker.taped', 3.0, 5.4, 180); T('locker.row', 4.0, 5.4, 180); T('locker.hide', 5.0, 5.4, 180);
+  T('console.override', 8.4, 1.0, -90); T('partition.mesh', 4.0, 3.2, 90); T('crate.small', 8.4, 5.4); T('document.basic', 4, -1.5, 0);
+  T('server.rack.hi', 8.4, 3.0, -90); T('lamp.ceiling', 4, 2.5, 0);
+  T('shutter.roll', 4.5, 6, 0, { state: 'closed', wall: true });
+  if (CHARS) {
+    chars.push(putChar('guard.basic', 3.2, 1.6, 0, 'walk', 'hold_torch_R', 0.25));
+    chars.push(putChar('player.basic', 5.2, 2.2, -120, 'crouch_walk', null, 0.3));
+  }
+} else if (SCENE === 'decals') {
+  for (let x = 0; x < 14; x++) for (let z = 0; z < 6; z++) T('floor.office', x + 0.5, z + 0.5);
+  window.__decals = true;
+} else if (SCENE === 'corridor') {
+  // 2-tile corridor (game corridors), 1-tile passage (c1-l3), a door gap, at 1.0 m per tile
+  for (let x = 0; x < 10; x++) for (let z = 0; z < 6; z++) T(z < 2 ? 'floor.corridor' : (z === 3 ? 'floor.stacks' : 'floor.office'), x + 0.5, z + 0.5);
+  for (let x = 0; x < 10; x++) { T('wall.straight', x + 0.5, 0, 0, W_); }
+  for (let x = 0; x < 10; x++) if (x !== 6) T('wall.straight', x + 0.5, 2, 0, W_);
+  T('wall.end', 6, 2, 180, W_); T('wall.end', 7, 2, 0, W_); T('door.basic', 6.5, 2, 0, { state: 'open', wall: true });
+  for (let x = 0; x < 10; x++) if (x !== 6) T('wall.straight', x + 0.5, 3, 0, W_);
+  for (let x = 0; x < 10; x++) if (x !== 6) T('wall.straight', x + 0.5, 4, 0, W_);
+  T('desk.basic', 2, 5.4, 0); T('chair.basic', 2, 4.6, 180); T('shelf.tall', 8.5, 5.5, 0);
+  T('lamp.ceiling', 2.5, 1.0, 0); T('lamp.ceiling', 7, 4.5, 0);
+  if (CHARS) {
+    chars.push(putChar('guard.basic', 2.5, 0.65, 90, 'walk', 'hold_torch_R', 0.2));
+    chars.push(putChar('civilian.basic', 3.4, 1.35, -90, 'walk', 'hold_strap_L', 0.6));
+    chars.push(putChar('player.basic', 6.5, 2.0, 0, 'sneak', null, 0.3));
+    chars.push(putChar('player.basic', 4.0, 3.5, 90, 'crouch_walk', null, 0.3));
+  }
+}
+await Promise.all(tasks); await Promise.all(chars);
+
+if (VFX && SCENE === 'office') {
+  const g = window.__guard;
+  const beamSock = g && findNode(g, 'socket_torch_beam');
+  if (beamSock) await putVfx('cone.torch.beam', 0, 0, 0, { parent: beamSock, t: 0.3 });
+  const vr = parseFloat(P.get('view') || '6');
+  if (g) await putVfx('cone.view.guard', 1.0, -1.0, 90, { scale: [vr, 1, vr], t: 0.3, y: 0.01 });
+  await putVfx('decal.footprints.guard', 0.4, -1.0, 90, { t: 2 });
+  await putVfx('decal.footprints.guard', 3.0, 2.2, 45, { t: 2 });
+  await putVfx('marker.objective', 4.6, 3.9, 0, { t: 1.2 });
+  await putVfx('ring.sound.pulse', 3.6, 2.9, 0, { t: 0.36, scale: [3, 1, 3] });
+  await putVfx('light.door_crack', 2.5, 0.07, 0, { t: 0.8 });
+  await putVfx('marker.last_seen', 4.8, 1.5, 0, { t: 2.8 });
+  await putVfx('glow.exit', 3.5, 5.6, 180, { t: 0.4 });
+  await putVfx('ghost.guard.hidden', 7.0, -1.0, 90, { t: 8 });
+  await putVfx('burst.takedown', 1.5, 4.3, 0, { t: 0.24 });
+  if (P.get('alarm') === '1') await putVfx('beacon.alarm', 5.5, 0.15, 0, { t: 0.35 });
+}
+
+if (window.__decals) {
+  const ids = ['pool.light.warm', 'decal.footprints.guard', 'ring.sound.pulse', 'glow.exit', 'cone.view.guard', 'burst.takedown'];
+  let x = 1.5;
+  for (const id of ids) {
+    await putVfx(id, x, 1.5, 0, { y: 0.004, t: id === 'decal.footprints.guard' ? 2 : 0.4, scale: id === 'cone.view.guard' ? [1.5, 1, 1.5] : undefined });
+    await putVfx(id, x, 4.3, 0, { y: 0.03, t: id === 'decal.footprints.guard' ? 2 : 0.4, scale: id === 'cone.view.guard' ? [1.5, 1, 1.5] : undefined });
+    x += 2.2;
+  }
+}
+if (CUT) {
+  const fx = parseFloat(P.get('fx') || '3'), fz = parseFloat(P.get('fz') || '2.5');
+  const cutOne = (w) => { if (w.entry.cut) for (const n of w.entry.cut.nodes) { const p = w.o.userData.pivots[n]; if (p) p.visible = false; } };
+  const thr = parseFloat(P.get('thr') || '1.2');
+  for (const w of walls) if ((w.x - fx) + (w.z - fz) > thr) cutOne(w);
+  for (const w of cuttable) if (w.force || (w.x - fx) + (w.z - fz) > thr) cutOne(w);
+  if (P.get('cutall') === '1') for (const w of [...walls, ...cuttable]) cutOne(w);
+}
+
+scene.background = new THREE.Color(SIL ? 0xf0f0f0 : PRESET.background);
+{
+  const h = PRESET.ambient;
+  scene.add(new THREE.HemisphereLight(new THREE.Color(h.sky), new THREE.Color(h.ground), SIL ? 1.5 : parseFloat(P.get('amb') || h.illuminance)));
+  for (const d of PRESET.lights.filter((x) => x.type === 'directional')) {
+    const l = new THREE.DirectionalLight(new THREE.Color(d.color), d.intensity);
+    const aim = d.aim ?? [0, 0, 0];
+    l.position.set(d.at[0] - aim[0], d.at[1] - aim[1], d.at[2] - aim[2]);
+    scene.add(l);
+  }
+  renderer.toneMappingExposure = PRESET.exposure;
+  renderer.shadowMap.enabled = !!PRESET.shadows?.point;
+  // Effect lights (lamp pools, torches) come from out/vfx-manifest.json in candela; give the point ones shadows.
+  for (const { l } of extraLights) if (l.isPointLight && PRESET.shadows?.point) { l.castShadow = true; l.shadow.mapSize.set(PRESET.shadows.mapSize, PRESET.shadows.mapSize); }
+}
+const cam = new THREE.OrthographicCamera(-HALF * W / H, HALF * W / H, HALF, -HALF, 0.1, 400);
+const ELEV = parseFloat(P.get('elev') || '35') * Math.PI / 180, YAW = 45 * Math.PI / 180;
+const tx = parseFloat(P.get('tx') || { office: 3.6, doors: 9, signals: 5.5, corridor: 5, decals: 7, archive: 4.5 }[SCENE]);
+const tz = parseFloat(P.get('tz') || { office: 1.6, doors: 0, signals: 1.2, corridor: 2.5, decals: 3, archive: 1.5 }[SCENE]);
+cam.position.set(tx + 60 * Math.cos(ELEV) * Math.sin(YAW), 60 * Math.sin(ELEV), tz + 60 * Math.cos(ELEV) * Math.cos(YAW));
+cam.lookAt(tx, 0, tz);
+renderer.render(scene, cam);
+if (GREY) {
+  const c = document.getElementById('c');
+  c.style.filter = 'grayscale(1)';
+}
+window.__lights = extraLights.map((e) => e.id);
+{
+  // HSV value p10-p90 over pixels that are not background: the visual critic's spread measure.
+  const gl = renderer.getContext(), px = new Uint8Array(W * H * 4);
+  gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px);
+  const b = scene.background, br = Math.round(b.r * 255), bgc = new THREE.Color().copy(b).convertLinearToSRGB();
+  const bk = [bgc.r, bgc.g, bgc.b].map((v) => Math.round(v * 255));
+  const vals = [];
+  for (let i = 0; i < px.length; i += 16) {
+    if (Math.abs(px[i] - bk[0]) + Math.abs(px[i + 1] - bk[1]) + Math.abs(px[i + 2] - bk[2]) < 6) continue;
+    vals.push(Math.max(px[i], px[i + 1], px[i + 2]) / 255);
+  }
+  vals.sort((a, c) => a - c);
+  const q = (f) => +(vals[Math.floor(f * (vals.length - 1))] ?? 0).toFixed(3);
+  window.__stats = { p10: q(0.1), p90: q(0.9), spread: +(q(0.9) - q(0.1)).toFixed(3), pixels: vals.length };
+}
+window.__done = true;
+</script></body></html>

@@ -1,0 +1,11 @@
+# Rebuilt from specs and the lock; not versioned.
+node_modules/
+out/
+previews/
+
+# Third-party downloads (CC0 / CC BY); refetched from the URLs in CREDITS and references, pinned by forge.lock.json.
+sources/
+
+# Critic and fixer evidence shots are large; the round reports (*.md) stay versioned.
+critique/shots*/
+critique/**/_jobs/

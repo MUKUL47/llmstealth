@@ -1,0 +1,67 @@
+{
+ "id": "shelf.tall",
+ "units": "metres",
+ "vocabulary": "OMI_physics_shape",
+ "shapes": [
+  {
+   "node": "root",
+   "shape": "box",
+   "size": [
+    2.99,
+    0.45,
+    0.9
+   ],
+   "translation": [
+    0,
+    0.225,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "upper",
+   "shape": "box",
+   "size": [
+    2.99,
+    0.45,
+    0.9
+   ],
+   "translation": [
+    0,
+    0.675,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "upper_low",
+   "shape": "box",
+   "size": [
+    2.99,
+    1.5,
+    0.9
+   ],
+   "translation": [
+    0,
+    1.65,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ ]
+}

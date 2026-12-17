@@ -1,0 +1,1155 @@
+{
+ "$comment": "Built scope of Ghost Ledger (llm-stealth): every prop and kit piece its 4 playable maps use. Generated from game/maps/{harbour-4b,c1-l1,c1-l2,c1-l3}.json and content-base asset definitions. priority 1 = the player touches it, 2 = placed 10+ times, 3 = the rest.",
+ "game": "ghost-ledger",
+ "source": {
+  "maps": [
+   "game/maps/harbour-4b.json",
+   "game/maps/c1-l1.json",
+   "game/maps/c1-l2.json",
+   "game/maps/c1-l3.json"
+  ],
+  "definitions": "game/packages/content-base/src/assets/",
+  "look": "packs/art/STYLE.md, packs/art/icons/"
+ },
+ "units": "1 game tile = 1 m; footprintTiles d is the editor footprint h (tiles along the map y axis)",
+ "roomKit": {
+  "walls": [
+   "wall.straight",
+   "wall.corner",
+   "wall.t",
+   "wall.cross",
+   "wall.end",
+   "wall.block",
+   "wall.window",
+   "wall.glass"
+  ],
+  "doors": [
+   "door.frame",
+   "door.leaf",
+   "door.basic"
+  ],
+  "trim": [
+   "skirting.straight"
+  ],
+  "stairs": [
+   "stair.flight"
+  ],
+  "floors": {
+   "corridor": "floor.corridor",
+   "lobby": "floor.lobby",
+   "lounge": "floor.lounge",
+   "office": "floor.office",
+   "restroom": "floor.restroom",
+   "server": "floor.server",
+   "stacks": "floor.stacks",
+   "stairwell": "floor.stairwell",
+   "storage": "floor.storage",
+   "vault": "floor.vault",
+   "yard": "floor.yard"
+  }
+ },
+ "props": [
+  {
+   "id": "bin.waste",
+   "label": "Waste bin",
+   "placed": 11,
+   "maps": {
+    "harbour-4b": 6,
+    "c1-l1": 3,
+    "c1-l2": 2
+   },
+   "footprintTiles": {
+    "w": 1,
+    "d": 1
+   },
+   "snap": "tile",
+   "gameHeight": 0.4,
+   "states": [],
+   "priority": 2,
+   "forge": {
+    "id": "bin.waste",
+    "triangles": 102
+   }
+  },
+  {
+   "id": "cabinet.hide",
+   "label": "Hiding cabinet",
+   "placed": 14,
+   "maps": {
+    "harbour-4b": 5,
+    "c1-l1": 2,
+    "c1-l2": 4,
+    "c1-l3": 3
+   },
+   "footprintTiles": {
+    "w": 1,
+    "d": 1
+   },
+   "snap": "tile",
+   "gameHeight": 1.8,
+   "states": [
+    "closed",
+    "open"
+   ],
+   "priority": 1,
+   "forge": {
+    "id": "cabinet.hide",
+    "triangles": 234,
+    "states": [
+     "closed",
+     "open"
+    ],
+    "pivots": [
+     "door_l",
+     "door_r"
+    ]
+   }
+  },
+  {
+   "id": "canopy.dock",
+   "label": "Dock canopy",
+   "placed": 2,
+   "maps": {
+    "c1-l3": 2
+   },
+   "footprintTiles": {
+    "w": 6,
+    "d": 2
+   },
+   "snap": "tile",
+   "states": [],
+   "priority": 3,
+   "forge": {
+    "id": "canopy.dock",
+    "triangles": 170
+   }
+  },
+  {
+   "id": "chair.basic",
+   "label": "Chair",
+   "placed": 35,
+   "maps": {
+    "harbour-4b": 14,
+    "c1-l1": 17,
+    "c1-l2": 2,
+    "c1-l3": 2
+   },
+   "footprintTiles": {
+    "w": 1,
+    "d": 1
+   },
+   "snap": "tile",
+   "gameHeight": 0.5,
+   "states": [],
+   "priority": 2,
+   "forge": {
+    "id": "chair.basic",
+    "triangles": 184
+   }
+  },
+  {
+   "id": "civilian.basic",
+   "label": "Civilian",
+   "placed": 3,
+   "maps": {
+    "harbour-4b": 1,
+    "c1-l1": 1,
+    "c1-l3": 1
+   },
+   "footprintTiles": {
+    "w": 1,
+    "d": 1
+   },
+   "snap": "tile",
+   "states": [],
+   "priority": null,
+   "skipped": "character: Blender backend"
+  },
+  {
+   "id": "console.override",
+   "label": "Override console",
+   "placed": 1,
+   "maps": {
+    "c1-l3": 1
+   },
+   "footprintTiles": {
+    "w": 1,
+    "d": 1
+   },
+   "snap": "tile",
+   "gameHeight": 1,
+   "states": [
+    "lit (lit.* materials on)",
+    "dark (lit.* off)"
+   ],
+   "priority": 1,
+   "forge": {
+    "id": "console.override",
+    "triangles": 74
+   }
+  },
+  {
+   "id": "cooler.water",
+   "label": "Water cooler",
+   "placed": 3,
+   "maps": {
+    "harbour-4b": 2,
+    "c1-l1": 1
+   },
+   "footprintTiles": {
+    "w": 1,
+    "d": 1
+   },
+   "snap": "tile",
+   "gameHeight": 1.1,
+   "states": [],
+   "priority": 3,
+   "forge": {
+    "id": "cooler.water",
+    "triangles": 218
+   }
+  },
+  {
+   "id": "crate.small",
+   "label": "Small crate",
+   "placed": 19,
+   "maps": {
+    "harbour-4b": 9,
+    "c1-l1": 1,
+    "c1-l2": 3,
+    "c1-l3": 6
+   },
+   "footprintTiles": {
+    "w": 1,
+    "d": 1
+   },
+   "snap": "tile",
+   "gameHeight": 0.6,
+   "states": [],
+   "priority": 2,
+   "forge": {
+    "id": "crate.small",
+    "triangles": 186
+   }
+  },
+  {
+   "id": "desk.basic",
+   "label": "Desk",
+   "placed": 11,
+   "maps": {
+    "harbour-4b": 5,
+    "c1-l1": 5,
+    "c1-l3": 1
+   },
+   "footprintTiles": {
+    "w": 2,
+    "d": 1
+   },
+   "snap": "tile",
+   "gameHeight": 0.75,
+   "states": [],
+   "priority": 2,
+   "forge": {
+    "id": "desk.basic",
+    "triangles": 182
+   }
+  },
+  {
+   "id": "desk.monitor",
+   "label": "Desk with monitor",
+   "placed": 15,
+   "maps": {
+    "harbour-4b": 7,
+    "c1-l1": 6,
+    "c1-l2": 2
+   },
+   "footprintTiles": {
+    "w": 2,
+    "d": 1
+   },
+   "snap": "tile",
+   "gameHeight": 0.75,
+   "states": [
+    "lit (lit.* materials on)",
+    "dark (lit.* off)"
+   ],
+   "priority": 2,
+   "forge": {
+    "id": "desk.monitor",
+    "triangles": 278
+   }
+  },
+  {
+   "id": "desk.security",
+   "label": "Security desk",
+   "placed": 1,
+   "maps": {
+    "c1-l3": 1
+   },
+   "footprintTiles": {
+    "w": 3,
+    "d": 1
+   },
+   "snap": "tile",
+   "gameHeight": 1.1,
+   "states": [],
+   "priority": 3,
+   "forge": {
+    "id": "desk.security",
+    "triangles": 376
+   }
+  },
+  {
+   "id": "dock.plate",
+   "label": "Loading dock plate",
+   "placed": 1,
+   "maps": {
+    "c1-l3": 1
+   },
+   "footprintTiles": {
+    "w": 4,
+    "d": 1
+   },
+   "snap": "tile",
+   "states": [],
+   "priority": 3,
+   "forge": {
+    "id": "dock.plate",
+    "triangles": 66
+   }
+  },
+  {
+   "id": "document.basic",
+   "label": "Document",
+   "placed": 8,
+   "maps": {
+    "harbour-4b": 1,
+    "c1-l1": 4,
+    "c1-l2": 1,
+    "c1-l3": 2
+   },
+   "footprintTiles": {
+    "w": 1,
+    "d": 1
+   },
+   "snap": "tile",
+   "states": [],
+   "priority": 1,
+   "forge": {
+    "id": "document.basic",
+    "triangles": 88
+   }
+  },
+  {
+   "id": "door.basic",
+   "label": "Door",
+   "placed": 38,
+   "maps": {
+    "harbour-4b": 10,
+    "c1-l1": 10,
+    "c1-l2": 14,
+    "c1-l3": 4
+   },
+   "footprintTiles": {
+    "w": 1,
+    "d": 1
+   },
+   "snap": "edge",
+   "states": [
+    "closed",
+    "open",
+    "locked (tint the lit.ok reader LED)"
+   ],
+   "priority": 1,
+   "forge": {
+    "id": "door.basic",
+    "triangles": 240,
+    "states": [
+     "closed",
+     "open"
+    ],
+    "pivots": [
+     "leaf"
+    ]
+   }
+  },
+  {
+   "id": "door.vault",
+   "label": "Vault door",
+   "placed": 1,
+   "maps": {
+    "c1-l3": 1
+   },
+   "footprintTiles": {
+    "w": 2,
+    "d": 1
+   },
+   "snap": "edge",
+   "states": [
+    "closed",
+    "open",
+    "locked (tint the lit.ok reader LED)"
+   ],
+   "priority": 1,
+   "forge": {
+    "id": "door.vault",
+    "triangles": 724,
+    "states": [
+     "closed",
+     "unlocked",
+     "open"
+    ],
+    "pivots": [
+     "slab",
+     "wheel",
+     "pointer"
+    ]
+   }
+  },
+  {
+   "id": "exit.street",
+   "label": "Street exit",
+   "placed": 1,
+   "maps": {
+    "c1-l3": 1
+   },
+   "footprintTiles": {
+    "w": 2,
+    "d": 3
+   },
+   "snap": "tile",
+   "states": [],
+   "priority": 1,
+   "forge": {
+    "id": "exit.street",
+    "triangles": 208
+   }
+  },
+  {
+   "id": "fuse.box",
+   "label": "Breaker",
+   "placed": 1,
+   "maps": {
+    "c1-l3": 1
+   },
+   "footprintTiles": {
+    "w": 1,
+    "d": 1
+   },
+   "snap": "tile",
+   "states": [
+    "on",
+    "cut"
+   ],
+   "priority": 1,
+   "forge": {
+    "id": "fuse.box",
+    "triangles": 156,
+    "states": [
+     "on",
+     "cut"
+    ],
+    "pivots": [
+     "lever"
+    ]
+   }
+  },
+  {
+   "id": "gate.chain",
+   "label": "Chain-link gate",
+   "placed": 1,
+   "maps": {
+    "c1-l3": 1
+   },
+   "footprintTiles": {
+    "w": 3,
+    "d": 1
+   },
+   "snap": "edge",
+   "states": [
+    "closed",
+    "open",
+    "locked (tint the lit.ok reader LED)"
+   ],
+   "priority": 1,
+   "forge": {
+    "id": "gate.chain",
+    "triangles": 668,
+    "states": [
+     "closed",
+     "open"
+    ],
+    "pivots": [
+     "leaf_l",
+     "leaf_r"
+    ]
+   }
+  },
+  {
+   "id": "guard.basic",
+   "label": "Guard",
+   "placed": 7,
+   "maps": {
+    "harbour-4b": 2,
+    "c1-l2": 2,
+    "c1-l3": 3
+   },
+   "footprintTiles": {
+    "w": 1,
+    "d": 1
+   },
+   "snap": "tile",
+   "states": [],
+   "priority": null,
+   "skipped": "character: Blender backend"
+  },
+  {
+   "id": "keycard.basic",
+   "label": "Keycard",
+   "placed": 2,
+   "maps": {
+    "harbour-4b": 1,
+    "c1-l1": 1
+   },
+   "footprintTiles": {
+    "w": 1,
+    "d": 1
+   },
+   "snap": "tile",
+   "states": [],
+   "priority": 1,
+   "forge": {
+    "id": "keycard.basic",
+    "triangles": 50
+   }
+  },
+  {
+   "id": "lamp.ceiling",
+   "label": "Ceiling lamp",
+   "placed": 65,
+   "maps": {
+    "harbour-4b": 13,
+    "c1-l1": 16,
+    "c1-l2": 22,
+    "c1-l3": 14
+   },
+   "footprintTiles": {
+    "w": 1,
+    "d": 1
+   },
+   "snap": "tile",
+   "states": [
+    "lit (lit.* materials on)",
+    "dark (lit.* off)"
+   ],
+   "priority": 2,
+   "forge": {
+    "id": "lamp.ceiling",
+    "triangles": 70
+   }
+  },
+  {
+   "id": "lift.basic",
+   "label": "Lift (closed doors)",
+   "placed": 2,
+   "maps": {
+    "c1-l1": 1,
+    "c1-l3": 1
+   },
+   "footprintTiles": {
+    "w": 2,
+    "d": 2
+   },
+   "snap": "tile",
+   "states": [],
+   "priority": 1,
+   "forge": {
+    "id": "lift.basic",
+    "triangles": 230,
+    "states": [
+     "closed",
+     "open"
+    ],
+    "pivots": [
+     "door_l",
+     "door_r"
+    ]
+   }
+  },
+  {
+   "id": "light.switch",
+   "label": "Light switch",
+   "placed": 8,
+   "maps": {
+    "harbour-4b": 2,
+    "c1-l1": 3,
+    "c1-l2": 3
+   },
+   "footprintTiles": {
+    "w": 1,
+    "d": 1
+   },
+   "snap": "tile",
+   "states": [
+    "on",
+    "off"
+   ],
+   "priority": 1,
+   "forge": {
+    "id": "light.switch",
+    "triangles": 60,
+    "states": [
+     "on",
+     "off"
+    ],
+    "pivots": [
+     "rocker"
+    ]
+   }
+  },
+  {
+   "id": "locker.hide",
+   "label": "Hiding locker",
+   "placed": 2,
+   "maps": {
+    "c1-l3": 2
+   },
+   "footprintTiles": {
+    "w": 1,
+    "d": 1
+   },
+   "snap": "tile",
+   "gameHeight": 1.9,
+   "states": [
+    "closed",
+    "open"
+   ],
+   "priority": 1,
+   "forge": {
+    "id": "locker.hide",
+    "triangles": 152,
+    "states": [
+     "closed",
+     "open"
+    ],
+    "pivots": [
+     "door"
+    ]
+   }
+  },
+  {
+   "id": "locker.row",
+   "label": "Staff locker",
+   "placed": 2,
+   "maps": {
+    "c1-l3": 2
+   },
+   "footprintTiles": {
+    "w": 1,
+    "d": 1
+   },
+   "snap": "tile",
+   "gameHeight": 1.9,
+   "states": [],
+   "priority": 3,
+   "forge": {
+    "id": "locker.row",
+    "triangles": 346
+   }
+  },
+  {
+   "id": "locker.taped",
+   "label": "Taped locker",
+   "placed": 1,
+   "maps": {
+    "c1-l3": 1
+   },
+   "footprintTiles": {
+    "w": 1,
+    "d": 1
+   },
+   "snap": "tile",
+   "gameHeight": 1.9,
+   "states": [],
+   "priority": 1,
+   "forge": {
+    "id": "locker.taped",
+    "triangles": 204,
+    "states": [
+     "closed",
+     "open"
+    ],
+    "pivots": [
+     "door"
+    ]
+   }
+  },
+  {
+   "id": "marking.bays",
+   "label": "Painted parking bays",
+   "placed": 1,
+   "maps": {
+    "c1-l3": 1
+   },
+   "footprintTiles": {
+    "w": 6,
+    "d": 4
+   },
+   "snap": "tile",
+   "states": [],
+   "priority": 3,
+   "forge": {
+    "id": "marking.bays",
+    "triangles": 90
+   }
+  },
+  {
+   "id": "note.readable",
+   "label": "Readable note",
+   "placed": 23,
+   "maps": {
+    "harbour-4b": 6,
+    "c1-l1": 7,
+    "c1-l2": 6,
+    "c1-l3": 4
+   },
+   "footprintTiles": {
+    "w": 1,
+    "d": 1
+   },
+   "snap": "tile",
+   "states": [],
+   "priority": 1,
+   "forge": {
+    "id": "note.readable",
+    "triangles": 38
+   }
+  },
+  {
+   "id": "partition.mesh",
+   "label": "Wire mesh partition",
+   "placed": 4,
+   "maps": {
+    "c1-l3": 4
+   },
+   "footprintTiles": {
+    "w": 2,
+    "d": 1
+   },
+   "snap": "edge",
+   "gameHeight": 2.2,
+   "states": [],
+   "priority": 3,
+   "forge": {
+    "id": "partition.mesh",
+    "triangles": 220
+   }
+  },
+  {
+   "id": "partition.panel",
+   "label": "Partition panel",
+   "placed": 13,
+   "maps": {
+    "harbour-4b": 6,
+    "c1-l1": 5,
+    "c1-l2": 2
+   },
+   "footprintTiles": {
+    "w": 2,
+    "d": 1
+   },
+   "snap": "edge",
+   "gameHeight": 1.6,
+   "states": [],
+   "priority": 2,
+   "forge": {
+    "id": "partition.panel",
+    "triangles": 134
+   }
+  },
+  {
+   "id": "pickup.can",
+   "label": "Drink can",
+   "placed": 4,
+   "maps": {
+    "c1-l1": 1,
+    "c1-l2": 2,
+    "c1-l3": 1
+   },
+   "footprintTiles": {
+    "w": 1,
+    "d": 1
+   },
+   "snap": "tile",
+   "states": [],
+   "priority": 1,
+   "forge": {
+    "id": "pickup.can",
+    "triangles": 118
+   }
+  },
+  {
+   "id": "pickup.coin",
+   "label": "Coin",
+   "placed": 5,
+   "maps": {
+    "harbour-4b": 1,
+    "c1-l1": 1,
+    "c1-l2": 2,
+    "c1-l3": 1
+   },
+   "footprintTiles": {
+    "w": 1,
+    "d": 1
+   },
+   "snap": "tile",
+   "states": [],
+   "priority": 1,
+   "forge": {
+    "id": "pickup.coin",
+    "triangles": 52
+   }
+  },
+  {
+   "id": "plant.pot",
+   "label": "Potted plant",
+   "placed": 19,
+   "maps": {
+    "harbour-4b": 11,
+    "c1-l1": 6,
+    "c1-l2": 2
+   },
+   "footprintTiles": {
+    "w": 1,
+    "d": 1
+   },
+   "snap": "tile",
+   "gameHeight": 0.9,
+   "states": [],
+   "priority": 2,
+   "forge": {
+    "id": "plant.pot",
+    "triangles": 320
+   }
+  },
+  {
+   "id": "player.spawn",
+   "label": "Player start",
+   "placed": 4,
+   "maps": {
+    "harbour-4b": 1,
+    "c1-l1": 1,
+    "c1-l2": 1,
+    "c1-l3": 1
+   },
+   "footprintTiles": {
+    "w": 1,
+    "d": 1
+   },
+   "snap": "tile",
+   "states": [],
+   "priority": null,
+   "skipped": "editor-only spawn marker; nothing to draw in 3D"
+  },
+  {
+   "id": "printer.basic",
+   "label": "Printer",
+   "placed": 4,
+   "maps": {
+    "harbour-4b": 1,
+    "c1-l1": 1,
+    "c1-l2": 2
+   },
+   "footprintTiles": {
+    "w": 1,
+    "d": 1
+   },
+   "snap": "tile",
+   "gameHeight": 1,
+   "states": [],
+   "priority": 3,
+   "forge": {
+    "id": "printer.basic",
+    "triangles": 190
+   }
+  },
+  {
+   "id": "server.rack",
+   "label": "Server rack",
+   "placed": 35,
+   "maps": {
+    "harbour-4b": 5,
+    "c1-l2": 30
+   },
+   "footprintTiles": {
+    "w": 1,
+    "d": 1
+   },
+   "snap": "tile",
+   "gameHeight": 2,
+   "states": [
+    "lit (lit.* materials on)",
+    "dark (lit.* off)"
+   ],
+   "priority": 2,
+   "forge": {
+    "id": "server.rack",
+    "triangles": 156
+   }
+  },
+  {
+   "id": "shelf.basic",
+   "label": "Shelf",
+   "placed": 22,
+   "maps": {
+    "harbour-4b": 6,
+    "c1-l1": 9,
+    "c1-l2": 7
+   },
+   "footprintTiles": {
+    "w": 2,
+    "d": 1
+   },
+   "snap": "tile",
+   "gameHeight": 2,
+   "states": [],
+   "priority": 2,
+   "forge": {
+    "id": "shelf.basic",
+    "triangles": 524
+   }
+  },
+  {
+   "id": "shelf.tall",
+   "label": "Records stack",
+   "placed": 10,
+   "maps": {
+    "c1-l3": 10
+   },
+   "footprintTiles": {
+    "w": 3,
+    "d": 1
+   },
+   "snap": "tile",
+   "gameHeight": 2.4,
+   "states": [],
+   "priority": 2,
+   "forge": {
+    "id": "shelf.tall",
+    "triangles": 584
+   }
+  },
+  {
+   "id": "shutter.roll",
+   "label": "Roll shutter",
+   "placed": 1,
+   "maps": {
+    "c1-l3": 1
+   },
+   "footprintTiles": {
+    "w": 4,
+    "d": 1
+   },
+   "snap": "edge",
+   "states": [
+    "closed",
+    "open",
+    "locked (tint the lit.ok reader LED)"
+   ],
+   "priority": 1,
+   "forge": {
+    "id": "shutter.roll",
+    "triangles": 180,
+    "states": [
+     "closed",
+     "open"
+    ],
+    "pivots": [
+     "curtain"
+    ]
+   }
+  },
+  {
+   "id": "sofa.basic",
+   "label": "Sofa",
+   "placed": 6,
+   "maps": {
+    "harbour-4b": 3,
+    "c1-l1": 2,
+    "c1-l2": 1
+   },
+   "footprintTiles": {
+    "w": 2,
+    "d": 1
+   },
+   "snap": "tile",
+   "gameHeight": 0.8,
+   "states": [],
+   "priority": 3,
+   "forge": {
+    "id": "sofa.basic",
+    "triangles": 488
+   }
+  },
+  {
+   "id": "stairs.basic",
+   "label": "Stairs",
+   "placed": 5,
+   "maps": {
+    "harbour-4b": 1,
+    "c1-l1": 2,
+    "c1-l2": 2
+   },
+   "footprintTiles": {
+    "w": 2,
+    "d": 3
+   },
+   "snap": "tile",
+   "states": [],
+   "priority": 1,
+   "forge": {
+    "id": "stairs.basic",
+    "triangles": 354
+   }
+  },
+  {
+   "id": "table",
+   "label": "Table",
+   "placed": 6,
+   "maps": {
+    "harbour-4b": 2,
+    "c1-l1": 3,
+    "c1-l2": 1
+   },
+   "footprintTiles": {
+    "w": 2,
+    "d": 1
+   },
+   "snap": "tile",
+   "gameHeight": 0.8,
+   "states": [],
+   "priority": 3,
+   "forge": {
+    "id": "table",
+    "triangles": 388
+   }
+  },
+  {
+   "id": "terminal.basic",
+   "label": "Terminal",
+   "placed": 1,
+   "maps": {
+    "c1-l2": 1
+   },
+   "footprintTiles": {
+    "w": 1,
+    "d": 1
+   },
+   "snap": "tile",
+   "gameHeight": 1,
+   "states": [
+    "lit (lit.* materials on)",
+    "dark (lit.* off)"
+   ],
+   "priority": 1,
+   "forge": {
+    "id": "terminal.basic",
+    "triangles": 154
+   }
+  },
+  {
+   "id": "terminal.log",
+   "label": "Terminal with log",
+   "placed": 1,
+   "maps": {
+    "harbour-4b": 1
+   },
+   "footprintTiles": {
+    "w": 1,
+    "d": 1
+   },
+   "snap": "tile",
+   "gameHeight": 1,
+   "states": [
+    "lit (lit.* materials on)",
+    "dark (lit.* off)"
+   ],
+   "priority": 1,
+   "forge": {
+    "id": "terminal.log",
+    "triangles": 242
+   }
+  },
+  {
+   "id": "van.doors",
+   "label": "Van rear doors",
+   "placed": 1,
+   "maps": {
+    "c1-l3": 1
+   },
+   "footprintTiles": {
+    "w": 1,
+    "d": 3
+   },
+   "snap": "tile",
+   "states": [],
+   "priority": 1,
+   "forge": {
+    "id": "van.doors",
+    "triangles": 134,
+    "states": [
+     "closed",
+     "open"
+    ],
+    "pivots": [
+     "leaf_l",
+     "leaf_r"
+    ]
+   }
+  },
+  {
+   "id": "vehicle.van",
+   "label": "Van",
+   "placed": 1,
+   "maps": {
+    "c1-l3": 1
+   },
+   "footprintTiles": {
+    "w": 4,
+    "d": 3
+   },
+   "snap": "tile",
+   "gameHeight": 2.2,
+   "states": [],
+   "priority": 3,
+   "forge": {
+    "id": "vehicle.van",
+    "triangles": 346
+   }
+  },
+  {
+   "id": "vending.machine",
+   "label": "Vending machine",
+   "placed": 2,
+   "maps": {
+    "c1-l3": 2
+   },
+   "footprintTiles": {
+    "w": 1,
+    "d": 1
+   },
+   "snap": "tile",
+   "gameHeight": 1.8,
+   "states": [
+    "lit (lit.* materials on)",
+    "dark (lit.* off)"
+   ],
+   "priority": 3,
+   "forge": {
+    "id": "vending.machine",
+    "triangles": 338
+   }
+  }
+ ],
+ "statesApproach": "Moving parts are pivot child nodes in one .glb; manifest states[state][node] gives each node transform (snap or tween). Lit/dark and locked are material changes: dim lit.* emissive, tint the lit_ok reader LED."
+}

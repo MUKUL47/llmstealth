@@ -1,0 +1,21 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "wall.glass",
+  "label": "Glass office wall, full height, framed top and bottom; runs share end posts.",
+  "tags": ["kit", "wall", "glass", "structure"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "kit",
+  "snap": { "grid": 1, "pivot": "edge" },
+  "footprint": { "w": 1, "d": 0.1, "h": 2.8 },
+  "budget": { "triangles": 450 },
+  "cut": { "at": 0.3, "low": 0.9, "cap": "wall.cap" },
+  "parts": [
+    { "name": "base-rail", "type": "box", "size": [1, 0.1, 0.08], "at": [0, 0.05, 0], "slot": "wall.trim" },
+    { "name": "head-rail", "type": "box", "size": [1, 0.08, 0.08], "at": [0, 2.76, 0], "slot": "wall.trim" },
+    { "name": "glass", "type": "box", "size": [1, 2.62, 0.02], "at": [0, 1.41, 0], "slot": "window" },
+    { "name": "posts", "type": "box", "size": [0.05, 2.62, 0.07], "at": [-0.475, 1.41, 0], "slot": "wall.trim", "mirror": "x" },
+    { "name": "manifestation", "type": "decal", "size": [0.94, 0.05], "at": [0, 1.2, 0.011], "slot": "window.line", "mirror": "z" }
+  ]
+}
