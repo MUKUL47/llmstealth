@@ -1,6 +1,7 @@
 # Inbox: art
 
 ## Open
+- [2026-12-17] from ux (fix round 3): Tab now hides every DOM panel (body.tab-view) and the old map panel is gone. The demo's pin overlay (demo.pins) draws pin names in the world with a screen clamp and collision pass while Tab is held; your in-world room labels may want the same pass. U3-20 (light row: lamp icon and one word, distinct from the stage pips) is canvas drawHud, yours. Prompt card and tip now dodge the player's screen position; the spotted cue was already edge-only (inset box-shadow).
 - [2026-12-17] from actions (critic round 2 G12): new asset `pickup.can` (a drink can lure) borrows icon coin.basic; please draw a can icon (and the landed-can view in demo throwViews uses sprite coin.basic too). Prompt verbs added: "Force open" (stuck door hold), "Strike from cover" / "Kill from cover" (ambush take-downs).
 - [2026-12-17] from ux (critic round 2 U16): the text-size setting does not reach the canvas HUD. Multiply drawHud's scale k by the page's text scale (html data-text-scale, also the shell's access.textScale). The demo's hudRects()/lightMeterHeight() mirror that k and must change with it.
 - [2026-12-17] from ux (U18): room names on the floor measure 1.24:1. Draw the room of the current objective (missionView) at full contrast. The HUD now shows a room-name tag on entering a room, and the Tab map shows names.

@@ -6,7 +6,7 @@ import { moveAction } from "./move.js";
 import { peekAction } from "./peek.js";
 import { forceAction } from "./force.js";
 import { Facing, faceAction } from "./face.js";
-import { ActorAction, Stance, UseHold } from "./state.js";
+import { ActorAction, ForceProgress, Stance, UseHold } from "./state.js";
 
 export * from "./action.js";
 export * from "./config.js";
@@ -27,6 +27,7 @@ export function checkConfig(c: ActionsConfig): string[] {
   for (const k of ["facingCos", "wideCos"] as const) if (!isTicks(c.interact[k] + 1000, 0) || c.interact[k] > 1000) errors.push(`interact.${k}: must be an integer -1000..1000`);
   if (!isTicks(c.peek.ticks, 1)) errors.push("peek.ticks: must be an integer >= 1");
   if (!isTicks(c.force.ticks, 1)) errors.push("force.ticks: must be an integer >= 1");
+  if (!isTicks(c.force.decayEvery, 0)) errors.push("force.decayEvery: must be an integer >= 0");
   if (!isTicks(c.force.noise.level, 0) || c.force.noise.level > 100) errors.push("force.noise.level: must be an integer 0..100");
   if (!isTicks(c.force.noise.radius, 0) || c.force.noise.radius > 4096) errors.push("force.noise.radius: must be an integer 0..4096");
   if (!isTicks(c.doorUnderUnits, 0) || c.doorUnderUnits > 1024) errors.push("doorUnderUnits: must be an integer 0..1024");
@@ -57,13 +58,14 @@ export function createActionsPlugin(over?: DeepPartial<ActionsConfig>): ActionsP
       version: "0.1.0",
       kind: "gameplay",
       requires: { "base.core": "^0.1.0", "base.mover": "^0.1.0", "base.objects": "^0.1.0", "base.solid": "^0.1.0" },
-      provides: { components: [ActorAction.id, Stance.id, Facing.id, UseHold.id], systems: ["actions.run", "actions.prompt"], actions: registry.ids() },
+      provides: { components: [ActorAction.id, Stance.id, Facing.id, UseHold.id, ForceProgress.id], systems: ["actions.run", "actions.prompt"], actions: registry.ids() },
     },
     install(ctx) {
       ctx.registerComponent(ActorAction as ComponentType<unknown>);
       ctx.registerComponent(Stance as ComponentType<unknown>);
       ctx.registerComponent(Facing as ComponentType<unknown>);
       ctx.registerComponent(UseHold as ComponentType<unknown>);
+      ctx.registerComponent(ForceProgress as ComponentType<unknown>);
       ctx.registerSystem({ id: "actions.run", phase: "action", run: (tick) => runActions(tick, registry) });
       // After movement and world rules, so the prompt matches what the player sees at the end of the tick.
       ctx.registerSystem({

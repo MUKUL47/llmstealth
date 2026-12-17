@@ -34,11 +34,15 @@ export function dossierCard(s: StoryLevel): HTMLElement {
     { class: "dossier paper", "aria-label": `Contract ${s.ref}` },
     h("div", { class: "card-head" }, icon("office"), h("span", { class: "org" }, "Halyard Office · Contract"), h("span", { class: "ref" }, s.ref)),
     s.drop ? h("div", { class: "drop dimink" }, s.drop) : null,
+    s.stamp ? h("div", { class: "office-stamp" }, s.stamp) : null,
     s.client ? h("div", { class: "fld" }, h("span", {}, "Client"), h("span", {}, h("b", {}, s.client.name), h("br"), s.client.presentedAs)) : null,
     h("div", { class: "fld" }, h("span", {}, "Job"), h("span", {}, `${s.title} · ${s.location}`)),
     h("div", { class: "fld" }, h("span", {}, "Summary"), h("span", {}, s.summary)),
     h("div", { class: "fld" }, h("span", {}, "Dossier"), h("ol", { class: "dl" }, s.dossier.map((d) => h("li", {}, d)))),
     h("div", { class: "fld last" }, h("span", {}, "Fee"), pay),
+    s.clause ? h("div", { class: "clause dimink" }, s.clause) : null,
+    // Tally's pencil on the Office's card: the arc of trust, in graphite.
+    s.pencil ? h("div", { class: "card-pencil tally" }, s.pencil) : null,
     s.handler ? h("div", { class: "margin-note" }, h("span", { class: "hand" }, s.handler), h("span", { class: "sig" }, icon("lantern"), h("span", { class: "hand" }, "L."))) : null,
     h("span", { class: "stamp", style: "--r:-7deg;animation-delay:.4s" }, "Issued"),
   );
@@ -59,7 +63,7 @@ export function briefingScreen(ctx: Ctx): HTMLElement {
         "figure",
         { class: "still" },
         h("div", { class: "still-map" }),
-        h("figcaption", { style: `animation-delay:${exitsAt}s` }, `${exits.length === 1 ? "1 way out. Count again anyway." : `${exits.length} ways out.`}${exitNote ? ` ${exitNote}` : ""}`),
+        h("figcaption", { style: `animation-delay:${exitsAt}s` }, `${s.exitsLine ?? (exits.length === 1 ? "1 way out. Count again anyway." : `${exits.length} ways out.`)}${exitNote ? ` ${exitNote}` : ""}`),
       )
     : null;
   // The same marks as the pause and Tab maps: start, objective, exits with their locks (U3-11).
@@ -212,6 +216,8 @@ export function debriefScreen(ctx: Ctx): HTMLElement {
       li("Received for contract", money(v.remitted), "odd"),
       li("Paid to operative", money(v.paid)),
       v.tally ? h("div", { class: "tally" }, v.tally) : null,
+      // The earlier carbons stack under this one; the column is what chapter 4 lays against Veyne's sheet.
+      v.column.length ? h("div", { class: "tally column", "aria-label": "Earlier carbons" }, [...v.column, { ref: v.ref, remitted: v.remitted }].map((c) => h("div", {}, money(c.remitted, false)))) : null,
     );
     const turn = (): void => {
       if (!back.hidden) return;
@@ -247,6 +253,7 @@ export function debriefScreen(ctx: Ctx): HTMLElement {
       li("Paid to operative", money(v.paid), "tot"),
       h("div", { class: "hr" }),
       v.styleLine ? h("div", { class: "remark" }, v.styleLine) : null,
+      v.uncounted ? h("div", { class: "uncounted dimink" }, h("small", {}, "Not counted"), h("br"), v.uncounted) : null,
       h("div", { class: "stamp-row" }, h("span", { class: "stamp red", style: "--r:-12deg;animation-delay:1.2s" }, "Paid"), v.assisted ? h("span", { class: "stamp small", style: "--r:6deg;animation-delay:1.5s" }, "Assisted") : null),
     ),
     carbon,
@@ -265,7 +272,7 @@ export function debriefScreen(ctx: Ctx): HTMLElement {
 
 export function caughtScreen(ctx: Ctx): HTMLElement {
   const c = ctx.payload as CaughtInput;
-  const { line, tip, quote } = caughtView(c);
+  const { line, tip, quote, margin } = caughtView(c);
   return h(
     "section",
     { class: "screen story-caught", role: "alertdialog", "aria-modal": "true", "aria-label": "Caught" },
@@ -275,6 +282,7 @@ export function caughtScreen(ctx: Ctx): HTMLElement {
       h("div", { class: "caught-head" }, icon("alert"), h("h1", {}, "Caught")),
       h("p", { class: "caught-line" }, line),
       quote ? h("p", { class: "caught-quote" }, quote) : null,
+      h("div", { class: "margin-note caught-margin" }, h("span", { class: "hand" }, margin), h("span", { class: "sig" }, icon("lantern"), h("span", { class: "hand" }, "L."))),
       h("p", { class: "caught-tip" }, h("b", {}, "Tip "), tip),
       h(
         "div",

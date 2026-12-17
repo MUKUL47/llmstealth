@@ -82,3 +82,7 @@ Rule: at least 3 seeds in play, at most 1 explicit statement, and that statement
 | 5 | Bell · cleaner · wrote down a new face |
 | 6 | Merrin · operator · logged a call he never took |
 | 7 to 16 | per the campaign bible section 1d; the story team writes each line when the level is written |
+
+## Fenn's master key (mission director's proposal, accepted)
+
+Fenn's master key sits in the Dead Hours rack with the violet light. It fits the ledger: Day Rate (HO-0503) is the one contract Tidewell pays the Office directly, so the Office is paid to "remediate" the building it had Tally rob in chapter 1, and the key in the rack Tally stood beside is why that job exists. The violet light blinking "when someone's in it" (Pike, Dead Hours) is the seed.

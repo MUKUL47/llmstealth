@@ -173,3 +173,21 @@ export function refreshPrompt(world: World, actor: EntityId, slot: ActorAction, 
 export function useTicks(world: World, config: ActionsConfig, target: EntityId, verb: string): number {
   return (world.componentType(UseHold.id) && world.isAlive(target) ? world.get(target, UseHold)?.ticks : undefined) ?? config.interact.ticks[verb] ?? config.interact.defaultTicks;
 }
+
+// The usable target in reach nearest a world point (the mouse cursor), within `radius` units of its centre (critic
+// round 2/3 G9: with two devices side by side the facing ray could not tell them apart). Ties go to the lower id.
+// The client shows its prompt for this target and sends it as interact { target }.
+export function pickAt(world: World, actor: EntityId, x: number, y: number, radius = HALF + HALF / 2): InteractPrompt | undefined {
+  let best: InteractPrompt | undefined;
+  let bestD = 0;
+  for (const e of world.query(Interactable, Transform)) {
+    const it = usable(world, actor, e);
+    if (!it || !inReach(world, actor, e, it)) continue;
+    const c = centreOf(world, e)!;
+    const d2 = (c.x - x) * (c.x - x) + (c.y - y) * (c.y - y);
+    if (d2 > radius * radius || (best && d2 >= bestD)) continue;
+    best = { target: e, verb: it.actions[0]! };
+    bestD = d2;
+  }
+  return best;
+}

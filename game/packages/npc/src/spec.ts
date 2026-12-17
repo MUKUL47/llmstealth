@@ -204,6 +204,7 @@ export const GUARD_SPEC: BrainSpec = {
   resetLook: { pickup: { lookTicks: 70, reachUnits: 256 } },
   routine: { pauseJitterPermille: 300, startPhaseTicks: 40 },
   reaction: { beatTicks: 8 },
-  checkIn: { everyTicks: 700, jitterTicks: 100, graceTicks: 100, alertPermille: 500 },
+  // One roll call every 45-90 s (audio SI-10: a 35 s per-guard timer made the net chatter).
+  checkIn: { everyTicks: 1350, jitterTicks: 450, graceTicks: 100, alertPermille: 500 },
   alarm: { awareness: { calm: "calm", alert: "wary", lockdown: "searching" }, postExitOn: ["lockdown"] },
 };

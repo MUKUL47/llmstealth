@@ -20,6 +20,7 @@ import {
   type PlayRequest,
   type SoundsData,
 } from "../src/index.ts";
+import { render, shareAbove } from "./render.ts";
 
 const data = JSON.parse(readFileSync(new URL("../../../../content/audio/sounds.json", import.meta.url), "utf8")) as SoundsData;
 const T = data.rules.spatial.unitsPerTile;
@@ -44,6 +45,8 @@ class Recorder implements AudioBackend {
   setTension(t: number) { this.tension = t; }
   music(c: "start" | "stop") { this.musicCmds.push(c); }
   caughtMix(on: boolean) { this.musicCmds.push(on ? "caught" : "uncaught"); }
+  listens: boolean[] = [];
+  listen(on: boolean) { this.listens.push(on); }
   frame() {}
 }
 function rig(listener: Partial<AudioListener> = {}) {
@@ -198,18 +201,18 @@ describe("director", () => {
     dir.handle({ type: "door_locked", payload: { door: 7 } });
     expect(played()).toEqual(["door.locked", "door.locked"]);
   });
-  it("stingers: highest stage only, a minimum gap, no repeat of a stage", () => {
+  it("stingers: a lower stage is held back while a higher one holds; spotted always plays", () => {
     const { dir, advance, played } = rig();
     dir.handle({ type: "spot", payload: { observer: 7 } });
     advance(2);
     expect(dir.handle({ type: "sight", payload: { observer: 8 } })).toBe("stinger-gated");
     advance(0.2);
-    expect(dir.handle({ type: "spot", payload: { observer: 8 } })).toBe("stinger-gated");
+    expect(dir.handle({ type: "spot", payload: { observer: 8 } })).toBe("played");
     advance(20);
     expect(dir.handle({ type: "sight", payload: { observer: 8 } })).toBe("played");
     advance(0.5);
-    expect(dir.handle({ type: "notice", payload: { observer: 8 } })).toBe("stinger-gated");
-    expect(played().filter((x) => !x.startsWith("bark."))).toEqual(["sting.spotted", "sting.curious"]);
+    expect(dir.handle({ type: "sight", payload: { observer: 7 } })).toBe("stinger-gated");
+    expect(played().filter((x) => !x.startsWith("bark."))).toEqual(["sting.spotted", "sting.spotted", "sting.curious"]);
   });
   it("music tension follows the highest stage and the alarm, and caught pins it", () => {
     const { dir, advance } = rig();
@@ -383,9 +386,9 @@ describe("round 2: walls muffle (S1)", () => {
   it("an open door passes, a closed door dulls, a wall muffles harder, two walls more", () => {
     expect(occlusionFor(0, S)).toEqual({ gainDb: 0 });
     expect(occlusionFor(64, S).lowpassHz).toBeUndefined();
-    expect(occlusionFor(384, S).lowpassHz).toBe(1500);
-    expect(occlusionFor(512, S).lowpassHz).toBe(800);
-    expect(occlusionFor(1024, S).lowpassHz!).toBeLessThan(800);
+    expect(occlusionFor(384, S).lowpassHz).toBe(2000);
+    expect(occlusionFor(512, S).lowpassHz).toBe(1200);
+    expect(occlusionFor(1024, S).lowpassHz!).toBeLessThan(1200);
     expect(occlusionFor(1024, S).gainDb).toBeCloseTo(2 * occlusionFor(512, S).gainDb);
   });
   it("a guard step behind a wall is lowpassed and quieter than the same step in the room", () => {
@@ -393,8 +396,10 @@ describe("round 2: walls muffle (S1)", () => {
     dir.handle({ type: "noise", payload: { source: "footstep.walk", x: 3 * T, y: 0, actor: 7 } });
     dir.handle({ type: "noise", payload: { source: "footstep.walk", x: -1 * T, y: 0, actor: 8 } });
     const [behind, open] = be.plays;
-    expect(behind!.lowpassHz).toBe(800);
+    expect(behind!.lowpassHz).toBe(1200);
+    expect(behind!.walled).toBe(true);
     expect(open!.lowpassHz).toBeUndefined();
+    expect(open!.walled).toBeUndefined();
     // 3 tiles away through a wall against 1 tile in the room: quieter by distance and by the wall.
     expect(behind!.gain).toBeLessThan(open!.gain * 10 ** (S.occlusion.gainDb / 20));
   });
@@ -462,8 +467,8 @@ describe("round 2: ambience from the map (S7)", () => {
 describe("round 2: voices and barks (S4, S5, S6, S17)", () => {
   it("a bark's murmur has one syllable per word of its bubble line, without the speaker's name", () => {
     const { be, dir } = rig({ lineFor: () => "Kestle: Shadow moved. Shadows don't." });
-    dir.handle({ type: "state", payload: { npc: 7, from: "patrol", to: "investigate" } });
-    expect(be.plays[0]).toMatchObject({ sound: "bark.investigate", words: 4, maxSec: data.murmurFit!.maxSec });
+    dir.handle({ type: "state", payload: { npc: 7, from: "investigate", to: "search" } });
+    expect(be.plays[0]).toMatchObject({ sound: "bark.search", words: 4, maxSec: data.murmurFit!.maxSec });
   });
   it("idle chatter makes a sound at the speaker, as long as its line", () => {
     const { be, dir } = rig();
@@ -701,5 +706,196 @@ describe("no sim writes", () => {
     expect(() => bus.flush()).not.toThrow();
     expect(emitted).toEqual([]);
     expect(bus.flush()).toBe(0);
+  });
+});
+
+describe("fix round 3", () => {
+  const stage = (observer: number, from: string, to: string) => ({ type: "stage", payload: { observer, target: PLAYER, from, to } });
+
+  it("S3-1: every step up the ladder is heard, each cutting the lower sting still ringing", () => {
+    const { be, dir, advance, played } = rig();
+    expect(dir.handle({ type: "sight", payload: { observer: 7, target: PLAYER } })).toBe("played");
+    advance(0.1);
+    expect(dir.handle({ type: "notice", payload: { observer: 7, target: PLAYER } })).toBe("played");
+    advance(0.2);
+    expect(dir.handle(stage(7, "suspicious", "alerting"))).toBe("played");
+    advance(0.2);
+    expect(dir.handle({ type: "spot", payload: { observer: 7, target: PLAYER } })).toBe("played");
+    const stings = be.plays.filter((p) => p.sound.startsWith("sting."));
+    expect(stings.map((p) => p.sound)).toEqual(["sting.curious", "sting.suspicious", "sting.alerting", "sting.spotted"]);
+    expect(be.stops).toEqual(expect.arrayContaining(stings.slice(0, 3).map((p) => p.voice)));
+    // A step down inside the gap is still held back.
+    advance(0.2);
+    expect(dir.handle({ type: "notice", payload: { observer: 8, target: PLAYER } })).toBe("stinger-gated");
+    expect(played().filter((x) => x === "sting.spotted")).toHaveLength(1);
+  });
+
+  it("S3-2: a fast jump startles (calm 1.5 s ago, through suspicious); a slow build does not", () => {
+    const fast = rig();
+    fast.dir.handle(stage(7, "unaware", "curious"));
+    fast.advance(0.3);
+    fast.dir.handle(stage(7, "curious", "suspicious"));
+    fast.advance(0.6);
+    fast.dir.handle(stage(7, "suspicious", "alerting"));
+    expect(fast.played()).toContain("bark.startle");
+    const slow = rig();
+    slow.dir.handle(stage(7, "curious", "suspicious"));
+    slow.advance(3);
+    slow.dir.handle(stage(7, "suspicious", "alerting"));
+    slow.advance(0.5);
+    slow.dir.handle({ type: "spot", payload: { observer: 7, target: PLAYER } });
+    expect(slow.played()).not.toContain("bark.startle");
+  });
+
+  it("S3-13: a reaction bark cuts his routine bark on the same tick; chatter gives way to a report", () => {
+    const { be, dir, advance, played } = rig();
+    dir.handle({ type: "state", payload: { npc: 7, from: "patrol", to: "investigate" } });
+    expect(dir.handle({ type: "door_noticed", payload: { npc: 7, door: 3 } })).toBe("played");
+    const inv = be.plays.find((p) => p.sound === "bark.investigate")!;
+    expect(be.stops).toContain(inv.voice);
+    expect(be.plays.find((p) => p.sound === "bark.door")!.delay).toBeUndefined();
+    advance(5);
+    dir.handle({ type: "chatter", payload: { npc: 8, line: "Guard: Quiet night." } });
+    expect(dir.handle({ type: "report", payload: { npc: 8, to: 7, x: 0, y: 0 } })).toBe("played");
+    expect(played()).toContain("bark.report");
+  });
+
+  it("S3-12: losing sight is a neutral tick; relief only when the last hunting guard is back on his route", () => {
+    const { dir, advance, played } = rig();
+    dir.handle({ type: "state", payload: { npc: 7, from: "patrol", to: "chase" } });
+    dir.handle({ type: "state", payload: { npc: 8, from: "patrol", to: "investigate" } });
+    dir.handle({ type: "lost_sight", payload: { observer: 7, target: PLAYER } });
+    expect(played()).toContain("sting.lost");
+    expect(played()).not.toContain("sting.relief");
+    advance(3);
+    dir.handle({ type: "state", payload: { npc: 7, from: "chase", to: "return" } });
+    expect(played()).not.toContain("sting.relief");
+    advance(3);
+    dir.handle({ type: "state", payload: { npc: 8, from: "investigate", to: "return" } });
+    expect(played().filter((x) => x === "sting.relief")).toHaveLength(1);
+  });
+
+  it("S3-14: thoughts hum, never fitted to the bubble's words; speech is fitted", () => {
+    const { be, dir, advance } = rig({ lineFor: () => "Kestle: That's not where that was." });
+    dir.handle({ type: "state", payload: { npc: 7, from: "patrol", to: "curious" } });
+    advance(3);
+    dir.handle({ type: "state", payload: { npc: 7, from: "investigate", to: "search" } });
+    expect(be.plays[0]).toMatchObject({ sound: "bark.curious" });
+    expect(be.plays[0]!.words).toBeUndefined();
+    expect(be.plays[1]).toMatchObject({ sound: "bark.search", words: 5 });
+    for (const id of ["bark.curious", "bark.investigate", "bark.standdown"]) expect(data.sounds[id]!.thought, id).toBe(true);
+  });
+
+  it("S3-5: a walled guard step keeps its thud layer and dips the bed harder", () => {
+    const { be, dir } = rig({ soundCost: wallCostFn });
+    dir.handle({ type: "noise", payload: { source: "footstep.walk", x: 3 * T, y: 0, actor: 7 } });
+    dir.handle({ type: "noise", payload: { source: "footstep.walk", x: -1 * T, y: 0, actor: 8 } });
+    expect(be.plays[0]!.walled).toBe(true);
+    expect(be.ducks).toEqual(["ambience-6", "self-3", "ambience-3", "self-3"]);
+    expect(data.footsteps.guards!.walled!.layers.length).toBeGreaterThan(0);
+  });
+
+  it("listen stance: still for 1 s, the room dips and guard sounds come up 6 dB; moving ends it", () => {
+    let me = { x: 0, y: 0 };
+    const pos: Record<number, { x: number; y: number }> = { 7: { x: 3 * T, y: 0 } };
+    const { be, dir, advance } = rig({ player: () => me, positionOf: (e) => pos[e] });
+    const step = () => dir.handle({ type: "noise", payload: { source: "footstep.walk", x: 3 * T, y: 0, actor: 7 } });
+    dir.tick(0.05);
+    step();
+    for (let i = 0; i < 25; i++) {
+      advance(0.05);
+      dir.tick(0.05);
+    }
+    expect(be.listens).toEqual([true]);
+    advance(1);
+    step();
+    const [moving, listening] = be.plays.filter((p) => p.sound.startsWith("foot."));
+    expect(listening!.gain / moving!.gain).toBeCloseTo(10 ** (data.listen!.boostDb / 20), 3);
+    me = { x: T, y: 0 };
+    advance(0.05);
+    dir.tick(0.05);
+    expect(be.listens).toEqual([true, false]);
+  });
+
+  it("radio: control calls, the guard answers in his voice, answers vary; a missed answer squawks on the body", () => {
+    const { be, dir, advance } = rig();
+    const answers: string[] = [];
+    for (let i = 0; i < 4; i++) {
+      dir.handle({ type: "radio_check", payload: { npc: 7, x: 4 * T, y: 0 } });
+      const a = be.plays.filter((p) => p.sound.startsWith("radio.checkin")).at(-1)!;
+      answers.push(a.sound);
+      expect(a.delay).toBeGreaterThanOrEqual(1);
+      expect(a.pitchSemis).toBeDefined();
+      advance(60);
+    }
+    expect(be.plays.filter((p) => p.sound === "radio.call.control")).toHaveLength(4);
+    for (let i = 1; i < answers.length; i++) expect(answers[i]).not.toBe(answers[i - 1]);
+    be.plays.length = 0;
+    dir.handle({ type: "radio_check", payload: { npc: 8, missed: true, x: -4 * T, y: 0 } });
+    expect(be.plays.map((p) => p.sound)).toEqual(["radio.unanswered"]);
+    expect(be.plays[0]!.pan).toBeLessThan(0);
+    advance(30);
+    be.plays.length = 0;
+    dir.handle({ type: "guard_missing", payload: { npc: 7, missing: 8, x: 0, y: 0 } });
+    expect(be.plays.map((p) => p.sound).sort()).toEqual(["radio.report.missing", "radio.unanswered"]);
+  });
+
+  it("approach cue: off by default; on, a walled guard closing in sets it off, faster as he nears", () => {
+    const pos: Record<number, { x: number; y: number }> = { 7: { x: 6 * T, y: 0 } };
+    const { dir, advance, played } = rig({ soundCost: wallCostFn, positionOf: (e) => pos[e], npcs: () => [7], player: () => ({ x: 0, y: 0 }) });
+    const walk = (sec: number) => {
+      for (let i = 0; i < sec / 0.05; i++) {
+        pos[7] = { x: pos[7]!.x - 0.05 * 1.2 * T, y: 0 };
+        advance(0.05);
+        dir.tick(0.05);
+      }
+    };
+    walk(2);
+    expect(played()).not.toContain("cue.approach");
+    dir.setApproachCue(true);
+    walk(1.5);
+    expect(played().filter((x) => x === "cue.approach").length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("S3-20: no caption for a sound too faint to hear", () => {
+    const pos: Record<number, { x: number; y: number }> = { 7: { x: 13 * T, y: 0 } };
+    const { dir } = rig({ positionOf: (e) => pos[e], soundCost: () => 2 * WALL });
+    const caps: string[] = [];
+    dir.onCaption = (c) => caps.push(c.sound);
+    dir.handle({ type: "door_opened", payload: { door: 7, actor: 7 } });
+    expect(caps).toEqual([]);
+    pos[7] = { x: 2 * T, y: 0 };
+    dir.handle({ type: "door_opened", payload: { door: 7, actor: 7 } });
+  });
+
+  it("S3-4 small-speaker rule: every cue keeps at least 30 % of its energy above 250 Hz", () => {
+    const low: string[] = [];
+    for (const [id, def] of Object.entries(data.sounds)) {
+      if (!def.layers?.length) continue;
+      const share = shareAbove(render(def, { sec: id.startsWith("drone") ? 9 : 3 }));
+      if (share < 0.3) low.push(`${id} ${(share * 100).toFixed(0)}%`);
+    }
+    for (const [track, m] of Object.entries(data.music))
+      for (const L of m.layers) {
+        if (L.kind !== "steps" || L.voice.some((v) => v.freq === "note")) continue;
+        const share = shareAbove(render({ layers: L.voice, seed: 1 }, { sec: 1 }));
+        if (share < 0.3) low.push(`${track}:${L.id} ${(share * 100).toFixed(0)}%`);
+      }
+    expect(low).toEqual([]);
+  });
+
+  it("S3-9: every level has its own motif and the menu its own bed", () => {
+    const tracks = ["prologue.harbour4", "chapter1.open-plan", "chapter1.dead-hours"].map((t) => data.music[t]!);
+    const motifs = tracks.map((m) => JSON.stringify(m.layers.find((l) => l.id === "motif")));
+    expect(new Set(motifs).size).toBe(3);
+    expect(JSON.stringify(data.music["menu.night"]!.layers)).not.toEqual(JSON.stringify(tracks[0]!.layers.slice(0, 2)));
+    expect(data.levels!["menu"]!.music).toBe("menu.night");
+  });
+
+  it("S3-24 and S3-11: the cabinet only lowpasses voices; the master has makeup gain into a limiter", () => {
+    expect(data.rules.hidden.light?.voice).toBeGreaterThan(1000);
+    expect(data.rules.hidden.buses).not.toContain("voice");
+    expect(Number(data.buses.master)).toBe(12);
+    expect(data.limiter!.thresholdDb).toBeLessThan(0);
   });
 });

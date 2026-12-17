@@ -2,6 +2,7 @@ import type { ComponentType, EntityId, EventBus, GameEvent, Plugin } from "@llms
 import { INTERACT_EVENT, type InteractEvent } from "@llmstealth/actions";
 import { applyDoorRequest, applyInteract, applyNpcUse, type DoorRequest, type NpcUse } from "./rules.js";
 import {
+  ALARM_NUDGE_EVENT,
   ALARM_RAISED_EVENT,
   BODY_FOUND_EVENT,
   DEFAULT_FACILITY_CONFIG,
@@ -13,7 +14,7 @@ import {
   type FacilityConfig,
 } from "./components.js";
 import type { RulesCtx, WorldRulesOptions } from "./ctx.js";
-import { countSpot, raiseAlarm, tickAlarm, tickFuses } from "./facility.js";
+import { countSpot, nudgeAlarm, raiseAlarm, tickAlarm, tickFuses } from "./facility.js";
 
 export * from "./events.js";
 export * from "./components.js";
@@ -99,7 +100,7 @@ function facilityQueueFor(bus: EventBus): FacilityQueued[] {
   let q = facilityQueues.get(bus);
   if (!q) {
     const fresh: FacilityQueued[] = [];
-    for (const type of [SPOT_EVENT, ALARM_RAISED_EVENT, BODY_FOUND_EVENT, GUARD_MISSING_EVENT]) bus.on(type, (e) => void fresh.push(e));
+    for (const type of [SPOT_EVENT, ALARM_RAISED_EVENT, BODY_FOUND_EVENT, GUARD_MISSING_EVENT, ALARM_NUDGE_EVENT]) bus.on(type, (e) => void fresh.push(e));
     facilityQueues.set(bus, fresh);
     q = fresh;
   }
@@ -118,7 +119,7 @@ export function createFacilityPlugin(config: Partial<FacilityConfig> = {}): Plug
       requires: { "rules.world": "^0.1.0", "base.actors": "^0.1.0", "base.objects": "^0.1.0" },
       provides: { components: facilityComponents.map((t) => t.id), systems: [FACILITY_SYSTEM] },
       emits: ["alarm_level", "door_closed", "lockdown_ended", "lockdown_started", "power_restored"],
-      listens: ["alarm_raised", "body_found", "guard_missing", "spot"],
+      listens: ["alarm_nudge", "alarm_raised", "body_found", "guard_missing", "spot"],
     },
     install: (ctx) => {
       for (const t of facilityComponents) ctx.registerComponent(t);
@@ -141,6 +142,7 @@ export function createFacilityPlugin(config: Partial<FacilityConfig> = {}): Plug
             if (e.type === SPOT_EVENT) countSpot(c);
             else if (e.type === BODY_FOUND_EVENT) raiseAlarm(c, "body", (e.payload as { npc?: EntityId }).npc ?? 0);
             else if (e.type === GUARD_MISSING_EVENT) raiseAlarm(c, "missing", (e.payload as { npc?: EntityId }).npc ?? 0);
+            else if (e.type === ALARM_NUDGE_EVENT) nudgeAlarm(c, (e.payload as { cause?: string }).cause ?? "nudge");
             else {
               const p = (e.payload ?? {}) as AlarmRaisedRequest;
               raiseAlarm(c, "npc", p.npc ?? 0, p.lockdown === true);

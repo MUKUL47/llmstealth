@@ -186,6 +186,8 @@ export const ALARM_RAISED_EVENT = "alarm_raised";
 // Escalation inputs from npc (critic round 2): a found body and a missed radio check-in each raise the alarm one tier.
 export const BODY_FOUND_EVENT = "body_found";
 export const GUARD_MISSING_EVENT = "guard_missing";
+// Half an alarm step from npc (critic round 3: every second notice, a take-down in a guard's reaction beat).
+export const ALARM_NUDGE_EVENT = "alarm_nudge";
 
 export interface AlarmRaisedRequest {
   npc?: EntityId;

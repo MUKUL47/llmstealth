@@ -1,7 +1,9 @@
 import { writeFileSync } from "node:fs";
 import { A, buildMap, wp } from "./lib/build-map.mjs";
 
-// c1-l1 "Open Plan": Harbour Street office, floor 4, after hours. No guards: a readable tutorial floor. One late
+// c1-l1 "Open Plan": Harbour Street office, floor 4, late evening during the cleaner's shift (mission plan: the
+// campaign does not open on three night interiors), so the office lamps are warm and mostly on; only the
+// records room and its supply closet stay dark. No guards: a readable tutorial floor. One late
 // cleaner walks a slow loop so the first level shows a vision cone; with no guard on the floor a report goes nowhere.
 // Writes maps/c1-l1.json; the design sidecar (routes, purposes, mission wiring) is c1-l1.design.json beside this file.
 // Chairs never stop the player dead (UX U34): they stay as set dressing and cover nobody.
@@ -29,11 +31,11 @@ const rows = [
 const legend = { O: "open-plan", G: "manager", K: "kitchen", L: "lobby", C: "corridor", M: "meeting", R: "records", S: "supply", F: "fire-stair", W: "washroom" };
 const zones = {
   "lobby": { name: "Lift lobby", kind: "lobby", access: "public", light: 0.8 },
-  "open-plan": { name: "Open plan", kind: "office", access: "public", light: 0.6 },
-  "manager": { name: "Manager", kind: "office", access: "public", light: 0.15, lit: false },
+  "open-plan": { name: "Open plan", kind: "office", access: "public", light: 0.75 },
+  "manager": { name: "Manager", kind: "office", access: "public", light: 0.6 },
   "kitchen": { name: "Kitchen", kind: "lounge", access: "public", light: 0.7 },
-  "corridor": { name: "Corridor", kind: "corridor", access: "public", light: 0.6 },
-  "meeting": { name: "Meeting room", kind: "office", access: "public", light: 0.15, lit: false },
+  "corridor": { name: "Corridor", kind: "corridor", access: "public", light: 0.7 },
+  "meeting": { name: "Meeting room", kind: "office", access: "public", light: 0.6 },
   "records": { name: "Records", kind: "storage", access: "restricted", light: 0.15, roles: ["guard"], lit: false },
   "supply": { name: "Supply closet", kind: "storage", access: "public", light: 0.3 },
   "fire-stair": { name: "Fire stair", kind: "stairwell", access: "public", light: 0.7 },
@@ -128,16 +130,17 @@ const entities = [
   A("plant.pot", 27, 11, 0),
   A("note.readable", 23, 11, 0, "note-fire-door"),
   // lights
-  lamp("lamp-lobby", 3, 9, 870, "light.corridor", 85),
+  // Evening: the office's own warm lamps, not the night corridor blue.
+  lamp("lamp-lobby", 3, 9, 870, "light.office", 85),
   lamp("lamp-washroom", 3, 14, 700, "light.lounge", 80),
   lamp("lamp-open-1", 4, 2, 820, "light.office", 90),
   lamp("lamp-open-2", 9, 2, 820, "light.office", 60, { "light.flicker": "buzz" }),
   lamp("lamp-open-3", 14, 6, 820, "light.office", 90),
-  lamp("lamp-manager", 17, 2, 870, "light.office", 100, { "light.group": "manager", "light.on": false }),
+  lamp("lamp-manager", 17, 2, 870, "light.office", 80, { "light.group": "manager" }),
   lamp("lamp-kitchen", 23, 2, 900, "light.lounge", 90),
-  lamp("lamp-corridor-1", 9, 8, 666, "light.corridor", 75),
-  lamp("lamp-corridor-2", 17, 8, 666, "light.corridor", 75),
-  lamp("lamp-meeting", 9, 13, 900, "light.office", 100, { "light.group": "meeting", "light.on": false }),
+  lamp("lamp-corridor-1", 9, 8, 666, "light.office", 75),
+  lamp("lamp-corridor-2", 17, 8, 666, "light.office", 75),
+  lamp("lamp-meeting", 9, 13, 900, "light.office", 80, { "light.group": "meeting" }),
   lamp("lamp-records-1", 15, 12, 820, "light.storage", 90, { "light.group": "records", "light.on": false }),
   lamp("lamp-records-2", 23, 15, 820, "light.storage", 90, { "light.group": "records", "light.on": false }),
   lamp("lamp-supply", 19, 11, 500, "light.storage", 60, { "light.flicker": "dying" }),
@@ -147,9 +150,11 @@ const entities = [
   lamp("lamp-exit-main", 1, 9, 358, "exit", 45),
 ];
 
-// Long pauses at each stop (mop, bins, corridor) so the cone is easy to read and to time.
+// Mags crosses the golden path (critic round 3 LI-16): she stops 5 s by the keycard desk facing it, then hoovers the
+// corridor past the records door and stops facing it, so the card and the door are each taken between her stops and
+// "the cleaner never saw you" costs a read.
 const routes = [
-  { id: "r-cleaner", mode: "loop", waypoints: [wp(8, 4, 100, 270), wp(17, 6, 100, 0), wp(17, 9), wp(10, 9, 80, 90), wp(8, 7)] },
+  { id: "r-cleaner", mode: "loop", waypoints: [wp(5, 4, 100, 180), wp(8, 7), wp(16, 9, 80, 90), wp(17, 6, 60, 0), wp(10, 4)] },
 ];
 
 const r = buildMap({
@@ -160,6 +165,7 @@ const r = buildMap({
   legend,
   zones,
   open: ["v6,8", "v6,9", "h8,8", "h9,8", "h16,8", "h17,8"],
+  // Evening windows on the outer wall wait for exterior glass in the map builder and art (asked of tech and art).
   glass: ["v14,0", "v14,1", "v14,3", "h14,4", "h15,4", "h16,4", "h17,4", "h18,4", "h19,4"],
   entities,
   routes,

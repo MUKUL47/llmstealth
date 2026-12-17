@@ -477,7 +477,7 @@ describe("reach needs a clear line (G3-1)", () => {
     const box = g.w.create();
     g.w.add(box, Transform, { x: 4, y: 5, rot: 0, floor: 0 });
     g.w.add(box, Container, { capacity: 1, hidesBody: true, key: "" });
-    g.w.add(box, Solid, { blocks: "both", shape: "box", w: 1, h: 1, active: true });
+    g.w.add(box, Solid, { blocks: "both", shape: "tiles", active: true });
     const body = g.character(3.2, 6, 0);
     g.health(body).state = "knockedOut";
     g.health(body).wakeIn = 5000;
@@ -499,3 +499,41 @@ describe("reach needs a clear line (G3-1)", () => {
   });
 });
 
+
+// Critic round 3 GI-2 (owner yes): a guard frozen in his reaction beat can be struck from the front, fast, at a price.
+describe("reflex take-down in the reaction beat", () => {
+  const FakeBrain: ComponentType<{ state: string; react: number; target: number }> = {
+    id: "brain",
+    defaults: () => ({ state: "patrol", react: 0, target: 0 }),
+    schema: { state: { kind: "string" }, react: { kind: "number", int: true }, target: { kind: "number", int: true } },
+  };
+
+  function facing(react: number) {
+    const g = setup();
+    g.w.register(FakeBrain as ComponentType<unknown>);
+    // One tile east, facing west, straight at the player: no back to strike.
+    const guard = g.character(4, 6, 180);
+    g.w.add(guard, FakeBrain, { state: "chase", react: g.w.tick + react, target: g.player });
+    g.sched.step();
+    return { ...g, guard };
+  }
+
+  it("is offered and lands with the short hold while the beat runs, and the event says reflex", () => {
+    const g = facing(10);
+    expect(combatOptions(g.w, g.player, g.config)[0]).toMatchObject({ verb: "subdue", target: g.guard, reflex: true, hold: g.config.takedown.ambush.subdueTicks });
+    g.cmd("subdue");
+    g.sched.run(g.config.takedown.ambush.subdueTicks);
+    expect(g.health(g.guard).state).toBe("knockedOut");
+    expect(g.of<TakedownEvent>(EV.takedown)).toMatchObject([{ kind: "subdue", reflex: true }]);
+  });
+
+  it("is gone once the beat is over, and never through a wall", () => {
+    const late = facing(0);
+    expect(combatOptions(late.w, late.player, late.config)).toEqual([]);
+    const walled = facing(10);
+    bindOccupancy(walled.w, { ...map, floors: [{ ...map.floors[0]!, edges: [{ x: 4, y: 4, len: 4, axis: "v" }] }] });
+    walled.w.get(walled.guard, Transform)!.x = 4.4;
+    walled.w.get(walled.player, Transform)!.x = 3.5;
+    expect(combatOptions(walled.w, walled.player, walled.config)).toEqual([]);
+  });
+});

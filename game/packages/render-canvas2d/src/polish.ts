@@ -230,7 +230,7 @@ export function drawCharacterShadows(ctx: CanvasRenderingContext2D, art: ArtPack
   const ink = rgbHex(tokenColor(art, C.color)).join(",");
   for (const e of chars) {
     if (e.state === "ko" || e.state === "dead") continue;
-    const R = markerRadius(art, e) * C.character.radius * (e.state === "crouch" ? 0.85 : 1);
+    const R = markerRadius(art, e) * C.character.radius * (e.state === "crouch" || e.state === "hiddenCrouch" ? 0.75 : 1);
     const light = field ? lightAtField(field, e.x, e.y) : 0;
     const drone = e.sprite?.startsWith("drone") ? C.character.drone : 1;
     const a = Math.min(C.maxAlpha, C.character.alpha * drone * (1 - C.litReduce * light));
@@ -606,7 +606,8 @@ export function drawWearTrim(ctx: CanvasRenderingContext2D, art: ArtPack, geo: F
 
 // A hand at each shoulder end on a short arm, swinging fore and aft with the stride (the two in opposition), drawn
 // under the torso so the shoulder joint is hidden. At rest the hands hang just forward of the shoulders.
-export function drawArms(ctx: CanvasRenderingContext2D, art: ArtPack, e: Readonly<EntityView>, body: number, pose: CharPose, scale: number, alpha: number, crouch: boolean): void {
+// grab (0..1): a takedown hold; the arms reach forward and close round the target's shoulders.
+export function drawArms(ctx: CanvasRenderingContext2D, art: ArtPack, e: Readonly<EntityView>, body: number, pose: CharPose, scale: number, alpha: number, crouch: boolean, grab?: number): void {
   const R = markerRadius(art, e) * scale;
   const b = rad(body);
   const c = Math.cos(b);
@@ -618,9 +619,10 @@ export function drawArms(ctx: CanvasRenderingContext2D, art: ArtPack, e: Readonl
   ctx.globalAlpha = alpha;
   ctx.lineCap = "round";
   for (const [i, side] of [[0, 1], [1, -1]] as const) {
-    const swing = pose.feet ? pose.feet[i]!.along * 0.55 : 0;
-    const across = side * R * (crouch ? 0.72 : 0.86);
-    const along = R * (rest + swing);
+    const g = grab ?? 0;
+    const swing = pose.feet && !g ? pose.feet[i]!.along * 0.55 : 0;
+    const across = side * R * (crouch ? 0.72 : 0.86) * (1 - 0.35 * g);
+    const along = R * (rest + swing + 1.05 * g);
     const sx = e.x - across * n;
     const sy = e.y + across * c;
     const hx = e.x + along * c - across * n;
@@ -645,62 +647,78 @@ export function drawArms(ctx: CanvasRenderingContext2D, art: ArtPack, e: Readonl
   ctx.restore();
 }
 
-// Knocked out or dead, seen from above lying flat: legs, torso, splayed arms and the head, at (x, y) along rot (head
-// toward +rot). The outline keeps the true role colour faintly, so a downed guard still reads as a guard; the head is
-// the state colour.
+// Knocked out or dead, seen from above lying flat, in the standing figures' language (critic A3-7): dark fills with a
+// rim in the state colour, torso capsule, legs, arms out and the head at +x; the true role as one hair across the
+// shoulders (and a guard's pale cap brim), the state's cross on the head.
 export function drawDownFigure(ctx: CanvasRenderingContext2D, art: ArtPack, e: Readonly<EntityView>, at: { x: number; y: number; rot: number }, scale = 1, alpha = 1): void {
   const dead = e.state === "dead";
   const role = roleColor(art, e);
   const ink = tokenColor(art, "char.fill");
-  const head = tokenColor(art, dead ? "state.dead" : "state.ko");
-  const lw = art.tokens.lines.thin ?? 0.035;
+  const rim = tokenColor(art, dead ? "state.dead" : "state.ko");
+  const lw = art.tokens.lines.normal ?? 0.05;
+  const a0 = alpha * (e.alpha ?? 1);
   ctx.save();
   ctx.translate(at.x, at.y);
   ctx.rotate(rad(at.rot));
   ctx.scale(scale, scale);
-  ctx.globalAlpha = alpha * (e.alpha ?? 1);
+  ctx.globalAlpha = a0;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
-  // Legs: two thick strokes, ink core with a role rim.
-  for (const [w, col] of [[0.13, role], [0.13 - 2 * lw, ink]] as const) {
-    ctx.strokeStyle = col;
+  const capsule = (x1: number, y1: number, x2: number, y2: number, w: number) => {
     ctx.lineWidth = w;
-    ctx.globalAlpha = alpha * (e.alpha ?? 1) * (col === role ? 0.7 : 1);
+    ctx.strokeStyle = rim;
     ctx.beginPath();
-    ctx.moveTo(-0.14, -0.07);
-    ctx.lineTo(-0.44, -0.12);
-    ctx.moveTo(-0.14, 0.07);
-    ctx.lineTo(-0.42, 0.14);
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
     ctx.stroke();
-  }
-  ctx.globalAlpha = alpha * (e.alpha ?? 1);
-  // Arms flung out from the shoulders.
-  for (const [w, col] of [[0.11, role], [0.11 - 2 * lw, ink]] as const) {
-    ctx.strokeStyle = col;
-    ctx.lineWidth = w;
-    ctx.globalAlpha = alpha * (e.alpha ?? 1) * (col === role ? 0.7 : 1);
-    ctx.beginPath();
-    ctx.moveTo(0.1, -0.15);
-    ctx.lineTo(0.02, -0.34);
-    ctx.moveTo(0.1, 0.15);
-    ctx.lineTo(0.24, 0.3);
+    ctx.lineWidth = w - 2 * lw;
+    ctx.strokeStyle = ink;
     ctx.stroke();
-  }
-  ctx.globalAlpha = alpha * (e.alpha ?? 1);
+  };
+  capsule(-0.2, -0.08, -0.47, -0.13, 0.16);
+  capsule(-0.2, 0.08, -0.45, 0.16, 0.16);
+  capsule(0.1, -0.2, 0.0, -0.38, 0.13);
+  capsule(0.1, 0.2, 0.26, 0.34, 0.13);
   ctx.fillStyle = ink;
-  ctx.strokeStyle = role;
+  ctx.strokeStyle = rim;
   ctx.lineWidth = lw;
   ctx.beginPath();
-  ctx.roundRect(-0.17, -0.19, 0.33, 0.38, 0.1);
+  ctx.roundRect(-0.22, -0.25, 0.38, 0.5, 0.14);
   ctx.fill();
-  ctx.globalAlpha *= 0.7;
   ctx.stroke();
-  ctx.globalAlpha = alpha * (e.alpha ?? 1);
-  ctx.fillStyle = head;
-  ctx.strokeStyle = ink;
+  ctx.strokeStyle = role;
+  ctx.globalAlpha = a0 * 0.6;
+  ctx.lineWidth = art.tokens.lines.thin ?? 0.035;
   ctx.beginPath();
-  ctx.arc(0.29, 0, 0.115, 0, TAU);
+  ctx.moveTo(0.08, -0.2);
+  ctx.lineTo(0.08, 0.2);
+  ctx.stroke();
+  ctx.globalAlpha = a0;
+  ctx.fillStyle = ink;
+  ctx.strokeStyle = rim;
+  ctx.lineWidth = lw;
+  ctx.beginPath();
+  ctx.arc(0.3, 0, 0.12, 0, TAU);
   ctx.fill();
+  ctx.stroke();
+  if (e.sprite?.startsWith("guard") || e.sprite?.startsWith("captain")) {
+    ctx.fillStyle = tokenColor(art, art.tokens.colors["char.brim"] ? "char.brim" : "state.ko");
+    ctx.globalAlpha = a0 * 0.55;
+    ctx.beginPath();
+    ctx.roundRect(0.39, -0.1, 0.08, 0.2, 0.035);
+    ctx.fill();
+    ctx.globalAlpha = a0;
+  }
+  ctx.rotate(-rad(at.rot));
+  ctx.strokeStyle = tokenColor(art, dead ? "state.alert" : "state.ko");
+  ctx.lineWidth = art.tokens.lines.thin ?? 0.035;
+  const hx = Math.cos(rad(at.rot)) * 0.3;
+  const hy = Math.sin(rad(at.rot)) * 0.3;
+  ctx.beginPath();
+  ctx.moveTo(hx - 0.06, hy - 0.06);
+  ctx.lineTo(hx + 0.06, hy + 0.06);
+  ctx.moveTo(hx - 0.06, hy + 0.06);
+  ctx.lineTo(hx + 0.06, hy - 0.06);
   ctx.stroke();
   ctx.restore();
 }

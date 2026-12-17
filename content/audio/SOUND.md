@@ -99,19 +99,21 @@ Stages and events come from `content/design/DETECTION.md`:
 
 | Stage | Bus event | Stinger | Music tension floor (hold) |
 |---|---|---|---|
-| curious | `sight` | `sting.curious`: one small high glint (E6, 0.16 s), like a pin dropping in the next room | 0.20 (3 s) |
-| suspicious | `notice` | `sting.suspicious`: two soft notes a minor third apart, rising (D5, F5) | 0.42 (6 s) |
-| alerting | `stage` (to: alerting) | `sting.alerting`: three tight rising pulses over a low D swell | 0.66 (8 s) |
-| spotted | `spot`, `disguise_blown` | `sting.spotted`: a clashing D5/D#5 pair over a sub drop, under 0.6 s | 0.90 (12 s) |
+| curious | `sight` | `sting.curious`: one soft tick (E6 and a click), like a pin dropping in the next room | 0.20 (3 s) |
+| suspicious | `notice` | `sting.suspicious`: a double tick rising a minor third (A5, C6) | 0.42 (6 s) |
+| alerting | `stage` (to: alerting) | `sting.alerting`: three tight pulses over a mid swell (440-490 Hz) | 0.66 (8 s) |
+| spotted | `spot`, `disguise_blown` | `sting.spotted`: the signature cue, never gated: a bright D6/D#6 stab bending down, 800-3000 Hz, under 0.5 s | 0.90 (12 s) |
 | caught | `caught` | `sting.caught`: the same clash, lower and sinking | 1.0 |
-| (relief) | `lost_sight` | `sting.lost`: one quiet falling note | none |
+| (eyes off) | `lost_sight` | `sting.lost`: one muted neutral tick; he may still be hunting | none |
+| (relief) | `state` to patrol/return from investigate, search, chase or detain, when no NPC still hunts or watches | `sting.relief`: a soft chest thump and an exhale | none |
 | civilian | `witness` | `sting.witness`: a sharp intake of air and a high note | none |
 
 **Never mask gameplay** (`rules.stingers`):
-- Only the highest stage across all observers plays.
-- At least 1.5 s between any two stingers. The same stage never repeats within 6 s. Spots within 5 s merge, as in scoring.
+- A stage below the highest one held across all observers does not play.
+- Each step up the ladder plays and cuts the lower sting still ringing. The 1.5 s gap only holds back a repeat or a step down; the same stage never repeats within 6 s.
+- `spotted` is never gated (`neverGate`): one cue per spot, deduped within 0.25 s.
 - Every stinger is under 0.7 s, except caught, which ends play anyway.
-- Tonal energy stays in 500 Hz to 2.6 kHz, above the footstep body (under 1 kHz) and below the tile clicks and tube whine, so steps and doors stay audible.
+- Energy stays in 400 Hz to 2.6 kHz, above the stinger bus's 300 Hz high-pass (fix round 3: alerting and body lost 9-10 dB to it before), so steps and doors stay audible.
 - Stingers duck only the music (-5 dB), never foley, sfx or ambience. The spot ducks ambience 4 dB for 1.5 s.
 - Stingers are panned to the observer, so they also tell the player where the eyes are.
 
@@ -124,17 +126,23 @@ The format is the same as `packs/audio/music/stealth.main.json`: D dorian, open 
 | night | always, fades under danger | Soft open-fifth pad, the loneliness |
 | glass | calm only, gone by 0.4 | One FM bell note per bar |
 | turn | curious (0.2) | Low swelling saw drone: a guard has turned |
-| clock | suspicious (0.42) | Office-clock tick in quarter notes; the motif of the level, speeding up with tempo |
-| pulse | alerting (0.66) | Heartbeat |
-| bass, hit | spotted (0.9) | Driving bass ostinato and a low hit |
+| motif | 0.25-0.4 | The level's own figure, grown from its room tone (fix round 3, SI-6): the Prologue's flickering tube (a buzzing saw figure), Open Plan's printer shuttle (accented clicks), Dead Hours' server fans (a pulsing whoosh with the rack hum's octave) |
+| pulse | alerting (0.66) | Heartbeat, with a mid tick for small speakers |
+| bass, hit | spotted (0.9) | Driving bass ostinato and a hit; each level has its own bass timbre and hit |
+
+The menu bed (`menu.night`) is its own piece: F lydian, 56 bpm, a soft pad and a sparse bell, 8-14 s rests, no tension layers.
+
+From tension 0.3 to 0.66 the music bus rises up to +6 dB and the ambience dips up to -6 dB (`tensionMix`), so the chase sits clearly above the room.
 
 ## Mix
 
-Bus levels in dB: ambience -14, music -16, foley -6, sfx -6, stinger -10, ui -10, with a soft compressor on the master.
+Bus levels in dB: ambience -14, music -16, foley -6, sfx -6, stinger -10, ui -10, voice -1, self -12. The master has +12 dB of makeup gain (`buses.master`, fix round 3) into a limiter (`limiter`: -3 dB threshold, ratio 20).
 
 Spatial values for positional sounds:
 - Reference distance 1.5 tiles, inverse rolloff, silent past 14 tiles, full pan at 8 tiles off-centre.
-- A source in another zone with no open door between is lowpassed to 800 Hz and played 8 dB quieter.
+- Walls use the sim's own hearing damping: a closed door dulls to 2 kHz, a wall to 1.2 kHz, two walls to 500 Hz, and every wall's worth is 6 dB quieter.
+- The room reverb send is taken after distance, the wall filter and the pan (fix round 3), so a far or walled sound's reverb is as far and as muffled as the sound.
+- Below the player on screen: up to -6 dB above 2.5 kHz. With headphones, HRTF keeps half the stereo pan on top.
 
 ## Engine: `@llmstealth/audio`
 
@@ -204,8 +212,9 @@ All barks stay wordless murmurs; the words live in bubbles and captions.
 | `lost_track` | `bark.losttrack` (falls, then lifts at the end) | [puzzled mutter] |
 | `hide_seen` | `bark.grunt` | [a knowing grunt] |
 | `caught` while the player is hidden | `cabinet.yank` at the player, `bark.grunt` 0.18 s later, the hidden muffle lifts, then the caught sting | [cabinet door yanked open] |
-| `radio_check` (asked of npc, not emitted yet) | `radio.checkin`: chirp, relaxed murmur through a handset band (highpass 450, lowpass 2.6 kHz), static | [radio: routine check-in] |
-| `guard_missing` | `radio.unanswered`: two calls with open static after each, then silence | [radio: calls twice, no answer] |
+| `radio_check` (npc emits it on every answered check-in) | control calls (`radio.call.control`), then the guard answers 1.15 s later in his own voice (`radio.checkin`, `.b` or `.c`, never the same twice in a row) | [radio: control calls] |
+| `radio_check` with `missed: true` (asked of npc, team/inbox/tech.md) | `radio.unanswered` at the downed guard: his radio calls twice, then silence | [radio: calls twice, no answer] |
+| `guard_missing` | `radio.unanswered` at the missing guard (unless his check-in was just heard), then the partner's `radio.report.missing` | [radio: reports a partner missing] |
 | `door_noticed` | `bark.door` (tongue click, low mutter) | [mutters at the open door] |
 | `report` | guard: `bark.report` (hurried radio murmur); civilian (`npcAsset` civilian.basic): `bark.report.civ` | [hurried radio report] |
 | `alarm_raised` | `bark.alarm` (radio key-up, urgent shout) | [shouts the alarm] |
@@ -220,3 +229,22 @@ Alarm tiers (`barkTiers`, from `alarm_level`): alert +1.5 semitones, rate x1.15,
 
 Named voices (`characterVoices`, by story character id through the listener's `characterOf`): low and slow for the veterans (Marrow -6, Kestle -5, Teague -6 and lazy), quick and high for the nervous (Pike +5 at rate 1.35, Lowell +4, Merrin +6), civilians higher still (Noor +7, Mags +6, Bell +4 and slow, Quill +8). Characters who share a level sit at least 4 semitones apart. Generic NPCs keep the 5 `voiceProfiles`. The drone, handler and player have no voice.
 
+
+## Fix round 3 (critic round 3, 2026-12-17)
+
+- **Detection ladder (S3-1, SI-8).** See the stinger rules above: every step up is heard, `spotted` never gated. Bot replays (24 runs per map): spots gated 18/19 to 0/24 (Prologue) and 13/14 to 0/20 (Dead Hours); catches with an alerting, spotted or startle cue in the 3 s before: 4/15 to 13/21 (Prologue; the other 8 are catches at tick 300 with no sighting at all) and 1/8 to 13/14 (Dead Hours).
+- **Startle (S3-2).** `ifCalm` now means "unaware or curious within `rules.barks.startleWindowSec` (1.5 s)", since the sim always passes through suspicious. 0 to 24 and 21 startles in the replays.
+- **Bark priority (S3-13).** `rules.barks.priorityByEvent`: caught 4, reactions 3, check-in and state 2, chatter 1. A higher bark cuts the guard's lower one instead of waiting (`door_noticed` over the investigate bark: 1 to 21 and 35 plays). The chase shout may wait 1.1 s behind a startle (`maxWaitSec` on the rule). The hidden catch's grunt has no cooldown.
+- **Thoughts (S3-14).** Sounds marked `thought` (bark.curious, bark.investigate, bark.standdown) are closed-mouth hums, never fitted to the bubble's words; the host reads the same flag for think bubbles.
+- **Relief (S3-12, SI-22).** `lost_sight` is a neutral tick; `sting.relief` only when a guard goes back to his route from investigate, search, chase or detain and no NPC is still hunting or above curious (`ifAllCalm`).
+- **Walls (S3-5, S3-6, S3-7, S3-8).** A walled guard step keeps a 200-600 Hz thud (`footsteps.guards.walled`) and dips the bed 6 dB within 6 tiles; `amb.air`'s rumble is 4 dB lower. Idle gain 0.32 to 0.6, the chair +20 dB, the sniff, cough and radio louder. `door.open` +8 dB with a 1-2 kHz handle and latch. `door.peek` is a 400-1200 Hz creak played unplaced (the player's own hand).
+- **Small speakers (S3-4, SI-19).** Every recipe keeps at least 30 % of its energy above 250 Hz at 48 kHz (a test renders each one): heart, relief, the caught drone, takedowns, body drops, doors, the player's steps, the music pulse and hit gained a 400-900 Hz knock or tick, with each recipe's peak held within 2 dB of before.
+- **Listen stance (SI-16).** `listen`: hold still 1 s (under 0.05 tiles of movement, read from the player's position) and the ambience dips 6 dB, the music 3 dB, and guard steps, idle sounds and barks come up 6 dB. Not while hidden or caught.
+- **Cabinet (S3-24, SI-7).** `rules.hidden.light`: the voice bus is lowpassed to 1.8 kHz while hidden, no gain cut. With the heart beating, the ambience dips up to 10 dB and the music up to 12 dB as the guard closes.
+- **Rooms (S3-16, SI-5).** New zone beds: `amb.lounge` (fridge cycle), `amb.restroom` (cistern hiss), `amb.lobby` (bright tall air), `amb.storage` (transformer whine). Point and zone ambience is now panned to its emitter.
+- **Captions (S3-20).** A sound caption only for a play that reaches the player at gain 0.05 or more (`captions.minGain`; a heavy wall filter halves it).
+- **Approach cue (SI-21, setting `approachCue`, off by default).** An unseen guard (walls or a closed door between) closing at 0.3 tiles/s or faster within 6 tiles plays `cue.approach` (two soft rising notes on the music bus), every 2.2 s at the edge down to 0.7 s close in.
+- **Pile-ups (S3-22).** `radio_call` waits for `bark.chase` to end.
+- **Preview (S3-17).** `preview.html` has a "Scenes: the game's own engine" panel running the bundled game engine (`node embed.mjs` after `tsc -b`): a guard past in the room and behind a wall, idle guards, doors and the peek, fitted speech and thought hums per character voice, the detection ladder to a catch, the cabinet with a guard closing in, the listen stance, the radio cycle, the approach cue, and each level's score with a tension slider. The older panels keep the page's own port, now with the same master makeup and limiter.
+
+Deferred as proposals (size M or L): sound round corners through open doors (SI-2), a faint ripple at the wall for walled steps (SI-3, UX/art), per-guard boot kits (SI-1), per-door voices (S3-26), a prosody bank and idle humming (SI-9), the cabinet's close layer bypassing the muffle (SI-13), directional captions (SI-14), HRTF on loops (S3-15 rest), a "low" quality mode with mono reverbs and 16 voices (S3-23, SI-20), office-world UI cues (SI-18; the +12 dB master already lifts them to about -30 dBFS).

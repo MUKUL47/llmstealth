@@ -60,9 +60,13 @@ const entities = [
   A("door.basic", 6, 8, 90, "door-electrical"),
   A("door.basic", 3, 11, 0, "door-landing-electrical"),
   A("door.basic", 8, 8, 90, "door-server-w"),
-  A("door.basic", 24, 8, 90, "door-server-e"),
-  A("door.basic", 21, 2, 0, "door-ops"),
-  A("door.basic", 21, 6, 0, "door-ops-server"),
+  // Also night-locked (critic round 3 soak): with it open the sprint left by the east ring before Pike's run to the
+  // service door landed (reckless 60%). The way out is the tape library and the south or east ring.
+  A("door.basic", 24, 8, 90, "door-server-e", { "lockable.locked": true, "lockable.hint": "Server hall (night lock)" }),
+  // Night lock (critic round 3 L3-1): the ops room's north door is locked, so the ops room is a dead-end vantage and
+  // hide, not a tube to the exit. Its hall door stands open for Marrow's printer run.
+  A("door.basic", 21, 2, 0, "door-ops", { "lockable.locked": true, "lockable.hint": "Ops room (night lock)" }),
+  A("door.basic", 21, 6, 0, "door-ops-server", open),
   A("door.basic", 19, 11, 0, "door-tape-server"),
   A("door.basic", 8, 13, 90, "door-ups", open),
   A("door.basic", 15, 13, 90, "door-ups-tape", open),
@@ -80,7 +84,8 @@ const entities = [
   A("cabinet.hide", 5, 7, 0, "cabinet-electrical"),
   A("light.switch", 4, 8, 0, "switch-electrical", { "switch.group": "electrical" }),
   // lockers
-  A("cabinet.hide", 0, 0, 0, "cabinet-locker-1"), A("cabinet.hide", 1, 0, 0, "cabinet-locker-2"),
+  // Hiding is rare (LI-10): four cabinets, one per decision point (electrical, ops, tape library, tech office).
+  A("shelf.basic", 0, 0, 0),
   A("shelf.basic", 3, 0, 0),
   A("sofa.basic", 1, 3, 0),
   A("table", 2, 5, 0),
@@ -91,12 +96,13 @@ const entities = [
   // server hall: rack rows are the tall cover; the log sits at the end of row A, in sight of the ops glass
   ...[10, 11, 12, 13, 14, 15, 16].map((x) => rack(x, 3)),
   ...[10, 11, 12, 13, 14, 15].map((x) => rack(x, 5)),
-  ...[10, 11, 12, 13].map((x) => rack(x, 9)),
+  // Row C misses the rack at x 13: a one-tile keyhole on the aisle from the tape-library glass (LI-11).
+  ...[10, 11, 12].map((x) => rack(x, 9)),
   ...[16, 17, 18, 19, 20, 21].map((x) => rack(x, 9)),
-  A("cabinet.hide", 8, 2, 0, "cabinet-server"),
+  A("crate.small", 8, 2, 0),
   // Cover island (L17): a short cold-aisle pod splits the main aisle's long sightline.
   rack(13, 7), rack(14, 7),
-  A("cabinet.hide", 23, 10, 0, "cabinet-hall-e"),
+  A("crate.small", 23, 10, 0),
   A("document.basic", 17, 3, 0, "access-log", { "pickup.item": "access-log" }),
   A("light.switch", 20, 10, 0, "switch-server", { "switch.group": "server" }),
   // ops: glass overlook onto the hall
@@ -109,7 +115,8 @@ const entities = [
   A("light.switch", 22, 3, 0, "switch-ops", { "switch.group": "ops" }),
   // UPS room: battery cabinets either side of one walkway
   ...[10, 11, 12].flatMap((x) => [rack(x, 12), rack(x, 14)]),
-  A("cabinet.hide", 8, 11, 0, "cabinet-ups"),
+  // The quiet opening (LI-13): the UPS door stands open with a can on its threshold.
+  A("pickup.can", 8, 12, 0, "can-ups"),
   // Opportunity (note-breaker): breaker B3 feeds the UPS room and the server wing; it resets itself after 30 s and the
   // crew check the electrical box first (sidecar fuseBoxes).
   A("note.readable", 14, 11, 0, "breaker-ups"),
@@ -158,10 +165,12 @@ const entities = [
   lamp("lamp-restroom", 27, 14, 700, "light.lounge", 75),
 ];
 
-// Pike loops the ring (about 31 s), Marrow ping-pongs the hall's main aisle (about 25 s): mismatched on purpose.
+// Pike loops the ring (about 31 s). Marrow loops the hall twice: the first lap as before, the second with a printer run
+// (LI-7): he stands 6 s at the ops printer, back to the hall, the one long readable window of his rhythm.
+const marrowLap = [wp(9, 7), wp(9, 4), wp(17, 4, 60, 0), wp(17, 7), wp(21, 7, 80, 180)];
 const routes = [
   { id: "r-pike", mode: "loop", waypoints: [wp(7, 1), wp(24, 1), wp(24, 9, 30, 0), wp(24, 16), wp(7, 16), wp(7, 9, 50, 270)] },
-  { id: "r-marrow", mode: "loop", waypoints: [wp(9, 7), wp(9, 4), wp(17, 4, 60, 0), wp(17, 7), wp(21, 7, 80, 180)] },
+  { id: "r-marrow", mode: "loop", waypoints: [...marrowLap, wp(9, 7), wp(9, 4), wp(17, 4, 60, 0), wp(17, 7), wp(21, 7), wp(22, 2, 120, 0), wp(21, 7, 40, 180)] },
 ];
 
 const r = buildMap({

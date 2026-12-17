@@ -215,7 +215,7 @@ export class AudioDirector {
       this.npcStage.set(who, p.to);
     }
     if (e.type === "state" && typeof p.npc === "number" && typeof p.to === "string") this.npcBehav.set(p.npc, p.to);
-    const allCalm = ![...this.npcBehav.values()].some((st) => HUNTING.has(st));
+    const allCalm = ![...this.npcBehav.values()].some((st) => HUNTING.has(st)) && ![...this.npcStage.values()].some((st) => !CALM_STAGES.has(st));
     const ctx = { playerId: this.listener.playerId?.(), assetOf: this.listener.assetOf?.bind(this.listener), hidden: this.hidden, calm, allCalm };
 
     this.learnNpcs(p, ctx.playerId);
@@ -422,7 +422,7 @@ export class AudioDirector {
       if (wait > 0) {
         // A reaction (the door he just found) cuts his routine line instead of queuing behind it.
         if (prio > prev!.prio) cut = prev!.voice;
-        else if (prev!.sound === rule.play || wait > B.maxWaitSec) return "cooldown";
+        else if (prev!.sound === rule.play || wait > (rule.maxWaitSec ?? B.maxWaitSec)) return "cooldown";
         else delay += wait;
       }
     }

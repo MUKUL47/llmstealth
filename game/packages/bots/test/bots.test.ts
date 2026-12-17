@@ -75,7 +75,8 @@ describe("bot player", () => {
       { x: 1, y: 5, w: 3, h: 3 },
       { x: 5, y: 5, w: 10, h: 3 },
     ];
-    const route = { id: "r", mode: "pingpong", waypoints: [{ floor: 0, at: { x: 8, y: 4 }, pause: 80, face: 180 }, { floor: 0, at: { x: 14, y: 4 }, pause: 30, face: 0 }] };
+    // Pause 120 (was 80): at walk 36 the ghost reached the corner after the shorter look was already over.
+    const route = { id: "r", mode: "pingpong", waypoints: [{ floor: 0, at: { x: 8, y: 4 }, pause: 120, face: 180 }, { floor: 0, at: { x: 14, y: 4 }, pause: 30, face: 0 }] };
     const raw = room(
       [
         { asset: "stairs.basic", at: { x: 6, y: 1 }, rot: 0, id: "exit-stair" },

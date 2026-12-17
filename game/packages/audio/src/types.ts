@@ -70,6 +70,8 @@ export interface Rule {
   ifAllCalm?: boolean;
   // One of these sounds instead of `play`, never the same one twice in a row (check-in variants).
   variants?: string[];
+  // A bark held back by the guard's last bark waits up to this long (default rules.barks.maxWaitSec).
+  maxWaitSec?: number;
   // Extra cues played with this rule, each with its own gate (a guard's startle under the alerting stinger).
   also?: Rule[];
 }

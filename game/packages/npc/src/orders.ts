@@ -12,7 +12,7 @@ export interface OrderPoint {
   y: number;
 }
 export type OrderTask =
-  | { kind: "post"; x: number; y: number; face: OrderPoint }
+  | { kind: "post"; x: number; y: number; face: OrderPoint; hurry?: boolean }
   | { kind: "hold"; x: number; y: number }
   | { kind: "sweep"; room: string; points: OrderPoint[] }
   | { kind: "restore"; target: EntityId; x: number; y: number }
@@ -48,10 +48,12 @@ export const npcOrderPort: NpcOrderPort = {
     const pts: number[] = [];
     const ids: number[] = [];
     let face = 0;
+    delete b.orderHurry;
     switch (task.kind) {
       case "post":
         pts.push(task.x, task.y);
         face = headingOf(task.face.x - task.x, task.face.y - task.y);
+        if (task.hurry) b.orderHurry = true;
         break;
       case "hold":
         pts.push(task.x, task.y);
@@ -115,6 +117,7 @@ function clearOrder(b: Brain): void {
   b.orderIds = [];
   b.orderFace = 0;
   b.orderStep = 0;
+  delete b.orderHurry;
 }
 
 export function interruptOrder(b: Brain): void {
@@ -136,6 +139,12 @@ export function startOrder(c: Ctx, e: EntityId, b: Brain): void {
 const tileOf = (b: Brain): Tile => tileOfUnits(b.orderPts[2 * b.orderStep]!, b.orderPts[2 * b.orderStep + 1]!);
 
 export function orderGoal(c: Ctx, e: EntityId, b: Brain, here: Tile): Tile | undefined {
+  if (b.orderStatus === "working" && b.order === "restore" && 2 * b.orderStep >= b.orderPts.length) {
+    const target = b.orderIds[b.orderIds.length - 1]!;
+    if (c.world.isAlive(target)) c.bus.emit(NPC_EVENTS.use, { npc: e, target, verb: c.world.has(target, Switch) ? "switch" : "restore", tick: c.tick } satisfies NpcUseEvent);
+    b.orderStatus = "done";
+    return undefined;
+  }
   if (b.orderStatus !== "working" || 2 * b.orderStep >= b.orderPts.length) return undefined;
   const t = c.world.get(e, Transform)!;
   const at = tileOf(b);
@@ -184,9 +193,11 @@ export function orderArrive(c: Ctx, e: EntityId, b: Brain, m: Mover): void {
         b.orderStatus = "interrupted";
         return;
       }
-      const verb = c.world.has(target, Switch) ? "switch" : "restore";
-      c.bus.emit(NPC_EVENTS.use, { npc: e, target, verb, tick: c.tick } satisfies NpcUseEvent);
-      b.orderStatus = "done";
+      // Rewiring takes time at the box (distractions.json power_cut reset.ticks); orderGoal fixes it once the hold ends.
+      b.orderStep++;
+      b.hold = c.world.has(target, Switch) ? 0 : Math.max(0, c.env.stimuli?.["power_cut"]?.reset.ticks ?? 0);
+      b.sweep = false;
+      b.holdHeading = headingOf(tileToUnits(tt.x) - tileToUnits(t.x), tileToUnits(tt.y) - tileToUnits(t.y));
       return;
     }
     case "check": {

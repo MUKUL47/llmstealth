@@ -157,9 +157,11 @@ describe("gaits against a walking guard (F3a)", () => {
     expect(s.heard).toEqual([]);
   });
 
-  it("at the takedown reach a walk on tile and a sneak on any surface are not heard", () => {
+  // Critic round 3 G3-5: stalking into reach is a sneak's job; a walk on a hard floor is heard there, on carpet not.
+  it("at the takedown reach a walk on tile is heard, a walk on carpet and a sneak on any surface are not", () => {
     const reach = DEFAULT_COMBAT_CONFIG.takedown.reach;
-    expect(h.sources["footstep.walk"]!.radius).toBeLessThan(reach);
+    expect(h.sources["footstep.walk"]!.radius).toBeGreaterThan(reach);
+    expect(Math.trunc((h.sources["footstep.walk"]!.radius * h.surfaces!.factor.carpet!) / 1000)).toBeLessThan(reach);
     for (const surface of Object.keys(h.surfaces!.factor)) {
       expect(Math.trunc((h.sources["footstep.sneak"]!.radius * h.surfaces!.factor[surface]!) / 1000)).toBeLessThan(reach);
     }

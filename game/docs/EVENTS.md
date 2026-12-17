@@ -25,7 +25,7 @@ enum, entities, strings; `?` marks an optional field.
 | `kill` | 1 | `actor`: entity, `target`: entity, `source`: subdue / kill / shot, `x`: int (units), `y`: int (units), `role`: string (the target's role kind, "" when none), `tick`: int (sim tick) | combat.basic | missions.basic | A character was killed (by anyone). |
 | `knocked_out` | 1 | `actor`: entity, `target`: entity, `source`: subdue / kill / shot, `x`: int (units), `y`: int (units), `role`: string (the target's role kind, "" when none), `tick`: int (sim tick) | combat.basic | missions.basic | A character was knocked out (by anyone). |
 | `shot` | 1 | `actor`: entity, `target`: entity (0 on a miss), `hit`: bool, `lethal`: bool, `weapon`: string, `tick`: int (sim tick) | combat.basic | none yet | A shot was fired. |
-| `takedown` | 1 | `actor`: entity, `target`: entity, `kind`: subdue / kill, `x`: int (units), `y`: int (units), `role`: string (the target's role kind, "" when none), `tick`: int (sim tick) | combat.basic | missions.basic, npc.guards | A takedown finished. |
+| `takedown` | 1 | `actor`: entity, `target`: entity, `kind`: subdue / kill, `x`: int (units), `y`: int (units), `role`: string (the target's role kind, "" when none), `reflex?`: bool (landed in the guard's reaction beat: costs the ghost star and half an alarm step), `tick`: int (sim tick) | combat.basic | missions.basic, npc.guards | A takedown finished. |
 | `woke` | 1 | `target`: entity, `tick`: int (sim tick) | combat.basic | none yet | A knocked-out character woke up. |
 
 ## debug
@@ -47,6 +47,7 @@ enum, entities, strings; `?` marks an optional field.
 
 | Event | v | Payload | Producers | Consumers | Description |
 |---|---|---|---|---|---|
+| `alarm_nudge` | 1 | `cause`: notices / reflex, `actor`: entity, `tick`: int (sim tick) | npc.guards | rules.facility | Half an alarm step: every second notice, or a take-down in a guard's reaction beat. |
 | `alarm_raised` | 1 | `npc`: entity, `camera`: entity (0 when not from a camera), `x`: int (units), `y`: int (units), `tick`: int (sim tick), `lockdown?`: bool (captain or operator straight to lockdown) | npc.guards | missions.basic, npc.guards, rules.facility | An NPC raised the alarm; an input to the facility alarm level. |
 | `body_found` | 1 | `npc`: entity, `body`: entity, `x`: int (units), `y`: int (units), `tick`: int (sim tick) | npc.guards | director.core, missions.basic, rules.facility | A guard found a body. |
 | `camera_call` | 1 | `camera`: entity, `operator`: entity, `x`: int (units), `y`: int (units), `tick`: int (sim tick) | npc.guards | none yet | A camera spot sent to its operator. |
@@ -55,11 +56,13 @@ enum, entities, strings; `?` marks an optional field.
 | `director_skipped` | 1 | `trigger`: body_found / guard_missing / power_out / door_left_open / disguise_suspected, `cause`: string, `why`: string, `tick`: int (sim tick) | director.core | none yet | A trigger got no call: duplicate cause, queue full, stale, resolved, or the mission is over. |
 | `door_noticed` | 1 | `npc`: entity, `door`: entity, `tick`: int (sim tick) | npc.guards | director.core | A guard on its route noticed a door left open that should be closed. |
 | `door_request` | 1 | `npc`: entity, `door`: entity, `tick`: int (sim tick) | npc.guards | rules.world | An NPC asks to pass a closed door; world rules open it if allowed. |
+| `exit_post` | 1 | `npc`: entity, `x`: int (units), `y`: int (units), `tick`: int (sim tick) | npc.guards | none yet | A guard was sent to hold the exit nearest the player (x, y is his post). |
 | `guard_missing` | 1 | `npc`: entity, `missing`: entity, `x`: int, `y`: int, `tick`: int (sim tick) | npc.guards | director.core, rules.facility | A guard noticed a partner missing past the expected time; x, y is the partner's last route point. |
 | `item_pocketed` | 1 | `npc`: entity, `entity`: entity, `item`: string, `tick`: int | distractions.basic | none yet | An NPC picked up a landed throwable. |
+| `noticed` | 1 | `npc`: entity, `target`: entity, `count`: int (notices so far, this one included), `tick`: int (sim tick) | npc.guards | none yet | A guard, captain or camera noticed the player (one per observer per 100 ticks); count is the run total. |
 | `npc_use` | 1 | `npc`: entity, `target`: entity, `verb`: string, `tick`: int (sim tick) | npc.guards | distractions.basic, rules.world | An NPC uses a target as if interacting (relight a switch, close a door). |
 | `radio_call` | 1 | `npc`: entity, `x`: int (units), `y`: int (units), `to`: entities, `tick`: int (sim tick) | npc.guards | none yet | A guard radios others to a point. |
-| `radio_check` | 1 | `npc`: entity, `x`: int (units), `y`: int (units), `tick`: int (sim tick) | npc.guards | none yet | A guard answered his routine radio check-in (audio: the radio blip at his position). |
+| `radio_check` | 1 | `npc`: entity, `x`: int (units), `y`: int (units), `missed?`: bool (the guard is down: his radio calls unanswered at the body), `tick`: int (sim tick) | npc.guards | none yet | Control called a guard in the roll call: he answered (radio blip at his position), or with missed he is down (unanswered radio at the body). |
 | `report` | 1 | `npc`: entity, `to`: entity, `x`: int (units), `y`: int (units), `tick`: int (sim tick) | npc.guards | npc.guards | A civilian reports to a guard, who investigates x, y. |
 | `state` | 1 | `npc`: entity, `from`: string, `to`: string, `tick`: int (sim tick) | npc.guards | none yet | An NPC changed behaviour state (guard, civilian or drone states). |
 
@@ -111,6 +114,8 @@ enum, entities, strings; `?` marks an optional field.
 | `sight` | 1 | `observer`: entity, `target`: entity, `tick`: int (sim tick) | senses.vision | npc.guards | First tick an observer's meter fills after being empty. |
 | `spot` | 1 | `observer`: entity, `target`: entity, `x`: int (units), `y`: int (units), `tick`: int (sim tick) | senses.vision | missions.basic, npc.guards, rules.facility | Meter full on a spot-kind observer, target not disguised. |
 | `stage` | 1 | `observer`: entity, `target`: entity, `from`: unaware / curious / suspicious / alerting / spotted, `to`: unaware / curious / suspicious / alerting / spotted, `tick`: int (sim tick) | senses.vision | none yet | An observer's meter moved into another detection stage, up or down (audio's alerting stinger). |
+| `suspect` | 1 | `observer`: entity, `target`: entity, `x`: int (units), `y`: int (units), `tick`: int (sim tick) | senses.vision | none yet | Where this observer thinks the target is after losing track (the HUD's last-known ghost). |
+| `suspect_clear` | 1 | `observer`: entity, `target`: entity, `tick`: int (sim tick) | senses.vision | none yet | The observer saw the target again or its meter emptied: drop its last-known ghost. |
 | `witness` | 1 | `observer`: entity, `target`: entity, `x`: int (units), `y`: int (units), `tick`: int (sim tick) | senses.vision | missions.basic, npc.guards | Meter full on a civilian observer. |
 
 ## stimulus

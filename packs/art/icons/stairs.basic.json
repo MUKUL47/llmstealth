@@ -1,19 +1,169 @@
 {
-  "id": "stairs.basic", "label": "Stairs", "category": "structure", "tags": ["stairs", "floor-change", "interactive"],
-  "size": [2, 3],
-  "prims": [
-    { "t": "rect", "x": -1, "y": -1.5, "w": 2, "h": 3, "r": 0.04, "fill": "mass", "stroke": "exit", "lw": "thin", "glow": "interactive" },
-    { "t": "rect", "x": -0.92, "y": -1.38, "w": 1.84, "h": 0.36, "fill": "exit.tread", "a": 0.16 },
-    { "t": "rect", "x": -0.92, "y": -0.88, "w": 1.84, "h": 0.36, "fill": "exit.tread", "a": 0.22 },
-    { "t": "rect", "x": -0.92, "y": -0.38, "w": 1.84, "h": 0.36, "fill": "exit.tread", "a": 0.28 },
-    { "t": "rect", "x": -0.92, "y": 0.12, "w": 1.84, "h": 0.36, "fill": "exit.tread", "a": 0.34 },
-    { "t": "rect", "x": -0.92, "y": 0.62, "w": 1.84, "h": 0.36, "fill": "exit.tread", "a": 0.4 },
-    { "t": "rect", "x": -0.92, "y": 1.12, "w": 1.84, "h": 0.28, "fill": "exit.tread", "a": 0.46 },
-    { "t": "line", "x1": -0.92, "y1": -1.02, "x2": 0.92, "y2": -1.02, "stroke": "exit.tread", "lw": "hair", "a": 0.7 },
-    { "t": "line", "x1": -0.92, "y1": -0.52, "x2": 0.92, "y2": -0.52, "stroke": "exit.tread", "lw": "hair", "a": 0.7 },
-    { "t": "line", "x1": -0.92, "y1": -0.02, "x2": 0.92, "y2": -0.02, "stroke": "exit.tread", "lw": "hair", "a": 0.7 },
-    { "t": "line", "x1": -0.92, "y1": 0.48, "x2": 0.92, "y2": 0.48, "stroke": "exit.tread", "lw": "hair", "a": 0.7 },
-    { "t": "line", "x1": -0.92, "y1": 0.98, "x2": 0.92, "y2": 0.98, "stroke": "exit.tread", "lw": "hair", "a": 0.7 },
-    { "t": "poly", "pts": [[0, -0.95], [-0.32, -0.45], [-0.12, -0.45], [-0.12, 0.55], [0.12, 0.55], [0.12, -0.45], [0.32, -0.45]], "fill": "exit", "stroke": "mass", "lw": "hair", "a": 0.95 }
-  ]
+ "id": "stairs.basic",
+ "label": "Stairs",
+ "category": "structure",
+ "tags": [
+  "stairs",
+  "floor-change",
+  "interactive"
+ ],
+ "size": [
+  2,
+  3
+ ],
+ "prims": [
+  {
+   "t": "rect",
+   "x": -1,
+   "y": -1.5,
+   "w": 2,
+   "h": 3,
+   "r": 0.04,
+   "fill": "mass",
+   "stroke": "exit",
+   "lw": "normal",
+   "glow": "interactive"
+  },
+  {
+   "t": "rect",
+   "x": -0.92,
+   "y": -1.38,
+   "w": 1.84,
+   "h": 0.36,
+   "fill": "exit.tread",
+   "a": 0.85
+  },
+  {
+   "t": "rect",
+   "x": -0.92,
+   "y": -0.88,
+   "w": 1.84,
+   "h": 0.36,
+   "fill": "exit.tread",
+   "a": 0.72
+  },
+  {
+   "t": "rect",
+   "x": -0.92,
+   "y": -0.38,
+   "w": 1.84,
+   "h": 0.36,
+   "fill": "exit.tread",
+   "a": 0.6
+  },
+  {
+   "t": "rect",
+   "x": -0.92,
+   "y": 0.12,
+   "w": 1.84,
+   "h": 0.36,
+   "fill": "exit.tread",
+   "a": 0.5
+  },
+  {
+   "t": "rect",
+   "x": -0.92,
+   "y": 0.62,
+   "w": 1.84,
+   "h": 0.36,
+   "fill": "exit.tread",
+   "a": 0.4
+  },
+  {
+   "t": "rect",
+   "x": -0.92,
+   "y": 1.12,
+   "w": 1.84,
+   "h": 0.28,
+   "fill": "exit.tread",
+   "a": 0.32
+  },
+  {
+   "t": "line",
+   "x1": -0.92,
+   "y1": -1.02,
+   "x2": 0.92,
+   "y2": -1.02,
+   "stroke": "exit.tread",
+   "lw": "hair",
+   "a": 0.7
+  },
+  {
+   "t": "line",
+   "x1": -0.92,
+   "y1": -0.52,
+   "x2": 0.92,
+   "y2": -0.52,
+   "stroke": "exit.tread",
+   "lw": "hair",
+   "a": 0.7
+  },
+  {
+   "t": "line",
+   "x1": -0.92,
+   "y1": -0.02,
+   "x2": 0.92,
+   "y2": -0.02,
+   "stroke": "exit.tread",
+   "lw": "hair",
+   "a": 0.7
+  },
+  {
+   "t": "line",
+   "x1": -0.92,
+   "y1": 0.48,
+   "x2": 0.92,
+   "y2": 0.48,
+   "stroke": "exit.tread",
+   "lw": "hair",
+   "a": 0.7
+  },
+  {
+   "t": "line",
+   "x1": -0.92,
+   "y1": 0.98,
+   "x2": 0.92,
+   "y2": 0.98,
+   "stroke": "exit.tread",
+   "lw": "hair",
+   "a": 0.7
+  },
+  {
+   "t": "poly",
+   "pts": [
+    [
+     0,
+     -0.95
+    ],
+    [
+     -0.32,
+     -0.45
+    ],
+    [
+     -0.12,
+     -0.45
+    ],
+    [
+     -0.12,
+     0.55
+    ],
+    [
+     0.12,
+     0.55
+    ],
+    [
+     0.12,
+     -0.45
+    ],
+    [
+     0.32,
+     -0.45
+    ]
+   ],
+   "fill": "exit",
+   "stroke": "mass",
+   "lw": "hair",
+   "a": 0.95
+  }
+ ]
 }

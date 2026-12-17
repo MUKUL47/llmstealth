@@ -215,11 +215,19 @@ function paintAccents(g: CanvasRenderingContext2D, geo: FloorGeometry, tokens: A
       const rh = Math.min(3, h * 0.45);
       const rx = (x + w / 2 - rw / 2) * TP;
       const ry = (y + h / 2 - rh / 2) * TP;
+      // Critic A3-12: a woven rug in a cool tone with a border stripe and no outline, so it never reads as a lamp pool
+      // or a table: weft rows across, a warp every fifth row, then a band inset from the edge.
       g.fillStyle = rgbaOf(C[A.rug], A.rugAlpha);
       g.fillRect(rx, ry, rw * TP, rh * TP);
-      g.strokeStyle = rgbaOf(C[A.rugEdge], A.rugEdgeAlpha);
-      g.lineWidth = 2;
-      g.strokeRect(rx + 0.12 * TP, ry + 0.12 * TP, (rw - 0.24) * TP, (rh - 0.24) * TP);
+      g.fillStyle = rgbaOf(C[A.rugEdge], A.rugAlpha * 0.35);
+      for (let k = 0; k * 4 < rh * TP; k++) if (k % 5 !== 0) g.fillRect(rx, ry + k * 4, rw * TP, 1);
+      g.fillStyle = rgbaOf(C[A.rugEdge], A.rugEdgeAlpha);
+      const b = 0.16 * TP;
+      const bw = 0.07 * TP;
+      g.fillRect(rx + b, ry + b, rw * TP - 2 * b, bw);
+      g.fillRect(rx + b, ry + rh * TP - b - bw, rw * TP - 2 * b, bw);
+      g.fillRect(rx + b, ry + b, bw, rh * TP - 2 * b);
+      g.fillRect(rx + rw * TP - b - bw, ry + b, bw, rh * TP - 2 * b);
     } else if (a.kind === "server") {
       const hz = w >= h;
       const sx = hz ? x + 0.5 : x + w / 2 - 0.5;

@@ -58,6 +58,8 @@ export interface EntityView {
   carrier?: { x: number; y: number; rot: number };
   // A knocked-out character: the share of its knockout time still left, 1 just down, 0 waking.
   wake?: number;
+  // A takedown under way (render only): the player holds `target`, u 0..1 of the hold.
+  hold?: { target: EntityId; u: number };
 }
 
 // A thrown item in flight (distractions Projectile): from x0, y0 to x1, y1 in tiles, u 0..1 of its flight.
@@ -114,6 +116,9 @@ export interface WorldView {
   readonly peek?: readonly PeekView[];
   // Thrown items in the air; a throw that drops out of the list has landed (puff at x1, y1).
   readonly throws?: readonly ThrowView[];
+  // Torches of guards the player cannot see (tiles, degrees): never drawn themselves, only as light moving in the gap
+  // under a closed door between them and the player.
+  readonly torches?: readonly { x: number; y: number; rot: number; floor: number }[];
 }
 
 // A module's extra drawing (cones, noise rings, debug paths) in one of the art pack's layers. Api is renderer-specific:
@@ -139,6 +144,8 @@ export interface Frame {
   // The caught beat (tokens.fx.caught): where the player was caught, tiles, and seconds since. The host freezes the
   // sim for freezeS itself; the renderer draws the iris closing on that point, then the word.
   caught?: { x: number; y: number; age: number };
+  // Photo mode: the world only, no detection arcs, meters, pings or vignette.
+  photo?: boolean;
 }
 
 export interface Pick {

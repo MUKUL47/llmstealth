@@ -441,7 +441,6 @@
      "id": "door-manager-side",
      "overrides": {
       "lockable.locked": true,
-      "lockable.stuck": true,
       "lockable.hint": "Side door (sticks)"
      }
     },

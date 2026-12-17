@@ -147,6 +147,9 @@
   --c-exit-tread: #8fd6a4;
   --c-mass-hatch: #2a3242;
   --c-mass: #171c26;
+  --c-char-brim: #e6ebf2;
+  --c-cone-civilian: #a59cbf;
+  --c-torch: #fff3d6;
   --line-hair: 0.02;
   --line-thin: 0.035;
   --line-normal: 0.05;
@@ -187,8 +190,8 @@
   --light-ambient: 186 192 214;
   --light-maskTint: 255 248 236;
   --light-wash: 0.26;
-  --light-desat: 0.55;
-  --light-desatTo: 236 226 206;
+  --light-desat: 0.72;
+  --light-desatTo: 232 228 218;
   --light-bands-dark: 0.15;
   --light-bands-lit: 0.4;
   --light-lightmapPxPerTile: 32;
@@ -347,8 +350,8 @@
   --floors-trim-inset: 0.0625;
   --floors-trim-alpha: 0.9;
   --floors-trim-lineAlpha: 0.5;
-  --floors-accent-rugAlpha: 0.35;
-  --floors-accent-rugEdgeAlpha: 0.5;
+  --floors-accent-rugAlpha: 0.3;
+  --floors-accent-rugEdgeAlpha: 0.32;
   --floors-accent-aisleAlpha: 0.07;
   --floors-accent-aisleEdgeAlpha: 0.25;
   --emissive-monitorAlpha: 0.75;

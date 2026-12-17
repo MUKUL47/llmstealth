@@ -71,7 +71,17 @@ function holdTarget(world: World, target: EntityId): void {
 
 // How a take-down on this target would land right now, or undefined when it cannot. "hiding" and "doorway" are the
 // ambushes: no facing, a short hold.
-export type TakedownMode = "behind" | "hiding" | "doorway";
+// "reflex" is a strike on a guard frozen in his reaction beat after spotting this actor (critic round 3 GI-2): any
+// facing, the short hold, and it costs the ghost star and half an alarm step (missions and npc read `reflex`).
+export type TakedownMode = "behind" | "hiding" | "doorway" | "reflex";
+
+// Read by id so combat never imports npc: the target's brain is in the reaction beat of a chase on this actor.
+function inReactionBeat(world: World, actor: EntityId, target: EntityId): boolean {
+  const bt = world.componentType("brain");
+  if (!bt || !world.has(target, bt)) return false;
+  const b = world.get(target, bt) as { state?: unknown; react?: unknown; target?: unknown };
+  return b.state === "chase" && b.target === actor && typeof b.react === "number" && world.tick < b.react;
+}
 
 // Read by id so combat never imports world-rules: where a hidden actor stood before hiding, which is where it strikes
 // from.
@@ -121,7 +131,8 @@ export function takedownMode(world: World, actor: EntityId, target: EntityId, c:
   if (hiddenOf(world, actor)) return "hiding";
   const arc = sees(world, target, actor) ? c.takedown.behindCos : Math.min(c.takedown.behindCos, c.takedown.unseenCos);
   if (behindOf(world, actor, target, arc)) return "behind";
-  return atDoorway(world, actor, target, c) ? "doorway" : undefined;
+  if (atDoorway(world, actor, target, c)) return "doorway";
+  return inReactionBeat(world, actor, target) ? "reflex" : undefined;
 }
 
 // The player sends no target: the nearest character in front that can be taken down; failing that, the nearest an
@@ -136,7 +147,7 @@ export function findTakedown(world: World, actor: EntityId, c: CombatConfig): { 
   let bestD = 0;
   for (const e of world.query(Health, Transform)) {
     const mode = takedownMode(world, actor, e, c);
-    if (mode !== "hiding" && mode !== "doorway") continue;
+    if (mode !== "hiding" && mode !== "doorway" && mode !== "reflex") continue;
     const p = posOf(world, e)!;
     const d2 = (p.x - a.x) * (p.x - a.x) + (p.y - a.y) * (p.y - a.y);
     if (!best || d2 < bestD) {
@@ -161,6 +172,7 @@ function takedownTarget(world: World, actor: EntityId, args: TargetArgs, c: Comb
 }
 
 export const AMBUSH_VERB = "ambush";
+export const REFLEX_VERB = "reflex";
 
 export function takedownTicks(kind: TakedownKindId, ambush: boolean, c: CombatConfig): number {
   if (!ambush) return c.takedown[kind].holdTicks;
@@ -187,7 +199,7 @@ export function takedownAction(kind: TakedownKindId, c: CombatConfig): Action<Ta
   return {
     id: COMBAT_ACTIONS[kind],
     // slot.verb is the kind, or "ambush" for a strike from hiding or a doorway.
-    duration: (slot) => takedownTicks(kind, slot.verb === AMBUSH_VERB, c),
+    duration: (slot) => takedownTicks(kind, slot.verb === AMBUSH_VERB || slot.verb === REFLEX_VERB, c),
     interruptible: true,
     parse: parseTarget,
     canStart(world, actor, args) {
@@ -199,7 +211,7 @@ export function takedownAction(kind: TakedownKindId, c: CombatConfig): Action<Ta
       const w = ctx.world;
       const found = takedownTarget(w, actor, args, c) as { target: EntityId; mode: TakedownMode };
       slot.target = found.target;
-      slot.verb = found.mode === "behind" ? kind : AMBUSH_VERB;
+      slot.verb = found.mode === "behind" ? kind : found.mode === "reflex" ? REFLEX_VERB : AMBUSH_VERB;
       stopMover(w, actor);
       if (c.takedown.grab && !w.has(slot.target, Grabbed)) {
         w.add(slot.target, Grabbed, { by: actor, rot: w.get(slot.target, Transform)?.rot ?? 0, heading: w.get(slot.target, Mover)?.heading ?? 0 });
@@ -214,7 +226,7 @@ export function takedownAction(kind: TakedownKindId, c: CombatConfig): Action<Ta
       const a = attackPoint(w, actor);
       const p = posOf(w, t);
       if (!alive(w, t) || !a || !p || a.floor !== p.floor || !within(a, p, c.takedown.reach) || reachBlocked(w, a.floor, a, p, [t])) return "failed";
-      if (c.takedown.grab ? seenByOther(w, actor, t) : slot.verb !== AMBUSH_VERB && !behindOf(w, actor, t, c.takedown.behindCos)) return "failed";
+      if (c.takedown.grab ? seenByOther(w, actor, t) : slot.verb === kind && !behindOf(w, actor, t, c.takedown.behindCos)) return "failed";
       stopMover(w, actor);
       if (c.takedown.freezeTarget || c.takedown.grab) stopMover(w, t);
       return "running";
@@ -225,7 +237,8 @@ export function takedownAction(kind: TakedownKindId, c: CombatConfig): Action<Ta
       if (why !== "done") return;
       // From a hiding spot the player leaves it only when the strike lands, so a released hold keeps them hidden.
       leaveHiding(ctx, actor);
-      ctx.bus.emit<TakedownEvent>(EV.takedown, { actor, target: slot.target, kind, ...victimOf(ctx.world, slot.target), tick: ctx.tick });
+      const reflex = slot.verb === REFLEX_VERB ? { reflex: true } : {};
+      ctx.bus.emit<TakedownEvent>(EV.takedown, { actor, target: slot.target, kind, ...victimOf(ctx.world, slot.target), ...reflex, tick: ctx.tick });
       putDown(ctx, actor, slot.target, kind, kind === "kill", 0, c.drag.dropNoise);
       emitNoise(ctx, actor, spec.noise, kind);
     },

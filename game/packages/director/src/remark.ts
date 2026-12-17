@@ -42,7 +42,7 @@ export interface RemarkCache {
 
 export interface RemarkResult {
   text: string | null;
-  source: "cache" | "backend" | "fallback";
+  source: "cache" | "authored" | "backend" | "fallback";
   // Why the backend line was not used, when it was not.
   why: string;
 }
@@ -71,15 +71,45 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).
 
 // Plain code: the most telling fact of the run, said dry. undefined when nothing stands out (the authored line fits).
 export function rulesRemark(f: RunFacts): string | undefined {
-  if (f.kills > 0) return f.kills === 1 ? "One on the floor. The file has a line for it." : `${f.kills} on the floor. The file has a page.`;
+  if (f.kills > 0) return f.kills === 1 ? "One on the floor. I wrote it down." : `${f.kills} on the floor. I wrote each one down.`;
   if (f.witness) return `${f.witness} told someone. Not much, but someone.`;
   const who = f.spottedBy[0];
   if (who) return f.spottedBy.length > 1 ? `${who} and ${f.spottedBy.length - 1} more saw you. They'll compare.` : `${who} saw you. ${who} will mention it.`;
   if ((f.rewinds ?? 0) > 0) return f.rewinds === 1 ? "You went back once. I counted." : `You went back ${f.rewinds} times. I counted.`;
   if (f.optionalTotal > 0 && f.optionalDone < f.optionalTotal) return "You left a page unread. It keeps.";
-  if (f.style === "ghost") return `In and out in ${mmss(f.timeS)}. Nobody looked up.`;
+  if (f.style === "ghost" && !f.rewinds) return `In and out in ${mmss(f.timeS)}. Nobody looked up.`;
   return undefined;
 }
+
+/*
+ * Authored remarks per level, keyed on the same facts. The first row whose every fact holds wins, ahead of any
+ * template, so the written lines ("Pike will tell this one for weeks. Badly.") reach players (critic round 3 W3-9).
+ */
+export interface RemarkWhen {
+  style?: RunFacts["style"];
+  spottedBy?: string;
+  witness?: string | boolean;
+  rewound?: boolean;
+  allOptional?: boolean;
+  spotted?: boolean;
+}
+
+export function authoredRemark(table: readonly { when: RemarkWhen; text: string }[] | undefined, f: RunFacts): string | undefined {
+  const rewound = (f.rewinds ?? 0) > 0;
+  const all = f.optionalTotal > 0 && f.optionalDone >= f.optionalTotal;
+  const holds = (w: RemarkWhen) =>
+    (w.style === undefined || w.style === f.style) &&
+    (w.spottedBy === undefined || f.spottedBy.some((n) => n.toLowerCase() === w.spottedBy!.toLowerCase())) &&
+    (w.witness === undefined || (typeof w.witness === "boolean" ? w.witness === (f.witness !== null) : f.witness?.toLowerCase() === w.witness.toLowerCase())) &&
+    (w.rewound === undefined || w.rewound === rewound) &&
+    (w.allOptional === undefined || w.allOptional === all) &&
+    (w.spotted === undefined || w.spotted === f.spottedBy.length > 0);
+  return table?.find((r) => Object.keys(r.when).length > 0 && holds(r.when))?.text;
+}
+
+// Digits stripped, so "In and out in 0:05" and "In and out in 0:23" count as the same template.
+const stem = (t: string) => t.replace(/\d+/g, "#");
+const LAST = "remark:last-template";
 
 export const rulesRemarkBackend: RemarkBackend = { name: "rules", sync: true, remark: rulesRemark };
 
@@ -116,16 +146,32 @@ export function memoryRemarkCache(): RemarkCache {
 }
 
 function settle(o: { facts: RunFacts; fallback: string | null; cache?: RemarkCache; rules: RemarkRules }, line: unknown, why0: string): RemarkResult {
-  const why = why0 || (line === undefined ? "no answer" : checkRemark(line, o.facts, o.rules));
+  let why = why0 || (line === undefined ? "no answer" : checkRemark(line, o.facts, o.rules));
+  // A template line never shows on two debriefs running.
+  if (!why && typeof line === "string" && o.cache?.get(LAST) === stem(line)) why = "same template as the last debrief";
+  o.cache?.set(LAST, !why && typeof line === "string" ? stem(line) : "");
   const r: RemarkResult = why ? { text: o.fallback, source: "fallback", why } : { text: line as string, source: "backend", why: "" };
   if (r.text !== null) o.cache?.set(remarkKey(o.facts), r.text);
   return r;
 }
 
 // Sync backends only (rules, mock); an async backend answers through debriefRemarkAsync.
-export function debriefRemark(o: { facts: RunFacts; fallback: string | null; backend?: RemarkBackend; cache?: RemarkCache; rules: RemarkRules }): RemarkResult {
+type RemarkTable = readonly { when: RemarkWhen; text: string }[];
+
+// An authored row that fits wins over any backend; a broken one (too long, wrong name) is skipped like a bad template.
+function fromTable(o: { facts: RunFacts; table?: RemarkTable; rules: RemarkRules; cache?: RemarkCache }): RemarkResult | null {
+  const t = authoredRemark(o.table, o.facts);
+  if (t === undefined || checkRemark(t, o.facts, o.rules)) return null;
+  o.cache?.set(remarkKey(o.facts), t);
+  o.cache?.set(LAST, "");
+  return { text: t, source: "authored", why: "" };
+}
+
+export function debriefRemark(o: { facts: RunFacts; fallback: string | null; table?: RemarkTable; backend?: RemarkBackend; cache?: RemarkCache; rules: RemarkRules }): RemarkResult {
   const hit = o.cache?.get(remarkKey(o.facts));
   if (hit !== undefined) return { text: hit, source: "cache", why: "" };
+  const own = fromTable(o);
+  if (own) return own;
   if (!o.backend) return settle(o, undefined, "no backend");
   if (!o.backend.sync) return { text: o.fallback, source: "fallback", why: "async backend: use debriefRemarkAsync" };
   try {
@@ -135,9 +181,11 @@ export function debriefRemark(o: { facts: RunFacts; fallback: string | null; bac
   }
 }
 
-export async function debriefRemarkAsync(o: { facts: RunFacts; fallback: string | null; backend: RemarkBackend; cache?: RemarkCache; rules: RemarkRules }): Promise<RemarkResult> {
+export async function debriefRemarkAsync(o: { facts: RunFacts; fallback: string | null; table?: RemarkTable; backend: RemarkBackend; cache?: RemarkCache; rules: RemarkRules }): Promise<RemarkResult> {
   const hit = o.cache?.get(remarkKey(o.facts));
   if (hit !== undefined) return { text: hit, source: "cache", why: "" };
+  const own = fromTable(o);
+  if (own) return own;
   try {
     return settle(o, await o.backend.remark(o.facts), "");
   } catch (e) {

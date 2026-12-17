@@ -249,6 +249,7 @@ export function stepObserver(world: World, cfg: DetectionConfig, e: EntityId, ta
   }
   det.rays = rays;
   if (target) det.target = target.e;
+  const hadLast = det.hasLast;
   const r = advanceMeter(cfg, obs.kind, det, { inSight, fill, disguisedNoFill });
   if (r.seen) Object.assign(det, { hasLast: true, lastX: target!.x, lastY: target!.y, lastTick: tick, lastDx: target!.dx, lastDy: target!.dy });
   for (const ev of r.events) {
@@ -274,7 +275,7 @@ export function stepObserver(world: World, cfg: DetectionConfig, e: EntityId, ta
     }
   }
   const stage = stageIndex(cfg, det.meter);
-  if (det.target !== undefined && ((r.seen && !wasInSight) || (stage === 0 && det.stage !== 0))) emit<SuspectClearEvent>(SENSES_EVENTS.suspectClear, { observer: e, target: det.target, tick });
+  if (det.target !== undefined && hadLast && ((r.seen && !wasInSight) || (stage === 0 && det.stage !== 0))) emit<SuspectClearEvent>(SENSES_EVENTS.suspectClear, { observer: e, target: det.target, tick });
   if (stage !== det.stage) {
     const from = cfg.stages[det.stage]?.id ?? "unaware";
     det.stage = stage;
@@ -362,4 +363,15 @@ export function createSensesPlugin(cfg: DetectionConfig, light: Partial<LightOpt
       });
     },
   };
+}
+
+// Critic round 3 GI-11: whether any active observer has the target in sight right now, which is the test hide_seen
+// applies on the tick the target hides. The HUD tints a hiding spot's outline red while this is true.
+export function seenNow(world: World, target: EntityId): boolean {
+  if (!world.componentType(Detection.id)) return false;
+  for (const e of world.query(Detection as ComponentType<unknown>)) {
+    const d = world.get(e, Detection)!;
+    if (d.inSight && d.target === target) return true;
+  }
+  return false;
 }

@@ -388,6 +388,14 @@ export const CSS = `
 .gl-shell .carbon-back:not([hidden]) { animation: gl-fadeup .5s both; }
 .gl-shell .dossier .drop { font-style: italic; font-size: var(--fs-sm); margin: 2px 0 var(--sp-2); color: var(--ink-dim); }
 .gl-shell .caught-quote { margin: 0; font-style: italic; }
+/* Story round 3: the Office's stamp and small print, Tally's pencil on the card, the stacked carbons, the uncounted line. */
+.gl-shell .dossier .office-stamp { display: inline-block; margin: 0 0 var(--sp-2); padding: 1px 8px; border: 2px solid var(--stamp, #a3322a); color: var(--stamp, #a3322a); font: 700 var(--fs-sm) var(--font-mono); text-transform: uppercase; letter-spacing: .05em; transform: rotate(-2deg); }
+.gl-shell .dossier .clause { margin-top: var(--sp-2); font-size: calc(11px * var(--txt)); }
+.gl-shell .dossier .card-pencil { margin: var(--sp-2) 0 0 var(--sp-3); }
+.gl-shell .carbon .tally.column { float: right; margin: 0 0 0 var(--sp-3); text-decoration: none; transform: rotate(1deg); text-align: right; }
+.gl-shell .carbon .tally.column::before { content: none; }
+.gl-shell .rcpt .uncounted { margin: 2px 0 6px; font-size: calc(13px * var(--txt)); }
+.gl-shell .caught-margin { margin: var(--sp-2) 0 0 auto; width: max-content; transform: rotate(-2deg); display: flex; gap: var(--sp-2); align-items: center; color: var(--lantern); }
 .gl-shell .rcpt .stamp-row { position: relative; height: 48px; }
 .gl-shell .rcpt .stamp-row .stamp { right: 8px; top: 8px; }
 

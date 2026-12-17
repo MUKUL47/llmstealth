@@ -2,22 +2,141 @@
   "id": "player.basic",
   "label": "Player",
   "category": "character",
-  "tags": ["player"],
+  "tags": [
+    "player"
+  ],
   "role": "role.player",
-  "size": [0.7, 0.7],
+  "size": [
+    0.7,
+    0.7
+  ],
   "prims": [
-    {"t": "rect", "x": -0.15, "y": -0.31, "w": 0.28, "h": 0.62, "r": 0.13, "fill": "char.fill"},
-    {"t": "rect", "x": -0.15, "y": -0.31, "w": 0.28, "h": 0.62, "r": 0.13, "fill": "$role", "stroke": "$role", "lw": "normal", "a": 0.45, "glow": "character"},
-    {"t": "circle", "x": 0.05, "y": 0, "r": 0.155, "fill": "$role", "stroke": "char.fill", "lw": "thin", "part": "head"},
-    {"t": "arc", "x": 0.05, "y": 0, "r": 0.1, "a0": 125, "a1": 235, "stroke": "char.fill", "lw": "thick", "part": "head"}
+    {
+      "t": "rect",
+      "x": -0.16,
+      "y": -0.3,
+      "w": 0.3,
+      "h": 0.6,
+      "r": 0.14,
+      "fill": "char.fill",
+      "stroke": "$role",
+      "lw": "normal",
+      "glow": "character"
+    },
+    {
+      "t": "poly",
+      "pts": [
+        [
+          -0.17,
+          0.0
+        ],
+        [
+          -0.027,
+          -0.105
+        ],
+        [
+          0.039,
+          -0.13
+        ],
+        [
+          0.109,
+          -0.116
+        ],
+        [
+          0.161,
+          -0.068
+        ],
+        [
+          0.18,
+          -0.0
+        ],
+        [
+          0.161,
+          0.068
+        ],
+        [
+          0.109,
+          0.116
+        ],
+        [
+          0.039,
+          0.13
+        ],
+        [
+          -0.027,
+          0.105
+        ]
+      ],
+      "fill": "$role",
+      "stroke": "char.fill",
+      "lw": "thin",
+      "part": "head"
+    }
   ],
   "states": {
     "crouch": [
-      {"t": "circle", "x": 0, "y": 0, "r": 0.32, "stroke": "$role", "lw": "hair", "a": 0.35},
-      {"t": "rect", "x": -0.13, "y": -0.25, "w": 0.25, "h": 0.5, "r": 0.12, "fill": "char.fill"},
-      {"t": "rect", "x": -0.13, "y": -0.25, "w": 0.25, "h": 0.5, "r": 0.12, "fill": "$role", "stroke": "$role", "lw": "normal", "a": 0.45, "glow": "character"},
-      {"t": "circle", "x": 0.09, "y": 0, "r": 0.135, "fill": "$role", "stroke": "char.fill", "lw": "thin", "part": "head"},
-      {"t": "arc", "x": 0.09, "y": 0, "r": 0.085, "a0": 125, "a1": 235, "stroke": "char.fill", "lw": "thick", "part": "head"}
+      {
+        "t": "rect",
+        "x": -0.12,
+        "y": -0.22,
+        "w": 0.24,
+        "h": 0.44,
+        "r": 0.11,
+        "fill": "char.fill",
+        "stroke": "$role",
+        "lw": "normal",
+        "a": 0.85
+      },
+      {
+        "t": "poly",
+        "pts": [
+          [
+            -0.13,
+            0.0
+          ],
+          [
+            -0.011,
+            -0.085
+          ],
+          [
+            0.042,
+            -0.105
+          ],
+          [
+            0.098,
+            -0.093
+          ],
+          [
+            0.14,
+            -0.055
+          ],
+          [
+            0.155,
+            -0.0
+          ],
+          [
+            0.14,
+            0.055
+          ],
+          [
+            0.098,
+            0.093
+          ],
+          [
+            0.042,
+            0.105
+          ],
+          [
+            -0.011,
+            0.085
+          ]
+        ],
+        "fill": "$role",
+        "stroke": "char.fill",
+        "lw": "thin",
+        "a": 0.85,
+        "part": "head"
+      }
     ]
   }
 }

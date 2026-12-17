@@ -46,6 +46,10 @@ interface Snap {
   edge: boolean;
 }
 
+const GRAB_S = 0.15;
+const STRUGGLE_TILES = 0.02;
+const HIT_STOP_S = 0.08;
+
 const DOWN = new Set(["ko", "dead"]);
 const isDown = (s?: string) => !!s && DOWN.has(s);
 
@@ -62,6 +66,8 @@ export class FxState {
   spotAt = -Infinity;
   // Rope end of each dragged body.
   private trail = new Map<EntityView["id"], { x: number; y: number }>();
+  // The takedown hold under way (critic A3-6): who is held, how far along, and since when.
+  hold: { target: EntityView["id"]; u: number; t0: number } | undefined;
 
   update(view: WorldView, time: number, art: ArtPack): void {
     if (view.map !== this.map) {
@@ -86,6 +92,10 @@ export class FxState {
     this.spotted = now;
     if (now.size) this.lastSpotted = time;
     const player = view.entities.find((e) => e.sprite?.startsWith("player") && !isDown(e.state));
+    const h = player?.hold;
+    if (!h) this.hold = undefined;
+    else if (this.hold?.target !== h.target) this.hold = { target: h.target, u: h.u, t0: time };
+    else this.hold.u = h.u;
     const seen = new Set<number>();
     for (const e of view.entities) {
       seen.add(e.id);
@@ -93,10 +103,10 @@ export class FxState {
       if (p && p.floor === e.floor) {
         if (!isDown(p.state) && isDown(e.state) && art.entries.get(e.sprite ?? "")?.category === "character") {
           this.downAt.set(e.id, time);
-          this.beats.push({ k: "puff", x: e.x, y: e.y, t0: time, n: F.takedown?.puffN ?? 6 });
+          this.beats.push({ k: "puff", x: e.x, y: e.y, t0: time + HIT_STOP_S, n: F.takedown?.puffN ?? 6 });
           if (player && Math.hypot(player.x - e.x, player.y - e.y) < 1.6) {
             const d = Math.hypot(e.x - player.x, e.y - player.y) || 1;
-            this.lunge = { t0: time, dx: (e.x - player.x) / d, dy: (e.y - player.y) / d };
+            this.lunge = { t0: time + HIT_STOP_S, dx: (e.x - player.x) / d, dy: (e.y - player.y) / d };
           }
         }
         if (p.locked && e.locked === false) this.beats.push({ k: "unlock", x: e.x, y: e.y, t0: time });
@@ -157,12 +167,29 @@ export class FxState {
     return { x: L.dx * k, y: L.dy * k };
   }
 
-  // 0..1 of the slump after going down, undefined once over (or with reduced motion).
+  // 0..1 of the grab pose: the arms reach round the target over grabS once a takedown hold starts.
+  grabU(time: number): number | undefined {
+    if (!this.hold) return undefined;
+    return Math.min(1, (time - this.hold.t0) / GRAB_S);
+  }
+
+  // The held target's shake, growing with the hold. Reduced motion: none.
+  struggle(id: EntityView["id"], time: number, reduced: boolean): { x: number; y: number } {
+    const H = this.hold;
+    if (!H || H.target !== id || reduced) return { x: 0, y: 0 };
+    const a = STRUGGLE_TILES * (0.3 + 0.7 * H.u);
+    return { x: a * Math.sin(TAU * 17 * time), y: a * Math.cos(TAU * 13 * time) };
+  }
+
+  // 0..1 of the slump after going down, undefined once over (or with reduced motion). The first HIT_STOP_S hold the
+  // standing pose still (u < 0), so the hit lands before the drop.
   slump(art: ArtPack, id: EntityView["id"], time: number, reduced: boolean): number | undefined {
     const T = fxTokens(art).takedown;
     const t0 = this.downAt.get(id);
     if (!T || t0 === undefined || reduced) return undefined;
-    const u = (time - t0) / T.s;
+    const t = time - t0 - HIT_STOP_S;
+    if (t < 0 && t >= -HIT_STOP_S) return t / HIT_STOP_S;
+    const u = t / T.s;
     return u >= 0 && u < 1 ? u : undefined;
   }
 

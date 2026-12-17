@@ -65,3 +65,14 @@ export const UseHold: ComponentType<UseHold> = {
   defaults: () => ({ ticks: 30 }),
   schema: { ticks: int(1, 1200) },
 };
+
+// On a stuck door someone let go of mid-force (GI-13): ticks of shouldering done, as of `tick`.
+export interface ForceProgress {
+  done: number;
+  tick: number;
+}
+export const ForceProgress: ComponentType<ForceProgress> = {
+  id: "force_progress",
+  defaults: () => ({ done: 0, tick: 0 }),
+  schema: { done: int(0, 1 << 20), tick: int(0, 1 << 30) },
+};

@@ -30,6 +30,9 @@ export interface ActionsConfig {
   force: {
     ticks: number;
     noise: { level: number; radius: number };
+    // Critic round 3 GI-13: letting go keeps the progress, which fades one tick per this many ticks away, so a door
+    // can be forced in bursts between a guard's passes. 0 = progress is lost on release.
+    decayEvery: number;
   };
   // A door's middle this close counts as under the actor whatever the facing (critic round 2 G8: walking along a wall
   // to a door faces along the wall, never at it).
@@ -41,7 +44,7 @@ export const DEFAULT_ACTIONS_CONFIG: ActionsConfig = {
   interact: { defaultTicks: 6, ticks: {}, facingCos: 500, wideCos: -174, interruptible: true },
   peek: { ticks: 40, verb: "peek" },
   // Level 10 is a walking footstep's; the scrape carries 5 tiles before walls (levels: the c1-l1 cleaner should hear it).
-  force: { ticks: 60, noise: { level: 10, radius: 1280 } },
+  force: { ticks: 60, noise: { level: 10, radius: 1280 }, decayEvery: 4 },
   doorUnderUnits: 192,
 };
 

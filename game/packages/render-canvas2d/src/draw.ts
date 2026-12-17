@@ -25,7 +25,7 @@ import { fxTokens } from "./juice.js";
 import { drawGrip } from "./polish.js";
 import type { FloorTexture } from "./floor-texture.js";
 import { lightSeed, rgbOf, type LightFrame } from "./lightmap.js";
-import { darkStyleOf, drawBadge, drawInteractFx } from "./interactive.js";
+import { coinGlint, darkStyleOf, drawBadge, drawInteractFx } from "./interactive.js";
 import { edgeSolidRect, floorOf, type FloorGeometry, type GeometryCache } from "./scene.js";
 
 // What an overlay and every layer drawer get. ctx is already set to tile units (CSS px for screen layers).
@@ -185,11 +185,35 @@ function drawDoor(api: Canvas2DApi, e: Readonly<EntityView>, edge: EdgeView, cac
   }
   const look = doorLook(e, art);
   const icon = art.icons.get(look.icon);
-  if (icon && art.drawer) {
-    art.drawer.drawIcon(ctx, icon, art, { x: e.x, y: e.y, rot: rad(e.rot), alpha: e.alpha ?? 1, ...variantOpts(e), ...(look.state ? { state: look.state } : {}) });
-    return;
-  }
-  doorFallback(api, e, edge, look.state === "open", !!e.locked);
+  if (icon && art.drawer) art.drawer.drawIcon(ctx, icon, art, { x: e.x, y: e.y, rot: rad(e.rot), alpha: e.alpha ?? 1, ...variantOpts(e), ...(look.state ? { state: look.state } : {}) });
+  else doorFallback(api, e, edge, look.state === "open", !!e.locked);
+  if (e.locked && e.active !== false) padlock(ctx, art, e.x, e.y);
+}
+
+// Critic AI-8: a locked door carries a padlock in its gap, so "locked" reads without the magenta (greyscale, any
+// colour vision). Upright whatever the door's axis.
+function padlock(ctx: CanvasRenderingContext2D, art: ArtPack, x: number, y: number): void {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = tokenColor(art, "interactive.locked");
+  ctx.strokeStyle = tokenColor(art, "char.fill");
+  ctx.lineWidth = art.tokens.lines.hair ?? 0.02;
+  ctx.beginPath();
+  ctx.arc(0, -0.04, 0.06, Math.PI, 0);
+  ctx.lineWidth = 0.035;
+  ctx.strokeStyle = tokenColor(art, "interactive.locked");
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.roundRect(-0.09, -0.04, 0.18, 0.13, 0.025);
+  ctx.fill();
+  ctx.lineWidth = art.tokens.lines.hair ?? 0.02;
+  ctx.strokeStyle = tokenColor(art, "char.fill");
+  ctx.stroke();
+  ctx.fillStyle = tokenColor(art, "char.fill");
+  ctx.beginPath();
+  ctx.arc(0, 0.02, 0.022, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
 }
 
 // Critic U18: floor labels sit under the light and read faint; the room holding the current objective is redrawn
@@ -266,7 +290,8 @@ function drawSprites({ api, sprites, cache }: LayerInput, layer: LayerId, alphaS
       continue;
     }
     const icon = e.sprite ? art.icons.get(e.sprite) : undefined;
-    const alpha = (e.alpha ?? 1) * alphaScale;
+    // A stair is a walk-through solid (inactive), which the host dims like a used device; the way out never dims.
+    const alpha = (e.sprite?.startsWith("stairs") && !e.disabled ? 1 : (e.alpha ?? 1)) * alphaScale;
     if (layer === "props.under" && heightClass(art, e.sprite) === "tall") sideFace(api, e, alpha);
     if (icon && art.drawer) {
       art.drawer.drawIcon(ctx, icon, art, { x: e.x, y: e.y, rot: rad(e.rot), alpha, ...variantOpts(e), ...(e.state ? { state: e.state } : {}) });
@@ -288,14 +313,43 @@ function overviewK(api: Canvas2DApi, geo: FloorGeometry): number {
 // Peak alpha of a last-seen marker: tokens.ghost.peakAlpha once the art pack has it.
 const GHOST_ALPHA = 0.35;
 
-// A faint, dashed outline of the character's figure where the player last saw him, facing as he was (critic A30).
-function drawGhosts(api: Canvas2DApi, floorId: number): void {
-  const { ctx, art } = api;
+// Where the player last saw him (critic A30, A3-5, owner r3 Q3): a dashed outline of his figure facing as he was, a ring
+// that drains as the memory ages, and his last cone as a dashed wedge (range and angle remembered from when he was
+// seen), so the guard himself stays unseen but you know where he was looking.
+function drawGhosts(api: Canvas2DApi, floorId: number, cones: GeometryCache["lastCones"]): void {
+  const { ctx, art, px } = api;
+  const peak = (art.tokens.ghost as { peakAlpha?: number } | undefined)?.peakAlpha ?? GHOST_ALPHA;
   for (const g of api.frame.view.ghosts ?? []) {
     if (g.floor !== floorId || g.fade <= 0) continue;
     const icon = g.sprite ? art.icons.get(g.sprite) : undefined;
     if (!icon || !art.drawer) continue;
-    art.drawer.drawIcon(ctx, icon, art, { x: g.x, y: g.y, rot: rad(g.rot), alpha: ((art.tokens.ghost as { peakAlpha?: number } | undefined)?.peakAlpha ?? GHOST_ALPHA) * g.fade, state: "ghost", entityId: g.id });
+    const role = tokenColor(art, icon.role ?? "state.calm");
+    const c = cones.get(g.id);
+    const rot = rad(g.rot);
+    ctx.save();
+    ctx.lineWidth = Math.max(art.tokens.lines.hair ?? 0.02, 1.2 * px);
+    if (c) {
+      const half = Math.acos(Math.max(-1, Math.min(1, c.cosHalf)));
+      const R = c.range * 0.75;
+      ctx.strokeStyle = tokenColor(art, `cone.${c.kind}` in art.tokens.colors ? `cone.${c.kind}` : "cone.guard");
+      ctx.globalAlpha = 0.45 * g.fade;
+      ctx.setLineDash([0.14, 0.12]);
+      ctx.beginPath();
+      ctx.moveTo(g.x + Math.cos(rot - half) * 0.4, g.y + Math.sin(rot - half) * 0.4);
+      ctx.lineTo(g.x + Math.cos(rot - half) * R, g.y + Math.sin(rot - half) * R);
+      ctx.arc(g.x, g.y, R, rot - half, rot + half);
+      ctx.lineTo(g.x + Math.cos(rot + half) * 0.4, g.y + Math.sin(rot + half) * 0.4);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    ctx.strokeStyle = role;
+    ctx.globalAlpha = 0.7 * Math.min(1, g.fade * 1.5);
+    ctx.lineWidth = Math.max(art.tokens.lines.thin ?? 0.035, 2 * px);
+    ctx.beginPath();
+    ctx.arc(g.x, g.y, 0.44, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * g.fade);
+    ctx.stroke();
+    ctx.restore();
+    art.drawer.drawIcon(ctx, icon, art, { x: g.x, y: g.y, rot, alpha: peak * Math.min(1, g.fade * 1.5), state: "ghost", entityId: g.id });
   }
 }
 
@@ -311,7 +365,7 @@ function drawCharacters(input: LayerInput): void {
   const reduced = !!frame.reducedMotion;
   const CS = (art.tokens.scale as { overview?: { charScale: number } }).overview?.charScale ?? 1;
   const charScale = 1 + (CS - 1) * overviewK(api, input.geo);
-  drawGhosts(api, input.geo.floor.id);
+  drawGhosts(api, input.geo.floor.id, cache.lastCones);
   for (const e of sprites.get("characters") ?? []) {
     if (e.sprite && art.entries.get(e.sprite)?.tags.includes(EDITOR_ONLY)) continue;
     const icon = e.sprite ? art.icons.get(e.sprite) : undefined;
@@ -329,14 +383,55 @@ function drawCharacters(input: LayerInput): void {
     const y = e.y + Math.sin(rad(body)) * pose0.lean + L.y;
     const alpha = e.alpha ?? 1;
     const at = { ...e, x, y };
-    if (e.state !== "hiddenCrouch") drawArms(ctx, art, at, body, pose0, scale, alpha * (e.state === "hidden" ? 0.8 : 1), crouch);
+    const grab = e.sprite?.startsWith("player") ? cache.fx.grabU(frame.time) : undefined;
+    // Crouched, the arms are tucked under the body (critic A3-1: the sleeves made the crouch as wide as standing).
+    if (!crouch || grab) drawArms(ctx, art, at, body, pose0, scale, alpha * (e.state === "hidden" ? 0.8 : 1), crouch, grab);
+    // The guard holding the player in a takedown shakes harder as the hold fills (critic A3-6).
+    const sh = cache.fx.struggle(e.id, frame.time, reduced);
     ctx.save();
-    ctx.translate(x, y);
+    ctx.translate(x + sh.x, y + sh.y);
     ctx.scale(scale, scale);
     ctx.translate(-x, -y);
     art.drawer.drawIcon(ctx, icon, art, { x, y, rot: rad(body), headRot: rad(e.rot), alpha, ...variantOpts(e), ...(e.state ? { state: e.state } : {}) });
     ctx.restore();
+    if (TORCH_ROLES.some((r) => e.sprite?.startsWith(r))) drawTorch(ctx, art, { x: x + sh.x, y: y + sh.y }, rad(e.rot), scale, alpha);
   }
+}
+
+const TORCH_ROLES = ["guard", "captain"];
+
+// Owner r3 Q2: a guard carries a torch where his cone starts, so the danger belongs to a body and never reads as lamp
+// light. Visual only: the cone and sight stay at the guard's centre.
+export function torchTip(at: { x: number; y: number }, head: number, scale = 1): { x: number; y: number } {
+  return { x: at.x + (Math.cos(head) * 0.34 - Math.sin(head) * 0.1) * scale, y: at.y + (Math.sin(head) * 0.34 + Math.cos(head) * 0.1) * scale };
+}
+
+function drawTorch(ctx: CanvasRenderingContext2D, art: ArtPack, at: { x: number; y: number }, head: number, scale: number, alpha: number): void {
+  const tip = torchTip(at, head, scale);
+  const hand = { x: at.x + (Math.cos(head) * 0.16 - Math.sin(head) * 0.15) * scale, y: at.y + (Math.sin(head) * 0.16 + Math.cos(head) * 0.15) * scale };
+  const col = tokenColor(art, art.tokens.colors["torch"] ? "torch" : "hud.text");
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.lineCap = "round";
+  ctx.strokeStyle = tokenColor(art, "char.fill");
+  ctx.lineWidth = 0.075 * scale;
+  ctx.beginPath();
+  ctx.moveTo(hand.x, hand.y);
+  ctx.lineTo(tip.x, tip.y);
+  ctx.stroke();
+  const g = ctx.createRadialGradient(tip.x, tip.y, 0, tip.x, tip.y, 0.22 * scale);
+  const rgb = rgbOf(col).join(",");
+  g.addColorStop(0, `rgba(${rgb},0.55)`);
+  g.addColorStop(1, `rgba(${rgb},0)`);
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(tip.x, tip.y, 0.22 * scale, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = col;
+  ctx.beginPath();
+  ctx.arc(tip.x, tip.y, 0.045 * scale, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
 }
 
 // Sinks DARK floor (and the low props on it, for the "props" layer) under the art pack's dark style; without the sim's
@@ -357,6 +452,25 @@ function polyline(ctx: CanvasRenderingContext2D, pts: readonly number[]): void {
   for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i]!, pts[i + 1]!);
 }
 
+// Critic A11: an arc wall is many short pieces and its facets showed. A chain of gentle bends is drawn through the piece
+// midpoints with each corner as the curve's control point; the curve stays within a few hundredths of a tile of the
+// collision line. Sharp corners (any bend over SMOOTH_MAX_DEG) keep the straight polyline.
+const SMOOTH_MAX_DEG = 25;
+function smoothPolyline(ctx: CanvasRenderingContext2D, pts: readonly number[]): void {
+  const n = pts.length / 2;
+  let gentle = n >= 5;
+  for (let i = 1; gentle && i < n - 1; i++) {
+    const a = Math.atan2(pts[2 * i + 1]! - pts[2 * i - 1]!, pts[2 * i]! - pts[2 * i - 2]!);
+    const b = Math.atan2(pts[2 * i + 3]! - pts[2 * i + 1]!, pts[2 * i + 2]! - pts[2 * i]!);
+    const d = Math.abs(((((b - a) * 180) / Math.PI + 540) % 360) - 180);
+    if (d > SMOOTH_MAX_DEG) gentle = false;
+  }
+  if (!gentle) return polyline(ctx, pts);
+  ctx.moveTo(pts[0]!, pts[1]!);
+  for (let i = 1; i < n - 1; i++) ctx.quadraticCurveTo(pts[2 * i]!, pts[2 * i + 1]!, (pts[2 * i]! + pts[2 * i + 2]!) / 2, (pts[2 * i + 1]! + pts[2 * i + 3]!) / 2);
+  ctx.lineTo(pts[2 * n - 2]!, pts[2 * n - 1]!);
+}
+
 // An angled wall's band: its own width (the sim's capsule), grown by `grow` on each side. Round ends close the joint
 // where it meets a grid wall or another angled wall at any angle.
 function strokeWalls(ctx: CanvasRenderingContext2D, walls: readonly WallChain[], color: string, grow: number): void {
@@ -366,7 +480,7 @@ function strokeWalls(ctx: CanvasRenderingContext2D, walls: readonly WallChain[],
   for (const w of walls) {
     ctx.lineWidth = Math.max(0, w.width + 2 * grow);
     ctx.beginPath();
-    polyline(ctx, w.pts);
+    smoothPolyline(ctx, w.pts);
     ctx.stroke();
   }
 }
@@ -477,6 +591,95 @@ function drawDoorLeaks(api: Canvas2DApi, onFloor: readonly Readonly<EntityView>[
   }
 }
 
+// Owner r3 Q3 (critic AI-12c): a hidden guard's torch shows as light moving in the gap under a closed door, on the side
+// away from him, sliding along the door as he walks. He is never drawn; only the light that would really leak is.
+const TORCH_REACH = 2.6;
+function drawDoorTorches(api: Canvas2DApi, onFloor: readonly Readonly<EntityView>[]): void {
+  const torches = api.frame.view.torches;
+  if (!torches?.length) return;
+  const { ctx, art } = api;
+  const rgb = rgbOf(tokenColor(art, art.tokens.colors["torch"] ? "torch" : "light.office")).join(",");
+  const floor = api.frame.view.floor ?? api.frame.view.map.floors[0]?.id;
+  ctx.save();
+  for (const e of onFloor) {
+    if (!e.edge || e.active === false || art.entries.get(e.sprite ?? "")?.category !== "structure") continue;
+    const g = e.edge;
+    const [nx, ny] = g.axis === "h" ? [0, 1] : [1, 0];
+    const [ax, ay] = g.axis === "h" ? [1, 0] : [0, 1];
+    const half = g.len / 2 - 0.1;
+    for (const t of torches) {
+      if (t.floor !== floor) continue;
+      const dx = t.x - e.x;
+      const dy = t.y - e.y;
+      const d = Math.hypot(dx, dy);
+      const side = dx * nx + dy * ny;
+      if (d > TORCH_REACH || Math.abs(side) < 0.15) continue;
+      const sgn = side > 0 ? -1 : 1;
+      // Brighter when he faces the door.
+      const r = (t.rot * Math.PI) / 180;
+      const facing = Math.max(0, -(Math.cos(r) * dx + Math.sin(r) * dy) / (d || 1));
+      const k = (1 - d / TORCH_REACH) * (0.35 + 0.65 * facing);
+      const along = Math.max(-half, Math.min(half, dx * ax + dy * ay));
+      const cx = e.x + ax * along + nx * sgn * 0.08;
+      const cy = e.y + ay * along + ny * sgn * 0.08;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(g.axis === "h" ? 1 : 0.4, g.axis === "h" ? 0.4 : 1);
+      const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, 0.6);
+      grad.addColorStop(0, `rgba(${rgb},${0.7 * k})`);
+      grad.addColorStop(1, `rgba(${rgb},0)`);
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(0, 0, 0.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+  ctx.restore();
+}
+
+// Critic A8, AI-20: the way out is the brightest non-character thing on the map: a soft exit-green pool on the floor
+// round the stair, and chevrons drifting up its treads every EXIT_CYCLE_S. Reduced motion: one still chevron.
+const EXIT_CYCLE_S = 1.5;
+function exitPool(ctx: CanvasRenderingContext2D, art: ArtPack, e: Readonly<EntityView>): void {
+  const size = art.entries.get(e.sprite ?? "")?.size ?? [2, 3];
+  const R = Math.max(size[0], size[1]) * 0.8;
+  const rgb = rgbOf(tokenColor(art, "exit")).join(",");
+  const g = ctx.createRadialGradient(e.x, e.y, 0, e.x, e.y, R);
+  g.addColorStop(0, `rgba(${rgb},0.22)`);
+  g.addColorStop(0.6, `rgba(${rgb},0.1)`);
+  g.addColorStop(1, `rgba(${rgb},0)`);
+  ctx.save();
+  ctx.globalCompositeOperation = "screen";
+  ctx.fillStyle = g;
+  ctx.fillRect(e.x - R, e.y - R, 2 * R, 2 * R);
+  ctx.restore();
+}
+
+function exitChevrons(ctx: CanvasRenderingContext2D, art: ArtPack, e: Readonly<EntityView>, time: number, reduced: boolean): void {
+  const size = art.entries.get(e.sprite ?? "")?.size ?? [2, 3];
+  const H = size[1] / 2 - 0.15;
+  ctx.save();
+  ctx.translate(e.x, e.y);
+  ctx.rotate(rad(e.rot));
+  ctx.strokeStyle = tokenColor(art, "exit");
+  ctx.lineWidth = art.tokens.lines.normal ?? 0.05;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  const n = reduced ? 1 : 2;
+  for (let i = 0; i < n; i++) {
+    const u = reduced ? 0.5 : (time / EXIT_CYCLE_S + i / n) % 1;
+    const y = H - 2 * H * u;
+    ctx.globalAlpha = reduced ? 0.8 : Math.sin(Math.PI * u) * 0.9;
+    ctx.beginPath();
+    ctx.moveTo(-0.38, y + 0.22);
+    ctx.lineTo(0, y - 0.1);
+    ctx.lineTo(0.38, y + 0.22);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 interface AmbientTokens {
   motes: number;
   moteR: number;
@@ -486,23 +689,31 @@ interface AmbientTokens {
   exitBlinkHz: number;
 }
 
-// Critic A25: a few dust motes drifting slowly in each ceiling lamp's pool, seeded per lamp. Mood only: nothing here
-// feeds the sim's light.
+// Critic A25, A3-19: a few dust motes in each ceiling lamp's pool, seeded per lamp, rising slowly up the screen through the
+// light and fading in and out with a little twinkle; a soft halo round a bright core so they read as lit dust, not dirt
+// on the floor. Mood only: nothing here feeds the sim's light.
 function drawMotes(ctx: CanvasRenderingContext2D, art: ArtPack, lights: LightFrame["lights"], t: number, A: AmbientTokens): void {
   ctx.save();
   ctx.fillStyle = tokenColor(art, A.color);
+  const R = Math.max(A.moteR * 1.6, 0.04);
   for (const { entity: e, light } of lights) {
     if (light.radius < 2 || light.intensity < 0.3) continue;
     const seed = lightSeed(e.id);
+    const span = light.radius * 1.1;
     for (let i = 0; i < A.motes; i++) {
-      const a0 = hash01(seed + i * 7.3) * Math.PI * 2;
-      const r0 = 0.25 + hash01(seed + i * 3.1) * 0.55;
-      const a = a0 + t * A.moteSpeed * (0.6 + hash01(seed + i));
-      const d = light.radius * r0 * (0.85 + 0.15 * Math.sin(t * 0.5 + i));
-      const tw = 0.5 + 0.5 * Math.sin(t * (0.7 + hash01(seed - i)) + i * 2.1);
-      ctx.globalAlpha = A.moteAlpha * tw * (1 - r0 * 0.8);
+      const h = hash01(seed + i * 7.3);
+      const u = (t * A.moteSpeed * (0.7 + 0.6 * hash01(seed + i)) + h) % 1;
+      const x = e.x + (hash01(seed + i * 3.1) - 0.5) * span + Math.sin(t * 0.6 + i * 1.7) * 0.08;
+      const y = e.y + (0.5 - u) * span;
+      const tw = 0.75 + 0.25 * Math.sin(t * (1.3 + h) + i * 2.1);
+      const a = A.moteAlpha * Math.sin(Math.PI * u) * tw;
+      ctx.globalAlpha = a * 0.35;
       ctx.beginPath();
-      ctx.arc(e.x + Math.cos(a) * d, e.y + Math.sin(a) * d, A.moteR, 0, Math.PI * 2);
+      ctx.arc(x, y, R * 2.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = a;
+      ctx.beginPath();
+      ctx.arc(x, y, R * 0.8, 0, Math.PI * 2);
       ctx.fill();
     }
   }
@@ -569,7 +780,18 @@ const LAYERS: Partial<Record<LayerId, LayerDraw>> = {
       }
       // First the standing figure squashes down, then the lying one fades in, turning the last few degrees.
       const T = fxTokens(art).takedown;
-      if (u < 0.4) {
+      if (u < 0) {
+        // Hit-stop: the standing figure held still for a beat, a pale flash ring on it (critic A3-6).
+        art.drawer.drawIcon(ctx, icon, art, { x: at.x, y: at.y, rot: rad(at.rot), alpha: e.alpha ?? 1 });
+        ctx.save();
+        ctx.strokeStyle = tokenColor(art, "hud.text");
+        ctx.globalAlpha = 0.8 * -u;
+        ctx.lineWidth = art.tokens.lines.normal ?? 0.05;
+        ctx.beginPath();
+        ctx.arc(at.x, at.y, 0.36 + 0.1 * (1 + u), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      } else if (u < 0.4) {
         const k = Math.sin((Math.PI / 2) * (u / 0.4));
         ctx.save();
         ctx.translate(at.x, at.y);
@@ -665,6 +887,7 @@ const LAYERS: Partial<Record<LayerId, LayerDraw>> = {
     }
     if (light && AMB && !frame.reducedMotion) drawMotes(ctx, art, light.lights, t, AMB);
     drawDoorLeaks(api, onFloor);
+    drawDoorTorches(api, onFloor);
   },
 
   blocks({ api, geo }) {
@@ -782,6 +1005,8 @@ const LAYERS: Partial<Record<LayerId, LayerDraw>> = {
     // Exits and mission targets drawn in other layers (stairs, doors) still get their class halo and badge.
     const marked = new Set([...(mission?.current ?? []), ...(mission?.optional ?? []), ...(mission?.exits ?? [])]);
     const extra = onFloor.filter((e) => marked.has(e.id) && !items.includes(e));
+    const exits = onFloor.filter((e) => e.sprite?.startsWith("stairs") && !e.disabled && !e.locked && (!mission?.exits || mission.exits.includes(e.id)));
+    for (const e of exits) exitPool(ctx, art, e);
     // Halos go under every usable icon at once, so one item's halo never covers a neighbour's icon.
     for (const e of [...items, ...extra]) drawInteractFx(ctx, art, e, f.time, !!f.reducedMotion, api.px, mission, itemScale);
     for (const e of items) {
@@ -800,12 +1025,16 @@ const LAYERS: Partial<Record<LayerId, LayerDraw>> = {
       art.drawer.drawIcon(ctx, icon, art, { x: e.x, y: e.y, rot: rad(e.rot), alpha, ...variantOpts(e), ...(e.state ? { state: e.state } : {}) });
       ctx.restore();
     }
+    for (const e of exits) exitChevrons(ctx, art, e, f.time, !!f.reducedMotion);
+    const me = (sprites.get("characters") ?? []).find((c) => c.sprite?.startsWith("player"));
+    for (const e of items) if (e.sprite && art.entries.get(e.sprite)?.tags.includes("throwable")) coinGlint(ctx, art, e, me, f.time, !!f.reducedMotion);
     for (const e of [...items, ...extra]) drawBadge(ctx, art, e, mission, badgeScale);
   },
 
-  cones({ api, geo, cache }) {
+  cones({ api, geo, cache, sprites }) {
     const { view } = api.frame;
-    if (view.detect) drawCones(api, view.detect, geo.floor.id, cache.detect.segments(view, geo.floor, api.art), cache.detect);
+    const p = (sprites.get("characters") ?? []).find((e) => e.sprite?.startsWith("player"));
+    if (view.detect) drawCones(api, view.detect, geo.floor.id, cache.detect.segments(view, geo.floor, api.art), cache.detect, 1, p);
     if (view.peek?.length) drawPeeks(api, view, geo.floor, cache.detect, view.peek);
   },
 
@@ -887,17 +1116,24 @@ function drawCaught(api: Canvas2DApi): void {
   ctx.restore();
 }
 
-// CSS px: the spotted edge tint (STYLE "Feedback beats"), a radial fade from the middle third to the corners.
+// CSS px: the spotted edge tint (STYLE "Feedback beats"). Edges only (critic A3-17): the middle 60% of the screen stays
+// clear, so the map keeps its contrast at the moment the player most needs to read it; the tint ramps in at the rim.
 function drawVignette(api: Canvas2DApi, a: number): void {
   if (a <= 0.002) return;
   const { ctx, art, vp } = api;
   const S = (art.tokens.detect as { spotted?: { color?: string } } | undefined)?.spotted;
   const col = rgbOf(tokenColor(art, S?.color ?? "state.alert")).join(",");
-  const g = ctx.createRadialGradient(vp.w / 2, vp.h / 2, Math.min(vp.w, vp.h) * 0.35, vp.w / 2, vp.h / 2, Math.hypot(vp.w, vp.h) / 2);
+  // An ellipse to the screen's shape: scaled so the clear middle covers 60% of both width and height.
+  ctx.save();
+  ctx.translate(vp.w / 2, vp.h / 2);
+  ctx.scale(vp.w / 2, vp.h / 2);
+  const g = ctx.createRadialGradient(0, 0, 0.6, 0, 0, Math.SQRT2);
   g.addColorStop(0, `rgba(${col},0)`);
+  g.addColorStop(0.45, `rgba(${col},${a * 0.8})`);
   g.addColorStop(1, `rgba(${col},${a})`);
   ctx.fillStyle = g;
-  ctx.fillRect(0, 0, vp.w, vp.h);
+  ctx.fillRect(-1, -1, 2, 2);
+  ctx.restore();
 }
 
 // A soft tick ring at each lamp that just went dark (critic A31), growing to light.off.tickR as it fades.
@@ -943,6 +1179,7 @@ export function drawFrame(ctx: CanvasRenderingContext2D, art: ArtPack, frame: Fr
   }
 
   const light = cache.light.render(view, floor, art, frame.time, !!frame.reducedMotion);
+  for (const o of view.detect?.observers ?? []) cache.lastCones.set(o.id, { range: o.range, cosHalf: o.cosHalf, kind: o.kind });
   cache.motion.prune(new Set(onFloor.map((e) => e.id)));
   cache.fx.update(view, frame.time, art);
 
@@ -965,6 +1202,7 @@ export function drawFrame(ctx: CanvasRenderingContext2D, art: ArtPack, frame: Fr
   const screenApi: Canvas2DApi = { ...api, px: 1 };
   const overlays = frame.overlays ?? [];
   for (const layer of art.order) {
+    if (frame.photo && (layer === "hud" || layer === "detect.arcs")) continue;
     const screen = SCREEN_LAYERS.has(layer);
     const a = screen ? screenApi : api;
     const setUnits = () => (screen ? ctx.setTransform(vp.dpr, 0, 0, vp.dpr, 0, 0) : ctx.setTransform(t.scale, 0, 0, t.scale, t.ox, t.oy));

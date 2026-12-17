@@ -253,6 +253,11 @@ describe("zones", () => {
     return m;
   };
 
+  it("takes an optional safeRoom flag (checkpoints) and rejects a non-boolean one", () => {
+    expect(validateMap(withZones([zone({ safeRoom: true })])).ok).toBe(true);
+    expect(errorsOf(withZones([zone({ safeRoom: "yes" })])).join("\n")).toMatch(/safeRoom/);
+  });
+
   it("accepts a zone covering its room with no warnings", () => {
     const r = validateMap(withZones([zone()]));
     expect(r.ok).toBe(true);
@@ -357,6 +362,11 @@ describe("routes", () => {
   it("accepts a route with pauses and facing", () => {
     const r = validateMap(withRoutes([route([wp(1, 5, { pause: 20, face: 90 }), wp(8, 5, { pause: 0 })], "r1", "pingpong")]));
     expect(r.ok).toBe(true);
+  });
+
+  it("takes a post guard's leash in whole tiles 0..16", () => {
+    expect(validateMap(withRoutes([{ ...route([wp(1, 5), wp(2, 5)]), leash: 3 }])).ok).toBe(true);
+    for (const leash of [-1, 2.5, 17, "3"]) expect(errorsOf(withRoutes([{ ...route([wp(1, 5), wp(2, 5)]), leash }])).join("\n")).toMatch(/leash/);
   });
 
   it("treats routes as optional", () => {

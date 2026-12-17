@@ -250,10 +250,15 @@ export function buildFloorGeometry(map: Readonly<MapData>, floor: Readonly<Floor
   // thickness: the block itself is dark mass, so the rim is the bright wall band that outlines it.
   const T = Math.max(tokens.structure.block.rimWidth, tokens.scale.wall.thickness);
   const rims: Rect[] = [];
+  // Critic A10 (round 3): a face with an edge wall on its grid line is outlined by that wall; a rim there showed as a
+  // light bar in the mass just past the wall band.
+  const walledFace = new Set<string>();
+  for (const e of floor.edges ?? []) for (let i = 0; i < e.len; i++) walledFace.add(e.axis === "h" ? `h${e.x + i},${e.y}` : `v${e.x},${e.y + i}`);
+  const faceKey = (x: number, y: number, nx: number, ny: number) => (nx === 0 ? `h${x},${ny < 0 ? y : y + 1}` : `v${nx < 0 ? x : x + 1},${y}`);
   for (const [nx, ny] of [[0, -1], [0, 1], [-1, 0], [1, 0]] as const) {
     const ax = nx === 0 ? 1 : 0;
     const ay = nx === 0 ? 0 : 1;
-    const open = (x: number, y: number) => isBlock(x, y) && !solidAt(x + nx, y + ny);
+    const open = (x: number, y: number) => isBlock(x, y) && !solidAt(x + nx, y + ny) && !walledFace.has(faceKey(x, y, nx, ny));
     for (let y = 0; y < H; y++) {
       for (let x = 0; x < W; x++) {
         if (!open(x, y) || open(x - ax, y - ay)) continue;
@@ -301,6 +306,8 @@ export class GeometryCache {
   readonly sounds = new SoundRings();
   // Feedback beats found by comparing frames (spotted, takedown, drag rope, throws, pickups, unlocks).
   readonly fx = new FxState();
+  // Each observer's cone as last drawn, for the dashed last cone on his ghost once he is out of sight.
+  readonly lastCones = new Map<number, { range: number; cosHalf: number; kind: string }>();
   private labelSpots = new WeakMap<object, Map<number, LabelSpot[]>>();
 
   constructor(private readonly makeCanvas?: CanvasFactory) {

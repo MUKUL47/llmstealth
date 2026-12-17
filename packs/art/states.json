@@ -91,7 +91,7 @@
   "hidden": {
     "role": "role.player.hidden",
     "lw": "thin",
-    "alpha": 0.9,
+    "alpha": 0.85,
     "noGlow": true
   },
   "disguised": {
@@ -116,7 +116,7 @@
     "role": "role.player.hidden",
     "outline": true,
     "lw": "thin",
-    "alpha": 0.85,
+    "alpha": 0.6,
     "noGlow": true
   },
   "ghost": {

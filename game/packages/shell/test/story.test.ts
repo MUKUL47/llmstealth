@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { caughtView, chatterClock, debriefView, defaultSave, levelStates, mapExits, nextAfter, nextLevel, recordRun, storyCatalog, storyChatter, storyDocument, storyLevel, storyRadio } from "../src/index.ts";
+import { caughtView, chatterClock, ledgerColumn, overheardCaption, debriefView, defaultSave, levelStates, mapExits, nextAfter, nextLevel, recordRun, storyCatalog, storyChatter, storyDocument, storyLevel, storyRadio } from "../src/index.ts";
 
 const STORY = fileURLToPath(new URL("../../../../content/story/", import.meta.url));
 const MAPS = fileURLToPath(new URL("../../../maps/", import.meta.url));
@@ -57,7 +57,9 @@ describe("debrief", () => {
   });
 
   it("debrief lines follow the run: a kill or a spot replaces the clean-run lines", () => {
-    expect(debriefView({ levelId: "harbour-4", story: h4, result: all }).debrief[0]).toMatch(/You noticed/);
+    expect(debriefView({ levelId: "harbour-4", story: h4, result: all }).debrief[0]).toMatch(/read past the first stub/);
+    // Lantern reacts to the act and never states the finding (critic round 3 W3-1).
+    expect(h4.debrief.join(" ")).not.toMatch(/same amount|4,800/);
     const lethal = debriefView({ levelId: "harbour-4", story: h4, result: { ...all, stats: { ticks: 10, spots: 2, kills: 1 } } });
     expect(lethal.debrief.join(" ")).not.toMatch(/Good/);
     expect(debriefView({ levelId: "harbour-4", story: h4, result: { ...all, stats: { ticks: 10, spots: 2 } } }).debrief[0]).toMatch(/description/);
@@ -230,5 +232,47 @@ describe("caught and exits", () => {
 
   it("counts the stairs of a map as exits", () => {
     expect(mapExits(read(MAPS + "c1-l1.json")).map((e) => e.id).sort()).toEqual(["exit-fire", "exit-main"]);
+  });
+});
+
+describe("story round 3", () => {
+  const all = { objectives: h4.objectives.map((o) => ({ id: o.id, done: true })), stars: h4.stars.map((s) => ({ kind: s.kind, met: true })), stats: { ticks: 2400, spots: 0 } };
+
+  it("a rewound run never gets the ghost line, and every receipt names who was not counted", () => {
+    const v = debriefView({ levelId: "harbour-4", story: h4, result: all, rewinds: 1 });
+    expect(v.style).toBe("nonLethal");
+    expect(v.styleLine).not.toMatch(/Nobody saw you/);
+    expect(v.debrief[0]).toMatch(/second look/);
+    expect(v.uncounted).toMatch(/^Noor/);
+    expect(l1.uncounted).toMatch(/^Mags/);
+  });
+
+  it("the pencil sharpens for the reader and the carbons stack in play order", () => {
+    const opt = { objectives: l1.objectives.map((o) => ({ id: o.id, done: true, optional: o.optional })), stars: l1.stars.map((s) => ({ kind: s.kind, met: true })), stats: { ticks: 900, spots: 0 } };
+    expect(debriefView({ levelId: "c1-l1", story: l1, result: opt }).tally).toMatch(/slip under the desk/);
+    const none = { ...opt, objectives: opt.objectives.map((o) => ({ ...o, done: !o.optional })) };
+    expect(debriefView({ levelId: "c1-l1", story: l1, result: none }).tally).toMatch(/twice a number/);
+    const byId: Record<string, typeof h4> = { "harbour-4": h4, "c1-l1": l1, "c1-l2": l2 };
+    expect(ledgerColumn(["harbour-4", "c1-l1", "c1-l2"], (id) => byId[id], "c1-l2")).toEqual([{ ref: "HO-0100", remitted: 4800 }, { ref: "HO-0101", remitted: 9600 }]);
+  });
+
+  it("chatter fills every token and keeps a character's never words out of his mouth", () => {
+    const chat = storyChatter({ levels: [h4, l2], characters, pools, levelPools: { "c1-l2": ["ch1-night-guards"] }, seed: 3 });
+    const said: string[] = [];
+    for (let i = 0; i < 200; i++) said.push(chat.line({ levelId: "harbour-4", npc: "guard-post", state: "calm", room: "corridor" })?.text ?? "");
+    for (let i = 0; i < 200; i++) said.push(chat.line({ levelId: "c1-l2", npc: "guard-pike", state: "calm", room: "corridor" })?.text ?? "");
+    expect(said.join(" ")).not.toMatch(/[{}]/);
+    expect(said.filter((t, i) => i < 200 && /\blaps?\b|\bwalk/i.test(t))).toEqual([]);
+  });
+
+  it("an unseen speaker is a voice from a direction until Tally has seen them", () => {
+    expect(overheardCaption({ speaker: "Kestle", text: "Who watches the stair?", seen: false, dx: 6, dy: 0 })).toBe("Voice (east): Who watches the stair?");
+    expect(overheardCaption({ speaker: "Kestle", text: "Nobody.", seen: true })).toBe("Kestle: Nobody.");
+  });
+
+  it("wayfinding signs are not story papers, and the caught card gets a Lantern word", () => {
+    expect(storyDocument({ docs, story: h4, mission, strings, id: "note-whiteboard" })?.story).toBe(false);
+    expect(storyDocument({ docs, story: h4, mission, strings, id: "stub-book" })?.story).toBe(true);
+    expect(caughtView({ levelId: "harbour-4", catcher: "Kestle", cause: "seen", canRewind: true }).margin).toBe("Noted.");
   });
 });

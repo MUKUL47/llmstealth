@@ -281,6 +281,8 @@ function go(s: PlaySession, tx: number, ty: number, mode: MoveMode, limits: Scri
   const speed = DEFAULT_ACTIONS_CONFIG.move.speeds[mode];
   let best = Infinity;
   let sinceBest = 0;
+  // A door that will not open (stuck, locked) must fail the step, not be tried forever.
+  let doorTries = 0;
   for (;;) {
     const p = posUnits(s);
     const d = isqrt((gx - p.x) * (gx - p.x) + (gy - p.y) * (gy - p.y));
@@ -295,6 +297,7 @@ function go(s: PlaySession, tx: number, ty: number, mode: MoveMode, limits: Scri
     } else {
       ++sinceBest;
       const door = sinceBest === DOOR_STUCK_TICKS ? closedDoorAhead(s) : undefined;
+      if (door !== undefined && ++doorTries > 3) return `door #${door} will not open going to (${tx}, ${ty})`;
       if (door !== undefined) {
         s.command(MOVE_ACTION, { ix: 0, iy: 0, mode });
         s.sched.step();

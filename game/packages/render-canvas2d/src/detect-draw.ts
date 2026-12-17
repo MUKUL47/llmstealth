@@ -102,19 +102,22 @@ function path(c: CanvasRenderingContext2D, pts: readonly number[]): void {
 // band (rangeFloor, where it sees even in full dark) is a soft core, not a second wedge with a hard arc. Cones lie under
 // the walls in the draw order, so the soft edge never shows on a wall band. Knocked-out, dead and carried observers are
 // blind and draw nothing. The alert cone alone keeps a crisp outline and hatch (QA V5).
-export function drawCones(api: Canvas2DApi, detect: DetectView, floorId: number, segs: readonly Segment[], cache: DetectCache, boost = 1): void {
+export function drawCones(api: Canvas2DApi, detect: DetectView, floorId: number, segs: readonly Segment[], cache: DetectCache, boost = 1, player?: { x: number; y: number }): void {
   const { ctx, art } = api;
   const K = art.tokens.cone as (ConeTokens & { pxPerTile?: number; edgeSoftDeg?: number }) | undefined;
   const cones = detect.observers.filter((o) => o.active && !o.down && o.floor === floorId);
   if (!K || !cones.length) return;
   const radial = (u: number) => art.drawer?.coneRadial?.(K, u) ?? radialOf(K, u);
-  const strength = Math.min(1, ((art.tokens.light as unknown as { cone?: number }).cone ?? 0.5) * boost);
+  const strength0 = Math.min(1, ((art.tokens.light as unknown as { cone?: number }).cone ?? 0.5) * boost);
   const ppt = K.pxPerTile ?? 24;
   ctx.save();
   for (const o of cones) {
     const rgb = rgbOf(coneColor(art, o.kind, o.stage)).join(",");
     const shape = coneShape(o, segs, detect.lightField);
     if (!shape.quads.length) continue;
+    // Critic A3-4: a civilian is a witness, not a hunter: a fainter cone in its own colour, no reach line.
+    const witness = o.kind === "civilian";
+    const strength = witness ? strength0 * 0.55 : strength0;
     const R = o.range;
     const half = Math.acos(Math.max(-1, Math.min(1, o.cosHalf)));
     const px = Math.max(2, Math.ceil(2 * R * ppt));
@@ -168,6 +171,7 @@ export function drawCones(api: Canvas2DApi, detect: DetectView, floorId: number,
       ctx.imageSmoothingEnabled = true;
       ctx.drawImage(surf.canvas, 0, 0, px, px, o.x - R, o.y - R, px / ppt, px / ppt);
     }
+    if (!witness && o.stage !== "spotted") coneMarks(api, o, shape, rgb, half, player);
     // QA V5 (cone.alertCue): an alert cone also gets a crisp outline and a static 45 degree hatch, so it reads
     // without hue.
     const Q = (art.tokens.cone as { alertCue?: { edgeLine: string; edgeAlpha: number; hatchSpacing: number; hatchAngleDeg: number; hatchLine: string; hatchAlpha: number } } | undefined)?.alertCue;
@@ -204,6 +208,60 @@ export function drawCones(api: Canvas2DApi, detect: DetectView, floorId: number,
       }
       ctx.stroke();
       ctx.restore();
+    }
+  }
+  ctx.restore();
+}
+
+// Owner r3 Q2 (critic A3-3, AI-5, AI-6): what makes a cone sight and not lamp light. A crisp line at its reach for the
+// light out there, a dashed arc where it still sees in full dark, and, while the meter fills, a brighter wedge from the
+// guard toward the player that grows with the meter, so how close you are to being caught is in the world.
+function coneMarks(api: Canvas2DApi, o: DetectView["observers"][number], shape: ReturnType<typeof coneShape>, rgb: string, half: number, player?: { x: number; y: number }): void {
+  const { ctx, art, px } = api;
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.strokeStyle = `rgba(${rgb},0.6)`;
+  ctx.lineWidth = Math.max(art.tokens.lines.hair ?? 0.02, 1.5 * px);
+  ctx.beginPath();
+  for (const [x1, y1, x2, y2] of shape.rim) {
+    ctx.moveTo(x1!, y1!);
+    ctx.lineTo(x2!, y2!);
+  }
+  ctx.stroke();
+  ctx.beginPath();
+  for (const q of shape.quads) path(ctx, q);
+  ctx.clip();
+  const rot = (o.rot * Math.PI) / 180;
+  if (o.rangeFloor > 0 && o.rangeFloor < 1) {
+    ctx.strokeStyle = `rgba(${rgb},0.35)`;
+    ctx.lineWidth = Math.max(art.tokens.lines.hair ?? 0.02, px);
+    ctx.setLineDash([0.1, 0.09]);
+    ctx.beginPath();
+    ctx.arc(o.x, o.y, o.range * o.rangeFloor, rot - half, rot + half);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  if (player && o.inSight && o.meter > 0.02) {
+    const dx = player.x - o.x;
+    const dy = player.y - o.y;
+    const d = Math.hypot(dx, dy);
+    if (d > 0.3) {
+      const len = d * Math.min(1, o.meter * 1.1);
+      const ux = dx / d;
+      const uy = dy / d;
+      const w = 0.12 + 0.3 * (len / d);
+      const col = rgbOf(tokenColor(art, o.meter >= 2 / 3 ? "state.alert" : "state.suspicious")).join(",");
+      const g = ctx.createLinearGradient(o.x, o.y, o.x + ux * len, o.y + uy * len);
+      g.addColorStop(0, `rgba(${col},0.5)`);
+      g.addColorStop(1, `rgba(${col},0.15)`);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(o.x - uy * 0.06, o.y + ux * 0.06);
+      ctx.lineTo(o.x + ux * len - uy * w, o.y + uy * len + ux * w);
+      ctx.lineTo(o.x + ux * len + uy * w, o.y + uy * len - ux * w);
+      ctx.lineTo(o.x + uy * 0.06, o.y - ux * 0.06);
+      ctx.closePath();
+      ctx.fill();
     }
   }
   ctx.restore();
@@ -338,7 +396,8 @@ function strokeRings(api: Canvas2DApi, rings: readonly { x: number; y: number; a
   const col = art.tokens.colors[N.color] ?? "#ff00ff";
   ctx.save();
   ctx.strokeStyle = col;
-  ctx.lineWidth = art.tokens.lines[N.line] ?? 0.02;
+  // Critic A29, AI-13: never thinner than 2 CSS px, so a ring stays a solid shape and not a jagged hairline.
+  ctx.lineWidth = Math.max(art.tokens.lines[N.line] ?? 0.02, 2 * api.px);
   for (const r of rings) {
     const ring = noiseRing(N, r, !!frame.reducedMotion);
     if (!ring) continue;
@@ -474,17 +533,48 @@ export function drawEdgePings(api: Canvas2DApi, pings: readonly { x: number; y: 
 // tokens.heard is not in the art pack yet: pulse size, life and strength, a run step bigger and brighter.
 const HEARD = { r: 0.6, s: 0.6, alpha: 0.45, runScale: 1.35, runAlpha: 1.4, color: "state.calm" };
 
-// Heard but not seen: a small pulse ring at each hidden guard's step, growing to r over s and fading; no icon or cone.
-// Reduced motion: a static ring that only fades. Off-screen steps get the edge ping.
+// Heard but not seen: a short ring at each hidden guard's step, growing to r over s and fading, and (owner r3 Q3, AI-12)
+// a pair of footprints in the guard colour that stays FOOT_S, turned along his walk (from his previous heard step), so
+// you can track him without seeing him. Reduced motion: a static ring that only fades. Off-screen steps get the edge ping.
+const FOOT_S = 1.5;
+const FOOT_STEP = 1.3;
 export function drawHeard(api: Canvas2DApi, floorId: number): void {
   const { ctx, art, frame } = api;
   const H = { ...HEARD, ...((art.tokens.heard as Partial<typeof HEARD> | undefined) ?? {}) };
-  const list = (frame.view.heard ?? []).filter((h) => h.floor === floorId && h.age < H.s);
-  if (!list.length) return;
+  const all = (frame.view.heard ?? []).filter((h) => h.floor === floorId);
+  if (!all.length) return;
   ctx.save();
+  const foot = tokenColor(art, art.tokens.colors["role.guard"] ? "role.guard" : H.color);
+  ctx.fillStyle = foot;
+  for (const h of all) {
+    if (h.age >= FOOT_S) continue;
+    let prev: (typeof all)[number] | undefined;
+    let best = FOOT_STEP;
+    for (const o of all) {
+      if (o.age <= h.age) continue;
+      const d = Math.hypot(o.x - h.x, o.y - h.y);
+      if (d > 0.2 && d < best) (best = d), (prev = o);
+    }
+    const a = prev ? Math.atan2(h.y - prev.y, h.x - prev.x) : undefined;
+    ctx.globalAlpha = 0.6 * (1 - h.age / FOOT_S);
+    if (a === undefined) {
+      ctx.beginPath();
+      ctx.arc(h.x, h.y, 0.06, 0, TAU);
+      ctx.fill();
+      continue;
+    }
+    const c = Math.cos(a);
+    const sn = Math.sin(a);
+    for (const [along, across] of [[0.08, 0.09], [-0.08, -0.09]] as const) {
+      ctx.beginPath();
+      ctx.ellipse(h.x + c * along - sn * across, h.y + sn * along + c * across, 0.1, 0.05, a, 0, TAU);
+      ctx.fill();
+    }
+  }
   ctx.strokeStyle = tokenColor(art, H.color);
   ctx.lineWidth = art.tokens.lines["thin"] ?? 0.035;
-  for (const h of list) {
+  for (const h of all) {
+    if (h.age >= H.s) continue;
     const u = h.age / H.s;
     const R = H.r * (h.run ? H.runScale : 1);
     const a = Math.min(1, H.alpha * (h.run ? H.runAlpha : 1) * (0.6 + 0.4 * Math.min(1, h.level / 50)));

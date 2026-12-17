@@ -114,7 +114,7 @@
      "verb": "peek"
     },
     {
-     "wait": 100,
+     "wait": 112,
      "mode": "crouch"
     },
     {
@@ -599,6 +599,17 @@
    "lure: the prologue's throwable (critic round 3 LI-5)"
   ]
  },
+ "band": {
+  "ghost": [
+   30,
+   90
+  ],
+  "reckless": [
+   0,
+   40
+  ]
+ },
+ "bandNote": "Prologue tutorial (critic round 3 Q5): loose band, normal exempt. The normal bot cannot use the lights lure that the locked side door now requires, so it walks the lane into Kestle; ghost waits him out. Test: packages/bots/test/soak-band-harbour-4b.test.ts, seeds 1-10.",
  "soak": {
   "date": "2026-12-17",
   "runs": 40,

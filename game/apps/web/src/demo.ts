@@ -1,6 +1,7 @@
 import { startDemo, DEMO_VERB_TICKS, RunRewind, type Demo, type DemoData } from "@llmstealth/headless/demo";
 import { mergeLevel, wireLevel, type LevelDef, type LevelSources } from "@llmstealth/headless/level";
 import { chatterClock, mapExits, mountShell, storyCatalog, storyChatter, storyDocument, storyLevel, storyRadio, guardState, type Catalog, type CaughtCause, type Difficulty, type MapPin, type PauseInfo, type Settings, type StoryLevel } from "@llmstealth/shell";
+import { ledgerColumn, lanternCards, overheardCaption } from "@llmstealth/shell";
 import { PromptLatch, alarmFull, alarmStrip, assistDetection, coldOpen, isAssisted, peekMatchesCard, textBudget, tipAllowed, type AlarmStripView } from "@llmstealth/shell";
 import { attachEventChecks } from "@llmstealth/plugins";
 import { ACTIONS, BrowserInput, CLIENT_BINDINGS, DEFAULT_BINDINGS, controlRows, glyphId, moveIntent, steerIntent, type MovePayload } from "@llmstealth/input";
@@ -23,6 +24,7 @@ import c1l2Design from "../../../tools/maps/c1-l2.design.json?raw";
 import harbourBDesign from "../../../tools/maps/harbour-4b.design.json?raw";
 import shapesMap from "../../../maps/shapes-demo.json?raw";
 import storyManifestJson from "../../../../content/story/manifest.json?raw";
+import heroScenesJson from "../../../../packs/art/feel/hero.json?raw";
 import detectionJson from "../../../../content/design/detection.json?raw";
 import distractionsJson from "../../../../content/design/distractions.json?raw";
 import scoringJson from "../../../../content/design/scoring.json?raw";
@@ -268,6 +270,7 @@ function attachRun(): void {
   witness = null;
   npcState.clear();
   npcStage.clear();
+  if (!rewinding) everSeen.clear();
   chatClock.reset();
   talk = undefined;
   clearBubbles();
@@ -511,6 +514,25 @@ window.addEventListener("keydown", (e) => {
     keysPinned = !keysPinned;
   }
 });
+window.addEventListener("keydown", (e) => {
+  if (e.code === PHOTO_KEY && active && !shell.isOpen && !ended) {
+    e.preventDefault();
+    togglePhoto();
+  } else if (photo && PHOTO_PAN[e.code]) {
+    e.preventDefault();
+    photoKeys.add(e.code);
+  }
+});
+window.addEventListener("keyup", (e) => photoKeys.delete(e.code));
+window.addEventListener(
+  "wheel",
+  (e) => {
+    if (!photo) return;
+    e.preventDefault();
+    photo.zoom = Math.max(0.4, Math.min(2.5, photo.zoom * Math.exp(-e.deltaY * 0.0015)));
+  },
+  { passive: false },
+);
 window.addEventListener("keyup", (e) => e.code === "Tab" && (tabKey = false));
 window.addEventListener("blur", () => (tabKey = false));
 // Holding the use key this long on a closed door peeks instead of opening (critic round 1 call 7).
@@ -830,6 +852,26 @@ function freshPrompt(): Prompt | undefined {
   return t === 0 ? undefined : interactPrompt(t);
 }
 
+// Guards the player cannot see still carry their torch: the renderer shows it only as light under a closed door.
+function hiddenTorches(w: ReturnType<typeof world>, floor: number): { x: number; y: number; rot: number; floor: number }[] {
+  const out: { x: number; y: number; rot: number; floor: number }[] = [];
+  for (const e of w.query(Role, Transform)) {
+    if (visibleNow.has(e) || e === player()) continue;
+    const k = w.get(e, Role)!.kind;
+    if ((k !== "guard" && k !== "captain") || w.get(e, Health)?.state !== "alive" || w.get(e, Body)) continue;
+    const t = w.get(e, Transform)!;
+    if ((t.floor ?? floor) === floor) out.push({ x: t.x, y: t.y, rot: t.rot, floor });
+  }
+  return out;
+}
+
+// The takedown beat (art critic round 3 A3-6): grab, struggle growing with the hold, then the drop.
+function takedownHold(w: ReturnType<typeof world>): { hold?: { target: EntityId; u: number } } {
+  const a = w.get(player(), ActorAction);
+  if (!a || (a.current !== "subdue" && a.current !== "kill") || !a.target) return {};
+  return { hold: { target: a.target, u: Math.min(1, (a.elapsed + 1) / Math.max(1, ticksOf(a.current, a.verb))) } };
+}
+
 function ticksOf(action: string, verb: string): number {
   if (action === INTERACT_ACTION) return DEMO_VERB_TICKS[verb] ?? DEFAULT_ACTIONS_CONFIG.interact.ticks[verb] ?? DEFAULT_ACTIONS_CONFIG.interact.defaultTicks;
   if (action === "subdue" || action === "kill") return takedownTicks(action, verb === AMBUSH_VERB, combatCfg);
@@ -1072,6 +1114,10 @@ function onEvent(e: GameEvent): void {
         caughtPos = t ? { x: t.x, y: t.y } : undefined;
       }
       break;
+    // Where a guard believes the player is (senses, gameplay round 3): the last-seen mark sits there (UI-8).
+    case "suspect":
+      if (pl.target === s.player) lkp = fromUnits(pl) ?? lkp;
+      break;
     case "peek":
       if (pl.actor === s.player) lastPeek = pl as unknown as typeof lastPeek;
       break;
@@ -1150,8 +1196,9 @@ const ARROWS = ["\u2192", "\u2198", "\u2193", "\u2199", "\u2190", "\u2196", "\u2
 let subtitles = true;
 let soundCaptions = true;
 // Speech (barks, radio, chatter) follows "Bark subtitles"; non-speech cues follow "Sound captions", on by default (U13).
-function caption(text: string, at?: { x: number; y: number }, kind: "speech" | "sound" = "speech"): void {
-  if (!(kind === "speech" ? subtitles : soundCaptions)) return;
+// "overheard": a guard heard but not seen; on whatever the Bark subtitles toggle says (story round 3 W3-2, owner Q2).
+function caption(text: string, at?: { x: number; y: number }, kind: "speech" | "sound" | "overheard" = "speech"): void {
+  if (!(kind === "speech" ? subtitles : kind === "sound" ? soundCaptions : true)) return;
   const pt = world().get(player(), Transform);
   let dir = "";
   if (at && pt) {
@@ -1160,7 +1207,7 @@ function caption(text: string, at?: { x: number; y: number }, kind: "speech" | "
     if (dx * dx + dy * dy > 1) dir = ARROWS[((Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8]!;
   }
   const el = $("caption");
-  el.innerHTML = `<span class="dir">${dir}</span> ${esc(text)}`;
+  el.innerHTML = `<span class="dir">${dir}</span> ${kind === "overheard" ? `<i>${esc(text)}</i>` : esc(text)}`;
   el.style.display = "block";
   captionUntil = performance.now() + 2600;
 }
@@ -1179,7 +1226,8 @@ function barkFor(type: string, pl: Record<string, unknown>): { text: string; sou
   return rule?.play && text ? { text, sound: rule.play } : undefined;
 }
 // Inner reactions read as thoughts; shouts, searches and the radio are said aloud.
-const THOUGHT_BARKS = new Set(["bark.curious", "bark.investigate", "bark.standdown"]);
+// The sound marks them (sounds.json `thought`): a thought hums with a closed mouth, speech murmurs syllables.
+const isThought = (sound: string) => soundsData.sounds[sound]?.thought === true;
 function captionFor(e: GameEvent): void {
   const pl = e.payload as Record<string, unknown>;
   switch (e.type) {
@@ -1198,7 +1246,7 @@ function captionFor(e: GameEvent): void {
       const said = pendingLines.get(npc) ?? chatLine(npc, String(pl.to));
       pendingLines.delete(npc);
       const line = said ?? `${speakerOf(npc)}: ${b.text}`;
-      bubble(npc, line, THOUGHT_BARKS.has(b.sound) ? "think" : "say");
+      bubble(npc, line, isThought(b.sound) ? "think" : "say");
       caption(line, posOfEntity(npc));
       break;
     }
@@ -1251,6 +1299,8 @@ function chatLine(npc: EntityId, state: string): string | undefined {
   const l = chat.line({ levelId: storyId(level.id), npc: n, state, ...(room ? { location: room.name ?? room.id, room: room.name ?? room.id } : {}) });
   return l ? `${l.speaker}: ${l.text}` : undefined;
 }
+// Characters the player has had in view this level: an unseen voice is named only once its owner was seen.
+const everSeen = new Set<EntityId>();
 // Calm NPCs in earshot talk now and then, alone or to each other, so the floor sounds lived in.
 const isCalm = (e: EntityId) =>
   world().get(e, Health)?.state === "alive" && ["patrol", "return", "work"].includes(npcState.get(e) ?? "patrol") && !PAST_CURIOUS.has(npcStage.get(e) ?? "unaware");
@@ -1259,7 +1309,11 @@ function sayChatter(npc: EntityId, line: string): void {
   const t = world().get(npc, Transform);
   const muffled = !!pt && !!t && Math.hypot(t.x - pt.x, t.y - pt.y) > CLEAR_TILES;
   bubble(npc, line, "say");
-  caption(muffled ? `(muffled) ${line}` : line, posOfEntity(npc));
+  if (!visibleNow.has(npc) && pt && t) {
+    const cut = line.indexOf(": ");
+    const said = overheardCaption({ speaker: cut > 0 ? line.slice(0, cut) : speakerOf(npc), text: cut > 0 ? line.slice(cut + 2) : line, seen: everSeen.has(npc), dx: t.x - pt.x, dy: t.y - pt.y });
+    caption(muffled ? `(muffled) ${said}` : said, posOfEntity(npc), "overheard");
+  } else caption(muffled ? `(muffled) ${line}` : line, posOfEntity(npc));
   sound?.handle({ type: "chatter", payload: { npc, line } });
 }
 function idleChatter(): void {
@@ -1490,7 +1544,7 @@ function updatePins(): void {
 const pinOverlay: Canvas2DOverlay = {
   id: "demo.pins",
   layer: "labels",
-  draw({ ctx, art: pack, px }) {
+  draw({ ctx, art: pack, px }, view) {
     const col = pack.tokens.colors[PIN.color] ?? "#fbf8f0";
     const ink = pack.tokens.colors["bg"] ?? "#000";
     const bob = reducedMotion ? 0 : Math.sin(performance.now() / 300) * PIN.bobPx * px;
@@ -1505,7 +1559,11 @@ const pinOverlay: Canvas2DOverlay = {
     const tl = inv.transformPoint({ x: 0, y: 0 });
     const br = inv.transformPoint({ x: ctx.canvas.width, y: ctx.canvas.height });
     const pad = 8 * px;
-    const placed: { l: number; t: number; r: number; b: number }[] = [];
+    // An EXIT sign's stencil is taken space: a pin label never lands on it (art critic A3-13).
+    const sign = (pack.tokens.emissive as unknown as { exitSign?: { color: string; size: number } }).exitSign;
+    const placed: { l: number; t: number; r: number; b: number }[] = sign
+      ? view.entities.filter((e) => e.light?.on && e.light.color === sign.color).map((e) => ({ l: e.x - sign.size * 1.4, t: e.y - sign.size * 0.7, r: e.x + sign.size * 1.4, b: e.y + sign.size * 0.7 }))
+      : [];
     const lineH = 15 * px * textScale;
     const place = (x: number, y: number, label: string) => {
       const half = ctx.measureText(label).width / 2;
@@ -1539,7 +1597,7 @@ const pinOverlay: Canvas2DOverlay = {
       if (d > PIN.nearTiles || !p.main || tabHeld) {
         const lock = tabHeld && p.id !== undefined && isExit(p.id) ? exitLock(p.id) : undefined;
         const label = `${p.main && !tabHeld ? "" : `${p.name} `}${lock === "later" ? "(locks after) " : lock === "locked" ? "(locked) " : ""}${Math.round(d)} m`;
-        const { lx, ly } = tabHeld ? place(p.x, y - r - 2 * px, label) : { lx: p.x, ly: y - r - 2 * px };
+        const { lx, ly } = place(p.x, y - r - 2 * px, label);
         ctx.lineWidth = 3 * px;
         ctx.strokeText(label, lx, ly);
         ctx.fillText(label, lx, ly);
@@ -1648,6 +1706,9 @@ function renderPinArrow(): void {
   const deg = (Math.atan2(dy, dx) * 180) / Math.PI;
   (el.firstElementChild as HTMLElement).style.transform = `rotate(${Math.round(deg)}deg)`;
   (el.lastElementChild as HTMLElement).textContent = `${Math.round(distTo(p))} m`;
+  // The distance sits on the screen side of the arrow, never after its point (art critic A3-10: "7 20 m").
+  const dl = Math.hypot(dx, dy) || 1;
+  (el.lastElementChild as HTMLElement).style.transform = `translate(${Math.round((-dx / dl) * 34)}px, ${Math.round((-dy / dl) * 34 - 26)}px)`;
   el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -50%)`;
   el.style.display = "block";
 }
@@ -1767,9 +1828,18 @@ function showDocument(ids: string[]): void {
     const d = storyDocument({ docs, story, ...(storyId(level.id) === "harbour-4" ? { mission: JSON.parse(missionJson) } : {}), strings, id, ...(designNotes[storyId(level.id)]?.[id] ? { text: designNotes[storyId(level.id)]![id] } : {}) });
     if (!d) continue;
     stopMoving();
-    void shell.readDocument(d).then(() => sayRadio(radio?.line("firstRead") ?? null));
+    // Only papers that carry the story set off Lantern's line; a sign or a whiteboard does not (W3-17).
+    void shell.readDocument(d).then(() => d.story && sayRadio(radio?.line("firstRead") ?? null));
     return;
   }
+}
+
+// Story levels in play order, prologue first, extras out: the receipt's pencilled column of earlier remittances (WI-3).
+function storyOrder(): string[] {
+  const cat = buildCatalog();
+  const path = cat.path ?? [];
+  const rest = cat.chapters.filter((c) => !c.extra).flatMap((c) => c.levels.map((l) => l.id)).filter((id) => !path.includes(id));
+  return [...path, ...rest];
 }
 
 function showDebrief(): void {
@@ -1777,7 +1847,7 @@ function showDebrief(): void {
   const voided = r.stars.some((x) => x.met && ghostLost(x.kind)) ? ["ghost"] : [];
   const rewinds = difficulty === "hard" ? null : (rewinder?.rewinds ?? 0);
   if (story) {
-    shell.debrief({ levelId: level.id, story, result: r, voided, rewinds, witness: witness !== null, remark: remarkFor(story, r, rewinds), assisted: assistUsed || isAssisted(shell.settings.assist) });
+    shell.debrief({ levelId: level.id, story, result: r, voided, rewinds, witness: witness !== null, remark: remarkFor(story, r, rewinds), column: ledgerColumn(storyOrder(), storyOf, storyId(level.id)), assisted: assistUsed || isAssisted(shell.settings.assist) });
     return;
   }
   // A test room without story data still records the finish.
@@ -1825,6 +1895,7 @@ function remarkFor(st: StoryLevel, r: ReturnType<NonNullable<typeof demo>["missi
       cast,
     },
     fallback: st.remark,
+    table: st.remarks,
     backend: rulesRemarkBackend,
     cache: remarkCache,
     rules: remarkRules,
@@ -1984,7 +2055,11 @@ let litSince = 0;
 // (critic round 3 U3-5). In the prologue Lantern says it on the radio (owner Q6); the key line stays under it.
 type TipId = "peek" | "takedown" | "ambush" | "hide" | "switch" | "light" | "sneak" | "coin" | "ko";
 const TIP_IDS: readonly TipId[] = ["peek", "light", "sneak", "takedown", "ambush", "ko", "hide", "switch", "coin"];
-const LANTERN_TIPS = (JSON.parse(lanternTipsJson) as { lines: Partial<Record<TipId, string>> }).lines;
+// Words from the story strings (lantern.cards); the packs/ui placeholders only fill a verb the story has not written.
+const LANTERN_TIPS: Partial<Record<TipId | "handoff", string>> = { ...(JSON.parse(lanternTipsJson) as { lines: Partial<Record<TipId, string>> }).lines, ...lanternCards(strings) };
+// One radio card at most every 20 s (story round 3 rules).
+const CARD_GAP_MS = 20_000;
+let cardGapUntil = 0;
 let pendingTip: TipId | undefined;
 let movedAt = 0;
 function tipText(id: TipId): string {
@@ -2016,7 +2091,7 @@ const inPrologue = () => !!demo && storyId(level.id) === "harbour-4";
 function tipHtml(id: TipId, radio: boolean): string {
   const say = LANTERN_TIPS[id];
   if (!radio || !say) return tipText(id);
-  return `<small class="who">Lantern &middot; radio</small><div class="say">${esc(say)}</div><div class="how">${tipText(id)}</div>`;
+  return `<small class="who">Lantern &middot; radio</small><div class="say">${esc(say)} <span class="sig">L.</span></div><div class="how">${tipText(id)}</div>`;
 }
 // The Tips page in Pause > Controls: every tip, seen ones first.
 function tipsPage(): NonNullable<PauseInfo["tips"]> {
@@ -2026,9 +2101,11 @@ function tipsPage(): NonNullable<PauseInfo["tips"]> {
 
 function showTip(id: TipId): boolean {
   if (shell.tipSeen(id) || performance.now() < tipGapUntil || !tipOk) return false;
+  const radio = inPrologue() && !!LANTERN_TIPS[id];
+  if (radio && performance.now() < cardGapUntil) return false;
+  if (radio) cardGapUntil = performance.now() + CARD_GAP_MS;
   shell.markTip(id);
   const el = $("tip");
-  const radio = inPrologue() && !!LANTERN_TIPS[id];
   el.classList.toggle("radio", radio);
   el.innerHTML = tipHtml(id, radio);
   el.style.display = "block";
@@ -2037,6 +2114,18 @@ function showTip(id: TipId): boolean {
   // One lesson at a time: the next waits until this one had its moment.
   tipGapUntil = performance.now() + 9000;
   return true;
+}
+// Open Plan's first second: Lantern steps off the line, once per save (story round 3).
+function showHandoff(): void {
+  const say = LANTERN_TIPS.handoff;
+  if (!demo || storyId(level.id) !== "c1-l1" || !say || shell.tipSeen("handoff")) return;
+  shell.markTip("handoff");
+  const el = $("tip");
+  el.classList.add("radio");
+  el.innerHTML = `<small class="who">Lantern &middot; radio</small><div class="say">${esc(say)} <span class="sig">L.</span></div>`;
+  el.style.display = "block";
+  tipUntil = performance.now() + 6000;
+  cardGapUntil = performance.now() + CARD_GAP_MS;
 }
 function hideTip(): void {
   if (!tipUntil) return;
@@ -2259,6 +2348,77 @@ function setGameSpeed(v: number): void {
   stepper = new FixedStepper(50 / v);
 }
 
+// ---------- photo mode (owner, art critic round 3 Q4) ----------
+// F2 freezes the run, hides every HUD box and frees the camera: WASD or the arrows pan, the wheel zooms. F2 again
+// returns to play exactly where it stopped.
+const PHOTO_KEY = "F2";
+const PHOTO_PAN: Record<string, [number, number]> = { KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
+const PHOTO_TILES_S = 8;
+let photo: { x: number; y: number; zoom: number; wasPaused: boolean } | undefined;
+const photoKeys = new Set<string>();
+function togglePhoto(at?: { x: number; y: number; zoom?: number }): void {
+  if (photo) {
+    paused = photo.wasPaused;
+    photo = undefined;
+    photoKeys.clear();
+    document.body.classList.remove("photo");
+    return;
+  }
+  const c = rig.camera;
+  if (!c && !at) return;
+  photo = { x: at?.x ?? c!.x, y: at?.y ?? c!.y, zoom: at?.zoom ?? 1, wasPaused: paused };
+  paused = true;
+  document.body.classList.add("photo");
+}
+function photoCamera(dt: number, vp: { w: number; h: number }): { x: number; y: number; zoom: number } {
+  const p = photo!;
+  let dx = 0;
+  let dy = 0;
+  for (const k of photoKeys) {
+    const d = PHOTO_PAN[k];
+    if (d) (dx += d[0]), (dy += d[1]);
+  }
+  p.x += (dx * PHOTO_TILES_S * dt) / p.zoom;
+  p.y += (dy * PHOTO_TILES_S * dt) / p.zoom;
+  return { x: p.x, y: p.y, zoom: playZoom(vp.h) * p.zoom };
+}
+
+// One staged hero scene per chapter (packs/art/feel/hero.json): ?hero=<id> runs its steps once the briefing closes, then
+// opens photo mode on its camera.
+type HeroStep = { place: [number, number] } | { use: string } | { crouch: boolean } | { face: [number, number] } | { wait: number };
+interface HeroScene {
+  level: string;
+  steps: HeroStep[];
+  camera: { x: number; y: number; zoom: number };
+}
+function stageHero(id: string, scene?: HeroScene): boolean {
+  const h = scene ?? (JSON.parse(heroScenesJson) as Record<string, HeroScene | string>)[id];
+  if (!h || typeof h === "string" || !demo) return false;
+  const w = world();
+  let crouch = false;
+  for (const st of h.steps) {
+    const t = w.get(player(), Transform);
+    if ("place" in st && t) Object.assign(t, { x: st.place[0], y: st.place[1] });
+    else if ("use" in st) runScript(demo.session, [{ use: st.use }]);
+    else if ("face" in st) runScript(demo.session, [{ face: st.face }]);
+    else if ("wait" in st) runScript(demo.session, [{ wait: st.wait, ...(crouch ? { mode: "crouch" as const } : {}) }]);
+    else if ("crouch" in st) {
+      crouch = st.crouch;
+      const s = w.get(player(), Stance);
+      if (s) s.crouched = st.crouch;
+    }
+  }
+  pumpEvents();
+  // The staged ticks ran without frames, so anyone in view now would start his fade-in on the frozen clock and stay
+  // invisible: seen a second ago, he is fully shown.
+  const now = w.tick / 20;
+  pv.update(w, player(), [], now - 1);
+  pv.update(w, player(), [], now);
+  if (photo) togglePhoto();
+  togglePhoto(h.camera);
+  return true;
+}
+
 // ---------- catch replay (owner Q3, UI-12) ----------
 // The last frames as drawn, kept as views: replaying them needs no second sim and cannot disturb the run or the
 // rewinder's log, where re-simulating from the trailing run would need up to 15 s of catch-up per showing.
@@ -2426,6 +2586,7 @@ function frame(now: number): void {
         light: playerGlow,
         // Critic A3: hidden reads as a dark, desaturated figure; crouched in the dark as an outline only.
         ...(crouched ? { state: dark ? "hiddenCrouch" : "crouch" } : dark ? { state: "hidden" } : {}),
+        ...takedownHold(w),
       });
     }
   }
@@ -2441,7 +2602,7 @@ function frame(now: number): void {
   // when the player would end up under a panel.
   // Holding Tab eases the camera out to the whole level (gameplay critic); the UX map overlay draws on top.
   const camOpts = { ...(aim && !tabHeld ? { aim } : {}), reducedMotion, overview: tabHeld && !ended };
-  const camera = band > 0 && !camOpts.overview ? keepInSafe(rig.update(focus, dt, s.map.size, vpReal, camOpts), vpReal, focus, { l: safe.l, t: safe.t + 24, r: safe.r, b: safe.b - 24 }) : rig.update(focus, dt, s.map.size, vpReal, camOpts);
+  const camera = photo ? photoCamera(dt, vpReal) : band > 0 && !camOpts.overview ? keepInSafe(rig.update(focus, dt, s.map.size, vpReal, camOpts), vpReal, focus, { l: safe.l, t: safe.t + 24, r: safe.r, b: safe.b - 24 }) : rig.update(focus, dt, s.map.size, vpReal, camOpts);
   updatePins();
   document.body.classList.toggle("tab-view", tabHeld && !ended);
   const peekView = lastPeek ? peekViewOf(lastPeek, w.tick, 20, alpha) : undefined;
@@ -2450,10 +2611,14 @@ function frame(now: number): void {
   // and arcs and leave a fading ghost; the HUD meter above was computed from every observer first.
   // Tick plus the frame's fraction: a game clock that stops on pause, smooth enough for the fades.
   visibleNow = pv.update(w, s.player, peeks, (w.tick + alpha) / 20);
+  for (const e of visibleNow) everSeen.add(e);
   const isChar = (id: EntityId) => id >= 0 && isCharacter(w, id, s.player);
   const seen = applyPlayerView(entities, detect, visibleNow, isChar);
-  const ghosts = pv.ghostViews(w.tick, (id) => infos.get(id)?.sprite);
-  const heard = pv.heardViews();
+  // Hard is dark (owner): no heard steps and no last-seen ghosts. Footprints stay up 1.6 s (art critic round 3 AI-12).
+  const darkMode = difficulty === "hard";
+  const ghosts = darkMode ? [] : pv.ghostViews(w.tick, (id) => infos.get(id)?.sprite);
+  const heard = darkMode ? [] : pv.heardViews(1.6);
+  const torches = hiddenTorches(w, floor);
   if (caughtAt < 0 && !ended && !shell.isOpen) {
     replay.push({ at: now, entities, detect, visible: new Set(visibleNow), ghosts, peek: peeks, throws: flying.throws, camera: { ...camera }, tick: w.tick });
     while (replay.length > 2 && now - replay[0]!.at > REPLAY_MS + 200) replay.shift();
@@ -2477,13 +2642,14 @@ function frame(now: number): void {
     });
   } else {
     renderer.draw({
-      view: { tick: w.tick, map: s.map, floor, entities: seen.entities, detect: shell.isOpen && seen.detect ? withoutHud(seen.detect) : seen.detect, ghosts, heard, peek: peeks, mission: missionView, throws: flying.throws },
+      view: { tick: w.tick, map: s.map, floor, entities: seen.entities, detect: shell.isOpen && seen.detect ? withoutHud(seen.detect) : seen.detect, ghosts, heard, peek: peeks, mission: missionView, throws: flying.throws, torches },
       camera,
       alpha,
       time: (now - t0) / 1000,
-      overlays: [pinOverlay, lkpOverlay],
+      overlays: photo ? [] : [pinOverlay, lkpOverlay],
       reducedMotion,
       textScale,
+      ...(photo ? { photo: true } : {}),
       ...(caughtAt >= 0 && caughtPos ? { caught: { ...caughtPos, age: (now - caughtAt) / 1000 } } : {}),
     });
   }
@@ -2581,6 +2747,9 @@ try {
   shell.on("begin", () => {
     keysUntil = performance.now() + KEYS_OPEN_MS;
     swallowHeld = true;
+    showHandoff();
+    const hero = q.get("hero");
+    if (hero) setTimeout(() => stageHero(hero), 300);
   });
   // ?level=<id> skips the menus and starts that level (any level with a map, locked or not).
   const direct = q.get("level");
@@ -2652,6 +2821,12 @@ if (dev || q.has("harness")) {
     },
     rewinds: () => rewinder?.rewinds,
     difficulty: () => difficulty,
+    hero: (id: string) => stageHero(id),
+    // Hero tuning: the same staging from steps given here instead of hero.json.
+    heroTry: (scene: unknown) => stageHero("try", scene as HeroScene),
+    photo: (on: boolean) => on !== !!photo && togglePhoto(),
+    // The live art pack, so a perf probe can drop layers from art.order and time what is left.
+    art: () => art,
     // Stops the clock without the pause card, so a screenshot shows the moment it was taken at.
     freeze(on: boolean) {
       paused = on;

@@ -45,14 +45,14 @@ export interface DoorProp {
 
 // A change the level makes when an objective completes (sidecar `onObjective`): `disable` turns off an entity's
 // interactable (an exit that locks behind you), `guard_post` sends a guard to stand at a tile for some seconds. A post
-// with `options` picks one of them per run (seeded), so the exit read changes from run to run.
+// with `options` picks one of them per run (seeded), so the exit read changes from run to run; `hurry` runs there.
 export interface PostSpot {
   at: { x: number; y: number };
   face: number;
 }
 export type ObjectiveHook =
   | { objective: string; do: "disable"; target: string }
-  | { objective: string; do: "guard_post"; guard: string; at: { x: number; y: number }; face: number; seconds: number; options: PostSpot[] };
+  | { objective: string; do: "guard_post"; guard: string; at: { x: number; y: number }; face: number; seconds: number; options: PostSpot[]; hurry: boolean };
 
 export interface LevelDef {
   id: string;
@@ -170,7 +170,7 @@ function parseHooks(raw: unknown): ObjectiveHook[] {
     if (h.do === "disable") out.push({ objective, do: "disable", target: str(h.target) });
     else if (h.do === "guard_post" && isObj(h.at)) {
       const options = (Array.isArray(h.options) ? h.options : []).filter(isObj).filter((o) => isObj(o.at)).map((o) => ({ at: { x: Number((o.at as Obj).x), y: Number((o.at as Obj).y) }, face: Number(o.face ?? 0) }));
-      out.push({ objective, do: "guard_post", guard: str(h.guard), at: { x: Number(h.at.x), y: Number(h.at.y) }, face: Number(h.face ?? 0), seconds: Number(h.seconds ?? 30), options });
+      out.push({ objective, do: "guard_post", guard: str(h.guard), at: { x: Number(h.at.x), y: Number(h.at.y) }, face: Number(h.face ?? 0), seconds: Number(h.seconds ?? 30), options, hurry: h.hurry === true });
     }
   }
   return out;
@@ -238,6 +238,8 @@ function wireHooks(session: { world: World; byName(name: string): EntityId | und
   const bus: EventBus = session.sched.bus;
   // Release ticks of posted guards; a tiny system lets them go back to their routes.
   const releases: Array<{ guard: EntityId; at: number }> = [];
+  // A post waits while its guard finishes what he is doing (closing a door, a glance) and lapses with its hold time.
+  const queued: Array<{ guard: EntityId; x: number; y: number; face: { x: number; y: number }; seconds: number; until: number; hurry: boolean }> = [];
   bus.on("objective_done", (e) => {
     const id = (e.payload as { id?: string }).id;
     for (const h of hooks) {
@@ -247,14 +249,11 @@ function wireHooks(session: { world: World; byName(name: string): EntityId | und
         if (it) it.enabled = false;
       } else {
         const g = session.byName(h.guard)!;
-        // Only a guard still on his round notices; one already answering a lure or a noise keeps at it.
-        const st = w.isAlive(g) ? w.get(g, Brain)?.state : undefined;
-        if (st !== "patrol" && st !== "return") continue;
         const spot = h.options.length > 0 ? h.options[w.rng.stream("level.hooks").int(h.options.length)]! : h;
         const x = tileToUnits(spot.at.x + 0.5);
         const y = tileToUnits(spot.at.y + 0.5);
         const d = HEADINGS[spot.face] ?? HEADINGS[0]!;
-        if (npcOrderPort.assign(w, g, { kind: "post", x, y, face: { x: x + d.x * 256, y: y + d.y * 256 } }, e.tick)) releases.push({ guard: g, at: e.tick + h.seconds * TICK_RATE });
+        queued.push({ guard: g, x, y, face: { x: x + d.x * 256, y: y + d.y * 256 }, seconds: h.seconds, until: e.tick + h.seconds * TICK_RATE, hurry: h.hurry });
       }
     }
   });
@@ -263,6 +262,16 @@ function wireHooks(session: { world: World; byName(name: string): EntityId | und
       id: `level.hooks.${level.id}`,
       phase: "react",
       run: (ctx) => {
+        for (let i = queued.length - 1; i >= 0; i--) {
+          const q = queued[i]!;
+          // A radio call outranks a door check or a look round, not a chase or a lure he is answering.
+          const st = ctx.world.isAlive(q.guard) ? ctx.world.get(q.guard, Brain)?.state : undefined;
+          if (ctx.tick >= q.until) queued.splice(i, 1);
+          else if ((st === "patrol" || st === "return" || st === "search" || st === "curious") && npcOrderPort.assign(ctx.world, q.guard, { kind: "post", x: q.x, y: q.y, face: q.face, hurry: q.hurry }, ctx.tick)) {
+            releases.push({ guard: q.guard, at: ctx.tick + q.seconds * TICK_RATE });
+            queued.splice(i, 1);
+          }
+        }
         for (let i = releases.length - 1; i >= 0; i--) {
           if (ctx.tick < releases[i]!.at) continue;
           npcOrderPort.release(ctx.world, releases[i]!.guard);

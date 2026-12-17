@@ -69,6 +69,8 @@ export interface TakedownEvent {
   y: number;
   // The target's role kind, "" when it has none; scoring tells civilians from guards by it.
   role: string;
+  // Landed in the target's reaction beat (GI-2): costs the ghost star and half an alarm step.
+  reflex?: boolean;
   tick: number;
 }
 

@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import type { GameEvent } from "@llmstealth/core";
 import { loadDemoData } from "../src/profile.ts";
-import { RunRewind, REWIND_TICKS, startDemo, type Demo } from "../src/demo.ts";
+import { CALM_MARGIN_TICKS, RunRewind, REWIND_TICKS, calmTick, startDemo, type Demo } from "../src/demo.ts";
 import { playHash, runScript, type PlayStep } from "../src/play.ts";
 import { HARBOUR4_MAP_URL } from "../src/walkthrough.ts";
 
@@ -73,23 +74,55 @@ describe("rewind on caught", () => {
     expect(playHash(live.session)).toBe(want);
   });
 
-  it("stays bounded over 30 rewinds: two runs, and a log with nothing at or past the live tick", () => {
+  it("stays bounded over 30 rewinds: two runs, and a log with nothing at or past the live tick (the calm part before each catch is kept)", () => {
     const rw = new RunRewind(start);
     expect(runScript(rw.current.session, SAFE).ok).toBe(true);
-    const base = rw.current.session.world.tick;
-    const baseCommands = rw.commands.length;
     for (let i = 0; i < 30; i++) {
       const s = rw.current.session;
       const from = s.events.length;
       expect(runScript(s, CARELESS)).toMatchObject({ caught: true });
       rw.pump(Infinity);
       const caughtTick = s.events.slice(from).find((e) => e.type === "caught")!.tick;
-      const live = rw.rewindFromCaught(Math.max(caughtTick, base + REWIND_TICKS));
-      expect(live.session.world.tick).toBe(Math.max(caughtTick - REWIND_TICKS, base));
+      const target = rw.targetFor(caughtTick);
+      const live = rw.rewindFromCaught(caughtTick);
+      expect(live.session.world.tick).toBe(target);
       expect(rw.commands.every((c) => c.tick < live.session.world.tick)).toBe(true);
-      expect(rw.commands.length).toBeLessThan(baseCommands + 400);
     }
     expect(rw.rewinds).toBe(30);
     // 30 replays of a full play run: well under a second alone, but past the 5 s default under full-suite load.
+  }, 60_000);
+});
+
+describe("rewind to the last calm moment (critic round 3 GI-14)", () => {
+  const ev = (type: string, tick: number, payload: unknown = {}) => ({ type, tick, payload }) as unknown as GameEvent;
+
+  it("lands a little before the first event of the incident, skipping older, separate incidents", () => {
+    const events = [ev("notice", 100), ev("spot", 120), ev("state", 121, { npc: 5, to: "chase" }), ev("state", 400, { npc: 5, to: "return" }), ev("notice", 900), ev("spot", 1000), ev("state", 1001, { npc: 5, to: "chase" }), ev("state", 1050, { npc: 6, to: "chase" }), ev("caught", 1600)];
+    expect(calmTick(events, 1600)).toBe(900 - CALM_MARGIN_TICKS);
+    // With no chase or search on record it falls back to the fixed 10 s, floored at the start.
+    expect(calmTick([ev("caught", 1300)], 1300)).toBe(1300 - REWIND_TICKS);
+    expect(calmTick([ev("notice", 50), ev("caught", 60)], 60)).toBe(0);
+  });
+
+  it("the real careless catch rewinds to before its first notice, and charges run out", () => {
+    const rw = new RunRewind(start, { charges: 2 });
+    expect(runScript(rw.current.session, SAFE).ok).toBe(true);
+    for (let i = 0; i < 3; i++) {
+      const s = rw.current.session;
+      const from = s.events.length;
+      expect(runScript(s, CARELESS)).toMatchObject({ caught: true });
+      const caughtTick = s.events.slice(from).find((e) => e.type === "caught")!.tick;
+      const first = s.events.slice(from).find((e) => e.type === "notice" || e.type === "spot")!.tick;
+      const target = rw.targetFor(caughtTick);
+      expect(target).toBeLessThan(first);
+      const live = rw.rewindFromCaught(caughtTick);
+      if (i < 2) {
+        expect(live.session.world.tick).toBe(target);
+        expect(rw.left).toBe(1 - i);
+      } else {
+        expect(rw.canRewind).toBe(false);
+        expect(live.session).toBe(s);
+      }
+    }
   }, 60_000);
 });

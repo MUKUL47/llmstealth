@@ -304,3 +304,15 @@ T throw a coin, B a bottle (the mouse aims, else the facing), J starts or stops 
 - Stairs and exits: dark body, `exit.tread` treads lighter toward the top, an exit-green arrow.
 - Floors: office/lounge/lobby rug and server cold-aisle stripe (`floors.accent`), baked into the floor texture. Room labels: stencil alpha 0.7; the room holding the current objective is redrawn above the light; "(...)" editor notes are stripped.
 - Detection: a dotted eye line from each observer past curious that sees the player. Sound rings start at the figure's edge and follow the audio's `reachRadii` (cut by walls) with a faint full-circle spill.
+
+## Critic round 3 (2026-12-17)
+
+- Figures: about half a tile, dark `char.fill` body with a bright role rim, one silhouette per role: hooded teardrop head (player), cap brim (`char.brim`, guards and captain), shoulder strap and bag (civilians). Collision is unchanged. Crouch is a real smaller shape (about 0.6 of the standing area, test in round3-art.test.ts) and `hiddenCrouch` is never brighter than `hidden`.
+- KO and dead bodies are drawn in the same capsule language as the standing figure (rim on ink core, role hair, guard brim, a cross on the head).
+- Guards carry a torch (`torch` token) at the cone's apex. Visual only: the sim's cone is unchanged. Cones get a crisp rim line, a dashed arc where the dark range ends, and a wedge that fills toward the player as the meter rises. Civilians draw a fainter `cone.civilian`, never the guard amber.
+- Unseen guards leave tracks, never their figure: footprint pairs with heading in `role.guard`, a "last seen" ghost that keeps its last cone dashed and fades, and torchlight under closed doors on his side. Hard mode removes rings and ghosts.
+- Exits: stairs glow from under (`exit` pool) with two chevrons climbing; stairs are never dimmed as inactive solids. Locked doors carry a padlock.
+- Vignette is edge only (centre 60% clear). The red spotted flash uses it.
+- Glow is two wide translucent strokes of the same path, not `shadowBlur`: shadowBlur made 1440p GPU-bound (33 fps); only text keeps it.
+- Dust motes rise slowly through lamp pools with a soft halo. Noise rings are never thinner than 2 CSS px.
+- Photo mode: F2 freezes the run, hides HUD and detection arcs (`Frame.photo`), WASD/arrows pan, the wheel zooms. Hero scenes per chapter live in `feel/hero.json` (`?level=<id>&hero=<chapter>`); stills in `feel/shots/`.

@@ -135,9 +135,19 @@
     return (g.maxBlur * g.global * (g.levels[level] || 0)) * px;
   }
 
-  function setGlow(ctx, pack, level, col, env) {
+  // Glow as two wide translucent strokes of the current path, not shadowBlur: a per-frame Gaussian blur on every glowing
+  // character and item made the game GPU-bound at 1440p (critic round 3 A3-18). Text keeps shadowBlur (few, small).
+  function setGlow(ctx, pack, level, col, env, kind) {
     const b = level && !env.noGlow ? glowBlur(ctx, pack.tokens, level) : 0;
-    ctx.shadowColor = col; ctx.shadowBlur = b < 0.5 ? 0 : b;
+    if (b < 0.5) { ctx.shadowBlur = 0; return; }
+    if (kind === 'text') { ctx.shadowColor = col; ctx.shadowBlur = b; return; }
+    const m = ctx.getTransform(), unit = Math.hypot(m.a, m.b) || 1, w = kind === 'fill' ? 0 : ctx.lineWidth, bt = b / unit;
+    ctx.save();
+    ctx.strokeStyle = col; ctx.setLineDash([]); ctx.lineJoin = 'round';
+    ctx.globalAlpha *= 0.12; ctx.lineWidth = w + 2 * bt; ctx.stroke();
+    ctx.globalAlpha *= 1.6; ctx.lineWidth = w + bt; ctx.stroke();
+    ctx.restore();
+    ctx.shadowBlur = 0;
   }
 
   function path(ctx, p) {
@@ -159,7 +169,7 @@
         const col = color(pack, p.fill, env);
         ctx.font = pack.tokens.font.replace('{size}', p.size);
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        setGlow(ctx, pack, p.glow, col, env);
+        setGlow(ctx, pack, p.glow, col, env, 'text');
         ctx.fillStyle = col; ctx.fillText(p.text, p.x, p.y);
         ctx.restore(); continue;
       }
@@ -173,11 +183,11 @@
       } else if (p.fill) {
         const col = color(pack, p.fill, env);
         ctx.fillStyle = col;
-        if (!p.stroke) setGlow(ctx, pack, p.glow, col, env);
+        if (!p.stroke) setGlow(ctx, pack, p.glow, col, env, 'fill');
         ctx.fill(); ctx.shadowBlur = 0;
       }
       if (p.stroke) {
-        const col = color(pack, p.stroke, env), lw = env.lw && (p.lw === 'char' || p.lw === undefined) ? env.lw : p.lw === undefined ? 'thin' : p.lw;
+        const col = color(pack, p.stroke, env), lw = env.lw && (p.lw === 'char' || p.lw === 'normal' || p.lw === undefined) ? env.lw : p.lw === undefined ? 'thin' : p.lw;
         ctx.lineWidth = typeof lw === NUM ? lw : pack.tokens.lines[lw];
         ctx.lineCap = 'round'; ctx.lineJoin = 'round';
         ctx.strokeStyle = col; ctx.setLineDash(dash || []);

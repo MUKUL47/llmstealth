@@ -99,7 +99,7 @@ export const PROLOGUE_WALKTHROUGH: readonly PlayStep[] = [
   { go: [2.5, 8.5], mode: "crouch" },
   { go: [3.5, 8.5], mode: "crouch" },
   { use: "door-open-plan-w", verb: "peek" },
-  { wait: 100, mode: "crouch" },
+  { wait: 112, mode: "crouch" },
   { use: "door-open-plan-w", verb: "open" },
   { go: [3.5, 10.5] },
   { go: [12.5, 10.5] },

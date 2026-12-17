@@ -75,7 +75,7 @@ export function titleScreen(ctx: Ctx): HTMLElement {
         { class: "brand" },
         h("div", { class: "mark" }, mark(), h("span", { class: "ver" }, `v${ctx.version}`)),
         h("h1", {}, "Ghost ", h("span", {}, "Ledger")),
-        h("p", {}, "Contracts in the dark. Read the room, keep your head down, leave nothing behind."),
+        h("p", {}, "Halyard Office. Document storage. Discreet retrieval. Paid on receipt."),
       ),
       menu,
       h("div", { style: "margin-top:24px" }, hints(hint("Enter", 0, "Select"), hint("↑↓", "D-pad", "Move"))),

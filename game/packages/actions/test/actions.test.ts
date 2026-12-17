@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PluginManager, Scheduler, UNITS_PER_TILE as U, World, tileToUnits, type EntityId, type GameEvent } from "@llmstealth/core";
 import { Interactable, Inventory, Lockable, Mover, Solid, Transform, basePlugin, bindOccupancy, moverPlugin, objectsPlugin, solidPlugin } from "@llmstealth/gameplay-base";
-import { ACTION_REFUSED, ActorAction, CANCEL_COMMAND, DEFAULT_ACTIONS_CONFIG, Facing, PEEK_EVENT, Stance, degToVec, INTERACT_EVENT, createActionsPlugin, doorUse, findInteractTarget, FORCE_ACTION, type ActionsConfig, type DeepPartial, type InteractEvent, type PeekEvent } from "../src/index.ts";
+import { ACTION_REFUSED, ActorAction, CANCEL_COMMAND, DEFAULT_ACTIONS_CONFIG, Facing, PEEK_EVENT, Stance, degToVec, INTERACT_EVENT, createActionsPlugin, doorUse, findInteractTarget, pickAt, UseHold, useTicks, FORCE_ACTION, type ActionsConfig, type DeepPartial, type InteractEvent, type PeekEvent } from "../src/index.ts";
 
 // 12x12 room with border walls and one wall block at tiles (6..7, 3..4).
 const rect = (x: number, y: number, w: number, h: number) => ({ x, y, w, h });
@@ -40,7 +40,7 @@ function setup(over?: DeepPartial<ActionsConfig>) {
 
 describe("move action", () => {
   it("follows the intent at the speed of each mode", () => {
-    for (const [mode, speed] of [["crouch", 10], ["sneak", 30], ["walk", 31], ["run", 44]] as const) {
+    for (const [mode, speed] of [["crouch", 10], ["sneak", 30], ["walk", 36], ["run", 44]] as const) {
       const g = setup();
       const x0 = g.pos().x;
       g.cmd("move", { ix: 127, iy: 0, mode });
@@ -90,7 +90,7 @@ describe("move action", () => {
     g.sched.step();
     const b = g.pos();
     expect(b.x).toBe(a.x);
-    expect(b.y - a.y).toBe(31);
+    expect(b.y - a.y).toBe(36);
     g.cmd("move", { ix: 0, iy: 0 });
     g.sched.step();
     const c = g.pos();
@@ -499,6 +499,21 @@ describe("critic round 2: doors (G7 peek vs unlock, stuck doors)", () => {
     expect(g.interacts()).toMatchObject([{ actor: g.player, target: g.door, verb: "open" }]);
   });
 
+  it("forcing in bursts keeps the progress, which fades slowly (GI-13)", () => {
+    const g = lockedDoor({ stuck: true });
+    const T = DEFAULT_ACTIONS_CONFIG.force.ticks;
+    g.cmd(FORCE_ACTION);
+    g.sched.run(40);
+    g.cmd(CANCEL_COMMAND);
+    g.sched.run(8);
+    // 40 done, 8 ticks away fade 2: 38 left to do of 60 means 22 more.
+    g.cmd(FORCE_ACTION);
+    g.sched.run(T - 40 + 2 - 1);
+    expect(g.w.get(g.door, Lockable)!.locked).toBe(true);
+    g.sched.run(2);
+    expect(g.w.get(g.door, Lockable)!.locked).toBe(false);
+  });
+
   it("moving cancels a force; a door that is not stuck cannot be forced", () => {
     const g = lockedDoor({ stuck: true });
     g.cmd(FORCE_ACTION);
@@ -511,6 +526,32 @@ describe("critic round 2: doors (G7 peek vs unlock, stuck doors)", () => {
     n.cmd(FORCE_ACTION);
     n.sched.step();
     expect(n.events.some((e) => e.type === ACTION_REFUSED && (e.payload as { reason: string }).reason === "no_door")).toBe(true);
+  });
+});
+
+describe("critic round 3: holds and cursor picking", () => {
+  it("a target with use_hold takes its ticks, whatever the verb; a released hold takes nothing", () => {
+    const g = setup();
+    const log = g.prop(3, 6, ["take"], (e) => g.w.add(e, UseHold, { ticks: 30 }));
+    expect(useTicks(g.w, g.actions.config, log, "take")).toBe(30);
+    g.cmd("interact");
+    g.sched.run(29);
+    expect(g.interacts()).toEqual([]);
+    g.sched.step();
+    expect(g.interacts()).toMatchObject([{ target: log, verb: "take" }]);
+    const plain = g.prop(2, 7, ["take"]);
+    expect(useTicks(g.w, g.actions.config, plain, "take")).toBe(g.actions.config.interact.defaultTicks);
+  });
+
+  it("picks the target nearest the cursor, not the one the facing ray favours (G9)", () => {
+    const g = setup();
+    // Two devices side by side in reach; the player faces east (heading 0).
+    const note = g.prop(2, 5);
+    const breaker = g.prop(3, 5);
+    expect(pickAt(g.w, g.player, tileToUnits(3) + 128, tileToUnits(5) + 128)?.target).toBe(breaker);
+    expect(pickAt(g.w, g.player, tileToUnits(2) + 128, tileToUnits(5) + 128)?.target).toBe(note);
+    // A cursor on empty floor picks nothing.
+    expect(pickAt(g.w, g.player, tileToUnits(9), tileToUnits(9))).toBeUndefined();
   });
 });
 

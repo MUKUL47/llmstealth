@@ -97,11 +97,12 @@ describe("hearing.examples in detection.json", () => {
 describe("footsteps by gait", () => {
   const runR = h.sources["footstep.run"]!.radius;
 
-  it("running is heard just inside its radius; walking at that distance is not", () => {
+  // Critic round 3 G3-2: a run step on a hard floor (no surface bound reads as tile) always sends the guard to look.
+  it("running is heard just inside its radius and on tile always investigated; walking at that distance is not heard", () => {
     const run = walk(51, 8, runR - 64);
     expect(run.noises.map((n) => n.source)).toContain("footstep.run");
     expect(run.heard().length).toBeGreaterThan(0);
-    expect(run.heard()[0]).toMatchObject({ observer: run.obs, source: "footstep.run", investigate: false });
+    expect(run.heard()[0]).toMatchObject({ observer: run.obs, source: "footstep.run", investigate: true });
     expect(detectionOf(cfg, run.w, run.obs)!.meter).toBeGreaterThan(0);
 
     const w = walk(31, 13, runR - 64);

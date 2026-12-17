@@ -1,0 +1,41 @@
+{
+  "note": "One staged hero scene per chapter for store stills and trailers (art critic round 3 AI-18, owner Q4). Open the demo with ?level=<level>&hero=<id>: once the briefing closes the run is staged by these steps, then photo mode opens on the camera. Steps: place [x, y] (tiles), use <entity name>, crouch true|false, face [x, y], wait <ticks>.",
+  "c1": {
+    "level": "c1-l2",
+    "title": "Dead Hours: lights cut in the server hall, Marrow's torch on his way to the switch, the player crouched at the rack row",
+    "steps": [
+      {
+        "place": [
+          20.5,
+          9.45
+        ]
+      },
+      {
+        "use": "switch-server"
+      },
+      {
+        "place": [
+          17.4,
+          8.5
+        ]
+      },
+      {
+        "crouch": true
+      },
+      {
+        "face": [
+          22.5,
+          9
+        ]
+      },
+      {
+        "wait": 40
+      }
+    ],
+    "camera": {
+      "x": 19.2,
+      "y": 8.6,
+      "zoom": 1.3
+    }
+  }
+}

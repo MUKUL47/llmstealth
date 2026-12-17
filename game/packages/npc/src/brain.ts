@@ -131,6 +131,8 @@ export interface Brain {
   orderPts: number[];
   orderIds: number[];
   orderFace: number;
+  // A post called in on the radio is run to, not walked (absent: walk), so the post lands before the intruder does.
+  orderHurry?: boolean;
   // Next point; -1 = assigned, not yet taken over by the brain.
   orderStep: number;
   // Tick the reaction beat that opens a chase ends; before it, no moving and no catching.
@@ -174,7 +176,7 @@ export const Brain: ComponentType<Brain> = {
     memo: { kind: "list", of: { kind: "string", enum: MEMORY_CAUSES }, maxLength: 8 }, clues: { kind: "list", of: int, maxLength: 1024 },
     looked: { kind: "bool" }, order: { kind: "string", enum: ["", ...ORDER_KINDS] }, orderStatus: { kind: "string", enum: ORDER_STATUSES },
     orderPts: { kind: "list", of: int, maxLength: 256 }, orderIds: { kind: "list", of: { ...int, min: 0 }, maxLength: 64 },
-    orderFace: { ...int, min: 0, max: 15 }, orderStep: { ...int, min: -1 },
+    orderFace: { ...int, min: 0, max: 15 }, orderHurry: { kind: "bool", optional: true }, orderStep: { ...int, min: -1 },
     react: { ...int, min: 0 }, checkAt: { ...int, min: 0 }, missed: { kind: "bool" }, reported: { kind: "bool" },
     errandAt: { ...int, min: 0 }, errand: { kind: "bool" }, via: { ...int, min: 0 },
   },
@@ -379,7 +381,14 @@ function clearGoal(b: Brain): void {
 
 function onEvent(c: Ctx, e: EntityId, b: Brain, ev: GameEvent): void {
   if (b.state === "detain") return;
-  if (ev.type === "heard") return b.order ? undefined : onHeard(c, e, b, ev);
+  if (ev.type === "heard") {
+    // A run the guard is sent to check is evidence of the intruder (critic round 3 G3-2: a director sweep made rushers
+    // inaudible), so it breaks an order like a notice does; other sounds leave the order be.
+    const h = ev.payload as HeardEvent;
+    if (b.order && !(h.investigate && h.source === "footstep.run")) return;
+    if (b.order) interruptOrder(b);
+    return onHeard(c, e, b, ev);
+  }
   // Only real evidence of the intruder breaks an order; a glimpse turns the head and the order goes on.
   if (b.order && (ev.type === "notice" || ev.type === "spot" || ev.type === "hide_seen")) interruptOrder(b);
   if (ev.type === "lost_track") return onLostTrack(c, e, b, ev);
@@ -679,7 +688,10 @@ function pickGoal(c: Ctx, e: EntityId, b: Brain, t: Transform): boolean {
       goal = ptile(b.px, b.py);
       break;
     case "chase":
+      // A player pressed against a desk can stand on a tile the grid marks blocked; head for the free tile next to
+      // him, or the path fails and the chaser freezes in place (ux round 3: Kestle "after you" at 0.8 tiles for 20 s).
       goal = ptile(b.px, b.py);
+      goal = standTile(c.pf, t.floor, goal, here) ?? goal;
       break;
     case "search": {
       goal = nextSearchPoint(c, e, b, here, t.floor);
@@ -766,7 +778,22 @@ function follow(c: Ctx, e: EntityId, b: Brain, m: Mover, t: Transform): void {
     return;
   }
   while (b.path.length >= 2 && sq(tileCentre(b.path[0]!) - ux) + sq(tileCentre(b.path[1]!) - uy) <= sq(ARRIVE_UNITS)) b.path.splice(0, 2);
-  if (b.path.length < 2) return arrive(c, e, b, m);
+  if (b.path.length < 2) {
+    // Path ends a tile short of a player pressed against a desk: close the last stretch straight at him.
+    if (b.state === "chase" && b.seen && sq(b.px - ux) + sq(b.py - uy) <= sq(2 * UNITS_PER_TILE)) {
+      const dx = b.px - ux;
+      const dy = b.py - uy;
+      const len = Math.max(1, isqrt(dx * dx + dy * dy));
+      m.speed = Math.min(spec.runSpeed, len);
+      m.ix = scale(dx, INTENT_MAX, len);
+      m.iy = scale(dy, INTENT_MAX, len);
+      m.moving = true;
+      m.heading = headingOf(dx, dy);
+      t.rot = headingToRot(m.heading);
+      return;
+    }
+    return arrive(c, e, b, m);
+  }
 
   const nx = b.path[0]!;
   const ny = b.path[1]!;
@@ -809,7 +836,7 @@ function follow(c: Ctx, e: EntityId, b: Brain, m: Mover, t: Transform): void {
   const r = isqrt(n);
   const len = r * r < n ? r + 1 : r;
   const pace = spec.states[b.state].speed;
-  const want = pace === "run" ? spec.runSpeed : pace === "cautious" && !b.task ? spec.cautiousSpeed : spec.walkSpeed;
+  const want = pace === "run" || (b.order && b.orderHurry) ? spec.runSpeed : pace === "cautious" && !b.task ? spec.cautiousSpeed : spec.walkSpeed;
   m.speed = Math.min(want, len);
   m.ix = scale(dx, INTENT_MAX, len);
   m.iy = scale(dy, INTENT_MAX, len);

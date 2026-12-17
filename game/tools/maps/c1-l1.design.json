@@ -150,6 +150,21 @@
       ],
       "plan": [
         {
+          "raw": {
+            "until": {
+              "npc": "cleaner",
+              "in": [
+                12,
+                5,
+                20,
+                10
+              ]
+            },
+            "max": 1600,
+            "mode": "walk"
+          }
+        },
+        {
           "to": "keycard-records"
         },
         {
@@ -167,7 +182,8 @@
         {
           "to": "exit-fire"
         }
-      ]
+      ],
+      "about": " Round 3: wait in the lobby until Mags is down the corridor (she stops 5 s by the keycard desk on her loop)."
     },
     {
       "id": "route-clever",
@@ -257,6 +273,21 @@
         }
       ],
       "plan": [
+        {
+          "raw": {
+            "until": {
+              "npc": "cleaner",
+              "in": [
+                12,
+                5,
+                20,
+                10
+              ]
+            },
+            "max": 1600,
+            "mode": "walk"
+          }
+        },
         {
           "to": "keycard-records"
         },
@@ -382,8 +413,8 @@
     }
   ],
   "par": {
-    "seconds": 40,
-    "note": "median ghost win 32.7 s x 1.2 (soak 2026-12-17)"
+    "seconds": 35,
+    "note": "median ghost win 26.15 s x 1.2 (soak 2026-12-17)"
   },
   "purposeByAsset": {
     "player.spawn": [
@@ -568,14 +599,28 @@
       "note": "pauses 4-5 s at each stop facing the desks, the manager glass and the meeting door; harmless: no guard to report to"
     }
   ],
+  "band": {
+    "ghost": [
+      80,
+      100
+    ],
+    "normal": [
+      80,
+      100
+    ]
+  },
+  "bandNote": "Tutorial-easy (owner): ghost and normal must keep winning; reckless exempt. Test: packages/bots/test/soak-band-c1-l1.test.ts, seeds 1-10.",
   "soak": {
     "runs": 40,
     "difficulty": "normal",
     "ghost": "100.0%",
     "normal": "100.0%",
     "reckless": "100.0%",
-    "ghostMedianWinSeconds": 32.7,
+    "ghostMedianWinSeconds": 26.15,
     "tool": "node tools/maps/c1-soak.mjs c1-l1 40 --write",
     "date": "2026-12-17"
-  }
+  },
+  "changes": [
+    "2026-12-17 critic round 3: late evening (owner mission plan): warm office lamps, manager and meeting lamps on, zones lighter; records and supply stay dark. Mags' loop crosses the golden path (LI-16): a 5 s stop by the keycard desk at (5,4) facing it, then the corridor past the records door with a 4 s stop facing it; 'the cleaner never saw you' is now ghost 20/20, normal 13/20, reckless 1/20 (was reckless 20/20, L3-8). Scripted routes wait for her to go down the corridor first."
+  ]
 }

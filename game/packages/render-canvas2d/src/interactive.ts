@@ -135,9 +135,14 @@ export function drawInteractFx(ctx: CanvasRenderingContext2D, art: ArtPack, e: R
     ctx.translate(e.x, e.y);
     ctx.rotate((e.rot * Math.PI) / 180);
     ctx.scale(scale, scale);
+    // A second, larger plate at a third of the alpha stands in for the soft edge; shadowBlur on every item each frame
+    // kept 1440p under 60 fps (critic A3-18).
+    const k = L.blur;
+    ctx.fillStyle = rgba(bg, L.alpha / 3);
+    ctx.beginPath();
+    ctx.roundRect(-w / 2 - L.pad - k, -h / 2 - L.pad - k, w + 2 * (L.pad + k), h + 2 * (L.pad + k), 0.05 + k);
+    ctx.fill();
     ctx.fillStyle = rgba(bg, L.alpha);
-    ctx.shadowColor = bg;
-    ctx.shadowBlur = L.blur / px;
     ctx.beginPath();
     ctx.roundRect(-w / 2 - L.pad, -h / 2 - L.pad, w + 2 * L.pad, h + 2 * L.pad, 0.05);
     ctx.fill();
@@ -175,6 +180,10 @@ export function drawBadge(ctx: CanvasRenderingContext2D, art: ArtPack, e: Readon
   const entry = e.sprite ? art.entries.get(e.sprite) : undefined;
   const cls = entry || mission ? interactClass(art, entry, e.id, mission) : undefined;
   if (!B || !cls?.badge || !art.drawer || cls.emphasis.badgeAlpha <= 0) return;
+  // Critic A3-11: a landed coin with the sound-wave badge read as a tiny person talking; it glints instead (coinGlint).
+  if (entry?.tags.includes("throwable")) return;
+  // Critic A20: the current objective already carries the host's pin diamond; a second diamond badge on it doubled up.
+  if (cls.badge === "objective" && mission?.current?.includes(e.id)) return;
   const shape = B.shapes[cls.badge];
   if (!shape) return;
   const key = `${cls.badge}|${cls.color}`;
@@ -197,5 +206,33 @@ export function drawBadge(ctx: CanvasRenderingContext2D, art: ArtPack, e: Readon
   ctx.arc(0, 0, B.r, 0, 2 * Math.PI);
   ctx.fill();
   art.drawer.drawIcon(ctx, icon, art, { x: 0, y: 0, rot: 0 });
+  ctx.restore();
+}
+
+// A throwable on the floor (coin, can): one pale four-point glint every GLINT_S while the player is within GLINT_REACH
+// tiles, quiet otherwise (critic AI-7). Reduced motion: a steady small glint in reach.
+const GLINT_S = 1.2;
+const GLINT_REACH = 3;
+export function coinGlint(ctx: CanvasRenderingContext2D, art: ArtPack, e: Readonly<EntityView>, player: { x: number; y: number } | undefined, time: number, reduced: boolean): void {
+  if (!player || Math.hypot(player.x - e.x, player.y - e.y) > GLINT_REACH) return;
+  const u = ((time + ((hashId(String(e.id)) % 1000) / 1000) * GLINT_S) % GLINT_S) / GLINT_S;
+  const k = reduced ? 0.6 : Math.max(0, Math.sin(Math.PI * Math.min(1, u / 0.35)));
+  if (k <= 0.01) return;
+  const r = 0.16 * k;
+  ctx.save();
+  ctx.translate(e.x + 0.05, e.y - 0.05);
+  ctx.fillStyle = tokenColor(art, "interactive.objective");
+  ctx.globalAlpha = 0.9 * k;
+  ctx.beginPath();
+  ctx.moveTo(0, -r);
+  ctx.lineTo(r * 0.22, -r * 0.22);
+  ctx.lineTo(r, 0);
+  ctx.lineTo(r * 0.22, r * 0.22);
+  ctx.lineTo(0, r);
+  ctx.lineTo(-r * 0.22, r * 0.22);
+  ctx.lineTo(-r, 0);
+  ctx.lineTo(-r * 0.22, -r * 0.22);
+  ctx.closePath();
+  ctx.fill();
   ctx.restore();
 }

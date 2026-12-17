@@ -2,6 +2,7 @@ import { type EntityId, type World } from "@llmstealth/core";
 import { Interactable, Lockable, Mover, Solid, Transform } from "@llmstealth/gameplay-base";
 import type { Action } from "./action.js";
 import type { ActionsConfig } from "./config.js";
+import { ForceProgress } from "./state.js";
 import { centreOf, findInteractTarget, inReach, INTERACT_EVENT, type InteractEvent } from "./interact.js";
 
 export const FORCE_ACTION = "force";
@@ -31,10 +32,20 @@ export function forceTarget(world: World, actor: EntityId, config: ActionsConfig
 // A hold on a stuck door: when it completes the lock gives, a scrape goes out as a noise, and the door opens through
 // the ordinary interact path (world rules), so door memory and NPC checks treat it like any opened door. Any move
 // command interrupts it, as for every interruptible action.
+// Progress already on the door, faded for the time since it was left; written back at start so duration stays fixed.
+function carried(world: World, door: EntityId, now: number, config: ActionsConfig): number {
+  const p = world.componentType(ForceProgress.id) && world.isAlive(door) ? world.get(door, ForceProgress) : undefined;
+  if (!p || config.force.decayEvery <= 0) return 0;
+  return Math.max(0, p.done - Math.floor((now - p.tick) / config.force.decayEvery));
+}
+
 export function forceAction(config: ActionsConfig): Action<ForceArgs> {
   return {
     id: FORCE_ACTION,
-    duration: () => config.force.ticks,
+    duration: (slot, world) => {
+      const p = world && slot.target && world.componentType(ForceProgress.id) && world.isAlive(slot.target) ? world.get(slot.target, ForceProgress) : undefined;
+      return Math.max(1, config.force.ticks - (p?.done ?? 0));
+    },
     interruptible: true,
     parse(p) {
       const t = (p as Record<string, unknown> | null | undefined)?.target;
@@ -45,13 +56,25 @@ export function forceAction(config: ActionsConfig): Action<ForceArgs> {
     start(ctx, actor, args, slot) {
       slot.target = forceTarget(ctx.world, actor, config, args.target)!;
       slot.verb = FORCE_ACTION;
+      const done = carried(ctx.world, slot.target, ctx.tick, config);
+      const p = ctx.world.get(slot.target, ForceProgress);
+      if (p) Object.assign(p, { done, tick: ctx.tick });
+      else if (done > 0) ctx.world.add(slot.target, ForceProgress, { done, tick: ctx.tick });
       const m = ctx.world.get(actor, Mover);
       if (m) m.moving = false;
     },
     tick: (ctx, actor, slot) => (valid(ctx.world, actor, slot.target) ? "running" : "failed"),
     end(ctx, actor, slot, why) {
-      if (why !== "done") return;
       const w = ctx.world;
+      if (why !== "done") {
+        if (config.force.decayEvery <= 0 || !w.isAlive(slot.target)) return;
+        const prev = w.get(slot.target, ForceProgress);
+        const done = Math.min(config.force.ticks - 1, (prev?.done ?? 0) + slot.elapsed);
+        if (prev) Object.assign(prev, { done, tick: ctx.tick });
+        else w.add(slot.target, ForceProgress, { done, tick: ctx.tick });
+        return;
+      }
+      if (w.has(slot.target, ForceProgress)) w.remove(slot.target, ForceProgress);
       const lock = w.get(slot.target, Lockable)!;
       lock.locked = false;
       lock.stuck = false;

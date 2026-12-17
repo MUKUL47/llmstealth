@@ -181,6 +181,15 @@ export function countSpot(c: RulesCtx): void {
   raiseAlarm(c, "spots", 0);
 }
 
+// One spot's worth towards the next raise, never merged with a real spot: the nudge is its own reason.
+export function nudgeAlarm(c: RulesCtx, cause: string): void {
+  const a = alarmOf(c.world);
+  a.spots++;
+  if (a.spots < facilityOf(c).spotsToAlarm) return;
+  a.spots = 0;
+  raiseAlarm(c, cause, 0);
+}
+
 export function tickAlarm(c: RulesCtx): void {
   const a = alarmOf(c.world);
   if (a.level === "calm") return;

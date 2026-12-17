@@ -6,6 +6,7 @@ import { NpcMark } from "./common.js";
 import { GUARD_SPEC, NPC_ROLE_SPECS, type BrainSpec, type NpcRoleSpecs } from "./spec.js";
 import { CameraFeed, Drone, Watcher, watchSystem } from "./watch.js";
 import { FOOTSTEP_SPEC, NpcStride, footstepSystem, type FootstepSpec } from "./footsteps.js";
+import { Noticed } from "./escalation.js";
 
 export * from "./brain.js";
 export * from "./avoid.js";
@@ -22,7 +23,7 @@ export * from "./escalation.js";
 export { checkContainer } from "./search.js";
 export { NpcMark } from "./common.js";
 
-const COMPONENTS = [Brain, NpcMark, Civilian, Carried, CameraFeed, Watcher, Drone, NpcAvoid, NpcStride] as ComponentType<unknown>[];
+const COMPONENTS = [Brain, NpcMark, Civilian, Carried, CameraFeed, Watcher, Drone, NpcAvoid, NpcStride, Noticed] as ComponentType<unknown>[];
 
 export function createNpcPlugin(spec: BrainSpec = GUARD_SPEC, roles: NpcRoleSpecs = NPC_ROLE_SPECS, avoid: AvoidSpec = AVOID_SPEC, footsteps: FootstepSpec = FOOTSTEP_SPEC): Plugin {
   return {

@@ -70,6 +70,8 @@ export interface CombatOption {
   hold: number;
   // A take-down from a hiding spot or a doorway: the prompt names it so the player knows facing does not matter.
   ambush?: boolean;
+  // A strike in the guard's reaction beat: fast, but it costs the ghost star and half an alarm step.
+  reflex?: boolean;
 }
 
 // What the use prompt can offer for combat right now, for the UI. Shoot is left out: it is aimed, not prompted.
@@ -83,7 +85,7 @@ export function combatOptions(world: World, actor: EntityId, c: CombatConfig): C
   const td = findTakedown(world, actor, c);
   if (td !== undefined) {
     const ambush = td.mode !== "behind";
-    const extra = ambush ? { ambush } : {};
+    const extra = td.mode === "reflex" ? { reflex: true } : ambush ? { ambush } : {};
     out.push({ verb: COMBAT_ACTIONS.subdue, target: td.target, hold: takedownTicks("subdue", ambush, c), ...extra });
     out.push({ verb: COMBAT_ACTIONS.kill, target: td.target, hold: takedownTicks("kill", ambush, c), ...extra });
   }

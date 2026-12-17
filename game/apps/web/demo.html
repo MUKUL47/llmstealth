@@ -81,7 +81,10 @@
       /* Prologue tips as Lantern's radio cards (owner Q6). */
       #tip.radio { border-left-color:var(--ink); }
       #tip.radio .who { display:block; font:700 .75rem var(--font-type); letter-spacing:.12em; text-transform:uppercase; color:var(--ink-accent); }
-      #tip.radio .say { font-family:var(--font-type); }
+      /* Lantern's own strip: hand-written words and an "L." sign-off; the key chip stays separate under them. */
+      #tip.radio { background:color-mix(in srgb, var(--paper) 97%, #a9c9e6); }
+      #tip.radio .say { font:italic 1.2rem "Z003", "URW Chancery L", "Segoe Print", "Noto Serif", Georgia, serif; color:#1e3a5c; }
+      #tip.radio .sig { font-weight:700; margin-left:.3em; }
       #tip.radio .how { margin-top:3px; color:var(--ink-dim); font-size:.9rem; }
       /* Room name on entering it, top centre under the caption slot. */
       #room { left:50%; top:calc(var(--m) + 5.4rem); transform:translateX(-50%); display:none; width:max-content; font:700 .95rem var(--font-type); letter-spacing:.12em; text-transform:uppercase; }
@@ -103,6 +106,8 @@
       body:not(.in-level) #pin-arrow { visibility:hidden; }
       /* Shell toasts in a level: top right, clear of the keys strip and caption. */
       /* Tab: the zoomed-out level with nothing over it (owner Q5, art critic round 3); pins and names are in the world. */
+      /* Photo mode (art critic round 3 A3-21): the world alone, every HUD box hidden. */
+      body.photo > *:not(#stage) { visibility:hidden !important; }
       body.tab-view > .panel, body.tab-view #prompt, body.tab-view #pin-arrow, body.tab-view #bubbles, body.tab-view .gl-float { visibility:hidden; }
       body.in-level .gl-shell .toast { top:var(--m); bottom:auto; right:var(--m); max-width:min(14rem, calc(100vw - 2 * var(--m))); color:var(--ink); background:var(--paper); border-color:var(--paper-edge); border-radius:3px; }
       body.in-level .gl-shell .toast .icon, body.in-level .gl-shell .toast-body small { color:var(--ink-accent); }
@@ -155,7 +160,7 @@
     <div id="bubbles" aria-hidden="true"></div>
     <div id="rewind"><div class="tag">&#9664;&#9664; Rewound 10 s</div></div>
     <div id="caption" class="panel" role="status" aria-live="polite"></div>
-    <div id="pin-arrow" aria-hidden="true"><div class="a"><svg viewBox="0 0 24 24"><path d="M7 4l10 8-10 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="d"></div></div>
+    <div id="pin-arrow" aria-hidden="true"><div class="a"><svg viewBox="0 0 24 24"><path d="M5 4L21 12L5 20L9 12Z" fill="currentColor" stroke="#0b0e14" stroke-width="1.5" stroke-linejoin="round"/></svg></div><div class="d"></div></div>
     <div id="tip" class="panel" role="status" aria-live="polite"></div>
     <div id="room" class="panel" aria-hidden="true"></div>
     <div id="carry" class="panel" role="status">Carrying a body</div>

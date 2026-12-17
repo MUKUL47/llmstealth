@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { PluginManager, Scheduler, World, type GameEvent, type System } from "@llmstealth/core";
-import { MissionRun, createMissionsPlugin, parseMission, scoreRun, testConds, type MissionOptions, type ScoringConfig } from "../src/index.ts";
+import { MissionRun, createMissionsPlugin, parShown, parseMission, scoreRun, testConds, type MissionOptions, type ScoringConfig } from "../src/index.ts";
 
 const read = (p: string) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8"));
 const harbour = read("../../../../content/story/missions/harbour-4.json");
@@ -196,6 +196,22 @@ describe("scoring", () => {
       expect(s.total).toBe(ex.expect.total);
     });
   }
+});
+
+describe("time score (critic round 3 L3-9)", () => {
+  const ex = scoring.examples.find((e) => e.stats.spots === 0)!;
+  const timeRow = (spots: number) => scoreRun(scoring, { ...ex.stats, spots }, ex.difficulty, ex.level.parTimeSeconds).rows.find((r) => r.id === "time")?.points ?? 0;
+
+  it("counts only on unspotted runs, so a sprint past the guards cannot buy it", () => {
+    expect(timeRow(0)).toBeGreaterThan(0);
+    expect(timeRow(1)).toBe(0);
+  });
+
+  it("par shows only after the first clear", () => {
+    expect(parShown(scoring, false)).toBe(false);
+    expect(parShown(scoring, true)).toBe(true);
+    expect(parShown({}, false)).toBe(true);
+  });
 });
 
 describe("determinism", () => {
