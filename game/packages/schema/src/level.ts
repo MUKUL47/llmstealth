@@ -34,6 +34,8 @@ export const STAR_KINDS: ParamTable = {
   time: { seconds: { kind: "int", min: 1 } },
   noAlarm: {},
   allOptional: {},
+  // No spot and no civilian witness.
+  unseen: {},
 };
 
 export interface LevelContext {

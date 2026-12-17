@@ -43,6 +43,9 @@ export interface HearingSource {
   fromNpc: boolean;
   // Heard at all means go and look (gunshots, alarms), however faint.
   investigateAlways: boolean;
+  // Footsteps only: on a floor whose surface factor is at least this, any step heard sends the guard to look (critic
+  // round 3 G3-2: a run on tile is never just a faint sound).
+  investigateFromSurface?: number;
 }
 
 export interface HearingConfig {

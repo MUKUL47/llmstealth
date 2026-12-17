@@ -2,7 +2,7 @@ import { DIR_X, DIR_Y, UNITS_PER_TILE, distSq, floorDiv, isqrt, tileToUnits, tru
 import { Interactable, Mover, Solid, Transform } from "@llmstealth/gameplay-base";
 import type { Action } from "./action.js";
 import type { ActionsConfig } from "./config.js";
-import { ActorAction } from "./state.js";
+import { ActorAction, UseHold } from "./state.js";
 
 export const INTERACT_ACTION = "interact";
 export const INTERACT_EVENT = "interact";
@@ -125,9 +125,10 @@ export function interactAction(config: ActionsConfig): Action<InteractArgs> {
     return it && inReach(world, actor, args.target, it) ? { target: args.target, verb: it.actions[0]! } : undefined;
   };
   const ticksFor = (verb: string) => config.interact.ticks[verb] ?? config.interact.defaultTicks;
+  const holdOf = (world: World | undefined, target: EntityId) => (world && target && world.componentType(UseHold.id) && world.isAlive(target) ? world.get(target, UseHold)?.ticks : undefined);
   return {
     id: INTERACT_ACTION,
-    duration: (slot) => ticksFor(slot.verb),
+    duration: (slot, world) => holdOf(world, slot.target) ?? ticksFor(slot.verb),
     interruptible: config.interact.interruptible,
     parse(p) {
       if (p === undefined || p === null) return {};
@@ -166,4 +167,9 @@ export function refreshPrompt(world: World, actor: EntityId, slot: ActorAction, 
   const p = findInteractTarget(world, actor, facingCos, wideCos, undefined, doorUnder);
   slot.promptTarget = p ? p.target : 0;
   slot.promptVerb = p ? p.verb : "";
+}
+
+// Ticks a use of this target takes, for prompts that show the hold.
+export function useTicks(world: World, config: ActionsConfig, target: EntityId, verb: string): number {
+  return (world.componentType(UseHold.id) && world.isAlive(target) ? world.get(target, UseHold)?.ticks : undefined) ?? config.interact.ticks[verb] ?? config.interact.defaultTicks;
 }

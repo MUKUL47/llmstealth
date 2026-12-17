@@ -83,6 +83,12 @@ export function choice<T>(o: { label: string; sub?: string; key: string; value: 
   el.setAttribute("aria-valuetext", cur.label);
   const step = (d: number) => o.onChange(o.options[(i + d + o.options.length) % o.options.length]!.value);
   el.addEventListener("shell:adjust", (e) => step((e as CustomEvent<number>).detail));
-  el.addEventListener("click", () => step(1));
+  // Enter or A arrive as a click with detail 0: they only focus the row, so a confirm never changes a value by
+  // surprise (U3-15). Pointer clicks step by the chevron they hit.
+  el.addEventListener("click", (e) => {
+    if (e.detail === 0) return;
+    const chev = (e.target as HTMLElement).closest(".chev");
+    step(chev && chev === el.querySelector(".chev") ? -1 : 1);
+  });
   return el;
 }

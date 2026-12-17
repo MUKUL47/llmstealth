@@ -30,7 +30,7 @@ export interface CatalogChapter {
 
 export interface Catalog {
   chapters: CatalogChapter[];
-  // Play order of the story when it differs from the listing (the demo plays Dead Hours before Open Plan).
+  // Play order of the story when it differs from the listing.
   path?: string[];
 }
 
@@ -100,17 +100,20 @@ export function allLevels(c: Catalog): CatalogLevel[] {
  * 3. A level is open when a cleared level lists it in unlocks.levels.
  * 4. A level that no level lists falls back to "the previous level in campaign order is cleared".
  * 5. A level the save already shows as cleared stays open, so content edits never lock out progress.
+ * 6. Levels in an extras chapter are always open.
  */
 export function levelStates(c: Catalog, save: SaveData): LevelState[] {
   const all = allLevels(c);
   const openedBy = new Map<string, CatalogLevel[]>();
   for (const l of all) for (const t of l.unlocksLevels) openedBy.set(t, [...(openedBy.get(t) ?? []), l]);
   const cleared = (id: string) => save.progress[id]?.cleared === true;
+  const extras = new Set(c.chapters.filter((ch) => ch.extra).flatMap((ch) => ch.levels.map((l) => l.id)));
   return all.map((level, i) => {
     const p = save.progress[level.id];
     const base = { level, stars: starCount(p), bestTimeS: p?.bestTimeS ?? null, cleared: cleared(level.id) };
     if (!level.playable) return { ...base, lock: "unavailable" as const, needs: null };
-    if (i === 0 || base.cleared) return { ...base, lock: "open" as const, needs: null };
+    // Extras are test rooms and proposals, so they never wait on story progress.
+    if (i === 0 || base.cleared || extras.has(level.id)) return { ...base, lock: "open" as const, needs: null };
     const sources = openedBy.get(level.id) ?? (all[i - 1] ? [all[i - 1]!] : []);
     const open = sources.some((src) => cleared(src.id));
     return { ...base, lock: open ? ("open" as const) : ("locked" as const), needs: open ? null : (sources[0] ?? null) };

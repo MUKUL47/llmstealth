@@ -10,7 +10,7 @@ export type Refusal = { refused: string };
 export interface Action<A = unknown> {
   id: string;
   // Ticks the action runs before it is done; 0 means it runs until tick() says otherwise (movement).
-  duration(slot: ActorAction): number;
+  duration(slot: ActorAction, world?: World): number;
   // Another start may replace it; otherwise the new start is refused as "busy".
   interruptible: boolean;
   parse(payload: unknown): A | Refusal;
@@ -124,7 +124,7 @@ export function runActions(ctx: TickContext, registry: ActionRegistry): void {
     }
     slot.elapsed++;
     let status = action.tick(ctx, actor, slot);
-    const d = action.duration(slot);
+    const d = action.duration(slot, ctx.world);
     if (status === "running" && d > 0 && slot.elapsed >= d) status = "done";
     if (status !== "running") endCurrent(ctx, registry, actor, slot, status);
   }

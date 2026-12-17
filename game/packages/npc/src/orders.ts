@@ -1,7 +1,7 @@
-import { headingOf, tileToUnits, type EntityId, type World } from "@llmstealth/core";
+import { UNITS_PER_TILE, headingOf, tileToUnits, type EntityId, type World } from "@llmstealth/core";
 import { Health, Mover, Switch, Transform } from "@llmstealth/gameplay-base";
 import { Brain, NPC_EVENTS, enter, startLook, stop, type Ctx, type NpcUseEvent } from "./brain.js";
-import { isAlive, standTile, tileOfUnits } from "./common.js";
+import { isAlive, sq, standTile, tileOfUnits } from "./common.js";
 import type { Tile } from "./path.js";
 import { checkContainer } from "./search.js";
 
@@ -31,6 +31,13 @@ export const ORDER_STATUSES = ["idle", "working", "done", "interrupted"] as cons
 export type OrderState = (typeof ORDER_STATUSES)[number];
 
 const BUSY = new Set(["chase", "detain"]);
+const RESTORE_REACH = 2 * UNITS_PER_TILE;
+
+// world-rules' fuse component, read by id so npc does not depend on world-rules.
+function fuseOf(world: World, box: EntityId): { checkFirst?: EntityId; fixer?: EntityId } | undefined {
+  const t = world.componentType("fuse");
+  return t && world.isAlive(box) && world.has(box, t) ? (world.get(box, t) as { checkFirst?: EntityId; fixer?: EntityId }) : undefined;
+}
 
 // The order is a goal for the guard's route states (patrol, return): curious glances come and go over it, while
 // noises, doors, lights, radio calls and reports are ignored (brain, reactions, stimulus check `order`).
@@ -52,10 +59,19 @@ export const npcOrderPort: NpcOrderPort = {
       case "sweep":
         for (const p of task.points) pts.push(p.x, p.y);
         break;
-      case "restore":
+      case "restore": {
+        const fuse = fuseOf(world, task.target);
+        // The rota names who fixes this box; anyone else turns the order down.
+        if (fuse?.fixer && fuse.fixer !== guard && world.isAlive(fuse.fixer) && isAlive(world, fuse.fixer)) return false;
+        const first = fuse?.checkFirst && world.isAlive(fuse.checkFirst) ? world.get(fuse.checkFirst, Transform) : undefined;
+        if (first) {
+          pts.push(tileToUnits(first.x), tileToUnits(first.y));
+          ids.push(fuse!.checkFirst!);
+        }
         pts.push(task.x, task.y);
         ids.push(task.target);
         break;
+      }
       case "check":
         for (const k of task.targets) {
           const kt = world.isAlive(k) ? world.get(k, Transform) : undefined;
@@ -155,11 +171,21 @@ export function orderArrive(c: Ctx, e: EntityId, b: Brain, m: Mover): void {
       if (2 * ++b.orderStep >= b.orderPts.length) b.orderStatus = "done";
       return;
     case "restore": {
-      const target = b.orderIds[0]!;
-      if (c.world.isAlive(target)) {
-        const verb = c.world.has(target, Switch) ? "switch" : "restore";
-        c.bus.emit(NPC_EVENTS.use, { npc: e, target, verb, tick: c.tick } satisfies NpcUseEvent);
+      if (2 * (b.orderStep + 1) < b.orderPts.length) {
+        // The panel the crew believes in (fuse.checkFirst): a look round, then on to the real box.
+        b.orderStep++;
+        startLook(c, b, m.heading);
+        return;
       }
+      const target = b.orderIds[b.orderStep]!;
+      const tt = c.world.isAlive(target) ? c.world.get(target, Transform) : undefined;
+      // arrive() also runs when no path was found: a fix only happens within reach of the box (critic round 3 L3-5).
+      if (!tt || sq(tileToUnits(tt.x) - tileToUnits(t.x)) + sq(tileToUnits(tt.y) - tileToUnits(t.y)) > sq(RESTORE_REACH)) {
+        b.orderStatus = "interrupted";
+        return;
+      }
+      const verb = c.world.has(target, Switch) ? "switch" : "restore";
+      c.bus.emit(NPC_EVENTS.use, { npc: e, target, verb, tick: c.tick } satisfies NpcUseEvent);
       b.orderStatus = "done";
       return;
     }

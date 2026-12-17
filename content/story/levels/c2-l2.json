@@ -34,13 +34,9 @@
       "text": "Never spotted, disguise never blown"
     }
   ],
-  "issued": [
-    "taser"
-  ],
+  "issued": [],
   "unlocks": {
-    "gadgets": [
-      "taser"
-    ],
+    "gadgets": [],
     "levels": [
       "c2-l3"
     ]
@@ -57,15 +53,16 @@
     "ch2-hr-floor"
   ],
   "itemNotes": {
-    "approver-printout": "Every approver for Tern Works. One has no face and no desk.",
+    "approver-printout": "Approver for Tern Works: A. Corran, Grid Planning (SVC-07).",
     "lanyard": "Laminated, a little chewed. Says you belong. Quill knows better.",
-    "request-form": "Leave request, approver field blank. The system fills it in."
+    "request-form": "Leave request, approver field blank. The system fills it in.",
+    "corran-desk": "A. CORRAN · GRID PLANNING. A plant. No photo, no mug."
   },
   "debrief": [
-    "The printout lists an approver for Tern Works: SVC-GF-07.",
-    "No desk, no photo, no leave record. Nobody works there."
+    "You filed a form and the building answered. Polite.",
+    "The printout is yours. I'd read it at a desk."
   ],
-  "notes": "Mission bible c2-l2 (approved 2026-12-17): a working office, no party (crowds wait for chapter 4). Objective type plant: file a fake request at the records terminal, the system auto-approves and prints the approver chain at the central print hub; collect it before a clerk does. The lanyard is a social pass, not a key: it lets you walk staff zones and slows distant fills; doors open by tailgating staff. Quill sees through it within 3 tiles; Rudd stops unfamiliar faces for a 3 s check (stand at a desk to pass). Corwin posts at records, the kitchen kettle pulls him. Clerks report. Taser issued.",
+  "notes": "Mission bible c2-l2 (approved 2026-12-17): a working office, no party (crowds wait for chapter 4). Objective type plant: file a fake request at the records terminal, the system auto-approves and prints the approver chain at the central print hub; collect it before a clerk does. The lanyard is a social pass, not a key: it lets you walk staff zones and slows distant fills; doors open by tailgating staff. Quill sees through it within 3 tiles; Rudd stops unfamiliar faces for a 3 s check (stand at a desk to pass). Corwin posts at records, the kitchen kettle pulls him. Clerks report. No new tool. A. Corran's desk (Grid Planning, by the windows) is bare apart from a plastic plant: the player sees an empty desk, nobody says it.",
   "contract": {
     "ref": "HO-0202",
     "type": "plant",
@@ -106,10 +103,14 @@
         "text": "The badge desk keeps a spare lanyard in a drawer.",
         "item": "borrow-lanyard"
       }
-    ]
+    ],
+    "pencil": "? a name, they say.",
+    "clause": "Clause 2: the operative was never employed by the Office."
   },
   "ledger": {
     "remitted": 14000,
-    "tally": "14,000. round again. 4,800 never was."
-  }
+    "tally": "14,000. round again. the stubs never were."
+  },
+  "uncounted": "Bell · cleaner · wrote down a new face",
+  "remark": "Quill will remember a face she can't place."
 }

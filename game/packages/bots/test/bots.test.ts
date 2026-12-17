@@ -107,7 +107,7 @@ describe("bot player", () => {
 });
 
 describe("soak aggregation", () => {
-  const base = { map: "m", spots: 0, maxMeter: 0, spotTiles: [] as Array<[number, number]>, guards: [], bot: { waitTicks: 0, retreats: 0, hides: 0, replans: 0, stuck: 0, doorsOpened: 0, picked: [], status: "exit" } };
+  const base = { map: "m", spots: 0, maxMeter: 0, spotTiles: [] as Array<[number, number]>, guards: [], bot: { waitTicks: 0, retreats: 0, hides: 0, replans: 0, stuck: 0, doorsOpened: 0, picked: [], throws: 0, status: "exit" } };
   const run = (style: string, seed: number, outcome: RunResult["outcome"], extra: Partial<RunResult> = {}): RunResult => ({ ...base, style, seed, outcome, ticks: 100 * seed, ...extra });
 
   it("counts wins, catches and heat per map and style, and judges against the targets", () => {

@@ -5,7 +5,7 @@
   "lines": [
     {
       "id": "calm-01",
-      "text": "Check-in at the quarter hour. The tower runs on lies told on time.",
+      "text": "Check-in every two minutes. The tower runs on lies told on time.",
       "when": {
         "state": [
           "calm"
@@ -263,6 +263,58 @@
         ]
       },
       "weight": 1
+    }
+  ],
+  "exchanges": [
+    {
+      "id": "rings",
+      "between": [
+        "g-vane",
+        "op-merrin"
+      ],
+      "lines": [
+        {
+          "by": "g-vane",
+          "text": "Line four rang eleven times. Nobody spoke."
+        },
+        {
+          "by": "op-merrin",
+          "text": "Line four never speaks. It just approves."
+        },
+        {
+          "by": "g-vane",
+          "text": "Who's on the other end?"
+        },
+        {
+          "by": "op-merrin",
+          "text": "Board's quiet. Nine to go. Don't ask me that."
+        }
+      ]
+    },
+    {
+      "id": "roof-pad",
+      "between": [
+        "g-ashby",
+        "g-vane"
+      ],
+      "lines": [
+        {
+          "by": "g-ashby",
+          "text": "Drone docks at dawn. Then the roof's ours."
+        },
+        {
+          "by": "g-vane",
+          "text": "Then I stand by the pad and count to the lift."
+        },
+        {
+          "by": "g-ashby",
+          "text": "Wind up there eats your footsteps."
+        },
+        {
+          "by": "g-vane",
+          "text": "And yours. Count anyway."
+        }
+      ]
     }
   ]
 }

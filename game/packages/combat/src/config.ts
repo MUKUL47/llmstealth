@@ -60,7 +60,7 @@ export interface CombatConfig {
     dropTicks: number;
     // Dropping into a container takes longer than dropping on the floor.
     hideTicks: number;
-    // Speed cap of a carrier in units per tick, whatever its gait (walk is 31, crouch 10).
+    // Speed cap of a carrier in units per tick, whatever its gait (walk is 36, crouch 10).
     speed: number;
     // A body dropped on the floor; stowing in a container is silent.
     dropNoise: NoiseSpec;
@@ -85,7 +85,7 @@ export const DEFAULT_COMBAT_CONFIG: CombatConfig = {
     pistol: { lethal: true, ammoItem: "ammo.pistol", range: 3072, aimTicks: 1, koTicks: 0, noise: { level: 100, radius: 3072 } },
     dart_gun: { lethal: false, ammoItem: "ammo.dart", range: 2048, aimTicks: 1, koTicks: 3600, noise: { level: 15, radius: 384 } },
   },
-  drag: { reach: 320, facingCos: 500, pickupTicks: 10, dropTicks: 6, hideTicks: 20, speed: 12, dropNoise: { level: 10, radius: 256 } },
+  drag: { reach: 320, facingCos: 500, pickupTicks: 10, dropTicks: 6, hideTicks: 20, speed: 12, dropNoise: { level: 25, radius: 512 } },
   characterRadius: 90,
 };
 

@@ -1,5 +1,5 @@
 import { footstepEcho, type AudioBackend, type PlayRequest } from "./director.js";
-import { dbToGain, occlusionFor, type Spatial } from "./spatial.js";
+import { dbToGain, occlusionFor, panFor, type Spatial } from "./spatial.js";
 import { Synth, mulberry32, resolve } from "./synth.js";
 import type { AmbienceDef, AmbientSource, AudioListener, Layer, MusicDef, Point, Settings, SoundDef, SoundsData } from "./types.js";
 
@@ -30,6 +30,7 @@ interface AmbienceNode {
   source?: string;
   out: GainNode;
   lp: BiquadFilterNode;
+  pan: StereoPannerNode;
   srcs: AudioScheduledSourceNode[];
 }
 
@@ -109,11 +110,15 @@ export class WebAudioBackend implements AudioBackend {
   private ducks = new Map<BusName, { db: number; until: number }[]>();
   private holds = new Map<BusName, number>();
   private hiddenOn = false;
+  private listenOn = false;
+  private mixK = 0;
+  // The shared slapback, for sounds outside any zone.
+  private echoIn: AudioNode;
   private voices = new Map<number, GainNode>();
   private loops = new Map<string, LoopNodes>();
   private ambience = new Map<string, AmbienceNode>();
   private reverbs = new Map<string, AudioNode>();
-  private settings: Settings = { master: 0.8, music: 1, sfx: 1, muted: false, headphones: false };
+  private settings: Settings = { master: 0.8, music: 1, sfx: 1, muted: false, headphones: false, approachCue: false };
   private seq: MusicSeq | undefined;
   private tension = 0;
   private musicWanted = true;
@@ -132,10 +137,17 @@ export class WebAudioBackend implements AudioBackend {
     this.pauseLp.type = "lowpass";
     this.pauseLp.frequency.value = 20000;
     this.pauseGain = c.createGain();
+    // Makeup gain (buses.master dB) into a limiter: the mix sat ~20 dB under a normal game's level.
+    const makeup = c.createGain();
+    makeup.gain.value = dbToGain(Number(data.buses.master ?? 0));
+    const Lm = data.limiter ?? { thresholdDb: -10, kneeDb: 6, ratio: 4, attackSec: 0.003, releaseSec: 0.25 };
     const comp = c.createDynamicsCompressor();
-    comp.threshold.value = -10;
-    comp.ratio.value = 4;
-    this.master.connect(this.pauseLp).connect(this.pauseGain).connect(comp).connect(c.destination);
+    comp.threshold.value = Lm.thresholdDb;
+    comp.knee.value = Lm.kneeDb;
+    comp.ratio.value = Lm.ratio;
+    comp.attack.value = Lm.attackSec;
+    comp.release.value = Lm.releaseSec;
+    this.master.connect(this.pauseLp).connect(this.pauseGain).connect(makeup).connect(comp).connect(c.destination);
     for (const name of BUS_NAMES) {
       const gain = c.createGain();
       const lp = c.createBiquadFilter();
@@ -154,6 +166,7 @@ export class WebAudioBackend implements AudioBackend {
     }
     const e = data.rooms.echo;
     const echo = new Synth(c, undefined).makeEcho(e.delay, e.feedback, e.lowpassHz, this.buses.sfx.gain, e.highpassHz);
+    this.echoIn = echo.input;
     this.synth = new Synth(c, echo.input);
     this.applySettings();
   }
@@ -182,6 +195,10 @@ export class WebAudioBackend implements AudioBackend {
     this.ducks.set(name, live);
     let db = Math.min(0, ...live.map((d) => d.db), this.holds.get(name) ?? 0);
     if (this.hiddenOn && this.data.rules.hidden.buses.includes(name)) db += this.data.rules.hidden.gainDb ?? 0;
+    const L = this.data.listen;
+    if (this.listenOn && L) db += name === "ambience" ? L.ambienceDb : name === "music" ? L.musicDb : 0;
+    const TM = this.data.tensionMix;
+    if (TM) db += (name === "music" ? TM.musicDb : name === "ambience" ? TM.ambienceDb : 0) * this.mixK;
     const g = this.buses[name].gain.gain;
     g.cancelScheduledValues(now);
     g.setTargetAtTime(this.busLevel(name) * dbToGain(db), now, tc);
@@ -201,9 +218,17 @@ export class WebAudioBackend implements AudioBackend {
     setTimeout(() => this.applyBus(bus, 0.3), sec * 1000 + 30);
   }
 
+  listen(on: boolean): void {
+    this.listenOn = on;
+    const tc = (this.data.listen?.glideSec ?? 0.4) / 3;
+    this.applyBus("ambience", tc);
+    this.applyBus("music", tc);
+  }
+
   setHidden(on: boolean): void {
     const h = this.data.rules.hidden;
     this.hiddenOn = on;
+    for (const [name, hz] of Object.entries(h.light ?? {})) this.buses[name as BusName]?.lp.frequency.setTargetAtTime(on ? hz : 20000, this.ctx.currentTime, h.glideSec / 3);
     for (const name of h.buses) {
       const b = this.buses[name as BusName];
       if (!b) continue;
@@ -270,6 +295,12 @@ export class WebAudioBackend implements AudioBackend {
       p.positionY.value = 0;
       p.positionZ.value = rel.y / n;
       add(p);
+      const keep = this.data.rules.spatial.hrtfKeepPan ?? 0;
+      if (keep && r.pan) {
+        const sp = c.createStereoPanner();
+        sp.pan.value = r.pan * keep;
+        add(sp);
+      }
     } else if (r.pan) {
       const p = c.createStereoPanner();
       p.pan.value = r.pan;
@@ -277,13 +308,23 @@ export class WebAudioBackend implements AudioBackend {
     }
     const bus = isBus(r.bus) ? r.bus : isBus(r.def.bus) ? r.def.bus : busOf(r.def.category);
     head.connect(this.buses[bus].gain);
+    // The room send is taken after distance, the wall filter and the pan, so a far or walled sound's reverb is as
+    // far and as muffled as the sound itself.
+    const F = this.data.footsteps;
+    const send = r.surface ? footstepEcho((F.surfaces[r.surface] ?? F.surfaces[F.fallbackSurface])?.echoSend ?? 0, r.echoSend) : r.echoSend;
+    const echoDest = this.reverbFor(r.room) ?? this.echoIn;
+    if (send > 0) {
+      const sg = c.createGain();
+      sg.gain.value = send;
+      head.connect(sg);
+      sg.connect(echoDest);
+      chain.push(sg);
+    }
     const when = c.currentTime + 0.01 + (r.delay ?? 0);
-    const echoDest = this.reverbFor(r.room);
     let len: number;
-    if (r.surface) len = this.playStep(vg, r, when, echoDest);
+    if (r.surface) len = this.playStep(vg, r, when);
     else {
-      const o: Parameters<Synth["playRecipe"]>[3] = { when, echoSend: r.echoSend, pitchSemis: r.pitchSemis ?? 0 };
-      if (echoDest) o.echoDest = echoDest;
+      const o: Parameters<Synth["playRecipe"]>[3] = { when, pitchSemis: r.pitchSemis ?? 0 };
       if (r.words) Object.assign(o, { words: r.words, maxSec: r.maxSec });
       if (r.formant) o.formant = r.formant;
       if (r.rate) o.rate = r.rate;
@@ -298,18 +339,19 @@ export class WebAudioBackend implements AudioBackend {
 
   // One composer for every surface: gait recipe + surface layers, gain, pitch and post filter + room echo; guard
   // boots add a heel tick so they read on small speakers.
-  private playStep(out: AudioNode, r: PlayRequest, when: number, echoDest: AudioNode | undefined): number {
+  private playStep(out: AudioNode, r: PlayRequest, when: number): number {
     const F = this.data.footsteps;
     const s = F.surfaces[r.surface!] ?? F.surfaces[F.fallbackSurface]!;
     const g = r.surfaceGain ?? 1;
     const extra = (s.layers ?? []).map((l) => ({ ...l, _gainMul: g }));
-    const opts: Parameters<Synth["playRecipe"]>[3] = { when, gain: s.gain ?? 1, pitchSemis: (s.pitchSemis ?? 0) + (r.pitchSemis ?? 0), extraLayers: extra, echoSend: footstepEcho(s.echoSend ?? 0, r.echoSend) };
+    const opts: Parameters<Synth["playRecipe"]>[3] = { when, gain: s.gain ?? 1, pitchSemis: (s.pitchSemis ?? 0) + (r.pitchSemis ?? 0), extraLayers: extra };
     if (s.filter) opts.postFilter = s.filter;
-    if (echoDest) opts.echoDest = echoDest;
-    const len = this.synth.playRecipe(out, r.sound, r.def, opts);
+    let len = this.synth.playRecipe(out, r.sound, r.def, opts);
     const boots = r.guard ? F.guards?.layers : undefined;
     // Played apart from the step so the carpet's lowpass cannot take the heel tick away again.
-    if (boots?.length) return Math.max(len, this.synth.playRecipe(out, "guard.boots", { layers: boots, seed: 77 }, { when, gain: g }));
+    if (boots?.length) len = Math.max(len, this.synth.playRecipe(out, "guard.boots", { layers: boots, seed: 77 }, { when, gain: g }));
+    const walled = r.walled ? F.guards?.walled?.layers : undefined;
+    if (walled?.length) len = Math.max(len, this.synth.playRecipe(out, "guard.walled", { layers: walled, seed: 78 }, { when, gain: g }));
     return len;
   }
 
@@ -421,8 +463,9 @@ export class WebAudioBackend implements AudioBackend {
       const lp = this.ctx.createBiquadFilter();
       lp.type = "lowpass";
       lp.frequency.value = 20000;
-      out.connect(lp).connect(this.buses.ambience.gain);
-      const node: AmbienceNode = { id: inst.id, def: inst.def, out, lp, srcs: this.synth.startVoices(out, inst.def.voices) };
+      const pan = this.ctx.createStereoPanner();
+      out.connect(lp).connect(pan).connect(this.buses.ambience.gain);
+      const node: AmbienceNode = { id: inst.id, def: inst.def, out, lp, pan, srcs: this.synth.startVoices(out, inst.def.voices) };
       if (inst.source) node.source = inst.source;
       this.ambience.set(inst.id, node);
     }
@@ -440,7 +483,7 @@ export class WebAudioBackend implements AudioBackend {
   }
 
   // Gain and lowpass of one ambience instance heard at p (sim units): distance, the sim's damping, on state.
-  emitterMix(a: Pick<AmbienceNode, "def" | "source">, p: Point, sources?: Map<string, AmbientSource>): { gain: number; lowpassHz?: number } {
+  emitterMix(a: Pick<AmbienceNode, "def" | "source">, p: Point, sources?: Map<string, AmbientSource>): { gain: number; lowpassHz?: number; pan?: number } {
     const def = a.def;
     if (def.follows && this.listener.isOn && !this.listener.isOn(def.follows)) return { gain: 0 };
     const e = def.emitter;
@@ -471,7 +514,7 @@ export class WebAudioBackend implements AudioBackend {
       const ux = (near.at.x * T - p.x) / (near.d * T);
       const uy = (near.at.y * T - p.y) / (near.d * T);
       const from = { x: near.at.x * T + ux * 0.3 * T, y: near.at.y * T + uy * 0.3 * T };
-      return occluded(from, (1 - near.d / fade) ** 1.5);
+      return { ...occluded(from, (1 - near.d / fade) ** 1.5), pan: panFor((from.x - p.x) / T, S) };
     }
     let at: Point;
     let radius: number;
@@ -486,7 +529,7 @@ export class WebAudioBackend implements AudioBackend {
     }
     const d = Math.hypot(p.x - at.x, p.y - at.y) / T;
     const g = Math.max(0, 1 - d / radius) ** 1.5;
-    return g > 0 ? occluded(at, g) : { gain: 0 };
+    return g > 0 ? { ...occluded(at, g), pan: panFor((at.x - p.x) / T, S) } : { gain: 0 };
   }
 
   frame(p: Point | undefined): void {
@@ -500,6 +543,7 @@ export class WebAudioBackend implements AudioBackend {
       const m = this.emitterMix(a, p, sources);
       a.out.gain.setTargetAtTime(m.gain, now, 0.4);
       a.lp.frequency.setTargetAtTime(m.lowpassHz ?? 20000, now, 0.4);
+      a.pan.pan.setTargetAtTime(m.pan ?? 0, now, 0.4);
     }
   }
 
@@ -511,6 +555,13 @@ export class WebAudioBackend implements AudioBackend {
   // ---------- music ----------
   setTension(t: number): void {
     this.tension = t;
+    const TM = this.data.tensionMix;
+    if (!TM) return;
+    const k = Math.max(0, Math.min(1, (t - TM.from) / ((TM.full ?? 1) - TM.from || 1)));
+    if (k === this.mixK || (Math.abs(k - this.mixK) < 0.03 && k > 0 && k < 1)) return;
+    this.mixK = k;
+    this.applyBus("music", 0.4);
+    this.applyBus("ambience", 0.4);
   }
 
   music(cmd: "start" | "stop"): void {

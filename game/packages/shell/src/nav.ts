@@ -142,8 +142,20 @@ export class Nav {
     };
   }
 
+  // The right stick scrolls the panel under focus, or the page, so long lists need no focus hopping (U3-8).
+  private stickScroll() {
+    const pad = [...(navigator.getGamepads?.() ?? [])].find((p) => p !== null);
+    const ry = pad?.axes[3] ?? 0;
+    if (Math.abs(ry) < 0.3) return;
+    let el = document.activeElement as HTMLElement | null;
+    while (el && el !== this.root && !(el.scrollHeight > el.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(el).overflowY))) el = el.parentElement;
+    const target = el && el !== this.root ? el : this.root.querySelector<HTMLElement>(".zoom");
+    target?.scrollBy({ top: ry * 18 });
+  }
+
   private poll = (now: number) => {
     if (!this.active) return;
+    this.stickScroll();
     const st = this.padState();
     if (st) {
       for (const [k, down] of Object.entries(st)) {

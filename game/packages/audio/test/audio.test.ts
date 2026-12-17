@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { EventBus } from "@llmstealth/core";
 import {
@@ -209,7 +209,7 @@ describe("director", () => {
     expect(dir.handle({ type: "sight", payload: { observer: 8 } })).toBe("played");
     advance(0.5);
     expect(dir.handle({ type: "notice", payload: { observer: 8 } })).toBe("stinger-gated");
-    expect(played()).toEqual(["sting.spotted", "sting.curious"]);
+    expect(played().filter((x) => !x.startsWith("bark."))).toEqual(["sting.spotted", "sting.curious"]);
   });
   it("music tension follows the highest stage and the alarm, and caught pins it", () => {
     const { dir, advance } = rig();
@@ -549,6 +549,125 @@ describe("round 2: no double cues (S8, S9)", () => {
     dir.handle({ type: "landed", payload: { item: "can", broke: false, x: T, y: 0, actor: PLAYER } });
     dir.handle({ type: "state", payload: { npc: 7, from: "patrol", to: "curious" } });
     expect(caps).toEqual(["[door opens]", "[can clatters]"]);
+  });
+});
+
+describe("round 3: guard reactions", () => {
+  const md = readFileSync(new URL("../../../docs/EVENTS.md", import.meta.url), "utf8");
+  const catalog = new Set([...md.matchAll(/^\| `(\w+)` \|/gm)].map((m) => m[1]!));
+  const plays = (rules: { play?: string; also?: { play?: string }[] }[]) => rules.flatMap((r) => [r.play, ...(r.also ?? []).map((a) => a.play)]).filter((x): x is string => !!x);
+
+  it.each(["stage", "spot", "lost_track", "hide_seen", "guard_missing", "door_noticed", "report", "peek", "alarm_raised", "mission_started", "caught", "radio_check"])(
+    "%s maps to recipes that exist",
+    (ev) => {
+      const rules = data.events[ev];
+      expect(rules?.length).toBeGreaterThan(0);
+      // radio_check is asked of npc (team/inbox/tech.md); every other event is in the catalog.
+      if (ev !== "radio_check") expect(catalog.has(ev)).toBe(true);
+      for (const id of plays(rules!)) expect(data.sounds[id], id).toBeDefined();
+    },
+  );
+  it("every rule anywhere plays a recipe that exists; every bark has a caption and a cooldown", () => {
+    for (const rules of Object.values(data.events)) for (const id of plays(rules)) expect(data.sounds[id], id).toBeDefined();
+    for (const [id, def] of Object.entries(data.sounds)) if (def.category === "bark") {
+      expect(def.caption, id).toMatch(/^\[.+\]$/);
+      expect(def.cooldown ?? 0, id).toBeGreaterThan(0);
+    }
+  });
+  it("a calm guard jolted to alerting startles once, under the stinger; a guard already alerting does not", () => {
+    const { dir, advance, played } = rig();
+    dir.handle({ type: "stage", payload: { observer: 7, target: PLAYER, from: "unaware", to: "alerting" } });
+    expect(played()).toEqual(["bark.startle", "sting.alerting"]);
+    advance(0.4);
+    dir.handle({ type: "stage", payload: { observer: 7, target: PLAYER, from: "alerting", to: "spotted" } });
+    dir.handle({ type: "spot", payload: { observer: 7, target: PLAYER } });
+    expect(played().filter((x) => x === "bark.startle")).toHaveLength(1);
+  });
+  it("spot and stage for one jump give one startle, whichever comes first", () => {
+    const { dir, played } = rig();
+    dir.handle({ type: "spot", payload: { observer: 7, target: PLAYER } });
+    dir.handle({ type: "stage", payload: { observer: 7, target: PLAYER, from: "curious", to: "spotted" } });
+    expect(played().filter((x) => x === "bark.startle")).toHaveLength(1);
+  });
+  it("no two barks from one guard within 1 s: a different bark waits, the same bark is dropped", () => {
+    const { be, dir, advance } = rig();
+    dir.handle({ type: "stage", payload: { observer: 7, target: PLAYER, from: "unaware", to: "spotted" } });
+    advance(0.4);
+    expect(dir.handle({ type: "state", payload: { npc: 7, from: "patrol", to: "chase" } })).toBe("played");
+    const chase = be.plays.find((p) => p.sound === "bark.chase")!;
+    expect(chase.delay).toBeCloseTo(0.6, 5);
+    advance(2);
+    dir.handle({ type: "lost_track", payload: { observer: 7, target: PLAYER, x: 0, y: 0 } });
+    advance(0.1);
+    // Waiting 0.9 s would land it too late after the line it answers.
+    expect(dir.handle({ type: "state", payload: { npc: 7, from: "chase", to: "search" } })).toBe("cooldown");
+    expect(dir.handle({ type: "lost_track", payload: { observer: 8, target: PLAYER, x: 0, y: 0 } })).toBe("cooldown");
+  });
+  it("barks get tenser and faster with the alarm tier", () => {
+    const { be, dir, advance } = rig();
+    dir.handle({ type: "door_noticed", payload: { npc: 7, door: 3 } });
+    advance(5);
+    dir.handle({ type: "alarm_level", payload: { level: "lockdown", prev: "calm", cause: "npc", actor: 0 } });
+    dir.handle({ type: "door_noticed", payload: { npc: 7, door: 3 } });
+    const [calm, tense] = be.plays.filter((p) => p.sound === "bark.door");
+    const L = data.barkTiers!.lockdown!;
+    expect(tense!.pitchSemis! - calm!.pitchSemis!).toBeCloseTo(L.semis, 5);
+    expect(tense!.rate! / calm!.rate!).toBeCloseTo(L.rate, 5);
+    expect(tense!.gain).toBeGreaterThan(calm!.gain);
+  });
+  it("a guard pulling the player out: the cabinet yank, a grunt, and the hidden muffle lifts", () => {
+    const { be, dir, played } = rig();
+    dir.handle({ type: "hid", payload: { actor: PLAYER, container: 30 } });
+    dir.handle({ type: "caught", payload: { npc: 7, target: PLAYER } });
+    expect(played()).toEqual(expect.arrayContaining(["cabinet.yank", "bark.grunt", "sting.caught"]));
+    expect(be.hidden.at(-1)).toBe(false);
+  });
+  it("peek creaks only for the player; reaction barks reach the host as bubbles, state barks do not", () => {
+    const { dir } = rig();
+    const barks: string[] = [];
+    dir.onBark = (b) => barks.push(`${b.entity}:${b.text}`);
+    expect(dir.handle({ type: "peek", payload: { actor: 7, door: 3 } })).toBe("no-rule");
+    expect(dir.handle({ type: "peek", payload: { actor: PLAYER, door: 3 } })).toBe("played");
+    dir.handle({ type: "state", payload: { npc: 7, from: "patrol", to: "curious" } });
+    dir.handle({ type: "hide_seen", payload: { observer: 8, target: PLAYER, container: 30, x: 0, y: 0 } });
+    expect(barks).toEqual([`8:${data.sounds["bark.grunt"]!.caption}`]);
+  });
+  it("a woken guard reports over the radio, a civilian in person", () => {
+    const { dir, advance, played } = rig({ assetOf: (e) => (e === 8 ? "civilian.basic" : "guard.basic") });
+    dir.handle({ type: "report", payload: { npc: 7, to: 8, x: 0, y: 0 } });
+    advance(3);
+    dir.handle({ type: "report", payload: { npc: 8, to: 7, x: 0, y: 0 } });
+    expect(played()).toEqual(["bark.report", "bark.report.civ"]);
+  });
+});
+
+describe("round 3: voice profiles", () => {
+  const dir = new URL("../../../../content/story/characters/", import.meta.url);
+  const chars = readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(new URL(f, dir), "utf8")) as { id: string; role: string; levels?: string[] });
+  const voiced = chars.filter((c) => ["guard", "captain", "civilian", "operator"].includes(c.role));
+  const V = data.characterVoices!;
+
+  it("every named guard, captain, operator and civilian has a voice profile", () => {
+    expect(voiced.length).toBeGreaterThan(10);
+    for (const c of voiced) expect(V[c.id], c.id).toMatchObject({ semis: expect.any(Number), formant: expect.any(Number), rate: expect.any(Number) });
+  });
+  it("characters who share a level sit at least 4 semitones apart", () => {
+    for (const a of voiced) for (const b of voiced) {
+      if (a.id >= b.id || !a.levels?.some((l) => b.levels?.includes(l))) continue;
+      expect(Math.abs(V[a.id]!.semis - V[b.id]!.semis), `${a.id} / ${b.id}`).toBeGreaterThanOrEqual(4);
+    }
+  });
+  it("a named guard speaks with his own voice; generic guards keep the 5 profiles", () => {
+    const { be, dir, advance } = rig({ npcs: () => [7, 8, 9], characterOf: (e) => (e === 7 ? "g-kestle" : e === 8 ? "g-pike" : undefined) });
+    for (const npc of [7, 8, 9]) {
+      dir.handle({ type: "state", payload: { npc, from: "patrol", to: "curious" } });
+      advance(2);
+    }
+    const [k, p, g] = be.plays;
+    expect(k).toMatchObject({ pitchSemis: V["g-kestle"]!.semis, formant: V["g-kestle"]!.formant, rate: V["g-kestle"]!.rate });
+    expect(p).toMatchObject({ pitchSemis: V["g-pike"]!.semis, rate: V["g-pike"]!.rate });
+    expect(data.voiceProfiles).toHaveLength(5);
+    expect(data.voiceProfiles).toContainEqual({ semis: g!.pitchSemis, formant: g!.formant, rate: g!.rate });
   });
 });
 

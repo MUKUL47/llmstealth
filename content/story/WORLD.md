@@ -46,7 +46,7 @@ Clients are named per contract and are cut-outs; in the end all of them lead bac
 - Original: no names, organisations, plots or catchphrases from existing games, films or books; no imitation of any known agency, handler or codename scheme. Check new names against this file.
 - Text is data: every player-visible string sits in a JSON file and uses `{placeholders}`.
 
-## The arc: 5 chapters x 3 contracts
+## The arc: 5 chapters, 16 contracts (chapter 5 has 4)
 
 | Ch | Title | The task | Player thinks | Twist at the end | Reframes next chapter |
 |---|---|---|---|---|---|
@@ -82,8 +82,10 @@ Clients are named per contract and are cut-outs; in the end all of them lead bac
 - Reframe: ch5 is no longer for the client. It is to learn what the Office is, through Fenn.
 
 ### Chapter 5: Last Signal
-- Task: perimeter, cell block, broadcast tower. Free Fenn, take the key, transmit.
+- Task: perimeter, cell block, Harbour Street by day, broadcast tower. Free Fenn, take the key, transmit.
 - Shape (mission bible, 2026-12-17): Cell Block opens with Tally already in a cell, kit stripped: the Office tipped off the station. Lantern's card leaves this out and never lies. The three endings are three exits off the tower.
+- Revisit (plan only, owner 2026-12-17; no build before chapter 4): c5-l3 "Day Rate" sends Tally back to Harbour Street at midday. The Office's own crew is "auditing" the chapter-1 break-ins, working down a list of Tally's traces. Working proposal for the story team: Fenn's master key sits in the Dead Hours rack with the violet light, so it was always Harbour Street. LEDGER.md decides who pays for the audit.
+- The other operative (approved, story round 3): a second Office operative leaves traces from Open Plan on (the chips taped "NOT ours", a lock already picked, a dropped dry-cleaning ticket, a turned chair at the gala's table 9) and is Last Signal's hunter (c5-l4). Operatives never meet, so Tally only ever sees what they left.
 - Thinks: confirm a rogue buyer inside the Office, expose it.
 - Twist: the Office is not infiltrated; it is the buyer. Every contract was a cleanup of its partners' tracks, and the trail was arranged to end on Tally, the "saboteur" the city will be told about. Lantern's reason: Lantern chose Tally because an auditor would read the receipts, and has been leaving the omissions as clues.
 - Ending choice: broadcast everything, including the Office; or trade the key to the Office for a clean name; or hand it to Veyne's compliance board. Owner decides.

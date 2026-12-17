@@ -55,11 +55,12 @@
     "ledger": "Two columns of numbers. One of them is not meant to exist.",
     "memo": "'Move the Tern Works payments before the audit.' Underlined twice.",
     "time-lock": "Opens 04:00. Override at the security desk. Sable signs for it.",
-    "roll-call": "Sable's clipboard. Three names, a tick every minute."
+    "roll-call": "Sable's clipboard. Three names, a tick every minute.",
+    "haskett-locker": "Locker 14, G. HASKETT. Emptied. Taped: leave indefinite."
   },
   "debrief": [
-    "The ledger names a shell firm: Tern Works. Remember it.",
-    "Its biggest payer is Pellam & Strand. Our client."
+    "In the van by ten past. Sable's count came out even.",
+    "I haven't opened the ledger. You may have."
   ],
   "notes": "Mission bible c1-l3 (approved 2026-12-17): basement stacks, time-locked vault and a loading dock yard before dawn. Mission clock: shift change 03:55 swaps the patrols, the time lock opens 04:00 (security-desk console overrides it early), the van leaves 04:10. Teaches take-down, carry and hide body; Sable's roll call every 60 s names a missing guard. No uniform (disguises start in chapter 2). Sable supervisor with the roll call, Teague rover at the vending machines, Lowell on the desk, afraid of the dark (the stacks breaker pulls him). Van driver is a civilian witness (name: narrative lead).",
   "contract": {
@@ -102,10 +103,50 @@
         "text": "A memo may name who moves the money.",
         "item": "memo"
       }
-    ]
+    ],
+    "clause": "Clause 9: the Office keeps a copy of everything you carry.",
+    "pencil": "✓ three guards. ✓ one van."
   },
   "ledger": {
     "remitted": 19200,
     "tally": "19,200. four of them. i keep a column now."
-  }
+  },
+  "debriefBy": {
+    "lethal": [
+      "Sable called a name tonight. Nobody answered.",
+      "I haven't opened the ledger. You may have."
+    ],
+    "spotted": [
+      "Lowell will say he saw someone. Nobody will listen.",
+      "I haven't opened the ledger. You may have."
+    ]
+  },
+  "uncounted": "G. Haskett · locker cleared, leave indefinite",
+  "remark": "Sable's roll call came out even. Every minute.",
+  "remarks": [
+    {
+      "when": {
+        "style": "lethal"
+      },
+      "text": "Sable called a name tonight. Nobody answered."
+    },
+    {
+      "when": {
+        "spottedBy": "Lowell"
+      },
+      "text": "Lowell saw you in the dark. Nobody will believe him."
+    },
+    {
+      "when": {
+        "spottedBy": "Teague"
+      },
+      "text": "Teague saw you over a vending machine. He'll forget."
+    },
+    {
+      "when": {
+        "spottedBy": "Sable"
+      },
+      "text": "Sable wrote you down. Sable writes everything down."
+    }
+  ]
 }

@@ -421,4 +421,36 @@ export const CSS = `
 }
 .gl-shell[data-reduced-motion] *, .gl-shell[data-reduced-motion] *::before, .gl-shell[data-reduced-motion] *::after { transition: none !important; animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .gl-shell *, .gl-shell *::before, .gl-shell *::after { transition: none !important; animation: none !important; } }
+
+/* critic round 3 (UX) */
+.gl-shell .more-cue { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 4; pointer-events: none; padding: 28px 0 10px; text-align: center;
+  font: 700 var(--fs-sm) var(--font-ui); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--c-text-dim);
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--c-bg-0, #0b0e14) 92%, transparent) 60%); }
+.gl-shell .more-cue .icon { width: 1.1em; height: 1.1em; vertical-align: -0.2em; margin-right: 4px; }
+.gl-shell[data-more] .more-cue { display: block; }
+.gl-shell .pause-body[data-more]::after { content: "\\2304  more"; position: sticky; bottom: 0; display: block; padding: 24px 0 4px; margin-top: -24px; text-align: center; pointer-events: none;
+  font: 700 var(--fs-sm) var(--font-ui); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--c-text-dim);
+  background: linear-gradient(to bottom, transparent, var(--c-bg-1) 65%); }
+/* Pause: top-anchored and a fixed-height tab body, so switching tabs never moves the menu under the cursor (U3-7). */
+.gl-shell .screen.pause-top { align-content: start; justify-items: center; padding-top: clamp(24px, 8vh, 96px); }
+.gl-shell .pause-top .pause-body { height: calc(100vh - clamp(24px, 8vh, 96px) - 150px); max-height: none; align-content: start; }
+.gl-shell .tips-list { display: grid; gap: var(--sp-2); }
+.gl-shell .tip-row { padding: var(--sp-2) var(--sp-3); border-left: 3px solid var(--c-accent); background: color-mix(in srgb, var(--c-bg-1) 80%, transparent); }
+.gl-shell .tip-row.unseen { opacity: .55; border-left-color: var(--c-line); }
+.gl-shell .tip-row .k { display: inline-flex; align-items: center; border: 1px solid currentColor; border-bottom-width: 2px; border-radius: 3px; padding: 0 3px; margin-right: 4px; font: 700 .85em var(--font-mono); }
+.gl-shell .tip-row .k.pad { border: 0; }
+.gl-shell .tip-row .k.pad svg { width: 1.4em; height: 1.4em; }
+.gl-shell .sub-title { margin: var(--sp-3) 0 0; font: 700 var(--fs-sm) var(--font-ui); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--c-text-dim); }
+/* Briefing map at about twice its old size, with the same marks as the pause map (U3-11). */
+.gl-shell .still-map svg { max-height: 360px; }
+/* Document: one centred column (U3-16). */
+.gl-shell .doc-col { justify-items: center; }
+.gl-shell .doc-col .readnote { width: min(460px, 100%); }
+.gl-shell .rcpt .stamp-row .stamp.small { right: auto; left: 8px; font-size: 13px; color: var(--c-text-dim); }
+/* Hover is a fill, focus is the ring (U3-18): a hovered locked card no longer looks chosen. */
+.gl-shell .card:hover { border-color: var(--c-line); background: color-mix(in srgb, var(--c-bg-1) 92%, #fff); }
+.gl-shell .card[data-lock="locked"]:hover, .gl-shell .card[data-lock="unavailable"]:hover { background: transparent; }
+.gl-shell .glyph-pad .icon.face { width: 1.4em; height: 1.4em; }
+/* The caught card sits low; the catch replays above it, so the scrim only darkens the card's band (UI-12). */
+.gl-shell.in-game[data-screen="caught"] .backdrop { background: linear-gradient(to bottom, transparent 0 45%, var(--c-scrim) 70%); }
 `;

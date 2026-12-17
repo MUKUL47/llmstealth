@@ -44,6 +44,8 @@ export interface Fuse {
   left: number;
   // Where a guard sent to fix the cut looks first (the panel the crew believes it is); 0 = straight to this box.
   checkFirst?: EntityId;
+  // The crewman whose job the fix is (the rota names him): he answers the cut wherever he is, and nobody else does.
+  fixer?: EntityId;
 }
 export const Fuse: ComponentType<Fuse> = {
   id: "fuse",
@@ -55,6 +57,7 @@ export const Fuse: ComponentType<Fuse> = {
     autoRestoreTicks: { kind: "number", int: true, min: 0, max: 20 * 3600 },
     left: { kind: "number", int: true, min: 0 },
     checkFirst: { kind: "entityRef", optional: true },
+    fixer: { kind: "entityRef", optional: true },
   },
 };
 

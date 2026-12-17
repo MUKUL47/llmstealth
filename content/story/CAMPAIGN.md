@@ -1,26 +1,33 @@
-# Campaign: prologue + 15 levels
+# Campaign: prologue + 16 levels
+
+Play order: prologue (Carbon Copy), then Open Plan, Dead Hours, Records Vault, then chapters 2 to 5 in table order. The demo may still jump from the prologue to Dead Hours, but the campaign's Next contract follows this order (owner, round 3).
 
 Level ids match `levels/<id>.json` and the level manifest. Chapters 1 and 2 have full data; the rest are planned. Mission shapes come from the mission bible (`team/missions/CAMPAIGN-BIBLE.md`, owner approved 2026-12-17). Gadgets are issued in the level and join the loadout when it is cleared. Throw noise and carry body are free from the start.
 
+Teaching rule (owner, round 3): each level teaches at most one new system and hands over at most one new tool. Every system comes back in at least 2 later levels with a twist. All timed pressure uses one facility clock. The full curve is in the bible, section 3.
+
 | Id | Chapter | Title | Location | Contract type | New mechanic taught | Gadget unlocked |
 |---|---|---|---|---|---|---|
-| c1-l1 | 1 Night Shift | Open Plan | Harbour Street, floor 4, the night after | noTrace (copy the drive, put it back; map change pending) | move, interact, doors, keycard; witnesses and traces (no guards) | lockpick |
-| c1-l2 | 1 Night Shift | Dead Hours | Harbour Street, server floor | retrieve, out by another exit | wing power circuit, throw noise, floor surfaces, loop escape | knockout |
-| c1-l3 | 1 Night Shift | Records Vault | Harbour Street basement and loading dock, before dawn | retrieve in a timed window | take-down, carry and hide body; shift change and time lock | none |
-| c2-l1 | 2 Glass Tower | Stairwell | Headquarters annex, 3 floors | photograph | floors, stair sound, vents, photograph | sleep dart |
-| c2-l2 | 2 Glass Tower | Dress Code | Headquarters, HR floor, working late | plant then collect | disguise as a social pass, access tiers, captain checks | taser |
-| c2-l3 | 2 Glass Tower | Switchboard | Headquarters, switch floor and roof, dawn | eavesdrop | phones, check-ins you answer yourself, first drone (fixed line), wind | smoke |
-| c3-l1 | 3 Deep Grid | Camera Alley | Cable gallery under the tower | plant (relay tap) | cameras, sweeps, tamper, moving cover | EMP |
-| c3-l2 | 3 Deep Grid | Control Room | Facility, round control hall | retrieve (logs) | layout states (shutters), camera feeds, operator | door camera, noise maker |
-| c3-l3 | 3 Deep Grid | Lockdown | Facility, coolant plant | sabotage, then escape | security clock with known steps, steam | radio jammer |
-| c4-l1 | 4 Gala Night | Guest List | Gala venue, queue, foyer and terrace | swap (place card) | crowd blending, guest groups | none |
-| c4-l2 | 4 Gala Night | Schedule | Gala hall, ballroom and gallery | tail | moving objective, earshot, bodyguard formation | silenced pistol |
-| c4-l3 | 4 Gala Night | Encore | Backstage and wine cellar | extract (isolate, then put him back) | missing-person timer, accident objects | melee |
-| c5-l1 | 5 Last Signal | Perimeter | Relay station yard, storm | reach + plant | hunting drones, weather, guard knots | loud gun |
-| c5-l2 | 5 Last Signal | Cell Block | Relay station, cell block | escort (escape first) | captured start without kit, escort orders | none |
-| c5-l3 | 5 Last Signal | Last Signal | Relay station, broadcast tower | broadcast | the hunter, hold-out, ending exits | sandbox kit (full) |
+| c1-l1 | 1 Night Shift | Open Plan | Harbour Street, floor 4, the night after | noTrace (copy the drive, put it back; map change pending) | traces and witnesses: what you change and who sees it goes into the morning report (no guards) | lockpick |
+| c1-l2 | 1 Night Shift | Dead Hours | Harbour Street, server floor | retrieve, out by another exit | power circuit and the fixer window (throw tested; floor surfaces previewed) | knockout |
+| c1-l3 | 1 Night Shift | Records Vault | Harbour Street basement and loading dock, before dawn | retrieve in a timed window | facility clock: shift change, roll call, time lock, van (takedowns now cost something) | none |
+| c2-l1 | 2 Glass Tower | Stairwell | Headquarters annex, 3 floors | photograph | floors: stair sound carries between floors, vents | stun (was sleep dart and taser) |
+| c2-l2 | 2 Glass Tower | Dress Code | Headquarters, HR floor, working late | plant then collect | social access: the lanyard as a pass, tiers, faces that know you | none |
+| c2-l3 | 2 Glass Tower | Switchboard | Headquarters, switch floor and roof, dawn | eavesdrop | phones: tap, listen, ring, answer a check-in (preview: a drone on a fixed line) | none |
+| c3-l1 | 3 Deep Grid | Camera Alley | Cable gallery under the tower | plant (relay tap) | cameras: sweeps and tamper (preview: carts as moving cover) | EMP |
+| c3-l2 | 3 Deep Grid | Control Room | Facility, round control hall | retrieve (logs) | layout states (shutters) | noise maker |
+| c3-l3 | 3 Deep Grid | Lockdown | Facility, coolant plant | sabotage, then escape | masks: steam and plant noise hide both sides | smoke |
+| c4-l1 | 4 Gala Night | Guest List | Gala venue, queue, foyer and terrace | swap (place card) | crowds: walking inside guest groups | none |
+| c4-l2 | 4 Gala Night | Schedule | Gala hall, ballroom and gallery | tail | moving person: routine, earshot, bodyguard formation | silenced pistol |
+| c4-l3 | 4 Gala Night | Encore | Backstage and wine cellar | extract (isolate, then put him back) | accident objects (costed) | none |
+| c5-l1 | 5 Last Signal | Perimeter | Relay station yard, storm | reach + plant | guard knots (drones now hunt; rain and lightning are remixes) | loud gun |
+| c5-l2 | 5 Last Signal | Cell Block | Relay station, cell block | escort (escape first) | escort orders (a captured start without kit) | none |
+| c5-l3 | 5 Last Signal | Day Rate (plan only) | Harbour Street by day, floor 4 and the server floor, under the Office's cleanup crew | retrieve (the master key) | none: mastery on a known map (daylight, your old traces) | none |
+| c5-l4 | 5 Last Signal | Last Signal | Relay station, broadcast tower | broadcast | the hunter (the other Office operative) | sandbox kit (full) |
 
-Build-up: chapter 1 teaches walking, doors, noise, traces, bodies. Chapter 2 adds height, cover identities and phones. Chapter 3 adds machines that watch and a building that changes. Chapter 4 adds crowds and a person who moves. Chapter 5 takes the kit away, then adds one hunter. Every mission is unique: objective, structure, space, signature mechanic, cast dynamic, opening and exit are checked against the matrix in `team/missions/CAMPAIGN-BIBLE.md` before a map is built.
+The gadget column is the round-3 plan. The written files levels/c2-l1..l3.json still issue `sleep-dart`, `taser` and `smoke`, pending owner question OQ-12 in the bible.
+
+Build-up: chapter 1 teaches walking, doors, noise, traces, bodies. Chapter 2 adds height, cover identities and phones. Chapter 3 adds machines that watch and a building that changes. Chapter 4 adds crowds and a person who moves. Chapter 5 takes the kit away, sends Tally back to Harbour Street by day, then adds one hunter. Every mission is unique: objective, structure, space, signature mechanic, cast dynamic, opening and exit are checked against the matrix in `team/missions/CAMPAIGN-BIBLE.md` before a map is built.
 
 ## Contracts
 

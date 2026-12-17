@@ -3,6 +3,11 @@ import type { Rule, Scalar } from "./types.js";
 export interface MatchContext {
   playerId?: number;
   assetOf?(entity: number): string | undefined;
+  hidden?: boolean;
+  // Whether the event's observer or npc was calm before it.
+  calm?: boolean;
+  // Whether no NPC is hunting any more.
+  allCalm?: boolean;
 }
 
 type Payload = Record<string, unknown>;
@@ -40,6 +45,9 @@ export function pickRule(rules: Rule[] | undefined, payload: unknown, ctx: Match
   const p = (payload ?? {}) as Payload;
   for (const r of rules) {
     if (!matches(r.when, p, ctx)) continue;
+    if (r.ifHidden !== undefined && ctx.hidden !== undefined && r.ifHidden !== ctx.hidden) continue;
+    if (r.ifCalm !== undefined && r.ifCalm !== (ctx.calm ?? true)) continue;
+    if (r.ifAllCalm !== undefined && r.ifAllCalm !== (ctx.allCalm ?? true)) continue;
     // Without a known player id the `who` filter is skipped, so a listener that cannot tell still hears everything.
     if (r.who && ctx.playerId !== undefined) {
       const isPlayer = actorOf(p) === ctx.playerId;

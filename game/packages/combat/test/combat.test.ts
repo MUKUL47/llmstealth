@@ -384,3 +384,118 @@ describe("critic round 2: take-downs you can land (G2, G3, G19, G20)", () => {
   });
 });
 
+// Critic round 3 G3-1: a wall on the grid line x = 4 between the player (3.5) and a guard just past it (4.4). Every
+// mode is in distance reach (0.9 tile < 1.25); only the line decides.
+describe("reach needs a clear line (G3-1)", () => {
+  const walled = (edges: Array<{ x: number; y: number; len: number; axis: "h" | "v" }>) => ({ ...map, floors: [{ ...map.floors[0]!, edges }] });
+  const WALL = [{ x: 4, y: 4, len: 4, axis: "v" as const }];
+
+  function across(wall: boolean, at = { x: 3.5, y: 6 }) {
+    const g = setup(at);
+    bindOccupancy(g.w, walled(wall ? WALL : []));
+    return g;
+  }
+
+  it("behind: no subdue or kill through a wall, the same spot with no wall works", () => {
+    for (const wall of [true, false]) {
+      const g = across(wall);
+      const guard = g.character(4.4, 6, 0);
+      g.sched.step();
+      expect(combatOptions(g.w, g.player, g.config).map((o) => o.verb)).toEqual(wall ? [] : ["subdue", "kill"]);
+      g.cmd("subdue");
+      g.sched.run(g.config.takedown.subdue.holdTicks + 1);
+      expect(g.health(guard).state).toBe(wall ? "alive" : "knockedOut");
+      if (wall) expect(g.refusals()).toContain("not_behind");
+    }
+  });
+
+  it("behind: a door shutting mid-hold breaks the take-down", () => {
+    const g = across(false);
+    const door = g.w.create();
+    g.w.add(door, Transform, { x: 4, y: 6, rot: 90, floor: 0 });
+    g.w.add(door, Solid, { blocks: "both", shape: "edge", w: 1, active: false });
+    const guard = g.character(4.4, 6, 0);
+    g.sched.step();
+    g.cmd("subdue");
+    g.sched.run(5);
+    g.w.get(door, Solid)!.active = true;
+    g.sched.run(g.config.takedown.subdue.holdTicks);
+    expect(g.health(guard).state).toBe("alive");
+    expect(g.w.has(guard, Grabbed)).toBe(false);
+  });
+
+  it("behind: not through a closed door", () => {
+    const g = across(false);
+    const door = g.w.create();
+    g.w.add(door, Transform, { x: 4, y: 6, rot: 90, floor: 0 });
+    g.w.add(door, Solid, { blocks: "both", shape: "edge", w: 1, active: true });
+    const guard = g.character(4.4, 6, 0);
+    g.sched.step();
+    expect(combatOptions(g.w, g.player, g.config)).toEqual([]);
+    g.cmd("kill");
+    g.sched.run(g.config.takedown.kill.holdTicks + 1);
+    expect(g.health(guard).state).toBe("alive");
+  });
+
+  it("from a cabinet: no strike through a wall from the exit spot", () => {
+    const g = across(true);
+    g.w.get(g.player, Transform)!.y = 4.5;
+    g.w.add(g.player, FakeHidden, { container: 99, x: 3.5, y: 6, solid: true });
+    g.sched.step();
+    const guard = g.character(4.4, 6, 180);
+    expect(combatOptions(g.w, g.player, g.config)).toEqual([]);
+    g.cmd("subdue");
+    g.sched.run(g.config.takedown.ambush.subdueTicks + 1);
+    expect(g.health(guard).state).toBe("alive");
+    expect(g.w.has(g.player, FakeHidden)).toBe(true);
+  });
+
+  it("drag: a body across a wall is out of reach, and the nearer reachable one is taken instead", () => {
+    const g = across(true);
+    const through = g.character(4.4, 6, 0);
+    const behind = g.character(2.4, 6, 0);
+    for (const b of [through, behind]) {
+      g.health(b).state = "knockedOut";
+      g.health(b).wakeIn = 5000;
+    }
+    g.sched.step();
+    expect(combatOptions(g.w, g.player, g.config)).toEqual([]);
+    g.cmd("drag", { target: through });
+    g.sched.run(g.config.drag.pickupTicks + 1);
+    expect(g.w.has(g.player, Carrying)).toBe(false);
+    expect(g.refusals()).toContain("no_body");
+    g.cmd("move", { ix: -127, iy: 0 });
+    g.sched.step();
+    g.cmd("move", { ix: 0, iy: 0 });
+    g.cmd("drag");
+    g.sched.run(g.config.drag.pickupTicks + 1);
+    expect(g.w.get(g.player, Carrying)?.body).toBe(behind);
+  });
+
+  it("hide body: not into a cabinet across a wall; the body drops on the player's side", () => {
+    const g = across(true);
+    const box = g.w.create();
+    g.w.add(box, Transform, { x: 4, y: 5, rot: 0, floor: 0 });
+    g.w.add(box, Container, { capacity: 1, hidesBody: true, key: "" });
+    g.w.add(box, Solid, { blocks: "both", shape: "box", w: 1, h: 1, active: true });
+    const body = g.character(3.2, 6, 0);
+    g.health(body).state = "knockedOut";
+    g.health(body).wakeIn = 5000;
+    g.cmd("move", { ix: -127, iy: 0 });
+    g.sched.step();
+    g.cmd("move", { ix: 0, iy: 0 });
+    g.cmd("drag");
+    g.sched.run(g.config.drag.pickupTicks + 1);
+    expect(g.w.get(g.player, Carrying)?.body).toBe(body);
+    g.cmd("move", { ix: 127, iy: 0 });
+    g.sched.step();
+    g.cmd("move", { ix: 0, iy: 0 });
+    expect(combatOptions(g.w, g.player, g.config).map((o) => o.verb)).toEqual(["drop"]);
+    g.cmd("drop");
+    g.sched.run(g.config.drag.hideTicks + 1);
+    expect(g.of<BodyEvent>(EV.bodyHidden)).toEqual([]);
+    expect(g.of<BodyEvent>(EV.bodyDropped).length).toBe(1);
+    expect(g.w.get(body, Transform)!.x).toBeLessThan(4);
+  });
+});
+

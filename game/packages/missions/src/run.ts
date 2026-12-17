@@ -18,6 +18,7 @@ export const MISSION_LISTENS = {
   read: "read",
   spot: "spot",
   disguiseBlown: "disguise_blown",
+  witness: "witness",
   alarmRaised: "alarm_raised",
   kill: "kill",
   knockedOut: "knocked_out",
@@ -128,6 +129,8 @@ export class MissionRun {
   private lastSpot: number | null = null;
   private spots = 0;
   private spotsRaw = 0;
+  private lastWitness: number | null = null;
+  private witnessed = 0;
   private alarms = 0;
   private killed = new Set<string>();
   private civHarmed = new Set<string>();
@@ -179,6 +182,10 @@ export class MissionRun {
       case L.disguiseBlown:
         if (this.mine(field(e, "target"))) this.countSpot(e.tick);
         break;
+      // A civilian at full meter: seen, though no guard spotted you.
+      case L.witness:
+        if (this.mine(field(e, "target"))) this.countWitness(e.tick);
+        break;
       case L.alarmRaised:
         this.alarms++;
         break;
@@ -218,6 +225,7 @@ export class MissionRun {
       completed: this.phaseNow === "won" ? 1 : 0,
       ticks: this.startTick === null ? 0 : end - this.startTick,
       spots: this.spots,
+      witnessed: this.witnessed,
       alarms: this.alarms,
       kills: this.killed.size,
       civiliansHarmed: this.civHarmed.size,
@@ -300,6 +308,12 @@ export class MissionRun {
     if (this.lastSpot !== null && tick - this.lastSpot < this.opts.spotMergeTicks) return;
     this.lastSpot = tick;
     this.spots++;
+  }
+
+  private countWitness(tick: number): void {
+    if (this.lastWitness !== null && tick - this.lastWitness < this.opts.spotMergeTicks) return;
+    this.lastWitness = tick;
+    this.witnessed++;
   }
 
   private tryComplete(type: ObjectiveType, e: GameEvent, out: Emit[], match: (o: ObjectiveDef) => boolean): void {

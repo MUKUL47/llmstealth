@@ -27,6 +27,8 @@ export interface SoundDef {
   fx?: { echo?: { send: number; delay: number; feedback: number; lowpassHz: number; tailSec?: number } };
   // Seconds before the same sound may caption again (guard steps, idle coughs).
   captionCooldown?: number;
+  // A thought, not speech (shown in a think bubble): a closed-mouth hum, never fitted to the line's words.
+  thought?: boolean;
 }
 
 export type Stage = "curious" | "suspicious" | "alerting" | "spotted" | "caught";
@@ -60,6 +62,16 @@ export interface Rule {
   captionOwn?: boolean;
   // Skipped when one of these sounds played within sec (no chime over a pickup's own signature cue).
   unlessRecent?: { sounds: string[]; sec: number };
+  // Only when the observer (or npc) was calm before this event: unaware or curious. A stage event reads its `from`.
+  ifCalm?: boolean;
+  // Only when the player is, or is not, in a hiding spot.
+  ifHidden?: boolean;
+  // Only when no NPC is still hunting (investigate, search, chase, detain): the relief note.
+  ifAllCalm?: boolean;
+  // One of these sounds instead of `play`, never the same one twice in a row (check-in variants).
+  variants?: string[];
+  // Extra cues played with this rule, each with its own gate (a guard's startle under the alerting stinger).
+  also?: Rule[];
 }
 
 export interface SpatialConfig {
@@ -79,12 +91,18 @@ export interface SpatialConfig {
   };
   // Sources below the player on screen lose a little top end, so north and south differ on plain stereo.
   vertical?: { shelfDb: number; shelfHz: number; tiles: number };
+  // Share of the stereo pan kept on top of HRTF: HRTF alone narrows left and right on its own.
+  hrtfKeepPan?: number;
 }
 
 export interface StingerRules {
   highestOnly: boolean;
   bandHz?: [number, number];
+  // The gap only holds back a stage at or below the last one played; a higher stage always plays.
   minGapSec: number;
+  // Stages never held back by the gap or the no-repeat rule (the "spotted" cue), only deduped within dedupeSec.
+  neverGate?: Stage[];
+  dedupeSec?: number;
   noRepeatSameStageSec: number;
   duckMusicDb: number;
 }
@@ -171,6 +189,11 @@ export interface GuardSteps {
   // The ambience dips this much under a guard step within duckTiles.
   duckAmbienceDb?: number;
   duckTiles?: number;
+  // A step muffled by walls up to maxCost of damping keeps a low-mid thud layer and dips the ambience harder, so a
+  // hidden guard can still be tracked by ear.
+  walled?: { maxCost: number; layers: Layer[]; duckAmbienceDb: number };
+  // While hidden and the heart beats, the room and the music thin out as the guard closes (dB at the closest).
+  heartbeatDuck?: { ambienceDb: number; musicDb: number };
 }
 
 export interface IdleConfig {
@@ -188,6 +211,47 @@ export interface VoiceProfile {
   rate: number;
 }
 
+// A bark's voice under a facility alarm tier: added semitones, multiplied rate, formant and gain.
+export interface BarkTier {
+  semis: number;
+  rate: number;
+  formant?: number;
+  gain?: number;
+}
+
+export interface BarkRules {
+  // No two barks from one guard start closer than this.
+  perGuardGapSec: number;
+  // A bark that would break the gap waits up to this long, else it is dropped (a chase shout right after a startle).
+  maxWaitSec: number;
+  // A startle needs the guard to have been unaware or curious this recently: the sim always passes through
+  // suspicious, so the stage just before the jump is never calm.
+  startleWindowSec?: number;
+  // Bark rank by event type (reaction over state over chatter): a higher bark cuts a lower one instead of waiting.
+  priorityByEvent?: Record<string, number>;
+}
+
+// Hold still this long and the room dips while the guards' sounds rise: listening, audio only.
+export interface ListenRules {
+  stillSec: number;
+  // Movement under this many tiles still counts as still.
+  moveTiles: number;
+  ambienceDb: number;
+  musicDb: number;
+  // Added to guard steps, idle sounds and barks.
+  boostDb: number;
+  glideSec: number;
+}
+
+// An unseen guard (behind a wall or a closed door) closing in: a soft rising two-note, faster as he nears.
+export interface ApproachRules {
+  sound: string;
+  tiles: number;
+  minClosingTilesPerSec: number;
+  // Seconds between cues at the far edge and at one tile.
+  everySec: [number, number];
+}
+
 export interface CrouchFoley {
   sound: string;
   strideUnits: number;
@@ -203,9 +267,11 @@ export interface SoundsData {
   rules: {
     stingers: StingerRules;
     duck: DuckRule[];
-    hidden: { lowpassHz: number; buses: string[]; gainDb: number; glideSec: number };
+    // light: buses only lowpassed (no gain cut) while hidden, e.g. voices stay readable but sound outside.
+    hidden: { lowpassHz: number; buses: string[]; gainDb: number; glideSec: number; light?: Record<string, number> };
     spatial: SpatialConfig;
     voices?: { max: number; defaultMaxPerSound: number };
+    barks?: BarkRules;
   };
   tension: {
     byStage: Record<string, number>;
@@ -230,6 +296,9 @@ export interface SoundsData {
   levels?: Record<string, LevelAudio>;
   idle?: IdleConfig;
   voiceProfiles?: VoiceProfile[];
+  // Named characters (content/story/characters ids) keep their own voice in every level.
+  characterVoices?: Record<string, VoiceProfile>;
+  barkTiers?: Record<string, BarkTier>;
   crouch?: CrouchFoley;
   // Seconds of the barks' murmur per word of the bubble line, and the cap.
   murmurFit?: { secPerWord: number; maxSec: number };
@@ -237,6 +306,15 @@ export interface SoundsData {
   spotCaughtMergeSec?: number;
   caughtMix?: { musicFadeSec: number; ambienceDb: number; drone?: string; droneDelaySec?: number };
   pause?: { lowpassHz: number; gainDb: number };
+  listen?: ListenRules;
+  approach?: ApproachRules;
+  // Brick-wall limiter after the master makeup gain (buses.master dB).
+  limiter?: { thresholdDb: number; kneeDb: number; ratio: number; attackSec: number; releaseSec: number };
+  // Music rises over the room as tension climbs: from `from` to `full` (default 1) the music bus gains up to musicDb
+  // and the ambience up to ambienceDb.
+  tensionMix?: { from: number; full?: number; musicDb: number; ambienceDb: number };
+  // A sound caption only for plays at or above this gain (distance and walls included).
+  captions?: { minGain: number };
 }
 
 export interface Point {
@@ -284,6 +362,8 @@ export interface AudioListener {
   lineFor?(entity: number, e: { type: string; payload: unknown }): string | undefined;
   playerGait?(): string | undefined;
   levelId?(): string | undefined;
+  // Story character id of a map NPC (g-kestle), for its voice profile.
+  characterOf?(entity: number): string | undefined;
   assetOf?(entity: number): string | undefined;
   // Gates `follows` ambience loops by map entity name (a lamp's on state, a civilian present).
   isOn?(name: string): boolean;
@@ -299,4 +379,6 @@ export interface Settings {
   muted: boolean;
   // HRTF panning (up/down and behind) for headphone players; speakers keep the stereo pan.
   headphones: boolean;
+  // A rising cue when an unseen guard closes in; off by default (it may tell too much).
+  approachCue?: boolean;
 }

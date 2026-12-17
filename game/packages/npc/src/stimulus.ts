@@ -33,13 +33,16 @@ export function routeStimuli(c: Ctx, guards: readonly EntityId[], box: readonly 
     }).length;
     let want = def.responders.investigators - answering;
     if (want <= 0) continue;
+    // A box with a named fixer is his job wherever he is on the floor; the rest of the crew hold their posts.
+    const fixer = fixerOf(world, s.source);
     const near = guards
+      .filter((g) => !fixer || g === fixer)
       .map((g) => {
         const t = world.get(g, Transform)!;
         const u = unitsOf(t);
         return { g, t, d: sq(u.x - s.x) + sq(u.y - s.y) };
       })
-      .filter(({ g, t, d }) => t.floor === s.floor && d <= sq(def.soundRadius) && def.attracts.includes(world.get(g, Role)!.kind))
+      .filter(({ g, t, d }) => t.floor === s.floor && (fixer !== 0 || d <= sq(def.soundRadius)) && def.attracts.includes(world.get(g, Role)!.kind))
       .sort((a, b) => a.d - b.d || a.g - b.g);
     for (const { g, t } of near) {
       if (want <= 0) break;
@@ -71,4 +74,10 @@ function checkFirstOf(world: World, box: EntityId): EntityId {
   const t = world.componentType("fuse");
   const v = t && world.has(box, t) ? (world.get(box, t) as { checkFirst?: unknown }).checkFirst : undefined;
   return typeof v === "number" && v !== 0 && world.isAlive(v) && world.get(v, Transform) ? v : 0;
+}
+
+function fixerOf(world: World, box: EntityId): EntityId {
+  const t = world.componentType("fuse");
+  const v = t && box !== 0 && world.isAlive(box) && world.has(box, t) ? (world.get(box, t) as { fixer?: unknown }).fixer : undefined;
+  return typeof v === "number" && v !== 0 && world.isAlive(v) ? v : 0;
 }

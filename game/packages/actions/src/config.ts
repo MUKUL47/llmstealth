@@ -4,8 +4,9 @@ import type { MoveMode } from "./state.js";
 export interface ActionsConfig {
   move: {
     // Units per tick at full tilt, the same numbers as detection.json stance. Sneak (30) closes on a walking guard (24)
-    // at 0.47 tiles/s (critic round 2 G2: at 26 a 5-tile chase never landed); crouch (10) cannot. Run (44) equals the
-    // guard's chase speed: any faster and a spotted runner can never be caught.
+    // at 0.47 tiles/s (critic round 2 G2: at 26 a 5-tile chase never landed); crouch (10) cannot. Walk (36) is the
+    // fast, readable gait (critic round 3 G3-5: at 31 it was a louder sneak); its steps carry past take-down reach.
+    // Run (44) equals the guard's chase speed: any faster and a spotted runner can never be caught.
     speeds: Record<MoveMode, number>;
   };
   interact: {
@@ -36,7 +37,7 @@ export interface ActionsConfig {
 }
 
 export const DEFAULT_ACTIONS_CONFIG: ActionsConfig = {
-  move: { speeds: { sneak: 30, walk: 31, run: 44, crouch: 10 } },
+  move: { speeds: { sneak: 30, walk: 36, run: 44, crouch: 10 } },
   interact: { defaultTicks: 6, ticks: {}, facingCos: 500, wideCos: -174, interruptible: true },
   peek: { ticks: 40, verb: "peek" },
   // Level 10 is a walking footstep's; the scrape carries 5 tiles before walls (levels: the c1-l1 cleaner should hear it).

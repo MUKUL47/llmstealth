@@ -9,8 +9,14 @@ The same six critic roles as round 2 (gameplay, levels, art, UX, audio, story). 
 - Cover every corner of your area: list the corners you checked, so gaps are visible.
 - Every finding needs evidence: a screenshot path, an event log line, a number, or repro steps.
 
+## Owner-confirmed keepers (improve, do not remove)
+- Guards hidden behind walls and closed doors (option B player view): the owner likes the suspense.
+- The prologue difficulty, as a tutorial opener.
+
 ## What to run
-The same as ROUND2-BRIEF.md (the build, the levels, the browser, bots, previews, scratch and shot paths). Use your round-3 port and the shot prefix r3-<area>-.
+Levels now: `?level=harbour-4` is the Prologue (it plays the harbour-4b map), `c1-l1` Open Plan, `c1-l2` Dead Hours, `harbour-4-classic` and `shapes-demo` are extras. Soak tool: `node game/tools/maps/c1-soak.mjs` (fresh plugins per run, the demo's exact setup; bots now throw lures). Audio preview: content/audio/preview.html. Mission plan: team/missions/CAMPAIGN-BIBLE.md (judge whether the plan is unique; story critic and levels critic especially).
+Known going in (verify and propose, don't just restate): Dead Hours normal 60% / reckless 65% (a sprinter leaves through the ops-room door past Marrow).
+Otherwise the same as ROUND2-BRIEF.md (the build, the levels, the browser, bots, previews, scratch and shot paths). Use your round-3 port and the shot prefix r3-<area>-.
 
 ## Rules
 The same as round 2: do not edit game code, content, maps or art. No git, remote commands, installs, or deletes under ~/mukul. Stop your own server by its pid. Big changes go in "Owner questions" with your recommendation (the owner has said the team goes with critics' recommendations).

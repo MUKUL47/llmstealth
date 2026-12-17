@@ -1,1 +1,32 @@
-{ "id": "g-lowell", "name": "Lowell", "role": "guard", "traits": ["nervous", "new", "afraid-of-dark"], "bio": "Desk duty at the vault door. Hates it when lights go out.", "levels": ["c1-l3"], "chatterPools": ["ch1-server-vault"] }
+{
+  "id": "g-lowell",
+  "name": "Lowell",
+  "role": "guard",
+  "traits": [
+    "nervous",
+    "new",
+    "afraid-of-dark"
+  ],
+  "bio": "Desk duty at the vault door. Hates it when lights go out.",
+  "levels": [
+    "c1-l3"
+  ],
+  "chatterPools": [
+    "ch1-server-vault"
+  ],
+  "voice": {
+    "calm": [
+      "Lights on. Lights stay on. That's my whole plan.",
+      "The vault hums. I hum back. We get along.",
+      "Twenty past three. Forty minutes of desk to go."
+    ],
+    "suspicious": [
+      "Did the stacks go dark? Tell me they didn't.",
+      "Who's there? I can see you. I can't see you."
+    ],
+    "alert": [
+      "Sable! Sable, someone's here!",
+      "Don't move. I mean it. I think."
+    ]
+  }
+}

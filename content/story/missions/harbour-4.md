@@ -1,6 +1,6 @@
 # Mission harbour-4: Carbon Copy (contract HO-0100)
 
-The first playable mission, on map `game/maps/harbour-4.json` (Harbour Street, floor 4). Data: `harbour-4.json` in this folder; all player-visible text is in `strings/en.json` under `harbour4.*`.
+The first playable mission, on map `game/maps/harbour-4b.json` (Harbour Street, floor 4; the old layout `harbour-4.json` is the extra harbour-4-classic). Data: `harbour-4.json` in this folder; all player-visible text is in `strings/en.json` under `harbour4.*`.
 
 ## Where it sits
 

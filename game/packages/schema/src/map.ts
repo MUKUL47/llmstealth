@@ -25,6 +25,8 @@ export interface ZoneData {
   light: number;
   // Only meaningful for restricted zones; public zones must leave it empty.
   roles: string[];
+  // A quiet room a long mission checkpoints in (critic round 3 LI-24); only missions over the checkpoint length use it.
+  safeRoom?: boolean;
 }
 
 export interface EntityData {
@@ -48,6 +50,8 @@ export interface RouteData {
   id: string;
   mode: "loop" | "pingpong";
   waypoints: WaypointData[];
+  // Post guards: tiles they may stray from their nearest waypoint for a glimpse or a noise (npc leash).
+  leash?: number;
 }
 
 export const EDGE_BLOCKS = ["both", "move", "sight"] as const;

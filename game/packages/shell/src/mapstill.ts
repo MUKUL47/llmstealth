@@ -24,11 +24,15 @@ export interface MapPin {
   y: number;
   kind: "main" | "opt" | "exit" | "key";
   label?: string;
+  // An exit that is locked, or locks once an objective is done (U3-4): drawn with a padlock and this note.
+  lock?: "locked" | "later";
 }
 
 // Live marks over the still, in tile units: where the player stands and where to go.
 export interface MapMarks {
   you?: { x: number; y: number; rot?: number };
+  // "YOU" by default; the briefing says "START".
+  youLabel?: string;
   pins?: MapPin[];
 }
 
@@ -156,22 +160,50 @@ export function mapStill(map: unknown, o: MapStillOptions = {}): string {
         `<text x="${cx}" y="${cy + 0.27}" text-anchor="middle" font-size=".8" font-weight="700" fill="#c9dd8a" font-family="DejaVu Sans Mono, monospace">${i + 1}</text></g>`;
     });
   }
-  if (o.marks) s += marksSvg(o.marks, o.markTextTiles ?? Math.max(0.7, Math.max(w, h) / 34));
+  if (o.marks) s += marksSvg(o.marks, o.markTextTiles ?? Math.max(0.7, Math.max(w, h) / 34), w, h);
   return s + "</svg>";
 }
 
 const PIN_COL: Record<MapPin["kind"], string> = { main: "#ffd166", opt: "#c9b27a", exit: "#9db35c", key: "#6cc3e0" };
 
-function marksSvg(m: MapMarks, fs: number): string {
+// Label boxes in tile units: kept inside the map and off each other, so no name clips or lands on another (U3-6).
+export function placeLabels(items: { x: number; y: number; text: string }[], fs: number, w: number, h: number): { x: number; y: number }[] {
+  const placed: { l: number; t: number; r: number; b: number }[] = [];
+  return items.map((it) => {
+    const half = (it.text.length * fs * 0.58) / 2;
+    const x = Math.min(Math.max(it.x, half), Math.max(half, w - half));
+    let y = Math.min(Math.max(it.y, fs), h);
+    for (let n = 0; n < 8; n++) {
+      const hit = placed.find((q) => x - half < q.r && x + half > q.l && y - fs < q.b && y > q.t);
+      if (!hit) break;
+      // Down first; at the bottom edge go up past the box instead.
+      y = hit.b + fs <= h ? hit.b + fs : hit.t - 0.05;
+    }
+    placed.push({ l: x - half, t: y - fs, r: x + half, b: y + 0.1 });
+    return { x, y };
+  });
+}
+
+function padlock(x: number, y: number, r: number, c: string): string {
+  return `<g class="lock"><path d="M${x - r * 0.45} ${y - r * 0.2}v${-r * 0.35}a${r * 0.45} ${r * 0.45} 0 0 1 ${r * 0.9} 0v${r * 0.35}" fill="none" stroke="${c}" stroke-width="${r * 0.22}"/>` +
+    `<rect x="${x - r * 0.65}" y="${y - r * 0.2}" width="${r * 1.3}" height="${r}" rx="${r * 0.15}" fill="${c}" stroke="#0b0e14" stroke-width="${r * 0.12}"/></g>`;
+}
+
+function marksSvg(m: MapMarks, fs: number, w: number, h: number): string {
   let s = "";
   const r = fs * 0.5;
-  for (const p of m.pins ?? []) {
+  const pins = m.pins ?? [];
+  const text = (p: MapPin) => (p.label ? `${p.label}${p.lock === "later" ? " (locks after)" : p.lock === "locked" ? " (locked)" : ""}` : "");
+  const spots = placeLabels(pins.map((p) => ({ x: p.x, y: p.y + r + fs, text: text(p) })), fs, w, h);
+  pins.forEach((p, i) => {
     const c = PIN_COL[p.kind];
     s += `<g class="pin pin-${p.kind}"><path d="M${p.x} ${p.y - r}L${p.x + r} ${p.y}L${p.x} ${p.y + r}L${p.x - r} ${p.y}Z" fill="${c}" stroke="#0b0e14" stroke-width="${r * 0.3}"/>`;
-    if (p.label)
-      s += `<text x="${p.x}" y="${p.y + r + fs}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${c}" stroke="#0b0e14" stroke-width="${fs * 0.22}" paint-order="stroke" font-family="Inter, Segoe UI, DejaVu Sans, sans-serif">${esc(p.label)}</text>`;
+    if (p.lock) s += padlock(p.x + r * 1.4, p.y - r * 0.6, r * 1.2, p.lock === "locked" ? "#ec5b6f" : "#e8a948");
+    const t = text(p);
+    if (t)
+      s += `<text x="${spots[i]!.x}" y="${spots[i]!.y}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${c}" stroke="#0b0e14" stroke-width="${fs * 0.22}" paint-order="stroke" font-family="Inter, Segoe UI, DejaVu Sans, sans-serif">${esc(t)}</text>`;
     s += "</g>";
-  }
+  });
   if (m.you) {
     const { x, y } = m.you;
     const a = ((m.you.rot ?? 0) * Math.PI) / 180;
@@ -179,7 +211,7 @@ function marksSvg(m: MapMarks, fs: number): string {
     s += `<g class="you"><circle cx="${x}" cy="${y}" r="${r * 2.4}" fill="none" stroke="#6fcf7a" stroke-width="${r * 0.3}" opacity=".6"/>` +
       `<line x1="${x}" y1="${y}" x2="${hx}" y2="${hy}" stroke="#6fcf7a" stroke-width="${r * 0.45}" stroke-linecap="round"/>` +
       `<circle cx="${x}" cy="${y}" r="${r * 1.1}" fill="#6fcf7a" stroke="#0b0e14" stroke-width="${r * 0.3}"/>` +
-      `<text x="${x}" y="${y - r * 3}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="#6fcf7a" stroke="#0b0e14" stroke-width="${fs * 0.22}" paint-order="stroke" font-family="Inter, Segoe UI, DejaVu Sans, sans-serif">YOU</text></g>`;
+      `<text x="${x}" y="${y - r * 3}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="#6fcf7a" stroke="#0b0e14" stroke-width="${fs * 0.22}" paint-order="stroke" font-family="Inter, Segoe UI, DejaVu Sans, sans-serif">${esc(m.youLabel ?? "YOU")}</text></g>`;
   }
   return s;
 }

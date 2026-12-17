@@ -1,7 +1,7 @@
 import { HEADINGS, isqrt, normalizeHeading, tileToUnits, type ComponentType, type EntityId, type GameEvent, type Plugin, type World } from "@llmstealth/core";
 import { Health, Mover, Role, Solid, Traits, Transform, Wearable, occupancyOf } from "@llmstealth/gameplay-base";
 import { AWARENESS, OBSERVER_KINDS, exposure, gate, stageOf, type Awareness, type DetectionConfig, type Difficulty, type ObserverKind } from "./config.js";
-import { SENSES_EVENTS, type DetectionState, type DisguiseBlownEvent, type HideSeenEvent, type LostSightEvent, type LostTrackEvent, type NoticeEvent, type SightEvent, type SpotEvent, type StageEvent, type WitnessEvent } from "./events.js";
+import { SENSES_EVENTS, type DetectionState, type DisguiseBlownEvent, type HideSeenEvent, type LostSightEvent, type LostTrackEvent, type NoticeEvent, type SightEvent, type SpotEvent, type StageEvent, type SuspectClearEvent, type SuspectEvent, type WitnessEvent } from "./events.js";
 import { DEFAULT_LIGHT_OPTIONS, lightAt, type LightOptions } from "./light.js";
 import { clearRays, lowPropOnRay, rayCounts } from "./ray.js";
 
@@ -257,7 +257,10 @@ export function stepObserver(world: World, cfg: DetectionConfig, e: EntityId, ta
       continue;
     }
     if (ev === "lost_track") {
-      if (det.target !== undefined) emit<LostTrackEvent>(SENSES_EVENTS.lostTrack, { observer: e, target: det.target, x: det.lastX, y: det.lastY, tick });
+      if (det.target !== undefined) {
+        emit<LostTrackEvent>(SENSES_EVENTS.lostTrack, { observer: e, target: det.target, x: det.lastX, y: det.lastY, tick });
+        emit<SuspectEvent>(SENSES_EVENTS.suspect, { observer: e, target: det.target, x: det.lastX, y: det.lastY, tick });
+      }
       continue;
     }
     const p = { observer: e, target: target!.e };
@@ -271,6 +274,7 @@ export function stepObserver(world: World, cfg: DetectionConfig, e: EntityId, ta
     }
   }
   const stage = stageIndex(cfg, det.meter);
+  if (det.target !== undefined && ((r.seen && !wasInSight) || (stage === 0 && det.stage !== 0))) emit<SuspectClearEvent>(SENSES_EVENTS.suspectClear, { observer: e, target: det.target, tick });
   if (stage !== det.stage) {
     const from = cfg.stages[det.stage]?.id ?? "unaware";
     det.stage = stage;

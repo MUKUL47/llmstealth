@@ -1,1 +1,32 @@
-{ "id": "g-sable", "name": "Sable", "role": "guard", "traits": ["by-the-book", "careful", "senior"], "bio": "Night supervisor. Radios a roll call every minute. Writes everything down.", "levels": ["c1-l3"], "chatterPools": ["ch1-server-vault"] }
+{
+  "id": "g-sable",
+  "name": "Sable",
+  "role": "guard",
+  "traits": [
+    "by-the-book",
+    "careful",
+    "senior"
+  ],
+  "bio": "Night supervisor. Radios a roll call every minute. Writes everything down.",
+  "levels": [
+    "c1-l3"
+  ],
+  "chatterPools": [
+    "ch1-server-vault"
+  ],
+  "voice": {
+    "calm": [
+      "Roll call. Every minute. The minute doesn't care if you're tired.",
+      "Write it down, then it happened. Not before.",
+      "Four o'clock the lock opens. Four-ten the van goes. In that order."
+    ],
+    "suspicious": [
+      "That's not on my sheet. Everything is on my sheet.",
+      "Lowell, Teague, answer in order."
+    ],
+    "alert": [
+      "Somebody's not on the count. Lock the dock.",
+      "Stand where I can write you down."
+    ]
+  }
+}

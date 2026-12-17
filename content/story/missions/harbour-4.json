@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "id": "harbour-4",
-  "map": "harbour-4",
+  "map": "harbour-4b",
   "campaignSlot": "prologue",
   "title": "harbour4.title",
   "location": "harbour4.location",
-  "parTimeSeconds": 150,
+  "parTimeSeconds": 130,
   "contract": {
     "ref": "HO-0100",
     "type": "retrieve",
@@ -47,7 +47,8 @@
         "item": "read-backup-log",
         "text": "harbour4.intel.exclusion"
       }
-    ]
+    ],
+    "clause": "harbour4.clause"
   },
   "briefing": [
     "harbour4.briefing.0",
@@ -279,9 +280,17 @@
       "harbour4.debriefBy.lethal.0",
       "harbour4.debriefBy.lethal.1"
     ],
+    "witness": [
+      "harbour4.debriefBy.witness.0",
+      "harbour4.debriefBy.witness.1"
+    ],
     "spotted": [
       "harbour4.debriefBy.spotted.0",
       "harbour4.debriefBy.spotted.1"
+    ],
+    "rewound": [
+      "harbour4.debriefBy.rewound.0",
+      "harbour4.debriefBy.rewound.1"
     ]
   },
   "remark": "harbour4.remark",
@@ -310,5 +319,45 @@
   ],
   "exitNames": {
     "exit-stair": "Fire stair"
-  }
+  },
+  "uncounted": "harbour4.uncounted",
+  "remarks": [
+    {
+      "when": {
+        "style": "lethal"
+      },
+      "text": "harbour4.remarks.lethal"
+    },
+    {
+      "when": {
+        "witness": "Noor"
+      },
+      "text": "harbour4.remarks.noor"
+    },
+    {
+      "when": {
+        "spottedBy": "Kestle"
+      },
+      "text": "harbour4.remarks.kestle"
+    },
+    {
+      "when": {
+        "spottedBy": "Brannock"
+      },
+      "text": "harbour4.remarks.brannock"
+    },
+    {
+      "when": {
+        "rewound": true
+      },
+      "text": "harbour4.remarks.rewound"
+    },
+    {
+      "when": {
+        "style": "ghost",
+        "allOptional": true
+      },
+      "text": "harbour4.remarks.allOptional"
+    }
+  ]
 }

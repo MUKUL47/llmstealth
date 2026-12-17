@@ -267,5 +267,82 @@
    },
    "weight": 1
   }
+ ],
+ "exchanges": [
+  {
+   "id": "roll-call",
+   "between": [
+    "g-sable",
+    "g-lowell"
+   ],
+   "lines": [
+    {
+     "by": "g-sable",
+     "text": "Lowell. Roll call."
+    },
+    {
+     "by": "g-lowell",
+     "text": "Here. Desk. Lights on. Please keep them on."
+    },
+    {
+     "by": "g-sable",
+     "text": "Teague?"
+    },
+    {
+     "by": "g-lowell",
+     "text": "Vending machine two. It ate his coin again."
+    }
+   ]
+  },
+  {
+   "id": "handover",
+   "between": [
+    "g-teague",
+    "g-sable"
+   ],
+   "lines": [
+    {
+     "by": "g-teague",
+     "text": "Shift change at five to. Do I walk the stacks?"
+    },
+    {
+     "by": "g-sable",
+     "text": "You walk the stacks. Lowell stays by the vault."
+    },
+    {
+     "by": "g-teague",
+     "text": "And the dock?"
+    },
+    {
+     "by": "g-sable",
+     "text": "Nobody watches the dock. The van keeps its own time."
+    }
+   ]
+  },
+  {
+   "id": "locker-14",
+   "between": [
+    "g-lowell",
+    "g-teague"
+   ],
+   "lines": [
+    {
+     "by": "g-lowell",
+     "text": "Who taped up locker fourteen?"
+    },
+    {
+     "by": "g-teague",
+     "text": "Haskett's. Leave, they said. Indefinite."
+    },
+    {
+     "by": "g-lowell",
+     "text": "Nobody takes indefinite leave."
+    },
+    {
+     "by": "g-teague",
+     "text": "Haskett did. Got any change?"
+    }
+   ]
+  }
  ]
 }

@@ -8,7 +8,7 @@ Numbers live in `detection.json`; `node validate-detection.mjs` checks the data 
 
 - Meter: 0..1,000,000 per observer (`meterMax`). Display 0..100% is `meter / 10000`. A million keeps truncation error under 0.5% even for the slowest fills.
 - Factors: permille, 1000 = x1.0. Light: permille 0..1000. Distances: units (256 per tile). Speed: units per tick. Angles: cosine permille, computed from `DIR_X/DIR_Y` (scale 1024) and a dot product, so no trig.
-- Fill per tick: `baseFill` of the observer kind, multiplied by each factor in this fixed order, truncating after each step: light, distance, angle, motion, cover, disguise, vigilance, awareness, difficulty. Then capped at `meterMax / minTicksToSpot` (8 ticks = 0.4 s), so even the worst case is never instant.
+- Fill per tick: `baseFill` of the observer kind, multiplied by each factor in this fixed order, truncating after each step: light, distance, angle, motion, cover, disguise, vigilance, awareness, difficulty. Then capped at `meterMax / minTicksToSpot` (12 ticks = 0.6 s), so even the worst case is never instant. This is the fastest a meter can fill to spotted; it is not the reaction beat. After a spot, the guard's reaction beat (npc `reaction.beatTicks`, 8 ticks = 0.4 s) freezes him facing you before any chase or catch.
 - Every engine must use the same order and truncation (`trunc(rate * f / 1000)`), or replays drift.
 
 ## In sight (a yes/no gate before any fill)
@@ -67,7 +67,7 @@ Out of sight = no fill, and the drain rules apply.
 
 Reference fill = time to full for a lit (1.0), near, cone-centre, walking, fully visible, calm, vigilance 50, normal-mode player. A docked or switched-off observer has `active = false` and never fills.
 
-**Faster spotting (owner, 2026-12-16: "takes forever"):** every `baseFill` is doubled and close range ramps steeply (Distance), so walking or running into a cone fills twice as fast as v1. Difficulty stays a multiplier on top (easy 0.75, normal 1.0, hard 1.3), and the 0.4 s floor (`minTicksToSpot`) still holds, so the worst cases now meet it. Freezing is no longer a safe answer (owner, 2026-12-16, "be riskier"): still and crouch read 0.255, so a frozen player in a lit cone at 3 tiles is spotted in 3 s; hide out of sight or behind cover instead.
+**Faster spotting (owner, 2026-12-16: "takes forever"):** every `baseFill` is doubled and close range ramps steeply (Distance), so walking or running into a cone fills twice as fast as v1. Difficulty stays a multiplier on top (easy 0.75, normal 1.0, hard 1.3), and the 0.6 s floor (`minTicksToSpot`, 12 ticks) still holds, so the worst cases now meet it. Freezing is no longer a safe answer (owner, 2026-12-16, "be riskier"): still and crouch read 0.255, so a frozen player in a lit cone at 3 tiles is spotted in 3 s; hide out of sight or behind cover instead.
 
 **Cameras vs guards:** cameras do not turn toward a noise or a glimpse; at curious their sweep pauses, from suspicious they track you. A uniform lens edge (0.7) and a strong still bonus (0.15) reward freezing in front of a camera; motion reads more on a feed than a still shape. Cameras drain fast and cannot catch. They see disguises as staff (0 fill) unless the outfit is wrong for the zone.
 

@@ -1,0 +1,73 @@
+# Open questions for a 3D version
+
+Nothing here is decided. Each question lists the options and trade-offs so the owner can decide before budgeting. Sources: 2d-to-3d.md, asset-inventory.md, decisions.md, DESIGN.md 3D tests (2026-12-14, 2026-12-15).
+
+## 1. First person or third person?
+
+| | First person | Third person |
+|---|---|---|
+| Keeps the 2D game's fairness and readability | less (no view behind you) | more (camera sees the player and the room) |
+| Player art cost | low (arms rig) | high (hero body, about 33 full-body clips) |
+| Takedowns and drags | arms-only, cheaper, less readable | paired full-body, costly, very readable |
+| Immersion and tension | highest | high |
+| Peek and listen at doors | natural | needs camera rules so it doesn't see round corners for free |
+| HUD and audio load | heavier (edge indicators, strong 3D audio) | lighter |
+| Motion sickness settings | needed | fewer |
+
+Possible middle: third person by default with a first-person peek or aim mode. Earlier test (2026-12-14): first person exposed jittery 8-direction movement and dark rooms that only dim; both need fixes either way.
+
+## 2. Which engine?
+
+Options: stay on the web (Three.js or Babylon on top of the existing TypeScript sim, reusing all game logic and tests; the 3D prototypes already do this), Godot (free, lighter, would need the sim rewritten or run as a separate process), Unity or Unreal (best tooling and asset stores, highest rewrite cost, licence terms). Key trade-off: keeping the TypeScript sim (deterministic, tested, bots and solver) versus engine-native gameplay.
+
+## 3. Keep the deterministic integer sim under the 3D view?
+
+Keeping it preserves rewind by replay, bot tests, the level solver, par measurement and future server checks. Cost: 3D physics (ragdolls, thrown objects) becomes cosmetic only, and the view must interpolate 20 Hz state. Dropping it means rewind by snapshots, new bots on a navmesh, and losing exact reproducibility.
+
+## 4. Art style and fidelity?
+
+Stylised low-poly (cheapest; CC0 kits exist; closest to the flat plan's clarity), stylised hand-painted (middle), realistic PBR (2-3x the cost; darkness readability is hardest). The colour-for-meaning rule must survive any choice.
+
+## 5. Scope for a first 3D release?
+
+All 16 missions need about 21 environment kits and 65 character assets (asset-inventory.md). A first 3D slice could be the prologue plus chapter 1 (one office building, 6 kits, 12 characters) or chapters 1-2 (one building, about 7 kits, about 27 characters). Chapters 3-5 add crowds, outdoor weather and towers.
+
+## 6. World scale and speeds
+
+1 tile = 1 m makes walk 2.4 m/s (brisk) and rooms small for 3D cameras. Scale the world (1.2-1.3 m per tile) or slow all speeds by one factor, keeping ratios. Third-person cameras also need wider corridors than the 2 m standard.
+
+## 7. How much information does the player get?
+
+The 2D game hides guards behind walls but always shows the map and passes sound (option B, plus an optional Show all guards). In 3D: is there a map with guard markers, a see-through outline ("instinct"-style) assist, cones as an assist, camera-feed terminals? Each assist changes the difficulty curve and the level design.
+
+## 8. Cover by tags or by real geometry?
+
+Real line-of-sight rays will see over 0.75 m desks. Keep the tag rule (low prop hides a crouched player from ground eyes) and model cover props at least 1.0 m, or switch to height-based rays and re-tune every level.
+
+## 9. Gameplay light vs rendered light
+
+Keep the gameplay light grid and drive rendered lights from it (exact parity, limited mood) or measure light from the renderer (pretty, but harder to keep fair and deterministic).
+
+## 10. Crowds (chapter 4)
+
+20+ guests with group behaviour, social stations and disguises. Options: cut crowd size, use cheaper LODs and shared animation, or redesign chapter 4 as small receptions.
+
+## 11. Movement model
+
+Analog, camera-relative movement and free aim need the sim to take a heading and speed rather than 8 directions; sneak by half-tilt already exists for pads. Also: does the player get lean, vault, climb, mantle? Each adds animations and level rules.
+
+## 12. Audio realism
+
+Keep the 96 synthesised sounds (free, consistent with 2D) or record foley (realistic, budget a sound designer). Wordless murmurs stay or real voice acting enters the budget.
+
+## 13. The LLM director in 3D
+
+Unchanged in design; the open point is performance: a local model running beside a 3D renderer on the player's machine competes for GPU memory. Options: the tiny trained net (74.7% match), a small local model on CPU, or no director on low-end hardware.
+
+## 14. Platform and price
+
+Browser (free, wide reach, limits on asset size and GPU), desktop store (paid, larger assets), console (gamepad-first, certification). Affects texture budgets and the engine choice.
+
+## 15. Legal
+
+Before selling: check guard memory against the "Nemesis system" patent; keep every asset CC0 or original; no look-alikes of named stealth games.

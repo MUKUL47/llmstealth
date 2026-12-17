@@ -4,6 +4,7 @@ import { bindingCells, controlCells } from "../glyphs.js";
 import { DETECT_PALETTES } from "../palette.js";
 import { DIFFICULTIES, defaultSave, defaultSettings, exportSave, importSave, SaveError, starCount, TEXT_SCALES, UI_SCALES, type Settings } from "../save.js";
 import type { Ctx } from "../types.js";
+import { DETECTION_ASSISTS, GAME_SPEEDS } from "../hud.js";
 import { button, choice, hint, hints, slider, toggle } from "../widgets.js";
 
 const TABS = [
@@ -28,6 +29,7 @@ export const DIFFICULTY_TEXT = {
 
 function gameTab(ctx: Ctx, set: (fn: (s: Settings) => Settings) => void): HTMLElement[] {
   const d = ctx.save.settings.game.difficulty;
+  const a = ctx.save.settings.assist;
   return [
     choice({
       label: "Difficulty",
@@ -37,6 +39,26 @@ function gameTab(ctx: Ctx, set: (fn: (s: Settings) => Settings) => void): HTMLEl
       options: DIFFICULTIES.map((v) => ({ value: v, label: DIFFICULTY_TEXT[v].label })),
       onChange: (v) => set((s) => ({ ...s, game: { ...s.game, difficulty: v } })),
     }),
+    // Celeste-style help for one specific need, without a lower difficulty; the receipt only gets a stamp (UI-16).
+    h("div", { class: "group-title" }, "Assist"),
+    choice({
+      label: "Detection speed",
+      sub: "How fast guards fill their notice meter. Applies from the next start",
+      key: "g-detect",
+      value: a.detection,
+      options: DETECTION_ASSISTS.map((v) => ({ value: v as number, label: pct(v) })),
+      onChange: (v) => set((s) => ({ ...s, assist: { ...s.assist, detection: v } })),
+    }),
+    choice({
+      label: "Game speed",
+      sub: "Everything runs slower, you included",
+      key: "g-speed",
+      value: a.gameSpeed,
+      options: GAME_SPEEDS.map((v) => ({ value: v as number, label: pct(v) })),
+      onChange: (v) => set((s) => ({ ...s, assist: { ...s.assist, gameSpeed: v } })),
+    }),
+    toggle({ label: "Rewinds keep stars", sub: "A rewind never costs the ghost star", key: "g-keep", value: a.keepStars, onChange: (v) => set((s) => ({ ...s, assist: { ...s.assist, keepStars: v } })) }),
+    h("p", { class: "note" }, icon("info"), "Slower detection, slower game speed or kept stars add a small \u201cassisted\u201d stamp to the receipt. Nothing else changes."),
   ];
 }
 
@@ -134,6 +156,18 @@ function accessTab(ctx: Ctx, set: (fn: (s: Settings) => Settings) => void): HTML
     choice({ label: "Crouch", sub: "Hold the button, or press once to switch", key: "x-crouch", value: x.crouchMode, options: holdOpts, onChange: (v) => upd({ crouchMode: v }) }),
     choice({ label: "Run", sub: "Hold the button, or press once to switch", key: "x-run", value: x.runMode, options: holdOpts, onChange: (v) => upd({ runMode: v }) }),
     choice({ label: "Sneak", sub: "Hold the key, or press once to switch", key: "x-sneak", value: x.sneakMode, options: holdOpts, onChange: (v) => upd({ sneakMode: v }) }),
+    h("div", { class: "group-title" }, "Tips"),
+    button({
+      label: "Reset tips",
+      sub: `Show every first-time tip again (${ctx.save.tips.length} seen)`,
+      ico: "restart",
+      key: "x-tips",
+      onClick: () => {
+        ctx.resetTips();
+        ctx.toast("Tips will show again", "ok");
+        ctx.rerender();
+      },
+    }),
   ];
 }
 

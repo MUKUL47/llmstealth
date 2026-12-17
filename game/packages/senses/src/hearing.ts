@@ -25,6 +25,8 @@ export interface NoiseEvent {
   floor?: number;
   // "player": only the player's ears (audio) hear it; observers ignore it, so guards never hear each other's steps.
   audience?: "player";
+  // Heard at all means go and look, like the source's investigateAlways (a run step on a hard floor).
+  alerting?: boolean;
   tick?: number;
 }
 
@@ -127,7 +129,7 @@ function gaitOf(world: World, e: EntityId, speed: number, cfg: DetectionConfig):
   const at = world.componentType("action");
   const mode = at && world.has(e, at) ? (world.get(e, at) as { mode?: unknown }).mode : undefined;
   if (mode === "crouch" || mode === "sneak" || mode === "walk" || mode === "run") return mode;
-  const s = cfg.stance ?? { sneakSpeed: 12, walkSpeed: 31 };
+  const s = cfg.stance ?? { sneakSpeed: 30, walkSpeed: 36 };
   return speed <= s.sneakSpeed ? "sneak" : speed <= s.walkSpeed ? "walk" : "run";
 }
 
@@ -169,9 +171,11 @@ function stepFootsteps(world: World, cfg: DetectionConfig, emit: (p: NoiseEvent)
     const source = `footstep.${gait}`;
     const s = h.sources[source];
     if (!s || s.radius <= 0 || s.level <= 0) continue;
-    const radius = truncDiv(s.radius * surfaceFactor(h.surfaces, surfaceLookups.get(world)?.(t.floor, x, y)), 1000);
+    const factor = surfaceFactor(h.surfaces, surfaceLookups.get(world)?.(t.floor, x, y));
+    const radius = truncDiv(s.radius * factor, 1000);
     if (radius <= 0) continue;
-    emit({ x, y, level: s.level, radius, source, actor: e, floor: t.floor, tick });
+    const alerting = s.investigateFromSurface !== undefined && factor >= s.investigateFromSurface;
+    emit({ x, y, level: s.level, radius, source, actor: e, floor: t.floor, ...(alerting ? { alerting } : {}), tick });
   }
 }
 
@@ -198,6 +202,7 @@ interface Resolved {
   level: number;
   source: string;
   actor: EntityId;
+  alerting: boolean;
 }
 
 function resolve(world: World, h: HearingConfig, ev: GameEvent): Resolved | undefined {
@@ -210,7 +215,7 @@ function resolve(world: World, h: HearingConfig, ev: GameEvent): Resolved | unde
     if (radius === undefined || level === undefined) return undefined;
     const actor = p.actor ?? 0;
     const floor = p.floor ?? (actor && world.isAlive(actor) ? world.get(actor, Transform)?.floor : undefined) ?? 0;
-    return { x: p.x, y: p.y, floor, radius, level, source: p.source, actor };
+    return { x: p.x, y: p.y, floor, radius, level, source: p.source, actor, alerting: p.alerting === true };
   }
   const p = ev.payload as { door: EntityId; actor?: EntityId };
   const source = ev.type === HEARING_EVENTS.doorOpened ? "door.open" : "door.close";
@@ -228,7 +233,7 @@ function resolve(world: World, h: HearingConfig, ev: GameEvent): Resolved | unde
     x = axis === "h" ? ex * U + half : ex * U;
     y = axis === "h" ? ey * U : ey * U + half;
   }
-  return { x, y, floor: t.floor, radius: s.radius, level: s.level, source, actor: p.actor ?? 0 };
+  return { x, y, floor: t.floor, radius: s.radius, level: s.level, source, actor: p.actor ?? 0, alerting: false };
 }
 
 function isDown(world: World, e: EntityId): boolean {
@@ -262,7 +267,7 @@ export function hearNoises(world: World, cfg: DetectionConfig, events: readonly 
       const level = hearLevel(h, obs.kind, n.radius, n.level, d, cost);
       if (level === 0) continue;
       const det = world.get(e, Detection) ?? world.add(e, Detection);
-      let investigate = (h.sources[n.source]?.investigateAlways ?? false) || level >= h.observers[obs.kind].investigateLevel;
+      let investigate = n.alerting || (h.sources[n.source]?.investigateAlways ?? false) || level >= h.observers[obs.kind].investigateLevel;
       if (!det.latched) {
         const next = investigate ? cap : Math.min(cap, det.meter + level * h.meterPerLevel);
         if (next > det.meter) det.meter = next;

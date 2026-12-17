@@ -70,6 +70,8 @@ let ROOMS = [
 let WALLS = [['h', 0, 0, 24], ['h', 16, 0, 24], ['v', 0, 0, 16], ['v', 24, 0, 16],
   ['h', 9, 0, 14], ['v', 14, 0, 9], ['h', 6, 14, 24], ['v', 19, 6, 11], ['h', 11, 0, 24], ['v', 9, 11, 16], ['v', 15, 11, 16]];
 // windows replace a stretch of an outer wall: [axis, fixed coord, from, to, seeThrough]; they collide like wall
+// Free wall segments off the grid (map segments and expanded arcs): [x1, y1, x2, y2, see] in tiles; see = glass.
+let FREE = [];
 let WINDOWS = [['h', 0, 2, 4], ['h', 0, 9, 12], ['h', 0, 17, 21], ['v', 24, 1, 4], ['h', 16, 18, 22]];
 // a door sits on a wall line and owns the 1-tile gap [p, p+1]; rot picks the side the leaf swings to
 let DOORS = [
@@ -150,7 +152,7 @@ const stepVal = (steps, u) => { let v = steps[0][1]; for (const [a, k] of steps)
 let REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches || new URLSearchParams(location.search).get('reduced') === '1';
 
 // ---------- geometry built from data ----------
-let wallRects = [], wallSegs = [], winRects = [], props = [], monitors = [];
+let wallRects = [], wallSegs = [], winRects = [], freeSegs = [], props = [], monitors = [];
 function doorGap(d) { return d.o === 'h' ? { x: d.p + 0.5, y: d.at } : { x: d.at, y: d.p + 0.5 }; }
 function seg(o, at, a, b) { return o === 'h' ? { x1: a, y1: at, x2: b, y2: at } : { x1: at, y1: a, x2: at, y2: b }; }
 function rectOf(o, at, a, b, th) { return o === 'h' ? { x: a, y: at - th / 2, w: b - a, h: th } : { x: at - th / 2, y: a, w: th, h: b - a }; }
@@ -161,6 +163,8 @@ function build() {
   for (const c of [maskCv, washCv, blurCv, blur2Cv, darkCv, darkBlurCv]) { c.width = MW * LM; c.height = MH * LM; }
   // a see-through window (map edge with blocks "move", e.g. meeting-room glass) collides but lets light and sight pass
   for (const [o, at, from, to, see] of WINDOWS) { winRects.push(rectOf(o, at, from, to, th)); if (!see) wallSegs.push(seg(o, at, from, to)); }
+  // angled and round walls: drawn as thick strokes; glass ones let light and sight through like grid windows
+  for (const [x1, y1, x2, y2, see] of FREE) { freeSegs.push({ x1, y1, x2, y2, see }); if (!see) wallSegs.push({ x1, y1, x2, y2 }); }
   for (const [o, at, from, to] of WALLS) {
     // map edges arrive already split at door gaps, so only gaps inside this run cut it
     const gaps = DOORS.filter(d => d.o === o && d.at === at && d.p >= from && d.p + 1 <= to).map(d => ({ p: d.p, q: d.p + 1 }))
@@ -612,11 +616,11 @@ function exposure(v, sightSegs) {
 // taken items, inventory, objective, bodies, decals, meters, guard routes and caches. Listeners, the frame loop and the
 // audio instance are created once per page and never again.
 let EXITS = [], applyScene = () => {}, SRC = null, MISSION_SRC = null, briefTimer = 0, caughtSent = false;
-function snapshotLevel() { SRC = structuredClone({ ROOMS, WALLS, WINDOWS, DOORS, PROPS, LIGHTS, GROUPS, guards, civs, camera, drone, START }); MISSION_SRC = MISSION && structuredClone(MISSION); }
+function snapshotLevel() { SRC = structuredClone({ ROOMS, WALLS, WINDOWS, FREE, DOORS, PROPS, LIGHTS, GROUPS, guards, civs, camera, drone, START }); MISSION_SRC = MISSION && structuredClone(MISSION); }
 function restartMock() {
-  ({ ROOMS, WALLS, WINDOWS, DOORS, PROPS, LIGHTS, GROUPS, guards, civs, camera, drone, START } = structuredClone(SRC));
+  ({ ROOMS, WALLS, WINDOWS, FREE, DOORS, PROPS, LIGHTS, GROUPS, guards, civs, camera, drone, START } = structuredClone(SRC));
   MISSION = MISSION_SRC && structuredClone(MISSION_SRC);
-  wallRects = []; wallSegs = []; winRects = []; props = []; monitors = []; observers = [];
+  wallRects = []; wallSegs = []; winRects = []; freeSegs = []; props = []; monitors = []; observers = [];
   rings.length = 0; captions = []; fx = []; decals = []; throws = []; bodies = []; devicesOn = []; inventory.clear();
   caught = null; spotted = null; shake = null; act = null; caughtSent = false; now = 0; whereT = 0;
   Object.assign(player, START, { speed: 0, strideAcc: 0, vx: 0, vy: 0, light: 0, drag: null, foot: undefined });
@@ -1217,6 +1221,16 @@ function drawWalls() {
   const E = T.structure.edge, b = E.bleed, k = E.coreInset;
   ctx.fillStyle = C[E.fill]; for (const r of wallRects) ctx.fillRect(r.x - b, r.y - b, r.w + 2 * b, r.h + 2 * b);
   ctx.fillStyle = C[E.core]; ctx.globalAlpha = E.coreAlpha; for (const r of wallRects) ctx.fillRect(r.x + k, r.y + k, r.w - 2 * k, r.h - 2 * k); ctx.globalAlpha = 1;
+  // Free segments: square caps so neighbouring arc pieces join without gaps.
+  const th = T.scale.wall.thickness;
+  ctx.save(); ctx.lineCap = 'square';
+  for (const g of freeSegs) {
+    ctx.beginPath(); ctx.moveTo(g.x1, g.y1); ctx.lineTo(g.x2, g.y2);
+    if (g.see) { ctx.strokeStyle = C[W.fill]; ctx.lineWidth = th; ctx.stroke(); ctx.strokeStyle = C[W.line]; ctx.lineWidth = T.lines[W.lineWidth]; ctx.stroke(); continue; }
+    ctx.strokeStyle = C[E.fill]; ctx.lineWidth = th + 2 * b; ctx.stroke();
+    ctx.strokeStyle = C[E.core]; ctx.globalAlpha = E.coreAlpha; ctx.lineWidth = Math.max(0.01, th - 2 * k); ctx.stroke(); ctx.globalAlpha = 1;
+  }
+  ctx.restore();
 }
 function drawDoors() {
   const D = T.structure.door, S = T.fx.door.swingS;
@@ -1799,11 +1813,18 @@ function useMap({ map, A }) {
   MW = map.size.w; MH = map.size.h; MAPNAME = map.name || '';
   const zoneOf = r => F.zones.find(z => z.id === r.id) || F.zones.find(z => z.rects.some(q => r.rect.x + r.rect.w / 2 > q.x && r.rect.x + r.rect.w / 2 < q.x + q.w && r.rect.y + r.rect.h / 2 > q.y && r.rect.y + r.rect.h / 2 < q.y + q.h));
   ROOMS = F.rooms.map(r => { const z = zoneOf(r); return { kind: z ? z.kind : 'office', zone: z ? z.id : r.id, label: r.label || '', r: [r.rect.x, r.rect.y, r.rect.x + r.rect.w, r.rect.y + r.rect.h] }; });
-  WALLS = []; WINDOWS = []; DOORS = []; PROPS = []; LIGHTS = []; GROUPS = {}; guards = []; civs = []; camera = null; drone = null;
+  WALLS = []; WINDOWS = []; FREE = []; DOORS = []; PROPS = []; LIGHTS = []; GROUPS = {}; guards = []; civs = []; camera = null; drone = null;
   // edges: blocks "move" is glass (collides, light and sight pass); "both" (default) and "sight" draw as wall
   for (const e of F.edges) {
     const run = e.axis === 'h' ? ['h', e.y, e.x, e.x + e.len] : ['v', e.x, e.y, e.y + e.len];
     if (e.blocks === 'move') WINDOWS.push(run.concat(true)); else WALLS.push(run);
+  }
+  // segments and arcs are in sixteenths of a tile (schema SEG_SUB); arcs run clockwise from +x like the sim's headings
+  const SUB = 16, segOf = (a, b, blocks) => [a[0] / SUB, a[1] / SUB, b[0] / SUB, b[1] / SUB, blocks === 'move'];
+  for (const g of F.segments || []) FREE.push(segOf(g.a, g.b, g.blocks));
+  for (const a of F.arcs || []) {
+    const pt = i => { const d = (a.from + (a.to - a.from) * i / a.pieces) * PI / 180; return [a.center[0] + a.radius * Math.cos(d), a.center[1] + a.radius * Math.sin(d)]; };
+    for (let i = 0; i < a.pieces; i++) FREE.push(segOf(pt(i), pt(i + 1), a.blocks));
   }
   for (const b of F.blocks || []) WALLS.push(['h', b.y, b.x, b.x + (b.w || 1)], ['h', b.y + (b.h || 1), b.x, b.x + (b.w || 1)], ['v', b.x, b.y, b.y + (b.h || 1)], ['v', b.x + (b.w || 1), b.y, b.y + (b.h || 1)]);
   const nav = { W: MW, H: MH, block: new Uint8Array(MW * MH), eh: new Set(), ev: new Set() };

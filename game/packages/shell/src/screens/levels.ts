@@ -88,7 +88,7 @@ export function levelsScreen(ctx: Ctx): HTMLElement {
       "button",
       { type: "button", class: "btn chap", "data-focusable": true, "data-chapter": ch.id, "data-key": `ch-${ch.id}`, "data-autofocus": ch.id === currentChapter },
       h("span", { class: "num" }, String(i + 1).padStart(2, "0")),
-      h("span", { class: "btn-label" }, h("span", {}, ch.title), h("span", { class: "btn-sub" }, anyOpen ? `${lv.filter((s) => s.cleared).length} of ${lv.length} cleared` : lv.some((s) => s.lock === "locked") ? "Locked" : "Coming later")),
+      h("span", { class: "btn-label" }, h("span", {}, ch.title), h("span", { class: "btn-sub" }, anyOpen ? `${lv.filter((s) => s.cleared).length} of ${lv.filter((s) => s.lock !== "unavailable").length} cleared` : lv.some((s) => s.lock === "locked") ? "Locked" : "Coming later")),
       // Only built levels count toward the total, so a chapter never promises stars that cannot be earned yet.
       anyOpen ? h("span", { class: "chap-stars" }, icon("star"), `${earned}/${lv.filter((s) => s.lock !== "unavailable").length * 3}`) : icon("lock"),
     );

@@ -135,7 +135,9 @@
       "kind": "paper",
       "label": "Reception note",
       "text": "Records card is with R. Penhale. Desk by the printer, as always. Pellam & Strand rang for her twice. Said she'd know.",
-      "clue": "Desk by the printer"
+      "clue": "Desk by the printer",
+      "aside": "Said she'd know. The phone slip upstairs said the same.",
+      "asideClue": "said the same"
     },
     "chip-1": {
       "kind": "paper",
@@ -156,10 +158,11 @@
     "chip-3": {
       "kind": "paper",
       "label": "Item · data chip 3 of 3",
-      "title": "Transfer slip, torn · row 3",
-      "text": "AMOUNT: 9,600.00. APPROVED: auto.",
-      "aside": "Nobody signed. Nobody needed to.",
-      "clue": "APPROVED: auto."
+      "title": "Transfer slip, taped whole",
+      "text": "FROM: client account ending 0417. TO: Tern Works, maintenance. AMOUNT: 9,600.00.",
+      "aside": "0417? Twice a stub, from somebody's client.",
+      "asideClue": "0417?",
+      "clue": "9,600.00"
     },
     "note-guard-memo": {
       "kind": "sign",
@@ -205,15 +208,15 @@
           "rounds"
         ],
         [
-          "MGR-04",
-          "03:30",
-          "auto",
-          "no backup"
+          "SRV-A",
+          "03:47",
+          "Marrow",
+          "rounds"
         ]
       ],
       "mark": 2,
       "clue": "read who swiped",
-      "foot": "badge G. Haskett: status on leave since the 2nd"
+      "foot": "badge G. Haskett: on leave since the 2nd. No swipe out."
     },
     "note-ops": {
       "kind": "sticky",
@@ -249,6 +252,131 @@
       "label": "Note on the vending machine",
       "text": "Machine 2 eats coins. Teague stands here a full minute before he gives up. Every night.",
       "clue": "a full minute"
+    },
+    "ledger": {
+      "kind": "stubs",
+      "label": "Item · ledger",
+      "title": "Tern Works · maintenance · in",
+      "rows": [
+        [
+          "IN",
+          "Tidewell facilities, chq 447-450",
+          "19,200.00"
+        ],
+        [
+          "IN",
+          "Pellam & Strand, a/c ...0417",
+          "9,600.00"
+        ],
+        [
+          "IN",
+          "Pellam & Strand, a/c ...0417",
+          "14,400.00"
+        ],
+        [
+          "IN",
+          "Pellam & Strand, a/c ...0417",
+          "pending 19,200"
+        ]
+      ],
+      "note": "ledger",
+      "foot": "a/c TW ...7710. Out-pages removed."
+    },
+    "haskett-locker": {
+      "kind": "label",
+      "label": "Staff locker",
+      "note": "haskett-locker",
+      "clue": "leave indefinite",
+      "aside": "Someone signed his stubs early. Someone cleared him late."
+    },
+    "memo": {
+      "kind": "paper",
+      "label": "Supervisor's memo",
+      "note": "memo",
+      "clue": "before the audit",
+      "foot": "G. Haskett: leave extended, indefinite, per Tern Works maint."
+    }
+  },
+  "c2-l1": {
+    "payment-slips": {
+      "kind": "stubs",
+      "label": "Photographed · payment slips",
+      "title": "Payment slips · floor 3",
+      "rows": [
+        [
+          "0311",
+          "Tern Works",
+          "2,000.00",
+          "SVC-07"
+        ],
+        [
+          "0312",
+          "Tern Works",
+          "2,000.00",
+          "SVC-07"
+        ],
+        [
+          "0313",
+          "Tern Works",
+          "2,000.00",
+          "SVC-07"
+        ]
+      ],
+      "foot": "stamped, never signed",
+      "note": "payment-slips",
+      "clue": "SVC-07"
+    },
+    "picked-lock": {
+      "kind": "sign",
+      "label": "Facilities door",
+      "text": "FACILITIES. KEY HOLDERS ONLY.",
+      "aside": "Scratches on the lock. Fresh. Not mine.",
+      "asideClue": "Not mine."
+    }
+  },
+  "c2-l2": {
+    "approver-printout": {
+      "kind": "stubs",
+      "label": "Item · approver printout",
+      "title": "Approval chain · Tern Works",
+      "rows": [
+        [
+          "1",
+          "Requester",
+          "you, as filed"
+        ],
+        [
+          "2",
+          "Line manager",
+          "auto"
+        ],
+        [
+          "3",
+          "Approver",
+          "A. Corran, Grid Planning"
+        ]
+      ],
+      "mark": 2,
+      "note": "approver-printout"
+    },
+    "corran-desk": {
+      "kind": "label",
+      "label": "Nameplate",
+      "note": "corran-desk",
+      "aside": "The plant is plastic. The chair has never been sat in.",
+      "asideClue": "never been sat in"
+    }
+  },
+  "c2-l3": {
+    "line-log": {
+      "kind": "terminal",
+      "label": "Switch log",
+      "title": "APPROVAL LINE 4 · YEAR",
+      "note": "line-log",
+      "clue": "only a tone",
+      "text": "Every approval call for a year. Caller: A. Corran. Voice: none. Only a tone.",
+      "aside": "Corran never speaks. Corran never takes leave.",
+      "asideClue": "never takes leave"
     }
   }
 }

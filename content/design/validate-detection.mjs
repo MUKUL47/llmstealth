@@ -202,6 +202,7 @@ else {
     if (!isInt(s.level) || s.level < 0 || s.level > 100) err(`hearing.sources.${id}.level must be 0..100`);
     if (typeof s.fromNpc !== "boolean") err(`hearing.sources.${id}.fromNpc must be true or false`);
     if (typeof s.investigateAlways !== "boolean") err(`hearing.sources.${id}.investigateAlways must be true or false`);
+    if (s.investigateFromSurface !== undefined && !(isInt(s.investigateFromSurface) && s.investigateFromSurface >= 0)) err(`hearing.sources.${id}.investigateFromSurface must be a non-negative integer`);
   }
   const fs = ["crouch", "sneak", "walk", "run"].map((g) => h.sources[`footstep.${g}`]);
   if (fs.some((s) => !s)) err("hearing.sources needs footstep.crouch, .sneak, .walk and .run");

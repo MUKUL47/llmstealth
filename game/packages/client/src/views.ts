@@ -1,5 +1,5 @@
 import { unitsToTile, type ComponentType, type EntityId, type World } from "@llmstealth/core";
-import { solidEdges, type Light, type Lockable, type Solid, type Transform } from "@llmstealth/gameplay-base";
+import { solidEdges, type Interactable, type Light, type Lockable, type Solid, type Transform } from "@llmstealth/gameplay-base";
 import type { EntityView } from "@llmstealth/render-api";
 import type { ResolvedAsset } from "@llmstealth/schema";
 
@@ -47,6 +47,8 @@ export function entityView(world: World, id: EntityId, info: ViewInfo = {}): Ent
     }
   }
   if (lock) view.locked = lock.locked;
+  const it = typeOf<Interactable>(world, "interactable");
+  if (it && world.get(id, it)?.enabled === false) view.disabled = true;
   // Centred on the drawn position below, so a lamp sits at its tile centre and a screen on its desk's footprint.
   if (light) view.light = { radius: unitsToTile(light.radius), color: light.color, intensity: light.intensity / 100, flicker: light.flicker, on: light.on };
 

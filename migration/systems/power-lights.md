@@ -1,0 +1,43 @@
+# Power, lights and breakers
+
+Source: `game/packages/senses/src/light.ts`, `game/packages/world-rules/src/facility.ts` (circuits, fuses), `packs/art/STYLE.md` (Light, Shadows), `packs/art/tokens.json` `light`. Owner rules: DESIGN.md 2026-12-16 (feel target: light changes how far guards see), 2026-12-17 (power cut, shadows, art round 2).
+
+## Gameplay light
+
+- Each lamp has a position, radius, intensity (0..100%), colour, group, on/off and an optional flicker preset. Typical ceiling lamp radius 2.6 to 3.8 m.
+- Light at a point = sum of lamps that reach it with a clear line (walls, blocks, closed doors, open leaves and tall solids stop light; low furniture does not), with a falloff of 1.0 at the lamp, 0.5 at 45% of the radius, 0 at the radius.
+- Bands: DARK below 0.15 (you are hidden from range), DIM below 0.4, LIT. Shown on the HUD light meter.
+- Light changes sight range: range x (0.3 + 0.7 x light), and fill speed (x0.25 in the dark to x1.0 lit).
+- Mood lights (monitor screens, rack LEDs, the player's faint glow) colour the dark and never expose the player.
+- Flicker presets: steady, screen, buzz (a tired tube), dying (drops in a 4.3 s cycle). Flicker also applies to gameplay light: what looks lit counts as lit.
+- The sim samples light on a grid of 2 x 2 cells per metre; the renderer uses the same grid for the light mask, cones and fog.
+- Zones also carry a base light value (0.15 to 0.9) used where no lamp reaches.
+
+## Switches, circuits, fuse boxes
+
+- A light switch toggles one light group (`lights_switched`). Switching off is a distraction (lights_off): the nearest guard who sees the group dark comes to relight it, and remembers it (wary).
+- A circuit groups lamps and powered devices. A fuse box cuts or restores one or more circuits (`power_cut`, `power_restored`); powered devices on it stop.
+- A breaker can auto-restore after a set time (Dead Hours breaker B3: 30 s) and can point the answering guard at another box first (`checkFirst`).
+- A guard fixes power at the box; the reset takes 25 s after the cut (`power_cut` reset time) so the window is about half a patrol cycle.
+- Dead Hours' target rack has a violet status light off the fuse circuit, so the objective stays visible in a power cut.
+
+## Shadows
+
+- Contact shadows: polish only, non-directional, weak (never darker than the dark-area marking, so they never read as hiding spots).
+- Lamp shadows (later): only from the gameplay light grid. A shadow that looks dark must count as dark. No sun-style directional shadow indoors.
+
+## Look of dark (2D)
+
+The "night" style: dark areas are about a third of lit brightness, with a cool ambient tint. The validator requires lit at least 2x dark for every room tint.
+
+## 3D translation
+
+| 2D concept | 3D version |
+|---|---|
+| Light grid sampled by the sim | Keep a gameplay light grid (or probe volume) baked from lamp data, separate from the renderer's lighting. Real-time lighting will not match the sim exactly; the rule "what looks dark is dark" requires the renderer's lamps to come from the same data and to be checked against the grid. |
+| Falloff stops | Use the same falloff curve for the 3D point/spot lights (custom attenuation), or bake the grid from the rendered lights. |
+| Light blocked by tall props | 3D shadows from tall props happen naturally; low props cast shadows in 3D that the sim ignores: either let low props cast no gameplay shadow (as now) and keep their rendered shadow faint, or add them to the grid. |
+| Dark style overlay | Real darkness. Readability risk: a 3D player can't see in true dark. Need a minimum ambient, a light-meter HUD, and possibly a dark-adaptation or outline assist. |
+| Lamp icons are editor-only | 3D needs visible light fixtures: ceiling panels, tubes, desk lamps, emergency and exit lights. |
+| Switch / fuse box icons | Wall switch plates, fuse box with a door and breakers, an animated lever. |
+| Power-cut "room goes dark" beat | Lights fade with a flicker and a sound; emergency lights may come on (design call). |

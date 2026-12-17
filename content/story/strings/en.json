@@ -12,12 +12,12 @@
   "receipt": {
     "c1": {
       "ghost": "Nothing to file.",
-      "nonLethal": "Everyone went home. The file notes it.",
+      "nonLethal": "Everyone went home. Noted.",
       "lethal": "The file is longer tonight."
     },
     "c2": {
       "ghost": "The tower will not remember you. I will.",
-      "nonLethal": "Nobody carried out. The file notes it.",
+      "nonLethal": "Nobody carried out. Noted.",
       "lethal": "Noted. The file grows."
     }
   },
@@ -94,12 +94,12 @@
       }
     },
     "debrief": [
-      "The stubs are all the same amount. You noticed. Good.",
+      "You read past the first stub. Most don't.",
       "Interview over. You are on the books. Ours, for now."
     ],
     "receipt": {
       "ghost": "Nobody saw you. I will remember it for both of us.",
-      "nonLethal": "Everyone on floor 4 went home. The file notes it.",
+      "nonLethal": "Everyone on floor 4 went home.",
       "lethal": "Your file opens longer than most.",
       "tally": "{remitted}. same as every stub. and 451 was blank."
     },
@@ -108,7 +108,7 @@
       "firstRead": "Paper talks. Bring it home before it talks to someone else.",
       "exitNoOptional": "The terminal in the server room. Your call. It pays.",
       "idle": "Kestle doesn't move. Brannock does. Use the one that moves.",
-      "failTwice": "Same spot twice. Wait for Brannock's back, then go."
+      "failTwice": "Same spot twice. You know how it ends. Wait for his back."
     },
     "debriefBy": {
       "lethal": [
@@ -118,16 +118,47 @@
       "spotted": [
         "The book is here. So is your description, by now.",
         "Interview over. You are on the books. Ours, for now."
+      ],
+      "witness": [
+        "Noor took her headphones off. That is a first.",
+        "Interview over. You are on the books. Ours, for now."
+      ],
+      "rewound": [
+        "You went back for a second look. I allow one.",
+        "Interview over. You are on the books. Ours, for now."
       ]
     },
     "remark": "Brannock will count forty-one again tomorrow.",
     "itemName": {
       "stubBook": "the stub book",
       "keycard": "Haskett's keycard"
+    },
+    "uncounted": "Noor · night IT · backup signed off, floor 4 left out",
+    "clause": "Clause 7: the operative's file remains the property of the Office.",
+    "remarks": {
+      "kestle": "Kestle saw you. Kestle will say so in one sentence.",
+      "brannock": "Brannock lost count when he saw you. A first.",
+      "noor": "Noor took the headphones off. She'll put them back on.",
+      "rewound": "You went back. I allow one, and I counted it.",
+      "allOptional": "You read the terminal too. I said it paid.",
+      "lethal": "Floor 4 is one guard short. I wrote it down."
     }
   },
   "drop": {
     "c1": "A gym locker, number 101. The padlock was already open.",
     "c2": "A left-luggage ticket, folded into a bus timetable."
+  },
+  "lantern": {
+    "cards": {
+      "peek": "I want to see how you open a door. Listen first, then look.",
+      "sneak": "Near a guard, slow down. Quiet feet are a skill. Show me.",
+      "light": "Light is a choice. Every floor has a switch somewhere.",
+      "switch": "Dark is cover. A dead switch is also a question.",
+      "hide": "A cupboard is a room nobody counts. Use it.",
+      "takedown": "His back is turned. You can end his shift early. It costs.",
+      "ambush": "He passes close. You can strike from cover. Loudly.",
+      "coin": "Sound moves people. Throw it where you want them.",
+      "handoff": "You know the work. I'll stay off the line."
+    }
   }
 }

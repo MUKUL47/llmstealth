@@ -76,13 +76,13 @@
     "nonLethal",
     "time",
     "noAlarm",
-    "allOptional"
+    "allOptional",
+    "unseen"
   ],
   "gadgets": [
     "lockpick",
     "knockout",
-    "sleep-dart",
-    "taser",
+    "stun",
     "smoke",
     "emp",
     "door-camera",

@@ -106,7 +106,9 @@ export const CLIENT_BINDINGS: Record<ClientControl, { keys: string[]; pad: numbe
   // Critic round 2 G18: restart shared Pad 0 (use) and Pad 9 (pause), so mashing either on the end card replayed at
   // once. The left trigger is bound to nothing in play.
   restart: { keys: ["Enter"], pad: [6] },
-  rewind: { keys: ["Backspace"], pad: [4] },
+  // The right face button, the caught card's own Back (which rewinds there), so every screen names one button; the
+  // left bumper was also crouch (critic round 3 U3-14). Cancel shares it, but rewind only exists once caught.
+  rewind: { keys: ["Backspace"], pad: [1] },
 };
 
 // One row of the controls table. keys are KeyboardEvent codes or mouse.* glyph ids; pad holds glyph ids.

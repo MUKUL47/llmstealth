@@ -13,6 +13,10 @@ export interface BriefingInput {
   story: StoryLevel;
   // The level map JSON (game/maps/<id>.json) for the still with the exits counted.
   map?: unknown;
+  // Start mark and pins, so the briefing map reads like the pause and Tab maps (U3-11).
+  marks?: MapMarks;
+  // Said after the exit count, e.g. which exit locks behind you (U3-4).
+  exitNote?: string;
 }
 
 export interface CreditLine {
@@ -63,6 +67,8 @@ export interface PauseInfo {
   map?: unknown;
   objectives: { text: string; done: boolean; optional: boolean; current: boolean }[];
   marks?: MapMarks;
+  // Every first-time tip, the ones seen so far first; html is built by the page from its own escaped strings.
+  tips?: { id: string; html: string; seen: boolean }[];
 }
 
 export interface ShellHandle {
@@ -78,6 +84,12 @@ export interface ShellHandle {
   toast(text: string, kind?: "ok" | "warn" | "info", title?: string): void;
   // A minor pickup (keycard, chip): a side card that closes itself and never pauses; kept for the pause card's Intel tab.
   sideCard(doc: DocumentView, ms?: number): void;
+  // A Lantern radio line: always logged for the pause card; drawn as a toast only when `shown` and no screen is up.
+  radio(text: string, shown: boolean): void;
+  // Drops side cards and radio toasts still on screen or queued, when the run ends.
+  clearRunCards(): void;
+  resetTips(): void;
+  markIntroSeen(): void;
   // First-time prompts: each id shows once per save.
   tipSeen(id: string): boolean;
   markTip(id: string): void;
@@ -102,6 +114,7 @@ export interface Ctx {
   controls: ControlView[] | null;
   // Minor pickups seen this run (side cards), for the pause card.
   intel: DocumentView[];
+  radioLog: string[];
   version: string;
   credits: CreditLine[];
   pauseLevel: string | null;
@@ -118,4 +131,5 @@ export interface Ctx {
   rerender(): void;
   // Saves that the one-time setup card was answered.
   setOnboarded(): void;
+  resetTips(): void;
 }

@@ -9,6 +9,7 @@ export const NPC_EVENTS: EventDecl[] = [
   { name: "body_found", version: 1, category: "npc", description: "A guard found a body.", payload: { npc: ent(), body: ent(), ...xy, tick } },
   { name: "radio_call", version: 1, category: "npc", description: "A guard radios others to a point.", payload: { npc: ent(), ...xy, to: ents(), tick } },
   { name: "report", version: 1, category: "npc", description: "A civilian reports to a guard, who investigates x, y.", payload: { npc: ent(), to: ent(), ...xy, tick } },
+  { name: "radio_check", version: 1, category: "npc", description: "A guard answered his routine radio check-in (audio: the radio blip at his position).", payload: { npc: ent(), ...xy, tick } },
   { name: "camera_call", version: 1, category: "npc", description: "A camera spot sent to its operator.", payload: { camera: ent(), operator: ent(), ...xy, tick } },
   {
     name: "alarm_raised",
@@ -24,7 +25,7 @@ export const NPC_EVENTS: EventDecl[] = [
 
 export const NPC_PLUGINS: Record<string, PluginEvents> = {
   "npc.guards": {
-    emits: ["state", "caught", "door_request", "npc_use", "body_found", "radio_call", "report", "camera_call", "alarm_raised", "noise", "guard_missing", "door_noticed"],
+    emits: ["state", "caught", "door_request", "npc_use", "body_found", "radio_call", "report", "camera_call", "alarm_raised", "noise", "guard_missing", "door_noticed", "radio_check"],
     listens: [
       "sight", "notice", "spot", "lost_sight", "lost_track", "hide_seen", "witness", "takedown",
       "door_opened", "door_closed", "lights_switched", "power_cut", "power_restored", "noise", "report",

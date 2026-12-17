@@ -32,8 +32,6 @@ const difficulty = (arg("difficulty") ?? "normal") as "easy" | "normal" | "hard"
 const outDir = arg("out") ?? join(tmpdir(), "llmstealth-bots");
 const targets = arg("targets") ? JSON.parse(readFileSync(arg("targets")!, "utf8")) : DEFAULT_TARGETS;
 
-const profile = loadProfile("play");
-if (!profile.ok) throw new Error(profile.errors.join("\n"));
 const det = loadDetection();
 if (!det.ok) throw new Error(det.errors.join("\n"));
 
@@ -47,6 +45,10 @@ for (const m of maps) {
     if (!style) throw new Error(`unknown style ${st}; known: ${STYLE_IDS.join(", ")}`);
     for (let i = 0; i < runs; i++) {
       const seed = seedBase + i;
+      // A fresh profile per run, as the web demo builds one per start: plugins keep state in their closures, and a
+      // shared profile carried one run into the next (soaks came out harder than play).
+      const profile = loadProfile("play");
+      if (!profile.ok) throw new Error(profile.errors.join("\n"));
       const r = startPlay(profile.plugins, raw, { seed, detection: det.config, difficulty });
       if (!r.ok) throw new Error(r.errors.join("\n"));
       const res = runBot(r.session, { map: m, style, seed, size: raw.size, objective: arg("objective") ?? preset.objective, maxTicks: intArg("max-ticks", preset.maxTicks) });

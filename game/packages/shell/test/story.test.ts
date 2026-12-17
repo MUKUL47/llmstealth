@@ -86,19 +86,21 @@ describe("catalog", () => {
     expect(nextLevel(cat, defaultSave())?.title).toBe("Carbon Copy");
   });
 
-  it("Next contract follows the demo path and never steps back to a lower ref", () => {
-    const c = { ...cat, path: ["harbour-4", "c1-l2", "c1-l1"] };
-    for (const ch of c.chapters) for (const l of ch.levels) if (l.id === "harbour-4") l.unlocksLevels = ["c1-l2", "c1-l1"];
+  it("Next contract follows the campaign path (prologue, Open Plan, Dead Hours) and never steps back", () => {
+    const c = { ...cat, path: ["harbour-4", "c1-l1", "c1-l2"] };
+    // The prologue also opens Dead Hours, so the demo can jump to it.
+    for (const ch of c.chapters) for (const l of ch.levels) if (l.id === "harbour-4") l.unlocksLevels = ["c1-l1", "c1-l2"];
     let save = recordRun(defaultSave(), { levelId: "harbour-4", stars: [true, false, false], timeS: 60 });
-    expect(nextAfter(c, save, "harbour-4")?.id).toBe("c1-l2");
-    expect(nextLevel(c, save)?.id).toBe("c1-l2");
-    save = recordRun(save, { levelId: "c1-l2", stars: [true, false, false], timeS: 60 });
-    expect(nextAfter(c, save, "c1-l2")?.id).toBe("c1-l1");
-    // Open Plan played out of order, Dead Hours still open: go forward to it, not back to the prologue.
-    const skip = recordRun(recordRun(defaultSave(), { levelId: "harbour-4", stars: [true, false, false], timeS: 60 }), { levelId: "c1-l1", stars: [true, false, false], timeS: 60 });
-    expect(nextAfter(c, skip, "c1-l1")?.id).toBe("c1-l2");
+    expect(nextAfter(c, save, "harbour-4")?.id).toBe("c1-l1");
+    expect(nextLevel(c, save)?.id).toBe("c1-l1");
+    expect(levelStates(c, save).find((x) => x.level.id === "c1-l2")?.lock).toBe("open");
     save = recordRun(save, { levelId: "c1-l1", stars: [true, false, false], timeS: 60 });
-    expect(nextAfter(c, save, "c1-l1")).toBeNull();
+    expect(nextAfter(c, save, "c1-l1")?.id).toBe("c1-l2");
+    // Dead Hours jumped to first, Open Plan still open: Next goes back to it rather than nowhere.
+    const jump = recordRun(recordRun(defaultSave(), { levelId: "harbour-4", stars: [true, false, false], timeS: 60 }), { levelId: "c1-l2", stars: [true, false, false], timeS: 60 });
+    expect(nextAfter(c, jump, "c1-l2")?.id).toBe("c1-l1");
+    save = recordRun(save, { levelId: "c1-l2", stars: [true, false, false], timeS: 60 });
+    expect(nextAfter(c, save, "c1-l2")).toBeNull();
   });
 
   it("counts stars only for built levels", () => {
@@ -222,7 +224,7 @@ describe("overheard exchanges and the radio", () => {
 
 describe("caught and exits", () => {
   it("says who and how", () => {
-    expect(caughtView({ levelId: "x", catcher: "Kestle", cause: "seen", room: "Corridor", light: "lit", seconds: 1.5, canRewind: true }).line).toBe("Kestle saw you in the lit corridor (1.5 s).");
+    expect(caughtView({ levelId: "x", catcher: "Kestle", cause: "seen", room: "Corridor", light: "lit", seconds: 1.5, canRewind: true }).line).toBe("Kestle saw you in the lit corridor. You were in view for 1.5 s.");
     expect(caughtView({ levelId: "x", catcher: null, cause: "touch", canRewind: false }).line).toBe("A guard walked straight into you.");
   });
 

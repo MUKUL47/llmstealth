@@ -44,6 +44,7 @@ The Relay never edits work files, never decides product questions, and never cha
 | relay | Relay | Routes messages between managers, answers only what the records already settle, sends everything else up | team/inbox/, team/relay/ |
 | qa | QA lead | Checks on every lesson, playtest bots (C07), bug list, soak runs | game/ tests (with tech), team/qa/ |
 | missions | Mission director | Campaign-wide uniqueness: every mission has its own hook, setting, signature mechanic, structure and NPC cast; owns the campaign bible and its uniqueness matrix; approves each mission concept before levels builds it and vetoes copy-paste of earlier chapters | content/missions/, team/missions/ |
+| scribe | Migration scribe | Keeps migration/ (the engine-agnostic record of every system, number, level, asset, sound, UI flow and story beat, for the later 3D rebuild) in step with every update; sole writer of migration/ | migration/ |
 
 The live state of the team (who is working on what) is in team/org.json and shown in the hub's Team tab.
 

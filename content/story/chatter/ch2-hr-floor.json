@@ -55,7 +55,7 @@
     },
     {
       "id": "calm-05",
-      "text": "Nine floors and I still take the stairs. Trust issues.",
+      "text": "Thirty-one floors and I take the stairs. Trust issues.",
       "when": {
         "state": [
           "calm"
@@ -81,7 +81,7 @@
     },
     {
       "id": "calm-07",
-      "text": "Midnight. The cleaner hums the same song. Every night.",
+      "text": "Midnight. The cleaner's notebook comes out. Every night.",
       "when": {
         "state": [
           "calm"
@@ -256,6 +256,58 @@
         ]
       },
       "weight": 1
+    }
+  ],
+  "exchanges": [
+    {
+      "id": "crooked-sign",
+      "between": [
+        "g-ashby",
+        "g-corwin"
+      ],
+      "lines": [
+        {
+          "by": "g-ashby",
+          "text": "Floor two sign is crooked again."
+        },
+        {
+          "by": "g-corwin",
+          "text": "Leave it. You straighten it, it falls on the stair."
+        },
+        {
+          "by": "g-ashby",
+          "text": "Can't walk past it. You know I can't."
+        },
+        {
+          "by": "g-corwin",
+          "text": "Then I'll hold the floor while you fuss. Two minutes."
+        }
+      ]
+    },
+    {
+      "id": "corran-desk",
+      "between": [
+        "civ-bell",
+        "civ-quill"
+      ],
+      "lines": [
+        {
+          "by": "civ-bell",
+          "text": "Who sits by the window in Grid Planning?"
+        },
+        {
+          "by": "civ-quill",
+          "text": "Corran. Approves half the building."
+        },
+        {
+          "by": "civ-bell",
+          "text": "Ten years I've dusted that desk. Never a crumb."
+        },
+        {
+          "by": "civ-quill",
+          "text": "Then Corran's tidy. Write that in your book."
+        }
+      ]
     }
   ]
 }

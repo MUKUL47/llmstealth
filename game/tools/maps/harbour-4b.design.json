@@ -1,10 +1,10 @@
 {
  "schemaVersion": 1,
  "level": "harbour-4b",
- "status": "PROPOSAL (critic round 1 F33, owner call): a variant of the prologue; harbour-4 stays the shipped prologue until the owner picks.",
+ "status": "SHIPPED: the prologue's map since critic round 2 (owner Q1). The web demo plays it under the level id harbour-4; old harbour-4 is the extra harbour-4-classic.",
  "map": "../../maps/harbour-4b.json",
  "base": "harbour-4 after the round-1 level fixes (F1 spawn pocket, F12 desk-guard sweep and shorter corridor patrol, F28 side door ajar, peek teach at the shut west door)",
- "about": "Same floor and story ids as harbour-4 (mission file content/story/missions/harbour-4.json applies as is). Changes: the open-plan lamps are one switch group with a switch by the spawn; the north desk row is cleared into a dark service lane (north chairs removed); a hiding cabinet closes the pod gap at (8,3), so the keycard is taken from the lane, never from the lit aisle; Kestle sits in front of the side door and only steps away to (12,5) briefly.",
+ "about": "Same floor and story ids as harbour-4 (mission file content/story/missions/harbour-4.json applies as is). Differences from harbour-4: the north desk chairs are gone, so rows 0-1 are a walkable service lane (a walkability change: the lane is just as dark on both maps, L9); a hiding cabinet closes the pod gap at (8,3), so the keycard is taken from the lane; Kestle holds the side door (13,2) with a short step to (12,5); the side door starts shut; the four open-plan lamps are one switch group whose only switch is on the corridor wall at (5,9) (L10, L11); the fire-stair exit sits nearer its door at (20,12), with a hiding cabinet at (16,14) (L12); the spawn cabinet moved to the lane's west end (0,0). All chairs are walk-through (UX U34).",
  "objective": {
   "entity": "stub-book",
   "zone": "manager"
@@ -28,7 +28,7 @@
     "guard-patrol": "peek first, follow behind, storage pocket while he passes, dark office while he turns",
     "civ-break": "not on this route"
    },
-   "slack": "each wait wins at least ±10 ticks (0.5 s): peek wait 50-80, storage 130-170, office 160-200",
+   "slack": "route-slack test: every variant at least 17/20 (2026-12-17)",
    "script": [
     {
      "go": [
@@ -271,13 +271,12 @@
    "needs": [
     "switch-open-plan"
    ],
-   "summary": "TOOL COMBO: flip the open-plan lights by the spawn; Kestle leaves the side door to relight them (about 25 s away, the corridor guard comes to look too); sneak the dark lane, take the keycard on the way, through the ajar side door, book, out by the hall door with the card.",
+   "summary": "Peek at the shut west door, wait for the corridor guard to walk east, step out and flip the open-plan switch on the corridor wall, back in and shut the door; Kestle (and often the corridor guard) go to relight. Lane to the keycard, side door while Kestle is out, book, peek the manager door and leave once the corridor guard is at the west end, fire stair.",
    "counters": {
-    "guard-post": "lure: the switch pulls him from the door to the far wall; without it he blocks the doorway (scripted run without the switch gets stuck at (13.6,1.8))",
-    "guard-patrol": "he is busy at the switch too; the office is dark to wait in",
-    "civ-break": "not on this route"
+    "guard-post": "the corridor switch lures him away (he comes back wary)",
+    "guard-patrol": "peek, follow behind, door peek before the exit"
    },
-   "slack": "final office wait wins 160-200",
+   "slack": "route-slack test: every variant at least 17/20 (2026-12-17)",
    "script": [
     {
      "go": [
@@ -522,24 +521,26 @@
   {
    "id": "guard-post",
    "name": "Kestle",
-   "covers": "the side door (stands in it) and the open-plan aisle",
+   "covers": "the side door (stands in it, a 3-tile leash: a glimpse or a coin makes him stare, not walk), the lane's east end and the aisle",
    "counters": [
-    "light switch lure",
-    "coin",
-    "the dark north lane",
-    "his 3 s step to (12,5)"
+    "corridor light switch lure (the only thing that takes him off post; he props the side door on his way)",
+    "the dark lane",
+    "his step to (12,5)",
+    "the lane glass shows him and the book before you commit"
    ]
   },
   {
    "id": "guard-patrol",
    "name": "Brannock",
-   "covers": "the corridor and the hall in front of the manager door",
+   "covers": "the corridor, the hall in front of the manager door (north half the pause, east the other half)",
    "counters": [
     "peek at the shut west door",
     "storage pocket",
     "cabinet-hall",
     "dark manager office",
-    "timing (22 s cycle)"
+    "door peek before leaving",
+    "cabinet-stair",
+    "timing (about 21 s loop)"
    ]
   },
   {
@@ -561,15 +562,17 @@
   {
    "beat": "side door",
    "where": "door-manager-side",
-   "how": "ajar from the start (risky, signalled); found note line asked of story: 'Side door sticks. Kestle props it open and sits in it.'"
+   "how": "stuck: forcing it scrapes (5 tiles), so it opens only when Kestle props it on his way to relight the open plan. The lane glass shows him leave and the door stay propped. Note line: 'Side door sticks. Kestle props it open and sits in it.'"
   }
  ],
  "notes": {
-  "switch-open-plan": "one switch for the four open-plan lamps; the nearest guard comes to relight them"
+  "switch-open-plan": "on the corridor wall: one switch for the four open-plan lamps; the nearest guard who sees them dark comes to relight",
+  "door-manager-side": "sticks; Kestle props it open when he goes to relight the open plan. Forcing it scrapes (5 tiles).",
+  "coin-storage": "a coin on the storage floor: one throw into the break room makes Noor look up and Brannock detour"
  },
  "purposeById": {
   "switch-open-plan": [
-   "lure, light: darkens the open plan and pulls Kestle from the side door"
+   "lure, light: darkens the open plan from the corridor; costs a peek and a crossing behind the corridor guard"
   ],
   "cabinet-pod": [
    "hide, block: closes the pod gap so the keycard is taken from the dark lane"
@@ -581,15 +584,49 @@
    "route, teach: shut, guard behind it, the peek lesson"
   ],
   "door-manager-side": [
-   "route: ajar, Kestle sits in it"
+   "route: stuck; propped open by Kestle when he leaves to relight (LI-2)"
+  ],
+  "cabinet-open-plan": [
+   "hide: the lane's west end"
+  ],
+  "cabinet-stair": [
+   "hide: the fire stair's dark corner, for a chased player on the exit leg (L12)"
+  ],
+  "exit-stair": [
+   "exit: three tiles from the fire-stair door"
+  ],
+  "coin-storage": [
+   "lure: the prologue's throwable (critic round 3 LI-5)"
   ]
  },
  "soak": {
   "date": "2026-12-17",
   "runs": 40,
-  "ghost": 65.0,
-  "normal": 20.0,
+  "ghost": 52.5,
+  "normal": 10.0,
   "reckless": 0.0,
-  "note": "bots never use switches or coins, so route-lights-side-door is invisible to them; normal 20% is just under the 25-50% band"
- }
+  "before": "round-2 critic build: ghost 65.0, normal 20.0, reckless 0.0",
+  "note": "Mid-tuning (before the npc/actions/combat fix agents' 11:31 changes) this layout soaked ghost 62.5 / normal 45 / reckless 0. On the current engine the untouched HEAD map soaks ghost 60 / normal 0, so the normal drop is engine-side; re-soak once those fixes land. Bots never peek, flip switches or watch, so both scripted routes are invisible to them."
+ },
+ "changes": [
+  "2026-12-17 critic round 2 L11: switch-open-plan moved from (0,6), one tile from the spawn, to the corridor wall (5,9). The relighting guard walks the aisle, the east door and the corridor, never the spawn pocket.",
+  "2026-12-17 L10: the lure now costs a peek and a corridor crossing behind the corridor guard; the open west door draws him (he shuts it, wary), and Kestle comes back wary. Lights route about 48-54 s against the peek route's 77 s (ratio about 1.5).",
+  "2026-12-17 L12: corridor guard loop (2,10) 24 west, (16,9) 20 north, (16,9) 40 east (was a pingpong with one 40-tick north pause); exit stairs moved to (20,12); cabinet-stair (16,14).",
+  "2026-12-17 L6 (4b): Kestle's walk is the relight trip (aisle, east door, corridor) plus his step to (12,5); he holds the side door otherwise.",
+  "2026-12-17 side door shut (was ajar): with walk-through chairs the lane made the side door a free walk-in for bots.",
+  "2026-12-17 U34: chairs solid.active false.",
+  "2026-12-17 critic round 3: bin moved off Kestle's step tile (12,5) to (12,8) (L3-3: he never moved); Kestle's route has a 3-tile leash (LI-1: a glimpse or a coin makes him stare, only the lights lure moves him); the side door is stuck and Kestle props it when he leaves to relight (LI-2); the lane's east wall v14,0-1 is glass onto the manager office (LI-3); a coin in storage at (10,14) (LI-5)."
+ ],
+ "par": {
+  "seconds": 130,
+  "note": "median ghost win 108 s x 1.2 (soak 2026-12-17); the mission file's parTimeSeconds is story-owned (asked in team/inbox/story.md)"
+ },
+ "props": [
+  {
+   "guard": "guard-post",
+   "door": "door-manager-side",
+   "tiles": 3,
+   "note": "the side door sticks (lockable.stuck); Kestle props it open when he leaves to relight the open plan (critic round 3 LI-2), so the note, the system and the route agree. Forcing it otherwise is the 5-tile scrape he hears."
+  }
+ ]
 }

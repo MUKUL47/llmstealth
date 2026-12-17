@@ -1,0 +1,15 @@
+{
+  "about": "Prologue only (owner, critic round 3 Q6): the first-time tips arrive as Lantern radio cards. Placeholder wording in Lantern's voice (terse, dry, never warm); the story fixer polishes it. The key line under each card is added by the game from the live bindings. Keys are tip ids from apps/web/src/demo.ts.",
+  "status": "placeholder",
+  "lines": {
+    "peek": "Doors lie. Listen at this one before you trust it.",
+    "takedown": "His back is to you. Put him down quietly. Quietly.",
+    "ambush": "He walks past your cover. That is an invitation, and a loud one.",
+    "hide": "A cupboard is a room nobody checks. Use it.",
+    "switch": "Lights have switches. The dark is yours, until someone checks the switch.",
+    "light": "You are standing in the light. So is your description.",
+    "sneak": "Close is fine. Loud is not. Go soft.",
+    "coin": "A coin on the floor is a question. Make him answer it somewhere else.",
+    "ko": "He sleeps, but his radio does not. Someone will call him. Put him where nobody walks."
+  }
+}

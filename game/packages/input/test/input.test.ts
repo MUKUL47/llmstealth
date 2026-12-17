@@ -181,8 +181,12 @@ describe("pad conflicts (critic round 2 G18)", () => {
     expect(CLIENT_BINDINGS.restart.pad).not.toContain(B.pad.pause![0]);
   });
 
+  it("rewind is not on the crouch button (U3-14)", () => {
+    for (const i of CLIENT_BINDINGS.rewind.pad) expect(B.pad.crouch).not.toContain(i);
+  });
+
   it("the controls table shows the restart and rewind buttons", () => {
-    expect(controlRows().find((r) => r.id === "rewind")!.pad).toEqual(["pad.bumper.left"]);
+    expect(controlRows().find((r) => r.id === "rewind")!.pad).toEqual(["pad.face.right"]);
     expect(CLIENT_BINDINGS.restart.pad.map((i) => glyphsFor({ ...B, pad: { pause: [i] } }, "pause", "pad")[0])).toEqual(["pad.trigger.left"]);
   });
 });

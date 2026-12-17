@@ -1,5 +1,5 @@
 import type { EventBus, GameEvent } from "@llmstealth/core";
-import { AudioDirector, type AudioEvent, type HeardCue, type Outcome, type SoundCaption } from "./director.js";
+import { AudioDirector, type AudioEvent, type BarkCue, type HeardCue, type Outcome, type SoundCaption } from "./director.js";
 import type { AudioListener, Gait, Settings, SoundsData } from "./types.js";
 import { WebAudioBackend } from "./webaudio.js";
 
@@ -34,6 +34,8 @@ export interface CreateAudioOptions {
   onCue?: (c: HeardCue) => void;
   // Non-speech sound captions ("[door opens]"), for the sound-captions setting.
   onCaption?: (c: SoundCaption) => void;
+  // Barks from reaction events (startle, lost track, radio): text for a bubble over the speaker.
+  onBark?: (b: BarkCue) => void;
 }
 
 // Browsers keep a new AudioContext suspended until a user gesture; the first key or click starts sound.
@@ -59,9 +61,14 @@ export function createAudio(source: EventSource, data: SoundsData, listener: Aud
   let pausedTotal = 0;
   const clock = () => (pausedAt ?? ctx.currentTime) - pausedTotal;
   const director = new AudioDirector(data, backend, listener, clock);
-  if (opts.settings) backend.setSettings(opts.settings);
+  const applySettings = (s: Partial<Settings>): Settings => {
+    if (s.approachCue !== undefined) director.setApproachCue(s.approachCue);
+    return backend.setSettings(s);
+  };
+  if (opts.settings) applySettings(opts.settings);
   director.onCue = opts.onCue;
   director.onCaption = opts.onCaption;
+  director.onBark = opts.onBark;
 
   const onEvent = (e: GameEvent | AudioEvent) => void director.handle({ type: e.type, payload: e.payload });
   const subscribe = (s: EventSource) => ("on" in s ? s.on("*", onEvent) : s.subscribe(onEvent));
@@ -79,7 +86,7 @@ export function createAudio(source: EventSource, data: SoundsData, listener: Aud
   return {
     director,
     handle: (e) => void director.handle(e),
-    settings: (s) => (s ? backend.setSettings(s) : backend.getSettings()),
+    settings: (s) => (s ? applySettings(s) : backend.getSettings()),
     reset: (o = {}) => {
       if (o.newMap) backend.resetMap();
       director.reset(o);

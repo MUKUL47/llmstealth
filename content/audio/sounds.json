@@ -143,6 +143,11 @@
         "shelfHz": 4000,
         "tiles": 4
       }
+    },
+    "barks": {
+      "note": "No two barks from one guard start within perGuardGapSec; a different bark waits up to maxWaitSec (the chase shout after a startle), else it is dropped.",
+      "perGuardGapSec": 1,
+      "maxWaitSec": 0.7
     }
   },
   "tension": {
@@ -833,6 +838,21 @@
         },
         "play": "sting.alerting",
         "stage": "alerting",
+        "at": "observer",
+        "also": [
+          {
+            "ifCalm": true,
+            "play": "bark.startle",
+            "at": "observer"
+          }
+        ]
+      },
+      {
+        "when": {
+          "to": "spotted"
+        },
+        "ifCalm": true,
+        "play": "bark.startle",
         "at": "observer"
       }
     ],
@@ -840,7 +860,14 @@
       {
         "play": "sting.spotted",
         "stage": "spotted",
-        "at": "observer"
+        "at": "observer",
+        "also": [
+          {
+            "ifCalm": true,
+            "play": "bark.startle",
+            "at": "observer"
+          }
+        ]
       }
     ],
     "disguise_blown": [
@@ -882,6 +909,25 @@
       }
     ],
     "caught": [
+      {
+        "ifHidden": true,
+        "play": "sting.caught",
+        "stage": "caught",
+        "music": "caught",
+        "at": "npc",
+        "mix": "hidden.off",
+        "also": [
+          {
+            "play": "cabinet.yank",
+            "at": "target"
+          },
+          {
+            "play": "bark.grunt",
+            "at": "npc",
+            "delay": 0.18
+          }
+        ]
+      },
       {
         "play": "sting.caught",
         "stage": "caught",
@@ -987,6 +1033,68 @@
           "category": "distraction"
         },
         "ring": true
+      }
+    ],
+    "lost_track": [
+      {
+        "play": "bark.losttrack",
+        "at": "observer"
+      }
+    ],
+    "hide_seen": [
+      {
+        "play": "bark.grunt",
+        "at": "observer"
+      }
+    ],
+    "radio_check": [
+      {
+        "play": "radio.checkin",
+        "at": "npc"
+      }
+    ],
+    "guard_missing": [
+      {
+        "play": "radio.unanswered",
+        "at": "npc"
+      }
+    ],
+    "door_noticed": [
+      {
+        "play": "bark.door",
+        "at": "npc"
+      }
+    ],
+    "report": [
+      {
+        "when": {
+          "npcAsset": "civilian.basic"
+        },
+        "play": "bark.report.civ",
+        "at": "npc"
+      },
+      {
+        "play": "bark.report",
+        "at": "npc"
+      }
+    ],
+    "peek": [
+      {
+        "who": "player",
+        "play": "door.peek",
+        "at": "door"
+      }
+    ],
+    "alarm_raised": [
+      {
+        "play": "bark.alarm",
+        "at": "npc"
+      }
+    ],
+    "mission_started": [
+      {
+        "play": "mission.start",
+        "at": "none"
       }
     ]
   },
@@ -1658,7 +1766,7 @@
           "delay": 0.35,
           "env": {
             "a": 0.4,
-            "d": 1.0,
+            "d": 1,
             "r": 0.3
           }
         }
@@ -3924,7 +4032,8 @@
             "q": 4
           }
         }
-      ]
+      ],
+      "caption": "[groans, coming round]"
     },
     "sting.body": {
       "category": "stinger",
@@ -5220,6 +5329,909 @@
           "filter": {
             "type": "lowpass",
             "freq": 1800
+          }
+        }
+      ]
+    },
+    "bark.startle": {
+      "category": "bark",
+      "seed": 150,
+      "priority": 7,
+      "description": "A calm guard jolted (bumped, or straight into the spot beat): a caught breath and one sharp rising 'huh!', wordless.",
+      "caption": "[a startled huh!]",
+      "gain": 1,
+      "cooldown": 1.5,
+      "maxVoices": 2,
+      "pitchSemis": [
+        -0.5,
+        0.5
+      ],
+      "layers": [
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.2,
+          "env": {
+            "a": 0.004,
+            "d": 0.07,
+            "r": 0.02
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": [
+              1200,
+              1500
+            ],
+            "q": 1.5
+          }
+        },
+        {
+          "type": "murmur",
+          "delay": 0.05,
+          "syllables": 1,
+          "syllable": [
+            0.12,
+            0.16
+          ],
+          "pitch": [
+            150,
+            162
+          ],
+          "contour": 1.45,
+          "breath": 0.3,
+          "gain": 0.78,
+          "lowpassHz": 2900,
+          "vowels": [
+            [
+              650,
+              1100
+            ],
+            [
+              600,
+              1250
+            ]
+          ]
+        }
+      ]
+    },
+    "bark.losttrack": {
+      "category": "bark",
+      "seed": 151,
+      "description": "Lost track: a puzzled three-syllable mutter, falling then lifting at the end (the shape of 'where'd he go?'), wordless.",
+      "caption": "[puzzled mutter]",
+      "gain": 0.85,
+      "cooldown": 2,
+      "maxVoices": 2,
+      "pitchSemis": [
+        -0.5,
+        0.5
+      ],
+      "layers": [
+        {
+          "type": "murmur",
+          "syllables": 2,
+          "syllable": [
+            0.1,
+            0.14
+          ],
+          "gap": [
+            0.02,
+            0.04
+          ],
+          "pitch": [
+            112,
+            120
+          ],
+          "contour": 0.88,
+          "breath": 0.4,
+          "gain": 0.42,
+          "lowpassHz": 1900
+        },
+        {
+          "type": "murmur",
+          "delay": 0.34,
+          "syllables": 1,
+          "syllable": [
+            0.18,
+            0.24
+          ],
+          "pitch": [
+            118,
+            126
+          ],
+          "contour": 1.25,
+          "breath": 0.35,
+          "gain": 0.44,
+          "lowpassHz": 2000,
+          "vowels": [
+            [
+              500,
+              1500
+            ],
+            [
+              320,
+              900
+            ]
+          ]
+        }
+      ]
+    },
+    "bark.grunt": {
+      "category": "bark",
+      "seed": 152,
+      "description": "A guard saw you duck into a hiding spot: one low knowing grunt through the nose, 'hm.', wordless.",
+      "caption": "[a knowing grunt]",
+      "gain": 0.9,
+      "cooldown": 2,
+      "maxVoices": 2,
+      "pitchSemis": [
+        -0.5,
+        0.5
+      ],
+      "layers": [
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.12,
+          "env": {
+            "a": 0.01,
+            "d": 0.18,
+            "r": 0.05
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 700,
+            "q": 1.2
+          }
+        },
+        {
+          "type": "murmur",
+          "syllables": 1,
+          "syllable": [
+            0.18,
+            0.24
+          ],
+          "pitch": [
+            92,
+            100
+          ],
+          "contour": 0.85,
+          "breath": 0.3,
+          "gain": 0.55,
+          "lowpassHz": 1500,
+          "vowels": [
+            [
+              300,
+              850
+            ],
+            [
+              320,
+              900
+            ]
+          ]
+        }
+      ]
+    },
+    "cabinet.yank": {
+      "category": "foley",
+      "seed": 153,
+      "description": "A guard pulls the player out: the handle wrenched, the steel door banging back on its hinge, a short hinge squeal.",
+      "caption": "[cabinet door yanked open]",
+      "gain": 1,
+      "cooldown": 1,
+      "priority": 6,
+      "layers": [
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.22,
+          "env": {
+            "a": 0.001,
+            "d": 0.03,
+            "r": 0.01
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 2400,
+            "q": 3
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sawtooth",
+          "freq": 820,
+          "freqEnd": 1250,
+          "gain": 0.05,
+          "delay": 0.03,
+          "env": {
+            "a": 0.01,
+            "d": 0.12,
+            "r": 0.03
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 1100,
+            "q": 4
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.24,
+          "delay": 0.16,
+          "env": {
+            "a": 0.001,
+            "d": 0.45,
+            "r": 0.1
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": [
+              880,
+              1000
+            ],
+            "q": 7
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": [
+            140,
+            155
+          ],
+          "freqEnd": 70,
+          "gain": 0.55,
+          "delay": 0.16,
+          "env": {
+            "a": 0.002,
+            "d": 0.22,
+            "r": 0.05
+          }
+        }
+      ]
+    },
+    "radio.checkin": {
+      "category": "bark",
+      "seed": 154,
+      "description": "Routine radio check-in: key-up chirp, a short relaxed 'all clear' murmur through a handset band, static, release chirp.",
+      "caption": "[radio: routine check-in]",
+      "gain": 0.7,
+      "cooldown": 3,
+      "maxVoices": 1,
+      "pitchSemis": [
+        -0.5,
+        0.5
+      ],
+      "layers": [
+        {
+          "type": "osc",
+          "wave": "square",
+          "freq": 1800,
+          "gain": 0.035,
+          "delay": 0,
+          "env": {
+            "a": 0.002,
+            "d": 0.04,
+            "r": 0.01
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 1800,
+            "q": 2
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.035,
+          "delay": 0.04,
+          "env": {
+            "a": 0.01,
+            "d": 0.12,
+            "r": 0.05
+          },
+          "filter": [
+            {
+              "type": "bandpass",
+              "freq": 2200,
+              "q": 1
+            },
+            {
+              "type": "highpass",
+              "freq": 600
+            }
+          ],
+          "am": {
+            "rate": [
+              24,
+              34
+            ],
+            "depth": 0.7
+          }
+        },
+        {
+          "type": "murmur",
+          "breath": 0.3,
+          "highpassHz": 450,
+          "lowpassHz": 2600,
+          "delay": 0.14,
+          "syllables": [
+            3,
+            4
+          ],
+          "syllable": [
+            0.1,
+            0.14
+          ],
+          "gap": [
+            0.02,
+            0.05
+          ],
+          "pitch": [
+            110,
+            118
+          ],
+          "contour": 0.94,
+          "gain": 0.4
+        },
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.03,
+          "delay": 0.85,
+          "env": {
+            "a": 0.01,
+            "d": 0.1,
+            "r": 0.05
+          },
+          "filter": [
+            {
+              "type": "bandpass",
+              "freq": 2200,
+              "q": 1
+            },
+            {
+              "type": "highpass",
+              "freq": 600
+            }
+          ],
+          "am": {
+            "rate": [
+              24,
+              34
+            ],
+            "depth": 0.7
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "square",
+          "freq": 1500,
+          "gain": 0.035,
+          "delay": 0.98,
+          "env": {
+            "a": 0.002,
+            "d": 0.04,
+            "r": 0.01
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 1500,
+            "q": 2
+          }
+        }
+      ]
+    },
+    "radio.unanswered": {
+      "category": "bark",
+      "seed": 155,
+      "description": "A partner misses his check-in: the radio calls him twice (chirp, a two-syllable call, open static), then nothing.",
+      "caption": "[radio: calls twice, no answer]",
+      "gain": 0.8,
+      "cooldown": 4,
+      "maxVoices": 1,
+      "pitchSemis": [
+        -0.5,
+        0.5
+      ],
+      "layers": [
+        {
+          "type": "osc",
+          "wave": "square",
+          "freq": 1800,
+          "gain": 0.035,
+          "delay": 0,
+          "env": {
+            "a": 0.002,
+            "d": 0.04,
+            "r": 0.01
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 1800,
+            "q": 2
+          }
+        },
+        {
+          "type": "murmur",
+          "breath": 0.3,
+          "highpassHz": 450,
+          "lowpassHz": 2600,
+          "delay": 0.1,
+          "syllables": 3,
+          "syllable": [
+            0.11,
+            0.15
+          ],
+          "gap": [
+            0.02,
+            0.04
+          ],
+          "pitch": [
+            118,
+            124
+          ],
+          "contour": 1.08,
+          "gain": 0.42
+        },
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.03,
+          "delay": 0.6,
+          "env": {
+            "a": 0.01,
+            "d": 0.55,
+            "r": 0.05
+          },
+          "filter": [
+            {
+              "type": "bandpass",
+              "freq": 2200,
+              "q": 1
+            },
+            {
+              "type": "highpass",
+              "freq": 600
+            }
+          ],
+          "am": {
+            "rate": [
+              24,
+              34
+            ],
+            "depth": 0.7
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "square",
+          "freq": 1800,
+          "gain": 0.035,
+          "delay": 1.55,
+          "env": {
+            "a": 0.002,
+            "d": 0.04,
+            "r": 0.01
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 1800,
+            "q": 2
+          }
+        },
+        {
+          "type": "murmur",
+          "breath": 0.3,
+          "highpassHz": 450,
+          "lowpassHz": 2600,
+          "delay": 1.65,
+          "syllables": 3,
+          "syllable": [
+            0.12,
+            0.16
+          ],
+          "gap": [
+            0.03,
+            0.05
+          ],
+          "pitch": [
+            124,
+            132
+          ],
+          "contour": 1.15,
+          "gain": 0.46
+        },
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.026,
+          "delay": 2.15,
+          "env": {
+            "a": 0.01,
+            "d": 0.6,
+            "r": 0.05
+          },
+          "filter": [
+            {
+              "type": "bandpass",
+              "freq": 2200,
+              "q": 1
+            },
+            {
+              "type": "highpass",
+              "freq": 600
+            }
+          ],
+          "am": {
+            "rate": [
+              24,
+              34
+            ],
+            "depth": 0.7
+          }
+        }
+      ]
+    },
+    "bark.door": {
+      "category": "bark",
+      "seed": 156,
+      "description": "A guard sees a door left open: a tongue click and a low suspicious two-syllable mutter, wordless.",
+      "caption": "[mutters at the open door]",
+      "gain": 0.85,
+      "cooldown": 2.5,
+      "maxVoices": 2,
+      "pitchSemis": [
+        -0.5,
+        0.5
+      ],
+      "layers": [
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.12,
+          "env": {
+            "a": 0.001,
+            "d": 0.012,
+            "r": 0.004
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 2800,
+            "q": 4
+          }
+        },
+        {
+          "type": "murmur",
+          "delay": 0.12,
+          "syllables": 2,
+          "syllable": [
+            0.13,
+            0.18
+          ],
+          "gap": [
+            0.04,
+            0.07
+          ],
+          "pitch": [
+            104,
+            112
+          ],
+          "contour": 0.9,
+          "breath": 0.4,
+          "gain": 0.42,
+          "lowpassHz": 1800
+        }
+      ]
+    },
+    "bark.report": {
+      "category": "bark",
+      "seed": 157,
+      "priority": 7,
+      "description": "A woken guard reports: key-up chirp, a hurried run of radio murmur over static, release chirp.",
+      "caption": "[hurried radio report]",
+      "gain": 0.9,
+      "cooldown": 2,
+      "maxVoices": 1,
+      "pitchSemis": [
+        -0.5,
+        0.5
+      ],
+      "layers": [
+        {
+          "type": "osc",
+          "wave": "square",
+          "freq": 1800,
+          "gain": 0.035,
+          "delay": 0,
+          "env": {
+            "a": 0.002,
+            "d": 0.04,
+            "r": 0.01
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 1800,
+            "q": 2
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.025,
+          "delay": 0.04,
+          "env": {
+            "a": 0.01,
+            "d": 1,
+            "r": 0.05
+          },
+          "filter": [
+            {
+              "type": "bandpass",
+              "freq": 2200,
+              "q": 1
+            },
+            {
+              "type": "highpass",
+              "freq": 600
+            }
+          ],
+          "am": {
+            "rate": [
+              24,
+              34
+            ],
+            "depth": 0.7
+          }
+        },
+        {
+          "type": "murmur",
+          "breath": 0.25,
+          "highpassHz": 450,
+          "lowpassHz": 2600,
+          "delay": 0.1,
+          "syllables": [
+            6,
+            7
+          ],
+          "syllable": [
+            0.07,
+            0.1
+          ],
+          "gap": [
+            0.01,
+            0.025
+          ],
+          "pitch": [
+            132,
+            142
+          ],
+          "contour": 1.04,
+          "gain": 0.48
+        },
+        {
+          "type": "osc",
+          "wave": "square",
+          "freq": 1500,
+          "gain": 0.035,
+          "delay": 1.05,
+          "env": {
+            "a": 0.002,
+            "d": 0.04,
+            "r": 0.01
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 1500,
+            "q": 2
+          }
+        }
+      ]
+    },
+    "bark.report.civ": {
+      "category": "bark",
+      "seed": 158,
+      "description": "A civilian reports to a guard: a breathless, hurried murmur, wordless.",
+      "caption": "[hurried, breathless report]",
+      "gain": 0.85,
+      "cooldown": 2,
+      "maxVoices": 1,
+      "pitchSemis": [
+        -0.5,
+        0.5
+      ],
+      "layers": [
+        {
+          "type": "murmur",
+          "syllables": [
+            5,
+            6
+          ],
+          "syllable": [
+            0.08,
+            0.11
+          ],
+          "gap": [
+            0.01,
+            0.03
+          ],
+          "pitch": [
+            150,
+            162
+          ],
+          "contour": 1.05,
+          "breath": 0.55,
+          "gain": 0.44,
+          "lowpassHz": 2300
+        }
+      ]
+    },
+    "bark.alarm": {
+      "category": "bark",
+      "seed": 159,
+      "priority": 7,
+      "description": "A guard raises the alarm: radio key-up and a loud, urgent two-syllable shout, wordless.",
+      "caption": "[shouts the alarm]",
+      "gain": 1,
+      "cooldown": 2,
+      "maxVoices": 1,
+      "pitchSemis": [
+        -0.5,
+        0.5
+      ],
+      "layers": [
+        {
+          "type": "osc",
+          "wave": "square",
+          "freq": 1800,
+          "gain": 0.035,
+          "delay": 0,
+          "env": {
+            "a": 0.002,
+            "d": 0.04,
+            "r": 0.01
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 1800,
+            "q": 2
+          }
+        },
+        {
+          "type": "murmur",
+          "delay": 0.08,
+          "syllables": 2,
+          "syllable": [
+            0.16,
+            0.22
+          ],
+          "gap": [
+            0.02,
+            0.04
+          ],
+          "pitch": [
+            168,
+            180
+          ],
+          "contour": 0.9,
+          "breath": 0.15,
+          "gain": 0.85,
+          "lowpassHz": 3300
+        }
+      ]
+    },
+    "door.peek": {
+      "category": "foley",
+      "seed": 160,
+      "description": "Peeking past a door edge: a soft, slow hinge creak and a faint brush of air.",
+      "caption": "[door edge creaks]",
+      "gain": 0.6,
+      "cooldown": 0.8,
+      "maxVoices": 1,
+      "layers": [
+        {
+          "type": "osc",
+          "wave": "sawtooth",
+          "freq": [
+            300,
+            340
+          ],
+          "freqEnd": [
+            400,
+            440
+          ],
+          "gain": 0.035,
+          "env": {
+            "a": 0.05,
+            "d": 0.3,
+            "r": 0.06
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 900,
+            "q": 5
+          },
+          "am": {
+            "rate": [
+              16,
+              22
+            ],
+            "depth": 0.6
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.05,
+          "delay": 0.05,
+          "env": {
+            "a": 0.08,
+            "d": 0.25,
+            "r": 0.08
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 1200
+          }
+        }
+      ]
+    },
+    "mission.start": {
+      "category": "ui",
+      "seed": 161,
+      "description": "Level start: one clock tick, then a soft low open fifth that settles into the night bed.",
+      "gain": 0.7,
+      "cooldown": 2,
+      "layers": [
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.1,
+          "env": {
+            "a": 0.001,
+            "d": 0.02,
+            "r": 0.005
+          },
+          "filter": {
+            "type": "highpass",
+            "freq": 3500
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 146.83,
+          "gain": 0.16,
+          "delay": 0.12,
+          "env": {
+            "a": 0.12,
+            "d": 1.3,
+            "r": 0.3
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 220,
+          "gain": 0.1,
+          "delay": 0.12,
+          "env": {
+            "a": 0.16,
+            "d": 1.2,
+            "r": 0.3
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "triangle",
+          "freq": 587.33,
+          "gain": 0.03,
+          "delay": 0.3,
+          "env": {
+            "a": 0.02,
+            "d": 0.9,
+            "r": 0.2
           }
         }
       ]
@@ -7207,7 +8219,7 @@
     {
       "semis": 5,
       "formant": 1.13,
-      "rate": 1.0
+      "rate": 1
     },
     {
       "semis": -1,
@@ -7274,6 +8286,108 @@
     },
     "menu": {
       "music": "menu.night"
+    }
+  },
+  "barkTiers": {
+    "note": "Barks under the facility alarm (alarm_level): tenser and faster. Semitones added, rate, formant and gain multiplied.",
+    "calm": {
+      "semis": 0,
+      "rate": 1
+    },
+    "alert": {
+      "semis": 1.5,
+      "rate": 1.15,
+      "formant": 1.03,
+      "gain": 1.12
+    },
+    "lockdown": {
+      "semis": 3,
+      "rate": 1.3,
+      "formant": 1.06,
+      "gain": 1.25
+    }
+  },
+  "characterVoices": {
+    "note": "Named characters (content/story/characters) keep one voice in every level, from their bio; co-cast characters sit at least 4 semitones apart. Generic NPCs use voiceProfiles.",
+    "g-kestle": {
+      "semis": -5,
+      "formant": 0.89,
+      "rate": 0.85
+    },
+    "g-brannock": {
+      "semis": 0,
+      "formant": 0.98,
+      "rate": 0.9
+    },
+    "g-marrow": {
+      "semis": -6,
+      "formant": 0.87,
+      "rate": 0.8
+    },
+    "g-pike": {
+      "semis": 5,
+      "formant": 1.12,
+      "rate": 1.35
+    },
+    "g-lowell": {
+      "semis": 4,
+      "formant": 1.1,
+      "rate": 1.25
+    },
+    "g-sable": {
+      "semis": -2,
+      "formant": 0.94,
+      "rate": 1.08
+    },
+    "g-teague": {
+      "semis": -6,
+      "formant": 0.9,
+      "rate": 0.78
+    },
+    "g-ashby": {
+      "semis": 1,
+      "formant": 1.02,
+      "rate": 1
+    },
+    "g-corwin": {
+      "semis": -4,
+      "formant": 0.88,
+      "rate": 0.85
+    },
+    "g-vane": {
+      "semis": -3,
+      "formant": 0.92,
+      "rate": 1.08
+    },
+    "cap-rudd": {
+      "semis": 0,
+      "formant": 0.96,
+      "rate": 0.92
+    },
+    "op-merrin": {
+      "semis": 6,
+      "formant": 1.14,
+      "rate": 1.3
+    },
+    "civ-noor": {
+      "semis": 7,
+      "formant": 1.16,
+      "rate": 1.1
+    },
+    "civ-mags": {
+      "semis": 6,
+      "formant": 1.15,
+      "rate": 0.95
+    },
+    "civ-bell": {
+      "semis": 4,
+      "formant": 1.1,
+      "rate": 0.88
+    },
+    "civ-quill": {
+      "semis": 8,
+      "formant": 1.18,
+      "rate": 1.05
     }
   }
 }

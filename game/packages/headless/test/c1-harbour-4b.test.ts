@@ -2,6 +2,8 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { loadDemoData } from "../src/profile.ts";
 import { startDemo } from "../src/demo.ts";
+import { loadLevel } from "../src/level-files.ts";
+import { wireLevel } from "../src/level.ts";
 import { runScript, type PlayStep } from "../src/play.ts";
 import { PROLOGUE_WALKTHROUGH } from "../src/walkthrough.ts";
 import { Transform } from "@llmstealth/gameplay-base";
@@ -18,9 +20,15 @@ const design = json("../../../tools/maps/harbour-4b.design.json") as {
 const data = loadDemoData();
 if (!data.ok) throw new Error(data.errors.join("\n"));
 
+const level = loadLevel("harbour-4", "harbour-4b");
+if (!level.ok) throw new Error(level.errors.join("\n"));
+
 function play(script: readonly RouteStep[]) {
   const r = startDemo(data.ok ? data.data : (undefined as never), map());
   if (!r.ok) throw new Error(r.errors.join("\n"));
+  // The sidecar's wiring (Kestle props the side door) as the web demo applies it.
+  const errs = wireLevel(r.demo.session, { ...(level.ok ? level.level : (undefined as never)), map: map() });
+  if (errs.length) throw new Error(errs.join("\n"));
   const result = runRoute(r.demo.session, script, (s, st) => runScript(s, st), { Transform } as never);
   return { s: r.demo.session, mission: r.demo.mission, result };
 }

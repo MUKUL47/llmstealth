@@ -6,6 +6,7 @@ export interface RunStats {
   completed: number;
   ticks: number;
   spots: number;
+  witnessed: number;
   alarms: number;
   kills: number;
   civiliansHarmed: number;
@@ -29,7 +30,8 @@ export interface Cond {
 export type ScoringRule =
   | { id: string; kind: "flat"; when: Cond[]; points: number }
   | { id: string; kind: "perUnit"; stat: string; points: number; capUnits?: number }
-  | { id: string; kind: "timeLinear"; max: number; zeroAtParMultiple: number };
+  // `when`: the time row pays only on runs that meet it (critic round 3 L3-10: unspotted runs only).
+  | { id: string; kind: "timeLinear"; max: number; zeroAtParMultiple: number; when?: Cond[] };
 
 // The shape of content/design/scoring.json; the host passes the parsed file.
 export interface ScoringConfig {
@@ -37,6 +39,7 @@ export interface ScoringConfig {
   stats: Record<string, string>;
   rules: ScoringRule[];
   totals: { floorAtZero: boolean; difficultyPermille: Record<Difficulty, number> };
+  par?: { showAfterFirstClear?: boolean };
   stars: { finish: { when: Cond[] }; kinds: Record<string, { when: Cond[] }> };
 }
 
@@ -85,7 +88,7 @@ export function scoreRun(cfg: ScoringConfig, s: RunStats, difficulty: Difficulty
     let pts = 0;
     if (r.kind === "flat") pts = testConds(cfg, r.when, s) ? r.points : 0;
     else if (r.kind === "perUnit") pts = Math.min(stat(s, r.stat), r.capUnits ?? Number.MAX_SAFE_INTEGER) * r.points;
-    else if (r.kind === "timeLinear" && s.completed && parTimeSeconds !== null && parTimeSeconds > 0) {
+    else if (r.kind === "timeLinear" && s.completed && parTimeSeconds !== null && parTimeSeconds > 0 && testConds(cfg, r.when ?? [], s)) {
       const par = parTimeSeconds * cfg.tickRate;
       const z = r.zeroAtParMultiple;
       pts = Math.max(0, Math.min(r.max, Math.floor((r.max * (z * par - s.ticks)) / (par * (z - 1)))));
@@ -105,4 +108,9 @@ export function evaluateStars(cfg: ScoringConfig, stars: readonly StarDef[], s: 
     out.push({ id: st.id, kind: st.kind, met: kind !== undefined && testConds(cfg, kind.when, s, st.params) });
   }
   return out;
+}
+
+// Par is shown only once the level has been cleared, so a first run is about learning the level (critic round 3 LI-14).
+export function parShown(cfg: Pick<ScoringConfig, "par">, clearedBefore: boolean): boolean {
+  return !cfg.par?.showAfterFirstClear || clearedBefore;
 }

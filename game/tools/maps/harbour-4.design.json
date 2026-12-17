@@ -2,12 +2,17 @@
  "schemaVersion": 1,
  "level": "harbour-4",
  "map": "../../maps/harbour-4.json",
- "about": "Design notes for the prologue. The level itself loads from content/story/missions/harbour-4.json (a full mission file), so this sidecar is documentation and test data only: routes, counters and the round-1 changes.",
+ "about": "The pre-round-2 prologue layout, kept as the extra harbour-4-classic (the prologue now plays harbour-4b). Loads from content/story/missions/harbour-4.json; this sidecar is documentation and test data: routes with scripts (route-slack), counters, changes.",
  "changes": [
   "2026-12-17 F1: spawn moved from the corridor's west end (the patrol's turnaround) to the open plan's dark south-west pocket at (1,7), beside cabinet-open-plan. Idle at spawn is safe for 120 s on seeds 1-8.",
   "2026-12-17 peek teach (owner): door-open-plan-w starts shut with the corridor guard's turnaround right behind it, the first door the player meets.",
   "2026-12-17 F12: the desk guard sweeps on route r-kestle (west 4 s, south 2 s, west 4 s, north 2 s, all seeded jitter); the corridor patrol ends at (16,9) facing north at the manager door instead of walking up to it; Noor faces her laptop (east).",
-  "2026-12-17 F28: door-manager-side starts ajar: the signalled risky route, 2 tiles past the desk guard's back."
+  "2026-12-17 F28: door-manager-side starts ajar: the signalled risky route, 2 tiles past the desk guard's back.",
+  "2026-12-17 critic round 2 L14: corridor guard's west pause 32 -> 48.",
+  "2026-12-17 L7: a 2-tile glass pane on the open plan's south wall at (6-7,9) is a vantage over the corridor; the golden path watches from there before the east door. (The east door stays open: world-rules tests use it as the open door.)",
+  "2026-12-17 L8 + L6: Kestle's post moved 2 tiles west to (11,4) (spawn tile unchanged); his loop looks west, north at (12,4) over the side-door approach, then walks to (8,4) and looks north up the keycard gap. The side-door route is scripted and wins 20/20 under slack.",
+  "2026-12-17 note-kettle (6,11) and the kettle errand: Kestle's route carries errand {at (6,12), everyTicks 1800, stayTicks 400, face 270}: about every 90 s (jittered) he walks to the break-room kettle, stays about 20 s, and picks his sweep up again (replaces the six unrolled sweeps).",
+  "2026-12-17 U34: chairs solid.active false; the north lane is walkable, so the keycard is taken from the lane."
  ],
  "objective": {
   "entity": "stub-book",
@@ -26,8 +31,8 @@
    "needs": [
     "key.manager"
    ],
-   "summary": "The demo walkthrough (HARBOUR4_DEMO_WALKTHROUGH): crouch the open plan, keycard, coin into the far corner, wait by the east door for the corridor guard to walk west, manager door, book, wait in the dark office, fire stair.",
-   "slack": "east-door wait wins 60-120+ ticks",
+   "summary": "The demo walkthrough (HARBOUR4_DEMO_WALKTHROUGH): lane to the keycard, coin into the far corner for Kestle, back down the west wall, watch the corridor through the glass until Brannock has walked west, manager door, book, dark office wait, fire stair.",
+   "slack": "route-slack test: every variant at least 17/20 (2026-12-17)",
    "script": [
     {
      "go": [
@@ -238,9 +243,9 @@
    "to": "objective",
    "entry": "door-manager-side",
    "needs": [],
-   "summary": "No keycard: past the desk guard's back through the ajar side door while he looks west, book, then out the same way or with the card. Signalled by the ajar door and a found-note line (asked of story).",
+   "summary": "Lane to the keycard, on east along the lane to the side door behind Kestle's back, book, dark office wait, out by the manager door and the fire stair.",
    "counters": {
-    "guard-post": "his north glance is 2 s in 12 s; a coin pulls him off the post"
+    "guard-post": "he looks north over the approach only 2 s per 10 s loop, and is away at the kettle about every 90 s"
    },
    "script": [
     {
@@ -377,7 +382,8 @@
     {
      "use": "exit-stair"
     }
-   ]
+   ],
+   "slack": "route-slack test: every variant at least 17/20 (2026-12-17)"
   },
   {
    "id": "route-south-loop",
@@ -394,11 +400,12 @@
   {
    "id": "guard-post",
    "name": "Kestle",
-   "covers": "open-plan aisle and the side door",
+   "covers": "the open-plan aisle, the side-door approach, the keycard gap, the side door",
    "counters": [
     "sweep timing",
     "coin",
-    "cover behind the pod partitions"
+    "pod partitions",
+    "the kettle errand"
    ]
   },
   {
@@ -426,9 +433,22 @@
  "soak": {
   "date": "2026-12-17",
   "runs": 40,
-  "ghost": 65.0,
-  "normal": 47.5,
-  "reckless": 0.0,
-  "before": "ghost 50%, normal 80% (25 s), reckless 0% on 10 runs"
+  "ghost": 60.0,
+  "normal": 67.5,
+  "reckless": 15.0,
+  "before": "ghost 65.0, normal 47.5, reckless 0.0",
+  "note": "normal and reckless too easy: walk-through chairs (U34) opened the north lane, a fast line to the side door. This map is an extra now; not retuned further."
+ },
+ "purposeById": {
+  "note-kettle": [
+   "info: Kestle's kettle run, the side door's timing window"
+  ],
+  "guard-post": [
+   "threat: sweeps the aisle, the side-door approach and the keycard gap; kettle run about every 90 s"
+  ]
+ },
+ "par": {
+  "seconds": 106,
+  "note": "median ghost win 88 s x 1.2 (soak 2026-12-17); extra only, the mission par stays the prologue's"
  }
 }

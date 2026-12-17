@@ -1,5 +1,5 @@
 import { matches, pickRule, resolveKey } from "./mapping.js";
-import { FLAT, reachRadii, spatialize, wallCost, type Spatial } from "./spatial.js";
+import { FLAT, dbToGain, reachRadii, spatialize, wallCost, type Spatial } from "./spatial.js";
 import type { AudioListener, Category, Gait, GuardSteps, Point, Rule, SoundDef, SoundsData, Stage, VoiceProfile } from "./types.js";
 import { VoiceGate, recipeLength } from "./voices.js";
 import { mulberry32 } from "./synth.js";
@@ -27,6 +27,8 @@ export interface PlayRequest {
   delay?: number;
   // Guard boots get the presence layers of footsteps.guards.
   guard?: boolean;
+  // A guard step heard through a wall: it also gets footsteps.guards.walled.layers.
+  walled?: boolean;
   // Murmur fitted to the bubble line: one syllable per word, at most maxSec long.
   words?: number;
   maxSec?: number;
@@ -70,7 +72,19 @@ export interface SoundCaption {
   entity?: number;
 }
 
+// A bark from an event other than a state change or chatter (those carry the story's own lines): the host shows it
+// as a bubble, so every murmur heard has its text.
+export interface BarkCue {
+  text: string;
+  sound: string;
+  entity: number;
+  event: string;
+}
+
 export const REACH_RAYS = 32;
+
+const CALM_STAGES = new Set(["unaware", "curious"]);
+const HUNTING = new Set(["investigate", "search", "chase", "detain"]);
 
 const GAITS: Gait[] = ["sneak", "walk", "run"];
 // Fallback voice height per entity when the content has no voice profiles.
@@ -91,6 +105,8 @@ export interface AudioBackend {
   // Caught: music fades out and the ambience is held down until the next run.
   caughtMix?(on: boolean): void;
   setPaused?(on: boolean): void;
+  // The listen stance: the room dips (the guards' own sounds are raised by the director).
+  listen?(on: boolean): void;
 }
 
 export interface AudioEvent {
@@ -141,6 +157,21 @@ export class AudioDirector {
   private crouch: { x: number; y: number; acc: number } | undefined;
   private paused = false;
   private rng = mulberry32(9157);
+  // Last detection stage per observer, from `stage` events: a startle is for a guard that was calm.
+  private npcStage = new Map<number, string>();
+  private barkAt = new Map<number, { at: number; sound: string; prio: number; voice: number }>();
+  // When each observer last left unaware/curious, for the startle window.
+  private leftCalmAt = new Map<number, number>();
+  // Behaviour state per NPC (patrol, investigate, chase...), for the relief note.
+  private npcBehav = new Map<number, string>();
+  private lastSting: { rank: number; voice: number; end: number } | undefined;
+  private variantLast = new Map<string, string>();
+  private still: { x: number; y: number; since: number } | undefined;
+  private listening = false;
+  private approachOn = false;
+  private approachAt = -Infinity;
+  private approachSeen = new Map<number, { d: number; t: number; closing: number }>();
+  onBark: ((b: BarkCue) => void) | undefined;
   onCue: ((c: HeardCue) => void) | undefined;
   onCaption: ((c: SoundCaption) => void) | undefined;
 
@@ -175,7 +206,17 @@ export class AudioDirector {
   handle(e: AudioEvent): Outcome {
     const now = this.clock();
     const p = (e.payload ?? {}) as Record<string, unknown>;
-    const ctx = { playerId: this.listener.playerId?.(), assetOf: this.listener.assetOf?.bind(this.listener) };
+    const who = typeof p.observer === "number" ? p.observer : typeof p.npc === "number" ? p.npc : undefined;
+    const before = e.type === "stage" ? String(p.from) : who === undefined ? "unaware" : (this.npcStage.get(who) ?? "unaware");
+    const startleWin = this.data.rules.barks?.startleWindowSec ?? 0;
+    const calm = who === undefined || CALM_STAGES.has(before) || now - (this.leftCalmAt.get(who) ?? -Infinity) <= startleWin;
+    if (e.type === "stage" && typeof who === "number" && typeof p.to === "string") {
+      if (CALM_STAGES.has(String(p.from)) && !CALM_STAGES.has(p.to)) this.leftCalmAt.set(who, now);
+      this.npcStage.set(who, p.to);
+    }
+    if (e.type === "state" && typeof p.npc === "number" && typeof p.to === "string") this.npcBehav.set(p.npc, p.to);
+    const allCalm = ![...this.npcBehav.values()].some((st) => HUNTING.has(st));
+    const ctx = { playerId: this.listener.playerId?.(), assetOf: this.listener.assetOf?.bind(this.listener), hidden: this.hidden, calm, allCalm };
 
     this.learnNpcs(p, ctx.playerId);
     if (e.type === "hid" && p.actor === ctx.playerId) this.hidden = true;
@@ -208,13 +249,14 @@ export class AudioDirector {
       this.backend.music("stop");
     }
     if (rule.ring) return this.ringOnly(p, e.type);
+    for (const a of rule.also ?? []) if ((a.play || a.variants?.length) && pickRule([a], p, ctx)) this.playCue(a, p, now, e.type);
 
     let gated = false;
     if (rule.stage) gated = !this.stingerAllowed(rule.stage, now);
     // A guard eyeing a thrown coin or another NPC is not a threat to the player, so it does not raise the music.
     const atPlayer = p.target === undefined || ctx.playerId === undefined || p.target === ctx.playerId;
     if (rule.stage && atPlayer) this.holdStage(rule.stage, now);
-    if (!rule.play) return "silent";
+    if (!rule.play && !rule.variants?.length) return "silent";
     if (gated) return "stinger-gated";
     if (rule.unlessRecent && rule.unlessRecent.sounds.some((s) => now - (this.lastPlayed.get(s)?.at ?? -Infinity) < rule.unlessRecent!.sec)) return "silent";
     return this.playCue(rule, p, now, e.type);
@@ -233,9 +275,13 @@ export class AudioDirector {
   private stingerAllowed(stage: Stage, now: number): boolean {
     const R = this.data.rules.stingers;
     if (stage === "caught") return true;
-    if (R.highestOnly && STAGE_RANK[stage] < this.heldRank(now)) return false;
-    if (now - this.lastStinger < R.minGapSec) return false;
     const same = this.lastStingerByStage.get(stage);
+    if (R.neverGate?.includes(stage)) return same === undefined || now - same >= (R.dedupeSec ?? 0.25);
+    const rank = STAGE_RANK[stage];
+    if (R.highestOnly && rank < this.heldRank(now)) return false;
+    // Each step up the ladder is heard: the gap only holds back a repeat or a step down.
+    const higher = this.lastSting !== undefined && rank > this.lastSting.rank;
+    if (!higher && now - this.lastStinger < R.minGapSec) return false;
     if (same !== undefined && now - same < R.noRepeatSameStageSec) return false;
     return true;
   }
@@ -305,14 +351,23 @@ export class AudioDirector {
 
   // Index of an NPC among the level's NPCs picks its voice, so voices in one level are spread, not hashed together.
   voiceOf(entity: number): VoiceProfile {
+    const id = this.listener.characterOf?.(entity);
+    const own = id ? this.data.characterVoices?.[id] : undefined;
+    if (own) return own;
     const V = this.data.voiceProfiles;
     if (!V?.length) return { semis: voiceSemis(entity), formant: 1, rate: 1 };
     const ids = [...new Set([...(this.listener.npcs?.() ?? []), ...this.knownNpcs, entity])].sort((a, b) => a - b);
     return V[ids.indexOf(entity) % V.length]!;
   }
 
-  private caption(sound: string, def: SoundDef, key: string, now: number, pos: Point | undefined, entity: number | undefined, text = def.caption): void {
+  // How loud a play reaches the player, for captions: a heavy wall filter takes away most of what makes it readable.
+  private heardGain(gain: number, lowpassHz: number | undefined): number {
+    return gain * (lowpassHz !== undefined && lowpassHz < 1000 ? 0.5 : 1);
+  }
+
+  private caption(sound: string, def: SoundDef, key: string, now: number, pos: Point | undefined, entity: number | undefined, text = def.caption, heard = 1): void {
     if (!this.onCaption || !text || def.category === "bark") return;
+    if (heard < (this.data.captions?.minGain ?? 0)) return;
     const cd = def.captionCooldown ?? 0;
     if (cd > 0 && now - (this.captionAt.get(key) ?? -Infinity) < cd) return;
     this.captionAt.set(key, now);
@@ -322,25 +377,55 @@ export class AudioDirector {
     this.onCaption(c);
   }
 
+  private pickVariant(rule: Rule): Rule {
+    const v = rule.variants!;
+    const key = v.join("|");
+    const last = this.variantLast.get(key);
+    const pool = v.length > 1 ? v.filter((x) => x !== last) : v;
+    const play = pool[Math.floor(this.rng() * pool.length) % pool.length]!;
+    this.variantLast.set(key, play);
+    return { ...rule, play };
+  }
+
+  private boost(): number {
+    return this.listening && this.data.listen ? dbToGain(this.data.listen.boostDb) : 1;
+  }
+
   private playCue(rule: Rule, p: Record<string, unknown>, now: number, type = ""): Outcome {
+    if (rule.variants?.length) rule = this.pickVariant(rule);
     const def = this.data.sounds[rule.play!];
     if (!def) return "no-sound";
     const pos = this.positionFor(rule, p);
     const cost = pos ? this.costAt(pos, p.muffled === true) : 0;
     const sp = this.spatialFor(def, pos, cost);
-    const gain = sp.gain * (rule.volume ?? 1);
-    if (gain <= 0.001) return "silent";
     const ent = rule.at && rule.at !== "xy" && rule.at !== "none" ? p[rule.at] : undefined;
+    const npcVoice = def.category === "bark" && typeof ent === "number" && ent !== this.listener.playerId?.();
+    const gain = sp.gain * (rule.volume ?? 1) * (npcVoice ? this.boost() : 1);
+    if (gain <= 0.001) return "silent";
     let delay = rule.delay ?? 0;
     if (rule.after) delay = Math.max(delay, (this.lastPlayed.get(rule.after)?.end ?? 0) - now);
     let words: number | undefined;
     const fit = this.data.murmurFit;
-    if (def.category === "bark" && fit) {
+    if (def.category === "bark" && fit && !def.thought) {
       const line = typeof p.line === "string" ? p.line : typeof ent === "number" ? this.listener.lineFor?.(ent, { type, payload: p }) : undefined;
       // "Kestle: Shadow moved." speaks the words after the name.
       if (line) words = line.replace(/^[^:]{1,24}:\s*/, "").split(/\s+/).filter(Boolean).length;
     }
     const length = words && fit ? Math.min(fit.maxSec, words * fit.secPerWord) + 0.1 : recipeLength(def);
+    const B = this.data.rules.barks;
+    const barker = def.category === "bark" && typeof ent === "number" ? ent : undefined;
+    const prio = B?.priorityByEvent?.[type] ?? 2;
+    let cut: number | undefined;
+    if (barker !== undefined && B) {
+      const prev = this.barkAt.get(barker);
+      const wait = prev ? prev.at + B.perGuardGapSec - (now + delay) : 0;
+      if (wait > 0) {
+        // A reaction (the door he just found) cuts his routine line instead of queuing behind it.
+        if (prio > prev!.prio) cut = prev!.voice;
+        else if (prev!.sound === rule.play || wait > B.maxWaitSec) return "cooldown";
+        else delay += wait;
+      }
+    }
     const admit = this.gate.admit({
       sound: rule.play!,
       now,
@@ -350,7 +435,15 @@ export class AudioDirector {
       priority: rule.priority ?? def.priority ?? CATEGORY_PRIORITY[def.category] ?? 5,
     });
     if (!admit.ok) return admit.why;
+    if (cut !== undefined) this.backend.stop(cut);
+    if (barker !== undefined) this.barkAt.set(barker, { at: now + delay, sound: rule.play!, prio, voice: admit.voice.id });
     for (const id of admit.steal) this.backend.stop(id);
+    if (rule.stage && rule.stage !== "caught") {
+      const rank = STAGE_RANK[rule.stage];
+      // A step up cuts the lower sting still ringing, so the two never smear together.
+      if (this.lastSting && rank > this.lastSting.rank && now < this.lastSting.end) this.backend.stop(this.lastSting.voice);
+      this.lastSting = { rank, voice: admit.voice.id, end: now + delay + length };
+    }
     if (rule.stage) {
       this.lastStinger = now;
       this.lastStingerByStage.set(rule.stage, now);
@@ -373,9 +466,11 @@ export class AudioDirector {
       // Only the player's steps reach a rule (guard steps go through guardStep), and they sit under the guards'.
       req.bus = "self";
     }
-    if (def.category === "bark" && typeof ent === "number") {
-      const v = this.voiceOf(ent);
-      Object.assign(req, { pitchSemis: v.semis, formant: v.formant, rate: v.rate });
+    if (barker !== undefined) {
+      const v = this.voiceOf(barker);
+      const tier = this.data.barkTiers?.[this.alarm];
+      Object.assign(req, { pitchSemis: v.semis + (tier?.semis ?? 0), formant: v.formant * (tier?.formant ?? 1), rate: v.rate * (tier?.rate ?? 1) });
+      req.gain *= tier?.gain ?? 1;
     }
     if (words && fit) Object.assign(req, { words, maxSec: fit.maxSec });
     this.backend.play(req);
@@ -386,7 +481,8 @@ export class AudioDirector {
       if (me && Math.hypot(pos.x - me.x, pos.y - me.y) / T < 10) this.backend.duck("ambience", -3, Math.min(2.5, length));
     }
     const mine = p.actor !== undefined && p.actor === this.listener.playerId?.();
-    if ((!mine || rule.captionOwn) && !rule.footstep) this.caption(rule.play!, def, `${rule.play}:${typeof ent === "number" ? ent : ""}`, now, pos, typeof ent === "number" ? ent : undefined);
+    if (barker !== undefined && def.caption && type !== "state" && type !== "chatter") this.onBark?.({ text: def.caption, sound: rule.play!, entity: barker, event: type });
+    if ((!mine || rule.captionOwn) && !rule.footstep) this.caption(rule.play!, def, `${rule.play}:${typeof ent === "number" ? ent : ""}`, now, pos, typeof ent === "number" ? ent : undefined, def.caption, pos ? this.heardGain(gain, sp.lowpassHz) : 1);
     if (pos) {
       const units = this.hearUnits(p, rule);
       const cue: HeardCue = {
@@ -478,7 +574,7 @@ export class AudioDirector {
     const cost = this.costAt(pos);
     const sp = spatialize(pos, listener, { ...S, maxTiles: G.maxTiles }, cost);
     const surfaceGain = F.surfaceGain[gait] ?? 1;
-    const gain = sp.gain * G.gain;
+    const gain = sp.gain * G.gain * this.boost();
     if (gain <= 0.001) return "silent";
     const now = this.clock();
     // Gate key per guard: each guard has its own small voice budget and can never take the player's step voices.
@@ -510,13 +606,17 @@ export class AudioDirector {
     if (sp.lowpassHz) req.lowpassHz = sp.lowpassHz;
     if (sp.shelfDb) req.shelfDb = sp.shelfDb;
     if (sp.rel) req.rel = sp.rel;
+    const walled = sp.lowpassHz !== undefined && !!G.walled && cost <= G.walled.maxCost;
+    if (walled) req.walled = true;
     this.backend.play(req);
-    // A step nearby pulls the room bed and the player's own steps down a little, so it reads over both.
-    if (G.duckAmbienceDb && distTiles <= (G.duckTiles ?? 6)) {
-      this.backend.duck("ambience", G.duckAmbienceDb, 0.25);
+    // A step nearby pulls the room bed and the player's own steps down a little, so it reads over both; a step
+    // through a wall has less to read with, so the bed gives way more.
+    const duckDb = walled ? G.walled!.duckAmbienceDb : G.duckAmbienceDb;
+    if (duckDb && distTiles <= (G.duckTiles ?? 6)) {
+      this.backend.duck("ambience", duckDb, 0.25);
       this.backend.duck("self", -3, 0.15);
     }
-    this.caption(sound, { ...def, captionCooldown: 4 }, `guard-step:${npc}`, now, pos, npc, (G as { caption?: string }).caption);
+    this.caption(sound, { ...def, captionCooldown: 4 }, `guard-step:${npc}`, now, pos, npc, (G as { caption?: string }).caption, this.heardGain(gain, sp.lowpassHz));
     const cue: HeardCue = { sound, category: def.category, x: pos.x, y: pos.y, reachTiles: G.maxTiles * surfaceGain, hearTiles, muffled: sp.lowpassHz !== undefined, entity: npc, actor: npc, source: `footstep.${gait}` };
     this.onCue?.(cue);
     return "played";
@@ -555,14 +655,14 @@ export class AudioDirector {
       if (!admit.ok) continue;
       for (const v of admit.steal) this.backend.stop(v);
       const kind = this.listener.zoneKindAt?.(pos);
-      const req: PlayRequest = { voice: admit.voice.id, sound, def, gain: sp.gain * I.gain, pan: sp.pan, echoSend: (kind ? (this.data.rooms[kind] as { echoSend?: number } | undefined)?.echoSend : 0) ?? 0 };
+      const req: PlayRequest = { voice: admit.voice.id, sound, def, gain: sp.gain * I.gain * this.boost(), pan: sp.pan, echoSend: (kind ? (this.data.rooms[kind] as { echoSend?: number } | undefined)?.echoSend : 0) ?? 0 };
       if (kind) req.room = kind;
       if (sp.lowpassHz) req.lowpassHz = sp.lowpassHz;
       if (sp.shelfDb) req.shelfDb = sp.shelfDb;
       if (sp.rel) req.rel = sp.rel;
       if (def.category === "bark") req.pitchSemis = this.voiceOf(id).semis;
       this.backend.play(req);
-      this.caption(sound, def, `idle:${id}`, now, pos, id);
+      this.caption(sound, def, `idle:${id}`, now, pos, id, def.caption, this.heardGain(req.gain, sp.lowpassHz));
       this.onCue?.({ sound, category: def.category, x: pos.x, y: pos.y, reachTiles: I.maxTiles, hearTiles: 0, muffled: sp.lowpassHz !== undefined, entity: id, actor: id, source: "idle" });
     }
   }
@@ -598,9 +698,65 @@ export class AudioDirector {
     const near = G.heartbeatNearTiles ?? 0.5;
     const k = Math.max(0, Math.min(1, (G.heartbeatTiles - nearest) / (G.heartbeatTiles - near || 1)));
     const [b0, b1] = G.heartbeatBpm ?? [70, 70];
-    if (now - this.lastHeartbeat < 60 / (b0 + (b1 - b0) * k)) return;
+    const beat = 60 / (b0 + (b1 - b0) * k);
+    if (now - this.lastHeartbeat < beat) return;
     this.lastHeartbeat = now;
+    // The room and the score thin out as he closes, leaving his steps and the heart.
+    const D = G.heartbeatDuck;
+    if (D && k > 0) {
+      this.backend.duck("ambience", D.ambienceDb * k, beat + 0.15);
+      this.backend.duck("music", D.musicDb * k, beat + 0.15);
+    }
     this.playCue({ play: "heart.beat", at: "none", volume: 10 ** (((G.heartbeatBoostDb ?? 0) * k) / 20) }, {}, now);
+  }
+
+  setApproachCue(on: boolean): void {
+    this.approachOn = on;
+  }
+
+  get isListening(): boolean {
+    return this.listening;
+  }
+
+  // Standing still for a moment is listening: the room dips and the guards come up. Read from the player's position,
+  // so it needs no input of its own.
+  private listenStance(now: number): void {
+    const L = this.data.listen;
+    const me = this.listener.player();
+    if (!L || !me) return;
+    const T = this.data.rules.spatial.unitsPerTile;
+    if (!this.still || Math.hypot(me.x - this.still.x, me.y - this.still.y) > L.moveTiles * T) this.still = { x: me.x, y: me.y, since: now };
+    const on = !this.hidden && !this.caught && now - this.still.since >= L.stillSec;
+    if (on === this.listening) return;
+    this.listening = on;
+    this.backend.listen?.(on);
+  }
+
+  // A guard the player cannot see (walls or a closed door between) walking towards him: a soft two-note, faster as
+  // he nears. Closing speed is measured over ~0.4 s, since positions move in sim ticks.
+  private approachCue(now: number): void {
+    const A = this.data.approach;
+    const me = this.listener.player();
+    if (!this.approachOn || !A || !me || !this.data.sounds[A.sound]) return;
+    const T = this.data.rules.spatial.unitsPerTile;
+    let nearest = Infinity;
+    for (const [id, w] of this.walkers) {
+      const d = Math.hypot(w.x - me.x, w.y - me.y) / T;
+      const seen = this.approachSeen.get(id);
+      if (!seen) {
+        this.approachSeen.set(id, { d, t: now, closing: 0 });
+        continue;
+      }
+      if (now - seen.t >= 0.4) Object.assign(seen, { closing: (seen.d - d) / (now - seen.t), d, t: now });
+      if (d > A.tiles || seen.closing < A.minClosingTilesPerSec) continue;
+      if (this.costAt({ x: w.x, y: w.y }) <= 0) continue;
+      nearest = Math.min(nearest, d);
+    }
+    if (nearest === Infinity) return;
+    const k = Math.max(0, Math.min(1, (A.tiles - nearest) / Math.max(0.01, A.tiles - 1)));
+    if (now - this.approachAt < A.everySec[0] + (A.everySec[1] - A.everySec[0]) * k) return;
+    this.approachAt = now;
+    this.playCue({ play: A.sound, at: "none", volume: 0.55 + 0.45 * k }, {}, now, "approach");
   }
 
   setPaused(on: boolean): void {
@@ -628,6 +784,16 @@ export class AudioDirector {
     this.lastPlayed.clear();
     this.captionAt.clear();
     this.idleAt.clear();
+    this.npcStage.clear();
+    this.barkAt.clear();
+    this.leftCalmAt.clear();
+    this.npcBehav.clear();
+    this.lastSting = undefined;
+    this.still = undefined;
+    this.approachSeen.clear();
+    this.approachAt = -Infinity;
+    if (this.listening) this.backend.listen?.(false);
+    this.listening = false;
     this.crouch = undefined;
     this.backend.setHidden(false);
     this.backend.caughtMix?.(false);
@@ -695,7 +861,9 @@ export class AudioDirector {
       }
       this.idleSounds(now);
       this.crouchFoley(now);
+      this.approachCue(now);
     }
+    this.listenStance(now);
     this.heartbeat(now);
     this.backend.frame(this.listener.player());
   }

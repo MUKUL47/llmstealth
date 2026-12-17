@@ -39,7 +39,7 @@ describe("loadLevel", () => {
     expect(objs.map((o) => [o.id, o.type, o.params])).toEqual(design.mission.objectives.map((o) => [o.id, o.type, o.params]));
     expect(objs.find((o) => o.id === "take-drive")!.text).toBe(story.objectivesText["take-drive"]);
     expect(objs.find((o) => o.id === "find-chips")!.text).toBe("Find the hidden data chips (3)");
-    expect((l.mission.stars as Array<{ text: string }>).map((s) => s.text)).toEqual(["Escape with the drive", "Finish in under 90 s", "Find all 3 data chips"]);
+    expect((l.mission.stars as Array<{ text: string }>).map((s) => s.text)).toEqual(["Escape with the drive", "The cleaner never saw you", "Find all 3 data chips"]);
     expect(l.mission.contract).toEqual(story.contract);
     expect(l.parTimeSeconds).toBe((design.par as { seconds: number }).seconds);
     expect(l.title).toBe("Open Plan");

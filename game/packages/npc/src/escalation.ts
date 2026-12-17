@@ -21,6 +21,15 @@ export interface GuardMissingEvent {
   tick: number;
 }
 
+// A guard answered his routine check-in (audio plays the radio blip at his position).
+export const RADIO_CHECK_EVENT = "radio_check";
+export interface RadioCheckEvent {
+  npc: EntityId;
+  x: number;
+  y: number;
+  tick: number;
+}
+
 export type AlarmTier = "calm" | "alert" | "lockdown";
 
 export function alarmTier(world: World): AlarmTier {
@@ -136,6 +145,8 @@ export function radioChecks(c: Ctx, guards: readonly EntityId[]): void {
       b.missed = false;
       b.reported = false;
       b.checkAt = c.tick + interval(c);
+      const u = unitsOf(world.get(g, Transform)!);
+      c.bus.emit(RADIO_CHECK_EVENT, { npc: g, x: u.x, y: u.y, tick: c.tick } satisfies RadioCheckEvent);
       continue;
     }
     if (!b.missed) {

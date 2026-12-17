@@ -2,8 +2,9 @@ import type { Catalog } from "./catalog.js";
 import { h, icon } from "./dom.js";
 import { Nav } from "./nav.js";
 import { closesShell } from "./flow.js";
+import { backFallback } from "./hud.js";
 import { setupScreen } from "./screens/setup.js";
-import { loadSave, markTip, recordRun, writeSave, type Checkpoint, type KeyValueStore, type LoadNotice, type RunResult, type SaveData, type Settings } from "./save.js";
+import { loadSave, markTip, recordRun, resetTips, writeSave, type Checkpoint, type KeyValueStore, type LoadNotice, type RunResult, type SaveData, type Settings } from "./save.js";
 import { creditsScreen, DEFAULT_CREDITS } from "./screens/credits.js";
 import { levelsScreen } from "./screens/levels.js";
 import { pauseScreen } from "./screens/pause.js";
@@ -88,6 +89,10 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): ShellHandle {
   let pauseInfo: PauseInfo | null = null;
   let intel: DocumentView[] = [];
   const intelSeen = new Set<string>();
+  // Lantern lines that came while no one could read them (a menu or the end beat): kept for the pause card (U3-3).
+  let radioLog: string[] = [];
+  // Side cards raised under a shell screen wait for it to close instead of drawing over it (U3-3).
+  let cardQueue: { doc: DocumentView; ms: number }[] = [];
   // Counts screens opened, so emit() can tell whether a listener opened one.
   let opens = 0;
   // Each entry remembers the focused item, so Back lands where the player left.
@@ -104,6 +109,18 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): ShellHandle {
   // Toasts outlive the overlay that raised them ("Intel added" shows after the document closes), so they get their own root.
   const float = h("div", { class: "gl-shell gl-float", "aria-live": "polite" });
   host.append(root, float);
+  // Scroll cue (U3-8): a fade and chevron while more is below, on the page and on the pause card's tab body.
+  const cue = h("div", { class: "more-cue", "aria-hidden": "true" }, icon("chevD"), "more");
+  root.append(cue);
+  const hasMore = (el: HTMLElement) => el.scrollHeight - el.scrollTop - el.clientHeight > 4;
+  const updateMore = () => {
+    if (root.hidden) return;
+    root.toggleAttribute("data-more", hasMore(zoom));
+    layer.querySelectorAll<HTMLElement>(".pause-body").forEach((el) => el.toggleAttribute("data-more", hasMore(el)));
+  };
+  root.addEventListener("scroll", updateMore, true);
+  addEventListener("resize", updateMore);
+  new MutationObserver(() => requestAnimationFrame(updateMore)).observe(layer, { childList: true, subtree: true });
 
   const emit = <K extends keyof ShellEvents>(ev: K, e: ShellEvents[K]) => {
     // A key and the click it triggers can both land on Begin; the level must start once.
@@ -201,6 +218,9 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): ShellHandle {
     get intel() {
       return intel;
     },
+    get radioLog() {
+      return radioLog;
+    },
     get pauseInfo() {
       return pauseInfo;
     },
@@ -235,6 +255,10 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): ShellHandle {
     rerender: () => render(),
     setOnboarded: () => {
       save = { ...save, onboarded: true };
+      persist();
+    },
+    resetTips: () => {
+      save = resetTips(save);
       persist();
     },
   });
@@ -305,12 +329,19 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): ShellHandle {
       if (c.canRewind) emit("rewind", { levelId: c.levelId });
       return;
     }
-    if (screen === "debrief") return;
+    // The debrief has no "back"; Esc lands on the way out instead of doing nothing (U3-17).
+    if (screen === "debrief") return void layer.querySelector<HTMLElement>('[data-key="levels"]')?.focus({ preventScroll: true });
     const prev = stack.pop();
     if (prev) {
       screen = prev.screen;
       render();
       if (prev.key) layer.querySelector<HTMLElement>(`[data-key="${prev.key}"]`)?.focus({ preventScroll: true });
+      return;
+    }
+    // Play clears the stack, so after a finished contract Level select had nothing under it (U3-1).
+    if (backFallback(screen, true) === "title") {
+      screen = null;
+      go("title");
     }
   }
 
@@ -331,6 +362,29 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): ShellHandle {
     nav.stop();
     layer.replaceChildren();
     for (const fn of listeners.get("close") ?? []) fn({});
+    const queued = cardQueue;
+    cardQueue = [];
+    for (const c of queued) showCard(c.doc, c.ms);
+  }
+
+  // Cards and Lantern's toasts belong to the run; a menu after it must not show them (U3-3).
+  function clearRunCards() {
+    cardQueue = [];
+    float.querySelectorAll(".side-card, .toast.radio").forEach((el) => el.remove());
+  }
+
+  function showCard(doc: DocumentView, ms: number) {
+    float.querySelector(".side-card")?.remove();
+    const card = h(
+      "aside",
+      { class: "side-card paper", role: "status" },
+      h("div", { class: "side-head" }, icon(doc.kind === "terminal" ? "screen" : "card"), h("span", {}, doc.label)),
+      doc.title ? h("b", {}, doc.title) : null,
+      h("p", {}, doc.text),
+      h("small", {}, "Kept under Pause, Intel"),
+    );
+    float.append(card);
+    setTimeout(() => card.remove(), ms);
   }
 
   const nav = new Nav(root, {
@@ -383,6 +437,7 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): ShellHandle {
   return {
     show: (s) => {
       settleDoc();
+      clearRunCards();
       pauseLevel = null;
       stack.length = 0;
       screen = null;
@@ -398,7 +453,9 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): ShellHandle {
     brief: (b) => {
       pauseLevel = b.levelId;
       intel = [];
+      radioLog = [];
       intelSeen.clear();
+      clearRunCards();
       openOverlay("briefing", b);
     },
     readDocument: (doc) => {
@@ -431,17 +488,26 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): ShellHandle {
     toast: (text, kind, title) => toast(text, kind, title),
     sideCard: (doc, ms = 4000) => {
       if (!intel.some((d) => d.id === doc.id)) intel = [...intel, doc];
-      float.querySelector(".side-card")?.remove();
-      const card = h(
-        "aside",
-        { class: "side-card paper", role: "status" },
-        h("div", { class: "side-head" }, icon(doc.kind === "terminal" ? "screen" : "card"), h("span", {}, doc.label)),
-        doc.title ? h("b", {}, doc.title) : null,
-        h("p", {}, doc.text),
-        h("small", {}, "Kept under Pause, Intel"),
-      );
-      float.append(card);
-      setTimeout(() => card.remove(), ms);
+      if (!root.hidden) cardQueue = [...cardQueue.filter((c) => c.doc.id !== doc.id), { doc, ms }];
+      else showCard(doc, ms);
+    },
+    radio: (text, shown) => {
+      if (!radioLog.includes(text)) radioLog = [...radioLog, text];
+      if (shown && root.hidden) {
+        float.querySelector(".toast")?.remove();
+        const t = h("div", { class: "toast info radio", role: "status" }, icon("lantern"), h("span", { class: "toast-body" }, h("small", {}, "Lantern · radio"), h("span", {}, text)));
+        float.append(t);
+        setTimeout(() => t.remove(), 6000);
+      }
+    },
+    clearRunCards,
+    resetTips: () => {
+      save = resetTips(save);
+      persist();
+    },
+    markIntroSeen: () => {
+      save = { ...save, introSeen: true };
+      persist();
     },
     tipSeen: (id) => save.tips.includes(id),
     markTip: (id) => {
@@ -481,6 +547,7 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): ShellHandle {
       render();
     },
     destroy: () => {
+      removeEventListener("resize", updateMore);
       delete document.documentElement.dataset.shellOpen;
       nav.destroy();
       removeEventListener("keydown", onAnyKey, true);

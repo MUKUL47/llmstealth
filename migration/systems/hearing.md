@@ -1,0 +1,79 @@
+# Hearing (noise, surfaces, occlusion)
+
+Source: `content/design/DETECTION.md` (Hearing), `detection.json` `hearing`, `game/packages/senses/src/hearing.ts`, `game/packages/npc/src/footsteps.ts`. Owner rules: DESIGN.md 2026-12-16 freeze ruling, 2026-12-17 surfaces and noise rings.
+
+## Noise
+
+Any system can emit a noise at a point with a reach (radius) and a level (0..100). If it leaves them out, the source table fills them in.
+
+| Source | Reach | Level | Notes |
+|---|---|---|---|
+| footstep, crouch | 0 | 0 | silent |
+| footstep, sneak | 0.6 m | 8 | one step per 1.25 m |
+| footstep, walk | 0.9 m | 10 | one step per 0.75 m; short on purpose (below takedown reach 1.25 m) |
+| footstep, run | 4 m | 33 | one step per 1.0 m |
+| door open / close | 2.5 m / 3 m | 15 / 20 | from the middle of the door |
+| subdue / kill | 1.5 m / 2 m | 20 / 30 | |
+| body dropped | 2 m (detection.json) or 1 m (combat config) | 25 / 10 | the two sources disagree; combat's value is the live one for drops |
+| dart gun | 1.5 m | 15 | |
+| pistol | 12 m | 100 | always investigated, NPC shots count too |
+| alarm | 16 m | 100 | always investigated |
+| forcing a stuck door | 5 m | 10 | 3 s shoulder |
+| distractions | see lures-distractions.md | | |
+
+Each step's level is scaled by stride / 0.75 m so noise per metre travelled stays constant.
+
+## Surfaces (footstep reach multiplier)
+
+| Surface | Factor | Zone kinds |
+|---|---|---|
+| carpet | 0.6 | office, lounge |
+| tile | 1.0 | corridor, storage (default) |
+| raised floor | 1.4 | server |
+| metal | 1.4 | stairwell |
+
+A zone may name its own surface; otherwise its kind decides.
+
+## Occlusion (damping)
+
+The straight line from the noise to the listener is walked like a sight ray. Each crossing subtracts from the reach:
+
+| Crossing | Subtracts |
+|---|---|
+| wall edge | 2 m |
+| solid block (per metre of block) | 2 m |
+| window | 1 m |
+| curtain (sight-only edge) | 0.5 m |
+| closed door | 1.5 m |
+| open door | 0.25 m |
+
+Through an exact corner the cheaper side counts.
+
+## Who hears
+
+Hearing radius = reach x the listener's factor: guard and captain 1.0, civilian 0.8, drone 0.5, camera 0 (cameras are deaf). Heard when distance <= hearing radius - damping. Heard level = max(1, level x (reach - distance) / hearing radius). Listeners must be active, alive, on the same floor. Noises made by NPCs are ignored unless the source is marked `fromNpc` (gunshots, alarm). NPC footsteps are "audience: player": only the player hears them.
+
+## Effect on the meter
+
+- Heard level at or above the listener's investigate threshold (guard 10, captain 8, drone 10, civilian 15), or a source that is always investigated: the meter jumps straight to suspicious and the guard goes to look at the source point (not at where the player is now).
+- Fainter: +0.4% meter per level point, capped at suspicious.
+- Every heard sound restarts the hold. A full meter is left alone. Hearing never spots.
+
+Worked cases: run 3.5 m away on open floor: level 3 (+1.2%). Walk 3.5 m: not heard. Walk 1 m: level 2. Sneak 1 m: not heard. Run 1.5 m: open floor investigates, through 1 wall level 3, through 3 walls not heard. Pistol 6 m through 2 walls: investigates. Pistol next to a camera: not heard.
+
+## What the player sees (2D)
+
+- Noise rings drawn at the gameplay hearing radius (what looks heard is heard), clipped by walls: each ring carries the real reach along 32 rays.
+- Guard footsteps get no ring (guards don't hear each other). Off-screen they give an edge ping.
+- Heard-but-unseen guards show a faint footstep pulse through walls: position only, no cone, facing or name; runs pulse bigger.
+- Sound captions for non-speech sounds (door, coin, alarm) with a direction, on by default.
+
+## 3D translation
+
+| 2D concept | 3D version |
+|---|---|
+| Noise rings on the floor | Optional ripple decal or a HUD noise meter (how loud you are now), plus true 3D positional audio. Keep the "rings are honest" rule if any ring is shown. |
+| Damping along a 2D line | Same rule on the navigation/occlusion graph: count walls and doors crossed on the straight line (or a portal path). Keep it gameplay logic, separate from the audio engine's own occlusion, but drive the audio filter from the same number (this is already done in 2D: audio muffles by the sim's damping). |
+| Footstep pulse through walls | A brief x-ray silhouette or ripple at the guard's position, or a HUD direction marker. |
+| Same floor only | Multi-floor hearing through stair cores and vents is planned (c2-l1). In 3D, vertical sound is natural; the rule still needs data (stair cores as sound portals). |
+| Surfaces by zone kind | Physical material per floor mesh; footstep sound and reach both read it. |

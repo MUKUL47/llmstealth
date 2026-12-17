@@ -4,14 +4,14 @@
   "title": "Dead Hours",
   "location": "Harbour Street office, server floor",
   "briefing": [
-    "The access log sits in the rack with the violet light.",
-    "Two guards walk it. They have a rhythm. Learn it.",
-    "The fuse box is by the stairs. Dark helps. So do cans.",
+    "The log sits in the rack with the violet light.",
+    "Marrow has walked this floor eleven years. Pike, one.",
+    "The client wants names. I didn't ask whose.",
     "Count the exits."
   ],
   "objectivesText": {
     "take-log": "Take the access log from the server rack",
-    "escape": "Leave by the landing or the service stairs"
+    "escape": "Leave by the service stairs. The landing locks behind you."
   },
   "optionalText": {},
   "stars": [
@@ -56,8 +56,8 @@
     "access-log": "Every badge swipe for a year. Boring, until you read who swiped."
   },
   "debrief": [
-    "The log says Haskett swiped in at 02:14. On leave.",
-    "You were never there. The logs will say so too."
+    "You stopped to read the log before you ran. Noted.",
+    "You were never there. The log will say so too."
   ],
   "notes": "Two guards (marrow calm veteran, pike jumpy rookie). Teaches fuse box and lights, vision cones, throwing noise. Knockout issued here as a tool, not required.",
   "contract": {
@@ -71,7 +71,7 @@
     "dossier": [
       "Server floor. Two guards walk a fixed loop.",
       "Marrow is calm and by the book. Pike is new and jumpy.",
-      "Fuse box by the stairs. Two stairwells out."
+      "Fuse box by the stairs. One way out: the service stairs."
     ],
     "pay": {
       "fee": 4200,
@@ -100,7 +100,8 @@
         "text": "Every badge swipe for a year. Read who swiped.",
         "item": "access-log"
       }
-    ]
+    ],
+    "clause": "Clause 11: the Office may share the operative's description."
   },
   "cast": {
     "guard-marrow": "g-marrow",
@@ -112,16 +113,16 @@
   },
   "debriefBy": {
     "lethal": [
-      "The log says Haskett swiped in at 02:14. On leave.",
-      "Someone on the server floor won't swipe out."
+      "Someone on the server floor won't swipe out.",
+      "The client wanted names. Not that one."
     ],
     "spotted": [
-      "The log says Haskett swiped in at 02:14. On leave.",
-      "Marrow saw something twice. He'll write it down."
+      "Marrow saw something twice. He'll write it down.",
+      "The client will be glad of the names."
     ],
     "rewound": [
-      "The log says Haskett swiped in at 02:14. On leave.",
-      "You took the long way. The log doesn't care."
+      "You took the long way. The log doesn't care.",
+      "The client will be glad of the names."
     ]
   },
   "remark": "Pike will tell this one for weeks. Badly.",
@@ -151,5 +152,39 @@
   "exitNames": {
     "exit-main": "Landing stairs",
     "exit-service": "Service stairs"
-  }
+  },
+  "exitsLine": "2 doors. 1 way out.",
+  "uncounted": "G. Haskett · his badge swiped 02:14, on leave",
+  "remarks": [
+    {
+      "when": {
+        "style": "lethal"
+      },
+      "text": "The server floor is quieter than it should be."
+    },
+    {
+      "when": {
+        "spottedBy": "Pike"
+      },
+      "text": "Pike will tell this one for weeks. Badly."
+    },
+    {
+      "when": {
+        "spottedBy": "Marrow"
+      },
+      "text": "Marrow will write it down. In a full sentence."
+    },
+    {
+      "when": {
+        "rewound": true
+      },
+      "text": "You went round twice. The racks didn't mind."
+    },
+    {
+      "when": {
+        "style": "ghost"
+      },
+      "text": "Marrow will call it a quiet night. He'll be right."
+    }
+  ]
 }

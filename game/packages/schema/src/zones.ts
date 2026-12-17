@@ -32,6 +32,7 @@ export function checkZones(
     if (z.access !== "public" && z.access !== "restricted")
       err(`${zp}.access`, `must be "public" or "restricted", got ${JSON.stringify(z.access)}`);
     if (typeof z.light !== "number" || !(z.light >= 0 && z.light <= 1)) err(`${zp}.light`, "must be a number from 0 to 1");
+    if (z.safeRoom !== undefined && typeof z.safeRoom !== "boolean") err(`${zp}.safeRoom`, "must be a boolean when given");
 
     if (!Array.isArray(z.roles) || z.roles.some((r) => typeof r !== "string" || r === "")) {
       err(`${zp}.roles`, "must be an array of non-empty strings");

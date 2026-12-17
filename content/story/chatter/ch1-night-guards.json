@@ -5,7 +5,7 @@
  "lines": [
   {
    "id": "calm-01",
-   "text": "Third lap tonight. The carpet is winning.",
+   "text": "Third lap tonight. My feet are losing.",
    "when": {
     "state": [
      "calm"
@@ -258,7 +258,7 @@
     },
     {
      "by": "g-kestle",
-     "text": "Then walk forty-one. I'll watch the door."
+     "text": "Then count forty-one. I'll watch the door."
     },
     {
      "by": "g-brannock",

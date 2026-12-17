@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { PluginManager, Scheduler, World, type GameEvent, type System } from "@llmstealth/core";
-import { MissionRun, createMissionsPlugin, parseMission, scoreRun, type MissionOptions, type ScoringConfig } from "../src/index.ts";
+import { MissionRun, createMissionsPlugin, parseMission, scoreRun, testConds, type MissionOptions, type ScoringConfig } from "../src/index.ts";
 
 const read = (p: string) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8"));
 const harbour = read("../../../../content/story/missions/harbour-4.json");
@@ -159,6 +159,19 @@ describe("scripted runs", () => {
     const { result } = play([spot(10), spot(10 + t - 1), spot(10 + t), spot(10 + t + 1), spot(10 + 3 * t)]);
     expect(result.extras.spotsRaw).toBe(5);
     expect(result.stats.spots).toBe(3);
+  });
+
+  it("counts a civilian witness as seen, merged like spots, and the unseen star tests it", () => {
+    const t = spotMergeTicks;
+    const w = (tick: number, target = PLAYER): Step => [tick, "witness", { observer: 21, target, x: 0, y: 0, tick }];
+    const { result } = play([w(10), w(10 + t - 1), w(10 + t), w(20, 99)]);
+    expect(result.stats.witnessed).toBe(2);
+    expect(result.stats.spots).toBe(0);
+    const unseen = scoring.stars.kinds.unseen!.when;
+    const base = { ...result.stats, completed: 1 };
+    expect(testConds(scoring, unseen, { ...base, witnessed: 0 })).toBe(true);
+    expect(testConds(scoring, unseen, base)).toBe(false);
+    expect(testConds(scoring, unseen, { ...base, witnessed: 0, spots: 1 })).toBe(false);
   });
 
   it("bodies count once each, alarms each time", () => {

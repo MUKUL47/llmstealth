@@ -199,6 +199,9 @@ export interface NpcRoute {
   mode: "loop" | "pingpong";
   waypoints: readonly NpcWaypoint[];
   errand?: NpcErrand;
+  // A post guard's leash in tiles from his nearest waypoint (0 or absent: none). Glimpses, noises, coins and radio
+  // calls make him stare from inside it; only a device or light that needs fixing, an order or a chase takes him out.
+  leash?: number;
 }
 export interface NpcEnv {
   routes: Map<string, NpcRoute>;
@@ -703,6 +706,12 @@ function pickGoal(c: Ctx, e: EntityId, b: Brain, t: Transform): boolean {
       return false;
   }
   if (!goal) return false;
+  if ((b.state === "investigate" || b.state === "search") && beyondLeash(c, e, b, goal)) {
+    // Stares at the disturbance from his post (two cone sweeps) instead of walking off it.
+    if (b.state === "investigate") b.arrived = true;
+    startLook(c, b, headingOf(tileCentre(goal.x) - tileToUnits(t.x), tileCentre(goal.y) - tileToUnits(t.y)), 2 * c.spec.lookTicks);
+    return false;
+  }
   const path = c.pf.find(t.floor, here, goal, rules(c, e, b));
   b.goal = true;
   b.gx = goal.x;
@@ -717,7 +726,24 @@ function pickGoal(c: Ctx, e: EntityId, b: Brain, t: Transform): boolean {
 }
 
 function rules(c: Ctx, e: EntityId, b: Brain): PathRules {
-  return { openDoors: c.spec.openDoors && !b.noDoors, keys: keysOf(c.world, e) };
+  return { openDoors: (c.spec.openDoors || powerErrand(c, b)) && !b.noDoors, keys: keysOf(c.world, e) };
+}
+
+// Guards keep to open doors, except to put the power back: a fixer walks through doors to the fuse box (critic
+// round 3 L3-5: a fixer that could not path restored the breaker from the other side of a wall).
+function powerErrand(c: Ctx, b: Brain): boolean {
+  if (b.order === "restore") return true;
+  if (b.task !== "reset") return false;
+  const fuse = c.world.componentType("fuse");
+  return !!fuse && c.world.isAlive(b.taskTarget) && c.world.has(b.taskTarget, fuse);
+}
+
+// Only a device or light that needs fixing (a reset that is not a pocketed coin, a dark room) slips the leash.
+function beyondLeash(c: Ctx, e: EntityId, b: Brain, goal: Tile): boolean {
+  const route = routeOf(c, e);
+  const leash = route?.leash ?? 0;
+  if (!route || leash <= 0 || b.order || b.task === "lights" || (b.task === "reset" && b.taskVerb !== "pickup")) return false;
+  return !route.waypoints.some((w) => Math.max(Math.abs(w.at.x - goal.x), Math.abs(w.at.y - goal.y)) <= leash);
 }
 
 function follow(c: Ctx, e: EntityId, b: Brain, m: Mover, t: Transform): void {

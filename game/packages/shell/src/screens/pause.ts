@@ -41,8 +41,30 @@ function briefTab(ctx: Ctx): HTMLElement[] {
 }
 
 function intelTab(ctx: Ctx): HTMLElement[] {
-  if (ctx.intel.length === 0) return [h("p", { class: "note" }, icon("info"), "Nothing picked up yet.")];
-  return ctx.intel.map((d) => h("div", { class: "intel-row" }, h("b", {}, d.label), d.title ? h("span", { class: "dim" }, d.title) : null, h("p", {}, d.text)));
+  const items = ctx.intel.length === 0
+    ? [h("p", { class: "note" }, icon("info"), "Nothing picked up yet.")]
+    : ctx.intel.map((d) => h("div", { class: "intel-row" }, h("b", {}, d.label), d.title ? h("span", { class: "dim" }, d.title) : null, h("p", {}, d.text)));
+  // Lantern's lines, including those that came during a menu or the end beat and were never on screen (U3-3).
+  const radio = ctx.radioLog.length
+    ? [h("h3", { class: "sub-title" }, "Radio log"), ...ctx.radioLog.map((t) => h("div", { class: "intel-row" }, h("b", {}, "Lantern"), h("p", {}, t)))]
+    : [];
+  return [...items, ...radio];
+}
+
+// Every first-time tip, replayable (U3-5); unseen ones are listed dimmed so the page doubles as a checklist.
+function tipsList(ctx: Ctx): HTMLElement | null {
+  const tips = ctx.pauseInfo?.tips;
+  if (!tips?.length) return null;
+  return h(
+    "div",
+    { class: "tips-list", "data-focusable": true, tabindex: "0", "data-key": "c-tips", "aria-label": "Tips" },
+    h("h3", { class: "sub-title" }, "Tips"),
+    tips.map((t) => {
+      const row = h("div", { class: `tip-row${t.seen ? "" : " unseen"}` });
+      row.innerHTML = t.html;
+      return row;
+    }),
+  );
 }
 
 export function pauseScreen(ctx: Ctx): HTMLElement {
@@ -55,7 +77,8 @@ export function pauseScreen(ctx: Ctx): HTMLElement {
     { id: "map", label: "Map", ico: "map" },
     { id: "brief", label: "Briefing", ico: "doc" },
     { id: "controls", label: "Controls", ico: "pad" },
-    ...(ctx.intel.length ? [{ id: "intel" as const, label: "Intel", ico: "card" }] : []),
+    // Always there, so the tab row keeps its width (U3-7).
+    { id: "intel", label: "Intel", ico: "card" },
   ];
   if (!tabs.some((t) => t.id === current)) current = "map";
   const tabRow = h("div", { class: "tabs", role: "tablist", "aria-label": "Pause sections" });
@@ -75,13 +98,14 @@ export function pauseScreen(ctx: Ctx): HTMLElement {
       h("span", { class: "tab-hint hint-kbd" }, h("span", { class: "glyph" }, "E")),
       h("span", { class: "tab-hint hint-pad" }, h("span", { class: "glyph glyph-pad" }, "R bumper")),
     );
-    const table = current === "controls" ? controlsTable(ctx) : null;
-    body.replaceChildren(...(current === "map" ? mapTab(ctx) : current === "brief" ? briefTab(ctx) : current === "intel" ? intelTab(ctx) : table ? [table] : []));
+    const controls = current === "controls" ? [controlsTable(ctx), tipsList(ctx)].filter((x): x is HTMLElement => x !== null) : [];
+    body.replaceChildren(...(current === "map" ? mapTab(ctx) : current === "brief" ? briefTab(ctx) : current === "intel" ? intelTab(ctx) : controls));
+    body.scrollTop = 0;
   };
   render();
   const root = h(
     "section",
-    { class: "screen center", role: "dialog", "aria-modal": "true", "aria-label": "Paused" },
+    { class: "screen pause-top", role: "dialog", "aria-modal": "true", "aria-label": "Paused" },
     h(
       "div",
       { class: "pause-grid" },

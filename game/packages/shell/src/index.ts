@@ -7,3 +7,4 @@ export { closesShell } from "./flow.js";
 export { detectColors, DETECT_PALETTES, type DetectColors } from "./palette.js";
 export type { ActionView, BindingsView, ControlView } from "./glyphs.js";
 export type { BriefingInput, CreditLine, OverlayId, PauseInfo, ScreenId, ShellEvents, ShellHandle, ShellOptions } from "./types.js";
+export * from "./hud.js";

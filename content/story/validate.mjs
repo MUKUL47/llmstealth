@@ -31,6 +31,11 @@ const idRe = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const tokens = strings.tokens || {};
 const allowed = new Set(cfg.placeholders);
 
+// Chatter is filled by the chatter reader, which knows only these plus the string tokens; anything else would reach a bubble raw.
+const chatterTokens = new Set(['other', 'room', ...Object.keys(tokens)]);
+function checkChatterTokens(f, where, text) {
+  for (const m of String(text).matchAll(/\{(\w+)\}/g)) if (!chatterTokens.has(m[1])) err(f, `${where}: {${m[1]}} is never filled in chatter`);
+}
 const resolved = (text) =>
   text.replace(/\{(\w+)\}/g, (_, k) => tokens[k] ?? 'x'.repeat(cfg.placeholderSampleChars));
 
@@ -44,6 +49,7 @@ function checkText(f, where, text, max) {
   if (len > max) err(f, `${where}: ${len} chars, max ${max}`);
 }
 
+for (const [k, t] of Object.entries((strings.lantern || {}).cards || {})) checkText('strings/en.json', `lantern.cards.${k}`, t, cfg.limits.briefingLineChars);
 for (const [ch, byStyle] of Object.entries(strings.receipt || {})) {
   for (const k of ['ghost', 'nonLethal', 'lethal']) checkText('strings/en.json', `receipt.${ch}.${k}`, byStyle[k], cfg.limits.debriefLineChars);
 }
@@ -57,6 +63,7 @@ const checkLines = (f, where, arr, [min, max], maxChars) => {
 
 // Run-reactive story fields shared by level files and the prologue mission. `res` resolves strings paths for the mission.
 const DEBRIEF_KEYS = ['lethal', 'witness', 'spotted', 'rewound'];
+const REMARK_WHEN = ['style', 'spottedBy', 'witness', 'rewound', 'allOptional', 'spotted'];
 const RADIO_ON = ['firstRead', 'near', 'exitNoOptional', 'idle', 'failTwice'];
 const strPath = (v) => (typeof v === 'string' && /^[a-z0-9]+(\.[A-Za-z0-9]+)+$/.test(v) ? v.split('.').reduce((o, k) => (o ? o[k] : undefined), strings) : v);
 function checkReactive(f, l, res = (v) => v) {
@@ -65,6 +72,15 @@ function checkReactive(f, l, res = (v) => v) {
     checkLines(f, `debriefBy.${k}`, Array.isArray(lines) ? lines.map(res) : lines, cfg.limits.debriefLines, cfg.limits.debriefLineChars);
   }
   if (l.remark !== undefined) checkText(f, 'remark', res(l.remark), cfg.limits.debriefLineChars);
+  if (l.uncounted !== undefined) checkText(f, 'uncounted', res(l.uncounted), cfg.limits.debriefLineChars);
+  if (l.exitsLine !== undefined) checkText(f, 'exitsLine', res(l.exitsLine), 30);
+  for (const [i, r] of (l.remarks || []).entries()) {
+    for (const k of Object.keys(r.when || {})) if (!REMARK_WHEN.includes(k)) err(f, `remarks[${i}]: unknown fact "${k}" (known: ${REMARK_WHEN.join(', ')})`);
+    if (!Object.keys(r.when || {}).length) err(f, `remarks[${i}]: needs at least one fact in when`);
+    checkText(f, `remarks[${i}]`, res(r.text), cfg.limits.debriefLineChars);
+  }
+  const c = l.contract || {};
+  for (const k of ['pencil', 'stamp', 'clause']) if (c[k] !== undefined) checkText(f, `contract.${k}`, res(c[k]), cfg.limits.intelChars);
   const seenOn = new Set();
   for (const [i, r] of (l.radio || []).entries()) {
     if (!RADIO_ON.includes(r.on)) err(f, `radio[${i}]: unknown trigger "${r.on}"`);
@@ -114,6 +130,8 @@ const charIds = new Set(charFiles.map((f) => f.slice(0, -5)));
 const levelIds = new Set(levelFiles.map((f) => f.slice(0, -5)));
 
 const seenRefs = new Set();
+const neverOf = new Map();
+const neverRe = (ws) => (Array.isArray(ws) && ws.length ? new RegExp(`\\b(${ws.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\b`, 'i') : null);
 const levels = [];
 const characters = [];
 const pools = [];
@@ -218,7 +236,11 @@ for (const file of charFiles) {
   for (const p of c.chatterPools || []) {
     if (!poolIds.has(p)) err(rel, `unknown chatter pool "${p}"`);
   }
+  if (c.never !== undefined && !(Array.isArray(c.never) && c.never.every((x) => typeof x === 'string' && x))) err(rel, 'never must be a list of words');
+  const nv = neverRe(c.never);
+  if (nv) neverOf.set(id, nv);
   for (const [state, lines] of Object.entries(c.voice || {})) {
+    for (const t of Array.isArray(lines) ? lines : []) if (nv && nv.test(t)) err(rel, `voice.${state}: "${t}" uses a never word`);
     if (!cfg.guardStates.includes(state)) err(rel, `voice: unknown state "${state}"`);
     if (!Array.isArray(lines) || !lines.length) err(rel, `voice.${state}: needs at least one line`);
     else lines.forEach((t, i) => checkText(rel, `voice.${state}[${i}]`, t, cfg.limits.chatterChars));
@@ -244,6 +266,7 @@ for (const file of poolFiles) {
     if (seen.has(line.id)) err(rel, `duplicate line id "${line.id}"`);
     seen.add(line.id);
     checkText(rel, w, line.text, cfg.limits.chatterChars);
+    checkChatterTokens(rel, w, line.text);
     const when = line.when || {};
     const states = when.state || [];
     if (!states.length) err(rel, `${w}: when.state is required`);
@@ -270,6 +293,9 @@ for (const file of poolFiles) {
       if (!pair.includes(ln.by)) err(rel, `${w}[${i}]: speaker "${ln.by}" is not in between`);
       if (i > 0 && ln.by === lines[i - 1].by) err(rel, `${w}[${i}]: same speaker twice in a row`);
       checkText(rel, `${w}[${i}]`, ln.text, cfg.limits.chatterChars);
+      checkChatterTokens(rel, `${w}[${i}]`, ln.text);
+      const nv = neverOf.get(ln.by);
+      if (nv && nv.test(ln.text)) err(rel, `${w}[${i}]: ${ln.by} never says "${ln.text.match(nv)[0]}"`);
     });
   }
   for (const s of cfg.guardStates) if (!perState[s]) warn(rel, `no lines for state "${s}"`);
@@ -291,6 +317,9 @@ for (const [lid, entries] of Object.entries(docs || {})) {
     const intelIds = ((lf || (lid === prologue?.id ? readJson(prologue.mission) : null) || {}).contract?.intel || []).map((n) => n.id);
     if (d.intel && !intelIds.includes(d.intel)) err('documents.json', `${lid}.${id}: intel "${d.intel}" is not in the contract`);
     if (d.asideClue && !d.aside) err('documents.json', `${lid}.${id}: asideClue without aside`);
+    for (const k of ['text', 'aside', 'title', 'foot']) {
+      for (const m of String(d[k] ?? '').matchAll(/\{(\w+)\}/g)) if (!(m[1] in tokens)) err('documents.json', `${lid}.${id}.${k}: unknown token {${m[1]}}`);
+    }
   }
 }
 
@@ -369,6 +398,7 @@ function checkLedger(rel, g) {
     const t = /^[a-z0-9]+(\.[A-Za-z0-9]+)+$/.test(g.tally) ? g.tally.split('.').reduce((o, k) => (o ? o[k] : undefined), strings) : g.tally;
     checkText(rel, 'ledger.tally', t, cfg.limits.intelChars);
   }
+  if (g.tallyAllOptional !== undefined) checkText(rel, 'ledger.tallyAllOptional', g.tallyAllOptional, cfg.limits.intelChars);
 }
 
 function finish() {

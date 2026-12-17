@@ -89,6 +89,29 @@ export interface StoryLevel {
   remark: string | null;
   radio: RadioLine[];
   intel: { id: string; source: string; text: string; item: string | null }[];
+  // strings.tokens ({company}, {agency}), so chatter fills the same names the cards do.
+  tokens: Record<string, string>;
+  // The person the run touched whom the contract didn't count; one line on the receipt.
+  uncounted: string | null;
+  // Authored debrief remarks keyed on run facts, tried before the director's template.
+  remarks: { when: RemarkWhen; text: string }[];
+  // Tally's pencil on the card, an Office stamp, and the small-print clause.
+  pencil: string | null;
+  stamp: string | null;
+  clause: string | null;
+  // Overrides the briefing map's "N ways out." when a door locks behind you.
+  exitsLine: string | null;
+  // Pencil line on the carbon when every optional was done (the reader gets a sharper note).
+  tallyAllOptional: string | null;
+}
+
+export interface RemarkWhen {
+  style?: StyleVariant;
+  spottedBy?: string;
+  witness?: string | boolean;
+  rewound?: boolean;
+  allOptional?: boolean;
+  spotted?: boolean;
 }
 
 // One reader for both shapes: a chapter level file (levels/<id>.json) or a full mission file (missions/harbour-4.json).
@@ -167,6 +190,14 @@ export function storyLevel(src: { level?: unknown; mission?: unknown; strings: u
     remark: typeof f.remark === "string" ? t(f.remark) : null,
     radio: arr(f.radio).filter(isObj).map((r) => ({ on: str(r.on) as RadioTrigger, target: typeof r.target === "string" ? r.target : null, text: t(r.text) })),
     intel,
+    tokens: isObj(S) && isObj(S.tokens) ? Object.fromEntries(Object.entries(S.tokens).map(([k, v]) => [k, str(v)])) : {},
+    uncounted: typeof f.uncounted === "string" ? t(f.uncounted) : null,
+    remarks: arr(f.remarks).filter(isObj).map((r) => ({ when: (isObj(r.when) ? r.when : {}) as RemarkWhen, text: t(r.text) })),
+    pencil: typeof c.pencil === "string" ? t(c.pencil) : null,
+    stamp: typeof c.stamp === "string" ? t(c.stamp) : null,
+    clause: typeof c.clause === "string" ? t(c.clause) : null,
+    exitsLine: typeof f.exitsLine === "string" ? t(f.exitsLine) : null,
+    tallyAllOptional: typeof ledger.tallyAllOptional === "string" ? t(ledger.tallyAllOptional) : null,
   };
 }
 
@@ -217,6 +248,8 @@ export interface DocumentView {
   // The second note when read again (noteOnRead).
   later: { text: string; clue: string | null } | null;
   intel: { ref: string; text: string } | null;
+  // Carries the story (a carried item, a log, intel or Tally's aside), as opposed to wayfinding; firstRead waits for one.
+  story: boolean;
 }
 
 /*
@@ -254,6 +287,7 @@ export function storyDocument(o: { docs: unknown; story: StoryLevel; mission?: u
     foot: typeof d?.foot === "string" ? t(d.foot) : null,
     later: laterText ? { text: laterText, clue: typeof d?.laterClue === "string" ? t(d.laterClue) : null } : null,
     intel: intelLine ? { ref: o.story.ref, text: intelLine.text } : null,
+    story: !!item || o.id in o.story.itemNotes || (d !== null && (arr(d.rows).length > 0 || typeof d.note === "string")) || !!intelLine || !!asideText,
   };
 }
 
@@ -357,7 +391,9 @@ export function storyChatter(o: { levels: StoryLevel[]; characters: unknown[]; p
     const speaker = c ? str(c.name) : role === "civilian" ? "Civilian" : "Guard";
     const others = Object.values(levels.get(q.levelId)?.cast ?? {}).filter((x) => x !== id).map((x) => str(chars.get(x)?.name)).filter(Boolean);
     const room = (q.room ?? "room").replace(/\s*\(\d+\)$/, "").toLowerCase();
-    const fill = (text: string) => text.replace(/\{other\}/g, others[0] ?? "Hey").replace(/\{room\}/g, room);
+    const tokens: Record<string, string> = { ...levels.get(q.levelId)?.tokens, other: others[0] ?? "Hey", room };
+    const fill = (text: string) => text.replace(/\{(\w+)\}/g, (m, k: string) => tokens[k] ?? m);
+    const never = c && Array.isArray(c.never) && c.never.length ? new RegExp(`\\b(${arr(c.never).map((w) => str(w).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})\\b`, "i") : null;
     const voice = c && isObj(c.voice) ? arr(c.voice[state]).filter((x): x is string => typeof x === "string") : [];
     const own = voice.map((text, i) => ({ id: `${id}.${state}.${i}`, text, weight: 1, personal: true }));
     const poolIds = [...new Set([...(c ? arr(c.chatterPools) : []), ...(o.levelPools?.[q.levelId] ?? [])].filter((x): x is string => typeof x === "string"))];
@@ -369,6 +405,8 @@ export function storyChatter(o: { levels: StoryLevel[]; characters: unknown[]; p
           if (arr(w.role).length && !arr(w.role).includes(role)) return false;
           if (arr(w.location).length && q.location && !arr(w.location).includes(q.location)) return false;
           if (arr(w.event).length ? !q.event || !arr(w.event).includes(q.event) : q.event !== undefined) return false;
+          // A shared line a character would never say (Kestle sits all night: no laps) stays in the pool for others.
+          if (never && never.test(str(l.text))) return false;
           // {other} needs a second named person on the floor.
           return !(str(l.text).includes("{other}") && others.length === 0);
         })
@@ -417,7 +455,8 @@ export function storyChatter(o: { levels: StoryLevel[]; characters: unknown[]; p
     }
     const x = fresh[Math.floor(rnd() * fresh.length)]!;
     usedEx.add(x.id);
-    return { id: x.id, lines: x.lines.map((l) => ({ characterId: l.by, speaker: str(chars.get(l.by)?.name, l.by), text: l.text })) };
+    const tokens = levels.get(levelId)?.tokens ?? {};
+    return { id: x.id, lines: x.lines.map((l) => ({ characterId: l.by, speaker: str(chars.get(l.by)?.name, l.by), text: l.text.replace(/\{(\w+)\}/g, (m, k: string) => tokens[k] ?? m) })) };
   };
 
   return { nameOf, characterOf, line, partners, exchange };
@@ -462,6 +501,33 @@ export function chatterClock(o: { tickRate: number; seed?: number; firstS?: [num
   };
 }
 
+// ---------- overheard ----------
+
+const COMPASS = ["east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"];
+
+// Screen up is north, as on the briefing map.
+export function compass(dx: number, dy: number): string {
+  return COMPASS[((Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8]!;
+}
+
+/*
+ * Speech from someone the player cannot see. The voice stays a wordless murmur, so the caption is the only carrier and
+ * shows by default. The speaker is named only once Tally has seen them; before that it is a voice from a direction.
+ */
+export function overheardCaption(o: { speaker: string; text: string; seen: boolean; dx?: number; dy?: number }): string {
+  if (o.seen) return `${o.speaker}: ${o.text}`;
+  const dir = o.dx !== undefined && o.dy !== undefined && o.dx * o.dx + o.dy * o.dy > 1 ? ` (${compass(o.dx, o.dy)})` : "";
+  return `Voice${dir}: ${o.text}`;
+}
+
+// ---------- Lantern's prologue cards ----------
+
+// Lantern's words for the HUD's first-time tips, keyed by tip id, plus "handoff" for the first second of Open Plan.
+export function lanternCards(strings: unknown): Record<string, string> {
+  const l = isObj(strings) && isObj(strings.lantern) && isObj(strings.lantern.cards) ? strings.lantern.cards : {};
+  return Object.fromEntries(Object.entries(l).filter(([, v]) => typeof v === "string").map(([k, v]) => [k, storyText(strings, v)]));
+}
+
 // ---------- caught ----------
 
 export type CaughtCause = "seen" | "touch" | "heard" | "camera" | "alarm" | "body";
@@ -476,6 +542,8 @@ export interface CaughtInput {
   // How long the catcher had sight before the grab.
   seconds?: number | null;
   canRewind: boolean;
+  // What the rewind does here: "Back 10 s", or "Back to the start" in the first 10 s (U27).
+  rewindLabel?: string;
   // The catcher's own alert line ("Kestle: I see you."), quoted above the tip.
   quote?: string | null;
 }
@@ -496,19 +564,30 @@ const SEEN_BY_LIGHT: Record<"lit" | "dim" | "dark", string> = {
   dark: "Dark hides you, not your outline up close. Wait for the back to turn before you pass.",
 };
 
-export function caughtView(c: CaughtInput): { line: string; tip: string; quote: string | null } {
+// Lantern's one margin word per cause: present, never a speech.
+const MARGIN: Record<CaughtCause, string> = {
+  seen: "Noted.",
+  touch: "Too close.",
+  heard: "Loud.",
+  camera: "Noted.",
+  alarm: "Expensive.",
+  body: "Untidy.",
+};
+
+export function caughtView(c: CaughtInput): { line: string; tip: string; quote: string | null; margin: string } {
   const who = c.catcher || "A guard";
   const where = c.room ? ` in the ${c.light && c.light !== "dim" ? `${c.light} ` : ""}${c.room.toLowerCase()}` : "";
-  const secs = c.seconds != null && c.seconds > 0 ? ` (${c.seconds.toFixed(1)} s)` : "";
+  // Says what the number is (U3-21): how long he had you in view before the catch.
+  const secs = c.seconds != null && c.seconds > 0 ? ` You were in view for ${c.seconds.toFixed(1)} s` : "";
   const line =
-    c.cause === "seen" ? `${who} saw you${where}${secs}.`
+    c.cause === "seen" ? `${who} saw you${where}.${secs}${secs ? "." : ""}`
     : c.cause === "touch" ? `${who} walked straight into you${where}.`
     : c.cause === "heard" ? `${who} heard you and followed the sound${where}.`
     : c.cause === "camera" ? `A camera caught you${where}, and ${c.catcher ?? "a guard"} came running.`
     : c.cause === "body" ? `${who} found a body and searched until finding you${where}.`
     : `The alarm brought ${c.catcher ?? "the guards"} to you${where}.`;
   const tip = c.cause === "seen" && c.light ? SEEN_BY_LIGHT[c.light] : TIPS[c.cause];
-  return { line, tip, quote: c.quote ?? null };
+  return { line, tip, quote: c.quote ?? null, margin: MARGIN[c.cause] };
 }
 
 // ---------- debrief ----------
@@ -535,6 +614,10 @@ export interface DebriefInput {
   witness?: boolean;
   // The director's line for this run (already checked), else the level's authored remark is used.
   remark?: string | null;
+  // Earlier contracts' carbons in campaign order (ledgerColumn), stacked down the side of this one.
+  column?: { ref: string; remitted: number }[];
+  // An assist was on (UI-16): the receipt gets a small stamp, nothing else changes.
+  assisted?: boolean;
 }
 
 export function debriefFacts(d: Pick<DebriefInput, "result" | "rewinds" | "witness">, style: StyleVariant): Set<DebriefFact> {
@@ -561,12 +644,15 @@ export interface DebriefView {
   style: StyleVariant;
   styleLine: string;
   tally: string | null;
+  column: { ref: string; remitted: number }[];
+  uncounted: string | null;
   debrief: string[];
   // Lantern's one-line remark on this run, in the margin.
   remark: string | null;
   timeS: number;
   spots: number;
   rewinds: number | null;
+  assisted: boolean;
 }
 
 export function debriefView(d: DebriefInput): DebriefView {
@@ -585,13 +671,18 @@ export function debriefView(d: DebriefInput): DebriefView {
   const lines = s.bonuses.map((b) => ({ star: b.star, text: stars[b.star - 1]?.text ?? b.kind, amount: b.amount, earned: feeEarned && (stars[b.star - 1]?.met ?? false) }));
   const paid = (feeEarned ? s.fee : 0) + lines.reduce((a, l) => a + (l.earned ? l.amount : 0), 0);
   const kills = d.result.stats.kills ?? 0;
-  const style: StyleVariant = d.result.receipt?.variant ?? (kills > 0 ? "lethal" : d.result.stats.spots === 0 ? "ghost" : "nonLethal");
+  const raw: StyleVariant = d.result.receipt?.variant ?? (kills > 0 ? "lethal" : d.result.stats.spots === 0 ? "ghost" : "nonLethal");
+  // A rewound or voided run never reads "Nobody saw you": the slip says what the stars say (critic round 3 W3-10).
+  const style: StyleVariant = raw === "ghost" && ((d.rewinds ?? 0) > 0 || voided.size > 0) ? "nonLethal" : raw;
   const facts = debriefFacts(d, style);
   const fact = DEBRIEF_ORDER.find((k) => facts.has(k) && (s.debriefBy[k]?.length ?? 0) > 0);
-  const tally = s.tally && s.remitted !== null
-    ? s.tally.replace("{remitted}", money(s.remitted, false)).replace("{paid}", money(paid, false))
+  const opts = d.result.objectives.filter((o) => o.optional ?? s.objectives.find((x) => x.id === o.id)?.optional);
+  const pencil = s.tallyAllOptional && opts.length > 0 && opts.every((o) => o.done) ? s.tallyAllOptional : s.tally;
+  const tally = pencil && s.remitted !== null
+    ? pencil.replace("{remitted}", money(s.remitted, false)).replace("{paid}", money(paid, false))
     : null;
   return {
+    assisted: d.assisted === true,
     levelId: d.levelId,
     ref: s.ref,
     title: s.title,
@@ -609,12 +700,26 @@ export function debriefView(d: DebriefInput): DebriefView {
     style,
     styleLine: s.receipt[style],
     tally,
+    column: d.column ?? [],
+    uncounted: s.uncounted,
     debrief: fact ? s.debriefBy[fact]! : s.debrief,
     remark: d.remark ?? s.remark,
     timeS: d.result.stats.ticks / (d.tickRate ?? 20),
     spots: d.result.stats.spots,
     rewinds: d.rewinds === undefined ? 0 : d.rewinds,
   };
+}
+
+// ---------- the pencil column ----------
+
+// The carbons before `upTo`, in play order; ids are the catalog order (prologue first), stories read each one.
+export function ledgerColumn(ids: string[], storyOf: (id: string) => StoryLevel | undefined, upTo: string): { ref: string; remitted: number }[] {
+  const at = ids.indexOf(upTo);
+  if (at < 0) return [];
+  return ids.slice(0, at).flatMap((id) => {
+    const st = storyOf(id);
+    return st && st.remitted !== null ? [{ ref: st.ref, remitted: st.remitted }] : [];
+  });
 }
 
 // ---------- Lantern on the radio ----------

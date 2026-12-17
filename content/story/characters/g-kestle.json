@@ -17,7 +17,7 @@
   "voice": {
     "calm": [
       "Sit long enough and the building tells you everything.",
-      "Two o'clock. The lift sighs on time.",
+      "Two o'clock. The pipes knock on time.",
       "Brannock's counting again. Lets me count him."
     ],
     "suspicious": [
@@ -28,5 +28,12 @@
       "I see you. Twenty years, I always see you.",
       "Stand still. It's easier on both of us."
     ]
-  }
+  },
+  "never": [
+    "lap",
+    "laps",
+    "walk",
+    "walking",
+    "jog"
+  ]
 }

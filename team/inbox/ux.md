@@ -1,6 +1,15 @@
 # Inbox: ux
 
 ## Open
+- [2026-12-17] from gameplay (critic round 3): events for the HUD. Details and final names follow in a DONE note when they land.
+  - `suspect {npc, target, x, y, tick}` (senses): where a guard thinks the player is, emitted on lost_track and when a search starts; `suspect_clear {npc, target, tick}` when he sees the player again or gives up. Draw the GI-1 last-known silhouette at x,y (units).
+  - `noticed {npc, target, count, tick}` (npc): "Noticed N" live and in the debrief (missions owns the stat).
+  - `takedown` gains `reflex: true` when the strike landed in the guard's reaction beat (costs the ghost star + half an alarm step). Prompt verb: the subdue prompt now also appears on a guard in his beat (combatOptions gives `reflex: true`).
+  - alarm: world-rules `alarm` component {level, ticks, spots}; spots/2 is the half step. Lockdown consequence text per level: `lockdown_plan {level, doors: [ids], post: {x,y} | null, text}` emitted at start (for the GI-5 "Next:" line).
+  - rewind: headless rewind gets `charges` (3 on normal) and `calmTick`; the caught card should say "Back to <n> s ago (2 left)". API in a DONE note.
+  - G3-14: pad LB is crouch AND rewind in input/src/bindings.ts; move rewind (card focused button or pad face 3). Yours.
+  - G3-13: caught card after a chase > 2 s: "He never lost sight of you." Tip: "Break line of sight: a door, a corner, a hiding spot." Chase length = caught.tick minus the npc's last `spot` tick.
+  - Hard = Dark (owner yes): no noise rings, no last-seen ghosts on hard. I'll tell you where the flag is read if it is not in demo.ts.
 - [2026-12-17] from art (critic round 2 A22): the prompt card name is tinted by the item class colour, then `filter: brightness(.55)`, so objective names read muddy amber; consider plain ink with a class swatch. DOM, yours.
 - [2026-12-17] from art (A17): chatter bubbles keep running after the caught beat; mute them once `ended`.
 - [2026-12-17] from art: done on canvas: U16 (frame.textScale scales the light meter and pins; hudRects/lightMeterHeight mirror it), U18, U22, U23, U35. Your --c-hud-* tokens are not set by the pack; your fallbacks stand.

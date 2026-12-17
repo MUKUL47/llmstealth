@@ -1,24 +1,29 @@
 import { describe, expect, it } from "vitest";
 import { Interactable, Light, Role, Transform } from "@llmstealth/gameplay-base";
-import { Circuit, Fuse } from "@llmstealth/world-rules";
+import { Fuse } from "@llmstealth/world-rules";
 import { loadDemoData } from "../src/profile.ts";
 import { startDemo } from "../src/demo.ts";
 import { runScript, type PlayStep } from "../src/play.ts";
-import { designOf, loadStatic, missionOf, planSteps, rawMap, storyOf, wireCircuits, type Plan } from "./c1-helpers.ts";
+import { Brain } from "@llmstealth/npc";
+import { loadLevel } from "../src/level-files.ts";
+import { wireLevel } from "../src/level.ts";
+import { designOf, loadStatic, missionOf, planSteps, rawMap, storyOf, type Plan } from "./c1-helpers.ts";
 
 const ID = "c1-l2";
 const st = loadStatic(ID);
 const design = designOf(ID);
 const story = storyOf(ID);
 const start = st.entAt("player-start")!;
-const types = { Fuse, Circuit, Interactable, Light } as never;
 
 function play(seed = 1) {
   const data = loadDemoData();
   if (!data.ok) throw new Error(data.errors.join("\n"));
   const r = startDemo({ ...data.data, mission: missionOf(ID) }, rawMap(ID), seed);
   if (!r.ok) throw new Error(r.errors.join("\n"));
-  wireCircuits(r.demo.session, design, types);
+  const lv = loadLevel(ID);
+  if (!lv.ok) throw new Error(lv.errors.join("\n"));
+  const errs = wireLevel(r.demo.session, lv.level);
+  if (errs.length) throw new Error(errs.join("\n"));
   return r.demo;
 }
 
@@ -87,12 +92,22 @@ describe("maps/c1-l2.json (Dead Hours)", () => {
     expect(st.floor.zones!.find((z) => z.id === "server")!.rects.length).toBeGreaterThan(1);
   });
 
-  it("locks the landing stair (night lock, owner Q3): only the service stair ends the mission", () => {
-    const demo = play();
-    const s = demo.session;
-    expect(s.world.get(s.byName("exit-main")!, Interactable)!.enabled).toBe(false);
+  it("leaves the landing stair open until the log is taken; the escape is the service stair (night lock, owner Q3)", () => {
+    const s = play().session;
+    expect(s.world.get(s.byName("exit-main")!, Interactable)!.enabled).toBe(true);
     const esc = (design.mission.objectives as Array<{ id: string; params: { target?: string } }>).find((o) => o.id === "escape")!;
     expect(esc.params.target).toBe("exit-service");
+  });
+
+  it("taking the log posts Marrow by row A for 30 s if he is on his round (onObjective guard_post), then frees him", () => {
+    const s = play().session;
+    const marrow = s.byName("guard-marrow")!;
+    s.sched.run(5);
+    s.sched.bus.emit("objective_done", { id: "take-log", type: "steal", optional: false, tick: s.world.tick });
+    s.sched.run(2);
+    expect(s.world.get(marrow, Brain)!.order).toBe("post");
+    s.sched.run(30 * 20 + 5);
+    expect(s.world.get(marrow, Brain)!.order).toBe("");
   });
 
   it("cutting the fuse darkens the server wing and leaves the rest lit", () => {
@@ -103,6 +118,21 @@ describe("maps/c1-l2.json (Dead Hours)", () => {
     expect(s.events.some((e) => e.type === "power_cut")).toBe(true);
     for (const id of ["lamp-server-1", "lamp-server-2", "lamp-server-3", "lamp-server-4", "lamp-server-5", "lamp-ops"]) expect(s.world.get(s.byName(id)!, Light)!.on, id).toBe(false);
     expect(s.world.get(s.byName("lamp-landing")!, Light)!.on).toBe(true);
+  });
+
+  it("the UPS breaker (note-breaker) darkens the UPS room and the server wing, sends the fixer to electrical first, and resets itself after 30 s", () => {
+    const demo = play();
+    const s = demo.session;
+    const box = s.byName("breaker-ups")!;
+    expect(s.world.get(box, Fuse)).toMatchObject({ circuit: "ups", also: "server-wing", autoRestoreTicks: 600, checkFirst: s.byName("fuse-box") });
+    const res = runScript(s, planSteps(st, start, [{ to: "breaker-ups", verb: "cut" }]));
+    expect(res).toMatchObject({ ok: true });
+    const lit = (id: string) => s.world.get(s.byName(id)!, Light)!.on;
+    for (const id of ["lamp-server-1", "lamp-server-5", "lamp-ops", "lamp-ups"]) expect(lit(id), id).toBe(false);
+    expect(lit("lamp-landing")).toBe(true);
+    const cut = [...s.events].reverse().find((e) => e.type === "power_cut")!.tick;
+    s.sched.run(cut + 600 + 2 - s.world.tick);
+    expect(lit("lamp-server-1")).toBe(true);
   });
 
   it("a scripted run cuts the fuse, slips in while Marrow walks to the box, takes the log and leaves by the service stair unseen", () => {
@@ -117,6 +147,8 @@ describe("maps/c1-l2.json (Dead Hours)", () => {
     }
     const out = demo.mission.result();
     expect(out.phase).toBe("won");
+    // The onObjective hook locked the landing behind the log.
+    expect(s.world.get(s.byName("exit-main")!, Interactable)!.enabled).toBe(false);
     expect(out.stats.spots).toBe(0);
     const marrow = s.byName("guard-marrow");
     expect(s.events.some((e) => e.type === "state" && (e.payload as { npc: number; to: string }).npc === marrow && (e.payload as { to: string }).to === "investigate")).toBe(true);

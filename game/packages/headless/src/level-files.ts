@@ -12,14 +12,16 @@ export const levelUrls = (id: string) => ({
 });
 
 // Node side of mergeLevel: reads maps/<id>.json and either the full mission file or the story level plus design sidecar.
-export function loadLevel(id: string): LevelResult {
+// `mapId` plays another map under the level's story id (the prologue: harbour-4 on the harbour-4b map and sidecar).
+export function loadLevel(id: string, mapId = id): LevelResult {
   const u = levelUrls(id);
+  const m = levelUrls(mapId);
   const read = (url: URL): unknown => (existsSync(url) ? JSON.parse(readFileSync(url, "utf8")) : undefined);
   try {
-    const map = read(u.map);
-    if (map === undefined) return { ok: false, errors: [`level ${id}: no map at maps/${id}.json`] };
+    const map = read(m.map);
+    if (map === undefined) return { ok: false, errors: [`level ${id}: no map at maps/${mapId}.json`] };
     const mission = read(u.mission);
-    return mergeLevel(mission !== undefined ? { id, map, mission } : { id, map, story: read(u.story), design: read(u.design) });
+    return mergeLevel(mission !== undefined ? { id, map, mission, design: read(m.design) } : { id, map, story: read(u.story), design: read(m.design) });
   } catch (e) {
     return { ok: false, errors: [`level ${id}: ${e instanceof Error ? e.message : String(e)}`] };
   }

@@ -27,7 +27,7 @@ Data lives in `scoring.json`; check it with `node validate-scoring.mjs`. Everyth
 | base | level completed | +1000 |
 | ghost | not spotted, no alarm, no body found, no kills | +1000 |
 | nonlethal | zero kills | +800 |
-| time | linear: full at or under par, 0 at 2x par | up to +800 |
+| time | unspotted runs only (critic round 3 L3-10): linear, full at or under par, 0 at 2x par; par shows after the first clear | up to +800 |
 | noalarm | zero alarms | +600 |
 | optional | each optional objective done | +200 each |
 | pen_body | each body found | -100, max 3 |

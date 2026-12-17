@@ -3,7 +3,7 @@ import { Container, Health, Interactable, Inventory, Mover, Solid, Transform, oc
 import { centreOf, type Action, type ActorAction, type Refusal } from "@llmstealth/actions";
 import type { CombatConfig, WeaponSpec } from "./config.js";
 import { canStowIn, dropCarried, emitNoise, putDown } from "./body.js";
-import { actorFacing, bodyFacing, fireBlocked, inCone, isDown, isStowed, nearestCharacter, posOf, radiusOf, victimOf, type Pt } from "./geometry.js";
+import { actorFacing, bodyFacing, fireBlocked, inCone, isDown, isStowed, nearestCharacter, posOf, radiusOf, reachBlocked, victimOf, type Pt } from "./geometry.js";
 import { Body, COMBAT_EVENTS as EV, Carrying, Grabbed, type BodyEvent, type ShotEvent, type TakedownEvent, type TakedownKindId } from "./state.js";
 
 export const COMBAT_ACTIONS = { subdue: "subdue", kill: "kill", shoot: "shoot", drag: "drag", drop: "drop" } as const;
@@ -39,13 +39,13 @@ export function behindOf(world: World, actor: EntityId, target: EntityId, behind
   return inCone({ x: -back.x, y: -back.y }, { x: a.x - t.x, y: a.y - t.y }, behindCos);
 }
 
-function inReach(world: World, actor: EntityId, target: EntityId, reach: number): boolean {
+export function inReach(world: World, actor: EntityId, target: EntityId, reach: number): boolean {
   const a = posOf(world, actor);
   const t = posOf(world, target);
   if (!a || !t || a.floor !== t.floor) return false;
   const dx = t.x - a.x;
   const dy = t.y - a.y;
-  return dx * dx + dy * dy <= reach * reach;
+  return dx * dx + dy * dy <= reach * reach && !reachBlocked(world, a.floor, a, t, [target]);
 }
 
 // Read by id so combat never imports senses: an observer other than the target with the attacker in sight right now.
@@ -117,6 +117,7 @@ export function takedownMode(world: World, actor: EntityId, target: EntityId, c:
   const a = attackPoint(world, actor);
   const t = posOf(world, target);
   if (!a || !t || a.floor !== t.floor || !within(a, t, c.takedown.reach)) return undefined;
+  if (reachBlocked(world, a.floor, a, t, [target])) return undefined;
   if (hiddenOf(world, actor)) return "hiding";
   const arc = sees(world, target, actor) ? c.takedown.behindCos : Math.min(c.takedown.behindCos, c.takedown.unseenCos);
   if (behindOf(world, actor, target, arc)) return "behind";
@@ -212,7 +213,7 @@ export function takedownAction(kind: TakedownKindId, c: CombatConfig): Action<Ta
       if (c.takedown.grab) holdTarget(w, t);
       const a = attackPoint(w, actor);
       const p = posOf(w, t);
-      if (!alive(w, t) || !a || !p || a.floor !== p.floor || !within(a, p, c.takedown.reach)) return "failed";
+      if (!alive(w, t) || !a || !p || a.floor !== p.floor || !within(a, p, c.takedown.reach) || reachBlocked(w, a.floor, a, p, [t])) return "failed";
       if (c.takedown.grab ? seenByOther(w, actor, t) : slot.verb !== AMBUSH_VERB && !behindOf(w, actor, t, c.takedown.behindCos)) return "failed";
       stopMover(w, actor);
       if (c.takedown.freezeTarget || c.takedown.grab) stopMover(w, t);
@@ -333,9 +334,9 @@ export function shootAction(c: CombatConfig): Action<ShootArgs> {
 // ---- bodies ----
 
 function dragTarget(world: World, actor: EntityId, args: TargetArgs, c: CombatConfig): EntityId | Refusal {
-  const ok = (e: EntityId) => world.isAlive(e) && isDown(world, e) && !isStowed(world, e);
+  const ok = (e: EntityId) => world.isAlive(e) && isDown(world, e) && !isStowed(world, e) && inReach(world, actor, e, c.drag.reach);
   const target = args.target ?? nearestCharacter(world, actor, c.drag.reach, c.drag.facingCos, ok);
-  if (target === undefined || target === actor || !ok(target) || !inReach(world, actor, target, c.drag.reach)) return { refused: "no_body" };
+  if (target === undefined || target === actor || !ok(target)) return { refused: "no_body" };
   return target;
 }
 
@@ -386,7 +387,7 @@ export function stowTarget(world: World, actor: EntityId, c: CombatConfig): Enti
     if (!ct || world.get(e, Transform)!.floor !== a.floor || !canStowIn(world, actor, e)) continue;
     const d = { x: ct.x - a.x, y: ct.y - a.y };
     const d2 = d.x * d.x + d.y * d.y;
-    if (d2 > c.drag.reach * c.drag.reach || !inCone(f, d, c.drag.facingCos)) continue;
+    if (d2 > c.drag.reach * c.drag.reach || !inCone(f, d, c.drag.facingCos) || reachBlocked(world, a.floor, a, ct, [e])) continue;
     if (best === undefined || d2 < bestD) {
       best = e;
       bestD = d2;

@@ -1,5 +1,5 @@
 import { DIR_X, DIR_Y, HEADINGS, isqrt, normalizeHeading, tileToUnits, type ComponentType, type EntityId, type World } from "@llmstealth/core";
-import { Health, Mover, Role, Solid, Transform, lineBlocked, type Occupancy } from "@llmstealth/gameplay-base";
+import { Health, Mover, Role, Solid, Transform, lineBlocked, occupancyOf, walkBlocked, type Occupancy } from "@llmstealth/gameplay-base";
 import { ActorAction } from "@llmstealth/actions";
 import { Body } from "./state.js";
 
@@ -88,4 +88,22 @@ export { walkBlocked } from "@llmstealth/gameplay-base";
 export function fireBlocked(occ: Occupancy | undefined, floor: number, x0: number, y0: number, x1: number, y1: number): boolean {
   // Characters are circle solids; the shot test handles them itself, so they never stop the line here.
   return !!occ && lineBlocked(occ, floor, x0, y0, x1, y1, "sight", (e) => !occ.isDisc(e));
+}
+
+// Hands reach where a body could pass: walls, closed doors, glass and angled walls stop it (move kind, critic round 3
+// G3-1), and so do tall props (sight kind); desks and chairs do not, a guard leaning over one is still in reach.
+export function reachBlocked(world: World, floor: number, a: Pt, b: Pt, ignore: readonly EntityId[] = []): boolean {
+  const occ = occupancyOf(world);
+  if (!occ) return false;
+  const skip = (e: EntityId) => occ.isDisc(e) || ignore.includes(e);
+  return (
+    walkBlocked(
+      a.x,
+      a.y,
+      b.x,
+      b.y,
+      (axis, ex, ey) => occ.edgeBlocked(floor, axis, ex, ey, "move"),
+      (tx, ty) => occ.isBlock(floor, tx, ty) || occ.blockersAt(floor, tx, ty, "sight").some((e) => !skip(e)),
+    ) || occ.segmentBlocks(floor, a.x, a.y, b.x, b.y, "move")
+  );
 }

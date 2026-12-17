@@ -34,11 +34,11 @@
     }
   ],
   "issued": [
-    "sleep-dart"
+    "stun"
   ],
   "unlocks": {
     "gadgets": [
-      "sleep-dart"
+      "stun"
     ],
     "levels": [
       "c2-l2"
@@ -54,15 +54,16 @@
     "ch2-hr-floor"
   ],
   "itemNotes": {
-    "payment-slips": "Stamped, never signed. Authorised by a code, SVC-GF-07.",
+    "payment-slips": "Stamped, never signed. Approved by a code: SVC-07.",
     "vent-plan": "Someone drew a smiley in the boiler room. The only warm thing here.",
-    "crooked-sign": "Floor 2, hung crooked. Ashby can't walk past a crooked sign."
+    "crooked-sign": "Floor 2, hung crooked. Ashby can't walk past a crooked sign.",
+    "picked-lock": "Scratches on the facilities lock. Fresh. Not yours."
   },
   "debrief": [
-    "Forty slips, all stamped. A routing code, no signature.",
-    "Nothing missing, so nothing moves. Hold on to the code."
+    "Forty photographs, and every slip still in its tray.",
+    "Nothing missing, so nothing moves. Keep the film."
   ],
-  "notes": "Mission bible c2-l1 (approved 2026-12-17): vertical annex, 3 thin floors round an open stair core with metal treads (steps carry 2 floors). Objective type photograph: the slips stay in place, so the money does not move. Ashby ping-pongs floors 1-3 and stops to straighten signs (lure); Corwin posts on floor 2, the cargo lift bell pulls him. Vents link boiler room, floor 2 and the archive. Exit: a cargo lift you call (about 8 s). SVC-GF-07 first appears here.",
+  "notes": "Mission bible c2-l1 (approved 2026-12-17): vertical annex, 3 thin floors round an open stair core with metal treads (steps carry 2 floors). Objective type photograph: the slips stay in place, so the money does not move. Ashby ping-pongs floors 1-3 and stops to straighten signs (lure); Corwin posts on floor 2, the cargo lift bell pulls him. Vents link boiler room, floor 2 and the archive. Exit: a cargo lift you call (about 8 s). SVC-07 first appears here (an opaque code; chapter 2 lands its meaning once, in c2-l3). The facilities door lock is already picked: the other operative's trace.",
   "contract": {
     "ref": "HO-0201",
     "type": "photograph",
@@ -93,6 +94,11 @@
     },
     "intel": [
       {
+        "id": "last-client",
+        "source": "handler",
+        "text": "The last client was invoiced in full. We don't discuss them."
+      },
+      {
         "id": "new-client",
         "source": "handler",
         "text": "Ostrel Freight pays well. They did not say what they lose by waiting."
@@ -103,10 +109,15 @@
         "text": "A drawn vent route skips both guards on the stair.",
         "item": "find-vent-plan"
       }
-    ]
+    ],
+    "stamp": "Pellam & Strand: account settled",
+    "pencil": "checked: Ostrel exists. for now.",
+    "clause": "Clause 12: the Office may assign the operative's file to a third party."
   },
   "ledger": {
     "remitted": 12000,
-    "tally": "12,000. a round number. somebody new is paying."
-  }
+    "tally": "12,000. round. new client. same pen?"
+  },
+  "uncounted": "Oduya · night clerk, floor 3 · logged alone on shift",
+  "remark": "Ashby will straighten that sign again tomorrow."
 }

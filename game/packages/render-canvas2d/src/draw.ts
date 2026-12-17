@@ -654,7 +654,10 @@ const LAYERS: Partial<Record<LayerId, LayerDraw>> = {
         ctx.font = art.tokens.font.replace("{size}", String(E.exitSign.size));
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillStyle = tokenColor(art, E.exitSign.color);
+        // The sign belongs to the nearest stair; a locked or switched-off one must not read as a green way out.
+        const exit = nearestExit(onFloor, e);
+        const shut = !!exit && (exit.disabled === true || exit.locked === true);
+        ctx.fillStyle = tokenColor(art, shut ? "interactive.locked" : E.exitSign.color);
         ctx.globalAlpha = frame.reducedMotion ? 1 : 0.7 + 0.3 * (0.5 + 0.5 * Math.sin(t * Math.PI * 2 * (AMB?.exitBlinkHz ?? 0.8)));
         ctx.fillText(E.exitSign.text, e.x, e.y);
         ctx.globalAlpha = 1;
@@ -980,4 +983,16 @@ export function drawFrame(ctx: CanvasRenderingContext2D, art: ArtPack, frame: Fr
       ctx.restore();
     }
   }
+}
+
+// Exits are the stairs; a sign more than 3 tiles from any is decoration.
+function nearestExit(onFloor: readonly EntityView[], sign: EntityView): EntityView | undefined {
+  let best: EntityView | undefined;
+  let bestD = 9;
+  for (const x of onFloor) {
+    if (!x.sprite?.startsWith("stairs")) continue;
+    const d = (x.x - sign.x) ** 2 + (x.y - sign.y) ** 2;
+    if (d < bestD) (best = x), (bestD = d);
+  }
+  return best;
 }

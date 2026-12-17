@@ -1,7 +1,7 @@
 import type { ComponentType, EntityId, Plugin, TickContext, World } from "@llmstealth/core";
 import { Health, Mover, Solid, Transform, occupancyOf } from "@llmstealth/gameplay-base";
 import type { ActionRegistry } from "@llmstealth/actions";
-import { COMBAT_ACTIONS, dragAction, dropAction, findTakedown, shootAction, stowTarget, takedownAction, takedownTicks } from "./actions.js";
+import { COMBAT_ACTIONS, dragAction, inReach, dropAction, findTakedown, shootAction, stowTarget, takedownAction, takedownTicks } from "./actions.js";
 import { dropCarried } from "./body.js";
 import { checkCombatConfig, mergeCombatConfig, type CombatConfig, type CombatOverride, type NoiseSpec } from "./config.js";
 import { isDown, isStowed, nearestCharacter } from "./geometry.js";
@@ -87,7 +87,7 @@ export function combatOptions(world: World, actor: EntityId, c: CombatConfig): C
     out.push({ verb: COMBAT_ACTIONS.subdue, target: td.target, hold: takedownTicks("subdue", ambush, c), ...extra });
     out.push({ verb: COMBAT_ACTIONS.kill, target: td.target, hold: takedownTicks("kill", ambush, c), ...extra });
   }
-  const body = nearestCharacter(world, actor, c.drag.reach, c.drag.facingCos, (e) => isDown(world, e) && !isStowed(world, e));
+  const body = nearestCharacter(world, actor, c.drag.reach, c.drag.facingCos, (e) => isDown(world, e) && !isStowed(world, e) && inReach(world, actor, e, c.drag.reach));
   if (body !== undefined) out.push({ verb: COMBAT_ACTIONS.drag, target: body, hold: c.drag.pickupTicks });
   return out;
 }

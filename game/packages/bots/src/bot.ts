@@ -1,5 +1,5 @@
 import { DIR_X, DIR_Y, Rng, UNITS_PER_TILE, floorDiv, isqrt, normalizeHeading, scale, truncDiv, type EntityId, type GameEvent, type World } from "@llmstealth/core";
-import { Container, Health, Interactable, Lockable, Pickup, Role, Solid, Transform, lookupOf } from "@llmstealth/gameplay-base";
+import { Container, Health, Interactable, Inventory, Lockable, Pickup, Role, Solid, Transform, lookupOf } from "@llmstealth/gameplay-base";
 import { findPath, findRoute, type Tile } from "./astar.js";
 import { Grid, HALF, centreUnits, unitsOf } from "./grid.js";
 import type { BotStyle, Gait } from "./style.js";
@@ -38,6 +38,14 @@ export const EV = {
 } as const;
 const MOVE = "move";
 const INTERACT = "interact";
+const THROW = "throw";
+// Items the distractions throw action takes, matched by id so bots depends on no gameplay package.
+const THROWN: readonly string[] = ["coin", "can", "bottle"];
+// Wind-up (distractions throw.windupTicks 6) plus the tick the rules apply it.
+const THROW_TICKS = 8;
+const THROW_COOLDOWN = 300;
+// Longer than a patrol's waypoint pause (up to about 4 s with jitter), so only a post guard draws the lure.
+const STILL_TICKS = 90;
 const GUARD_KINDS: readonly string[] = ["guard", "captain"];
 const DEFAULT_CONE = { cosHalf: 853, range: 1536 };
 
@@ -48,10 +56,12 @@ interface Seen {
   tick: number;
   cosHalf: number;
   range: number;
+  // Tick since which he has stood on this spot.
+  still: number;
 }
 
 // The name is kept because a picked-up item is destroyed and the lookup forgets it.
-type Goal = { target: EntityId; name: string; verb: string; kind: "objective" | "key" | "exit"; tries: number };
+type Goal = { target: EntityId; name: string; verb: string; kind: "objective" | "key" | "lure" | "exit"; tries: number };
 
 type Mode =
   | { kind: "path" }
@@ -69,6 +79,7 @@ export interface BotCounters {
   stuck: number;
   doorsOpened: number;
   picked: string[];
+  throws: number;
 }
 
 const ARRIVE = 48;
@@ -104,7 +115,7 @@ function towards(dx: number, dy: number, len: number): { ix: number; iy: number 
 
 export class Bot {
   readonly grid: Grid;
-  readonly counters: BotCounters = { waitTicks: 0, retreats: 0, hides: 0, replans: 0, stuck: 0, doorsOpened: 0, picked: [] };
+  readonly counters: BotCounters = { waitTicks: 0, retreats: 0, hides: 0, replans: 0, stuck: 0, doorsOpened: 0, picked: [], throws: 0 };
   private readonly rng: Rng;
   private readonly noise: Uint8Array;
   private readonly memory = new Map<EntityId, Seen>();
@@ -132,6 +143,11 @@ export class Bot {
   private meterPrev = 0;
   private lightEvents = 0;
   private dropped = new Set<EntityId>();
+  // Lures lying on the map at the start; a thrown one lands near a guard and is not worth fetching.
+  private readonly lures = new Set<EntityId>();
+  private throwing = 0;
+  private throwReady = 0;
+  private holdUntil = 0;
   maxSeenMeter = 0;
 
   constructor(
@@ -148,6 +164,7 @@ export class Bot {
     this.heat = new Uint16Array(o.size.w * o.size.h);
     this.burnt = new Int32Array(o.size.w * o.size.h);
     this.patience = o.style.maxWaitTicks + this.rng.int(o.style.maxWaitTicks + 1);
+    for (const e of s.world.query(Pickup, Transform)) if (THROWN.includes(s.world.get(e, Pickup)!.item)) this.lures.add(e);
     this.planGoals();
   }
 
@@ -172,6 +189,11 @@ export class Bot {
       return;
     }
     this.perceive();
+    if (this.throwing > 0) {
+      this.throwing--;
+      this.s.sched.step();
+      return;
+    }
     const me = this.me();
     const last = this.trail[this.trail.length - 1];
     if (!last || last.x !== me.tx || last.y !== me.ty) {
@@ -250,7 +272,9 @@ export class Bot {
       if (dx * dx + dy * dy > view * view || !this.grid.clearLine(me.x, me.y, g.x, g.y)) continue;
       const obs = obsType && w.has(e, obsType) ? (w.get(e, obsType) as { cosHalf: number; range: number }) : DEFAULT_CONE;
       const rot = w.get(e, Transform)!.rot;
-      this.memory.set(e, { x: g.x, y: g.y, heading: normalizeHeading(Math.round((rot * 16) / 360)), tick: w.tick, cosHalf: obs.cosHalf, range: obs.range });
+      const prev = this.memory.get(e);
+      const still = prev && prev.x === g.x && prev.y === g.y ? prev.still : w.tick;
+      this.memory.set(e, { x: g.x, y: g.y, heading: normalizeHeading(Math.round((rot * 16) / 360)), tick: w.tick, cosHalf: obs.cosHalf, range: obs.range, still });
       if (detType && w.has(e, detType)) {
         const d = w.get(e, detType) as { meter: number; target?: EntityId };
         if ((d.target === undefined || d.target === this.s.player) && d.meter > meter) meter = d.meter;
@@ -366,6 +390,13 @@ export class Bot {
     const goal = this.goals[0];
     if (!goal) return;
     const me = this.me();
+    if (goal.kind !== "lure" && goal.kind !== "exit") {
+      const lure = this.nearLure(me);
+      if (lure !== undefined) {
+        this.goals.unshift({ target: lure, name: this.nameOf(lure), verb: this.verbFor(lure, "take"), kind: "lure", tries: 0 });
+        return this.replan();
+      }
+    }
     const keys = this.grid.keysOf(this.s.player);
     const cost = this.tileCost(this.known(this.o.style.memoryTicks));
     const c = this.centre(goal.target);
@@ -574,6 +605,12 @@ export class Bot {
         return;
       }
     }
+    if (this.s.world.tick < this.holdUntil) {
+      this.counters.waitTicks++;
+      this.idle();
+      return;
+    }
+    if (this.tryThrow(me)) return;
     const hold = this.shouldWait(me);
     if (hold === "wait") {
       this.counters.waitTicks++;
@@ -647,6 +684,65 @@ export class Bot {
     }
     this.anchor.tick = this.s.world.tick;
     return "wait";
+  }
+
+  private throwable(): string | undefined {
+    const inv = this.s.world.get(this.s.player, Inventory);
+    return inv?.items.find((i) => THROWN.includes(i));
+  }
+
+  // A lure from the map within lureTiles, when the bot carries nothing to throw.
+  private nearLure(me: { tx: number; ty: number }): EntityId | undefined {
+    const st = this.o.style;
+    if (!st.throws || this.throwable() !== undefined) return undefined;
+    const w = this.s.world;
+    for (const e of this.lures) {
+      if (!w.isAlive(e) || this.dropped.has(e) || !w.has(e, Pickup)) continue;
+      const t = w.get(e, Transform)!;
+      if (Math.max(Math.abs(Math.floor(t.x) - me.tx), Math.abs(Math.floor(t.y) - me.ty)) <= st.lureTiles) return e;
+    }
+    return undefined;
+  }
+
+  // A guard seen just now covers the next tiles: throw the lure 2-3 tiles from him (inside the landing noise), on
+  // his far side and at least 3 off the path, so he walks away to it, then hold while he goes.
+  private tryThrow(me: { x: number; y: number; tx: number; ty: number }): boolean {
+    const st = this.o.style;
+    const tick = this.s.world.tick;
+    if (!st.throws || tick < this.throwReady) return false;
+    const item = this.throwable();
+    if (item === undefined) return false;
+    const look = this.path.slice(this.idx, this.idx + st.throwLookTiles);
+    // Only at a guard who holds his spot: a walking one moves off by himself, and the one lure is kept for a post.
+    const g = this.known(2).find((k) => tick - k.still >= STILL_TICKS && (this.watchedBy(k, me.tx, me.ty) || look.some((t) => this.watchedBy(k, t.x, t.y))));
+    if (!g) return false;
+    const gx = floorDiv(g.x, UNITS_PER_TILE);
+    const gy = floorDiv(g.y, UNITS_PER_TILE);
+    const avoid = [{ x: me.tx, y: me.ty }, ...this.path.slice(this.idx, this.idx + st.throwLookTiles + 4)];
+    // He must walk away from the thrower to reach it (the lure lies behind or beside him, never between).
+    const gm = (gx - me.tx) * (gx - me.tx) + (gy - me.ty) * (gy - me.ty);
+    let best: Tile | undefined;
+    let bestScore = -1_000_000;
+    for (let y = gy - 5; y <= gy + 5; y++) {
+      for (let x = gx - 5; x <= gx + 5; x++) {
+        if (!this.grid.free(x, y)) continue;
+        const dg = (x - gx) * (x - gx) + (y - gy) * (y - gy);
+        const dm = (x - me.tx) * (x - me.tx) + (y - me.ty) * (y - me.ty);
+        if (dg < 4 || dg > 10 || dm < 9 || dm > 64 || dm < gm || (x - gx) * (me.tx - gx) + (y - gy) * (me.ty - gy) >= 0) continue;
+        let near = 1_000_000;
+        for (const a of avoid) near = Math.min(near, (x - a.x) * (x - a.x) + (y - a.y) * (y - a.y));
+        if (near < 9 || !this.grid.clearLine(me.x, me.y, centreUnits(x), centreUnits(y))) continue;
+        const score = 2 * near - dg;
+        if (score > bestScore) (bestScore = score), (best = { x, y });
+      }
+    }
+    if (!best) return false;
+    this.send(THROW, { x: centreUnits(best.x), y: centreUnits(best.y), item });
+    this.counters.throws++;
+    this.throwing = THROW_TICKS;
+    this.throwReady = tick + THROW_COOLDOWN;
+    this.holdUntil = tick + THROW_TICKS + st.throwHoldTicks;
+    return true;
   }
 
   // Slow near guards, quick where none was seen lately: what a careful player does.

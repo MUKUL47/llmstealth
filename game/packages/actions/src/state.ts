@@ -54,3 +54,14 @@ export const ActorAction: ComponentType<ActorAction> = {
     promptVerb: { kind: "string" },
   },
 };
+
+// On a target: its use takes this many ticks whatever the verb (critic round 3 G3-2: lifting the Dead Hours log is a
+// short hold, a rack you unlatch, so a sprint cannot grab it in passing). Levels add it from the design sidecar.
+export interface UseHold {
+  ticks: number;
+}
+export const UseHold: ComponentType<UseHold> = {
+  id: "use_hold",
+  defaults: () => ({ ticks: 30 }),
+  schema: { ticks: int(1, 1200) },
+};

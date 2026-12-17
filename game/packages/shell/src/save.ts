@@ -1,3 +1,5 @@
+import { DETECTION_ASSISTS, GAME_SPEEDS, defaultAssists, type AssistSettings } from "./hud.js";
+
 export const SAVE_VERSION = 2;
 export const SAVE_KEY = "ghostledger.save";
 export const BACKUP_KEY = "ghostledger.save.bak";
@@ -45,6 +47,7 @@ export interface GameSettings {
 
 export interface Settings {
   game: GameSettings;
+  assist: AssistSettings;
   audio: AudioSettings;
   access: AccessSettings;
   display: DisplaySettings;
@@ -76,6 +79,8 @@ export interface SaveData {
   tips: string[];
   // The one-time "how do you want to play" card was answered.
   onboarded: boolean;
+  // The first-launch cold open into the prologue ran once (UI-1); later launches land on the title.
+  introSeen: boolean;
 }
 
 export const TEXT_SCALES = [1, 1.15, 1.3] as const;
@@ -84,6 +89,7 @@ export const UI_SCALES = [0.85, 1, 1.15, 1.3] as const;
 export function defaultSettings(): Settings {
   return {
     game: { difficulty: "normal" },
+    assist: defaultAssists(),
     audio: { master: 0.8, music: 0.7, sfx: 0.9, muted: false, headphones: false },
     access: {
       reducedMotion: false,
@@ -105,7 +111,7 @@ export function defaultSettings(): Settings {
 
 // Stamps come from an injected clock: packages/*/src stay free of wall-clock reads (hygiene scan), so "" means unstamped.
 export function defaultSave(now = ""): SaveData {
-  return { version: SAVE_VERSION, savedAt: now, settings: defaultSettings(), progress: {}, lastLevel: null, checkpoint: null, tips: [], onboarded: false };
+  return { version: SAVE_VERSION, savedAt: now, settings: defaultSettings(), progress: {}, lastLevel: null, checkpoint: null, tips: [], onboarded: false, introSeen: false };
 }
 
 export function emptyProgress(): LevelProgress {
@@ -129,8 +135,14 @@ export function sanitizeSettings(raw: unknown): Settings {
   const x = isObj(r.access) ? r.access : {};
   const p = isObj(r.display) ? r.display : {};
   const g = isObj(r.game) ? r.game : {};
+  const as = isObj(r.assist) ? r.assist : {};
   return {
     game: { difficulty: pick(g.difficulty, DIFFICULTIES, d.game.difficulty) },
+    assist: {
+      detection: nearest(as.detection, DETECTION_ASSISTS, d.assist.detection),
+      gameSpeed: nearest(as.gameSpeed, GAME_SPEEDS, d.assist.gameSpeed),
+      keepStars: bool(as.keepStars, d.assist.keepStars),
+    },
     audio: {
       master: num(a.master, d.audio.master, 0, 1),
       music: num(a.music, d.audio.music, 0, 1),
@@ -192,6 +204,7 @@ function sanitizeCurrent(r: Obj): SaveData {
     tips: Array.isArray(r.tips) ? [...new Set(r.tips.filter((t): t is string => typeof t === "string"))] : [],
     // A save that already cleared a level predates the card; asking that player again would only get in the way.
     onboarded: bool(r.onboarded, Object.keys(progress).length > 0),
+    introSeen: bool(r.introSeen, Object.keys(progress).length > 0 || r.onboarded === true),
   };
 }
 
@@ -327,6 +340,10 @@ export function tipSeen(s: SaveData, id: string): boolean {
 
 export function markTip(s: SaveData, id: string): SaveData {
   return tipSeen(s, id) ? s : { ...s, tips: [...s.tips, id] };
+}
+
+export function resetTips(s: SaveData): SaveData {
+  return { ...s, tips: [] };
 }
 
 export function starCount(p: LevelProgress | undefined): number {

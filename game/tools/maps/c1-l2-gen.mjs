@@ -50,8 +50,8 @@ const entities = [
   A("player.spawn", 3, 13, 0, "player-start"),
   // The service stairs come first: bots and hosts that take "the first exit" head for the only one that opens.
   A("stairs.basic", 27, 2, 0, "exit-service"),
-  // Night lock: the landing door locks behind you, so the way out is the service stairs (owner Q3).
-  A("stairs.basic", 0, 14, 0, "exit-main", { "interactable.enabled": false }),
+  // Night lock: the landing locks once the log is taken (sidecar onObjective), so the way out is the service stairs.
+  A("stairs.basic", 0, 14, 0, "exit-main"),
   // guards
   A("guard.basic", 17, 7, 180, "guard-marrow", { "routine.route": "r-marrow", "traits.vigilance": 70, "traits.discipline": 85 }),
   A("guard.basic", 12, 16, 180, "guard-pike", { "routine.route": "r-pike", "traits.vigilance": 65, "traits.discipline": 35 }),
@@ -85,6 +85,9 @@ const entities = [
   A("sofa.basic", 1, 3, 0),
   A("table", 2, 5, 0),
   A("note.readable", 5, 0, 0, "note-rota"),
+  // Lures (L18): change from the locker bowl, for pulling Pike off the west door or Marrow down the aisle.
+  A("pickup.coin", 4, 5, 0, "coin-lockers-1"),
+  A("pickup.coin", 4, 4, 0, "coin-lockers-2"),
   // server hall: rack rows are the tall cover; the log sits at the end of row A, in sight of the ops glass
   ...[10, 11, 12, 13, 14, 15, 16].map((x) => rack(x, 3)),
   ...[10, 11, 12, 13, 14, 15].map((x) => rack(x, 5)),
@@ -107,7 +110,8 @@ const entities = [
   // UPS room: battery cabinets either side of one walkway
   ...[10, 11, 12].flatMap((x) => [rack(x, 12), rack(x, 14)]),
   A("cabinet.hide", 8, 11, 0, "cabinet-ups"),
-  // Opportunity (story): breaker B3 also feeds the server wing; a second fuse stand-in, wired by the sidecar.
+  // Opportunity (note-breaker): breaker B3 feeds the UPS room and the server wing; it resets itself after 30 s and the
+  // crew check the electrical box first (sidecar fuseBoxes).
   A("note.readable", 14, 11, 0, "breaker-ups"),
   A("note.readable", 13, 11, 0, "note-breaker"),
   // tape library
@@ -119,10 +123,12 @@ const entities = [
   A("desk.monitor", 27, 10, 0), chair(27, 9, 90),
   A("printer.basic", 29, 7, 0, "printer-tech"),
   A("cabinet.hide", 29, 11, 0, "cabinet-tech"),
+  // A can for the east side: thrown into the tape library it turns Pike before the east hall door.
+  A("pickup.can", 26, 10, 0, "can-tech"),
   // restroom
   A("partition.panel", 28, 12, 90), A("partition.panel", 28, 15, 90),
   A("bin.waste", 26, 12, 0),
-  // lights: server and ops lamps are the "server-wing" circuit (design sidecar)
+  // lights: server and ops lamps are the "server-wing" circuit, the UPS lamp "ups" (design sidecar)
   lamp("lamp-landing", 3, 14, 870, "light.stairwell", 85),
   lamp("lamp-lockers", 3, 3, 820, "light.lounge", 80, { "light.group": "lockers" }),
   lamp("lamp-electrical", 3, 8, 560, "light.storage", 60, { "light.group": "electrical", "light.flicker": "buzz" }),

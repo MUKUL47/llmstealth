@@ -480,7 +480,7 @@
       "key: main records door, locked, takes key.records"
     ],
     "door-supply-records": [
-      "key: records back door through the supply closet; lockpick shortcut"
+      "key: records back door through the supply closet; lockpick shortcut; stuck (lockable.stuck): a 3 s hold of E forces it without the card, with a 5-tile scrape Mags can hear"
     ],
     "door-records-stair": [
       "key: records to fire stair, the short escape"
@@ -546,14 +546,19 @@
       "info: security moved downstairs (the night after); explains the empty floor"
     ],
     "note-supply-door": [
-      "info, opportunity: the supply door sticks; hold use to force it without the card (engine need: force verb), Mags hears the scrape"
+      "info, opportunity: the supply door sticks; hold use to force it without the card, Mags hears the scrape"
+    ],
+    "can-kitchen": [
+      "lure: a can by the cooler; thrown into the kitchen it pulls Mags off the corridor"
+    ],
+    "coin-meeting": [
+      "lure: a coin in the meeting room, for the records door from the south side"
     ]
   },
   "engineNeeds": [
     "lockpick gadget: open a key-locked door without its key (issued here, route-clever depends on it)",
     "level loader that merges story levels/<id>.json with objective params (this file's mission.objectives)",
-    "pickup asset that looks like a chip/drive (document.basic stands in)",
-    "stuck-door force verb: door-supply-records opens without key.records after a ~3 s hold, with a scrape noise (~5 tiles) the cleaner hears (note-supply-door opportunity)"
+    "pickup asset that looks like a chip/drive (document.basic stands in)"
   ],
   "civilians": [
     {

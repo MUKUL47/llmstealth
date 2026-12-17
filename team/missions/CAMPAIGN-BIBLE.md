@@ -6,6 +6,19 @@ Sources read: DESIGN.md (through "Mission director" 2026-12-17), content/story (
 
 Status: owner approved all 10 recommendations (2026-12-17). Applied in content/story for c1-l3 and c2-l1..l3. Map work is in team/inbox/levels.md (after critic round 3), engine needs in team/inbox/tech.md. Flow references and beat sheets for every mission are in section 8.
 
+Round 3 (2026-12-17), owner approved, applied here. Sources: the levels critic (team/critique/round3-levels.md, Q3, Q6, Q7, Q8, Q9) and the story critic (team/critique/round3-story.md, Q5, Q6, Q7, W3-7, W3-8).
+- **Play order:** Prologue → Open Plan → Dead Hours → Records Vault.
+- **Teaching:** one new system per mission, each reused at least twice later (section 3). The stun tools are merged, and so are the masks.
+- **Clock:** one facility clock replaces six bespoke clocks (section 6, E1).
+- **Checkpoints** at Safe rooms in missions over 6 minutes (sections 3c, 5, 8).
+- **Chapter 5:** a revisit of Harbour Street, c5-l3 "Day Rate", in the plan only, with no build before chapter 4. Last Signal moves to c5-l4. Chapter 5 now has 4 missions, so the campaign has 17.
+- **Story threads** (section 1d):
+  - a beat for every mission, including the chapter 3, 4 and 5 openers;
+  - a consequence in chapter 2 for chapter 1's twist;
+  - one "uncounted" person per receipt;
+  - the other Office operative, seeded from Open Plan and paid off as Last Signal's hunter.
+- **Money:** amounts and routes belong to `content/story/LEDGER.md` (the true money trail, written by the story fixer). This bible names no amounts beyond the 4,800 stub, and where it disagrees, LEDGER.md wins.
+
 Marks used below:
 - **[OQ-n]**: owner question, with my recommendation (section 7).
 - **[remix of X]**: a mechanic that came before, given a new twist here.
@@ -19,28 +32,31 @@ The first four missions (prologue, c1-l1, c1-l2, c1-l3) all take place in the sa
 
 ---
 
-## 1. Uniqueness matrix (16 missions)
+## 1. Uniqueness matrix (17 missions)
+
+Rows are in play order. **[new]** marks the mission's one new system (section 3); **[remix of X]** marks a system met before, with its twist.
 
 ### 1a. Space, objective, mechanic, structure, threat
 
 | # | Mission | Setting and space type | Objective type | Signature mechanic | Structure | Main threat |
 |---|---|---|---|---|---|---|
-| P | Carbon Copy (harbour-4b) | Harbour Street, floor 4, the manager's wing, night. Compact single floor. | Steal (stub book) + optional read | **[new]** Peek at a shut door; one light switch pulls a guard | Small two-route floor | 1 post guard + 1 corridor patroller, 1 witness |
-| 1 | Open Plan (c1-l1) | Harbour Street, floor 4, the open-plan wing, the night after. Empty floor, lights in odd states. | **No-trace: copy and put back** (proposed, [OQ-2]) | **[new]** Trace ledger: doors, lights and moved items are checked by the morning shift | Free roam with no clock; a "leave it as you found it" audit at the end | One cleaner who reports; your own traces |
-| 2 | Dead Hours (c1-l2) | Harbour Street, server floor, night. Ring corridor around a lit hall, raised metal floor. | Steal (access log), out by a different exit | **[remix of P]** Wing-wide power circuit with a 25 s window, plus loud raised floor | Loop: in one way, out another (the landing night-locks) | 2 patrollers in tight rhythm, lit aisles, floor noise |
-| 3 | Records Vault (c1-l3) | Harbour Street **basement**: record stacks, time-locked vault and a **loading dock yard**, before dawn ([OQ-3]) | Steal at a timed window | **[new]** Takedown, carry and hide bodies, under a **shift change** that swaps the patrols | Timed window: the vault time lock opens at a fixed time; leave in the departing van | 3 guards whose routes swap at the shift change; a supervisor's radio round |
-| 4 | Stairwell (c2-l1) | Tidewell annex, **vertical**: a stair core and 3 thin floors, vents between them, evening | **Photograph** 40 slips in place ([OQ-4]) | **[new]** Floors, stair sound that carries up and down, vents | Multi-floor climb up, then down a different shaft (cargo lift) | Guards who change floors; sound travels through the stair |
-| 5 | Dress Code (c2-l2) | Tidewell HR floor, **staff working late**, lit and busy | **Plant then collect**: file a fake request, collect the printout from a busy printer ([OQ-5]) | **[new]** Disguise as a social pass (lanyard) with access tiers, plus a staff member who knows every face | Hub office with access rings (public, staff, restricted) | Civilians who report, a captain who questions |
-| 6 | Switchboard (c2-l3) | Tidewell switch floor and **open roof** at dawn: wind, rain gutters, drone pad | **Eavesdrop + impersonate**: tap lines, answer a check-in as the operator | **[new]** Phones: remote lures, check-in calls you answer yourself; **[new]** first machine eye (a drone on a fixed survey line) | Clock loop: a 2-minute check-in cycle; leave from the roof at dawn when the drone docks | Operator check-ins, a drone, wind that masks your steps and theirs |
-| 7 | Camera Alley (c3-l1) | Cable gallery under the tower, **linear tunnel**, no daylight, automated carts | **Plant**: fix a relay tap on the camera trunk (it sets up c3-l2) | **[new]** Cameras with sweep rhythms and a tamper verb; **[new]** moving cover (carts on a track) | Linear gauntlet with side bays and one bypass loop | Cameras first, 2 maintenance guards, an unseen operator |
-| 8 | Control Room (c3-l2) | Round control hall with shutters, **clockwork layout** (arcs) | **Steal data** at a console the operator sits at | **[new]** The building reconfigures: breaker states move shutters, patrols and cameras; **[remix of 7]** your relay shows the camera feeds | Hub with two layout states | Operator plus cameras, guards bound to the shutter state |
-| 9 | Lockdown (c3-l3) | Coolant plant, **three wings**, steam, industrial noise | **Sabotage** 3 valves, then get out of a building that fights back | **[new]** A security clock with known steps; **[new]** steam that blinds both sides | Two-phase: a quiet sabotage, then a lockdown escape through the steam | Environment: shutters, steam, lights dying zone by zone; guards in masks |
-| 10 | Guest List (c4-l1) | Gala venue **arrival**: street queue, grand foyer, terrace garden, evening, **crowd** | **Swap**: move Veyne's place card and take a guest outfit (sets up c4-l2 and c4-l3) | **[new]** Crowd blending: walk inside a moving group | Open public sandbox, with no restricted zone yet | Crowds that notice odd behaviour, door staff, a host who knows the list |
-| 11 | Schedule (c4-l2) | Ballroom, bar, mezzanine gallery, **concentric rings** | **Tail and overhear** Veyne's 3 conversations | **[new]** A moving objective: stay within earshot and out of the bodyguards' notice | Moving-target tail with a recovery window | 2 bodyguards in formation, waiters, the security captain |
-| 12 | Encore (c4-l3) | Backstage, wine cellar and service corridors during the encore and fireworks, **dark maze** | **Isolate a person, then put him back** before he is missed ([OQ-6]) | **[new]** A "missing" timer on a person; **[new]** lethal accident objects as a costed option | Two-phase: lure him down, then return him (or not) | Bodyguards hunting the missing VIP, run by the director |
-| 13 | Perimeter (c5-l1) | Relay station yard, **outdoor open sandbox**, a storm at dusk | **Reach + plant**: fix a jammer on the drone mast and open a corridor to the cell block | **[remix of 6]** Drones become hunters with searchlights; **[new]** weather: rain masks sound, lightning flashes light | Open sandbox of guard knots | Hunting drones, guard knots, lightning exposure |
-| 14 | Cell Block (c5-l2) | Station cell block, **rigid grid of cells**, harsh light, no cover | **Escape first**, then **rescue and escort** Fenn ([OQ-7]) | **[new]** You start captured with your kit stripped; **[new]** an escort with orders (follow, wait, hide) | Escape-first, then escort out | Cell guards on a strict count, a roll call, Fenn's slowness |
-| 15 | Last Signal (c5-l3) | Broadcast tower, **outdoor vertical climb**, 4 decks, wind | **Broadcast**: hold a 60 s transmission, then choose one of 3 exits (endings) | **[new]** One hunter, the Office's own operative, who tracks by noise; **[remix of 4]** vertical, now exposed | Vertical climb, then a hold-out, then 3 exits = 3 endings | The hunter, plus reinforcement waves on the stairs |
+| P | Carbon Copy (harbour-4b) | Harbour Street, floor 4, the manager's wing, night. Compact single floor. | Steal (stub book) + optional read | Tutorial: peek at a shut door; one light switch pulls a guard | Small two-route floor | 1 post guard on a leash + 1 corridor patroller, 1 witness |
+| 1 | Open Plan (c1-l1) | Harbour Street, floor 4, the open-plan wing, the night after. Empty floor, lights in odd states. | **No-trace: copy and put back** ([OQ-2]) | **[new]** Traces and witnesses: doors, lights and moved items are checked by the morning shift, and Mags reports what she sees | Free roam with no clock; a "leave it as you found it" audit at the end | One cleaner who reports and crosses your path; your own traces |
+| 2 | Dead Hours (c1-l2) | Harbour Street, server floor, night. Ring corridor around a lit hall, raised metal floor. | Steal (access log), out by a different exit | **[new]** Power circuit and the fixer window: cut the wing, watch the fixer walk [remix of P: wing-wide, with a fixer] | Loop: in one way, out another (the landing and the ops-room north door night-lock) | 2 patrollers in tight rhythm, lit aisles, floor noise; Pike stands the exit after the log |
+| 3 | Records Vault (c1-l3) | Harbour Street **basement**: record stacks, time-locked vault and a **loading dock yard**, before dawn ([OQ-3]) | Steal at a timed window | **[new]** Facility clock, first setup: shift change, roll call, time lock, van. Takedowns now cost something | Timed window: the vault time lock opens at a fixed time; leave in the departing van | 3 guards whose routes swap at the shift change; a supervisor's radio roll call |
+| 4 | Stairwell (c2-l1) | Tidewell annex, **vertical**: a stair core and 3 thin floors, vents between them, evening | **Photograph** 40 slips in place ([OQ-4]) | **[new]** Floors: stair sound carries up and down, vents link floors | Multi-floor climb up, then down a different shaft (cargo lift) | Guards who change floors; sound travels through the stair |
+| 5 | Dress Code (c2-l2) | Tidewell HR floor, **staff working late**, lit and busy | **Plant then collect**: file a fake request, collect the printout from a busy printer ([OQ-5]) | **[new]** Social access: the lanyard as a pass, access tiers, a staff member who knows every face | Hub office with access rings (public, staff, restricted) | Civilians who report, a captain who questions |
+| 6 | Switchboard (c2-l3) | Tidewell switch floor and **open roof** at dawn: wind, rain gutters, drone pad | **Eavesdrop + impersonate**: tap lines, answer a check-in as the operator | **[new]** Phones: remote lures, check-in calls you answer yourself. Preview: a drone on a fixed survey line | Clock loop [remix of c1-l3: the clock is a 2-minute check-in plus dawn]; leave from the roof when the drone docks | Operator check-ins, a drone; the wind is sound only |
+| 7 | Camera Alley (c3-l1) | Cable gallery under the tower, **linear tunnel**, no daylight, automated carts | **Plant**: fix a relay tap on the camera trunk (it sets up c3-l2) | **[new]** Cameras with sweep rhythms and a tamper verb. Preview: moving cover (carts on a track) | Linear gauntlet with side bays and one bypass loop | Cameras first, 2 maintenance guards, an unseen operator |
+| 8 | Control Room (c3-l2) | Round control hall with shutters, **clockwork layout** (arcs) | **Steal data** at a console the operator sits at | **[new]** Layout states: breaker states move shutters, patrols and cameras. **[remix of 7]** Your relay shows the camera feeds | Hub with two layout states | Operator plus cameras, guards bound to the shutter state |
+| 9 | Lockdown (c3-l3) | Coolant plant, **three wings**, steam, industrial noise | **Sabotage** 3 valves, then get out of a building that fights back | **[new]** Masks: steam blinds and plant noise covers, both sides. **[remix of c1-l3]** The facility clock rises on noise, with steps shown ahead | Two-phase: a quiet sabotage, then a lockdown escape through the steam | Environment: shutters, steam, lights dying zone by zone; guards in masks |
+| 10 | Guest List (c4-l1) | Gala venue **arrival**: street queue, grand foyer, terrace garden, evening, **crowd** | **Swap**: move Veyne's place card and take a guest outfit (sets up c4-l2 and c4-l3) | **[new]** Crowds: walk inside a moving group [the carts of c3-l1 were the preview] | Open public sandbox, with no restricted zone yet | Crowds that notice odd behaviour, door staff, a host who knows the list |
+| 11 | Schedule (c4-l2) | Ballroom, bar, mezzanine gallery, **concentric rings** | **Tail and overhear** Veyne's 3 conversations | **[new]** Moving person: stay within earshot and out of the bodyguards' notice | Moving-target tail with a recovery window | 2 bodyguards in formation, waiters, the security captain |
+| 12 | Encore (c4-l3) | Backstage, wine cellar and service corridors during the encore and fireworks, **dark maze** | **Isolate a person, then put him back** before he is missed ([OQ-6]) | **[new]** Accident objects as a costed option. **[remix of c1-l3]** The facility clock starts when Veyne goes missing | Two-phase: lure him down, then return him (or not) | Bodyguards hunting the missing VIP, run by the director |
+| 13 | Perimeter (c5-l1) | Relay station yard, **outdoor open sandbox**, a storm at dusk | **Reach + plant**: fix a jammer on the drone mast and open a corridor to the cell block | **[new]** Guard knots that need group lures. **[remix of 6]** Drones become hunters; **[remix of 9]** rain is a mask; lightning is a light pulse on the clock | Open sandbox of guard knots | Hunting drones, guard knots, lightning exposure |
+| 14 | Cell Block (c5-l2) | Station cell block, **rigid grid of cells**, harsh light, no cover | **Escape first**, then **rescue and escort** Fenn ([OQ-7]) | **[new]** Escort orders (follow, wait, hide) [remix of 11: now you lead]. You start captured with your kit stripped | Escape-first, then escort out | Cell guards on a strict count, a roll call, Fenn's slowness |
+| 15 | Day Rate (c5-l3), the revisit | Harbour Street **by day**: floor 4 and the server floor, rebuilt "for audit". Staff at work, sun through every window, the Office's own crew in the building | **Retrieve** Fenn's master key from the Dead Hours rack; optionally erase your own chapter-1 traces | No new system: mastery. **[remix of P]** Daylight, where blinds are the switches; **[remix of 1]** your old traces are evidence | Revisit: a known map with new walls and new rules | The Office's cleanup crew (in pairs, inspecting traces), day staff, new cameras |
+| 16 | Last Signal (c5-l4) | Broadcast tower, **outdoor vertical climb**, 4 decks, wind | **Broadcast**: hold a 60 s transmission, then choose one of 3 exits (endings) | **[new]** One hunter, the other Office operative, who tracks by noise [remix of 11: it follows you]. **[remix of 4]** Vertical, now exposed | Vertical climb, then a hold-out, then 3 exits = 3 endings | The hunter, plus reinforcement waves on the stairs |
 
 ### 1b. Cast, beat, director, moment, inspiration
 
@@ -49,24 +65,25 @@ The first four missions (prologue, c1-l1, c1-l2, c1-l3) all take place in the sa
 | P | Kestle (still veteran in a doorway), Brannock (counts his steps), Noor (IT, headphones) | Interview contract; the stubs are all 4,800; Tern Works first seen | Debrief remark only (first story job) | Lights off: Kestle gets up from the side door he has sat in all night | Mark of the Ninja: light as a tool and a lure |
 | 1 | Mags the cleaner (hums, loyal to the rota); Penhale (absent, tidy) | "Floor 4 again." The client wants a copy nobody can prove was made | Writes Penhale's morning note from the trace ledger ("my chair was turned, the meeting light was on") | The end card: Penhale's desk at 08:00, and every trace you left is circled in red | Thief (stealing without a trace); Hitman (the "leave nothing" rating) |
 | 2 | Marrow (calm, slow), Pike (jumpy, fast); a pair in rhythm | Haskett swiped in at 02:14 while on leave | power_out: who goes to restore, who holds | Cutting the fuse: the hall goes dark and Marrow walks the long way round | Mark of the Ninja (light); Invisible Inc (night lock: the way in is not the way out) |
-| 3 | A supervisor who radios a roll call every 60 s; a snacking rover; a van driver (civilian, on a timer) | The ledger: the biggest payer into Tern Works is our client | body_found → pair sweep and check containers; the shift handover chatter notices a missing man | 04:00: the time lock clunks open by itself while the supervisor is standing at it | Payday 2 (vault timers as pacing); Metal Gear Solid V (shift changes that move guards) |
-| 4 | Ashby (straightens signs), Corwin (knows which lifts lie); one guard per floor | Slips stamped by code SVC-GF-07, never signed | guard_missing on floor 2 → the floor-3 guard comes down the stair | Lying in the vent between floors, hearing one guard above and one below | Gunpoint (a building as stacked floors to move between); Thief (listening before looking) |
-| 5 | Dena Quill (remembers every face), Captain Rudd (one question too many), Bell (cleaner, notebook) | The roster's approver has no desk, no photo, no leave | disguise_suspected: who heard about the "new face" and passes it on (a rumour spreads by talk) | The printer in the middle of the floor prints your page, and a clerk walks over to it | Hitman (disguises as social access); Papers, Please (being checked, as seen from the other side) |
-| 6 | Merrin (anxious, logs every call), Vane (counts the rings), Skiff (drone, blind on one side) | Every approval came down one line: a machine account | Voices the lounge on the check-in call; judges whether your answer sounds off (rules decide, the LLM words it) | You answer Merrin's check-in in his words, and the line goes quiet | Metal Gear Solid (radio check-ins that expose a missing guard); Thief II (eavesdropping) |
-| 7 | Two tunnel technicians (bored, on a work order), an unseen camera operator | The machine is real and big | After a camera is tampered with, chooses which junction maintenance visits | Four cameras sweeping out of phase down one tunnel, crossed on their rhythm like a beat | Mark of the Ninja (readable gauntlet rooms); Metal Gear Solid (riding hidden cargo through checkpoints) |
+| 3 | A supervisor who radios a roll call every 60 s; a snacking rover; a van driver (civilian, on a timer) | The ledger: the biggest payer into Tern Works is our client. Haskett's locker is cleared and taped, "on leave, indefinite, per Tern Works maint.": the first person counted out | body_found → pair sweep and check containers; the shift handover chatter notices a missing man | 04:00: the time lock clunks open by itself while the supervisor is standing at it | Payday 2 (vault timers as pacing); Metal Gear Solid V (shift changes that move guards) |
+| 4 | Ashby (straightens signs), Corwin (knows which lifts lie); one guard per floor | Chapter 1's twist lands: the card is stamped "Pellam & Strand: account settled", and Tally's pencil appears on a dossier for the first time. The slips carry an opaque code, SVC-07, never signed | guard_missing on floor 2 → the floor-3 guard comes down the stair | Lying in the vent between floors, hearing one guard above and one below | Gunpoint (a building as stacked floors to move between); Thief (listening before looking) |
+| 5 | Dena Quill (remembers every face), Captain Rudd (one question too many), Bell (cleaner, notebook) | The approver chain prints a plausible person, "A. Corran, Grid Planning". Corran's desk is bare apart from a plant | disguise_suspected: who heard about the "new face" and passes it on (a rumour spreads by talk) | The printer in the middle of the floor prints your page, and a clerk walks over to it | Hitman (disguises as social access); Papers, Please (being checked, as seen from the other side) |
+| 6 | Merrin (anxious, logs every call), Vane (counts the rings), Skiff (drone, blind on one side) | "Corran" is a tone on a line: every approval came down one line, from a machine account | Voices the lounge on the check-in call; judges whether your answer sounds off (rules decide, the LLM words it) | You answer Merrin's check-in in his words, and the line goes quiet | Metal Gear Solid (radio check-ins that expose a missing guard); Thief II (eavesdropping) |
+| 7 | Two tunnel technicians (bored, on a work order), an unseen camera operator | A Tern Works maintenance tag on the trunk junction, and the relay crates are the prologue's "light as air" crates, now full. The machine is real, and Tern Works services it | After a camera is tampered with, chooses which junction maintenance visits | Four cameras sweeping out of phase down one tunnel, crossed on their rhythm like a beat | Mark of the Ninja (readable gauntlet rooms); Metal Gear Solid (riding hidden cargo through checkpoints) |
 | 8 | The operator (a voice on the PA, smug, bored), 4 guards tied to the shutters | The logs: it does not forecast cuts, it schedules them | The operator talks to the intruder over the PA, within fixed facts and the brakes | Flipping the shutter state behind a lured guard and locking him in a corridor | Dishonored 2 (a building that reconfigures with levers) |
 | 9 | A plant chief with a clipboard, guards in masks, a junior who wants to leave | The order sheet: the next cut is the hospital district | Picks the order of the clock's step consequences from a pool, always shown ahead | Leaving with darkness following you zone by zone: your own blackout | Invisible Inc (an alarm that rises in known steps) |
-| 10 | A host who knows the list, door staff, chatty guests in groups | Veyne is guest of honour; get close to him | Guests gossip about the "uninvited guest"; the director spreads it by group | Walking past the door guard inside a laughing group, not crouching | Assassin's Creed (blending into walking groups); Hitman (guest outfit) |
+| 10 | A host who knows the list, door staff, chatty guests in groups | The seating plan lists "Halyard Office · table 9": the Office is at the party. Veyne is guest of honour | Guests gossip about the "uninvited guest"; the director spreads it by group | Walking past the door guard inside a laughing group, not crouching | Assassin's Creed (blending into walking groups); Hitman (guest outfit) |
 | 11 | Veyne (tired, polite), 2 bodyguards (one by the book, one bored), a bartender | Veyne: "I sign what they send me." The villain cracks | Writes Veyne's three conversations from fixed facts (seeded hints, validated) | Behind a pillar while Veyne says the one line that changes the chapter | Assassin's Creed II (tail-and-overhear), with a recovery window instead of instant fail |
 | 12 | Veyne (cooperative once alone), bodyguards, a stage manager | Veyne signs under duress; the buyer account pays Tally's fee | Plans the bodyguards' search for the missing VIP | Veyne straightens his tie and walks back into the ballroom before you, alive | Dishonored (non-lethal alternatives for a target); Hitman (accidents as an option) |
-| 13 | Guard knots (bickering pairs), a fence captain who ignores thrown items, drones | The relay station holds Fenn | Assigns the drone search sectors after a sighting | A lightning flash shows every guard in the yard for one frame | Shadow Tactics (open camps of guard knots); Metal Gear Solid V (weather changing sight) |
+| 13 | Guard knots (bickering pairs), a fence captain who ignores thrown items, drones | A perimeter notice board shows Tally's description as "the saboteur". The file is public now. The relay holds Fenn | Assigns the drone search sectors after a sighting | A lightning flash shows every guard in the yard for one frame | Shadow Tactics (open camps of guard knots); Metal Gear Solid V (weather changing sight) |
 | 14 | Fenn (dry, analytical, slow from weeks inside), cell guards on a strict count | The Office tipped them off: you were expected | Fenn's reactions and asides; the station's response to the escape | The roll call reaches your empty cell while you crouch outside the door | The Escapists / Metal Gear Solid (starting stripped of your kit); Ico (escort with simple orders) |
-| 15 | The Office's own operative (patient, silent, listens), reinforcement squads, Fenn on the radio | The Office owns Tern Works; Lantern chose an auditor on purpose | Runs the hunter's plan; picks Lantern's final line by the chosen exit and the run's file | The transmission holds for 60 s while the hunter climbs, and three exits light up | Alien: Isolation (one adaptive hunter); Deus Ex (the ending as a place you walk to) |
+| 15 | The Office's cleanup crew (two-person pairs, polite, working from a handwritten list of your traces); Kestle on the day desk; day staff; Fenn on the radio | It was always Harbour Street: Fenn's master key sits in the Dead Hours rack with the violet light, and the Office is being paid to clean up after the break-ins it sold | Orders the crew's inspection from your real chapter-1 trace list (campaign flags) | The crew lead holds up the chair you turned in Open Plan and reads it into a recorder | Hitman (bonus contracts on a known map with new rules); Dishonored 2 (a district revisited after it changed) |
+| 16 | The other Office operative (patient, silent, listens; seeded since Open Plan, section 1d), reinforcement squads, Fenn on the radio | The Office owns Tern Works; Lantern chose an auditor on purpose | Runs the hunter's plan; picks Lantern's final line by the chosen exit and the run's file | The transmission holds for 60 s while the hunter climbs, and three exits light up | Alien: Isolation (one adaptive hunter); Deus Ex (the ending as a place you walk to) |
 
 **Matrix check (what changes from one mission to the next):**
-- Objective verb: steal, no-trace, steal+loop, timed steal, photograph, plant+collect, eavesdrop+impersonate, plant, steal data, sabotage, swap, tail, isolate and return, reach+plant, escape+escort, broadcast. Steal repeats only in P, c1-l2 and c1-l3, and each of those has a different structure and threat.
-- Structure: there are 15 different structure labels.
-- Space: compact floor, empty floor, ring, basement + yard, vertical interior, busy hub, roof, tunnel, round hall, three-wing plant, foyer + garden, ballroom rings, backstage maze, open yard, cell grid, outdoor tower.
+- Objective verb: steal, no-trace, steal+loop, timed steal, photograph, plant+collect, eavesdrop+impersonate, plant, steal data, sabotage, swap, tail, isolate and return, reach+plant, escape+escort, retrieve (a device, on a known map by day), broadcast. Steal or retrieve repeats only in P, c1-l2, c1-l3 and c5-l3, and each of those has a different structure and threat.
+- Structure: there are 16 different structure labels (the revisit is its own: a known map with new rules).
+- Space: compact floor, empty floor, ring, basement + yard, vertical interior, busy hub, roof, tunnel, round hall, three-wing plant, foyer + garden, ballroom rings, backstage maze, open yard, cell grid, a known office by day, outdoor tower. The revisit is the one allowed repeat of a space (rule 9).
 
 ### 1c. Map silhouettes and openings (both must differ)
 
@@ -87,7 +104,41 @@ The first four missions (prologue, c1-l1, c1-l2, c1-l3) all take place in the sa
 | 12 | Tangled backstage plus a cellar | A dark wing beside the stage; the encore count starts |
 | 13 | Open yard inside an angled fence polygon | Lying in a drainage ditch; the first lightning flash |
 | 14 | Rigid grid of cells around a guard ring | In a cell, with no gadgets |
-| 15 | Four stacked outdoor decks | At the tower's foot with Fenn on the radio; the hunter's footsteps somewhere above |
+| 15 | The built floor-4 and server-floor maps, changed: new partitions, the manager's office sealed "for audit", blinds on every window | Out of the lift into a busy lift lobby at midday; a contractor tapes off the office you robbed |
+| 16 | Four stacked outdoor decks | At the tower's foot with Fenn on the radio; the hunter's footsteps somewhere above |
+
+### 1d. Story threads per mission (story critic round 3, owner approved)
+
+Each mission carries three threads:
+- **Uncounted:** the one person the run touched whom the contract didn't count. Their line goes on the receipt, and in chapter 5 the saboteur file lists them all as Tally's "victims" (story Q5).
+- **Other operative:** a trace of a second Office operative. Operatives never meet, so the player sees only what they left. Last Signal's hunter is that operative (story Q6).
+- **Money:** each contract's row in `content/story/LEDGER.md`, the true money trail. LEDGER.md decides payers and amounts; this table only says which thread each mission carries.
+
+The names and exact lines below are working proposals; the story team writes the final text.
+
+| # | Mission | Uncounted (receipt line) | Other operative's trace |
+|---|---|---|---|
+| P | Carbon Copy | Noor: backup completed, MGR-04 excluded | None: this is Tally's interview |
+| 1 | Open Plan | Mags: rota signed, floor 4 done by ten | **First trace:** the chips taped "NOT ours". Someone else was on this floor first |
+| 2 | Dead Hours | Haskett: his badge swiped in at 02:14 while he was on leave | The "ghost with a badge" swipe fits the other operative (left open) |
+| 3 | Records Vault | Haskett again: locker cleared, "on leave, indefinite" (page 1 of the chapter-5 file) | — |
+| 4 | Stairwell | The floor-3 night clerk, logged as alone on shift | A lock already picked before you reach it |
+| 5 | Dress Code | Bell: her notebook entry about the new face | — |
+| 6 | Switchboard | Merrin: logged a call he never answered | — |
+| 7 | Camera Alley | The two technicians, blamed on the work order | A dry-cleaning ticket dropped in a side bay |
+| 8 | Control Room | The operator, whose shift log shows the breach | — |
+| 9 | Lockdown | The junior who wanted to leave | — |
+| 10 | Guest List | The host, whose list now has one name too many | Table 9 has one chair turned away from the room |
+| 11 | Schedule | The bartender who overheard too | — |
+| 12 | Encore | The stage manager who missed a cue | — |
+| 13 | Perimeter | The generator mechanic | The notice board describes Tally in someone else's words |
+| 14 | Cell Block | The cell guard who missed the count | The hunter, glimpsed on a far gantry |
+| 15 | Day Rate | Kestle, now on the day desk and blamed for chapter 1 | The crew works from the operative's handwritten list of your traces |
+| 16 | Last Signal | The file reads every uncounted line above as Tally's victims | The hunter is the other operative |
+
+Two more threads:
+- **Chapter 1's twist has a consequence in chapter 2.** The HO-0201 card is stamped "Pellam & Strand: account settled". Lantern's handler intel says "The last client was invoiced in full. We don't discuss them." Tally's pencil appears on a dossier for the first time ("checked: Ostrel exists. for now."). From then on every dossier can carry a pencil check.
+- **Chapter 2's twist lands once.** The approver is "A. Corran", a bare desk with a plant (c2-l2), and becomes a tone on a line (c2-l3). The chapter-1 seeds are cut back to the prologue terminal only, and the code is the opaque "SVC-07".
 
 ---
 
@@ -107,12 +158,15 @@ The first four missions (prologue, c1-l1, c1-l2, c1-l3) all take place in the sa
 5. **The same cast dynamic:** the veteran-plus-rookie pair is used up (P, c1-l2). New guard groups need a new dynamic: a supervisor with a roll call, a pair who bicker, a crew on a work order, bodyguards in formation, a lone hunter.
 6. **The same exit:** "walk to a stair" is used up after c1-l2. Later exits: a departing van, a cargo lift you call, a roof at dawn, a flood outfall, a car at the cellar, a cut in the fence, three ending exits.
 7. **The same item:** after c1-l3 the objective is never "carry a paper out" again. Papers stay as intel and optionals.
-8. **The same time and weather:** no more than 2 missions in a row at plain night indoors.
+8. **The same time and weather:** no more than 2 missions in a row at plain night indoors. *Known break:* P, Open Plan and Dead Hours are all night indoors in the approved order. The proposed fix is that Open Plan plays in the late evening during the cleaner's shift (Mags' rota already says "floor 4 done by ten"). That needs the story team's location line in levels/c1-l1.json and the map's lighting; open owner question.
+9. **The same space:** no two missions share a space, except the one planned revisit (c5-l3, Day Rate). The revisit must change the time of day, the cast, the objective verb, the opening and the exit. It must also change at least 3 walls or doors on each reused map.
 
 ### Checklist every new mission concept must pass (mission director signs off)
 - [ ] One-line hook a player would retell ("the one where you...").
 - [ ] The objective verb differs from the previous 2 missions, and the verb + structure + threat triple is unique in the matrix.
-- [ ] One signature mechanic, marked [new] or [remix of X] with the changed axis named.
+- [ ] At most one new system and at most one new tool (section 3). Every remix has its changed axis named.
+- [ ] The new system has 2 or more later missions named where it comes back (section 3b).
+- [ ] Timed pressure is a facility-clock setup (E1), never a bespoke timer.
 - [ ] Silhouette and opening differ from every built map (section 1c).
 - [ ] The cast dynamic is new, and each NPC has one personality line that changes how you play them.
 - [ ] Golden path plus at least 2 alternates (quiet, clever, loud), per the level design method (DESIGN.md).
@@ -122,51 +176,103 @@ The first four missions (prologue, c1-l1, c1-l2, c1-l3) all take place in the sa
 - [ ] Inspiration named with the idea taken; no names, art or layouts from that game.
 - [ ] Engine needs listed. Anything not built is in section 6, with this mission as its first user.
 - [ ] The exit is not a repeat of the last two missions' exits.
+- [ ] Over 6 minutes: the checkpoint Safe rooms are named (1, or 2 at 10 minutes or more).
+- [ ] Story threads filled in section 1d: an uncounted person, and the other operative's trace (or "—"). Any money matches content/story/LEDGER.md.
 
 ---
 
-## 3. Difficulty and teaching curve
+## 3. Difficulty and teaching curve (reworked after critic round 3; owner approved Q3, Q6, Q8)
 
-Rule: each mission teaches **one** new thing safely, tests **one** earlier thing harder, and previews **at most one** later thing.
+Play order: **Prologue → Open Plan → Dead Hours → Records Vault**, then chapters 2 to 5 as listed. Open Plan is the low-threat breather that teaches traces before the test level. The demo may still jump from the prologue straight to Dead Hours, but the campaign's Next contract follows this order.
 
-| # | Teaches (safe first meeting) | Tests hard (from earlier) | Preview |
-|---|---|---|---|
-| P | Move, crouch, interact, doors, keycard, peek, one light switch, cones | — | Witness civilian |
-| 1 | Witnesses and reports; trace awareness (doors, lights, items); lockpick | Cones (the cleaner's star) | Light switches as states, not lures |
-| 2 | Wing power circuit, throw (coins and cans), floor surfaces, loop escape | Peek, patrol rhythm reading (two guards in phase) | Night lock (exits change) |
-| 3 | Takedown, carry and hide bodies, timed windows, shift change | Lights (dark stacks), throw, patrol reading with routes that change | Radio roll call (missing guard noticed) |
-| 4 | Floors, vents, stair sound, photograph; sleep dart | Hearing (guards heard on other floors), takedown at height | — |
-| 5 | Disguise (lanyard), access tiers, familiar faces, captain checks; taser | Witnesses (now many), the trace habit (a busy floor notices moved things) | Crowds (small groups only) |
-| 6 | Phones, check-ins, impersonation, the first drone (fixed line), wind; smoke | Takedown and its cost (a missing guard is noticed by phone), disguise lost on the roof | Cameras (the drone's violet cone) |
-| 7 | Cameras, sweeps, tamper, EMP, moving cover | Floors (ladders), throw versus overhead eyes (they ignore it) | — |
-| 8 | Layout states (shutters), camera feeds, operator; door camera and noise maker | Cameras (feed versus blind seam), lures on guards bound to routes | Security clock (one step only) |
-| 9 | Security clock with known steps, steam; radio jammer | Everything from ch3 under time; takedowns of masked guards | — |
-| 10 | Crowd blending, group movement, social stations | Disguise (the host checks the list), witnesses at scale | Moving VIP (Veyne crosses the foyer) |
-| 11 | A moving objective, earshot, formations; silenced pistol (costed) | Crowds, disguise inner rings, reading routines | — |
-| 12 | The missing-person timer, accident objects, return-a-person; melee | Tail skills (move Veyne), director-run search, lethal versus non-lethal | — |
-| 13 | Weather, hunting drones, guard knots; loud gun | Drones (now hunters), lures (knots need group lures) | — |
-| 14 | Escape with no kit, escort orders | Peek, hide, takedown with bare hands (no gadgets), roll-call timing | Hunter (glimpsed) |
-| 15 | The hunter, the hold-out, ending exits; full kit | Everything: vertical, drones, crowd of reinforcements, escort over the radio | — |
+Rules (critic LI-26, owner Q6):
+- Each mission teaches **at most one new system**. A system is a rule the player has to learn to read or predict: a guard habit, a world state or a pressure. The prologue is the one exception, because it is the tutorial of the core verbs.
+- A mission may also hand over **at most one new tool**. The tool must serve this mission's system or an earlier one. Core verbs (throw, takedown, lockpick, photograph as a held interact) count as tools, not systems.
+- Every system comes back in **at least 2 later missions**, each with a named twist (scale, owner, direction or stakes). Only the last chapter's own systems (escort, the hunter) are exempt, because the campaign ends. Both are remixes of the moving-person system, so the family still comes back.
+- Previews: at most one per mission, shown safely, never needed to win.
+- "Unique" lives in the space, cast, structure and twist (section 1), not in a fresh mechanic every time.
+- Merged (owner Q6):
+  - The sleep dart and the taser are one **stun** tool.
+  - Wind, rain, plant noise, fireworks, steam and smoke are one **mask** system: a volume that hides sound, sight or both, for both sides.
+  - All timed pressure is one **facility clock** (owner Q7; section 6, E1).
 
-**Difficulty targets per chapter (bot soak on Normal, per the method's bands):**
-- ch1: ghost 70-85%, normal 35-50%, reckless under 10%.
-- ch2: 65-80, 30-45, under 8.
-- ch3: 60-75, 25-40, under 5.
-- ch4: 60-75, 25-40, under 5.
-- ch5: 60-70, 25-35, under 3.
+### 3a. The curve
 
-Each level's ghost win time is at least 1.2 times the previous level's in the same chapter. Breathers: c1-l1, c2-l1 (no witnesses) and c4-l1 (no restricted zone) sit lower on purpose.
+| # | New system (max 1) | New tool (max 1) | Tests hard (from earlier) | Preview |
+|---|---|---|---|---|
+| P | Core grammar (tutorial): move, crouch, peek, doors, keycard, cones, one light-switch lure | — (one optional coin) | — | Witness (Noor) |
+| c1-l1 | **Traces and witnesses**: what you change, and who sees it, goes into the morning report | Lockpick (a picked door is a trace until relocked) | Cones (Mags crosses the card-to-records line), throw (a thrown coin is a trace) | — |
+| c1-l2 | **Power circuits and the fixer window**: cut a wing, then watch a guard walk to fix it [remix of P's light lure: wing-wide, with a fixer] | Knockout (the loud route: take Pike) | Peek, patrol rhythm reading (Marrow's printer window, Pike's ring), throw | Floor surfaces (metal hall, rubber lane) |
+| c1-l3 | **Facility clock**, first setup: shift change, roll call, time lock, van | — | Takedowns now cost something (the roll call names the missing), light (dark stacks), circuits (the stacks breaker) | — |
+| c2-l1 | **Floors**: stair-core sound carries between floors; surfaces; vents | Stun (one tool, was dart + taser) | Bodies at height (carry Corwin into the lift), hearing | — |
+| c2-l2 | **Social access**: the lanyard as a pass, zone tiers, faces that know you, captain checks, social stations | — | Traces (a busy floor notices moved things), witnesses at scale | Small groups |
+| c2-l3 | **Phones**: tap, listen, ring a phone as a lure, answer a check-in | — | Facility clock (2-minute check-in, the dawn step), bodies (a missing man misses his call), social access lost on the roof | Machine eye (Skiff on a fixed line) |
+| c3-l1 | **Cameras**: sweep rhythms, tamper | EMP | Floors (ladders, gallery), traces (maintenance finds a tampered camera) | Moving cover (carts) |
+| c3-l2 | **Layout states**: breakers move shutters, routes and cameras | Noise maker | Cameras (feeds through your relay), circuits, phones (the operator's desk phone) | — |
+| c3-l3 | **Masks**: steam blinds and plant noise covers, for both sides | Smoke (a mask you carry) | Facility clock (rises on noise; the director orders the steps), circuits (zones die one by one), layout states (shutters seal) | — |
+| c4-l1 | **Crowds**: walk inside a guest group; gossip spreads by group [carts were the preview] | — | Social access (the host's list, an outfit from the cloakroom), witnesses at scale | Moving person (Veyne crosses the foyer) |
+| c4-l2 | **Moving person**: a routine with stops, earshot, a bodyguard formation, a recovery window | Silenced pistol (costed) | Crowds, social access (a waiter's outfit), phones (an off-hook bug), floors (the gallery) | — |
+| c4-l3 | **Accident objects**: costed set pieces, lethal or knockout | — | Moving person (lure him off, walk him back), facility clock (the missing-person timer), masks (fireworks), crowds | — |
+| c5-l1 | **Guard knots**: groups that cover each other and need group lures | Loud gun (costed) | Machine eye (drones now hunt), masks (rain), light (lightning, a clock step), circuits (generator floods), accidents | — |
+| c5-l2 | **Escort orders**: follow, wait, hide [remix of moving person: now you lead] | — (kit stripped; get it back) | Peek, hide, bare-hand takedown, facility clock (the roll call counts cells), knots, layout states (cell banks) | The hunter (glimpsed) |
+| c5-l3 | None. The mastery mission: every rule is a remix, on a map you know | — | Light (daylight; blinds are the switches), traces (your chapter-1 traces are evidence), social access and crowds (staff by day), cameras, knots (the crew works in pairs) | — |
+| c5-l4 | **The hunter** [remix of moving person: it follows you] | Full kit | Everything: floors in the open, drones, masks (wind), facility clock (hold-out waves), knots (reinforcements), accidents | — |
 
-**Where each mechanic is tested hard later:**
-- Peek: c1-l2 → c5-l2 (no gadgets).
-- Light: c1-l3 → c3-l3 (light dies zone by zone).
-- Throw: c1-l3 → c5-l1 (knots need group pulls).
-- Bodies: c2-l1 → c2-l3 (missed calls) → c5-l2 (roll call).
-- Floors: c3-l1 → c5-l3.
-- Disguise: c4-l1 → c4-l2.
-- Drones: c3-l1 (overhead eyes ignore low cover) → c5-l1.
-- Phones: c3-l2 (the operator) → c4-l3 (a forged message).
-- Timed windows: c3-l3 → c5-l3.
+New things per mission: P is the tutorial. Every other mission has at most 2 (one system and one tool), against 4 to 5 before.
+
+### 3b. Where each system comes back (at least 2 later uses, twist named)
+
+| System | First | Comes back |
+|---|---|---|
+| Light lure | P | c1-l2 (wing-wide), c1-l3 (a breaker pulls the desk guard), c3-l3 (your own blackout follows you), c5-l1 (lightning turns the lights on), c5-l3 (daylight: blinds make the dark) |
+| Traces and witnesses | c1-l1 | c2-l2 (a busy floor notices), c3-l1 (maintenance finds a tampered camera), c5-l3 (your own chapter-1 traces are the evidence) |
+| Power circuits | c1-l2 | c1-l3 (stacks breaker), c3-l2 (breakers reshape the hall), c3-l3 (zone by zone), c5-l1 (generator floods) |
+| Facility clock | c1-l3 | c2-l3 (check-in cycle, dawn), c3-l3 (rises on noise), c4-l3 (starts when Veyne goes missing), c5-l1 (lightning schedule), c5-l2 (roll call), c5-l4 (hold-out waves) |
+| Floors | c2-l1 | c3-l1 (ladders), c4-l2 (the gallery above the ballroom), c4-l3 (the two-level cellar), c5-l4 (decks in the open) |
+| Social access | c2-l2 | c4-l1 (guest outfit, the host's list), c4-l2 (waiter, inner rings), c5-l3 (day staff) |
+| Phones | c2-l3 | c3-l2 (the operator's phone), c4-l2 (an off-hook bug), c4-l3 (the stage phone calls Veyne down), c5-l2 (ring the locker clerk) |
+| Cameras and machine eyes | c3-l1 (Skiff preview in c2-l3) | c3-l2 (feeds), c3-l3 (a clock step), c5-l1 (drones hunt), c5-l3 (the Office's new cameras), c5-l4 |
+| Layout states | c3-l2 | c3-l3 (shutters seal in lockdown), c5-l2 (cell banks open for meals, shut for the count) |
+| Masks | c3-l3 | c4-l3 (fireworks), c5-l1 (rain), c5-l4 (wind on the tower) |
+| Crowds and moving cover | c4-l1 (carts preview in c3-l1) | c4-l2, c4-l3 (the crowd at the windows), c5-l3 (lunch-hour staff) |
+| Moving person | c4-l2 | c4-l3 (you move him), c5-l2 (escort: she follows you), c5-l4 (the hunter: it follows you) |
+| Accident objects | c4-l3 | c5-l1 (the shed hoist), c5-l4 (a deck hatch above the hunter) |
+| Guard knots | c5-l1 | c5-l2 (cell guards counted in pairs), c5-l3 (the Office's crew in pairs), c5-l4 (reinforcement squads) |
+
+Tools:
+- Knockout (c1-l2) → c1-l3, c2-l1, c5-l2.
+- Stun (c2-l1) → c3-l2, c5-l1.
+- EMP (c3-l1) → c3-l2, c5-l1.
+- Noise maker (c3-l2) → c4-l3, c5-l4.
+- Smoke (c3-l3) → c5-l1, c5-l4.
+
+Cut tools:
+- The sleep dart and the taser (now stun).
+- The door camera (peek already does its job).
+- The radio jammer (the clock is beaten by timing, not by a gadget).
+- Melee (takedown covers it).
+
+### 3c. Difficulty targets (bot soak on Normal, 40 runs per style)
+
+| Level | Ghost | Normal | Reckless | Note |
+|---|---|---|---|---|
+| P | owner keeper | owner keeper | 0% | The tutorial difficulty stays (owner, 2026-12-17). The fix is that neither lesson can be skipped |
+| c1-l1 | 90-100 | 70-90 | under 30 | Breather. The stake is the "unseen" and "left as found" stars, not the win |
+| c1-l2 | 60-75 | 25-40 | under 10 | The chapter's test (critic round 3) |
+| c1-l3 | 60-75 | 25-40 | under 8 | |
+| ch2 | 65-80 | 30-45 | under 8 | c2-l1 is the chapter's breather |
+| ch3 | 60-75 | 25-40 | under 5 | |
+| ch4 | 60-75 | 25-40 | under 5 | c4-l1 is the breather |
+| ch5 | 60-70 | 25-35 | under 3 | c5-l3 sits a little lower: it is mastery, not a new test |
+
+Ghost win time: each non-breather level takes at least 1.2 times the ghost win time of the last non-breather level before it. Dead Hours therefore needs about 112 s or more against the prologue's 93 s (today it is 45-77 s).
+
+**Checkpoints (owner Q8, critic LI-24):**
+- A mission over 6 minutes gets 1 checkpoint; 10 minutes or more gets 2.
+- Each sits in a room the beat sheet marks **Safe** (section 8). Section 5 names them per mission.
+- Reaching one saves the run. Caught restarts from it, and the run's record so far is kept.
+- Hard has no checkpoints.
+- P, c1-l1, c1-l2 and c2-l1 (6 minutes or less) have none.
 
 ---
 
@@ -197,6 +303,13 @@ Each level's ghost win time is at least 1.2 times the previous level's in the sa
   1. Name the signature as "the circuit and the loop". The fuse is remote and wing-wide with a visible 25 s window, and the way in is never the way out.
   2. Make the hall's raised floor metal (1.4 noise) and the ops room carpet. The floor itself becomes the second puzzle.
   3. Play Marrow and Pike as a **rhythm pair**: they cross at the log every 19/30 s, and their chatter exchange happens there. Then they are one unit to read, not "veteran + rookie" again. No map rebuild.
+- Round 3 (critic L3-1, L3-2, L3-5, L3-6, L3-13; owner Q1):
+  - The ops-room north door is night-locked, so the ops room is a dead-end vantage, not an exit tube. The escape is the east ring or the tape library and south ring.
+  - Marrow's printer stop on every other loop is the readable window (LI-7).
+  - After the log, Pike stands the service door for 20 s (LI-12), and Marrow posts at the hall junction facing the exit side.
+  - The breaker's fixer walks to the box, so the 30 s dark is real (LI-9).
+  - Surfaces stay a preview: the metal hall and a rubber lane are readable, but the level never needs them.
+  - Knockout is issued here (the loud route) and tested hard in c1-l3.
 
 ### Written (no map yet)
 
@@ -248,13 +361,14 @@ Each level's ghost win time is at least 1.2 times the previous level's in the sa
 - c3-l1/l2/l3 were all "sabotage". Now: plant, steal data, sabotage.
 - c4-l2 and c4-l3 were both "target". Now: tail, then isolate and return.
 - c5-l1 "teaches drones" (already met in c2-l3). Now: hunting drones + weather.
-- c5-l3 "mixes everything". Now: one new thing (the hunter) and one new structure (hold-out + ending exits).
+- c5-l3 "mixes everything". Now: one new thing (the hunter) and one new structure (hold-out + ending exits). Last Signal is now c5-l4.
+- Round 3 (owner Q9): a revisit of Harbour Street (c5-l3, Day Rate) goes into chapter 5, between Cell Block and Last Signal. It is a plan entry only: no build before chapter 4.
 
 ---
 
-## 5. One-page concepts for the 13 unbuilt missions
+## 5. One-page concepts for the 14 unbuilt missions
 
-Sizes: map tiles; S/M/L/XL is the level build effort after its engine needs land (S about half a day of the levels team, M 1 day, L 2 days, XL 3+ days). Engine needs are numbered as in section 6.
+Sizes: map tiles; S/M/L/XL is the level build effort after its engine needs land (S about half a day of the levels team, M 1 day, L 2 days, XL 3+ days). Engine needs are numbered as in section 6. **Checkpoints** name the Safe rooms that save the run (section 3c); missions of 6 minutes or less have none.
 
 ### c1-l3 Records Vault: "the lock opens at four"
 - **Hook:** the vault is on a time lock. It opens at 04:00 by itself, and so does the shift change.
@@ -262,7 +376,7 @@ Sizes: map tiles; S/M/L/XL is the level build effort after its engine needs land
   - South: a loading dock yard, half outdoor under a canopy, with the delivery van parked (spawn inside it), crates and a gate.
   - Up a ramp: the basement. Three parallel record-stack aisles (tall shelves, great cover, dark), a security desk with the vault override console, the supervisor's cage office, a staff locker room (bodies hide here), the vault anteroom and the vault. A service lift shaft is blocked: set dressing.
   - Silhouette: a deep T.
-- **Signature:** takedown, carry and hide **[new]**, under a mission clock with two scheduled events: the shift change at 03:55 (patrol routes swap and two guards chat at handover) and the time lock at 04:00. The van leaves at 04:10.
+- **Signature:** **[new]** the facility clock, in its first and simplest setup. The HUD strip shows four steps ahead: the shift change at 03:55 (patrol routes swap, and two guards chat at handover), a roll call every 60 s that names the missing, the time lock at 04:00 and the van leaving at 04:10. Takedowns (knockout, issued in Dead Hours) now have a cost: the roll call.
 - **Guards and counters:**
   - Supervisor (by the book; radios a roll call every 60 s; a missing answer starts a search). Counter: take him last, or after a roll call.
   - Rover (snacker; stops at the vending machine). Counter: the vending machine is a lure; the dark aisle nook is a takedown spot.
@@ -272,19 +386,20 @@ Sizes: map tiles; S/M/L/XL is the level build effort after its engine needs land
 - **Alternate 1 (clever):** trip the stacks' breaker. The desk guard leaves, and you override the time lock early from the console. No takedowns needed.
 - **Alternate 2 (loud):** take down the supervisor. His roll call goes unanswered, the alarm rises a tier, and you leave on foot through the yard gate with the van gone.
 - **Memorable:** the lock clunks open on its own while the supervisor is standing at it, checking his watch.
-- **Engine needs:** E1, E2, E3, E4, E5.
+- **Engine needs:** E1 (facility clock), E5, CP.
+- **Checkpoints:** the stack aisles.
 - **Size:** 36x26, 3 guards + 1 civilian, **M**.
 
 ### c2-l1 Stairwell: "listen up, listen down"
 - **Hook:** a tall thin annex where every footstep in the stair core is heard on every floor.
 - **Layout:** a central stair core (open well, metal treads). Floors 1-3 are narrow wings: a facilities office, the slip archive (floor 3) and a print room. Vents run between floors from boiler room to archive. The cargo lift shaft is on the far side. Silhouette: a tall thin stack.
-- **Signature:** **[new]** floors and vertical sound. Steps on metal treads carry 2 floors. Guards change floors. Vents link floors quietly. **[new]** Photograph: a 3 s "photograph" use on documents takes nothing away.
+- **Signature:** **[new]** floors and vertical sound. Steps on metal treads carry 2 floors (the surfaces Dead Hours previewed). Guards change floors. Vents link floors quietly. Tool: the stun (one tool, was the dart and the taser). Photograph is a 3 s held interact on documents that takes nothing away, so it is a verb, not a system.
 - **Guards and counters:**
   - Ashby: ping-pongs floors 1-3 by the stairs and straightens signs. Counter: a crooked sign is a lure; he stops to fix it.
   - Corwin: posts on floor 2 and knows which lifts lie. Counter: the cargo lift's call bell pulls him.
   - A floor-3 night clerk (civilian).
 - **Golden path:** vent from the boiler room to floor 2, wait for Ashby's step sounds to go up, take the stairs to 3, photograph the slips, vent down, call the cargo lift.
-- **Alternate 1:** stair-only, using the sign lure. **Alternate 2 (loud):** dart Corwin, carry him into the lift, ride down with him.
+- **Alternate 1:** stair-only, using the sign lure. **Alternate 2 (loud):** stun Corwin, carry him into the lift, ride down with him.
 - **Memorable:** in the vent between floors, one guard's steps above and one below, in stereo.
 - **Engine needs:** E6, E7, E8, E9.
 - **Size:** 3 floors of 20x14, 2 guards + 1 civilian, **M**.
@@ -301,7 +416,8 @@ Sizes: map tiles; S/M/L/XL is the level build effort after its engine needs land
 - **Golden path:** take the spare lanyard from the badge drawer while Quill takes a call. Walk the office. File the request at the records terminal while Corwin fixes the kettle. Collect the printout before a clerk does. Staff lift.
 - **Alternate 1:** no disguise, through the glass-office ring and the fire stair (alarmed door: a tier up, not a fail). **Alternate 2:** jam the print hub first, so the page waits in the tray while you collect it.
 - **Memorable:** the printer prints your page, and a clerk gets up to look.
-- **Engine needs:** E10, E11, E12, E13.
+- **Engine needs:** E10 (social access), E13.
+- **Checkpoints:** the HR records room, once Corwin is pulled.
 - **Size:** 34x24, 2 guards + 1 captain + 7 civilians, **L**.
 
 ### c2-l3 Switchboard: "answer it as Merrin"
@@ -310,7 +426,9 @@ Sizes: map tiles; S/M/L/XL is the level build effort after its engine needs land
 - **Signature:**
   - **[new]** Phones. A tapped line lets you hear calls (intel) and ring other phones (remote lures).
   - Merrin's 2-minute check-in. If Merrin is down, you can answer as him by choosing the phrasing heard earlier (rules check it; the director voices the reply).
-  - **[new]** Skiff on a fixed survey line; it docks at dawn.
+  - **[remix of c1-l3]** The facility clock runs the check-in cycle and the dawn step (the light rises, and the roof gets brighter).
+  - Preview: Skiff on a fixed survey line; it docks at dawn. Cameras are taught in c3-l1.
+  - The roof wind is sound and look only; masks are taught in c3-l3.
 - **Guards and counters:**
   - Vane: counts rings and comes if a call is missed. Counter: answer it.
   - Ashby: in the lounge. Counter: ring the lounge phone.
@@ -319,20 +437,23 @@ Sizes: map tiles; S/M/L/XL is the level build effort after its engine needs land
 - **Golden path:** tap junction 2, hear the switch-room code, ring the lounge to pull Ashby, enter the switch room, read the log, up to the roof as dawn comes, wait for Skiff to dock, roof pad.
 - **Alternate 1:** knock Merrin out after a call and impersonate him on the next one. **Alternate 2:** the cable duct into the switch room, no code.
 - **Memorable:** you answer in Merrin's words, and the lounge says "Right. Night, Merrin."
-- **Engine needs:** E14, E15, E16, E17, E18.
+- **Engine needs:** E1 (setup), E14, E15, E16, E35.
+- **Checkpoints:** the junction cupboards.
 - **Size:** 32x24 + a 28x20 roof, 2 guards + operator + drone, **L**.
 
 ### c3-l1 Camera Alley: "the tunnel has a beat"
 - **Hook:** a long tunnel of cameras sweeping in rhythm, and automated carts are your moving cover.
 - **Layout:** a 60-tile cable gallery running down under the tower in 4 sections divided by fire doors. Side bays (junction rooms, a tool store, a flooded sump). A cart track runs the length with 3 carts on a loop. The camera trunk junction is at the far end. Silhouette: a long line with bays.
-- **Signature:** **[new]** cameras with readable sweeps (4 per section, out of phase). Tamper: turn a camera 30° to open a blind seam, at a cost (maintenance comes). EMP. **[new]** moving cover: crouch beside a cart and walk with it.
+- **Signature:** **[new]** cameras with readable sweeps (4 per section, out of phase). Tamper: turn a camera 30° to open a blind seam, at a cost (maintenance comes: a trace they find). Tool: EMP. Preview: moving cover. Crouch beside a cart and walk with it; crowds take this over in c4-l1.
 - **Guards and counters:**
   - 2 technicians on a work order (fix tampered cameras). Counter: they are slow and predictable; the director picks their target.
   - Cameras. Counter: rhythm, carts, the EMP.
 - **Golden path:** ride carts through sections 1-2, cross section 3 on the sweep rhythm, EMP the section-4 pair, plant the relay at the trunk junction, back by the sump bypass.
 - **Alternate 1:** the flooded sump loop (slow, loud water). **Alternate 2:** tamper every camera and race the technicians.
 - **Memorable:** four sweeps crossed on the beat.
-- **Engine needs:** E19, E20, E21, E22.
+- **Story beat (opener):** the trunk junction carries a Tern Works maintenance tag, and the relay crates are the prologue's "light as air" crates, now full.
+- **Engine needs:** E19, E21, E22, E30 (carts only).
+- **Checkpoints:** the tool store.
 - **Size:** 64x18, 2 technicians + 12 cameras, **M**.
 
 ### c3-l2 Control Room: "the hall changes shape"
@@ -345,33 +466,35 @@ Sizes: map tiles; S/M/L/XL is the level build effort after its engine needs land
   - A console post. Counter: the crawl panel.
   - Cameras (6).
 - **Golden path:** watch from the gantry vista, switch A, crawl to the console room, wait for the operator's coffee walk, copy the logs, leave by the spoke A opened.
-- **Alternate 1:** blind the camera wall with C and walk the desk ring in the dark of B. **Alternate 2:** dart the operator (he is missed in 60 s; the PA goes quiet).
+- **Alternate 1:** blind the camera wall with C and walk the desk ring in the dark of B. **Alternate 2:** stun the operator (he is missed in 60 s; the PA goes quiet). Tool: the noise maker (a placed, timed lure).
 - **Memorable:** a guard locked in a spoke behind shutters, radioing for help.
-- **Engine needs:** E23, E24, E25, E26.
+- **Engine needs:** E23, E25, E26.
+- **Checkpoints:** the service crawls; the breaker room on the way out.
 - **Size:** 40x32, 4 guards + operator + 6 cameras, **L**.
 
 ### c3-l3 Lockdown: "your own blackout follows you out"
 - **Hook:** sabotage three valves, then escape a plant that seals, steams and goes dark behind you.
 - **Layout:** a spine corridor with 3 wings (west pumps, north heat exchangers, east control). Steam vents line the spine. A service flood culvert is the exit. Silhouette: a trident.
 - **Signature:**
-  - **[new]** A security clock with 5 steps, each shown before it happens. It rises every 60 s and on noise.
-  - **[new]** Steam that blocks sight both ways.
+  - **[remix of c1-l3]** The facility clock as a security clock: 5 steps, each shown before it happens. It rises every 60 s and on noise, and the director picks the order of the consequences.
+  - **[new]** Masks: steam blocks sight both ways, and the plant's noise covers steps both ways. Tool: smoke, a mask you carry.
   - Closing each valve kills one wing's lights. The escape runs through your own darkness.
 - **Guards and counters:**
   - 6 masked guards (masks narrow their cones, so the side angles are safer).
   - Reinforcements from the lift at step 2.
   - A plant chief with a clipboard (civilian, raises steps).
-  - Counters: steam timing, the radio jammer (silences one step's radio call), service tunnels.
+  - Counters: steam timing, smoke, the service tunnels.
 - **Golden path:** west then north then east, each through its quiet tunnel, closing valves in clock gaps; then down the dark spine to the culvert.
 - **Alternate 1:** the east control first; the shutter override makes step 4 harmless. **Alternate 2:** loud: steam-blast the spine and run.
 - **Memorable:** wing lights dying behind you as you walk to the culvert, while the order sheet on the screen names the hospital district.
-- **Engine needs:** E27, E28, E29.
+- **Engine needs:** E1 (setup), E17 (masks).
+- **Checkpoints:** the service tunnels; the north tunnel.
 - **Size:** 48x32, 6 + 2 guards + 1 civilian, **L**.
 
 ### c4-l1 Guest List: "walk in the front door"
 - **Hook:** the first mission where you are meant to be seen.
 - **Layout:** a street queue, the entrance with the host's lectern, a grand foyer (symmetric stairs), a cloakroom, a terrace garden (outdoor, hedges, lanterns), the seating-plan room and a staff corridor. Silhouette: a symmetric foyer plus a garden.
-- **Signature:** **[new]** crowd blending. Walking inside a moving guest group (3+) hides you from distant eyes. Leaving the group or standing alone in a no-guest zone looks odd. Social stations (take a glass, a cloakroom ticket).
+- **Signature:** **[new]** crowd blending. Walking inside a moving guest group (3+) hides you from distant eyes. Leaving the group or standing alone in a no-guest zone looks odd. Social stations (take a glass, a cloakroom ticket) [remix of c2-l2].
 - **Guards and counters:**
   - The host (knows the list; stops ungrouped arrivals). Counter: arrive inside a group.
   - 2 door guards. Counter: the group.
@@ -380,7 +503,9 @@ Sizes: map tiles; S/M/L/XL is the level build effort after its engine needs land
 - **Golden path:** join a group from the queue, take a glass, cloakroom (guest outfit from an unclaimed ticket), the terrace, swap Veyne's place card to the terrace table during the toast.
 - **Alternate 1:** the staff corridor in a waiter's jacket. **Alternate 2:** over the garden wall, then the seating room by its window.
 - **Memorable:** walking past the door guard upright, laughing along inside a group.
-- **Engine needs:** E30, E31, E32.
+- **Story beat (opener):** the seating plan lists "Halyard Office · table 9". The Office is at the party, and one chair at table 9 is turned away from the room.
+- **Engine needs:** E30 (crowds), E10 (outfit from a pickup).
+- **Checkpoints:** the cloakroom.
 - **Size:** 44x36, 4 staff/guards + 20 guests, **L**.
 
 ### c4-l2 Schedule: "stay close enough to hear"
@@ -395,26 +520,28 @@ Sizes: map tiles; S/M/L/XL is the level build effort after its engine needs land
 - **Alternate 1:** bug the study in advance (place a phone off-hook: [remix of c2-l3]). **Alternate 2:** a waiter outfit to stand inside earshot.
 - **Memorable:** "I sign what they send me", heard from behind a curtain.
 - **Engine needs:** E33, E34, E35.
+- **Checkpoints:** the gallery; the smoking balcony after the second talk.
 - **Size:** 40x36, 2 bodyguards + captain + 4 guards + 20 guests, **L**.
 
 ### c4-l3 Encore: "get him alone, then give him back"
 - **Hook:** a reverse extraction. Lure Veyne away, hear him out, and get him back before he is missed.
 - **Layout:** the stage wing, the rigging gallery, the wine cellar (two levels of racks), the kitchen and service corridors, a car bay at the cellar door. Fireworks over the terrace at the encore. Silhouette: a tangled backstage plus a cellar.
-- **Signature:** **[new]** a missing-person timer. Once Veyne is off his routine for 90 s, the bodyguards search, run by the director. **[new]** Accident objects (the rigging, a cellar rack): lethal, costed, never required. A forged note from c4-l2's intel lures him to the cellar.
+- **Signature:** **[new]** Accident objects (the rigging, a cellar rack): costed, never required, with a lethal and a knockout setting. **[remix of c1-l3]** The facility clock starts when Veyne leaves his routine: after 90 s the bodyguards search, run by the director. **[remix of c2-l3]** A forged call on the stage phone, using c4-l2's intel, sends him to the cellar. **[remix of c3-l3]** The fireworks are a mask.
 - **Guards and counters:**
-  - Bodyguards. Counter: deliver the note when the rear one is checking behind.
+  - Bodyguards. Counter: ring the stage phone when the rear one is checking behind.
   - Stage crew (civilians on cue).
   - Kitchen guard. Counter: the encore fireworks' noise covers steps.
-- **Golden path:** plant the note, meet in the cellar, Veyne gives the account (the twist), walk him back by the kitchen while the fireworks pull everyone to the windows.
+- **Golden path:** place the call, meet in the cellar, Veyne gives the account (the twist), walk him back by the kitchen while the fireworks pull everyone to the windows.
 - **Alternate 1:** let him walk back alone and take the car bay out. **Alternate 2 (lethal):** the rigging accident; same fee, the receipt line knows.
 - **Memorable:** Veyne straightening his tie and walking into the light first.
-- **Engine needs:** E36, E37, E38.
+- **Engine needs:** E1 (setup), E14 (planted call), E17, E33, E38.
+- **Checkpoints:** the rigging gallery; the cellar's lower racks.
 - **Size:** 36x30 + a cellar 20x16, 2 bodyguards + 4 guards + crew, **L**.
 
 ### c5-l1 Perimeter: "lightning shows everyone"
 - **Hook:** a storm over an open yard. Rain hides your steps, and every flash shows the whole yard, you included.
 - **Layout:** a fence polygon (angled walls), 4 buildings (guard hut, vehicle shed, generator, drone mast hut), drainage ditches, floodlights, a fence breach to the cell block. Silhouette: an open yard.
-- **Signature:** **[remix of c2-l3]** drones become hunters: searchlight cones, they chase a sighting, the director assigns sectors. **[new]** Weather: rain dampens hearing by 40%; lightning every 20-40 s (seeded, with thunder as a 1 s warning) lights everything for a moment. **[new]** Guard knots that need group lures.
+- **Signature:** **[remix of c2-l3]** drones become hunters: searchlight cones, they chase a sighting, the director assigns sectors. **[remix of c3-l3]** Rain is a mask that dampens hearing by 40%. **[remix of P and c1-l3]** Lightning is a facility-clock step every 20-40 s (seeded, with thunder as a 1 s warning) that lights everything for a moment. **[new]** Guard knots that need group lures. Tool: the loud gun (costed).
 - **Guards and counters:**
   - 4 knots of 2-3 that bicker. Counter: one lure per knot.
   - A fence captain who ignores thrown items. Counter: timing.
@@ -422,13 +549,15 @@ Sizes: map tiles; S/M/L/XL is the level build effort after its engine needs land
 - **Golden path:** ditches to the generator, cut the floods, reach the mast hut, plant the jammer (drones lose a sector), the fence breach.
 - **Alternate 1:** the vehicle shed and roofs. **Alternate 2:** loud: the loud gun is issued; firing raises every knot.
 - **Memorable:** a lightning frame with every guard frozen in white, and you, if you were standing.
-- **Engine needs:** E39, E40, E41.
+- **Story beat (opener):** a perimeter notice board shows Tally's description as "the saboteur". The file is public now.
+- **Engine needs:** E1, E17, E39, E40, E41.
+- **Checkpoints:** the generator house; the vehicle shed roof on the way out.
 - **Size:** 64x48, 10 guards + 2 drones, **XL**.
 
 ### c5-l2 Cell Block: "you were expected"
 - **Hook:** you start in a cell with no kit. The Office's tip-off is the reason.
 - **Layout:** two rows of cells around a guard ring, an evidence locker (your kit), a roll-call yard, a medical room (Fenn) and a vehicle tunnel out. Silhouette: a rigid grid.
-- **Signature:** **[new]** escape-first. The cell door is picked with a found nail. The roll call every 120 s counts cells, and an empty one raises a tier. Your kit sits in the evidence locker. **[new]** Escort: Fenn follows, waits or hides on command, and cannot run for more than 3 s.
+- **Signature:** Structure: escape-first. The cell door is picked with a found nail, and your kit sits in the evidence locker. **[remix of c1-l3]** A facility-clock roll call every 120 s counts cells, and an empty one raises a tier. **[remix of c3-l2]** The cell banks have two states: open for meals, shut for the count. **[new]** Escort orders [remix of c4-l2: now you lead]: Fenn follows, waits or hides on command, and cannot run for more than 3 s.
 - **Guards and counters:**
   - 2 cell guards on a strict count. Counter: put a "body" in your bunk (the blanket roll).
   - The locker clerk. Counter: the phone.
@@ -436,13 +565,41 @@ Sizes: map tiles; S/M/L/XL is the level build effort after its engine needs land
 - **Golden path:** pick the cell, blanket roll, evidence locker for the kit, the medical room, Fenn, the vehicle tunnel at the roll-call gap.
 - **Alternate 1:** skip the kit and escort bare-handed. **Alternate 2:** a loud breakout; the hunter is glimpsed on the far gantry, a preview.
 - **Memorable:** the roll call reaches your cell while you crouch outside its door.
-- **Engine needs:** E42, E43.
+- **Engine needs:** E1, E33 (escort orders), E42.
+- **Checkpoints:** the locker room once cleared; the medical room.
 - **Size:** 36x28, 4 guards + Fenn, **L**.
 
-### c5-l3 Last Signal: "three exits"
+### c5-l3 Day Rate (the revisit, plan only): "back by daylight"
+Plan entry only (owner Q9): no build before chapter 4. It reuses the built maps harbour-4b, c1-l1 and c1-l2.
+- **Hook:** the floor you robbed in chapter 1, at midday, full of staff and sun. The Office's own crew is "auditing" the break-ins, working down a list of your traces.
+- **Story beat:** it was always Harbour Street. Fenn's master key sits in the Dead Hours rack with the violet light, the one you stood beside for the log. The Office is being paid to clean up after break-ins it sold. Working proposal; the story team writes the detail and LEDGER.md decides who pays for the "audit".
+- **Layout:**
+  - Floor 4 (the prologue wing and the open plan joined) and the server floor, linked by the stair.
+  - Changed: new partitions in the open plan, the manager's office sealed and taped "for audit", the ops room fitted with a camera, and blinds on every window.
+  - Silhouette: the built maps, changed (rule 9).
+- **Signature:** no new system; this is the mastery mission.
+  - **[remix of P]** Daylight: the windows are the light sources, and the blinds are the switches that make dark. The chapter-1 habit is reversed: you make the shadows.
+  - **[remix of c1-l1]** Your chapter-1 traces are evidence (campaign flags, E22). The crew walks to each one, and every trace you left then is a crew stop now.
+  - **[remix of c2-l2 and c4-l1]** Day staff in small groups; a borrowed contractor's lanyard.
+  - **[remix of c5-l1]** The crew works in pairs (knots).
+- **Guards and counters:**
+  - The cleanup crew: 3 pairs, polite and methodical, inspecting traces. Counter: their route is your own old trace list, so you know where they go next.
+  - Kestle on the day desk (blamed for chapter 1, and sore about it). Counter: a lunch-hour group.
+  - A camera in the ops room. Counter: the blinds (daylight glare) or the old glass vantage.
+  - Day staff, who report.
+- **Golden path:** in with a contractor's lanyard among the lunch crowd. Close the server-floor blinds to darken the hall, read the crew's list from the glass, and take the key from the rack while the crew is at your old Open Plan traces. Out by the front lobby in the lunch-hour crowd.
+- **Alternate 1:** erase your old traces before the crew reaches them (the optional objective). It is slower, and it shortens the chapter-5 file.
+- **Alternate 2 (loud):** the night-locked ops door, forced, then the east ring.
+- **Memorable:** the crew lead holds up the chair you turned in Open Plan and reads it into a recorder.
+- **Exit:** the front door at the lunch hour, inside a group. It is new (Cell Block uses a vehicle tunnel, Perimeter a fence breach).
+- **Engine needs:** E22, E47, E10, E30, E19.
+- **Checkpoints:** the tape library.
+- **Size:** the 3 built maps with changes, crew of 6 + Kestle + 8 staff, **M** (cheaper than a new XL map).
+
+### c5-l4 Last Signal: "three exits"
 - **Hook:** climb the tower, hold the broadcast for 60 s with one hunter on your trail, then pick the exit that is your ending.
 - **Layout:** 4 outdoor decks around a lattice tower (stairs, ladders, a lift cage), the transmitter room at the top, Fenn on the radio. The three ending exits: the broadcast's own maintenance lift (expose everything), the Office's car at the gate (trade the key), the compliance board's boat at the relay jetty (hand it to Veyne's board). Silhouette: four stacked decks.
-- **Signature:** **[new]** The hunter: the Office's own operative. Silent, patient, tracks by noise and the last-seen tile, never cheats sight, run by the director with brakes. **[new]** A 60 s hold-out while transmitting. **[new]** Ending exits.
+- **Signature:** **[new]** The hunter [remix of c4-l2: it follows you]: the other Office operative, whose traces you have found since Open Plan (section 1d). Silent and patient, tracks by noise and the last-seen tile, never cheats sight, run by the director with brakes. **[remix of c1-l3]** The 60 s hold-out is a facility-clock setup, with waves as steps. **[remix of c3-l3]** Wind on the decks is a mask. Ending exits are the structure. Full kit.
 - **Guards and counters:**
   - The hunter. Counter: silence, misdirection, peek.
   - Reinforcement squads on the stairs at 20 s and 40 s of the hold-out.
@@ -450,12 +607,13 @@ Sizes: map tiles; S/M/L/XL is the level build effort after its engine needs land
 - **Golden path:** the ladders, not the lift; plant noise makers on deck 2; transmit; hide in the cable trough; pick an exit.
 - **Alternate 1:** the lift cage (fast and loud). **Alternate 2:** a takedown of the hunter (possible, hard, Fenn talks you through it).
 - **Memorable:** the transmission bar filling while the hunter's steps come up the ladder.
-- **Engine needs:** E44, E45, E46.
+- **Engine needs:** E1 (hold-out setup), E17, E44, E46.
+- **Checkpoints:** the cable troughs on deck 2; the deck-3 relay hut.
 - **Size:** 4 decks of 28x28, hunter + 8 reinforcements + 2 drones, **XL**.
 
 ---
 
-## 6. Engine needs in build order
+## 6. Engine needs in build order (reworked after critic round 3: 48 → 33)
 
 Already in the engine:
 - Floors and portals (data).
@@ -469,62 +627,64 @@ Already in the engine:
 - Radio check-ins (guard_missing).
 - Director orders (restore, post, sweep, check, hold).
 
-| Id | Need | First mission |
-|---|---|---|
-| E0 | `onObjective` hooks (guard post, lock exit, swap a route) | c1-l2 (open today) |
-| T1 | Trace ledger + "put back" use + a "left as found" star | c1-l1 |
-| E1 | Mission timeline: scheduled events at set times (open a door, swap routes, spawn or remove) | c1-l3 |
-| E2 | Shift change: route sets swapped at a time, with a handover chatter pair | c1-l3 |
-| E3 | Supervisor roll call (a radio check-in that names the missing) | c1-l3 |
-| E4 | Time-window exit (a van that leaves at a time) | c1-l3 |
-| E5 | Console that opens a door remotely (`triggerFrom`) | c1-l3 |
-| E6 | Multi-floor play: floor switch in render, NPC paths across floors | c2-l1 |
-| E7 | Cross-floor hearing (sound through stair cores and vents) | c2-l1 |
-| E8 | Vents (crouch-only crawl portals) | c2-l1 |
-| E9 | Photograph use (evidence taken, item stays) | c2-l1 |
-| E10 | Zone access tiers + disguise per tier | c2-l2 |
-| E11 | Familiar faces (an NPC who sees through a disguise up close) + captain check | c2-l2 |
-| E12 | Social stations (stand and "work" to pass a check) | c2-l2 |
-| E13 | Device chain: terminal → printer, the output is a pickup | c2-l2 |
-| E14 | Phones: tap, listen (intel), ring (remote lure) | c2-l3 |
-| E15 | Check-in impersonation (pick a phrase; rules check it) | c2-l3 |
-| E16 | Drone fixed survey line + dock schedule | c2-l3 |
-| E17 | Ambient noise zones (wind masks hearing) | c2-l3 |
-| E18 | Time of day ramp (dawn light rises) | c2-l3 |
-| E19 | Camera sweep patterns + tamper (turn) + EMP | c3-l1 |
-| E20 | Moving cover (carts on a track route) | c3-l1 |
-| E21 | Plant use (place an object that persists) | c3-l1 |
-| E22 | Campaign flags between missions (c3-l1 relay → c3-l2 feeds; c4-l1 card → c4-l3) | c3-l1 |
-| E23 | Route per circuit state + shutters | c3-l2 |
-| E24 | Door trap reaction (a guard locked in waits, then radios) | c3-l2 |
-| E25 | Camera feed view on a terminal | c3-l2 |
-| E26 | Operator PA lines (director, braked) | c3-l2 |
-| E27 | Security clock with data steps + a HUD "next step" | c3-l3 |
-| E28 | Steam/fog volumes (sight blockers that come and go) | c3-l3 |
-| E29 | Zone-by-zone power-down sequence | c3-l3 |
-| E30 | Crowds: guest groups that walk, blending in a group | c4-l1 |
-| E31 | Crowd gossip and reports by group | c4-l1 |
-| E32 | Outfit from a pickup (cloakroom) per tier | c4-l1 |
-| E33 | VIP routine with stops + bodyguard formation | c4-l2 |
-| E34 | Earshot meter + lose/recover window | c4-l2 |
-| E35 | Overheard intel lines (intel-tagged chatter adds to the card) | c4-l2 (also helps c2-l3) |
-| E36 | Missing-person timer + VIP search | c4-l3 |
-| E37 | Lure a VIP by a note (route override) and return | c4-l3 |
-| E38 | Accident objects (lethal, costed) | c4-l3 |
-| E39 | Weather: rain hearing dampening, lightning light pulse | c5-l1 |
-| E40 | Hunting drones (searchlight, chase, sectors) | c5-l1 |
-| E41 | Group lure (knots) | c5-l1 |
-| E42 | Captured start: kit stripped, re-equip at a locker, roll call counts cells | c5-l2 |
-| E43 | Escort AI (follow, wait, hide; stamina) | c5-l2 |
-| E44 | Hunter NPC (tracks noise and last-seen, director-run) | c5-l3 |
-| E45 | Hold-out objective (interact over 60 s with waves) | c5-l3 |
-| E46 | Ending exits (exit id → ending) | c5-l3 |
+The ids are kept from the first list, so older notes still point to the right need. A merged id is listed under the need that absorbed it.
 
-Largest items: E6/E7 (floors), E30 (crowds), E33 (VIP formation), E43 (escort), E44 (hunter). Each is a chapter-sized system and should start a full chapter before its mission.
+| Id | Need | First mission | Absorbs |
+|---|---|---|---|
+| E0 | `onObjective` hooks (guard post, lock exit, swap a route) | c1-l2 (open today) | |
+| T1 | Trace ledger + "put back" use + a "left as found" star | c1-l1 | |
+| CP | Checkpoints: save on first entry to a marked Safe room; caught restarts there; off on Hard | c1-l3 | |
+| E1 | **Facility clock** (owner Q7), detailed below the table | c1-l3 | E2 shift change, E3 roll call, E4 van exit, E18 dawn ramp, E27 security clock, E29 zone power-down, E36 missing-person timer, E45 hold-out waves, the roll-call part of E42, the lightning schedule of E39 |
+| E5 | Console that opens a door remotely (`triggerFrom`) | c1-l3 | |
+| E6 | Multi-floor play: floor switch in render, NPC paths across floors | c2-l1 | |
+| E7 | Cross-floor hearing (sound through stair cores and vents; surface factors) | c2-l1 | |
+| E8 | Vents (crouch-only crawl portals) | c2-l1 | |
+| E9 | Photograph use (a held interact; evidence taken, the item stays) | c2-l1 | |
+| E10 | **Social access**: zone tiers, disguise per tier, outfits from a pickup, familiar faces who see through it up close, captain checks, social stations | c2-l2 | E11, E12, E32 |
+| E13 | Device chain: terminal → printer, the output is a pickup | c2-l2 | |
+| E14 | **Phones**: tap, listen (intel), ring (a remote lure), and a planted call or note that sends a named NPC on a route and back | c2-l3 | E37 |
+| E15 | Check-in impersonation (pick a phrase; rules check it) | c2-l3 | |
+| E16 | Drone fixed survey line + dock schedule | c2-l3 | |
+| E35 | Overheard intel lines (intel-tagged chatter adds to the card) | c2-l3 | |
+| E19 | Camera sweep patterns + tamper (turn) + EMP | c3-l1 | |
+| E21 | Plant use (place an object that persists) | c3-l1 | |
+| E22 | Campaign flags between missions (c3-l1 relay → c3-l2 feeds; c4-l1 card → c4-l3; chapter-1 traces → c5-l3) | c3-l1 | |
+| E30 | **Moving cover**: things that move on a track (carts) and groups that walk (guests) hide you; gossip spreads by group | c3-l1 (carts, as a preview) | E20, E31 |
+| E23 | Route per circuit state + shutters; a guard shut in waits, then radios | c3-l2 | E24 |
+| E25 | Camera feed view on a terminal | c3-l2 | |
+| E26 | Operator PA lines (director, braked) | c3-l2 | |
+| E17 | **Masks**: volumes that hide sound, sight or both, for both sides. Static, or switched by the facility clock. Wind, rain, plant noise, fireworks and steam are masks; smoke is a mask you carry | c3-l3 (c2-l3's wind is audio only) | E28 steam, the rain part of E39 |
+| E33 | **Moving person**: a routine with stops, a formation, follow or lead with orders (escort: follow, wait, hide, stamina) | c4-l2 | E43 |
+| E34 | Earshot meter + lose/recover window | c4-l2 | |
+| E38 | Accident objects (costed; lethal or knockout) | c4-l3 | |
+| E39 | Light pulse: the whole map lit for a frame (lightning), scheduled by the facility clock | c5-l1 | |
+| E40 | Hunting drones (searchlight, chase, sectors) | c5-l1 | |
+| E41 | Group lure (knots) | c5-l1 | |
+| E42 | Captured start: kit stripped, re-equip at a locker | c5-l2 | |
+| E47 | Daylight: windows as light sources, with blinds that act as switches | c5-l3 (plan only) | |
+| E44 | Hunter NPC (tracks noise and last-seen, director-run) | c5-l4 | |
+| E46 | Ending exits (exit id → ending) | c5-l4 | |
+
+**E1, the facility clock:**
+- One ordered list of steps per mission. Missions configure it in data, never in code.
+- Each step fires `at` a time or `on` a trigger: an event, noise past a level, or an objective.
+- Consequences come from a fixed set:
+  - open, lock or unlock a door;
+  - swap a route set, with a handover chatter pair;
+  - a radio roll call that names the missing;
+  - close an exit;
+  - ramp the light;
+  - cut a zone's power;
+  - spawn or remove NPCs (a wave);
+  - a light pulse with a warning cue.
+- A clock can start on a trigger (a missing person, a hold-out).
+- A HUD strip shows the next step ahead of time.
+
+Largest items: E6/E7 (floors), E30 (moving cover and crowds), E33 (moving person) and E44 (hunter). Each is a chapter-sized system and should start a full chapter before its first mission. c1-l3 needs E1 (the facility clock), so it should start as soon as the chapter-1 fixes land.
 
 ---
 
-## 7. Owner questions (all 10 APPROVED by the owner, 2026-12-17)
+## 7. Owner questions (OQ-1..10 approved 2026-12-17; round 3 approved; OQ-11, OQ-12 open)
 
 1. **[OQ-1] Drop "uniform" from c1-l3?** It clashes with the ruling "disguises from chapter 2" (critic round 2), and it would spend c2-l2's signature early. *Recommend YES:* c1-l3 teaches only takedown, carry and hide.
 2. **[OQ-2] Change c1-l1's objective to "copy the drive and put it back", with a "left as found" star?** It is built, and its story lines are written as "take". It is the same building and the same item shape as the prologue. The change is small: one terminal, one put-back use, a trace check. *Recommend YES:* it is the only cheap way to make it a different mission, and it gives the cleaner a real stake.
@@ -539,6 +699,18 @@ Largest items: E6/E7 (floors), E30 (crowds), E33 (VIP formation), E43 (escort), 
 
 Not in conflict, decided by the mission director: the silhouettes, openings and exits in section 1c; the cast dynamics; the chapter difficulty bands in section 3.
 
+**Round 3 (owner approved, 2026-12-17)**, from the levels critic (round3-levels.md Q3, Q6, Q7, Q8, Q9) and the story critic (round3-story.md Q5, Q6, Q7):
+- The play order is Prologue → Open Plan → Dead Hours (section 3).
+- One new system per mission, each reused at least twice later; the stun tools and the masks are merged (section 3).
+- One facility clock (section 6, E1).
+- Checkpoints in missions over 6 minutes (sections 3c, 5, 8).
+- A chapter-5 revisit, c5-l3 Day Rate, in the plan only (section 5).
+- An uncounted line on every receipt; the other operative; beats for the chapter openers (section 1d).
+
+Open, for the owner:
+- **[OQ-11] Rule 8 break:** P, Open Plan and Dead Hours are three night-indoor missions in a row. Should Open Plan move to the late evening, during the cleaner's shift? *Recommend YES.* It costs the story team one location line and the map's lighting preset.
+- **[OQ-12] Gadget data:** levels/c2-l1.json issues `sleep-dart`, c2-l2 `taser` and c2-l3 `smoke`. The new curve is c2-l1 `stun`, c2-l2 none, c2-l3 none, with smoke in c3-l3. Should the story team change the data and config.json's gadget list? *Recommend YES.*
+
 ---
 
 ## 8. Flow references and beat sheets (owner, 2026-12-17: "take inspiration from games with a similar flow")
@@ -547,6 +719,7 @@ For each mission: 1–3 comparable missions from other games, their beat-by-beat
 - minutes are rough, for a careful first clear on Normal;
 - **Peak** marks where the tension tops out;
 - **Safe** marks the rooms where the player can stop and plan.
+- **Checkpoint** marks the Safe rooms that save the run, in missions over 6 minutes (section 3c).
 
 Pacing rule for every mission: tense and safe spaces alternate. The first tense space comes within 60 s. The peak sits at about 70–80% of the run. The last 15% is an exit leg with one fresh complication and one known safe spot.
 
@@ -565,7 +738,7 @@ Pacing rule for every mission: tense and safe spaces alternate. The first tense 
 | Arrival | 0–0.5 | Dark pocket. **Safe:** the spawn pocket. Footsteps behind a shut door. |
 | Scout | 0.5–1 | Peek the door. Read Kestle in his doorway. |
 | First test | 1–2 | The keycard from the dark lane. |
-| Escalation | 2–3 | The corridor past Brannock, or lights off. **Peak:** Kestle gets up. |
+| Escalation | 2–3 | The corridor past Brannock, or lights off. A glimpse only makes Kestle stare (he keeps a 3-tile leash), so the switch is the real key. **Peak:** Kestle gets up. |
 | Complication | 3–3.5 | Book read: the stub is blank. The office is dark. **Safe:** the manager's office. |
 | Exit | 3.5–4 | Hall to the fire stair under Brannock's turn. |
 
@@ -601,11 +774,11 @@ Pacing rule for every mission: tense and safe spaces alternate. The first tense 
 | Beat | Min | What happens |
 |---|---|---|
 | Arrival | 0–0.5 | The landing locks behind you. **Safe:** the landing. |
-| Scout | 0.5–1.5 | Glass panes and peeks: the two rhythms crossing at the log. |
+| Scout | 0.5–1.5 | Glass panes and peeks: the two rhythms crossing at the log; Marrow's printer stop on every other loop is the window. |
 | First test | 1.5–2.5 | Into the ring past Pike's pause. **Safe:** the UPS and tape rooms. |
-| Escalation | 2.5–3.5 | Fuse cut or rack gap: 25 s of dark across the metal floor. **Peak.** |
-| Complication | 3.5–4.2 | Log taken; Marrow posts by row A. |
-| Exit | 4.2–5 | Through the ops room or round the east ring to the service stairs. |
+| Escalation | 2.5–3.5 | Fuse or UPS breaker cut: Pike walks to the box, and you get 25–30 s of dark across the metal floor. Or the printer window. **Peak.** |
+| Complication | 3.5–4.2 | Log taken. Marrow radios and posts at the hall junction facing the exit side; Pike stands the service door for 20 s. |
+| Exit | 4.2–5 | The ops room's north door is night-locked (a dead-end vantage). Out by the east door and the east ring, or the tape library and the south ring, to the service stairs once Pike moves on. |
 
 ### c1-l3 Records Vault (about 7 min)
 **Flow references**
@@ -620,7 +793,7 @@ Pacing rule for every mission: tense and safe spaces alternate. The first tense 
 | Beat | Min | What happens |
 |---|---|---|
 | Arrival | 0–1 | In the parked van; watch the yard. **Safe:** the van. |
-| Scout | 1–2 | Up the ramp; dark stacks; read Sable's roll call and Teague at the vending machine. **Safe:** the stack aisles. |
+| Scout | 1–2 | Up the ramp; dark stacks; read Sable's roll call and Teague at the vending machine. The clock strip shows the next steps. **Safe, checkpoint:** the stack aisles. |
 | First test | 2–3.5 | The shift change at 03:55: a takedown during the handover chatter, then hide him in a locker. |
 | Escalation | 3.5–5 | Reach the anteroom for 04:00. The roll call comes round. **Peak:** the lock opens with Sable at it. |
 | Complication | 5–6 | Ledger and memo; a missed roll-call answer, if you downed someone, starts a search. |
@@ -660,7 +833,7 @@ Pacing rule for every mission: tense and safe spaces alternate. The first tense 
 | Arrival | 0–0.5 | Out of the staff lift beside two clerks. **Safe:** the lift lobby. |
 | Scout | 0.5–2 | Read Rudd's loop and Quill's desk; find the spare lanyard. |
 | First test | 2–3.5 | Lanyard on; walk the office; a social station at a desk when Rudd checks. |
-| Escalation | 3.5–5 | The records terminal past Corwin (kettle lure): file the request. **Safe:** the HR records room once Corwin is pulled. |
+| Escalation | 3.5–5 | The records terminal past Corwin (kettle lure): file the request. **Safe, checkpoint:** the HR records room once Corwin is pulled. |
 | Complication | 5–6.5 | The page prints in the hub and a clerk gets up. **Peak.** |
 | Exit | 6.5–8 | Back to the staff lift past Quill's sightline (or by the fire stair, a tier up). |
 
@@ -677,7 +850,7 @@ Pacing rule for every mission: tense and safe spaces alternate. The first tense 
 | Beat | Min | What happens |
 |---|---|---|
 | Arrival | 0–0.5 | Up the cable riser; a phone rings as you arrive. **Safe:** the riser. |
-| Scout | 0.5–2 | The cable ring; find a junction cupboard; first check-in heard. **Safe:** the junction cupboards. |
+| Scout | 0.5–2 | The cable ring; find a junction cupboard; first check-in heard. **Safe, checkpoint:** the junction cupboards. |
 | First test | 2–3.5 | Tap the line; ring the lounge to pull Ashby. |
 | Escalation | 3.5–5.5 | Hear an approval call to the end (stay put for 40 s) while Vane counts rings. |
 | Complication | 5.5–6.5 | Merrin's check-in: answer as him if he is down. **Peak.** |
@@ -697,7 +870,7 @@ Pacing rule for every mission: tense and safe spaces alternate. The first tense 
 |---|---|---|
 | Arrival | 0–0.5 | Down the ladder as a cart rolls past. **Safe:** the ladder bay. |
 | Scout | 0.5–1.5 | Section 1: two cameras, learn the sweep. |
-| First test | 1.5–3 | Section 2: ride a cart past three cameras. **Safe:** the tool store. |
+| First test | 1.5–3 | Section 2: ride a cart past three cameras. **Safe, checkpoint:** the tool store. |
 | Escalation | 3–5 | Section 3: four sweeps out of phase, crossed on the beat. **Peak.** |
 | Complication | 5–6.5 | Section 4: plant the relay; a technician arrives for a tampered camera. |
 | Exit | 6.5–8 | Back by the sump bypass, slow and loud water. |
@@ -718,9 +891,9 @@ Pacing rule for every mission: tense and safe spaces alternate. The first tense 
 |---|---|---|
 | Arrival | 0–1 | The glass gantry over the whole hall. **Safe:** the gantry. |
 | Scout | 1–2.5 | Breaker room; the chalkboard shows the two states; the test-bay drone behind glass. |
-| First test | 2.5–4 | Switch A; a patrol re-routes; into a crawl. **Safe:** the service crawls. |
+| First test | 2.5–4 | Switch A; a patrol re-routes; into a crawl. **Safe, checkpoint:** the service crawls. |
 | Escalation | 4–6.5 | Console room: wait for the operator's coffee walk; copy the logs as the PA voice talks. **Peak.** |
-| Complication | 6.5–8 | Leaving forces the state back: your way in closes. |
+| Complication | 6.5–8 | Leaving forces the state back: your way in closes. **Safe, checkpoint:** the breaker room. |
 | Exit | 8–10 | The opened spoke, or a guard locked behind shutters, to the freight lift. |
 
 ### c3-l3 Lockdown (about 10 min)
@@ -736,9 +909,9 @@ Pacing rule for every mission: tense and safe spaces alternate. The first tense 
 | Beat | Min | What happens |
 |---|---|---|
 | Arrival | 0–0.5 | A hissing valve room; the clock reads step 0. |
-| Scout | 0.5–2 | The spine; read the steam timing. **Safe:** the service tunnels. |
+| Scout | 0.5–2 | The spine; read the steam timing. **Safe, checkpoint:** the service tunnels. |
 | First test | 2–4 | West valve: the wing goes dark. Step 1 (cameras). |
-| Escalation | 4–6.5 | North valve; step 2 reinforcements from the lift. **Safe:** the north tunnel. |
+| Escalation | 4–6.5 | North valve; step 2 reinforcements from the lift. **Safe, checkpoint:** the north tunnel. |
 | Complication | 6.5–8 | East valve; the order sheet names the hospital district; step 3. **Peak.** |
 | Exit | 8–10 | Down the dark spine through the steam to the culvert while shutters seal. |
 
@@ -756,7 +929,7 @@ Pacing rule for every mission: tense and safe spaces alternate. The first tense 
 |---|---|---|
 | Arrival | 0–1 | The street queue; join a group. **Safe:** inside any guest group. |
 | Scout | 1–3 | The foyer as sightseeing; the host's lectern; Veyne arrives and is seen. |
-| First test | 3–4.5 | The cloakroom: a guest outfit from an unclaimed ticket. |
+| First test | 3–4.5 | The cloakroom: a guest outfit from an unclaimed ticket. **Safe, checkpoint:** the cloakroom. |
 | Escalation | 4.5–6.5 | The terrace and the seating room past its guard (cloakroom bell). |
 | Complication | 6.5–8 | Swap the place card during the toast while the host recounts. **Peak.** |
 | Exit | 8–9 | Back into a group; the next mission starts in the ballroom. |
@@ -774,9 +947,9 @@ Pacing rule for every mission: tense and safe spaces alternate. The first tense 
 | Beat | Min | What happens |
 |---|---|---|
 | Arrival | 0–1 | At the bar in the outfit; Veyne enters with two bodyguards. |
-| Scout | 1–2.5 | Watch the formation; the rear man checks behind every 15 s. **Safe:** the gallery above. |
+| Scout | 1–2.5 | Watch the formation; the rear man checks behind every 15 s. **Safe, checkpoint:** the gallery above. |
 | First test | 2.5–4 | Talk 1 at the bar, from behind the bar ring. |
-| Escalation | 4–6.5 | Talk 2 on the balcony from the gallery; the captain crosses. |
+| Escalation | 4–6.5 | Talk 2 on the balcony from the gallery; the captain crosses. **Safe, checkpoint:** the smoking balcony once Veyne moves on. |
 | Complication | 6.5–8.5 | Talk 3 in the study: "I sign what they send me." **Peak.** |
 | Exit | 8.5–10 | Slip into the crowd; the forged note is ready for the encore. |
 
@@ -792,10 +965,10 @@ Pacing rule for every mission: tense and safe spaces alternate. The first tense 
 
 | Beat | Min | What happens |
 |---|---|---|
-| Arrival | 0–1 | The dark stage wing; the encore count starts. **Safe:** the rigging gallery. |
+| Arrival | 0–1 | The dark stage wing; the encore count starts. **Safe, checkpoint:** the rigging gallery. |
 | Scout | 1–2.5 | The cellar routes; the kitchen guard; the stage crew's cues. |
-| First test | 2.5–4 | Deliver the note while the rear bodyguard checks behind. |
-| Escalation | 4–6 | The meeting in the cellar; Veyne's twist; the missing timer runs. **Safe:** the cellar's lower racks. |
+| First test | 2.5–4 | Ring the stage phone while the rear bodyguard checks behind. |
+| Escalation | 4–6 | The meeting in the cellar; Veyne's twist; the missing-person clock runs. **Safe, checkpoint:** the cellar's lower racks. |
 | Complication | 6–8.5 | Walk him back as the fireworks pull everyone to the windows; the bodyguards' search sweeps. **Peak.** |
 | Exit | 8.5–10 | He walks into the light; you leave by the car bay. |
 
@@ -813,10 +986,10 @@ Pacing rule for every mission: tense and safe spaces alternate. The first tense 
 |---|---|---|
 | Arrival | 0–1 | The drainage ditch; the first flash shows the yard. **Safe:** the ditches. |
 | Scout | 1–3 | Read the knots and the two drone loops from the ditch. |
-| First test | 3–5 | Split knot 1 with a group lure; reach the generator. **Safe:** inside the generator house. |
+| First test | 3–5 | Split knot 1 with a group lure; reach the generator. **Safe, checkpoint:** inside the generator house. |
 | Escalation | 5–8 | Floods cut; the drones hunt the dark; cross to the mast hut. **Peak.** |
 | Complication | 8–10 | Plant the jammer; a drone sector drops, and the fence captain changes route. |
-| Exit | 10–12 | To the fence breach between flashes. |
+| Exit | 10–12 | Over the vehicle shed roof (**Safe, checkpoint**) to the fence breach between flashes. |
 
 ### c5-l2 Cell Block (about 12 min)
 **Flow references**
@@ -835,12 +1008,31 @@ Pacing rule for every mission: tense and safe spaces alternate. The first tense 
 |---|---|---|
 | Arrival | 0–1 | In the cell; the nail; the roll call is due in 120 s. |
 | Scout | 1–2.5 | Pick the lock; a blanket roll in the bunk; peek the ring. |
-| First test | 2.5–4.5 | Bare-handed to the evidence locker. **Safe:** the locker room once cleared. |
-| Escalation | 4.5–7 | The medical room: Fenn. The first escort orders. **Safe:** the medical room. |
+| First test | 2.5–4.5 | Bare-handed to the evidence locker. **Safe, checkpoint:** the locker room once cleared. |
+| Escalation | 4.5–7 | The medical room: Fenn. The first escort orders. **Safe, checkpoint:** the medical room. |
 | Complication | 7–10 | The roll call finds your cell (if not covered); Fenn must wait while you clear the ring. **Peak.** |
 | Exit | 10–12 | The vehicle tunnel at the roll-call gap; the hunter glimpsed on a gantry. |
 
-### c5-l3 Last Signal (about 15 min)
+### c5-l3 Day Rate (about 9 min, plan only)
+**Flow references**
+- *Hitman (2016), bonus contracts on a known map.*
+  - Flow: the same place, a new time of day and a new crowd; the routes you learned half work; find the new gap.
+  - Why it works: the player's own knowledge is the tool, and the changes show how much they learned.
+- *Dishonored 2, a district revisited after it changed.*
+  - Flow: you come back to a place you shaped; your earlier choices are visible in it.
+  - Why it works: the world remembers, so the player's history becomes the level.
+- **We take:** a known map with new rules, and your own earlier traces as the route the enemy walks.
+
+| Beat | Min | What happens |
+|---|---|---|
+| Arrival | 0–1 | Out of the lift into a busy lobby at midday; a contractor tapes off the office you robbed. **Safe:** the lobby crowd. |
+| Scout | 1–2.5 | Read the crew's list through the glass: they are walking your chapter-1 traces in order. |
+| First test | 2.5–4 | Down to the server floor inside a staff group; close the blinds to make the hall dark. **Safe, checkpoint:** the tape library. |
+| Escalation | 4–6 | The rack with the violet light while the crew is upstairs at your Open Plan traces. **Peak:** the crew lead turns back early. |
+| Complication | 6–7.5 | Kestle comes down the stair, sore about chapter 1; the optional erase calls you back to an old trace. |
+| Exit | 7.5–9 | Out through the front lobby in the lunch-hour crowd. |
+
+### c5-l4 Last Signal (about 15 min)
 **Flow references**
 - *Alien: Isolation, its hold-out sequences.*
   - Flow: an objective that takes time while one adaptive hunter searches for you by sound; hide, misdirect, move between hiding spots.
@@ -853,8 +1045,8 @@ Pacing rule for every mission: tense and safe spaces alternate. The first tense 
 | Beat | Min | What happens |
 |---|---|---|
 | Arrival | 0–1 | The tower's foot; Fenn on the radio; steps somewhere above. |
-| Scout | 1–3 | Decks 1–2 by ladder; set noise makers. **Safe:** the cable troughs. |
-| First test | 3–6 | Deck 3 past drones; the hunter's first pass. |
+| Scout | 1–3 | Decks 1–2 by ladder; set noise makers. **Safe, checkpoint:** the cable troughs. |
+| First test | 3–6 | Deck 3 past drones; the hunter's first pass. **Safe, checkpoint:** the deck-3 relay hut. |
 | Escalation | 6–10 | Transmitter room: start the broadcast. 60 s hold-out; waves at 20 s and 40 s. **Peak.** |
 | Complication | 10–12 | The broadcast ends and the hunter is between you and the stairs. |
 | Exit | 12–15 | Three exits light up. Walk to one: that is the ending. |

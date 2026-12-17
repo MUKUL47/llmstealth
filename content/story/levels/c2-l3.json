@@ -34,13 +34,9 @@
       "text": "Answer a check-in as Merrin"
     }
   ],
-  "issued": [
-    "smoke"
-  ],
+  "issued": [],
   "unlocks": {
-    "gadgets": [
-      "smoke"
-    ],
+    "gadgets": [],
     "levels": [
       "c3-l1"
     ]
@@ -57,16 +53,15 @@
     "ch2-switchboard"
   ],
   "itemNotes": {
-    "line-log": "Every approval call for a year. One caller. No voice, only a tone.",
+    "line-log": "Every approval call for a year. Caller: A. Corran. No voice, a tone.",
     "drone-dock": "A charging cradle. The drone sleeps here at dawn.",
     "call-sheet": "Merrin's phrasing, every check-in: 'Board's quiet. Nine to go.'"
   },
   "debrief": [
-    "Every Tern Works approval came down one line: SVC-GF-07.",
-    "A service account of grid forecasting. No person signs.",
-    "So the signing happens somewhere. Beneath the tower."
+    "You listened to the end. Most hang up first.",
+    "Ostrel wants a name. Give them what you heard."
   ],
-  "notes": "Mission bible c2-l3 (approved 2026-12-17): objective type eavesdrop. Tap a line at one of 5 junction cupboards, hear an approval call (a tone, no voice). Phones are remote lures (ring the guard lounge). Merrin's check-in every 2 min; if he is down, answer as him with the phrasing heard on the line or found on his call sheet (rules check it, the director voices the reply). Skiff flies a fixed survey line on the roof (readable like a camera; hunting drones wait for chapter 5) and docks at dawn, which opens the roof pad. Wind on the roof masks steps both ways. Twist: signature is a machine account.",
+  "notes": "Mission bible c2-l3 (approved 2026-12-17): objective type eavesdrop. Tap a line at one of 5 junction cupboards, hear an approval call (a tone, no voice). Phones are remote lures (ring the guard lounge). Merrin's check-in every 2 min; if he is down, answer as him with the phrasing heard on the line or found on his call sheet (rules check it, the director voices the reply). Skiff flies a fixed survey line on the roof (readable like a camera; hunting drones wait for chapter 5) and docks at dawn, which opens the roof pad. Wind on the roof masks steps both ways. Twist: \"Corran\" is a tone on a line, a machine account. The line log and Tally's aside carry it; Lantern never says it.",
   "contract": {
     "ref": "HO-0203",
     "type": "eavesdrop",
@@ -107,10 +102,14 @@
         "text": "Merrin says the same words every call. So could you.",
         "item": "answer-check-in"
       }
-    ]
+    ],
+    "pencil": "plans stop at street level. why?",
+    "clause": "Clause 14: in a dispute, the Office's file is the record."
   },
   "ledger": {
     "remitted": 16000,
     "tally": "16,000. two thousand up, each time. a schedule."
-  }
+  },
+  "uncounted": "Merrin · operator · logged a call he never took",
+  "remark": "Merrin's board stayed quiet. Mostly."
 }

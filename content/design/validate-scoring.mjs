@@ -75,7 +75,7 @@ export function score(level, difficulty, stats) {
     let pts = 0;
     if (r.kind === "flat") pts = test(r.when, stats) ? r.points : 0;
     else if (r.kind === "perUnit") pts = Math.min(stats[r.stat], r.capUnits ?? Infinity) * r.points;
-    else if (r.kind === "timeLinear" && stats.completed) {
+    else if (r.kind === "timeLinear" && stats.completed && test(r.when ?? [], stats)) {
       const z = r.zeroAtParMultiple;
       pts = Math.max(0, Math.min(r.max, Math.floor((r.max * (z * par - stats.ticks)) / (par * (z - 1)))));
     }

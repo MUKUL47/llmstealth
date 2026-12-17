@@ -42,7 +42,7 @@ function routesOf(c: LevelCase): Array<{ id: string; entry: string; steps: Route
 }
 
 function playOnce(c: LevelCase, steps: RouteStep[], seed: number): boolean {
-  const lv = loadLevel(c.story);
+  const lv = loadLevel(c.story, c.mapId);
   if (!lv.ok) throw new Error(lv.errors.join("\n"));
   const map = json(`../../../maps/${c.mapId}.json`);
   const r = startDemo({ ...(data.ok ? data.data : (undefined as never)), mission: lv.level.mission, parTimeSeconds: lv.level.parTimeSeconds }, map, seed);

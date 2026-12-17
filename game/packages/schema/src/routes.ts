@@ -47,6 +47,9 @@ export function checkRoutes(
     else if (seen.has(r.id)) err(`${rp}.id`, `duplicate route id "${r.id}" (first used at ${seen.get(r.id)})`);
     else seen.set(r.id, `${rp}.id`);
 
+    if (r.leash !== undefined && (!isInt(r.leash) || r.leash < 0 || r.leash > 16))
+      err(`${rp}.leash`, `must be an integer number of tiles 0..16 when given, got ${JSON.stringify(r.leash)}`);
+
     if (r.mode !== "loop" && r.mode !== "pingpong")
       err(`${rp}.mode`, `must be "loop" or "pingpong", got ${JSON.stringify(r.mode)}`);
 

@@ -43,6 +43,8 @@ export interface EntityView {
   active?: boolean;
   // lockable.locked.
   locked?: boolean;
+  // interactable.enabled false: a switched-off exit, terminal or device. Absent means enabled.
+  disabled?: boolean;
   // solid.blocks; absent means "both".
   blocks?: "move" | "sight" | "both";
   // Present when the entity carries a light (lamps, screens, rack LEDs, the player's glow).

@@ -10,7 +10,25 @@ export const SENSES_EVENTS = {
   lostTrack: "lost_track",
   hideSeen: "hide_seen",
   stage: "stage",
+  suspect: "suspect",
+  suspectClear: "suspect_clear",
 } as const;
+
+// Where this observer thinks the target is after losing track of it (critic round 3 GI-1): the HUD draws the target's
+// ghost there. Cleared by suspect_clear, sent whenever the observer sees the target again or its meter empties; a
+// clear with no suspect before it is harmless.
+export interface SuspectEvent {
+  observer: EntityId;
+  target: EntityId;
+  x: number;
+  y: number;
+  tick: number;
+}
+export interface SuspectClearEvent {
+  observer: EntityId;
+  target: EntityId;
+  tick: number;
+}
 
 // First tick with fill > 0 after the meter was empty.
 export interface SightEvent {

@@ -23,6 +23,8 @@ interface FilterSpec {
   freq: Range;
   freqEnd?: Range;
   q?: Range;
+  // Shelf and peaking filters only.
+  gain?: Range;
 }
 
 export interface RecipeOpts {
@@ -106,6 +108,7 @@ export class Synth {
       bq.type = f.type;
       const f0 = resolve(f.freq, rng);
       bq.Q.setValueAtTime(resolve(f.q ?? 0.7, rng), at);
+      if (f.gain !== undefined) bq.gain.setValueAtTime(resolve(f.gain, rng), at);
       if (f.freqEnd !== undefined && end !== undefined) this.ramp(bq.frequency, "exp", f0, resolve(f.freqEnd, rng), at, end);
       else bq.frequency.setValueAtTime(f0, at);
       node.connect(bq);
@@ -131,11 +134,19 @@ export class Synth {
     post.type = "lowpass";
     post.frequency.value = resolve(l.lowpassHz ?? 2400, rng);
     let tail: AudioNode = post;
+    // A radio voice: the handset cuts the low end as well as the top.
+    if (l.highpassHz !== undefined) {
+      const hp = ctx.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.value = resolve(l.highpassHz, rng);
+      post.connect(hp);
+      tail = hp;
+    }
     const pan = (l.pan !== undefined ? resolve(l.pan, rng) : 0) + (o.pan ?? 0);
     if (pan !== 0) {
       const p = ctx.createStereoPanner();
       p.pan.value = Math.max(-1, Math.min(1, pan));
-      post.connect(p);
+      tail.connect(p);
       tail = p;
     }
     tail.connect(out);

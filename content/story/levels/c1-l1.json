@@ -2,11 +2,11 @@
   "id": "c1-l1",
   "chapter": "c1",
   "title": "Open Plan",
-  "location": "Harbour Street, floor 4, the night after",
+  "location": "Harbour Street, floor 4, late the next evening",
   "briefing": [
-    "Floor 4 again, the other wing. Guards moved downstairs.",
-    "A keycard sits on a desk near the printer.",
-    "It opens records. Take the data drive, then go.",
+    "Records has a drive. Take it, then go.",
+    "Penhale keeps her card by the printer. Always has.",
+    "The rota says leave the desks alone. Rotas say a lot.",
     "Count the exits."
   ],
   "objectivesText": {
@@ -24,11 +24,8 @@
     },
     {
       "star": 2,
-      "kind": "time",
-      "params": {
-        "seconds": 90
-      },
-      "text": "Finish in under {seconds} s"
+      "kind": "unseen",
+      "text": "The cleaner never saw you"
     },
     {
       "star": 3,
@@ -62,10 +59,10 @@
     "chip": "A chip taped under a desk. Someone hid it badly, or on purpose."
   },
   "debrief": [
-    "Clean. The cleaner kept humming.",
+    "The cleaner kept humming. You kept to the edges.",
     "Payment follows. Keep the receipt."
   ],
-  "notes": "No guards: after the prologue they sit downstairs (the night after). One cleaner (civ-mags) on a loop, a witness only. Teaches move, interact, doors, keycard. Lockpick is the optional shortcut to the records door. Either stairwell ends the job.",
+  "notes": "No guards: after the prologue they sit downstairs (late the next evening, during the cleaner's shift). One cleaner (civ-mags) on a loop, a witness only. Teaches move, interact, doors, keycard. Lockpick is the optional shortcut to the records door. Either stairwell ends the job.",
   "contract": {
     "ref": "HO-0101",
     "type": "retrieve",
@@ -75,16 +72,16 @@
     },
     "summary": "Take the data drive from the records room.",
     "dossier": [
-      "Floor 4, the night after. Guards moved downstairs.",
+      "Floor 4, the other wing. Guards moved downstairs.",
       "Drive is labelled \"Q3 reconciliation\".",
-      "One cleaner works late. Mags. Hums to the hoover."
+      "Mags cleans until ten. Hums to the hoover."
     ],
     "pay": {
       "fee": 3000,
       "bonuses": [
         {
           "star": 2,
-          "kind": "time",
+          "kind": "unseen",
           "amount": 800
         },
         {
@@ -106,26 +103,32 @@
         "text": "Three chips taped under desks. The rota says leave them. Don't.",
         "item": "find-chips"
       }
-    ]
+    ],
+    "clause": "Clause 3: traces left on site are the operative's own."
   },
   "cast": {
     "cleaner": "civ-mags"
   },
   "ledger": {
     "remitted": 9600,
-    "tally": "9,600. twice a number i know."
+    "tally": "9,600. twice a number i know.",
+    "tallyAllOptional": "9,600. same as the slip under the desk."
   },
   "debriefBy": {
     "lethal": [
       "The drive is here. The cleaner is not going home.",
-      "Payment follows. The file is longer."
+      "Payment follows."
     ],
     "witness": [
       "Mags rang the desk downstairs. Nobody came up.",
-      "Payment follows. Next time, mind the hoover."
+      "Next time, mind the hoover."
     ],
     "spotted": [
       "A shape on floor 4. Shapes don't file reports.",
+      "Payment follows. Keep the receipt."
+    ],
+    "rewound": [
+      "You walked that floor twice. Penhale only once.",
       "Payment follows. Keep the receipt."
     ]
   },
@@ -161,5 +164,48 @@
   "exitNames": {
     "exit-main": "Lobby stairs",
     "exit-fire": "Fire stair"
+  },
+  "uncounted": "Mags · cleaner · rota signed, floor 4 done by ten",
+  "remarks": [
+    {
+      "when": {
+        "style": "lethal"
+      },
+      "text": "The hoover is still running. Nobody is pushing it."
+    },
+    {
+      "when": {
+        "witness": "Mags"
+      },
+      "text": "Mags rang it in. Downstairs had the kettle on."
+    },
+    {
+      "when": {
+        "spottedBy": "Mags"
+      },
+      "text": "Mags saw a shape. She'll blame the rota."
+    },
+    {
+      "when": {
+        "rewound": true
+      },
+      "text": "Twice through the same floor. Penhale won't notice."
+    },
+    {
+      "when": {
+        "allOptional": true
+      },
+      "text": "All three chips. Somebody wanted them found."
+    }
+  ],
+  "morning": {
+    "by": "R. Penhale, 08:00",
+    "lines": {
+      "door": "Records door open. I lock it. Always.",
+      "light": "The meeting room light was on. Nobody met.",
+      "chair": "My chair was turned to the window.",
+      "drawer": "Drawer tidier than I left it. I don't tidy.",
+      "none": "Nothing out of place. Which is odd, for this floor."
+    }
   }
 }

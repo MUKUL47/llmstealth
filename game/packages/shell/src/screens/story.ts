@@ -45,7 +45,7 @@ export function dossierCard(s: StoryLevel): HTMLElement {
 }
 
 export function briefingScreen(ctx: Ctx): HTMLElement {
-  const { story: s, map } = ctx.payload as BriefingInput;
+  const { story: s, map, marks, exitNote } = ctx.payload as BriefingInput;
   const motifAt = Math.max(0, s.briefing.findIndex((l) => l === s.motif));
   const exitsAt = LINE_START + (s.briefing.length > 0 ? motifAt : 0) * LINE_STEP + 0.5;
   const exits = map ? mapExits(map) : [];
@@ -59,10 +59,11 @@ export function briefingScreen(ctx: Ctx): HTMLElement {
         "figure",
         { class: "still" },
         h("div", { class: "still-map" }),
-        h("figcaption", { style: `animation-delay:${exitsAt}s` }, exits.length === 1 ? "1 way out. Count again anyway." : `${exits.length} ways out.`),
+        h("figcaption", { style: `animation-delay:${exitsAt}s` }, `${exits.length === 1 ? "1 way out. Count again anyway." : `${exits.length} ways out.`}${exitNote ? ` ${exitNote}` : ""}`),
       )
     : null;
-  if (still) (still.firstElementChild as HTMLElement).innerHTML = mapStill(map, { exits: true, exitsDelay: exitsAt, key: `b-${s.id}`, labels: true });
+  // The same marks as the pause and Tab maps: start, objective, exits with their locks (U3-11).
+  if (still) (still.firstElementChild as HTMLElement).innerHTML = mapStill(map, { exits: true, exitsDelay: exitsAt, key: `b-${s.id}`, labels: true, ...(marks ? { marks } : {}) });
 
   const side = h(
     "div",
@@ -141,12 +142,14 @@ export function documentScreen(ctx: Ctx): HTMLElement {
   return h(
     "section",
     { class: "screen center story-doc", role: "dialog", "aria-modal": "true", "aria-label": d.title || d.label },
+    // One centred column: crumb, paper, the reader's note, one Close (U3-16).
     h(
       "div",
-      { class: "doc-wrap" },
+      { class: "doc-wrap doc-col" },
       h("div", { class: "crumb" }, icon(d.kind === "terminal" ? "screen" : "doc"), d.label),
-      h("div", { class: "doc-body" }, paper, note),
-      h("div", { class: "doc-foot" }, hints(hint("Any key", 0, "Close")), button({ label: "Close", key: "close", autofocus: true, onClick: close })),
+      paper,
+      note,
+      h("div", { class: "doc-foot" }, button({ label: "Close", sub: "any key", key: "close", autofocus: true, onClick: close })),
     ),
   );
 }
@@ -189,7 +192,10 @@ export function debriefScreen(ctx: Ctx): HTMLElement {
       next ? button({ label: "Next contract", sub: `${next.ref ? `${next.ref} · ` : ""}${next.title}`, ico: "forward", primary: true, autofocus: true, key: "next", onClick: () => ctx.emit("play", { levelId: next.id }) }) : null,
       button({ label: "Replay", ico: "restart", autofocus: !next, key: "replay", onClick: () => ctx.emit("restart", { levelId: v.levelId }) }),
       button({ label: "Level select", ico: "map", key: "levels", onClick: () => ctx.emit("quit", { levelId: v.levelId, to: "levels" }) }),
+      // Settings and Credits were unreachable after a contract without a reload (U3-1).
+      button({ label: "Title", ico: "exit", key: "title", onClick: () => ctx.emit("quit", { levelId: v.levelId, to: "title" }) }),
     ),
+    hints(hint("Enter", 0, "Select"), hint("Escape", 1, "To Level select")),
   );
 
   /*
@@ -213,7 +219,7 @@ export function debriefScreen(ctx: Ctx): HTMLElement {
       carbon!.classList.add("turned");
       flip.remove();
     };
-    const flip = button({ label: "Turn the carbon", sub: "E", ico: "doc", key: "carbon", onClick: turn });
+    const flip = button({ label: "Turn the carbon", sub: "E · turn it over", ico: "doc", key: "carbon", onClick: turn });
     carbon = h("div", { class: "carbon", "aria-label": "Carbon copy" }, h("div", { class: "carbon-face dimink" }, "A faint carbon sits under the slip."), flip, back);
     turnCarbon = turn;
   }
@@ -241,7 +247,7 @@ export function debriefScreen(ctx: Ctx): HTMLElement {
       li("Paid to operative", money(v.paid), "tot"),
       h("div", { class: "hr" }),
       v.styleLine ? h("div", { class: "remark" }, v.styleLine) : null,
-      h("div", { class: "stamp-row" }, h("span", { class: "stamp red", style: "--r:-12deg;animation-delay:1.2s" }, "Paid")),
+      h("div", { class: "stamp-row" }, h("span", { class: "stamp red", style: "--r:-12deg;animation-delay:1.2s" }, "Paid"), v.assisted ? h("span", { class: "stamp small", style: "--r:6deg;animation-delay:1.5s" }, "Assisted") : null),
     ),
     carbon,
   );
@@ -273,7 +279,7 @@ export function caughtScreen(ctx: Ctx): HTMLElement {
       h(
         "div",
         { class: "caught-acts" },
-        c.canRewind ? button({ label: "Rewind", sub: "Back 10 s", ico: "back", primary: true, autofocus: true, key: "rewind", onClick: () => ctx.emit("rewind", { levelId: c.levelId }) }) : null,
+        c.canRewind ? button({ label: "Rewind", sub: c.rewindLabel ?? "Back 10 s", ico: "back", primary: true, autofocus: true, key: "rewind", onClick: () => ctx.emit("rewind", { levelId: c.levelId }) }) : null,
         button({ label: "Restart", sub: "From the start", ico: "restart", primary: !c.canRewind, autofocus: !c.canRewind, key: "restart", onClick: () => ctx.emit("restart", { levelId: c.levelId }) }),
         button({ label: "Level select", ico: "map", key: "levels", onClick: () => ctx.emit("quit", { levelId: c.levelId, to: "levels" }) }),
       ),

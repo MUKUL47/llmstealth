@@ -47,6 +47,8 @@
       #keys { right:var(--m); bottom:var(--m); max-width:min(52rem, calc(100vw - 22rem)); color:var(--ink-dim); font-size:1rem; line-height:1.6; }
       #keys.short { max-width:none; width:max-content; }
       @media (max-aspect-ratio: 4/3) { #keys { display:none; } }
+      /* Pad glyphs a readable size (U3-14). */
+      #keys .k.pad svg, #prompt .k.pad svg, #tip .k.pad svg { width:1.4em !important; height:1.4em !important; }
       #keys .k, #prompt .k, #tip .k { display:inline-flex; align-items:center; justify-content:center; vertical-align:middle; min-width:1em; border:1px solid var(--ink); border-bottom-width:2px; border-radius:3px; padding:0 3px; margin-right:4px; font:700 .8em ui-monospace, monospace; color:var(--ink); background:#fff6; }
       #prompt .k.pad, #keys .k.pad, #tip .k.pad { border:0; padding:0; background:none; }
       #keys b { color:var(--ink); font-weight:700; }
@@ -58,11 +60,29 @@
       #prompt .bar { height:4px; background:#0002; margin-top:1px; border-radius:2px; overflow:hidden; }
       #prompt .bar i { display:block; height:100%; background:var(--ink-accent); }
       #prompt .off { color:var(--ink-dim); }
-      /* Above the canvas light meter in the bottom-left corner. */
-      #investigating { left:var(--m); bottom:calc(var(--m) + 5.2rem); display:none; color:var(--ink-accent); font-weight:700; }
+      /* Alarm strip (critic round 3 U3-2): always there in play, above the canvas light meter. CALM is a quiet word; ALERT
+         and LOCKDOWN carry their clock, a draining bar and what to do now. */
+      #alarm { left:var(--m); bottom:calc(var(--m) + 5.2rem); display:none; max-width:min(24rem, calc(100vw - 2 * var(--m))); font-size:.9rem; padding:.3rem .6rem; }
+      #alarm .lv { font:700 .9rem var(--font-type); letter-spacing:.1em; }
+      #alarm .clk { margin-left:.5rem; font:700 .9rem var(--font-type); }
+      #alarm .bar { display:block; height:4px; margin-top:3px; background:#0002; border-radius:2px; overflow:hidden; }
+      #alarm .bar i { display:block; height:100%; background:currentColor; transition:width .3s linear; }
+      #alarm .note { display:block; margin-top:2px; color:var(--ink); font-weight:600; }
+      #alarm.tier-calm { color:var(--ink-dim); opacity:.8; }
+      #alarm.tier-alert { color:var(--ink-accent); border-left:4px solid var(--ink-accent); }
+      #alarm.tier-lockdown { color:var(--ink-alert); border-left:4px solid var(--ink-alert); }
+      #replay-tag { position:fixed; left:50%; top:var(--m); transform:translateX(-50%); display:none; font:700 .9rem var(--font-type); letter-spacing:.12em; text-transform:uppercase; color:var(--ink); background:var(--paper); border:1px solid var(--paper-edge); border-radius:3px; padding:.2rem .7rem; z-index:5; pointer-events:none; }
+      #prompt.below { transform:translate(-50%, 0); }
       #carry { left:var(--m); bottom:calc(var(--m) + 7.8rem); display:none; font:700 1rem var(--font-type); text-transform:uppercase; letter-spacing:.06em; }
       /* First-time prompts: bottom centre, clear of the keys strip (right) and the light meter (left). */
       #tip { left:50%; bottom:calc(var(--m) + 4.2rem); transform:translateX(-50%); display:none; width:max-content; max-width:min(34rem, calc(100vw - 2 * var(--m))); border-left:4px solid var(--ink-accent); font-size:1.05rem; }
+      /* Never over the player (art critic round 3): with him behind it, the tip moves to the top. */
+      #tip.dodge { bottom:auto !important; top:calc(var(--m) + 5rem); }
+      /* Prologue tips as Lantern's radio cards (owner Q6). */
+      #tip.radio { border-left-color:var(--ink); }
+      #tip.radio .who { display:block; font:700 .75rem var(--font-type); letter-spacing:.12em; text-transform:uppercase; color:var(--ink-accent); }
+      #tip.radio .say { font-family:var(--font-type); }
+      #tip.radio .how { margin-top:3px; color:var(--ink-dim); font-size:.9rem; }
       /* Room name on entering it, top centre under the caption slot. */
       #room { left:50%; top:calc(var(--m) + 5.4rem); transform:translateX(-50%); display:none; width:max-content; font:700 .95rem var(--font-type); letter-spacing:.12em; text-transform:uppercase; }
       #spot-ring { position:fixed; left:0; top:0; width:0; height:0; display:none; pointer-events:none; }
@@ -81,15 +101,10 @@
       #pin-arrow .a svg { width:100%; height:100%; display:block; }
       #pin-arrow .d { margin-top:2px; text-align:center; font-size:.85rem; color:var(--c-interactive-objective, #ffd166); text-shadow:0 0 3px #000, 0 0 3px #000; white-space:nowrap; }
       body:not(.in-level) #pin-arrow { visibility:hidden; }
-      /* Tab: where to go. Top right, the one corner nothing else uses. */
-      #overview { right:var(--m); top:var(--m); display:none; width:min(36rem, 46vw); }
-      #overview .t { font:700 1rem var(--font-type); letter-spacing:.06em; text-transform:uppercase; border-bottom:2px solid var(--ink); margin-bottom:4px; }
-      /* The map inside stays dark (the plan the player knows), framed by the paper. */
-      #overview .ov-map { background:#141922; border-radius:2px; }
-      #overview .ov-map svg { display:block; width:100%; height:auto; max-height:58vh; }
-      #overview .now { margin-top:4px; }
-      /* Shell toasts in a level: top right, under the Tab overview when it is up, clear of the keys strip and caption. */
-      body.in-level .gl-shell .toast { top:calc(var(--m) + var(--ov-h, 0px)); bottom:auto; right:var(--m); max-width:min(14rem, calc(100vw - 2 * var(--m))); color:var(--ink); background:var(--paper); border-color:var(--paper-edge); border-radius:3px; }
+      /* Shell toasts in a level: top right, clear of the keys strip and caption. */
+      /* Tab: the zoomed-out level with nothing over it (owner Q5, art critic round 3); pins and names are in the world. */
+      body.tab-view > .panel, body.tab-view #prompt, body.tab-view #pin-arrow, body.tab-view #bubbles, body.tab-view .gl-float { visibility:hidden; }
+      body.in-level .gl-shell .toast { top:var(--m); bottom:auto; right:var(--m); max-width:min(14rem, calc(100vw - 2 * var(--m))); color:var(--ink); background:var(--paper); border-color:var(--paper-edge); border-radius:3px; }
       body.in-level .gl-shell .toast .icon, body.in-level .gl-shell .toast-body small { color:var(--ink-accent); }
       #caption .dir { display:inline-block; width:1.2em; color:var(--ink-accent); font-weight:700; }
       body > .screen { position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:#05070bb3; font-size:1rem; }
@@ -136,7 +151,7 @@
     <div id="keys" class="panel"></div>
     <div id="prompt"></div>
     <div id="toast" class="panel"></div>
-    <div id="investigating" class="panel" role="status"></div>
+    <div id="alarm" class="panel" role="status"></div>
     <div id="bubbles" aria-hidden="true"></div>
     <div id="rewind"><div class="tag">&#9664;&#9664; Rewound 10 s</div></div>
     <div id="caption" class="panel" role="status" aria-live="polite"></div>
@@ -145,7 +160,7 @@
     <div id="room" class="panel" aria-hidden="true"></div>
     <div id="carry" class="panel" role="status">Carrying a body</div>
     <div id="spot-ring" aria-hidden="true"></div>
-    <div id="overview" class="panel" role="status"></div>
+    <div id="replay-tag" aria-hidden="true">Replay &middot; &frac12; speed</div>
     <div id="caught" class="screen"><div class="card"><h1>Caught</h1><p>A guard got hold of you.</p><p class="hint"><span id="rewind-hint">Press <span id="rewind-key"><b>Backspace</b></span> to rewind 10 s. </span>Press <span id="again-caught"><b>Enter</b></span> to try again, <b>L</b> for level select.</p><div class="actions"><button type="button" data-act="rewind" id="rewind-btn">Rewind 10 s</button><button type="button" data-act="again">Try again</button><button type="button" data-act="levels">Level select</button></div></div></div>
     <div id="won" class="screen"><div class="card" id="results"></div></div>
     <div id="fatal"></div>

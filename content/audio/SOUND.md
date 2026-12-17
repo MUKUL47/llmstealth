@@ -193,3 +193,30 @@ Not covered yet: `zone_entered` and `read` (no producer), pip tick (no meter-pip
 - **Rooms (S19).** Each zone kind has a generated reverb (`rooms.<kind>.reverbSec`: office 0.25 s to stairwell 1.8 s) instead of the 210 ms slapback.
 - **Stingers (S23).** The stinger bus is high-passed at 300 Hz; `sting.caught` keeps its sub on the sfx bus.
 - **Other.** Pause muffles the mix (600 Hz, -8 dB) and stops the director's clock (S21). A rewind keeps the engine and the score, plays `ui.rewind` and seeds tension from the replayed guards (S25). Menu cues `ui.*`, `paper.open` on `read` (S22). Sound captions come from each sound's `caption`, sent for sounds someone else made, and for a thrown item's landing (S26). The hidden mix applies `gainDb` (S27). The heartbeat speeds from 70 to 120 bpm and gains 4 dB as a guard closes from 2 tiles to 0.5 (S28). The subdue hold is a 1.5 s struggle that ends in the slump (S24).
+
+## Round 3: guard reactions (2026-12-17)
+
+All barks stay wordless murmurs; the words live in bubbles and captions.
+
+| Event | Sound | Caption |
+|---|---|---|
+| `stage` from unaware/curious to alerting or spotted, `spot` while the observer was calm | `bark.startle` (caught breath, one rising "huh!"), with the stinger, never in its place | [a startled huh!] |
+| `lost_track` | `bark.losttrack` (falls, then lifts at the end) | [puzzled mutter] |
+| `hide_seen` | `bark.grunt` | [a knowing grunt] |
+| `caught` while the player is hidden | `cabinet.yank` at the player, `bark.grunt` 0.18 s later, the hidden muffle lifts, then the caught sting | [cabinet door yanked open] |
+| `radio_check` (asked of npc, not emitted yet) | `radio.checkin`: chirp, relaxed murmur through a handset band (highpass 450, lowpass 2.6 kHz), static | [radio: routine check-in] |
+| `guard_missing` | `radio.unanswered`: two calls with open static after each, then silence | [radio: calls twice, no answer] |
+| `door_noticed` | `bark.door` (tongue click, low mutter) | [mutters at the open door] |
+| `report` | guard: `bark.report` (hurried radio murmur); civilian (`npcAsset` civilian.basic): `bark.report.civ` | [hurried radio report] |
+| `alarm_raised` | `bark.alarm` (radio key-up, urgent shout) | [shouts the alarm] |
+| `peek` (player only) | `door.peek` (soft hinge creak) | [door edge creaks] |
+| `mission_started` | `mission.start` (clock tick, soft low fifth) | none |
+
+Rule extensions: `ifCalm` (the observer's last `stage` was unaware or curious; a `stage` event reads its own `from`), `ifHidden` (player in a hiding spot), `also` (extra cues fired with the rule, each through its own gate). Murmur layers take `highpassHz` for a radio voice.
+
+Mix: every new bark has a cooldown. `rules.barks`: no two barks from one guard start within 1 s; a different bark waits up to 0.7 s (the chase shout right after a startle), the same bark or a longer wait is dropped. Reaction barks (not `state` or `chatter`) reach the host through `onBark`, which shows the caption as a bubble over the speaker.
+
+Alarm tiers (`barkTiers`, from `alarm_level`): alert +1.5 semitones, rate x1.15, formant x1.03, gain x1.12; lockdown +3, x1.3, x1.06, x1.25.
+
+Named voices (`characterVoices`, by story character id through the listener's `characterOf`): low and slow for the veterans (Marrow -6, Kestle -5, Teague -6 and lazy), quick and high for the nervous (Pike +5 at rate 1.35, Lowell +4, Merrin +6), civilians higher still (Noor +7, Mags +6, Bell +4 and slow, Quill +8). Characters who share a level sit at least 4 semitones apart. Generic NPCs keep the 5 `voiceProfiles`. The drone, handler and player have no voice.
+

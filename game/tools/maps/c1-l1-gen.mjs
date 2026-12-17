@@ -58,7 +58,8 @@ const entities = [
   A("door.basic", 9, 10, 0, "door-meeting"),
   A("door.basic", 15, 10, 0, "door-records", locked),
   A("door.basic", 19, 10, 0, "door-supply"),
-  A("door.basic", 18, 11, 90, "door-supply-records", locked),
+  // Stuck (note-supply-door): a 3 s hold of E forces it without the card, with a scrape the cleaner can hear.
+  A("door.basic", 18, 11, 90, "door-supply-records", { ...locked, "lockable.stuck": true }),
   A("door.basic", 25, 13, 0, "door-records-stair", locked),
   A("door.basic", 22, 8, 90, "door-fire"),
   // lobby
@@ -101,6 +102,9 @@ const entities = [
   A("cooler.water", 27, 0, 0), A("bin.waste", 21, 0, 0), A("sofa.basic", 26, 3, 0),
   A("shelf.basic", 20, 5, 0),
   A("note.readable", 22, 3, 0, "note-rota"),
+  // Lures: a can by the cooler pulls the cleaner off the corridor into the kitchen; a coin in the meeting room covers
+  // the records door from the south side.
+  A("pickup.can", 26, 1, 0, "can-kitchen"),
   // meeting room
   A("table", 8, 13, 0), A("table", 10, 13, 0),
   chair(8, 12, 90), chair(10, 12, 90), chair(9, 14, 270), chair(11, 14, 270),
@@ -108,6 +112,7 @@ const entities = [
   A("note.readable", 12, 11, 0, "note-meeting"),
   A("light.switch", 10, 11, 0, "switch-meeting", { "switch.group": "meeting" }),
   A("document.basic", 11, 13, 0, "chip-2", { "pickup.item": "chip" }),
+  A("pickup.coin", 7, 15, 0, "coin-meeting"),
   // records: archive stacks, the drive on the clerk's desk
   A("shelf.basic", 13, 13, 90), A("shelf.basic", 16, 14, 90), A("shelf.basic", 19, 14, 90), A("shelf.basic", 22, 15, 90),
   A("desk.monitor", 24, 16, 0), chair(24, 17, 270),
@@ -117,7 +122,7 @@ const entities = [
   // supply closet
   A("shelf.basic", 20, 12, 0), A("crate.small", 21, 10, 0),
   A("cabinet.hide", 18, 12, 0, "cabinet-supply"),
-  // Opportunity (story): the sign on the sticking supply door. The hold-to-force verb is an engine need (tech inbox).
+  // Opportunity (story): the sign on the sticking supply door.
   A("note.readable", 18, 10, 0, "note-supply-door"),
   // fire stair
   A("plant.pot", 27, 11, 0),

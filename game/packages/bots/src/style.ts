@@ -27,6 +27,12 @@ export interface BotStyle {
   // How far the bot can see a guard with a clear line, in tiles (roughly the screen).
   viewTiles: number;
   replanTicks: number;
+  // Throws a carried coin or can to pull a guard off the next throwLookTiles of its path, then holds throwHoldTicks
+  // while he turns; also picks up a lure lying within lureTiles of where it stands.
+  throws: boolean;
+  throwLookTiles: number;
+  throwHoldTicks: number;
+  lureTiles: number;
 }
 
 export const STYLES: Readonly<Record<string, BotStyle>> = {
@@ -47,6 +53,10 @@ export const STYLES: Readonly<Record<string, BotStyle>> = {
     memoryTicks: 200,
     viewTiles: 12,
     replanTicks: 20,
+    throws: true,
+    throwLookTiles: 4,
+    throwHoldTicks: 60,
+    lureTiles: 4,
   },
   normal: {
     id: "normal",
@@ -65,6 +75,10 @@ export const STYLES: Readonly<Record<string, BotStyle>> = {
     memoryTicks: 60,
     viewTiles: 10,
     replanTicks: 30,
+    throws: true,
+    throwLookTiles: 3,
+    throwHoldTicks: 40,
+    lureTiles: 2,
   },
   reckless: {
     id: "reckless",
@@ -83,6 +97,10 @@ export const STYLES: Readonly<Record<string, BotStyle>> = {
     memoryTicks: 0,
     viewTiles: 10,
     replanTicks: 60,
+    throws: false,
+    throwLookTiles: 0,
+    throwHoldTicks: 0,
+    lureTiles: 0,
   },
 };
 

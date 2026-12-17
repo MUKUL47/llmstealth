@@ -59,6 +59,7 @@ enum, entities, strings; `?` marks an optional field.
 | `item_pocketed` | 1 | `npc`: entity, `entity`: entity, `item`: string, `tick`: int | distractions.basic | none yet | An NPC picked up a landed throwable. |
 | `npc_use` | 1 | `npc`: entity, `target`: entity, `verb`: string, `tick`: int (sim tick) | npc.guards | distractions.basic, rules.world | An NPC uses a target as if interacting (relight a switch, close a door). |
 | `radio_call` | 1 | `npc`: entity, `x`: int (units), `y`: int (units), `to`: entities, `tick`: int (sim tick) | npc.guards | none yet | A guard radios others to a point. |
+| `radio_check` | 1 | `npc`: entity, `x`: int (units), `y`: int (units), `tick`: int (sim tick) | npc.guards | none yet | A guard answered his routine radio check-in (audio: the radio blip at his position). |
 | `report` | 1 | `npc`: entity, `to`: entity, `x`: int (units), `y`: int (units), `tick`: int (sim tick) | npc.guards | npc.guards | A civilian reports to a guard, who investigates x, y. |
 | `state` | 1 | `npc`: entity, `from`: string, `to`: string, `tick`: int (sim tick) | npc.guards | none yet | An NPC changed behaviour state (guard, civilian or drone states). |
 
@@ -110,7 +111,7 @@ enum, entities, strings; `?` marks an optional field.
 | `sight` | 1 | `observer`: entity, `target`: entity, `tick`: int (sim tick) | senses.vision | npc.guards | First tick an observer's meter fills after being empty. |
 | `spot` | 1 | `observer`: entity, `target`: entity, `x`: int (units), `y`: int (units), `tick`: int (sim tick) | senses.vision | missions.basic, npc.guards, rules.facility | Meter full on a spot-kind observer, target not disguised. |
 | `stage` | 1 | `observer`: entity, `target`: entity, `from`: unaware / curious / suspicious / alerting / spotted, `to`: unaware / curious / suspicious / alerting / spotted, `tick`: int (sim tick) | senses.vision | none yet | An observer's meter moved into another detection stage, up or down (audio's alerting stinger). |
-| `witness` | 1 | `observer`: entity, `target`: entity, `x`: int (units), `y`: int (units), `tick`: int (sim tick) | senses.vision | npc.guards | Meter full on a civilian observer. |
+| `witness` | 1 | `observer`: entity, `target`: entity, `x`: int (units), `y`: int (units), `tick`: int (sim tick) | senses.vision | missions.basic, npc.guards | Meter full on a civilian observer. |
 
 ## stimulus
 
