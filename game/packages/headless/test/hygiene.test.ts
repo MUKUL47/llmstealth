@@ -51,9 +51,12 @@ describe("source hygiene", () => {
     ["crypto.getRandomValues", /\bgetRandomValues\b/],
     ["comparator-less .sort()", /\.sort\(\s*\)/],
   ];
-  // Frame timing for the render loop only; it never feeds the simulation.
+  // Frame timing for the render loop, and sound variation in audio that only listens to the bus; neither feeds the
+  // simulation.
   const ALLOW: Record<string, string[]> = {
     "client/src/game.ts": ["performance.now"],
+    "audio/src/create.ts": ["performance.now"],
+    "audio/src/synth.ts": ["Math.random"],
   };
 
   const srcFiles = filesIn("src", /\.ts$/);
@@ -61,7 +64,7 @@ describe("source hygiene", () => {
   // Engine math that may differ between browsers or JS engines. Applies to sim packages only: the client and
   // renderers may use trig freely because they never feed the world. `**` is banned too (it lowers to Math.pow
   // for non-integer operands and cannot be told apart by a scan); use repeated multiplication.
-  const SIM_PACKAGES = ["core", "gameplay-base", "schema", "plugins", "content-base", "input", "actions", "world-rules", "senses", "npc", "combat", "missions", "distractions"];
+  const SIM_PACKAGES = ["core", "gameplay-base", "schema", "plugins", "content-base", "input", "actions", "world-rules", "senses", "npc", "combat", "missions", "distractions", "bots", "director"];
   const BANNED_MATH: Array<[string, RegExp]> = [
     ...["sin", "cos", "tan", "atan2", "pow", "sqrt", "exp", "log"].map((fn): [string, RegExp] => [`Math.${fn}`, new RegExp(`\\bMath\\.${fn}\\b`)]),
     ["**", /(?<![/*])\*\*(?![/*])/],

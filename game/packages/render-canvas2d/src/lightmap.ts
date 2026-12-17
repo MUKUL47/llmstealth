@@ -51,7 +51,8 @@ export class Lightmap {
     return this.surf;
   }
 
-  render(view: WorldView, floor: Readonly<FloorData>, art: ArtPack, time: number): LightFrame | undefined {
+  // steady: reduced motion is on, so no light flickers.
+  render(view: WorldView, floor: Readonly<FloorData>, art: ArtPack, time: number, steady = false): LightFrame | undefined {
     const lights = this.polys.lights(view, floor, art);
     const s = this.surfaces(view, floor, art);
     if (!s) return undefined;
@@ -75,7 +76,7 @@ export class Lightmap {
     }
     const washTint = (hex: string | undefined) => rgbOf(hex).map((v, n) => Math.round(v * (1 - L.desat) + L.desatTo[n]! * L.desat));
     for (const { entity: e, light, poly } of lights) {
-      const k = light.intensity * flickerAt(L.flicker[light.flicker], time, lightSeed(e.id));
+      const k = steady ? light.intensity : light.intensity * flickerAt(L.flicker[light.flicker], time, lightSeed(e.id));
       if (k <= 0) continue;
       const pools: Array<[CanvasRenderingContext2D, readonly number[], number]> = [
         [m, L.maskTint, k],

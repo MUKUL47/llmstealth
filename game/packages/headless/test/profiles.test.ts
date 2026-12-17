@@ -65,7 +65,7 @@ describe("config/plugins.json profiles", () => {
   it("an unknown profile or plugin id fails before anything runs", () => {
     expect(loadProfile("nope").ok).toBe(false);
     const r = profileFromJson(JSON.stringify({ profiles: { p: ["base.core", "mod.unknown"] } }), "p");
-    expect(!r.ok && r.errors[0]).toContain("known ids: base.actions, base.actors, base.core, base.furniture, base.lookup, base.mover, base.objects, base.solid, content.base, npc.guards, rules.world, senses.vision");
+    expect(!r.ok && r.errors[0]).toContain("known ids: base.actions, base.actors, base.core, base.furniture, base.lookup, base.mover, base.objects, base.solid, combat.basic, content.base, distractions.basic, missions.basic, npc.guards, rules.facility, rules.world, rules.zones, senses.hearing, senses.vision");
   });
 });
 

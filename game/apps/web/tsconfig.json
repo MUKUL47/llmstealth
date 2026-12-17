@@ -1,6 +1,1 @@
-{
-  "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "lib": ["ES2022", "DOM"], "types": ["vite/client"], "rootDir": "src", "outDir": "dist-types", "resolveJsonModule": true },
-  "include": ["src"],
-  "references": [{ "path": "../../packages/client" }, { "path": "../../packages/render-canvas2d" }, { "path": "../../packages/plugins" }, { "path": "../../packages/schema" }]
-}
+{"extends": "../../tsconfig.base.json", "compilerOptions": {"lib": ["ES2022", "DOM"], "types": ["vite/client"], "rootDir": "src", "outDir": "dist-types", "resolveJsonModule": true}, "include": ["src"], "references": [{"path": "../../packages/audio"}, {"path": "../../packages/client"}, {"path": "../../packages/render-canvas2d"}, {"path": "../../packages/plugins"}, {"path": "../../packages/schema"}, {"path": "../../packages/headless"}, {"path": "../../packages/input"}, {"path": "../../packages/actions"}, {"path": "../../packages/combat"}, {"path": "../../packages/gameplay-base"}, {"path": "../../packages/world-rules"}, {"path": "../../packages/distractions"}, {"path": "../../packages/core"}, {"path": "../../packages/senses"}, {"path": "../../packages/render-api"}, {"path": "../../packages/missions"}, {"path": "../../packages/shell"}, {"path": "../../packages/director"}]}

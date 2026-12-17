@@ -32,6 +32,18 @@
     },
     {
       "path": "../npc"
+    },
+    {
+      "path": "../distractions"
+    },
+    {
+      "path": "../combat"
+    },
+    {
+      "path": "../missions"
+    },
+    {
+      "path": "../director"
     }
   ]
 }

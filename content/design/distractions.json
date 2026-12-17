@@ -394,7 +394,7 @@
         "approach": "touch",
         "reset": {
           "action": "relight",
-          "ticks": 40
+          "ticks": 500
         },
         "ttlTicks": 0,
         "recencyTicks": 1200,

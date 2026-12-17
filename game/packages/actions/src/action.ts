@@ -19,8 +19,8 @@ export interface Action<A = unknown> {
   // A repeated command for the action already running (a new stick angle) updates it instead of restarting it.
   update?(ctx: TickContext, actor: EntityId, args: A, slot: ActorAction): void;
   // Runs for every parsed command before the noop and start checks, for state that must change even when standing
-  // still (crouching in place).
-  onCommand?(ctx: TickContext, actor: EntityId, args: A): void;
+  // still (crouching or turning in place).
+  onCommand?(ctx: TickContext, actor: EntityId, args: A, slot: ActorAction): void;
   // A start whose args mean "nothing to do" (a released stick) is dropped without a refusal or an interrupt.
   isNoop?(args: A): boolean;
   // Called after `elapsed` was increased for this tick. Reaching duration() ends the action as done, so the effect of a
@@ -92,9 +92,9 @@ function handleCommand(ctx: TickContext, registry: ActionRegistry, cmd: Command,
   if (!action) return;
   const args = action.parse(cmd.payload);
   if (isRefusal(args)) return refuse(ctx, actor, action.id, args.refused);
-  action.onCommand?.(ctx, actor, args);
   const slot = touched.get(actor) ?? slotOf(ctx.world, actor);
   touched.set(actor, slot);
+  action.onCommand?.(ctx, actor, args, slot);
   if (slot.current === action.id && action.update) return action.update(ctx, actor, args, slot);
   if (action.isNoop?.(args)) return;
   const ok = action.canStart(ctx.world, actor, args);

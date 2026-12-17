@@ -135,6 +135,9 @@ describe("world rules on harbour-4", () => {
     expect(group.every((e) => h.world.get(e, Light)!.on)).toBe(true);
     // A second guard sent to the same switch must not put the lights out again.
     expect(h.use(guard, sw, "switch")).toEqual([]);
+    expect(h.use(guard, sw, "relight")).toEqual([]);
+    h.act(h.player, sw, "toggle");
+    expect(h.use(guard, sw, "relight")).toEqual([["lights_switched", { group: "manager", on: true, switch: sw, actor: guard }]]);
     const door = h.id("door-open-plan-w");
     expect(h.use(guard, door, "close")).toEqual([["door_closed", { door, actor: guard }]]);
     expect(h.world.get(door, Solid)!.active).toBe(true);

@@ -1,5 +1,17 @@
-import type { EntityId, World } from "@llmstealth/core";
-import { Inventory, Lockable, Solid, Transform, type EdgeAxis, type Occupancy } from "@llmstealth/gameplay-base";
+import { UNITS_PER_TILE as U, floorDiv, type EntityId, type World } from "@llmstealth/core";
+import {
+  EDGE_HALF,
+  Inventory,
+  Lockable,
+  Solid,
+  Transform,
+  circleHitsSeg,
+  lineMeetsSeg,
+  solidEdges,
+  type EdgeAxis,
+  type Occupancy,
+  type Seg,
+} from "@llmstealth/gameplay-base";
 
 export interface Tile {
   x: number;
@@ -16,6 +28,24 @@ export const ORTH_COST = 10;
 export const DIAG_COST = 14;
 export const MAX_EXPANSIONS = 20000;
 
+// Angled walls only (floors without segments plan exactly as before, so old maps keep their hashes).
+// A guard's disc (77 units) plus a little: a planned move never grazes a wall it would then slide along.
+export const PATH_RADIUS = 80;
+// Extra room kept off angled walls where there is space: tiles closer than this cost more, and a smoothed line keeps it.
+export const WALL_CLEARANCE = 24;
+const TIGHT_COST = 6;
+const PARTIAL_COST = 3;
+// Path entries one smoothed line may skip; bounds the work per path and the size of every cross product.
+const SMOOTH_WINDOW = 10;
+// A grid wall is a box, not a capsule: its corners reach this much past the round end.
+const BOX_CORNER = 8;
+
+// Per tile on a floor with angled walls: 0 free, 1 cut by a wall but roomy, 2 tight, 3 a guard cannot stand there.
+const FREE = 0;
+const PARTIAL = 1;
+const TIGHT = 2;
+const NO_FIT = 3;
+
 // Fixed neighbour order (E, S, W, N, then diagonals) is part of the tie-break, so it must never change.
 const NEIGHBOURS: ReadonlyArray<readonly [number, number]> = [
   [1, 0], [0, 1], [-1, 0], [0, -1],
@@ -31,6 +61,8 @@ const keyOf = (x: number, y: number): number => y * KEY_SPAN + x;
 export class PathFinder {
   private cache = new Map<string, Tile[] | null>();
   private epoch = "";
+  private readonly fits = new Map<number, Map<number, number>>();
+  private doors = new Map<number, Set<string>>();
   readonly maxCache = 512;
 
   constructor(
@@ -43,6 +75,7 @@ export class PathFinder {
     if (sig === this.epoch) return;
     this.epoch = sig;
     this.cache.clear();
+    this.doors = new Map();
   }
 
   get cacheSize(): number {
@@ -60,9 +93,105 @@ export class PathFinder {
     return res && res.map((t) => ({ ...t }));
   }
 
+  // Somewhere a guard can stand: no block or tile solid, and its centre clear of angled walls.
   tilePassable(floor: number, x: number, y: number): boolean {
+    return this.gridPassable(floor, x, y) && this.fitClass(floor, x, y) !== NO_FIT;
+  }
+
+  private gridPassable(floor: number, x: number, y: number): boolean {
     if (this.occ.isBlock(floor, x, y)) return false;
     return !this.occ.blockersAt(floor, x, y, "move").some((e) => this.world.get(e, Solid)?.shape !== "circle");
+  }
+
+  private hasSegs(floor: number): boolean {
+    return this.occ.segmentsOf(floor).length > 0;
+  }
+
+  private fitClass(floor: number, x: number, y: number): number {
+    if (!this.hasSegs(floor) || this.occ.isBlock(floor, x, y)) return FREE;
+    let grid = this.fits.get(floor);
+    if (!grid) this.fits.set(floor, (grid = new Map()));
+    const i = keyOf(x, y);
+    let cls = grid.get(i);
+    if (cls === undefined) {
+      const cx = x * U + U / 2;
+      const cy = y * U + U / 2;
+      cls = !this.occ.discFits(floor, cx, cy, PATH_RADIUS)
+        ? NO_FIT
+        : !this.occ.discFits(floor, cx, cy, PATH_RADIUS + WALL_CLEARANCE)
+          ? TIGHT
+          : this.occ.isPartlyBlocked(floor, x, y)
+            ? PARTIAL
+            : FREE;
+      grid.set(i, cls);
+    }
+    return cls;
+  }
+
+  // A disc of radius r moved in a straight line from a to b misses every angled wall. The closest approach of two
+  // segments that do not cross is at an end of one of them, so four end tests and one crossing test are exact.
+  private segSweepClear(floor: number, ax: number, ay: number, bx: number, by: number, r: number): boolean {
+    for (const s of this.occ.segmentsIn(floor, Math.min(ax, bx) - r, Math.min(ay, by) - r, Math.max(ax, bx) + r, Math.max(ay, by) + r, "move")) {
+      if (sweepHits(ax, ay, bx, by, r, s)) return false;
+    }
+    return true;
+  }
+
+  // The same sweep against grid walls, every door edge (open or shut, so the walker still meets each door on a
+  // straight step), blocks and tile solids. Only smoothing asks this; A* steps keep the grid rules.
+  private gridSweepClear(floor: number, ax: number, ay: number, bx: number, by: number, r: number): boolean {
+    const R = r + BOX_CORNER;
+    const tx0 = floorDiv(Math.min(ax, bx) - R, U);
+    const ty0 = floorDiv(Math.min(ay, by) - R, U);
+    const tx1 = floorDiv(Math.max(ax, bx) + R, U);
+    const ty1 = floorDiv(Math.max(ay, by) + R, U);
+    const doors = this.doorEdges(floor);
+    const hit = (x0: number, y0: number, x1: number, y1: number, half: number) => sweepHits(ax, ay, bx, by, R, { ax: x0, ay: y0, bx: x1, by: y1, half });
+    for (let ty = ty0; ty <= ty1 + 1; ty++) {
+      for (let tx = tx0; tx <= tx1 + 1; tx++) {
+        if (tx <= tx1 && ty <= ty1 && !this.gridPassable(floor, tx, ty)) {
+          const x0 = tx * U;
+          const y0 = ty * U;
+          if (hit(x0, y0, x0 + U, y0, 0) || hit(x0, y0, x0, y0 + U, 0) || hit(x0 + U, y0, x0 + U, y0 + U, 0) || hit(x0, y0 + U, x0 + U, y0 + U, 0)) return false;
+        }
+        if (tx <= tx1 && (this.occ.isEdgeWall(floor, "h", tx, ty, "move") || doors.has(edgeKey("h", tx, ty))) && hit(tx * U, ty * U, (tx + 1) * U, ty * U, EDGE_HALF)) return false;
+        if (ty <= ty1 && (this.occ.isEdgeWall(floor, "v", tx, ty, "move") || doors.has(edgeKey("v", tx, ty))) && hit(tx * U, ty * U, tx * U, (ty + 1) * U, EDGE_HALF)) return false;
+      }
+    }
+    return true;
+  }
+
+  private doorEdges(floor: number): Set<string> {
+    let set = this.doors.get(floor);
+    if (set) return set;
+    set = new Set();
+    for (const e of this.world.query(Solid, Transform)) {
+      const t = this.world.get(e, Transform)!;
+      const s = this.world.get(e, Solid)!;
+      if (t.floor !== floor || s.shape !== "edge") continue;
+      for (const [axis, x, y] of solidEdges(t, s)) set.add(edgeKey(axis, x, y));
+    }
+    this.doors.set(floor, set);
+    return set;
+  }
+
+  // String pulling: from each kept tile, the farthest later one (within the window) a guard can walk to in a straight
+  // line with clearance off angled walls. Door crossings are never skipped (door edges count as walls here).
+  private smooth(floor: number, path: Tile[]): Tile[] {
+    const out = [path[0]!];
+    const c = (t: Tile) => [t.x * U + U / 2, t.y * U + U / 2] as const;
+    let i = 0;
+    while (i < path.length - 1) {
+      let j = Math.min(path.length - 1, i + SMOOTH_WINDOW);
+      const [ax, ay] = c(path[i]!);
+      for (; j > i + 1; j--) {
+        const [bx, by] = c(path[j]!);
+        if (this.segSweepClear(floor, ax, ay, bx, by, PATH_RADIUS + WALL_CLEARANCE) && this.gridSweepClear(floor, ax, ay, bx, by, PATH_RADIUS)) break;
+      }
+      out.push(path[j]!);
+      i = j;
+    }
+    return out;
   }
 
   // Doors on the crossed edge that are closed right now, ascending id.
@@ -84,26 +213,62 @@ export class PathFinder {
     return rules.openDoors && lock.kind === "key" && lock.key !== "" && rules.keys.includes(lock.key);
   }
 
-  stepOpen(floor: number, x: number, y: number, dx: number, dy: number, rules: PathRules): boolean {
-    if (dx === 0 || dy === 0) return this.orth(floor, x, y, dx, dy, rules, false);
-    return (
-      this.orth(floor, x, y, dx, 0, rules, true) &&
-      this.orth(floor, x + dx, y, 0, dy, rules, true) &&
-      this.orth(floor, x, y, 0, dy, rules, true) &&
-      this.orth(floor, x, y + dy, dx, 0, rules, true)
-    );
+  // On angled-wall floors a step also needs the target centre to fit and the move between centres to miss every angled
+  // wall. The L-shaped tiles of a diagonal are held to the grid rules only: a guard walking a 45-degree corridor
+  // passes their corners, never their centres. `loose` is for leaving a tile the guard was pushed into: only the
+  // centre line is checked, since the guard's disc already overlaps a wall there.
+  stepOpen(floor: number, x: number, y: number, dx: number, dy: number, rules: PathRules, loose = false): boolean {
+    const grid =
+      dx === 0 || dy === 0
+        ? this.orth(floor, x, y, dx, dy, rules, false)
+        : this.orth(floor, x, y, dx, 0, rules, true) &&
+          this.orth(floor, x + dx, y, 0, dy, rules, true) &&
+          this.orth(floor, x, y, 0, dy, rules, true) &&
+          this.orth(floor, x, y + dy, dx, 0, rules, true);
+    if (!grid || !this.hasSegs(floor)) return grid;
+    if (this.fitClass(floor, x + dx, y + dy) === NO_FIT) return false;
+    const ax = x * U + U / 2;
+    const ay = y * U + U / 2;
+    const bx = ax + dx * U;
+    const by = ay + dy * U;
+    return loose ? !this.occ.segmentBlocks(floor, ax, ay, bx, by, "move") : this.segSweepClear(floor, ax, ay, bx, by, PATH_RADIUS);
   }
 
   private orth(floor: number, x: number, y: number, dx: number, dy: number, rules: PathRules, strict: boolean): boolean {
-    if (!this.tilePassable(floor, x + dx, y + dy)) return false;
+    if (!this.gridPassable(floor, x + dx, y + dy)) return false;
     return dx !== 0
       ? this.edgePassable(floor, "v", x + Math.max(dx, 0), y, rules, strict)
       : this.edgePassable(floor, "h", x, y + Math.max(dy, 0), rules, strict);
   }
 
-  private search(floor: number, from: Tile, to: Tile, rules: PathRules): Tile[] | null {
-    if (!this.tilePassable(floor, to.x, to.y)) return null;
+  private search(floor: number, from: Tile, want: Tile, rules: PathRules): Tile[] | null {
+    const to = this.reachableGoal(floor, want);
+    if (!to) return null;
+    const path = this.astar(floor, from, to, rules);
+    if (!path || !this.hasSegs(floor)) return path;
+    const smoothed = this.smooth(floor, path);
+    // A guard pushed into a tile it cannot stand in heads straight for the next one instead of into the wall.
+    if (smoothed.length > 1 && this.fitClass(floor, from.x, from.y) === NO_FIT) smoothed.shift();
+    return smoothed;
+  }
+
+  // A goal tile an angled wall fills (the player pressed against it) is swapped for the first neighbour on the same
+  // side of the wall that a guard fits on.
+  private reachableGoal(floor: number, to: Tile): Tile | undefined {
+    if (!this.gridPassable(floor, to.x, to.y)) return undefined;
+    if (this.fitClass(floor, to.x, to.y) !== NO_FIT) return to;
+    const cx = to.x * U + U / 2;
+    const cy = to.y * U + U / 2;
+    for (const [dx, dy] of NEIGHBOURS) {
+      const n = { x: to.x + dx, y: to.y + dy };
+      if (this.tilePassable(floor, n.x, n.y) && !this.occ.segmentBlocks(floor, cx, cy, cx + dx * U, cy + dy * U, "move")) return n;
+    }
+    return undefined;
+  }
+
+  private astar(floor: number, from: Tile, to: Tile, rules: PathRules): Tile[] | null {
     const start = keyOf(from.x, from.y);
+    const looseStart = this.fitClass(floor, from.x, from.y) === NO_FIT;
     const goal = keyOf(to.x, to.y);
     if (start === goal) return [{ ...from }];
     const g = new Map<number, number>([[start, 0]]);
@@ -126,8 +291,9 @@ export class PathFinder {
         const ny = cy + dy;
         if (nx < 0 || ny < 0) continue;
         const nk = keyOf(nx, ny);
-        if (closed.has(nk) || !this.stepOpen(floor, cx, cy, dx, dy, rules)) continue;
-        const ng = cg + (dx !== 0 && dy !== 0 ? DIAG_COST : ORTH_COST);
+        if (closed.has(nk) || !this.stepOpen(floor, cx, cy, dx, dy, rules, looseStart && cur === start)) continue;
+        const cls = this.fitClass(floor, nx, ny);
+        const ng = cg + (dx !== 0 && dy !== 0 ? DIAG_COST : ORTH_COST) + (cls === TIGHT ? TIGHT_COST : cls === PARTIAL ? PARTIAL_COST : 0);
         const old = g.get(nk);
         if (old !== undefined && old <= ng) continue;
         g.set(nk, ng);
@@ -141,6 +307,15 @@ export class PathFinder {
 }
 
 const cmpStr = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+
+const edgeKey = (axis: EdgeAxis, x: number, y: number): string => `${axis}${x},${y}`;
+
+function sweepHits(ax: number, ay: number, bx: number, by: number, r: number, s: Seg): boolean {
+  if (lineMeetsSeg(ax, ay, bx, by, s)) return true;
+  if (circleHitsSeg(ax, ay, r, s) || circleHitsSeg(bx, by, r, s)) return true;
+  const line: Seg = { ax, ay, bx, by, half: 0 };
+  return circleHitsSeg(s.ax, s.ay, r + s.half, line) || circleHitsSeg(s.bx, s.by, r + s.half, line);
+}
 
 // Octile distance: admissible with costs 10 and 14.
 function h(a: Tile, b: Tile): number {

@@ -994,7 +994,7 @@
    "goal": "Recorder, replay verifier, bot player, soak runner, scenario kit, layering lint and bare-VM load test.",
    "playerLesson": "Engine / no player-facing chapter.",
    "size": "L",
-   "status": "todo",
+   "status": "doing",
    "lessons": []
   },
   {
@@ -1054,7 +1054,7 @@
    "goal": "Sound effects and alert-reactive music as a listener layer.",
    "playerLesson": "Hearing the game.",
    "size": "M",
-   "status": "todo",
+   "status": "doing",
    "lessons": []
   },
   {
@@ -1064,7 +1064,7 @@
    "goal": "Menus, chapter select, settings, saves, difficulty, loadout, results, accessibility options, credits.",
    "playerLesson": "Menus, difficulty, loadout, saving.",
    "size": "L",
-   "status": "todo",
+   "status": "doing",
    "lessons": []
   },
   {
@@ -1084,7 +1084,7 @@
    "goal": "Three levels: office after hours; steal and escape.",
    "playerLesson": "Campaign chapter 1.",
    "size": "M",
-   "status": "todo",
+   "status": "doing",
    "lessons": []
   },
   {
@@ -1134,7 +1134,7 @@
    "goal": "Final art and UI pass, performance, balance, bot and human QA, accessibility, cross-browser.",
    "playerLesson": "Smoother, fairer game.",
    "size": "L",
-   "status": "todo",
+   "status": "doing",
    "lessons": []
   },
   {
@@ -1174,7 +1174,7 @@
    "goal": "Removable director plugin: rules backend first, then local LLM, one trigger at a time. POST-V1.",
    "playerLesson": "Post-v1.",
    "size": "L",
-   "status": "todo",
+   "status": "doing",
    "lessons": []
   },
   {

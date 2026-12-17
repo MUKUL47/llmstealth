@@ -3,43 +3,65 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>LLM Stealth - Chapter 4 renderer demo</title>
+    <title>LLM Stealth - Carbon Copy (demo)</title>
     <style>
-      :root { --bg:#0b0e14; --panel:#10141b; --line:#202733; --txt:#aab4c4; --dim:#6f7b8f; --ok:#6fcf7a; --bad:#ec5b6f; --warn:#e0a24a; --info:#5fa8c4; }
-      html, body { margin:0; height:100%; background:var(--bg); color:var(--txt); font:13px/1.45 system-ui, sans-serif; }
-      #app { display:flex; height:100%; }
-      #stage { position:relative; flex:1; min-width:0; }
+      /* Colours from the art pack's hud.* tokens (packs/art/tokens.css, imported by demo.ts); the fallbacks match them. */
+      :root {
+        --bg:#0b0e14; --txt:var(--c-hud-text, #e8ecf3); --dim:var(--c-hud-textDim, #a1adc2); --line:var(--c-hud-line, #2c364a);
+        --panel:color-mix(in srgb, var(--c-hud-panel, #11161f) 92%, transparent); --amber:#e8a948; --ok:#6fcf7a; --bad:#ec5b6f;
+        /* Safe margin: panels stay inside the window at any size and never push the page wider than it. */
+        --m: max(12px, env(safe-area-inset-left));
+      }
+      /* 1rem = 18 px at a 1080 px tall window, scaling with it, never under 14 px (accessibility review). */
+      html { font-size:max(14px, 1.667vh); }
+      html, body { margin:0; height:100%; background:var(--bg); color:var(--txt); font-family:system-ui, sans-serif; line-height:1.45; overflow:hidden; }
+      #stage { position:fixed; inset:0; }
       #stage canvas { display:block; width:100%; height:100%; }
-      #hint { position:absolute; left:12px; top:10px; color:var(--dim); font-size:12px; pointer-events:none; text-shadow:0 0 4px #000; }
-      #side { width:420px; flex:none; overflow-y:auto; background:var(--panel); border-left:1px solid var(--line); padding:12px 14px 40px; box-sizing:border-box; }
-      h2 { margin:18px 0 6px; font-size:11px; letter-spacing:.09em; text-transform:uppercase; color:var(--dim); }
-      h2:first-child { margin-top:0; }
-      .box { border:1px solid var(--line); border-radius:6px; padding:8px 10px; background:#0d1118; }
-      .box p { margin:0 0 5px; } .box p:last-child { margin:0; }
-      .box.err { border-color:var(--bad); background:#241217; color:#f1c3cb; }
-      .box.ok { border-color:#2d5a35; }
-      .box b.t { color:#d6deeb; }
-      table { width:100%; border-collapse:collapse; font-size:12px; }
-      th { text-align:left; color:var(--dim); font-weight:600; padding:2px 6px 2px 0; }
-      td { padding:2px 6px 2px 0; vertical-align:top; border-top:1px solid var(--line); }
-      code { font:12px ui-monospace, monospace; color:#c9d4e6; }
-      .dim { color:var(--dim); }
-      .tag { display:inline-block; border-radius:3px; padding:0 5px; font-size:11px; margin-left:4px; }
-      .own { background:#202733; color:#c9d4e6; } .inh { background:#16303a; color:#7fd0e6; }
-      .ovr { background:#3b2e14; color:#f0c070; } .def { background:#1a202b; color:var(--dim); } .map { background:#1d2a1f; color:#8fd39a; }
-      a.btn { display:inline-block; border:1px solid var(--line); border-radius:4px; padding:2px 8px; margin:0 4px 4px 0; color:var(--txt); text-decoration:none; }
-      a.btn.on { border-color:var(--ok); color:var(--ok); }
-      tr.pick { cursor:default; } tr.sel td { background:#16202a; }
-      details summary { cursor:pointer; color:var(--dim); margin-top:6px; }
-      pre { margin:4px 0 0; white-space:pre-wrap; font:11.5px ui-monospace, monospace; }
-      #fatal { position:fixed; left:12px; top:12px; right:440px; color:var(--bad); white-space:pre-wrap; }
+      .panel { position:fixed; box-sizing:border-box; max-width:calc(100vw - 2 * var(--m)); overflow-wrap:anywhere; background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:.45rem .7rem; pointer-events:none; font-size:1rem; }
+      #objective { left:var(--m); top:var(--m); width:max-content; max-width:min(26rem, calc(100vw - 2 * var(--m))); }
+      #objective .t { color:var(--amber); font-size:1rem; letter-spacing:.08em; text-transform:uppercase; }
+      #objective .o { margin-top:2px; }
+      #objective .opt { color:var(--dim); }
+      #objective .done { text-decoration:line-through; color:var(--dim); }
+      /* The left edge leaves room for the canvas light meter in the bottom-left corner. */
+      #keys { right:var(--m); bottom:var(--m); max-width:min(52rem, calc(100vw - 22rem)); color:var(--dim); font-size:1rem; line-height:1.6; }
+      @media (max-aspect-ratio: 4/3) { #keys { display:none; } }
+      #keys .k, #prompt .k { display:inline-flex; align-items:center; justify-content:center; vertical-align:middle; min-width:1em; border:1px solid var(--dim); border-radius:3px; padding:0 3px; margin-right:4px; font:.8em ui-monospace, monospace; color:var(--txt); }
+      #prompt .k.pad, #keys .k.pad { border:0; padding:0; }
+      #keys b { color:var(--txt); font-weight:600; }
+      #prompt { position:fixed; transform:translate(-50%, -100%); background:var(--panel); border:1px solid var(--amber); border-radius:5px; padding:3px 8px; white-space:nowrap; pointer-events:none; display:none; font-size:1rem; }
+      #prompt .row + .row { margin-top:2px; }
+      #prompt .name { color:var(--amber); font-size:1rem; letter-spacing:.08em; text-transform:uppercase; }
+      #prompt .bar { height:4px; background:var(--line); margin-top:3px; border-radius:2px; overflow:hidden; }
+      #prompt .bar i { display:block; height:100%; background:var(--amber); }
+      #prompt .off { color:var(--dim); }
+      #toast { left:50%; top:var(--m); transform:translateX(-50%); display:none; width:max-content; }
+      /* One line of captions for barks, alarms and other sounds that matter, with the direction they came from. */
+      #caption { left:50%; bottom:calc(var(--m) + 3.2rem); transform:translateX(-50%); display:none; width:max-content; text-align:center; }
+      #caption .dir { display:inline-block; width:1.2em; color:var(--amber); font-weight:700; }
+      .screen { position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:#05070bb3; font-size:1rem; }
+      .card { background:var(--c-hud-panel, #11161f); border:1px solid var(--line); border-radius:8px; padding:1.1rem 1.4rem; min-width:min(20rem, 90vw); max-width:min(28rem, 92vw); box-sizing:border-box; }
+      .card h1 { margin:0 0 6px; font-size:1.4rem; letter-spacing:.04em; }
+      #caught h1 { color:var(--bad); }
+      #won h1 { color:var(--ok); }
+      .card .stars { font-size:1.6rem; color:var(--amber); letter-spacing:4px; margin:4px 0 10px; }
+      .card ul { margin:6px 0 10px; padding-left:18px; }
+      .card li.no { color:var(--dim); }
+      .card .stat { display:flex; justify-content:space-between; border-top:1px solid var(--line); padding:3px 0; }
+      .card .hint { color:var(--dim); margin-top:10px; }
+      #fatal { position:fixed; left:12px; top:12px; right:12px; color:var(--bad); white-space:pre-wrap; }
     </style>
   </head>
   <body>
-    <div id="app">
-      <div id="stage"><div id="hint">Move the green marker: WASD, arrows or the left stick. E opens a door or flips the switch, L switches the manager lights. Click an object to inspect it.</div></div>
-      <div id="side"></div>
-    </div>
+    <div id="stage"></div>
+    <div id="objective" class="panel"></div>
+    <div id="keys" class="panel"></div>
+    <div id="prompt"></div>
+    <div id="toast" class="panel"></div>
+    <div id="caption" class="panel" role="status" aria-live="polite"></div>
+    <div id="caught" class="screen"><div class="card"><h1>Caught</h1><p>A guard got hold of you.</p><p class="hint">Press <span id="again-caught"><b>Enter</b></span> to try again.</p></div></div>
+    <div id="won" class="screen"><div class="card" id="results"></div></div>
+    <div id="paused" class="screen"><div class="card"><h1>Paused</h1><p class="hint">Press <span id="pause-key"><b>Esc</b></span> to go on.</p><p class="hint">Crouch: <b id="crouch-mode">toggle</b> (press <b>T</b> to switch to hold).</p></div></div>
     <div id="fatal"></div>
     <script type="module" src="/src/demo.ts"></script>
   </body>

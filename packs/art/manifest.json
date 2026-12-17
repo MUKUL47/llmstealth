@@ -48,6 +48,26 @@
       "file": "icons/bin.waste.json"
     },
     {
+      "id": "bottle.basic",
+      "label": "Bottle",
+      "category": "item",
+      "tags": [
+        "item",
+        "throwable",
+        "breaks",
+        "flat"
+      ],
+      "size": [
+        0.34,
+        0.16
+      ],
+      "body": {
+        "solid": false,
+        "blocksSight": false
+      },
+      "file": "icons/bottle.basic.json"
+    },
+    {
       "id": "cabinet.hide",
       "label": "Cabinet (hide spot)",
       "category": "prop",
@@ -132,6 +152,27 @@
         0.6
       ],
       "file": "icons/civilian.basic.json"
+    },
+    {
+      "id": "coin.basic",
+      "label": "Coin",
+      "category": "item",
+      "tags": [
+        "item",
+        "pickup",
+        "throwable",
+        "interactive",
+        "flat"
+      ],
+      "size": [
+        0.2,
+        0.2
+      ],
+      "body": {
+        "solid": false,
+        "blocksSight": false
+      },
+      "file": "icons/coin.basic.json"
     },
     {
       "id": "cooler.water",

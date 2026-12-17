@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ghost Ledger shell preview</title>
+<!-- Serve the repo root (llm-stealth/) and open /game/packages/shell/preview.html after `pnpm typecheck` or `tsc -b`. -->
+<script type="importmap">
+{ "imports": {
+  "@llmstealth/core": "../core/dist/index.js",
+  "@llmstealth/gameplay-base": "../gameplay-base/dist/index.js",
+  "@llmstealth/input": "../input/dist/index.js"
+} }
+</script>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0e14; }
+  #game { position: fixed; inset: 0; background:
+    linear-gradient(#1a202b 1px, transparent 1px) 0 0 / 48px 48px, linear-gradient(90deg, #1a202b 1px, transparent 1px) 0 0 / 48px 48px, #141922; }
+  #game i { position: absolute; border: 6px solid #586681; }
+</style>
+</head>
+<body>
+<div id="game" hidden><i style="left:8%;top:12%;width:40%;height:60%"></i><i style="left:48%;top:12%;width:42%;height:36%"></i></div>
+<script type="module" src="./dist/preview.js"></script>
+</body>
+</html>

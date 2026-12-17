@@ -40,6 +40,15 @@
     },
     {
       "path": "../npc"
+    },
+    {
+      "path": "../combat"
+    },
+    {
+      "path": "../distractions"
+    },
+    {
+      "path": "../missions"
     }
   ]
 }

@@ -8,10 +8,24 @@
     "build": "vite build"
   },
   "dependencies": {
+    "@llmstealth/actions": "workspace:*",
+    "@llmstealth/audio": "workspace:*",
     "@llmstealth/client": "workspace:*",
-    "@llmstealth/render-canvas2d": "workspace:*",
+    "@llmstealth/combat": "workspace:*",
+    "@llmstealth/core": "workspace:*",
+    "@llmstealth/director": "workspace:*",
+    "@llmstealth/distractions": "workspace:*",
+    "@llmstealth/gameplay-base": "workspace:*",
+    "@llmstealth/headless": "workspace:*",
+    "@llmstealth/input": "workspace:*",
+    "@llmstealth/missions": "workspace:*",
     "@llmstealth/plugins": "workspace:*",
-    "@llmstealth/schema": "workspace:*"
+    "@llmstealth/render-api": "workspace:*",
+    "@llmstealth/render-canvas2d": "workspace:*",
+    "@llmstealth/schema": "workspace:*",
+    "@llmstealth/senses": "workspace:*",
+    "@llmstealth/shell": "workspace:*",
+    "@llmstealth/world-rules": "workspace:*"
   },
   "devDependencies": {
     "vite": "8.3.8"

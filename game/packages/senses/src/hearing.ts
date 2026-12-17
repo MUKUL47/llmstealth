@@ -98,7 +98,7 @@ export function soundCost(h: HearingConfig, occ: Occupancy | undefined, openDoor
     if (sight) return "curtain";
     return openDoors.has(doorKey(floor, axis, ex, ey)) ? "openDoor" : undefined;
   };
-  return walkCost(
+  let sum = walkCost(
     x0,
     y0,
     x1,
@@ -110,6 +110,12 @@ export function soundCost(h: HearingConfig, occ: Occupancy | undefined, openDoor
     (tx, ty) => (occ.isBlock(floor, tx, ty) ? d.block : 0),
     limit,
   );
+  // Angled walls damp like the edge wall of the same kind.
+  for (const s of occ.segmentsCrossed(floor, x0, y0, x1, y1)) {
+    if (sum >= limit) break;
+    sum += d[s.blocks === "both" ? "wall" : s.blocks === "move" ? "window" : "curtain"];
+  }
+  return sum;
 }
 
 // The actions package owns `stance` and `action`; read by id so this package never imports it.

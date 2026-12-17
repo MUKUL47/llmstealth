@@ -5,6 +5,7 @@ import { checkConnectors } from "./connectors.js";
 import { collectRouteIds, checkRoutes } from "./routes.js";
 import { buildZoneLookup, checkZones } from "./zones.js";
 import { checkEdges, checkPlacement } from "./edges.js";
+import { checkSegments } from "./segments.js";
 
 export class MapError extends Error {
   constructor(readonly problems: string[]) {
@@ -44,6 +45,7 @@ export function validateMap(raw: unknown, assetLookup?: AssetLookup): MapResult 
   if (!isInt(input.seed)) err("seed", "must be an integer");
 
   const entityIds = new Map<string, string>();
+  const expanded = new Map<number, unknown[]>();
   const routeIds = collectRouteIds(input.routes);
   const floorBlocks = new Map<number, TileRect[]>();
   const zonedFloors = new Set<number>();
@@ -115,6 +117,8 @@ export function validateMap(raw: unknown, assetLookup?: AssetLookup): MapResult 
           if (rectOk(b, `${fp}.blocks[${bi}]`)) blocks.push(b);
         });
       const edges = checkEdges(f.edges, `${fp}.edges`, { w, h }, blocks, err, warn);
+      const segs = checkSegments(f.segments, f.arcs, fp, { w, h }, new Set(), err);
+      if (segs && f.arcs !== undefined) expanded.set(fi, segs);
 
       checkZones(f.zones, `${fp}.zones`, rooms, rectOk, err, warn);
 
@@ -142,7 +146,18 @@ export function validateMap(raw: unknown, assetLookup?: AssetLookup): MapResult 
 
   checkConnectors(input.connectors, "connectors", { size: { w, h }, floorBlocks }, err, warn);
 
-  return errors.length > 0 ? { ok: false, errors, warnings } : { ok: true, map: input as unknown as MapData, warnings };
+  if (errors.length > 0) return { ok: false, errors, warnings };
+  // Only floors with arcs get a new object, so a map without them comes back as the very input it was.
+  if (expanded.size > 0) {
+    const floors = (input.floors as Obj[]).map((f, fi) => {
+      const segs = expanded.get(fi);
+      if (!segs) return f;
+      const { arcs: _arcs, ...rest } = f;
+      return { ...rest, segments: segs };
+    });
+    input = { ...input, floors };
+  }
+  return { ok: true, map: input as unknown as MapData, warnings };
 }
 
 export function parseMap(input: unknown, assetLookup?: AssetLookup): MapData {

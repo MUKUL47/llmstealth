@@ -31,8 +31,6 @@ export const WORLD_RULES_EVENTS: EventDecl[] = [
   { name: "floor_changed", version: 1, category: "rule", description: "An actor took stairs or a lift to another floor.", payload: { actor: ent(), portal: ent(), from: int(), to: int(), tick } },
   { name: "portal_locked", version: 1, category: "rule", description: "A portal refused: neither key nor code.", payload: { actor: ent(), portal: ent(), key: str(), code: str(), tick } },
   { name: "code_learned", version: 1, category: "rule", description: "An actor read or picked up a note with a door code.", payload: { actor: ent(), source: ent(), code: str(), tick } },
-  // Planned (C08 follow-up): missions completes interact objectives on it; levels want a `readable` component.
-  { name: "read", version: 1, category: "rule", description: "Planned: an actor read a note or terminal. No producer yet.", payload: { actor: ent(), target: ent(), tick } },
-  // Planned: missions' reach objectives. Owner not decided (world-rules or a zones plugin).
-  { name: "zone_entered", version: 1, category: "rule", description: "Planned: an actor entered a named zone. No producer yet.", payload: { actor: ent(), zone: str(), tick } },
+  { name: "read", version: 1, category: "rule", description: "An actor finished reading a note or terminal (an interact with the verb read); interact objectives complete on it.", payload: { actor: ent(), target: ent(), tick } },
+  { name: "zone_entered", version: 1, category: "rule", description: "A mover's map zone changed to this one; reach objectives complete on it.", payload: { actor: ent(), zone: str(), tick } },
 ];

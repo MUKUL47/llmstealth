@@ -12,6 +12,30 @@
     "@llmstealth/actions": "workspace:*",
     "@llmstealth/world-rules": "workspace:*",
     "@llmstealth/senses": "workspace:*",
-    "@llmstealth/npc": "workspace:*"
+    "@llmstealth/npc": "workspace:*",
+    "@llmstealth/combat": "workspace:*",
+    "@llmstealth/distractions": "workspace:*",
+    "@llmstealth/missions": "workspace:*"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./demo": {
+      "types": "./dist/demo.d.ts",
+      "default": "./dist/demo.js"
+    },
+    "./play": {
+      "types": "./dist/play.d.ts",
+      "default": "./dist/play.js"
+    },
+    "./level": {
+      "types": "./dist/level.d.ts",
+      "default": "./dist/level.js"
+    },
+    "./dist/*": "./dist/*"
   }
 }

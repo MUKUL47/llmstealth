@@ -15,7 +15,7 @@ import {
 import type { FloorData } from "@llmstealth/schema";
 import type { Canvas2DApi } from "./draw.js";
 import { rgbOf } from "./lightmap.js";
-import { MAX_TEXTURE_PX, type CanvasFactory, type OffscreenSurface } from "./floor-texture.js";
+import type { CanvasFactory } from "./floor-texture.js";
 
 const TAU = Math.PI * 2;
 
@@ -24,16 +24,15 @@ export const hexA = (hex: string, a: number): string => {
   return m ? `rgba(${parseInt(m[1]!, 16)},${parseInt(m[2]!, 16)},${parseInt(m[3]!, 16)},${a})` : hex;
 };
 
-// Sight blockers for cones, rebuilt only when a door or a tall solid changes; the spotted pulse clock per observer; two
-// screen-sized scratch canvases for the soft cone pass.
+// Sight blockers for cones, rebuilt only when a door or a tall solid changes, and the spotted pulse clock per observer.
 export class DetectCache {
   private scope: { map: object; floor: number; key: string } | null = null;
   private segs: Segment[] = [];
-  private scratch: { w: number; h: number; one: OffscreenSurface; all: OffscreenSurface; blur: OffscreenSurface } | null = null;
   builds = 0;
   readonly spottedAt = new Map<EntityView["id"], number>();
 
-  constructor(private readonly makeCanvas?: CanvasFactory) {}
+  // Kept so callers that pass a canvas factory still compile; cones are drawn straight onto the frame now.
+  constructor(_makeCanvas?: CanvasFactory) {}
 
   segments(view: WorldView, floor: Readonly<FloorData>, art: ArtPack): readonly Segment[] {
     let key = blockerKey(view.entities, floor.id);
@@ -46,16 +45,6 @@ export class DetectCache {
     }
     return this.segs;
   }
-
-  surfaces(w: number, h: number): { one: OffscreenSurface; all: OffscreenSurface; blur: OffscreenSurface } | undefined {
-    const s = this.scratch;
-    if (s && s.w === w && s.h === h) return s;
-    const [one, all, blur] = [this.makeCanvas?.(w, h), this.makeCanvas?.(w, h), this.makeCanvas?.(w, h)];
-    if (!one || !all || !blur) return undefined;
-    this.scratch = { w, h, one, all, blur };
-    return this.scratch;
-  }
-
 }
 
 const coneColor = (art: ArtPack, kind: string, stage: string): string => {
@@ -63,108 +52,60 @@ const coneColor = (art: ArtPack, kind: string, stage: string): string => {
   return (stage === "spotted" ? C["cone.alert"] : C[`cone.${kind}`]) ?? C["cone.guard"] ?? "#ff00ff";
 };
 
-// tokens.cone: the art pack's soft-cone profile (feel mock coneLayer()).
+// tokens.cone: the art pack's soft-cone profile (feel mock coneLayer()). Only the radial profile is used now.
 interface ConeTokens {
   fadeIn: number;
   fadeStart: number;
   stops: number;
-  edgeSoftDeg: number;
-  lowShadow: number;
-  pxPerTile: number;
-  blurPx: number;
 }
 
 const ease = (x: number) => x * x * (3 - 2 * x);
-// Same profiles as ArtSymbol.coneRadial / coneAngular, used when the pack's drawer does not provide them.
+// Same profile as ArtSymbol.coneRadial, used when the pack's drawer does not provide it.
 const radialOf = (C: ConeTokens, u: number) => (u <= 0 || u >= 1 ? 0 : u < C.fadeIn ? ease(u / C.fadeIn) : u > C.fadeStart ? ease((1 - u) / (1 - C.fadeStart)) : 1);
-const angularOf = (C: ConeTokens, a: number, half: number) => {
-  const x = (half - a) / Math.min(half, (C.edgeSoftDeg * Math.PI) / 180);
-  return x <= 0 ? 0 : x >= 1 ? 1 : ease(x);
-};
 
 function path(c: CanvasRenderingContext2D, pts: readonly number[]): void {
   for (let i = 0; i < pts.length; i += 2) (i ? c.lineTo(pts[i]!, pts[i + 1]!) : c.moveTo(pts[i]!, pts[i + 1]!));
   c.closePath();
 }
 
-const boxSegments = ([x, y, w, h]: readonly [number, number, number, number]): Segment[] => [
-  { x1: x, y1: y, x2: x + w, y2: y },
-  { x1: x, y1: y + h, x2: x + w, y2: y + h },
-  { x1: x, y1: y, x2: x, y2: y + h },
-  { x1: x + w, y1: y, x2: x + w, y2: y + h },
-];
-
-// The art pack's coneLayer(): per observer, a radial profile inside the sight polygon and a conic angular mask, on a
-// low-res layer over the whole floor, then one blur. Ground observers sum two passes with 'lighter': cut by sight
-// blockers at lowShadow and by sight blockers plus low props at 1 - lowShadow, so open floor reaches 1 and floor behind
-// a desk keeps lowShadow. Overhead observers draw one pass. On top of the pack's rule, every polygon is also cut back by
-// the light rule. Without offscreen canvases (geometry-only tests) nothing is drawn.
-export function drawCones(api: Canvas2DApi, detect: DetectView, floorId: number, segs: readonly Segment[], cache: DetectCache): void {
-  const { ctx, art, frame } = api;
+// Two crisp sight polygons per observer, both cast against the same sight blockers the sim uses (walls, closed doors,
+// tall props), straight onto the frame at full resolution, so no blur or low-res layer can carry a cone through a wall:
+// - the far cone: where it sees a lit player (cut back by the light rule), radial fade from tokens.cone, thin outline;
+// - the near band: rangeFloor of the range, where it sees even in full dark, filled a little stronger.
+export function drawCones(api: Canvas2DApi, detect: DetectView, floorId: number, segs: readonly Segment[], _cache: DetectCache): void {
+  const { ctx, art } = api;
   const K = art.tokens.cone as ConeTokens | undefined;
   const cones = detect.observers.filter((o) => o.active && o.floor === floorId);
   if (!K || !cones.length) return;
-  const drawer = art.drawer;
-  const radial = (u: number) => drawer?.coneRadial?.(K, u) ?? radialOf(K, u);
-  const angular = (a: number, half: number) => drawer?.coneAngular?.(K, a, half) ?? angularOf(K, a, half);
-  const { w: MW, h: MH } = frame.view.map.size;
-  const CP = Math.max(1, Math.min(K.pxPerTile, Math.floor(MAX_TEXTURE_PX / Math.max(MW, MH))));
-  const W = MW * CP;
-  const H = MH * CP;
-  const sc = cache.surfaces(W, H);
-  if (!sc) return;
-  let lows: Segment[] | undefined;
-  const lowSegs = () => (lows ??= frame.view.entities.filter((e) => e.coverBox && e.floor === floorId).flatMap((e) => boxSegments(e.coverBox!)));
-  const all = sc.all.ctx;
-  all.setTransform(1, 0, 0, 1, 0, 0);
-  all.globalCompositeOperation = "source-over";
-  all.clearRect(0, 0, W, H);
-  const o1 = sc.one.ctx;
-  for (const o of cones) {
-    o1.setTransform(1, 0, 0, 1, 0, 0);
-    o1.globalCompositeOperation = "source-over";
-    o1.globalAlpha = 1;
-    o1.clearRect(0, 0, W, H);
-    o1.setTransform(CP, 0, 0, CP, 0, 0);
-    const rgb = rgbOf(coneColor(art, o.kind, o.stage)).join(",");
-    const g = o1.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.range);
-    for (let i = 0; i <= K.stops; i++) g.addColorStop(i / K.stops, `rgba(${rgb},${radial(i / K.stops)})`);
-    const passes: Array<[readonly Segment[], number]> = o.overhead ? [[segs, 1]] : [[segs, K.lowShadow], [[...segs, ...lowSegs()], 1 - K.lowShadow]];
-    o1.globalCompositeOperation = "lighter";
-    for (const [bl, wgt] of passes) {
-      o1.save();
-      o1.beginPath();
-      path(o1, conePolygon(o, bl, detect.lightField));
-      o1.clip();
-      o1.globalAlpha = wgt;
-      o1.fillStyle = g;
-      o1.fillRect(o.x - o.range, o.y - o.range, 2 * o.range, 2 * o.range);
-      o1.restore();
-    }
-    const half = Math.acos(Math.min(1, Math.max(-1, o.cosHalf)));
-    const dir = (o.rot * Math.PI) / 180;
-    const span = half / Math.PI;
-    const q = o1.createConicGradient(dir - half, o.x, o.y);
-    for (let i = 0; i <= K.stops; i++) q.addColorStop((span * i) / K.stops, `rgba(0,0,0,${angular(Math.abs(-half + (2 * half * i) / K.stops), half)})`);
-    q.addColorStop(Math.min(1, span + 1e-4), "rgba(0,0,0,0)");
-    q.addColorStop(1, "rgba(0,0,0,0)");
-    o1.globalAlpha = 1;
-    o1.globalCompositeOperation = "destination-in";
-    o1.fillStyle = q;
-    o1.fillRect(0, 0, MW, MH);
-    all.drawImage(sc.one.canvas, 0, 0);
-  }
-  const d = sc.blur.ctx;
-  d.setTransform(1, 0, 0, 1, 0, 0);
-  d.filter = "none";
-  d.clearRect(0, 0, W, H);
-  // blurPx is in layer pixels at the token resolution; a capped layer scales it so the softness in tiles holds.
-  d.filter = `blur(${(K.blurPx * CP) / K.pxPerTile}px)`;
-  d.drawImage(sc.all.canvas, 0, 0);
-  d.filter = "none";
+  const radial = (u: number) => art.drawer?.coneRadial?.(K, u) ?? radialOf(K, u);
+  const strength = (art.tokens.light as unknown as { cone?: number }).cone ?? 0.5;
+  const hair = art.tokens.lines["hair"] ?? 0.02;
   ctx.save();
-  ctx.globalAlpha = (art.tokens.light as unknown as { cone: number }).cone;
-  ctx.drawImage(sc.blur.canvas, 0, 0, MW, MH);
+  for (const o of cones) {
+    const rgb = rgbOf(coneColor(art, o.kind, o.stage)).join(",");
+    const far = conePolygon(o, segs, detect.lightField);
+    const g = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.range);
+    // The fade-in at the eye is skipped: a cone that starts invisible reads as detached from its guard.
+    for (let i = 0; i <= K.stops; i++) {
+      const u = i / K.stops;
+      g.addColorStop(u, `rgba(${rgb},${strength * (u < K.fadeIn ? 1 : radial(u))})`);
+    }
+    ctx.beginPath();
+    path(ctx, far);
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.strokeStyle = `rgba(${rgb},${Math.min(1, strength * 1.4)})`;
+    ctx.lineWidth = hair;
+    ctx.lineJoin = "round";
+    ctx.stroke();
+    if (o.rangeFloor > 0 && o.rangeFloor < 1) {
+      const near = conePolygon({ ...o, range: o.range * o.rangeFloor }, segs);
+      ctx.beginPath();
+      path(ctx, near);
+      ctx.fillStyle = `rgba(${rgb},${strength * 0.45})`;
+      ctx.fill();
+    }
+  }
   ctx.restore();
 }
 
@@ -281,27 +222,38 @@ interface LightMeterTokens {
 }
 
 // CSS px. Bottom-left: the light meter row, the detection row (glyph, stage word, 3 pips) above it; off-screen arrows.
+// Accessibility review (team/qa/ACCESSIBILITY.md): HUD text at least this size at 1080p.
+const HUD_TEXT_PX = 18;
+
 export function drawHud(api: Canvas2DApi, detect: DetectView): void {
   const { ctx, art, frame, vp } = api;
   const C = art.tokens.colors;
   const H = (art.tokens.hud as { lightMeter?: LightMeterTokens } | undefined)?.lightMeter;
   const hud = detect.hud;
   if (H && hud) {
+    // Readable from the couch: the whole panel scales so its text is HUD_TEXT_PX at a 1080 px tall window, and never
+    // drops below the pack's own size on small windows.
+    const k = Math.max(1, (HUD_TEXT_PX / H.textSize) * (vp.h / 1080));
+    ctx.save();
+    ctx.translate(0, vp.h);
+    ctx.scale(k, k);
     const step = H.segW + H.segGap;
     const rowH = Math.max(H.segH, H.textSize) + 12;
-    const x = H.margin;
-    const yLight = vp.h - H.margin - rowH / 2;
+    // The panel's left padding is 10, so the margin must cover it or the panel starts off-screen.
+    const x = Math.max(H.margin, 10) + 6;
+    const yLight = -H.margin - rowH / 2;
     const yDet = yLight - rowH;
-    const panelW = H.segments * step + 10 + 150;
+    ctx.font = art.tokens.font.replace("{size}", String(H.textSize));
+    const words = Math.max(...["LIGHT  DARK", "LIGHT  DIM", "LIGHT  LIT", "SUSPICIOUS  ", "ALERTING  "].map((w) => ctx.measureText(w)?.width || 150));
+    const panelW = H.segments * step + 10 + words + 16;
     ctx.fillStyle = hexA(C[H.panel] ?? "#000000", H.panelAlpha);
     ctx.fillRect(x - 10, yDet - rowH / 2, panelW + 20, rowH * 2);
-    ctx.font = art.tokens.font.replace("{size}", String(H.textSize));
     ctx.textBaseline = "middle";
     ctx.textAlign = "left";
     const lit = Math.ceil(hud.light * H.segments - 0.01);
-    for (let k = 0; k < H.segments; k++) {
-      ctx.fillStyle = C[k < lit ? H.on : H.off] ?? "#ff00ff";
-      ctx.fillRect(x + k * step, yLight - H.segH / 2, H.segW, H.segH);
+    for (let i = 0; i < H.segments; i++) {
+      ctx.fillStyle = C[i < lit ? H.on : H.off] ?? "#ff00ff";
+      ctx.fillRect(x + i * step, yLight - H.segH / 2, H.segW, H.segH);
     }
     ctx.fillStyle = C[hud.band === "dark" ? H.textHidden : H.text] ?? "#ff00ff";
     ctx.fillText(`LIGHT  ${H.labels[hud.band] ?? hud.band.toUpperCase()}`, x + H.segments * step + 10, yLight);
@@ -310,12 +262,13 @@ export function drawHud(api: Canvas2DApi, detect: DetectView): void {
     const look = stageLook(art, detect.stages, hud.stage, hud.meter);
     const col = look?.color ?? C[H.text] ?? "#ff00ff";
     const pip = H.segH;
-    for (let k = 0; k < hud.maxPips; k++) {
-      const px = x + k * (pip + H.segGap);
+    for (let i = 0; i < hud.maxPips; i++) {
+      const px = x + i * (pip + H.segGap);
       ctx.lineWidth = 1.5;
-      ctx.strokeStyle = k < hud.pips ? col : (C["text.dim"] ?? "#ff00ff");
+      // Empty pips in the HUD's dim text colour: the pack's line colour is under 3:1 on the panel.
+      ctx.strokeStyle = i < hud.pips ? col : (C["hud.textDim"] ?? C["text.dim"] ?? "#ff00ff");
       ctx.strokeRect(px + 0.75, yDet - pip / 2 + 0.75, pip - 1.5, pip - 1.5);
-      if (k < hud.pips) {
+      if (i < hud.pips) {
         ctx.fillStyle = col;
         ctx.fillRect(px, yDet - pip / 2, pip, pip);
       }
@@ -326,6 +279,7 @@ export function drawHud(api: Canvas2DApi, detect: DetectView): void {
     ctx.textAlign = "left";
     ctx.fillStyle = look ? col : (C[H.text] ?? "#ff00ff");
     ctx.fillText(hud.stage === "unaware" ? "UNSEEN" : hud.stage.toUpperCase(), tx + (look ? 16 : 0), yDet);
+    ctx.restore();
   }
 
   const D = detectTokens(art.tokens);

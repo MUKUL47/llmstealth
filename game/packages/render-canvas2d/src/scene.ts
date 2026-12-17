@@ -1,3 +1,4 @@
+import { DarkFog } from "./interactive.js";
 import type { ArtTokens, EdgeView } from "@llmstealth/render-api";
 import type { EdgeBlocks, FloorData, MapData } from "@llmstealth/schema";
 import { buildFloorTexture, type CanvasFactory, type FloorTexture } from "./floor-texture.js";
@@ -125,9 +126,11 @@ export class GeometryCache {
   // Light polygons and lightmap canvases; unlike the rest it changes while the map is drawn (doors, switches, flicker).
   readonly light: Lightmap;
   readonly detect: DetectCache;
+  readonly dark: DarkFog;
 
   constructor(private readonly makeCanvas?: CanvasFactory) {
     this.light = new Lightmap(makeCanvas);
+    this.dark = new DarkFog(makeCanvas);
     this.detect = new DetectCache(makeCanvas);
   }
 

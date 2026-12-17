@@ -111,7 +111,7 @@ describe("power", () => {
     expect(w.get(camera, Circuit)!.powered).toBe(true);
   });
 
-  it("an NPC's npc_use restore brings a cut circuit back; cut is not a reset verb", () => {
+  it("an NPC's npc_use restore or relight brings a cut circuit back; cut is not a reset verb", () => {
     const h = facility();
     const box = h.make();
     h.world.add(box, Fuse, { circuit: "a", powered: false });
@@ -119,6 +119,8 @@ describe("power", () => {
     expect(h.send("npc_use", { npc: guard, target: box, verb: "cut", tick: 0 })).toEqual([]);
     expect(h.send("npc_use", { npc: guard, target: box, verb: "restore", tick: 0 })).toEqual([["power_restored", { circuit: "a", box, actor: guard }]]);
     expect(h.send("npc_use", { npc: guard, target: box, verb: "restore", tick: 0 })).toEqual([]);
+    h.act(h.player, box, "cut");
+    expect(h.send("npc_use", { npc: guard, target: box, verb: "relight", tick: 0 })).toEqual([["power_restored", { circuit: "a", box, actor: guard }]]);
   });
 
   it("an unpowered device refuses interaction", () => {

@@ -6,3 +6,4 @@ export * from "./boot.js";
 export * from "./views.js";
 export * from "./detect-view.js";
 export type { DetectionConfig } from "@llmstealth/senses";
+export * from "./aim.js";

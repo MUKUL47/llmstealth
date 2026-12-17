@@ -75,3 +75,10 @@ export function sample(s: SampleState): Command[] {
   }
   return out;
 }
+
+// Steer-to-cursor movement: a direction as an integer vector on the 1024 scale (the face table's degToVec), turned
+// into the very intent a fully tilted stick pointing the same way gives, so both inputs walk identically.
+export function steerIntent(fx: number, fy: number, gait: Gait): MovePayload {
+  const { ix, iy } = quantizeStick(fx / 1024, fy / 1024, 0);
+  return { ix, iy, gait };
+}

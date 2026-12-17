@@ -35,7 +35,12 @@ export class BrowserInput {
   // Keys pressed and released between two ticks still count once, or a quick tap would be lost at 20 Hz.
   private tapped = new Set<string>();
   private mouseTapped = new Set<number>();
+  // Pad buttons seen down by poll() since the last frame(): a tap shorter than one 20 Hz tick still counts.
+  private padTapped = new Set<number>();
+  private padPrev: boolean[] = [];
   private off: (() => void)[] = [];
+  // The device used last, for prompt glyphs and for whether the mouse or the right stick aims.
+  lastDevice: "keys" | "pad" = "keys";
 
   constructor(
     private host: BrowserHost,
@@ -50,6 +55,7 @@ export class BrowserInput {
     on<KeyEventLike>(host, "keydown", (e) => {
       // Bound keys must not scroll the page (arrows, space) or trigger browser shortcuts.
       if (this.isBound(e.code)) e.preventDefault();
+      this.lastDevice = "keys";
       if (e.repeat) return;
       this.keys.add(e.code);
       this.tapped.add(e.code);
@@ -61,7 +67,9 @@ export class BrowserInput {
       this.mouse.clear();
     });
     if (mouseTarget) {
+      on(mouseTarget, "mousemove", () => (this.lastDevice = "keys"));
       on<MouseEventLike>(mouseTarget, "mousedown", (e) => {
+        this.lastDevice = "keys";
         this.mouse.add(e.button);
         this.mouseTapped.add(e.button);
       });
@@ -85,9 +93,29 @@ export class BrowserInput {
     return p ? { state: "connected", id: p.id, standard: p.mapping === "standard" } : { state: "none" };
   }
 
-  frame(): RawFrame {
+  // Call once per animation frame. Browsers have no gamepad events for buttons or sticks, so pads are only seen by
+  // polling; this also notes which device was used last.
+  poll(): void {
     const p = this.pad();
-    const pad: PadFrame | null = p ? { axes: [...p.axes], pressed: p.buttons.map((b) => b.pressed) } : null;
+    if (!p) {
+      this.padPrev = [];
+      return;
+    }
+    const now = p.buttons.map((b) => b.pressed);
+    now.forEach((d, i) => {
+      if (d) this.padTapped.add(i);
+      if (d && !this.padPrev[i]) this.lastDevice = "pad";
+    });
+    this.padPrev = now;
+    // Only a clear push counts, so a drifting stick does not steal the glyphs from the keyboard.
+    if (p.axes.some((a) => Math.abs(a) > 0.5)) this.lastDevice = "pad";
+  }
+
+  frame(): RawFrame {
+    this.poll();
+    const p = this.pad();
+    const pad: PadFrame | null = p ? { axes: [...p.axes], pressed: p.buttons.map((b, i) => b.pressed || this.padTapped.has(i)) } : null;
+    this.padTapped.clear();
     const keys = [...new Set([...this.keys, ...this.tapped])].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
     const mouse = [...new Set([...this.mouse, ...this.mouseTapped])].sort((a, b) => a - b);
     this.tapped.clear();

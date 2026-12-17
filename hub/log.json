@@ -463,5 +463,80 @@
   "date": "2026-12-16",
   "tag": "Design",
   "text": "Mission study done: Hitman, Dishonored, Thief II, Mark of the Ninja, Invisible Inc and Shadow Tactics broken down; placement rules with checkable numbers; 8 original Ghost Ledger missions drafted; harbour-full audited (needs a second exit, lure devices, more switches, a fuse box)."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Decision",
+  "text": "Feature freeze. Event mismatches fixed (guards can now relight switches and close doors, scoring counts kills and civilians right). The 3D viewer is a look test only; no move to 3D. Integration of the small playable 2D demo started."
+ },
+ {
+  "date": "2026-12-16",
+  "tag": "Build",
+  "text": "Bot players done: ghost, normal and reckless bots play the maps by themselves. Harbour Street is on target (ghost wins 70%, normal 50%, reckless 0%). The big floor is off: one guard does all the catching, four guards never matter, three patrollers were stuck at spawn (engine bug, being fixed) and running through wins too often. Level designer is retuning it with the bot numbers."
+ },
+ {
+  "date": "2026-12-17",
+  "tag": "Build",
+  "text": "Big floor reshaped: L-shaped exec office and meeting room, stepped lobby, kitchenette nook, a 1-tile service alley, toilets with stalls, a fuse closet, corridors that pinch and widen. Two exits, a side way into the exec office, 12 light switches, 3 fuse circuits, notes hinting where keycards are, distraction devices and coins placed per guard. Bots now find it too hard; tuning next."
+ },
+ {
+  "date": "2026-12-17",
+  "tag": "Build",
+  "text": "Big floor tuned with the bots in 3 rounds: normal and reckless players now on target (45% and 0% wins), careful ghost players at 55% (target 60-85%). Last step waits on the guard-patrol engine fix."
+ },
+ {
+  "date": "2026-12-17",
+  "tag": "Build",
+  "text": "Sound wired to game events: footsteps by gait and floor, doors, switches, coin and bottle, device loops, takedowns, guard alert cues, detection stingers, alarm siren, music that rises as you get noticed. 64 synth sounds, first pass; tuning with the owner in the demo."
+ },
+ {
+  "date": "2026-12-17",
+  "tag": "Demo",
+  "text": "Small playable demo ready: Harbour Street prologue with moving guards that see and hear you, crouch, keycard and doors, coin distraction, subdue and drag, sound, caught and restart, win card with stars. Waiting for owner feedback."
+ },
+ {
+  "date": "2026-12-17",
+  "tag": "Art",
+  "text": "Big-floor mock: keycards now work (pick up, KEYS chip in HUD, door shows Unlock). Motion polish: real walk cycle with feet and shoulders, run lean, guard head-look with cone following the head, noise rings sized to real hearing, spotted flash and caught freeze, coin and bottle arcs, door swing, light flicker, look-ahead camera, cleaner HUD. To be ported into the playable demo next."
+ },
+ {
+  "date": "2026-12-17",
+  "tag": "Decision",
+  "text": "Owner lifted the feature freeze. Started in parallel: menus, saves and settings; map editor; chapter 1 maps (3 levels); QA and accessibility checklist."
+ },
+ {
+  "date": "2026-12-17",
+  "tag": "Decision",
+  "text": "Owner: map editor not needed now (parked). Started instead: the LLM director in the new engine, as a plugin with rule, mock and remote backends, kept deterministic and replayable."
+ },
+ {
+  "date": "2026-12-17",
+  "tag": "Build",
+  "text": "Menus and saves built (not yet in the demo): title, level select with stars and locks, pause, settings (audio, controls table, accessibility incl. toggle crouch, subtitles, colour-blind detection colours, text size; display), saves with backup and corrupt-save recovery, export/import. Keyboard and pad navigation."
+ },
+ {
+  "date": "2026-12-17",
+  "tag": "Build",
+  "text": "LLM director moved into the new engine (not wired yet): 5 triggers with brakes, a 3+1 option shortlist that never sees the player, a validator, sticky orders, and rule, mock, remote and tiny-model backends. Every decision is recorded, so replays come out identical even with a real model."
+ },
+ {
+  "date": "2026-12-17",
+  "tag": "Story",
+  "text": "Story-flow prototype: 16 clickable screens for the prologue and chapter 1. Paper only for documents, Lantern writes in blue ink, Tally only in pencil ticks. The receipt shows more money received than paid, which seeds the twist (needs owner sign-off)."
+ },
+ {
+  "date": "2026-12-17",
+  "tag": "Levels",
+  "text": "Chapter 1 maps built: Open Plan (no guards, keycard, 3 chips, 3 routes into records) and Dead Hours (2 guards, fuse cuts the server wing, quiet/clever/loud routes). Bots on Dead Hours: careful 80%, normal 47.5%, reckless 0% (on target). Fuse restore is too fast for now (guard fixes it in 1.5 s from the dark room)."
+ },
+ {
+  "date": "2026-12-17",
+  "tag": "Demo",
+  "text": "Demo bug-fix pass: guards and civilians no longer get stuck (0 stuck in 10-minute soaks, was 43-49); full gamepad support; player faces the mouse or right stick; sharp vision cones cut by walls; bigger HUD text and captions; crouch toggle; hold Space or right mouse to walk toward the cursor; guards walk to the fuse box to fix it."
+ },
+ {
+  "date": "2026-12-17",
+  "tag": "Art",
+  "text": "Map mock: soft contact shadows under furniture and along walls (H toggles), one quiet floor label per room, real objectives with a briefing card and a target marker (Tab), and the game's real sound system. Applies to the big floor and both chapter 1 maps."
  }
 ]

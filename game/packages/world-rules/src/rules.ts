@@ -162,7 +162,8 @@ export function applyNpcUse(c: RulesCtx, ev: NpcUse): void {
   if (!w.isAlive(npc) || !w.isAlive(target) || isDown(w, npc) || w.has(npc, Hidden)) return;
   const ia = w.get(target, Interactable);
   if (ia && !ia.enabled) return;
-  if (verb === "restore") {
+  // relight is the generic reset verb: a switch back on, or a fuse box back to powered.
+  if (verb === "restore" || (verb === "relight" && getIf(w, target, Fuse))) {
     if (getIf(w, target, Fuse)) restorePower(c, npc, target);
     return;
   }
@@ -172,7 +173,7 @@ export function applyNpcUse(c: RulesCtx, ev: NpcUse): void {
     return;
   }
   if (verb === "close" && isDoor(w, target)) closeDoor(c, npc, target);
-  else if (verb === "switch" && w.has(target, Switch) && !groupLit(c, target)) switchLights(c, npc, target);
+  else if ((verb === "switch" || verb === "relight") && w.has(target, Switch) && !groupLit(c, target)) switchLights(c, npc, target);
 }
 
 function groupLit(c: RulesCtx, sw: EntityId): boolean {

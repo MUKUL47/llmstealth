@@ -20,6 +20,7 @@ import type { DetectionConfig, HeardEvent, LostSightEvent, NoticeEvent } from "@
 import { BRAIN_LISTENS, awareness, ensureObserver, readDetection } from "./senses-adapter.js";
 import { sq, takeInbox, tileCentre } from "./common.js";
 import { WORLD_LISTENS, perceive, worldEvents } from "./reactions.js";
+import { STIMULUS_LISTENS, routeStimuli, type NpcStimulusDef } from "./stimulus.js";
 
 export const NPC_EVENTS = {
   state: "state",
@@ -32,7 +33,7 @@ export const NPC_EVENTS = {
   alarmRaised: "alarm_raised",
 } as const;
 
-export const TASKS = ["", "lights", "door"] as const;
+export const TASKS = ["", "lights", "door", "reset"] as const;
 export type Task = (typeof TASKS)[number];
 
 // For world rules: the NPC uses `target` as if it had interacted with it (switch: toggle its group, door: the verb).
@@ -98,6 +99,12 @@ export interface Brain {
   // A fix on the way (relight, close a door): the thing to use on arrival at the investigate point.
   task: Task;
   taskTarget: number;
+  // A distraction reset: the verb used on taskTarget, and the state after it ("" = the default after-fix state).
+  taskVerb: string;
+  taskNext: GuardState | "";
+  // Ticks the reset takes once the guard stands at the source (stimulus reset.ticks), and whether it is at it now.
+  taskTicks: number;
+  working: boolean;
   // Lasting after a found body: calm becomes wary for the rest of the level.
   wary: boolean;
   // The stop-and-look short of an investigate point is done.
@@ -111,7 +118,7 @@ export const Brain: ComponentType<Brain> = {
     state: "patrol", since: 0, timer: 0, target: 0, seen: false, px: 0, py: 0, goal: false, gx: 0, gy: 0, path: [], pathTick: 0,
     hold: 0, holdHeading: 0, sweep: false, arrived: false, wp: 0, wpDir: 1, homeX: 0, homeY: 0, homeHeading: 0,
     grace: 0, gap: 0, stuck: 0, lastX: 0, lastY: 0, doorWait: 0, noDoors: false, down: false,
-    task: "", taskTarget: 0, wary: false, approached: false,
+    task: "", taskTarget: 0, taskVerb: "", taskNext: "", taskTicks: 0, working: false, wary: false, approached: false,
   }),
   schema: {
     state: { kind: "string", enum: GUARD_STATES },
@@ -121,7 +128,9 @@ export const Brain: ComponentType<Brain> = {
     wp: { ...int, min: 0 }, wpDir: { ...int, min: -1, max: 1 }, homeX: int, homeY: int, homeHeading: { ...int, min: 0, max: 15 },
     grace: { ...int, min: 0 }, gap: { ...int, min: 0 }, stuck: { ...int, min: 0 }, lastX: int, lastY: int,
     doorWait: { ...int, min: 0 }, noDoors: { kind: "bool" }, down: { kind: "bool" },
-    task: { kind: "string", enum: TASKS }, taskTarget: { ...int, min: 0 }, wary: { kind: "bool" }, approached: { kind: "bool" },
+    task: { kind: "string", enum: TASKS }, taskTarget: { ...int, min: 0 },
+    taskVerb: { kind: "string" }, taskNext: { kind: "string", enum: ["", ...GUARD_STATES] },
+    taskTicks: { ...int, min: 0 }, working: { kind: "bool" }, wary: { kind: "bool" }, approached: { kind: "bool" },
   },
 };
 
@@ -139,6 +148,7 @@ export interface NpcRoute {
 export interface NpcEnv {
   routes: Map<string, NpcRoute>;
   detection?: DetectionConfig;
+  stimuli?: Readonly<Record<string, NpcStimulusDef>>;
 }
 
 const envs = new WeakMap<World, NpcEnv>();
@@ -146,8 +156,9 @@ export const envOf = (world: World): NpcEnv => envs.get(world) ?? { routes: new 
 
 // Routes come from the map, which components cannot see, so the host binds them per world next to bindOccupancy.
 // The detection config is optional: without it (or without the senses plugin), "in sight" follows the senses events alone.
-export function bindNpcWorld(world: World, opts: { routes?: readonly NpcRoute[]; detection?: DetectionConfig }): void {
-  envs.set(world, { routes: new Map((opts.routes ?? []).map((r) => [r.id, r])), detection: opts.detection });
+// Without a stimulus table, distractions reach guards only as sounds (hearing).
+export function bindNpcWorld(world: World, opts: { routes?: readonly NpcRoute[]; detection?: DetectionConfig; stimuli?: Readonly<Record<string, NpcStimulusDef>> }): void {
+  envs.set(world, { routes: new Map((opts.routes ?? []).map((r) => [r.id, r])), detection: opts.detection, stimuli: opts.stimuli });
 }
 
 const ARRIVE_UNITS = 4;
@@ -173,6 +184,7 @@ export function brainSystem(spec: BrainSpec): System {
       const occ = occupancyOf(world);
       const inbox = takeInbox(bus, "npc.brain", BRAIN_LISTENS);
       const worldBox = takeInbox(bus, "npc.brain.world", WORLD_LISTENS);
+      const stimBox = takeInbox(bus, "npc.brain.stimulus", STIMULUS_LISTENS);
       if (!occ) return;
       const pf = pathFinderOf(world, occ);
       pf.setEpoch(doorSignature(world));
@@ -197,6 +209,7 @@ export function brainSystem(spec: BrainSpec): System {
       }
       // Radio calls and reports land before each guard thinks, so they act on them this tick.
       worldEvents(c, guards, inbox, worldBox);
+      routeStimuli(c, guards, stimBox);
       for (const e of guards) think(c, e, byObserver.get(e) ?? []);
     },
   };
@@ -249,6 +262,8 @@ export function enter(c: Ctx, e: EntityId, b: Brain, to: GuardState, parent?: Ga
   b.gap = 0;
   b.task = "";
   b.taskTarget = 0;
+  b.taskVerb = "";
+  b.taskNext = "";
   b.approached = false;
   // Searching makes the meter fill faster (DETECTION.md awareness); back on the route it is calm again, or wary once a
   // body has been found.
@@ -315,6 +330,8 @@ function onEvent(c: Ctx, e: EntityId, b: Brain, ev: GameEvent): void {
 // to its source, a faint one only turns its head (curious), never cutting short anything higher.
 function onHeard(c: Ctx, e: EntityId, b: Brain, ev: GameEvent): void {
   const p = ev.payload as HeardEvent;
+  // On the way to put a distraction back, its own sound (and lesser ones) must not turn the errand into a plain look.
+  if (b.state === "investigate" && b.task === "reset") return;
   if (p.investigate) {
     investigate(c, e, b, p.x, p.y, ev);
     return;
@@ -349,6 +366,8 @@ export function investigate(c: Ctx, e: EntityId, b: Brain, x: number, y: number,
   b.py = y;
   b.task = task?.kind ?? "";
   b.taskTarget = task?.target ?? 0;
+  b.taskTicks = 0;
+  b.working = false;
   if (!task) startApproach(c, e, b);
   return true;
 }
@@ -430,6 +449,13 @@ function act(c: Ctx, e: EntityId, b: Brain, m: Mover, t: Transform): void {
   if (b.hold > 0) {
     b.hold--;
     stop(m);
+    if (b.working) {
+      if (b.hold === 0) {
+        b.working = false;
+        useTask(c, e, b);
+      }
+      return;
+    }
     const i = floorDiv(spec.lookTicks - b.hold, 5) % SWEEP.length;
     const off = b.sweep ? SWEEP[i < 0 ? i + SWEEP.length : i]! : 0;
     turnToward(c, m, t, normalizeHeading(b.holdHeading + off));
@@ -601,6 +627,24 @@ function arrive(c: Ctx, e: EntityId, b: Brain, m: Mover): void {
       return;
     case "investigate":
       if (b.task) {
+        // arrive() also runs when the guard gives up on a blocked path; a fix only happens within reach of the thing.
+        if (!nearTask(c, e, b)) {
+          b.task = "";
+          b.taskTarget = 0;
+          b.arrived = true;
+          startLook(c, b, m.heading);
+          return;
+        }
+        if (b.task === "reset" && b.taskTicks > 0) {
+          // The reset takes time on the spot (rewiring a fuse box, pocketing a coin), so a distraction buys time.
+          b.working = true;
+          b.hold = b.taskTicks;
+          b.sweep = false;
+          const tt = c.world.get(b.taskTarget, Transform);
+          const t = c.world.get(e, Transform)!;
+          b.holdHeading = tt ? headingOf(tileToUnits(tt.x) - tileToUnits(t.x), tileToUnits(tt.y) - tileToUnits(t.y)) : m.heading;
+          return;
+        }
         useTask(c, e, b);
         return;
       }
@@ -616,7 +660,21 @@ function arrive(c: Ctx, e: EntityId, b: Brain, m: Mover): void {
   }
 }
 
+// Within two tiles of the task target, or the target has no position.
+const TASK_REACH = 2 * UNITS_PER_TILE;
+function nearTask(c: Ctx, e: EntityId, b: Brain): boolean {
+  const tt = c.world.isAlive(b.taskTarget) ? c.world.get(b.taskTarget, Transform) : undefined;
+  if (!tt) return true;
+  const t = c.world.get(e, Transform)!;
+  return sq(tileToUnits(tt.x) - tileToUnits(t.x)) + sq(tileToUnits(tt.y) - tileToUnits(t.y)) <= sq(TASK_REACH);
+}
+
 function useTask(c: Ctx, e: EntityId, b: Brain): void {
+  if (b.task === "reset") {
+    c.bus.emit(NPC_EVENTS.use, { npc: e, target: b.taskTarget, verb: b.taskVerb, tick: c.tick } satisfies NpcUseEvent);
+    enter(c, e, b, b.taskNext || "return");
+    return;
+  }
   const verb = b.task === "door" ? "close" : "switch";
   const next = c.spec.reactions.afterFix[b.task === "door" ? "door" : "lights"];
   c.bus.emit(NPC_EVENTS.use, { npc: e, target: b.taskTarget, verb, tick: c.tick } satisfies NpcUseEvent);

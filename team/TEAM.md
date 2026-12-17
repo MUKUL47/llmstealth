@@ -46,5 +46,5 @@ The Relay never edits work files, never decides product questions, and never cha
 
 The live state of the team (who is working on what) is in team/org.json and shown in the hub's Team tab.
 
-## Feature freeze (owner, 2026-12-16)
+## Feature freeze (owner, 2026-12-16) — LIFTED by owner 2026-12-17
 No new features or systems. Managers only finish, wire, fix, tune and polish what exists, toward one playable demo. New ideas are parked in team/inbox/design.md under "Parked".

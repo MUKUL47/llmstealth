@@ -57,7 +57,7 @@
       ],
       "entities": [
         {"asset": "player.spawn", "at": {"x": 1, "y": 9}, "rot": 0, "id": "player-start"},
-        {"asset": "guard.basic", "at": {"x": 6, "y": 10}, "rot": 0, "id": "guard-patrol", "overrides": {"routine.route": "r-corridor"}},
+        {"asset": "guard.basic", "at": {"x": 12, "y": 10}, "rot": 0, "id": "guard-patrol", "overrides": {"routine.route": "r-corridor"}},
         {"asset": "guard.basic", "at": {"x": 13, "y": 4}, "rot": 180, "id": "guard-post"},
         {"asset": "civilian.basic", "at": {"x": 7, "y": 12}, "rot": 270, "id": "civ-break"},
         {"asset": "door.basic", "at": {"x": 3, "y": 9}, "rot": 180, "id": "door-open-plan-w", "overrides": {"solid.active": false}},

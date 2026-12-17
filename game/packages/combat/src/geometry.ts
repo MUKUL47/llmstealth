@@ -1,5 +1,5 @@
-import { DIR_X, DIR_Y, HEADINGS, UNITS_PER_TILE as U, floorDiv, isqrt, normalizeHeading, tileToUnits, type ComponentType, type EntityId, type World } from "@llmstealth/core";
-import { Health, Mover, Role, Solid, Transform, type Occupancy } from "@llmstealth/gameplay-base";
+import { DIR_X, DIR_Y, HEADINGS, isqrt, normalizeHeading, tileToUnits, type ComponentType, type EntityId, type World } from "@llmstealth/core";
+import { Health, Mover, Role, Solid, Transform, lineBlocked, type Occupancy } from "@llmstealth/gameplay-base";
 import { ActorAction } from "@llmstealth/actions";
 import { Body } from "./state.js";
 
@@ -81,55 +81,11 @@ export function nearestCharacter(world: World, actor: EntityId, reach: number, f
   return best;
 }
 
-// Integer grid walk from (x0, y0) to (x1, y1) in units, true when a crossed edge or entered tile is blocked; the start
-// tile is not tested. A copy of the senses walk (combat does not depend on senses): a segment through an exact grid
-// corner is blocked only when both ways round the corner are.
-export function walkBlocked(x0: number, y0: number, x1: number, y1: number, edge: (axis: "h" | "v", ex: number, ey: number) => boolean, tile: (tx: number, ty: number) => boolean): boolean {
-  let tx = floorDiv(x0, U);
-  let ty = floorDiv(y0, U);
-  const tx1 = floorDiv(x1, U);
-  const ty1 = floorDiv(y1, U);
-  const dx = x1 - x0;
-  const dy = y1 - y0;
-  const sx = dx > 0 ? 1 : dx < 0 ? -1 : 0;
-  const sy = dy > 0 ? 1 : dy < 0 ? -1 : 0;
-  const adx = dx < 0 ? -dx : dx;
-  const ady = dy < 0 ? -dy : dy;
-  const vLine = (cx: number) => (sx > 0 ? cx + 1 : cx);
-  const hLine = (cy: number) => (sy > 0 ? cy + 1 : cy);
-  let guard = Math.abs(tx1 - tx) + Math.abs(ty1 - ty) + 2;
-  while ((tx !== tx1 || ty !== ty1) && guard-- > 0) {
-    const nx = sx === 0 ? -1 : Math.abs(vLine(tx) * U - x0);
-    const ny = sy === 0 ? -1 : Math.abs(hLine(ty) * U - y0);
-    const cmp = sx === 0 ? 1 : sy === 0 ? -1 : nx * ady - ny * adx;
-    if (cmp < 0) {
-      if (edge("v", vLine(tx), ty)) return true;
-      tx += sx;
-    } else if (cmp > 0) {
-      if (edge("h", tx, hLine(ty))) return true;
-      ty += sy;
-    } else {
-      const viaX = edge("v", vLine(tx), ty) || tile(tx + sx, ty) || edge("h", tx + sx, hLine(ty));
-      const viaY = edge("h", tx, hLine(ty)) || tile(tx, ty + sy) || edge("v", vLine(tx), ty + sy);
-      if (viaX && viaY) return true;
-      tx += sx;
-      ty += sy;
-    }
-    if (tile(tx, ty)) return true;
-  }
-  return false;
-}
+// Kept as an export for existing importers; the walk itself is the shared one in gameplay-base.
+export { walkBlocked } from "@llmstealth/gameplay-base";
 
 // Line of fire stops where sight stops: walls, closed doors and tall props. Desks and other low props let shots by.
 export function fireBlocked(occ: Occupancy | undefined, floor: number, x0: number, y0: number, x1: number, y1: number): boolean {
-  if (!occ) return false;
-  return walkBlocked(
-    x0,
-    y0,
-    x1,
-    y1,
-    (axis, ex, ey) => occ.edgeBlocked(floor, axis, ex, ey, "sight"),
-    // Characters are circle solids; the shot test handles them itself, so they never stop the line here.
-    (tx, ty) => occ.isBlock(floor, tx, ty) || occ.blockersAt(floor, tx, ty, "sight").some((e) => !occ.isDisc(e)),
-  );
+  // Characters are circle solids; the shot test handles them itself, so they never stop the line here.
+  return !!occ && lineBlocked(occ, floor, x0, y0, x1, y1, "sight", (e) => !occ.isDisc(e));
 }

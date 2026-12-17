@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.base.json",
   "compilerOptions": { "lib": ["ES2022", "DOM"], "types": ["node"], "composite": false, "declaration": false, "noEmit": true, "allowImportingTsExtensions": true },
-  "include": ["packages/schema/test", "packages/gameplay-base/test", "packages/headless/src/asset-files.ts", "packages/headless/test", "packages/plugins/test", "packages/client/test", "packages/render-api/test", "packages/render-canvas2d/test", "packages/input/test", "packages/actions/test", "packages/world-rules/test", "packages/senses/test", "packages/npc/test", "packages/combat/test", "packages/missions/test", "packages/bots/test", "packages/distractions/test", "test-utils"]
+  "include": ["packages/schema/test", "packages/gameplay-base/test", "packages/headless/src/asset-files.ts", "packages/headless/test", "packages/plugins/test", "packages/client/test", "packages/render-api/test", "packages/render-canvas2d/test", "packages/input/test", "packages/actions/test", "packages/world-rules/test", "packages/senses/test", "packages/npc/test", "packages/combat/test", "packages/missions/test", "packages/bots/test", "packages/distractions/test", "packages/audio/test", "packages/director/test", "packages/shell/test", "test-utils"]
 }

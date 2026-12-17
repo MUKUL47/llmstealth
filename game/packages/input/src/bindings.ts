@@ -33,7 +33,8 @@ export const DEFAULT_BINDINGS: Bindings = {
     moveRight: [15],
     sneak: [],
     crouch: [4, 10],
-    run: [5],
+    // Either right shoulder runs: the bumper on pads without analog triggers, the trigger on those with them.
+    run: [5, 7],
     interact: [0],
     gadget: [3],
     takedown: [2],

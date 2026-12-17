@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "level": "c1-l1",
+  "map": "../../maps/c1-l1.json",
+  "generator": "c1-l1-gen.mjs",
+  "about": "Design data for c1-l1 'Open Plan' that the map and story files cannot hold yet: objective params, routes, the purpose of every object. No guards: the floor teaches move, interact, doors and the keycard.",
+  "layout": [
+    "28x18, one floor. West: lift lobby (spawn, main stair exit) and a washroom with stalls.",
+    "North: an L-shaped open plan wrapping a glass manager's office, an L-shaped kitchen with a riser in its corner.",
+    "Middle: a 2-wide corridor, open to the lobby and to the open plan through two 2-tile gaps.",
+    "South: meeting room, an L-shaped records wing (objective) with archive stacks, a supply closet that is its back door.",
+    "East: fire stair (fire exit) with a third, locked door into records."
+  ],
+  "objective": { "entity": "data-drive", "zone": "records" },
+  "entry": "exit-main",
+  "exits": ["exit-fire", "exit-main"],
+  "mission": {
+    "objectives": [
+      { "id": "take-drive", "type": "steal", "params": { "item": "data-drive", "zone": "records" } },
+      { "id": "escape", "type": "escape", "params": {}, "requires": ["take-drive"], "note": "any exit; the fire exit is the marked one" },
+      { "id": "find-chips", "type": "steal", "optional": true, "params": { "item": "chip", "count": 3 }, "note": "count is not read by missions yet: the first chip completes it" }
+    ]
+  },
+  "teaching": [
+    { "beat": "move", "where": "lobby", "how": "spawn faces a closed glass door 3 tiles away; reception note on the way" },
+    { "beat": "interact", "where": "lobby", "how": "note-reception tells who has the records card and where; note-evac-plan names both exits" },
+    { "beat": "doors", "where": "door-lobby-office", "how": "first closed door, on the only short way to the keycard" },
+    { "beat": "keycard", "where": "keycard-records -> door-records", "how": "card on the desk by the printer; 3 records doors all take it" },
+    { "beat": "lights", "where": "records, meeting, manager", "how": "dark rooms with a switch one tile inside the door (no guards yet: a preview)" },
+    { "beat": "count the exits", "where": "exit-main, exit-fire", "how": "two stairs; the fire stair is also reachable straight from records" }
+  ],
+  "keyHints": [
+    { "key": "key.records", "notes": ["note-reception"], "text": { "note-reception": "Records card is with R. Bell. Desk by the printer, as always." } }
+  ],
+  "notes": {
+    "note-evac-plan": "Evacuation plan, floor 4: lift lobby stair (west), fire stair (east). Records has its own fire door.",
+    "note-reception": "Records card is with R. Bell. Desk by the printer, as always.",
+    "note-rota": "Cleaning rota: floor 4 done by ten. Do not touch the records wing.",
+    "note-meeting": "Whiteboard: 'Q3 reconciliation - Bell to file, NOT on the share drive.'",
+    "note-fire-door": "Fire door. Records side opens with a records card only."
+  },
+  "routes": [
+    { "id": "route-main", "kind": "quiet", "to": "objective", "entry": "door-records", "needs": ["key.records"], "teaches": "door, keycard",
+      "waypoints": [{ "x": 3, "y": 9 }, { "x": 3, "y": 6 }, { "x": 3, "y": 5 }, { "x": 1, "y": 1 }, { "x": 8, "y": 7 }, { "x": 8, "y": 8 }, { "x": 15, "y": 9 }, { "x": 15, "y": 10 }, { "x": 24, "y": 15 }] },
+    { "id": "route-clever", "kind": "clever", "to": "objective", "entry": "door-supply-records", "needs": ["lockpick"], "teaches": "lockpick (issued here): skip the keycard",
+      "waypoints": [{ "x": 3, "y": 9 }, { "x": 19, "y": 9 }, { "x": 19, "y": 10 }, { "x": 18, "y": 11 }, { "x": 17, "y": 11 }, { "x": 24, "y": 15 }] },
+    { "id": "route-loud", "kind": "loud", "to": "objective", "entry": "door-records-stair", "needs": ["key.records"], "teaches": "the fire stair side door; also the speed-run line for the time star",
+      "waypoints": [{ "x": 3, "y": 9 }, { "x": 3, "y": 6 }, { "x": 3, "y": 5 }, { "x": 1, "y": 1 }, { "x": 16, "y": 7 }, { "x": 21, "y": 8 }, { "x": 22, "y": 8 }, { "x": 25, "y": 12 }, { "x": 25, "y": 13 }, { "x": 24, "y": 15 }] },
+    { "id": "route-chips", "kind": "explore", "to": "optional", "needs": ["key.records"], "teaches": "look around: chips in the manager's office, the meeting room and a washroom stall",
+      "waypoints": [{ "x": 1, "y": 1 }, { "x": 17, "y": 2 }, { "x": 12, "y": 13 }, { "x": 5, "y": 17 }] },
+    { "id": "escape-fire", "kind": "escape", "to": "exit-fire", "needs": ["key.records"],
+      "waypoints": [{ "x": 24, "y": 15 }, { "x": 25, "y": 13 }, { "x": 25, "y": 12 }, { "x": 25, "y": 10 }] },
+    { "id": "escape-main", "kind": "escape", "to": "exit-main", "needs": ["key.records"],
+      "waypoints": [{ "x": 24, "y": 15 }, { "x": 17, "y": 11 }, { "x": 18, "y": 11 }, { "x": 19, "y": 10 }, { "x": 19, "y": 9 }, { "x": 3, "y": 9 }, { "x": 2, "y": 11 }] }
+  ],
+  "par": { "seconds": 90, "note": "story time star is 90 s; the scripted keycard run takes about 40 s" },
+  "purposeByAsset": {
+    "player.spawn": ["spawn"],
+    "stairs.basic": ["exit"],
+    "door.basic": ["route"],
+    "desk.basic": ["cover"],
+    "desk.monitor": ["cover", "light"],
+    "table": ["cover"],
+    "sofa.basic": ["cover"],
+    "partition.panel": ["block-sight"],
+    "shelf.basic": ["block-sight"],
+    "crate.small": ["cover"],
+    "lamp.ceiling": ["light"],
+    "light.switch": ["light"],
+    "note.readable": ["info"],
+    "cabinet.hide": ["hide"],
+    "chair.basic": ["cosmetic"],
+    "plant.pot": ["cosmetic"],
+    "bin.waste": ["cosmetic"],
+    "cooler.water": ["cosmetic"],
+    "printer.basic": ["lure"]
+  },
+  "purposeById": {
+    "player-start": ["spawn: faces the first door; both exits named on the evac plan beside it"],
+    "exit-main": ["exit: where you came in; second exit (count the exits)"],
+    "exit-fire": ["exit: the marked fire exit, 2 doors from the drive"],
+    "door-lobby-office": ["route: first closed door, teaches open"],
+    "door-washroom": ["route: to chip 3"],
+    "door-manager": ["route: glass office door, chip 1 behind it"],
+    "door-kitchen": ["route: left open, kitchen loop back to the open plan"],
+    "door-meeting": ["route: dark room with chip 2"],
+    "door-records": ["key: main records door, locked, takes key.records"],
+    "door-supply-records": ["key: records back door through the supply closet; lockpick shortcut"],
+    "door-records-stair": ["key: records to fire stair, the short escape"],
+    "door-supply": ["route: supply closet, records back door"],
+    "door-fire": ["route: corridor to the fire stair"],
+    "keycard-records": ["key: R. Bell's card on the desk by the printer"],
+    "printer-open": ["info: the landmark the reception note names ('desk by the printer'); a lure from c1-l2 on"],
+    "data-drive": ["objective"],
+    "chip-1": ["objective (optional): taped under the manager's desk"],
+    "chip-2": ["objective (optional): under the meeting table"],
+    "chip-3": ["objective (optional): in the east washroom stall"],
+    "note-evac-plan": ["info: names both exits"],
+    "note-reception": ["info: keycard hint before the lock (I-2)"],
+    "note-rota": ["info: lore, the cleaners' timing from the briefing"],
+    "note-meeting": ["info: lore, why the drive matters"],
+    "note-fire-door": ["info: the fire door takes the records card"],
+    "switch-manager": ["light: manager's office, dark until switched"],
+    "switch-meeting": ["light: meeting room, dark until switched"],
+    "switch-records": ["light: records, dark until switched; 1 tile inside the door"],
+    "cabinet-records": ["hide: first look at a hiding cabinet, safe here"],
+    "cabinet-supply": ["hide: second cabinet, on the back route"]
+  },
+  "engineNeeds": [
+    "lockpick gadget: open a key-locked door without its key (issued here, route-clever depends on it)",
+    "steal objective with params.count (find-chips needs 3 chips)",
+    "level loader that merges story levels/<id>.json with objective params (this file's mission.objectives)",
+    "pickup asset that looks like a chip/drive (document.basic stands in)"
+  ]
+}

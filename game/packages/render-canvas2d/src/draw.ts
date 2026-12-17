@@ -16,6 +16,7 @@ import {
 import { drawArcs, drawCones, drawHud, drawNoise } from "./detect-draw.js";
 import type { FloorTexture } from "./floor-texture.js";
 import { lightSeed, type LightFrame } from "./lightmap.js";
+import { darkStyleOf, drawInteractFx } from "./interactive.js";
 import { edgeSolidRect, floorOf, type FloorGeometry, type GeometryCache } from "./scene.js";
 
 // What an overlay and every layer drawer get. ctx is already set to tile units (CSS px for screen layers).
@@ -192,6 +193,19 @@ function drawSprites({ api, sprites }: LayerInput, layer: LayerId, alphaScale = 
   }
 }
 
+// Sinks DARK floor (and the low props on it, for the "props" layer) under the art pack's dark style; without the sim's
+// light field there is nothing to mark.
+function drawDark(api: Canvas2DApi, cache: GeometryCache, layer: "props" | "floor"): void {
+  const style = darkStyleOf(api.art);
+  const field = api.frame.view.detect?.lightField;
+  if (!style || !field || (style.layer ?? "props") !== layer) return;
+  const img = cache.dark.surface(field, api.art, style);
+  if (!img) return;
+  api.ctx.globalAlpha = style.alpha ?? 1;
+  api.ctx.drawImage(img, 0, 0, field.w, field.h);
+  api.ctx.globalAlpha = 1;
+}
+
 // Wall, floor and light looks follow tokens.structure, tokens.floors and tokens.light (the approved feel target). Empty
 // entries are filled in later lessons.
 const LAYERS: Partial<Record<LayerId, LayerDraw>> = {
@@ -224,10 +238,12 @@ const LAYERS: Partial<Record<LayerId, LayerDraw>> = {
     api.ctx.drawImage(light.mask, 0, 0, light.w, light.h);
   },
 
-  "light.screen"({ api, light }) {
+  "light.screen"({ api, light, cache }) {
     if (!light) return;
     api.ctx.globalCompositeOperation = "screen";
     api.ctx.drawImage(light.wash, 0, 0, light.w, light.h);
+    api.ctx.globalCompositeOperation = "source-over";
+    drawDark(api, cache, "props");
   },
 
   emissive({ api, onFloor }) {
@@ -310,7 +326,13 @@ const LAYERS: Partial<Record<LayerId, LayerDraw>> = {
 
   doors: (input) => drawSprites(input, "doors"),
 
-  "props.over": (input) => drawSprites(input, "props.over", input.api.art.tokens.draw.overLightAlpha),
+  "props.over": (input) => {
+    const { api, sprites } = input;
+    const f = api.frame;
+    // Halos go under every usable icon at once, so one item's halo never covers a neighbour's icon.
+    for (const e of sprites.get("props.over") ?? []) drawInteractFx(api.ctx, api.art, e, f.time, !!f.reducedMotion, api.px);
+    drawSprites(input, "props.over", api.art.tokens.draw.overLightAlpha);
+  },
 
   cones({ api, geo, cache }) {
     const { view } = api.frame;
@@ -369,7 +391,7 @@ export function drawFrame(ctx: CanvasRenderingContext2D, art: ArtPack, frame: Fr
     list.push(e);
   }
 
-  const light = cache.light.render(view, floor, art, frame.time);
+  const light = cache.light.render(view, floor, art, frame.time, !!frame.reducedMotion);
 
   const t = cameraTransform(frame.camera, vp);
   const api: Canvas2DApi = { ctx, art, frame, vp, px: 1 / frame.camera.zoom };

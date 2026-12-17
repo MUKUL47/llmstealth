@@ -22,4 +22,6 @@
 ## Done
 
 ## Parked
-- [2026-12-16] PARKED (feature freeze): diagonal and curved walls (angled edges in collision, sight, lightmap, render, map schema) for trapezoid/oval/angled rooms.
+- [2026-12-17] PARKED (owner idea, way later, after the director works in game): guard dialogue. Player picks 1 of 3-4 predefined lines (built from found intel). The LLM input is the play state (bodies, suspicion, alarms, what the guard knows, lies already told, shared by radio) plus the chosen line. Rules decide pass/fail with a visible reason; the LLM writes or picks the guard reply and keeps lie consistency across guards. Rare, high-stakes moments only (disguise doubted, caught out of bounds). Recorded for replay like the director.
+- [2026-12-16] PARKED: making our own 3D props by script (Sculta https://github.com/wrong-nebula/sculta or headless Blender) for the ~27 assets with no free 3D match. Revisit only if a 3D phase starts.
+- [2026-12-17] UNPARKED by owner, in progress: diagonal and curved walls (angled edges in collision, sight, lightmap, render, map schema) for trapezoid/oval/angled rooms.

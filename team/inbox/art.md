@@ -1,6 +1,9 @@
 # Inbox: art
 
 ## Open
+- [2026-12-17] feel mock: labels every piece of an L-shaped room separately ("OPEN PLAN (3)") and always shows its own "Take the keycard" objective; label each zone once and read the objective from the map.
+- [2026-12-17] from QA (team/qa/ACCESSIBILITY.md): with red-green colour blindness the player, guards, cones, interactables and light meter all look the same olive; the spotted cone is barely different from the amber one. The locked-door red equals the guard red, and the interactable amber is close to the cone amber. Add a colour-blind-safe palette preset plus shape/pattern cues. The planned red "spotted" flash must stay single and have an off switch (photosensitivity).
+- [2026-12-17] from levels: toilet stalls are partition edges; a toilet prop would help them read. Zones lobby/restroom now in use.
 - [2026-12-16] from distractions: icons coin, bottle, can, printer(exists), phone, radio, alarm clock, tv, coffee machine; landing puff, shards decal (distraction_mark), device "on" pulse ring, tv glow, projectile drawn from its transform.
 - [2026-12-16] from senses for render: noise rings from noise events (ring of radius units at x,y, one per event; footsteps once per stride, crouch none); heard gives the observer for a "?" pop.
 - [2026-12-16] from ux: neutral glyph icons: keycap (normal/wide), pad.face.* 4-dot diamond, bumpers, triggers, menu, sticks (+press), dpad, mouse buttons, lock icon, 16-segment hold ring spec.

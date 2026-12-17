@@ -54,6 +54,15 @@
     },
     {
       "path": "packages/distractions"
+    },
+    {
+      "path": "packages/audio"
+    },
+    {
+      "path": "packages/director"
+    },
+    {
+      "path": "packages/shell"
     }
   ]
 }

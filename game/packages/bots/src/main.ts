@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { startPlay } from "@llmstealth/headless/dist/play.js";
 import { loadDetection, loadProfile } from "@llmstealth/headless/dist/profile.js";
+import { truncDiv } from "@llmstealth/core";
 import { MAP_PRESETS } from "./maps.js";
 import { runBot, type RunResult } from "./run.js";
 import { DEFAULT_TARGETS, aggregate, formatReport } from "./soak.js";
@@ -50,7 +51,7 @@ for (const m of maps) {
       if (!r.ok) throw new Error(r.errors.join("\n"));
       const res = runBot(r.session, { map: m, style, seed, size: raw.size, objective: arg("objective") ?? preset.objective, maxTicks: intArg("max-ticks", preset.maxTicks) });
       results.push(res);
-      process.stderr.write(`${m} ${st} seed=${seed} ${res.outcome} ticks=${res.ticks} spots=${res.spots} max=${(res.maxMeter / 10000) | 0}%${res.caughtBy ? ` by ${res.caughtBy}` : ""} [${res.bot.status}]\n`);
+      process.stderr.write(`${m} ${st} seed=${seed} ${res.outcome} ticks=${res.ticks} spots=${res.spots} max=${truncDiv(res.maxMeter, 10000)}%${res.caughtBy ? ` by ${res.caughtBy}` : ""} [${res.bot.status}]\n`);
     }
   }
 }

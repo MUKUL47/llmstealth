@@ -11,20 +11,21 @@ enum, entities, strings; `?` marks an optional field.
 | Event | v | Payload | Producers | Consumers | Description |
 |---|---|---|---|---|---|
 | `action_refused` | 1 | `actor`: entity, `action`: string, `reason`: string, `tick`: int (sim tick) | base.actions | none yet | An action command was refused before it started (reason is a short code). |
-| `interact` | 1 | `actor`: entity, `target`: entity, `verb`: string, `tick`: int (sim tick) | base.actions | rules.world | A use finished on a target (door, switch, pickup, note); world rules apply it the next tick. |
+| `interact` | 1 | `actor`: entity, `target`: entity, `verb`: string, `tick`: int (sim tick) | base.actions | distractions.basic, missions.basic, rules.world, rules.zones | A use finished on a target (door, switch, pickup, note); world rules apply it the next tick. |
+| `thrown` | 1 | `actor`: entity, `item`: string, `projectile`: entity, `x0`: int (units), `y0`: int (units), `x`: int (units), `y`: int (units), `floor`: int, `flightTicks`: int, `blocked`: bool, `tick`: int | distractions.basic | none yet | A throwable left the hand; x, y is where it will land (already cut short by walls). |
 
 ## combat
 
 | Event | v | Payload | Producers | Consumers | Description |
 |---|---|---|---|---|---|
-| `body_dragged` | 1 | `actor`: entity, `body`: entity, `x`: int (units), `y`: int (units), `container`: entity (body_hidden only, else 0), `tick`: int (sim tick) | none yet | none yet | A body was picked up to drag. |
-| `body_dropped` | 1 | `actor`: entity, `body`: entity, `x`: int (units), `y`: int (units), `container`: entity (body_hidden only, else 0), `tick`: int (sim tick) | none yet | none yet | A dragged body was dropped. |
-| `body_hidden` | 1 | `actor`: entity, `body`: entity, `x`: int (units), `y`: int (units), `container`: entity (body_hidden only, else 0), `tick`: int (sim tick) | none yet | none yet | A body was stowed in a container. |
-| `kill` | 1 | `actor`: entity, `target`: entity, `source`: subdue / kill / shot, `x`: int (units), `y`: int (units), `role`: string (the target's role kind, "" when none), `tick`: int (sim tick) | none yet | none yet | A character was killed (by anyone). |
-| `knocked_out` | 1 | `actor`: entity, `target`: entity, `source`: subdue / kill / shot, `x`: int (units), `y`: int (units), `role`: string (the target's role kind, "" when none), `tick`: int (sim tick) | none yet | none yet | A character was knocked out (by anyone). |
-| `shot` | 1 | `actor`: entity, `target`: entity (0 on a miss), `hit`: bool, `lethal`: bool, `weapon`: string, `tick`: int (sim tick) | none yet | none yet | A shot was fired. |
-| `takedown` | 1 | `actor`: entity, `target`: entity, `kind`: subdue / kill, `x`: int (units), `y`: int (units), `role`: string (the target's role kind, "" when none), `tick`: int (sim tick) | none yet | npc.guards | A takedown finished. |
-| `woke` | 1 | `target`: entity, `tick`: int (sim tick) | none yet | none yet | A knocked-out character woke up. |
+| `body_dragged` | 1 | `actor`: entity, `body`: entity, `x`: int (units), `y`: int (units), `container`: entity (body_hidden only, else 0), `tick`: int (sim tick) | combat.basic | none yet | A body was picked up to drag. |
+| `body_dropped` | 1 | `actor`: entity, `body`: entity, `x`: int (units), `y`: int (units), `container`: entity (body_hidden only, else 0), `tick`: int (sim tick) | combat.basic | none yet | A dragged body was dropped. |
+| `body_hidden` | 1 | `actor`: entity, `body`: entity, `x`: int (units), `y`: int (units), `container`: entity (body_hidden only, else 0), `tick`: int (sim tick) | combat.basic | none yet | A body was stowed in a container. |
+| `kill` | 1 | `actor`: entity, `target`: entity, `source`: subdue / kill / shot, `x`: int (units), `y`: int (units), `role`: string (the target's role kind, "" when none), `tick`: int (sim tick) | combat.basic | missions.basic | A character was killed (by anyone). |
+| `knocked_out` | 1 | `actor`: entity, `target`: entity, `source`: subdue / kill / shot, `x`: int (units), `y`: int (units), `role`: string (the target's role kind, "" when none), `tick`: int (sim tick) | combat.basic | missions.basic | A character was knocked out (by anyone). |
+| `shot` | 1 | `actor`: entity, `target`: entity (0 on a miss), `hit`: bool, `lethal`: bool, `weapon`: string, `tick`: int (sim tick) | combat.basic | none yet | A shot was fired. |
+| `takedown` | 1 | `actor`: entity, `target`: entity, `kind`: subdue / kill, `x`: int (units), `y`: int (units), `role`: string (the target's role kind, "" when none), `tick`: int (sim tick) | combat.basic | missions.basic, npc.guards | A takedown finished. |
+| `woke` | 1 | `target`: entity, `tick`: int (sim tick) | combat.basic | none yet | A knocked-out character woke up. |
 
 ## debug
 
@@ -36,21 +37,26 @@ enum, entities, strings; `?` marks an optional field.
 
 | Event | v | Payload | Producers | Consumers | Description |
 |---|---|---|---|---|---|
-| `mission_failed` | 1 | `mission`: string, `reason`: caught, `tick`: int (sim tick) | none yet | none yet | The run failed. |
-| `mission_started` | 1 | `mission`: string, `tick`: int (sim tick) | none yet | none yet | Briefing over, the run clock starts. |
-| `mission_won` | 1 | `mission`: string, `tick`: int (sim tick), `starIds`: strings | none yet | none yet | Every required objective done. |
-| `objective_done` | 1 | `id`: string, `type`: string, `optional`: bool, `tick`: int (sim tick) | none yet | none yet | An objective completed. |
+| `mission_failed` | 1 | `mission`: string, `reason`: caught, `tick`: int (sim tick) | missions.basic | none yet | The run failed. |
+| `mission_started` | 1 | `mission`: string, `tick`: int (sim tick) | missions.basic | none yet | Briefing over, the run clock starts. |
+| `mission_won` | 1 | `mission`: string, `tick`: int (sim tick), `starIds`: strings | missions.basic | none yet | Every required objective done. |
+| `objective_done` | 1 | `id`: string, `type`: string, `optional`: bool, `tick`: int (sim tick) | missions.basic | none yet | An objective completed. |
 
 ## npc
 
 | Event | v | Payload | Producers | Consumers | Description |
 |---|---|---|---|---|---|
-| `alarm_raised` | 1 | `npc`: entity, `camera`: entity (0 when not from a camera), `x`: int (units), `y`: int (units), `tick`: int (sim tick), `lockdown?`: bool (captain or operator straight to lockdown) | npc.guards | npc.guards | An NPC raised the alarm; an input to the facility alarm level. |
-| `body_found` | 1 | `npc`: entity, `body`: entity, `x`: int (units), `y`: int (units), `tick`: int (sim tick) | npc.guards | none yet | A guard found a body. |
+| `alarm_raised` | 1 | `npc`: entity, `camera`: entity (0 when not from a camera), `x`: int (units), `y`: int (units), `tick`: int (sim tick), `lockdown?`: bool (captain or operator straight to lockdown) | npc.guards | missions.basic, npc.guards, rules.facility | An NPC raised the alarm; an input to the facility alarm level. |
+| `body_found` | 1 | `npc`: entity, `body`: entity, `x`: int (units), `y`: int (units), `tick`: int (sim tick) | npc.guards | missions.basic | A guard found a body. |
 | `camera_call` | 1 | `camera`: entity, `operator`: entity, `x`: int (units), `y`: int (units), `tick`: int (sim tick) | npc.guards | none yet | A camera spot sent to its operator. |
-| `caught` | 1 | `npc`: entity, `target`: entity, `tick`: int (sim tick) | npc.guards | none yet | A guard caught its target; ends the run for the player. |
+| `caught` | 1 | `npc`: entity, `target`: entity, `tick`: int (sim tick) | npc.guards | missions.basic | A guard caught its target; ends the run for the player. |
+| `director_decision` | 1 | `request`: string (request id, r1, r2, ...), `trigger`: body_found / guard_missing / power_out / door_left_open / disguise_suspected, `cause`: string, `kind`: post_exit / post_objective / pair_sweep / search / restore / check_containers / hold / none (none: nothing valid, base rules only), `backend`: string (backend name, or fallback), `guards`: entities, `radio`: string, `reason`: string, `rejected`: strings (validator rejections and backend errors before this order), `tick`: int (sim tick) | none yet | none yet | The director gave an order (from its backend, or the fallback). Only ever applied from a director.decide command or a timeout. |
+| `director_skipped` | 1 | `trigger`: body_found / guard_missing / power_out / door_left_open / disguise_suspected, `cause`: string, `why`: string, `tick`: int (sim tick) | none yet | none yet | A trigger got no call: duplicate cause, queue full, stale, resolved, or the mission is over. |
+| `door_noticed` | 1 | `npc`: entity, `door`: entity, `tick`: int (sim tick) | none yet | none yet | Planned: A guard on its route noticed a door left open that should be closed. No producer yet. |
 | `door_request` | 1 | `npc`: entity, `door`: entity, `tick`: int (sim tick) | npc.guards | rules.world | An NPC asks to pass a closed door; world rules open it if allowed. |
-| `npc_use` | 1 | `npc`: entity, `target`: entity, `verb`: string, `tick`: int (sim tick) | npc.guards | rules.world | An NPC uses a target as if interacting (relight a switch, close a door). |
+| `guard_missing` | 1 | `npc`: entity, `missing`: entity, `x`: int, `y`: int, `tick`: int (sim tick) | none yet | none yet | Planned: A guard noticed a partner missing past the expected time; x, y is the partner's last route point. No producer yet. |
+| `item_pocketed` | 1 | `npc`: entity, `entity`: entity, `item`: string, `tick`: int | distractions.basic | none yet | An NPC picked up a landed throwable. |
+| `npc_use` | 1 | `npc`: entity, `target`: entity, `verb`: string, `tick`: int (sim tick) | npc.guards | distractions.basic, rules.world | An NPC uses a target as if interacting (relight a switch, close a door). |
 | `radio_call` | 1 | `npc`: entity, `x`: int (units), `y`: int (units), `to`: entities, `tick`: int (sim tick) | npc.guards | none yet | A guard radios others to a point. |
 | `report` | 1 | `npc`: entity, `to`: entity, `x`: int (units), `y`: int (units), `tick`: int (sim tick) | npc.guards | npc.guards | A civilian reports to a guard, who investigates x, y. |
 | `state` | 1 | `npc`: entity, `from`: string, `to`: string, `tick`: int (sim tick) | npc.guards | none yet | An NPC changed behaviour state (guard, civilian or drone states). |
@@ -59,46 +65,52 @@ enum, entities, strings; `?` marks an optional field.
 
 | Event | v | Payload | Producers | Consumers | Description |
 |---|---|---|---|---|---|
-| `alarm_level` | 1 | `level`: calm / alert / lockdown, `prev`: calm / alert / lockdown, `cause`: string (panel, spots, npc, timer), `actor`: entity (0 for spots and timers), `tick`: int (sim tick) | rules.world | npc.guards | Every change of the facility alarm level; scoring, music and drones follow this one. |
+| `alarm_level` | 1 | `level`: calm / alert / lockdown, `prev`: calm / alert / lockdown, `cause`: string (panel, spots, npc, timer), `actor`: entity (0 for spots and timers), `tick`: int (sim tick) | rules.facility, rules.world | npc.guards | Every change of the facility alarm level; scoring, music and drones follow this one. |
 | `code_learned` | 1 | `actor`: entity, `source`: entity, `code`: string, `tick`: int (sim tick) | rules.world | none yet | An actor read or picked up a note with a door code. |
-| `door_closed` | 1 | `door`: entity, `actor`: entity (0 = the world (lockdown)), `tick`: int (sim tick) | rules.world | npc.guards, senses.hearing | A door closed. |
+| `device_armed` | 1 | `device`: entity, `kind`: string (device kind), `actor`: entity (0 = the world (timer, power)), `tick`: int | distractions.basic | none yet | A device was set to go off after its delay. |
+| `device_refused` | 1 | `device`: entity, `kind`: string (device kind), `actor`: entity (0 = the world (timer, power)), `tick`: int, `reason`: no_power / busy / cooldown / unknown_kind | distractions.basic | none yet | A device could not be triggered. |
+| `device_started` | 1 | `device`: entity, `kind`: string (device kind), `actor`: entity (0 = the world (timer, power)), `tick`: int | distractions.basic | none yet | A device turned on and starts pulsing stimuli. |
+| `device_stopped` | 1 | `device`: entity, `kind`: string (device kind), `actor`: entity (0 = the world (timer, power)), `tick`: int, `why`: reset / duration / power | distractions.basic | none yet | A device stopped: reset by someone, its duration ran out, or its circuit lost power. |
+| `door_closed` | 1 | `door`: entity, `actor`: entity (0 = the world (lockdown)), `tick`: int (sim tick) | rules.facility, rules.world | npc.guards, senses.hearing | A door closed. |
 | `door_locked` | 1 | `door`: entity, `actor`: entity (0 = the world (lockdown)), `tick`: int (sim tick), `key`: string | rules.world | none yet | Open or unlock tried on a locked door without its key, or a door was locked. |
 | `door_opened` | 1 | `door`: entity, `actor`: entity (0 = the world (lockdown)), `tick`: int (sim tick) | rules.world | npc.guards, senses.hearing | A door opened. |
 | `door_refused` | 1 | `door`: entity, `actor`: entity (0 = the world (lockdown)), `tick`: int (sim tick), `blocker`: entity (lowest id in the way) | rules.world | none yet | Close refused because a character stands in the door. |
 | `door_unlocked` | 1 | `door`: entity, `actor`: entity (0 = the world (lockdown)), `tick`: int (sim tick) | rules.world | none yet | A door was unlocked with its key. |
 | `exit_denied` | 1 | `actor`: entity, `exit`: entity, `item`: string, `tick`: int (sim tick) | rules.world | none yet | An actor used an exit without the required item. |
-| `exit_reached` | 1 | `actor`: entity, `exit`: entity, `item`: string ("" = none needed), `tick`: int (sim tick) | rules.world | none yet | An actor used an exit with the required item. |
+| `exit_reached` | 1 | `actor`: entity, `exit`: entity, `item`: string ("" = none needed), `tick`: int (sim tick) | rules.world | missions.basic | An actor used an exit with the required item. |
 | `feed_looped` | 1 | `camera?`: entity, `cameras?`: entities, `actor?`: entity | none yet | npc.guards | Planned: camera feeds looped. No producer yet. |
 | `feed_restored` | 1 | `camera?`: entity, `cameras?`: entities, `actor?`: entity | none yet | npc.guards | Planned: looped camera feeds restored. No producer yet. |
 | `floor_changed` | 1 | `actor`: entity, `portal`: entity, `from`: int, `to`: int, `tick`: int (sim tick) | rules.world | none yet | An actor took stairs or a lift to another floor. |
 | `hid` | 1 | `actor`: entity, `container`: entity, `tick`: int (sim tick) | rules.world | none yet | An actor got into a hiding container. |
-| `item_picked` | 1 | `actor`: entity, `pickup`: entity, `item`: string, `kind`: string, `tick`: int (sim tick) | rules.world | none yet | A pickup was taken into an inventory. |
-| `lights_switched` | 1 | `group`: string, `on`: bool, `switch`: entity, `actor`: entity, `tick`: int (sim tick) | rules.world | npc.guards | A switch toggled a light group. |
-| `lockdown_ended` | 1 | `doors`: entities, `tick`: int (sim tick) | none yet | none yet | Lockdown timed out; doors locked by it unlock. |
-| `lockdown_started` | 1 | `doors`: entities (ascending ids), `tick`: int (sim tick) | rules.world | npc.guards | Lockdown began; tagged doors lock and close. |
+| `item_picked` | 1 | `actor`: entity, `pickup`: entity, `item`: string, `kind`: string, `tick`: int (sim tick) | rules.world | missions.basic | A pickup was taken into an inventory. |
+| `landed` | 1 | `actor`: entity, `item`: string, `entity`: entity, `x`: int (units), `y`: int (units), `floor`: int, `broke`: bool, `tick`: int | distractions.basic | none yet | A thrown item came down; entity is the pickup it became, its shards mark, or 0. |
+| `lights_switched` | 1 | `group`: string, `on`: bool, `switch`: entity, `actor`: entity, `tick`: int (sim tick) | rules.world | distractions.basic, npc.guards | A switch toggled a light group. |
+| `lockdown_ended` | 1 | `doors`: entities, `tick`: int (sim tick) | rules.facility | none yet | Lockdown timed out; doors locked by it unlock. |
+| `lockdown_started` | 1 | `doors`: entities (ascending ids), `tick`: int (sim tick) | rules.facility, rules.world | npc.guards | Lockdown began; tagged doors lock and close. |
 | `no_power` | 1 | `actor`: entity, `target`: entity, `circuit`: string, `tick`: int (sim tick) | rules.world | none yet | Interact on a device whose circuit is cut; nothing else happens. |
 | `portal_locked` | 1 | `actor`: entity, `portal`: entity, `key`: string, `code`: string, `tick`: int (sim tick) | rules.world | none yet | A portal refused: neither key nor code. |
-| `power_cut` | 1 | `circuit`: string, `box`: entity, `actor`: entity, `tick`: int (sim tick) | rules.world | npc.guards | A fuse box cut a circuit. |
+| `power_cut` | 1 | `circuit`: string, `box`: entity, `actor`: entity, `tick`: int (sim tick) | rules.world | distractions.basic, npc.guards | A fuse box cut a circuit. |
 | `power_restored` | 1 | `circuit`: string, `box`: entity, `actor`: entity, `tick`: int (sim tick) | rules.world | npc.guards | A fuse box restored a circuit. |
-| `read` | 1 | `actor`: entity, `target`: entity, `tick`: int (sim tick) | none yet | none yet | Planned: an actor read a note or terminal. No producer yet. |
+| `read` | 1 | `actor`: entity, `target`: entity, `tick`: int (sim tick) | rules.zones | missions.basic | An actor finished reading a note or terminal (an interact with the verb read); interact objectives complete on it. |
 | `unhid` | 1 | `actor`: entity, `container`: entity, `tick`: int (sim tick) | rules.world | none yet | An actor left a hiding container. |
-| `zone_entered` | 1 | `actor`: entity, `zone`: string, `tick`: int (sim tick) | none yet | none yet | Planned: an actor entered a named zone. No producer yet. |
+| `zone_entered` | 1 | `actor`: entity, `zone`: string, `tick`: int (sim tick) | rules.zones | missions.basic | A mover's map zone changed to this one; reach objectives complete on it. |
 
 ## sense
 
 | Event | v | Payload | Producers | Consumers | Description |
 |---|---|---|---|---|---|
-| `disguise_blown` | 1 | `observer`: entity, `target`: entity, `x`: int (units), `y`: int (units), `tick`: int (sim tick) | senses.vision | none yet | Meter full while the target wore a valid disguise. |
-| `heard` | 1 | `observer`: entity, `x`: int (units), `y`: int (units), `level`: int (1..100 after distance and damping), `source`: string, `actor`: entity, `investigate`: bool (go and look at once), `tick`: int (sim tick) | senses.hearing | none yet | An observer heard a noise at x, y (the source, not where the player is now). |
+| `disguise_blown` | 1 | `observer`: entity, `target`: entity, `x`: int (units), `y`: int (units), `tick`: int (sim tick) | senses.vision | missions.basic | Meter full while the target wore a valid disguise. |
+| `disguise_suspected` | 1 | `observer`: entity, `target`: entity, `tick`: int (sim tick) | none yet | none yet | Planned: An observer's meter crossed suspicious on a disguised target (before disguise_blown). No producer yet. |
+| `heard` | 1 | `observer`: entity, `x`: int (units), `y`: int (units), `level`: int (1..100 after distance and damping), `source`: string, `actor`: entity, `investigate`: bool (go and look at once), `tick`: int (sim tick) | senses.hearing | npc.guards | An observer heard a noise at x, y (the source, not where the player is now). |
 | `lost_sight` | 1 | `observer`: entity, `target`: entity, `lastX`: int (units), `lastY`: int (units), `tick`: int (sim tick) | senses.vision | npc.guards | A seen target left sight; lastX, lastY is the last seen point. |
 | `notice` | 1 | `observer`: entity, `target`: entity, `x`: int (units), `y`: int (units), `tick`: int (sim tick) | senses.vision | npc.guards | Meter crossed into the suspicious stage; x, y is the target. |
 | `sight` | 1 | `observer`: entity, `target`: entity, `tick`: int (sim tick) | senses.vision | npc.guards | First tick an observer's meter fills after being empty. |
-| `spot` | 1 | `observer`: entity, `target`: entity, `x`: int (units), `y`: int (units), `tick`: int (sim tick) | senses.vision | npc.guards | Meter full on a spot-kind observer, target not disguised. |
+| `spot` | 1 | `observer`: entity, `target`: entity, `x`: int (units), `y`: int (units), `tick`: int (sim tick) | senses.vision | missions.basic, npc.guards, rules.facility | Meter full on a spot-kind observer, target not disguised. |
 | `witness` | 1 | `observer`: entity, `target`: entity, `x`: int (units), `y`: int (units), `tick`: int (sim tick) | senses.vision | npc.guards | Meter full on a civilian observer. |
 
 ## stimulus
 
 | Event | v | Payload | Producers | Consumers | Description |
 |---|---|---|---|---|---|
-| `noise` | 1 | `x`: int (units), `y`: int (units), `source`: string (footstep gait, subdue, kill, weapon id, ...), `level?`: int, `radius?`: int (units), `actor?`: entity, `floor?`: int (defaults to the actor's floor), `tick?`: int (sim tick) | senses.hearing | npc.guards, senses.hearing | A sound at a point. Any package may emit it; level and radius, when given, win over hearing.sources[source]. |
-| `stimulus` | 1 | `kind`: string (StimulusDef id: coin_land, printer_jam, phone_ring, lights_off, ...), `x`: int (units), `y`: int (units), `floor`: int, `soundRadius`: int (units, 0 = silent), `sightCue`: none / object / light / motion, `priority`: int (0..20, higher wins, equal = newest), `category`: ambient / distraction / tamper / hostile, `source`: entity (device or thrown item, 0 = none), `actor?`: entity (who caused it, 0 = the world), `resetAction?`: string (verb to put it back), `repeat?`: int (earlier firings of this kind at this source) | none yet | none yet | Something NPCs may notice by sound or sight and go to investigate; the shared shape for every distraction. |
+| `noise` | 1 | `x`: int (units), `y`: int (units), `source`: string (footstep gait, subdue, kill, weapon id, ...), `level?`: int, `radius?`: int (units), `actor?`: entity, `floor?`: int (defaults to the actor's floor), `tick?`: int (sim tick) | combat.basic, distractions.basic, senses.hearing | npc.guards, senses.hearing | A sound at a point. Any package may emit it; level and radius, when given, win over hearing.sources[source]. |
+| `stimulus` | 1 | `kind`: string (StimulusDef id: coin_land, printer_jam, phone_ring, lights_off, ...), `x`: int (units), `y`: int (units), `floor`: int, `soundRadius`: int (units, 0 = silent), `sightCue`: none / object / light / motion, `priority`: int (0..20, higher wins, equal = newest), `category`: ambient / distraction / tamper / hostile, `source`: entity (device or thrown item, 0 = none), `actor?`: entity (who caused it, 0 = the world), `resetAction?`: string (verb to put it back), `repeat?`: int (earlier firings of this kind by this actor) | distractions.basic | npc.guards | Something NPCs may notice by sound or sight and go to investigate; the shared shape for every distraction. |

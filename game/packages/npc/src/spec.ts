@@ -34,6 +34,9 @@ export interface BrainSpec {
   catchMinTicks: number;
   repathTicks: number;
   stuckTicks: number;
+  // Minimum ticks a guard stays back on its route after a fix before another door or light pulls it off again: the
+  // world applies a fix a tick later, so without it the guard saw its own door still open and flipped straight back.
+  fixDwellTicks: number;
   openDoors: boolean;
   doorWaitTicks: number;
   cautiousSpeed: number;
@@ -139,6 +142,7 @@ export const GUARD_SPEC: BrainSpec = {
   catchMinTicks: 12,
   repathTicks: 5,
   stuckTicks: 20,
+  fixDwellTicks: 20,
   openDoors: false,
   doorWaitTicks: 40,
   cautiousSpeed: 12,

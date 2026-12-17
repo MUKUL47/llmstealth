@@ -1,0 +1,76 @@
+import { allLevels, findLevel, levelStates, nextLevel } from "../catalog.js";
+import { h } from "../dom.js";
+import type { Ctx } from "../types.js";
+import { button, hint, hints } from "../widgets.js";
+
+function mark(): SVGSVGElement {
+  // A ledger page with an eye slot: the game's mark, drawn with the UI stroke style.
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 48 48");
+  svg.setAttribute("aria-hidden", "true");
+  svg.innerHTML =
+    '<rect x="8" y="5" width="32" height="38" rx="4" fill="none" stroke="#6cc3e0" stroke-width="2.5"/>' +
+    '<path d="M14 15h20M14 21h20M14 33h12" stroke="#a1adc2" stroke-width="2.2" stroke-linecap="round"/>' +
+    '<path d="M14 27c3-3.2 6-4.4 8.5-4.4S28 23.8 31 27c-3 3.2-6 4.4-8.5 4.4S17 30.2 14 27z" fill="#0b0e14" stroke="#6cc3e0" stroke-width="2"/>' +
+    '<circle cx="22.5" cy="27" r="2" fill="#6cc3e0"/>';
+  return svg;
+}
+
+export function titleScreen(ctx: Ctx): HTMLElement {
+  const { catalog, save } = ctx;
+  const cp = save.checkpoint;
+  const contLevel = cp ? findLevel(catalog, cp.levelId) : save.lastLevel ? findLevel(catalog, save.lastLevel) : null;
+  const next = nextLevel(catalog, save);
+  const states = levelStates(catalog, save);
+  const earned = states.reduce((a, s) => a + s.stars, 0);
+  const total = allLevels(catalog).filter((l) => l.playable).length * 3;
+  const canContinue = contLevel !== null && states.some((s) => s.level.id === contLevel.id && s.lock === "open");
+
+  const menu = h(
+    "nav",
+    { class: "menu", "aria-label": "Main menu" },
+    button({
+      label: "Continue",
+      sub: canContinue ? `${cp ? "From checkpoint · " : ""}${contLevel!.title}` : "No run yet",
+      ico: "play",
+      primary: canContinue,
+      disabled: !canContinue,
+      autofocus: canContinue,
+      key: "continue",
+      onClick: () => ctx.emit("continue", { levelId: contLevel!.id, checkpoint: cp?.levelId === contLevel!.id ? cp : null }),
+    }),
+    button({
+      label: canContinue ? "Play" : "New contract",
+      sub: next ? next.title : "Nothing to play yet",
+      ico: "forward",
+      primary: !canContinue,
+      disabled: !next,
+      autofocus: !canContinue,
+      key: "play",
+      onClick: () => next && ctx.emit("play", { levelId: next.id }),
+    }),
+    button({ label: "Level select", sub: `${earned} of ${total} stars`, ico: "map", key: "levels", onClick: () => ctx.go("levels") }),
+    button({ label: "Settings", ico: "gear", key: "settings", onClick: () => ctx.go("settings") }),
+    button({ label: "Credits", ico: "info", key: "credits", onClick: () => ctx.go("credits") }),
+  );
+
+  return h(
+    "section",
+    { class: "screen title", "aria-label": "Title" },
+    h(
+      "div",
+      {},
+      h(
+        "div",
+        { class: "brand" },
+        h("div", { class: "mark" }, mark(), h("span", { class: "ver" }, `v${ctx.version}`)),
+        h("h1", {}, "Ghost ", h("span", {}, "Ledger")),
+        h("p", {}, "Contracts in the dark. Read the room, keep your head down, leave nothing behind."),
+      ),
+      menu,
+      h("div", { style: "margin-top:24px" }, hints(hint("Enter", 0, "Select"), hint("↑↓", "D-pad", "Move"))),
+    ),
+    h("div", { class: "art" }),
+  );
+}

@@ -13,7 +13,8 @@
     "sim": "tsc -b && node packages/headless/dist/main.js",
     "dev": "pnpm --filter @llmstealth/web dev",
     "catalog": "tsc -b && node packages/headless/dist/catalog-main.js",
-    "events": "tsc -b && node scripts/events.mjs"
+    "events": "tsc -b && node scripts/events.mjs",
+    "soak": "tsc -b && node packages/bots/dist/main.js"
   },
   "devDependencies": {
     "@types/node": "^20.19.43",

@@ -34,6 +34,8 @@ export * from "./occupancy.js";
 export * from "./lookup.js";
 export * from "./collision.js";
 export * from "./mover.js";
+export * from "./segments.js";
+export * from "./ray.js";
 
 export const basePlugin: Plugin = {
   manifest: {

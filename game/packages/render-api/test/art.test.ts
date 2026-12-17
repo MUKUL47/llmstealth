@@ -8,12 +8,14 @@ describe("draw order", () => {
     expect(pack.order).toEqual(pack.tokens.draw.order);
     expect(pack.order[0]).toBe("bg");
     expect(pack.order.at(-1)).toBe("hud");
-    // The approved order: light sits over floors and props, under walls; characters over cones; labels over characters.
+    // The approved order: light sits over floors and props, under walls; characters over cones; room labels are painted
+    // on the floor, under walls and everything standing in the room (art pack, 2026-12-17).
     const at = (id: string) => pack.order.indexOf(id as never);
     expect(at("props.under")).toBeLessThan(at("light.multiply"));
     expect(at("light.screen")).toBeLessThan(at("blocks"));
     expect(at("cones")).toBeLessThan(at("characters"));
-    expect(at("characters")).toBeLessThan(at("labels"));
+    expect(at("labels")).toBeLessThan(at("blocks"));
+    expect(at("labels")).toBeLessThan(at("characters"));
   });
 
   it("accepts any permutation of the known layers", () => {

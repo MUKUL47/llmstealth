@@ -1,4 +1,6 @@
 import { STIMULUS_DECL, type EventDecl, type PluginEvents } from "@llmstealth/core";
+import { DISTRACTION_EVENT_DECLS } from "@llmstealth/distractions";
+import { DIRECTOR_EVENT_DECLS, PROPOSED_TRIGGER_DECLS } from "@llmstealth/director";
 import { ACTIONS_EVENTS, ACTIONS_PLUGINS } from "./actions.js";
 import { COMBAT_EVENTS } from "./combat.js";
 import { HOST_EVENTS, HOST_PRODUCERS } from "./host.js";
@@ -18,6 +20,10 @@ export const EVENT_DECLS: readonly EventDecl[] = [
   ...COMBAT_EVENTS,
   ...MISSIONS_EVENTS,
   ...HOST_EVENTS,
+  ...DISTRACTION_EVENT_DECLS,
+  ...DIRECTOR_EVENT_DECLS,
+  // Director triggers whose producers (npc, senses) do not emit them yet; listed so the director's listens resolve.
+  ...PROPOSED_TRIGGER_DECLS.map((d) => ({ ...d, description: `Planned: ${d.description} No producer yet.` })),
 ];
 
 export const PLUGIN_EVENT_OVERLAY: Readonly<Record<string, PluginEvents>> = {

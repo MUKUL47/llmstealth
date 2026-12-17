@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "level": "c1-l2",
+  "map": "../../maps/c1-l2.json",
+  "generator": "c1-l2-gen.mjs",
+  "about": "Design data for c1-l2 'Dead Hours' that the map and story files cannot hold yet: objective params, the fuse circuit, lures, throwable pickups, routes, the escape change and the purpose of every object.",
+  "layout": [
+    "30x18, one floor. A 2-wide ring corridor around an L-shaped server hall (racks in three rows) with a glass ops room in its corner.",
+    "Below the hall: a UPS room and a tape library, linked by an open door; the library has a door up into the hall.",
+    "West column: locker room, electrical room (fuse box), landing (spawn, main stair exit). East column: service stairs (marked exit), tech office, restroom."
+  ],
+  "objective": { "entity": "access-log", "zone": "server" },
+  "entry": "exit-main",
+  "exits": ["exit-service", "exit-main"],
+  "mission": {
+    "objectives": [
+      { "id": "take-log", "type": "steal", "params": { "item": "access-log", "zone": "server" } },
+      { "id": "escape", "type": "escape", "params": {}, "requires": ["take-log"], "note": "any exit; the service stairs are the marked one" }
+    ]
+  },
+  "guards": [
+    { "id": "guard-marrow", "character": "g-marrow", "role": "patroller (hall loop)", "route": "r-marrow", "cycleSeconds": 19, "reason": "check servers", "note": "loops the top aisle and the main aisle; pauses at the log facing the ops glass and at the east end facing back down the aisle. 19 s is under G-P1 (20-40): kept because soak lands on target" },
+    { "id": "guard-pike", "character": "g-pike", "role": "patroller (ring loop)", "route": "r-pike", "cycleSeconds": 30, "reason": "rounds", "note": "clockwise ring, pauses at the tech door and the electrical door" }
+  ],
+  "circuits": [
+    { "id": "server-wing", "members": ["lamp-server-1", "lamp-server-2", "lamp-server-3", "lamp-ops", "printer-ops"] }
+  ],
+  "fuseBoxes": [
+    { "id": "fuse-box", "asset": "fuse.box", "standIn": "fuse-box", "at": { "x": 0, "y": 8 }, "circuit": "server-wing", "interactable": ["cut", "restore"] }
+  ],
+  "devices": [
+    { "id": "printer-ops", "kind": "printer", "at": { "x": 23, "y": 2 }, "standIn": "printer-ops", "interactable": ["jam", "fix"], "circuit": "server-wing" },
+    { "id": "printer-tech", "kind": "printer", "at": { "x": 29, "y": 7 }, "standIn": "printer-tech", "interactable": ["jam", "fix"] }
+  ],
+  "pickups": [
+    { "id": "coins-lockers", "asset": "pickup.coin", "item": "coin", "count": 2, "kind": "gadget", "interactable": ["take"], "at": { "x": 4, "y": 5 } },
+    { "id": "cans-tech", "asset": "pickup.can", "item": "can", "count": 1, "kind": "gadget", "interactable": ["take"], "at": { "x": 26, "y": 10 } }
+  ],
+  "lures": [
+    { "source": "switch-server", "for": "guard-marrow", "opens": "door-tape-server", "hide": "cabinet-tape", "note": "lights off in the hall: Marrow walks to the switch inside the tape-library door" },
+    { "source": "printer-ops", "for": "guard-marrow", "opens": "door-tape-server", "hide": "cabinet-ops", "note": "jam it from the ops room, slip out by the glass; Marrow leaves the aisle for the ops room" },
+    { "source": "printer-tech", "for": "guard-pike", "opens": "door-server-e", "hide": "cabinet-tech", "note": "Pike stops at the tech door anyway; the jam holds him in the office" },
+    { "source": "switch-electrical", "for": "guard-pike", "opens": "door-server-w", "hide": "cabinet-electrical", "note": "dark electrical room on his west pause" },
+    { "source": "fuse-box", "for": "guard-pike", "opens": "door-server-w", "hide": "cabinet-electrical", "group": false, "note": "fuse cut darkens the server wing (sight 30%); the nearest calm guard walks to the box to restore it" }
+  ],
+  "keyHints": [],
+  "notes": {
+    "note-landing": "Floor plan: main stair (here), service stairs (north-east). Server hall power: electrical room, next door.",
+    "note-rota": "Night rota: Pike - ring rounds, stop at tech and electrical. Marrow - hall. Keep the ops printer fed.",
+    "note-ops": "Access log: end of rack row A, by the glass. Pulled nightly.",
+    "fuse-box": "Labelled 'Do not touch'. Naturally."
+  },
+  "routes": [
+    { "id": "route-quiet", "kind": "quiet", "to": "objective", "entry": "door-tape-server", "needs": [], "lures": [],
+      "about": "behind the walls: south corridor, UPS room, tape library, up into the hall's east end while Marrow faces west",
+      "waypoints": [{ "x": 3, "y": 13 }, { "x": 5, "y": 16 }, { "x": 7, "y": 16 }, { "x": 7, "y": 13 }, { "x": 8, "y": 13 }, { "x": 16, "y": 13 }, { "x": 19, "y": 12 }, { "x": 19, "y": 11 }, { "x": 19, "y": 10 }, { "x": 17, "y": 6 }, { "x": 17, "y": 4 }] },
+    { "id": "route-clever", "kind": "clever", "to": "objective", "entry": "door-server-w", "needs": [], "lures": ["fuse-box"],
+      "about": "cut the fuse by the stairs, the hall goes dark; in by the west door along the top aisle while a guard walks to the box",
+      "waypoints": [{ "x": 3, "y": 13 }, { "x": 3, "y": 11 }, { "x": 1, "y": 8 }, { "x": 5, "y": 8 }, { "x": 6, "y": 8 }, { "x": 7, "y": 8 }, { "x": 8, "y": 8 }, { "x": 9, "y": 8 }, { "x": 9, "y": 4 }, { "x": 17, "y": 4 }] },
+    { "id": "route-loud", "kind": "loud", "to": "objective", "entry": "door-server-e", "needs": [], "lures": [],
+      "about": "round the ring and straight in the open east door; crosses Pike's loop and Marrow's east pause",
+      "waypoints": [{ "x": 3, "y": 13 }, { "x": 5, "y": 16 }, { "x": 24, "y": 16 }, { "x": 24, "y": 8 }, { "x": 23, "y": 8 }, { "x": 17, "y": 6 }, { "x": 17, "y": 4 }] },
+    { "id": "escape-service", "kind": "escape", "to": "exit-service", "needs": [],
+      "waypoints": [{ "x": 17, "y": 4 }, { "x": 20, "y": 6 }, { "x": 20, "y": 5 }, { "x": 21, "y": 2 }, { "x": 21, "y": 1 }, { "x": 25, "y": 1 }, { "x": 26, "y": 1 }, { "x": 27, "y": 1 }] },
+    { "id": "escape-main", "kind": "escape", "to": "exit-main", "needs": [],
+      "waypoints": [{ "x": 17, "y": 4 }, { "x": 19, "y": 10 }, { "x": 19, "y": 11 }, { "x": 16, "y": 13 }, { "x": 8, "y": 13 }, { "x": 7, "y": 13 }, { "x": 7, "y": 16 }, { "x": 2, "y": 16 }] }
+  ],
+  "onObjective": {
+    "changes": [
+      { "kind": "guard_post", "guard": "guard-marrow", "at": { "x": 18, "y": 7 }, "face": 270, "seconds": 30, "note": "Marrow notices the empty slot and stands by row A for 30 s; the ops-room exit is the better way out" }
+    ]
+  },
+  "par": { "seconds": 180, "note": "chapter 1 target 2-4 min; ghost bot wins in about 115 s" },
+  "soak": { "runs": 40, "difficulty": "normal", "ghost": "80.0%", "normal": "47.5%", "reckless": "0.0%", "tool": "node tools/maps/c1-soak.mjs c1-l2 40" },
+  "purposeByAsset": {
+    "player.spawn": ["spawn"],
+    "stairs.basic": ["exit"],
+    "guard.basic": ["threat"],
+    "door.basic": ["route"],
+    "server.rack": ["block-sight", "cover"],
+    "desk.monitor": ["cover", "light"],
+    "table": ["cover"],
+    "sofa.basic": ["cover"],
+    "partition.panel": ["block-sight"],
+    "shelf.basic": ["block-sight"],
+    "crate.small": ["cover"],
+    "lamp.ceiling": ["light"],
+    "light.switch": ["light", "lure"],
+    "note.readable": ["info"],
+    "cabinet.hide": ["hide"],
+    "printer.basic": ["lure"],
+    "terminal.basic": ["light", "cover"],
+    "chair.basic": ["cosmetic"],
+    "plant.pot": ["cosmetic"],
+    "bin.waste": ["cosmetic"]
+  },
+  "purposeById": {
+    "player-start": ["spawn: out of both routes' cones for the first 10 s; the landing opens on the south corridor"],
+    "exit-main": ["exit: where you came in"],
+    "exit-service": ["exit: the marked one, through the ops room after the log"],
+    "guard-marrow": ["threat: calm veteran on the hall aisle, looks east then north into the ops glass"],
+    "guard-pike": ["threat: jumpy rookie on the ring, pauses at the tech door and the electrical door"],
+    "fuse-box": ["lure, light: cuts the server wing circuit (stand-in until fuse.box exists)"],
+    "access-log": ["objective"],
+    "printer-ops": ["lure: Marrow, from the ops room"],
+    "printer-tech": ["lure: Pike, at his tech-door pause"],
+    "switch-server": ["lure, light: the hall's own switch, 1 tile inside the west door"],
+    "switch-electrical": ["lure, light: Pike's west pause"],
+    "door-server-e": ["route: left open, the loud line"],
+    "door-ups-tape": ["route: left open, the quiet line behind the hall"],
+    "note-landing": ["info: names both exits and where the hall's power is"],
+    "note-rota": ["info: both guards' rhythm"],
+    "note-ops": ["info: where the log is"]
+  },
+  "engineNeeds": [
+    "fuse.box asset (fuse component, interactable cut/restore) so the map can place it; the test adds Fuse to the stand-in",
+    "per-entity circuit membership in map data (circuit.id override on lamps and devices), today added by the test",
+    "pickup.coin / pickup.can assets for the throwable pickups listed here",
+    "onObjective changes (guard_post) read by missions or npc",
+    "level loader that merges story levels/<id>.json with this file's mission.objectives"
+  ]
+}

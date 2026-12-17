@@ -18,20 +18,78 @@ importers:
         specifier: ^5.1.1
         version: 5.1.1(@types/node@20.19.43)(vite@8.3.8(@types/node@20.19.43))
 
-  apps/web:
+  apps/editor:
     dependencies:
-      '@llmstealth/client':
+      '@llmstealth/content-base':
         specifier: workspace:*
-        version: link:../../packages/client
-      '@llmstealth/plugins':
-        specifier: workspace:*
-        version: link:../../packages/plugins
+        version: link:../../packages/content-base
       '@llmstealth/render-canvas2d':
         specifier: workspace:*
         version: link:../../packages/render-canvas2d
       '@llmstealth/schema':
         specifier: workspace:*
         version: link:../../packages/schema
+    devDependencies:
+      vite:
+        specifier: 8.3.8
+        version: 8.3.8(@types/node@20.19.43)
+
+  apps/web:
+    dependencies:
+      '@llmstealth/actions':
+        specifier: workspace:*
+        version: link:../../packages/actions
+      '@llmstealth/audio':
+        specifier: workspace:*
+        version: link:../../packages/audio
+      '@llmstealth/client':
+        specifier: workspace:*
+        version: link:../../packages/client
+      '@llmstealth/combat':
+        specifier: workspace:*
+        version: link:../../packages/combat
+      '@llmstealth/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@llmstealth/director':
+        specifier: workspace:*
+        version: link:../../packages/director
+      '@llmstealth/distractions':
+        specifier: workspace:*
+        version: link:../../packages/distractions
+      '@llmstealth/gameplay-base':
+        specifier: workspace:*
+        version: link:../../packages/gameplay-base
+      '@llmstealth/headless':
+        specifier: workspace:*
+        version: link:../../packages/headless
+      '@llmstealth/input':
+        specifier: workspace:*
+        version: link:../../packages/input
+      '@llmstealth/missions':
+        specifier: workspace:*
+        version: link:../../packages/missions
+      '@llmstealth/plugins':
+        specifier: workspace:*
+        version: link:../../packages/plugins
+      '@llmstealth/render-api':
+        specifier: workspace:*
+        version: link:../../packages/render-api
+      '@llmstealth/render-canvas2d':
+        specifier: workspace:*
+        version: link:../../packages/render-canvas2d
+      '@llmstealth/schema':
+        specifier: workspace:*
+        version: link:../../packages/schema
+      '@llmstealth/senses':
+        specifier: workspace:*
+        version: link:../../packages/senses
+      '@llmstealth/shell':
+        specifier: workspace:*
+        version: link:../../packages/shell
+      '@llmstealth/world-rules':
+        specifier: workspace:*
+        version: link:../../packages/world-rules
     devDependencies:
       vite:
         specifier: 8.3.8
@@ -45,6 +103,12 @@ importers:
       '@llmstealth/gameplay-base':
         specifier: workspace:*
         version: link:../gameplay-base
+
+  packages/audio:
+    dependencies:
+      '@llmstealth/core':
+        specifier: workspace:*
+        version: link:../core
 
   packages/bots:
     dependencies:
@@ -96,6 +160,12 @@ importers:
 
   packages/core: {}
 
+  packages/director:
+    dependencies:
+      '@llmstealth/core':
+        specifier: workspace:*
+        version: link:../core
+
   packages/distractions:
     dependencies:
       '@llmstealth/actions':
@@ -119,15 +189,24 @@ importers:
       '@llmstealth/actions':
         specifier: workspace:*
         version: link:../actions
+      '@llmstealth/combat':
+        specifier: workspace:*
+        version: link:../combat
       '@llmstealth/content-base':
         specifier: workspace:*
         version: link:../content-base
       '@llmstealth/core':
         specifier: workspace:*
         version: link:../core
+      '@llmstealth/distractions':
+        specifier: workspace:*
+        version: link:../distractions
       '@llmstealth/gameplay-base':
         specifier: workspace:*
         version: link:../gameplay-base
+      '@llmstealth/missions':
+        specifier: workspace:*
+        version: link:../missions
       '@llmstealth/npc':
         specifier: workspace:*
         version: link:../npc
@@ -179,15 +258,27 @@ importers:
       '@llmstealth/actions':
         specifier: workspace:*
         version: link:../actions
+      '@llmstealth/combat':
+        specifier: workspace:*
+        version: link:../combat
       '@llmstealth/content-base':
         specifier: workspace:*
         version: link:../content-base
       '@llmstealth/core':
         specifier: workspace:*
         version: link:../core
+      '@llmstealth/director':
+        specifier: workspace:*
+        version: link:../director
+      '@llmstealth/distractions':
+        specifier: workspace:*
+        version: link:../distractions
       '@llmstealth/gameplay-base':
         specifier: workspace:*
         version: link:../gameplay-base
+      '@llmstealth/missions':
+        specifier: workspace:*
+        version: link:../missions
       '@llmstealth/npc':
         specifier: workspace:*
         version: link:../npc
@@ -226,6 +317,12 @@ importers:
       '@llmstealth/gameplay-base':
         specifier: workspace:*
         version: link:../gameplay-base
+
+  packages/shell:
+    devDependencies:
+      '@llmstealth/input':
+        specifier: workspace:*
+        version: link:../input
 
   packages/world-rules:
     dependencies:

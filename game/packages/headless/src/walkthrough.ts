@@ -36,3 +36,43 @@ export const HARBOUR4_WALKTHROUGH: readonly PlayStep[] = [
   { go: [21.5, 12.5] },
   { use: "exit-stair" },
 ];
+
+// The demo run on the play profile: in quietly, a crouch along the open plan, keycard, a coin that pulls the desk guard
+// south while the player slips to the corridor door, a wait for the corridor guard to walk off, the manager door closed
+// behind, the stub book, a wait in the dark office for the corridor guard to leave the door, fire-stair exit.
+export const HARBOUR4_DEMO_WALKTHROUGH: readonly PlayStep[] = [
+  { go: [3.5, 9.5] },
+  { go: [3.5, 8.5] },
+  { go: [3.5, 6.5] },
+  { go: [3.5, 4.5], mode: "crouch" },
+  { go: [8.5, 4.5], mode: "crouch" },
+  { go: [8.5, 1.5], mode: "crouch" },
+  { go: [8.4, 1.5], mode: "crouch" },
+  { use: "keycard-manager" },
+  { go: [8.5, 4.5], mode: "crouch" },
+  { throw: [13.0, 6.8] },
+  { go: [10.5, 4.5], mode: "crouch" },
+  { go: [10.5, 8.5], mode: "crouch" },
+  { wait: 80, mode: "crouch" },
+  { go: [10.5, 10.5] },
+  { go: [16.5, 10.5] },
+  { go: [16.5, 6.6] },
+  { use: "door-manager", verb: "open" },
+  { go: [16.5, 5.0] },
+  { use: "door-manager", verb: "close" },
+  { go: [16.5, 4.5] },
+  // The book lies on the far side of a desk; stand against the desk to reach it.
+  { go: [19.62, 4.5] },
+  { go: [19.62, 2.5] },
+  { use: "stub-book" },
+  { go: [19.5, 4.5] },
+  { go: [16.5, 4.5] },
+  { go: [16.5, 5.0] },
+  { wait: 180, mode: "crouch" },
+  { use: "door-manager", verb: "open" },
+  { go: [16.5, 7.5] },
+  { go: [17.5, 7.5] },
+  { go: [17.5, 12.5] },
+  { go: [21.5, 12.5] },
+  { use: "exit-stair" },
+];

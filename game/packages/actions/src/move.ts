@@ -3,6 +3,7 @@ import { INTENT_MAX } from "@llmstealth/gameplay-base";
 import type { Action } from "./action.js";
 import type { ActionsConfig } from "./config.js";
 import { MOVE_MODES, Stance, type MoveMode } from "./state.js";
+import { applyFacing } from "./face.js";
 
 export const MOVE_ACTION = "move";
 
@@ -62,8 +63,10 @@ export function moveAction(config: ActionsConfig): Action<MoveArgs> {
       const mover = ctx.world.get(actor, Mover);
       if (!mover) return "failed";
       if (slot.ix === 0 && slot.iy === 0) return "done";
-      slot.fx = slot.ix;
-      slot.fy = slot.iy;
+      if (!applyFacing(ctx.world, actor, slot)) {
+        slot.fx = slot.ix;
+        slot.fy = slot.iy;
+      }
       apply(mover, slot);
       return "running";
     },

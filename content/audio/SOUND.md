@@ -1,6 +1,6 @@
 # Sound plan: prologue, harbour-4 (v1)
 
-This file covers the sound of the first mission ("Carbon Copy", map `game/maps/harbour-4.json`). It is built later as a listener layer (C13). The listener only reads bus events and world state and never changes the sim. Everything is synthesized in Web Audio (oscillators, noise buffers, biquad filters, gain envelopes, delay lines). There are no samples, downloads or licences.
+This file covers the sound of the first mission ("Carbon Copy", map `game/maps/harbour-4.json`). The listener layer is `game/packages/audio` (`@llmstealth/audio`, see "Engine" at the end). The listener only reads bus events and world state and never changes the sim. Everything is synthesized in Web Audio (oscillators, noise buffers, biquad filters, gain envelopes, delay lines). There are no samples, downloads or licences.
 
 - `sounds.json`: all the data (buses, mix rules, tension map, footsteps, room echo, event map, recipes, ambience loops, music).
 - `preview.html`: a listening page with one button per recipe, an ambience toggle with a listener position, a cabinet (hidden) mix, footsteps by gait and surface, music with a tension slider, and a "guard turns" stage ramp. Open it straight from disk, or serve the folder. `node embed.mjs` copies `sounds.json` into the page after edits.
@@ -126,3 +126,38 @@ Bus levels in dB: ambience -14, music -16, foley -6, sfx -6, stinger -10, ui -10
 Spatial values for positional sounds:
 - Reference distance 1.5 tiles, inverse rolloff, silent past 14 tiles, full pan at 8 tiles off-centre.
 - A source in another zone with no open door between is lowpassed to 800 Hz and played 8 dB quieter.
+
+## Engine: `@llmstealth/audio`
+
+`createAudio(bus, sounds, listener)` subscribes to every bus event (`on("*")`), plays sound through Web Audio and never emits or writes anything, so it has no effect on the sim or its hash. The listener is read-only: `player()` position in units, plus optional `playerId`, `positionOf(entity)`, `zoneKindAt(p)`, `zoneIdAt(p)`, `occluded(p)`, `assetOf(entity)`, `isOn(name)`. It returns `{ settings({master, music, sfx, muted}), dispose(), director }`. The tab going hidden suspends the context; the first key or click unlocks it.
+
+### Event table (`events`)
+
+Each bus event name maps to a list of rules; the first rule whose `when` matches wins, so specific cases come before the fallback.
+
+| Field | Meaning |
+|---|---|
+| `when` | Payload field equals a value, or is one of a list. `<field>Asset` compares the asset id of the entity in that field. |
+| `who` | `player` or `other`, by payload `actor` / `npc` / `observer`. Skipped when the listener gives no player id. |
+| `play` | Sound id to play once. |
+| `at` | Payload field with the entity to place the sound at, `xy` for payload x,y, `none` for a flat cue. Without it, payload x,y is used when present. |
+| `volume`, `cooldown`, `maxVoices`, `priority` | Override the sound's own values. Category priority: foley 3, sfx 5, bark 6, ui 7, stinger 8. |
+| `stage` | Detection stage: feeds music tension (`tension.byStage`, held `holdSec`) and the stinger rules. |
+| `footstep` | The sound is a gait recipe: the surface comes from `footsteps.surfaceByKind[zone kind]`. |
+| `loop` + `key` | Start a loop sound once per key (`key` names a payload field, so `device` keys per device; else it is literal). |
+| `stop` | Stop the loop with that key. |
+| `mix`, `music` | `hidden.on/off`; `caught` pins tension at 1, `stop/won/failed` stop the music. |
+
+Positional cues: inverse falloff from `rules.spatial.refTiles`, tapering to silence at `maxTiles`; pan by horizontal offset over `panWidthTiles`. A payload `muffled: true`, or the listener's `occluded(p)`, applies the occlusion lowpass and gain. Stingers and UI keep full gain and only pan. Voices: `rules.voices.max` in total; a full sound steals its own oldest voice, a full mix steals the lowest priority voice only for a higher-priority newcomer.
+
+Loop sounds: `loop.every` replays the one-shot layers on a jittered interval (phone, printer, alarm clock, siren); `voices` are continuous ambience-style voices (radio, TV, coffee machine).
+
+Music tension = the highest held stage, or `tension.alarm[level]` from `alarm_level`, or 1 after caught; it rises at `riseRate` and falls at `fallRate` per second.
+
+### Mapped events
+
+Footsteps (`noise` source `footstep.<gait>`), doors (open, close, locked, portal locked, unlocked, refused), pickups, NPC pocketing a throwable, light switch, fuse box cut and restore, dead switch, device armed, device loops (printer, phone, radio, alarm clock, TV, coffee machine) from `device_started` to `device_stopped`, throw and land (coin, can, bottle smash), hide and leave, terminal read, code learned, exit, takedown subdue and kill, body lift, drop and stow, shot (hit or miss), wake-up groan, guard barks on `state` (curious, investigate, search, chase or detain, civilian flee), the detection stingers, body found, camera call, radio call, caught, alarm up, siren loop and stand-down, lockdown slam and release, objective done, mission won and failed.
+
+Ducks (`rules.duck`): spot and caught duck the ambience; caught, lockdown and the stub book duck the music; an alert or lockdown ducks the ambience 6 dB as the siren comes in.
+
+Not covered yet: guard footsteps (the sim emits footstep noise for the player only), the alerting stinger (no `~stage` producer), `zone_entered` and `read` (no producer).

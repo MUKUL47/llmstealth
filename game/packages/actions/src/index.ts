@@ -3,12 +3,14 @@ import { ActionRegistry, runActions } from "./action.js";
 import { mergeConfig, type ActionsConfig, type DeepPartial } from "./config.js";
 import { interactAction, refreshPrompt } from "./interact.js";
 import { moveAction } from "./move.js";
+import { Facing, faceAction } from "./face.js";
 import { ActorAction, Stance } from "./state.js";
 
 export * from "./action.js";
 export * from "./config.js";
 export * from "./interact.js";
 export * from "./move.js";
+export * from "./face.js";
 export * from "./state.js";
 
 const isTicks = (n: unknown, min: number) => typeof n === "number" && Number.isInteger(n) && n >= min;
@@ -37,17 +39,19 @@ export function createActionsPlugin(over?: DeepPartial<ActionsConfig>): ActionsP
   const registry = new ActionRegistry();
   registry.register(moveAction(config));
   registry.register(interactAction(config));
+  registry.register(faceAction());
   const plugin: Plugin = {
     manifest: {
       id: "base.actions",
       version: "0.1.0",
       kind: "gameplay",
       requires: { "base.core": "^0.1.0", "base.mover": "^0.1.0", "base.objects": "^0.1.0", "base.solid": "^0.1.0" },
-      provides: { components: [ActorAction.id, Stance.id], systems: ["actions.run", "actions.prompt"], actions: registry.ids() },
+      provides: { components: [ActorAction.id, Stance.id, Facing.id], systems: ["actions.run", "actions.prompt"], actions: registry.ids() },
     },
     install(ctx) {
       ctx.registerComponent(ActorAction as ComponentType<unknown>);
       ctx.registerComponent(Stance as ComponentType<unknown>);
+      ctx.registerComponent(Facing as ComponentType<unknown>);
       ctx.registerSystem({ id: "actions.run", phase: "action", run: (tick) => runActions(tick, registry) });
       // After movement and world rules, so the prompt matches what the player sees at the end of the tick.
       ctx.registerSystem({

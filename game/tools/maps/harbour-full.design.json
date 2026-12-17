@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "map": "../../maps/harbour-full.json",
+  "about": "Level-design data for harbour-full that the map schema cannot hold yet: lure devices, circuits, fuse boxes, throwable pickups, player routes and the escape change. Devices without standIn and all fuse boxes and pickups become map entities once their assets exist (device.*, fuse.box, pickup.coin/can).",
+  "objective": {"entity": "exec-file", "zone": "exec"},
+  "entry": "exit-west",
+  "exits": ["exit-west", "exit-stair"],
+  "circuits": [
+    {"id": "north-wing", "members": ["lamp-2", "lamp-3", "lamp-4", "lamp-5", "lamp-6", "lamp-7", "lamp-8", "lamp-9", "door-exec", "printer-meeting-1", "coffee-north"], "readerFails": "locked"},
+    {"id": "open-plan", "members": ["lamp-20", "lamp-21", "lamp-22", "lamp-23", "lamp-24", "printer-open-n", "printer-open-s", "phone-open-plan"]},
+    {"id": "south-wing", "members": ["lamp-36", "lamp-37", "lamp-38", "lamp-39", "lamp-40", "lamp-41", "lamp-42", "lamp-43", "printer-copy-w", "printer-copy-e", "coffee-kitchen", "phone-security"]}
+  ],
+  "fuseBoxes": [
+    {"id": "fuse-north", "asset": "fuse.box", "at": {"x": 47, "y": 16}, "circuit": "north-wing", "interactable": ["cut", "restore"]},
+    {"id": "fuse-open-plan", "asset": "fuse.box", "at": {"x": 25, "y": 22}, "circuit": "open-plan", "interactable": ["cut", "restore"]},
+    {"id": "fuse-south", "asset": "fuse.box", "at": {"x": 25, "y": 23}, "circuit": "south-wing", "interactable": ["cut", "restore"]}
+  ],
+  "devices": [
+    {"id": "printer-meeting-1", "kind": "printer", "at": {"x": 24, "y": 0}, "standIn": "printer-meeting-1", "interactable": ["jam", "fix"], "circuit": "north-wing"},
+    {"id": "printer-open-n", "kind": "printer", "at": {"x": 24, "y": 12}, "standIn": "printer-open-n", "interactable": ["jam", "fix"], "circuit": "open-plan"},
+    {"id": "printer-open-s", "kind": "printer", "at": {"x": 14, "y": 19}, "standIn": "printer-open-s", "interactable": ["jam", "fix"], "circuit": "open-plan"},
+    {"id": "printer-copy-w", "kind": "printer", "at": {"x": 34, "y": 22}, "standIn": "printer-copy-w", "interactable": ["jam", "fix"], "circuit": "south-wing"},
+    {"id": "printer-copy-e", "kind": "printer", "at": {"x": 38, "y": 22}, "standIn": "printer-copy-e", "interactable": ["jam", "fix"], "circuit": "south-wing"},
+    {"id": "coffee-north", "kind": "coffee_machine", "asset": "device.coffee_machine", "at": {"x": 7, "y": 10}, "interactable": ["brew", "switch_off"], "circuit": "north-wing"},
+    {"id": "coffee-kitchen", "kind": "coffee_machine", "asset": "device.coffee_machine", "at": {"x": 14, "y": 31}, "interactable": ["brew", "switch_off"], "circuit": "south-wing"},
+    {"id": "radio-restroom", "kind": "radio", "asset": "device.radio", "at": {"x": 8, "y": 24}, "interactable": ["tune", "switch_off"]},
+    {"id": "radio-stair-east", "kind": "radio", "asset": "device.radio", "at": {"x": 42, "y": 8}, "interactable": ["tune", "switch_off"]},
+    {"id": "radio-server", "kind": "radio", "asset": "device.radio", "at": {"x": 47, "y": 18}, "interactable": ["tune", "switch_off"]},
+    {"id": "phone-open-plan", "kind": "phone", "asset": "device.phone", "at": {"x": 31, "y": 15}, "interactable": ["ring", "answer"], "circuit": "open-plan"},
+    {"id": "phone-security", "kind": "phone", "asset": "device.phone", "at": {"x": 46, "y": 28}, "interactable": ["ring", "answer"], "circuit": "south-wing"}
+  ],
+  "pickups": [
+    {"id": "coins-lobby", "asset": "pickup.coin", "item": "coin", "count": 3, "kind": "gadget", "interactable": ["take"], "at": {"x": 6, "y": 15}},
+    {"id": "coins-meeting-1", "asset": "pickup.coin", "item": "coin", "count": 2, "kind": "gadget", "interactable": ["take"], "at": {"x": 26, "y": 4}},
+    {"id": "coins-open-plan", "asset": "pickup.coin", "item": "coin", "count": 2, "kind": "gadget", "interactable": ["take"], "at": {"x": 20, "y": 14}},
+    {"id": "cans-kitchen", "asset": "pickup.can", "item": "can", "count": 2, "kind": "gadget", "interactable": ["take"], "at": {"x": 15, "y": 25}},
+    {"id": "cans-copy", "asset": "pickup.can", "item": "can", "count": 2, "kind": "gadget", "interactable": ["take"], "at": {"x": 36, "y": 29}},
+    {"id": "coins-stair-east", "asset": "pickup.coin", "item": "coin", "count": 2, "kind": "gadget", "interactable": ["take"], "at": {"x": 46, "y": 9}}
+  ],
+  "lures": [
+    {"source": "coffee-north", "for": "guard-exec-post", "opens": "door-exec", "hide": "cabinet-lobby"},
+    {"source": "radio-stair-east", "for": "guard-north", "opens": "door-stair-east", "hide": "cabinet-stair-east"},
+    {"source": "switch-server", "for": "guard-server-post", "opens": "door-server", "hide": "cabinet-stair-east"},
+    {"source": "radio-server", "for": "guard-server-post", "opens": "door-server", "hide": "cabinet-server-e"},
+    {"source": "radio-restroom", "for": "guard-south", "opens": "door-restroom-b", "hide": "cabinet-restroom-hall"},
+    {"source": "switch-security", "for": "guard-south", "opens": "door-security", "hide": "cabinet-security"},
+    {"source": "switch-copy", "for": "guard-ring", "opens": "door-copy", "hide": "cabinet-copy"},
+    {"source": "phone-open-plan", "for": "guard-office", "opens": "door-open-plan-e", "hide": "cabinet-open-plan"},
+    {"source": "coffee-kitchen", "for": "guard-kitchen", "opens": "door-kitchen-storage", "hide": "cabinet-pantry"}
+  ],
+  "keyHints": [
+    {"key": "key.exec", "notes": ["note-exec-hint", "note-keycard"], "text": {"note-exec-hint": "Reception: Mara in the kitchen still has the exec office spare card. Get it back from her.", "note-keycard": "Exec office spare. Mara, give this back to reception. Again."}},
+    {"key": "key.server", "notes": ["note-server-hint"], "text": {"note-server-hint": "Server room card lives with the duty captain in Security. Ask, don't borrow."}}
+  ],
+  "routes": [
+    {"id": "route-quiet", "kind": "quiet", "to": "objective", "entry": "door-exec-side", "needs": [], "lures": [], "waypoints": [{"x": 3, "y": 7}, {"x": 3, "y": 9}, {"x": 3, "y": 11}, {"x": 5, "y": 11}, {"x": 5, "y": 13}, {"x": 9, "y": 16}, {"x": 11, "y": 16}, {"x": 11, "y": 15}, {"x": 13, "y": 15}, {"x": 29, "y": 13}, {"x": 30, "y": 13}, {"x": 30, "y": 11}, {"x": 27, "y": 11}, {"x": 27, "y": 9}, {"x": 24, "y": 5}, {"x": 22, "y": 5}, {"x": 16, "y": 4}, {"x": 15, "y": 4}, {"x": 9, "y": 2}]},
+    {"id": "route-clever", "kind": "clever", "to": "objective", "entry": "door-exec", "needs": ["key.exec"], "lures": ["coffee-north"], "waypoints": [{"x": 3, "y": 7}, {"x": 3, "y": 11}, {"x": 5, "y": 11}, {"x": 5, "y": 13}, {"x": 4, "y": 19}, {"x": 4, "y": 21}, {"x": 13, "y": 21}, {"x": 13, "y": 23}, {"x": 13, "y": 25}, {"x": 13, "y": 23}, {"x": 13, "y": 21}, {"x": 11, "y": 21}, {"x": 11, "y": 11}, {"x": 10, "y": 10}, {"x": 10, "y": 9}, {"x": 9, "y": 2}]},
+    {"id": "route-loud", "kind": "loud", "to": "objective", "entry": "door-exec-side", "needs": [], "lures": [], "waypoints": [{"x": 3, "y": 7}, {"x": 3, "y": 11}, {"x": 19, "y": 11}, {"x": 19, "y": 9}, {"x": 16, "y": 4}, {"x": 15, "y": 4}, {"x": 9, "y": 2}]},
+    {"id": "escape-west", "kind": "escape", "to": "exit-west", "needs": [], "lures": ["coffee-north"], "waypoints": [{"x": 9, "y": 2}, {"x": 15, "y": 4}, {"x": 16, "y": 4}, {"x": 19, "y": 9}, {"x": 19, "y": 11}, {"x": 3, "y": 11}, {"x": 3, "y": 9}, {"x": 3, "y": 2}]},
+    {"id": "escape-east", "kind": "escape", "to": "exit-stair", "needs": [], "lures": [], "waypoints": [{"x": 9, "y": 2}, {"x": 15, "y": 4}, {"x": 16, "y": 4}, {"x": 22, "y": 5}, {"x": 24, "y": 5}, {"x": 27, "y": 9}, {"x": 27, "y": 11}, {"x": 43, "y": 11}, {"x": 43, "y": 9}, {"x": 45, "y": 4}]}
+  ],
+  "onObjective": {
+    "trigger": {"event": "pickup", "entity": "exec-file"},
+    "changes": [
+      {"kind": "guard_post", "guard": "guard-exec-post", "at": {"x": 2, "y": 11}, "face": 0, "reason": "watch the west stair"},
+      {"kind": "lights_on", "group": "exec"}
+    ]
+  }
+}

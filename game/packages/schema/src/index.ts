@@ -3,6 +3,7 @@ export * from "./validate.js";
 export * from "./entities.js";
 export * from "./zones.js";
 export * from "./edges.js";
+export * from "./segments.js";
 export * from "./routes.js";
 export * from "./connectors.js";
 export * from "./params.js";

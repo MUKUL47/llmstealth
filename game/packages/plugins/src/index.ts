@@ -1,43 +1,105 @@
-import { byId, type Plugin } from "@llmstealth/core";
+import { byId, type Plugin, type PluginManifest } from "@llmstealth/core";
 import { actorsPlugin, basePlugin, furniturePlugin, lookupPlugin, moverPlugin, objectsPlugin, solidPlugin } from "@llmstealth/gameplay-base";
 import { contentBasePlugin } from "@llmstealth/content-base";
-import { createActionsPlugin } from "@llmstealth/actions";
-import { worldRulesPlugin } from "@llmstealth/world-rules";
-import { createSensesPlugin, type DetectionConfig } from "@llmstealth/senses";
+import { createActionsPlugin, type ActionsConfig, type DeepPartial } from "@llmstealth/actions";
+import { facilityPlugin, worldRulesPlugin } from "@llmstealth/world-rules";
+import { createCombatPlugin } from "@llmstealth/combat";
+import { createDistractionsPlugin } from "@llmstealth/distractions";
+import { MISSIONS_MANIFEST, createMissionsPlugin, type MissionOptions, type MissionsController } from "@llmstealth/missions";
+import { createHearingPlugin, createSensesPlugin, type DetectionConfig } from "@llmstealth/senses";
 import { npcPlugin } from "@llmstealth/npc";
 import { renderEventsDoc } from "./events.js";
+import { zonesPlugin } from "./zones.js";
+
+export * from "./zones.js";
 
 // Design data a host reads from content/design and hands in; this package never touches files, so Node and the
 // browser load it their own way.
 export interface HostData {
   detection?: DetectionConfig;
+  // Per-verb interact ticks and speeds; the actions plugin and every plugin that adds verbs to it share one registry.
+  actions?: DeepPartial<ActionsConfig>;
+  // The mission the session plays. Who the player is and entity names and zones are bound per world with
+  // bindMission, since they exist only once the map is spawned.
+  mission?: { raw: unknown; options: Omit<MissionOptions, "isPlayer" | "nameOf" | "zoneOf"> };
+}
+
+export type MissionBinding = Pick<MissionOptions, "isPlayer" | "nameOf" | "zoneOf">;
+
+const missionControllers = new WeakMap<Plugin, MissionsController>();
+const missionBindings = new WeakMap<Plugin, { current: MissionBinding }>();
+
+// Points the missions plugin of a built profile at a spawned world. A host that never binds gets a run that counts
+// every actor as the player and cannot match escape or interact targets.
+export function bindMission(plugins: readonly Plugin[], binding: MissionBinding): boolean {
+  for (const p of plugins) {
+    const slot = missionBindings.get(p);
+    if (slot) {
+      slot.current = binding;
+      return true;
+    }
+  }
+  return false;
+}
+
+// The results card and the restart path need the controller of the missions plugin a profile built.
+export function missionControllerOf(plugins: readonly Plugin[]): MissionsController | undefined {
+  for (const p of plugins) {
+    const c = missionControllers.get(p);
+    if (c) return c;
+  }
+  return undefined;
 }
 
 // Plugins built from host data. Without the data the id is still known, so a profile naming it fails with a clear
 // "needs" error instead of "unknown plugin".
 const DATA_PLUGINS: Readonly<Record<string, { needs: keyof HostData; build: (d: HostData) => Plugin | undefined }>> = {
   "senses.vision": { needs: "detection", build: (d) => (d.detection ? createSensesPlugin(d.detection) : undefined) },
+  "senses.hearing": { needs: "detection", build: (d) => (d.detection ? createHearingPlugin(d.detection) : undefined) },
+  "missions.basic": {
+    needs: "mission",
+    build: (d) => {
+      if (!d.mission) return undefined;
+      const slot: { current: MissionBinding } = { current: {} };
+      const m = createMissionsPlugin(d.mission.raw, {
+        ...d.mission.options,
+        isPlayer: (e) => slot.current.isPlayer?.(e) ?? true,
+        nameOf: (e) => slot.current.nameOf?.(e),
+        zoneOf: (e) => slot.current.zoneOf?.(e),
+      });
+      missionControllers.set(m.plugin, m.controller);
+      missionBindings.set(m.plugin, slot);
+      return m.plugin;
+    },
+  },
 };
 
-const STATIC_PLUGINS: readonly Plugin[] = [
-    basePlugin,
-    furniturePlugin,
-    solidPlugin,
-    actorsPlugin,
-    objectsPlugin,
-    contentBasePlugin,
-    lookupPlugin,
-    moverPlugin,
-    // Default tuning; a host that wants other speeds or extra verbs builds its own with createActionsPlugin.
-    createActionsPlugin().plugin,
-    worldRulesPlugin,
-    npcPlugin,
+const PLAIN_PLUGINS: readonly Plugin[] = [
+  basePlugin,
+  furniturePlugin,
+  solidPlugin,
+  actorsPlugin,
+  objectsPlugin,
+  contentBasePlugin,
+  lookupPlugin,
+  moverPlugin,
+  worldRulesPlugin,
+  facilityPlugin,
+  zonesPlugin,
+  npcPlugin,
 ];
+
+// Combat and distractions register their verbs into the actions registry when built, so the three are built together,
+// fresh per call: two sessions never share a registry.
+function actionPlugins(data: HostData): Plugin[] {
+  const actions = createActionsPlugin(data.actions);
+  return [actions.plugin, createCombatPlugin(actions.registry).plugin, createDistractionsPlugin(actions.registry).plugin];
+}
 
 // The one place that knows which plugin objects exist. Plugin packages never import each other; the install list
 // (config/plugins.json) names ids and this table turns them into code, for Node and the browser alike.
 export function knownPlugins(data: HostData = {}): Record<string, Plugin> {
-  const out: Record<string, Plugin> = Object.fromEntries(STATIC_PLUGINS.map((p) => [p.manifest.id, p]));
+  const out: Record<string, Plugin> = Object.fromEntries([...PLAIN_PLUGINS, ...actionPlugins(data)].map((p) => [p.manifest.id, p]));
   for (const [id, f] of Object.entries(DATA_PLUGINS)) {
     const p = f.build(data);
     if (p) out[id] = p;
@@ -48,7 +110,7 @@ export function knownPlugins(data: HostData = {}): Record<string, Plugin> {
 // Only the plugins that need no host data.
 export const KNOWN_PLUGINS: Readonly<Record<string, Plugin>> = knownPlugins();
 
-export const KNOWN_PLUGIN_IDS: readonly string[] = [...STATIC_PLUGINS.map((p) => p.manifest.id), ...Object.keys(DATA_PLUGINS)].sort(byId);
+export const KNOWN_PLUGIN_IDS: readonly string[] = [...Object.keys(KNOWN_PLUGINS), ...Object.keys(DATA_PLUGINS)].sort(byId);
 
 export interface InstallConfig {
   profiles: Readonly<Record<string, readonly string[]>>;
@@ -107,7 +169,13 @@ export function profileFromJson(rawJson: string, name: string = DEFAULT_PROFILE,
 
 export { EVENT_DECLS, PLUGIN_EVENT_OVERLAY, attachEventChecks, buildEventCatalog, checkPluginEvents, pluginEvents, renderEventsDoc, type EventCheckMode, type EventChecks } from "./events.js";
 
+// Missions needs mission data to build; only its manifest is listed when the host gave none, so the events doc still
+// shows it as a producer and consumer.
+function unlistedManifests(data: HostData): PluginManifest[] {
+  return data.mission ? [] : [MISSIONS_MANIFEST];
+}
+
 // Every plugin this package can build, data plugins included, so the doc lists them too.
 export function renderKnownEventsDoc(data: HostData = {}): string {
-  return renderEventsDoc(Object.values(knownPlugins(data)).map((p) => p.manifest));
+  return renderEventsDoc([...Object.values(knownPlugins(data)).map((p) => p.manifest), ...unlistedManifests(data)]);
 }

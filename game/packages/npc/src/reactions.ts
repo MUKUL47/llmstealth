@@ -122,6 +122,7 @@ export function perceive(c: Ctx, e: EntityId, b: Brain, t: Transform, heading: n
     bodyFound(c, e, b, body, at.x, at.y);
   }
   if (b.state !== "patrol" && b.state !== "return") return;
+  if (b.state === "return" && c.tick - b.since < spec.fixDwellTicks) return;
   const near = (x: number, y: number) => sq(x - eye.x) + sq(y - eye.y) <= sq(r.noticeUnits) && clearLine(occ, t.floor, eye.x, eye.y, x, y);
   for (const d of world.query(NpcMark as ComponentType<unknown>, Solid as ComponentType<unknown>, Transform as ComponentType<unknown>)) {
     const m = world.get(d, NpcMark)!;

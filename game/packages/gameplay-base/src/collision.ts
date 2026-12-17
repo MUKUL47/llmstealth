@@ -1,4 +1,5 @@
 import { UNITS_PER_TILE, clamp, distSq, floorDiv, isqrt, truncDiv, type Units } from "@llmstealth/core";
+import { circleHitsSeg, segContact, type Seg } from "./segments.js";
 
 export type TileBlocked = (tx: number, ty: number) => boolean;
 
@@ -22,11 +23,14 @@ export interface Disc {
 export interface BoxQuery {
   boxes(x0: Units, y0: Units, x1: Units, y1: Units): Box[];
   discs?(x0: Units, y0: Units, x1: Units, y1: Units): Disc[];
+  // Angled walls (map segments) whose capsule may touch the rect.
+  segs?(x0: Units, y0: Units, x1: Units, y1: Units): Seg[];
 }
 
 interface Shapes {
   boxes: Box[];
   discs: Disc[];
+  segs: Seg[];
 }
 
 export type Blockers = TileBlocked | BoxQuery;
@@ -83,11 +87,12 @@ export function circleHitsDisc(cx: Units, cy: Units, r: Units, d: Disc): boolean
 function hitsAny(cx: Units, cy: Units, r: Units, shapes: Shapes): boolean {
   for (const b of shapes.boxes) if (circleHitsBox(cx, cy, r, b)) return true;
   for (const d of shapes.discs) if (circleHitsDisc(cx, cy, r, d)) return true;
+  for (const s of shapes.segs) if (circleHitsSeg(cx, cy, r, s)) return true;
   return false;
 }
 
 function query(q: BoxQuery, x0: Units, y0: Units, x1: Units, y1: Units): Shapes {
-  return { boxes: q.boxes(x0, y0, x1, y1), discs: q.discs ? q.discs(x0, y0, x1, y1) : [] };
+  return { boxes: q.boxes(x0, y0, x1, y1), discs: q.discs ? q.discs(x0, y0, x1, y1) : [], segs: q.segs ? q.segs(x0, y0, x1, y1) : [] };
 }
 
 export function circleBlocked(cx: Units, cy: Units, r: Units, blockers: Blockers): boolean {
@@ -175,8 +180,10 @@ function axisMoves(x: Units, y: Units, dx: Units, dy: Units, r: Units, shapes: S
 // case: a corner buried in another box is never nearer than that box's own side. Ties keep the first box in query order.
 // A disc is round everywhere, so it always counts as a corner, even hit dead on along an axis: two characters meeting
 // head-on then step aside by the fixed rule below instead of standing nose to nose.
-function cornerNormal(cx: Units, cy: Units, r: Units, shapes: Shapes): { nx: number; ny: number } | undefined {
-  let best: { nx: number; ny: number; d: number; round: boolean } | undefined;
+// An angled wall's flat side also counts (its normal has both components), marked `flat` so a push straight into it
+// stops instead of picking a side; its round ends count like a disc.
+function cornerNormal(cx: Units, cy: Units, r: Units, shapes: Shapes): { nx: number; ny: number; flat?: boolean } | undefined {
+  let best: { nx: number; ny: number; d: number; round: boolean; flat?: boolean } | undefined;
   const reach = r + 1;
   for (const b of shapes.boxes) {
     const px = clamp(cx, b.x0, b.x1);
@@ -194,6 +201,11 @@ function cornerNormal(cx: Units, cy: Units, r: Units, shapes: Shapes): { nx: num
     const d = gap * gap;
     if (best && d >= best.d) continue;
     best = { nx: cx - c.x, ny: cy - c.y, d, round: true };
+  }
+  for (const s of shapes.segs) {
+    const c = segContact(cx, cy, s);
+    if (!c || c.d > reach * reach || (best && c.d >= best.d)) continue;
+    best = c.end ? { nx: c.nx, ny: c.ny, d: c.d, round: true } : { nx: c.nx, ny: c.ny, d: c.d, round: false, flat: true };
   }
   // A flat-side contact has a zero component along one axis.
   return best && (best.round || (best.nx !== 0 && best.ny !== 0)) ? best : undefined;
@@ -220,6 +232,7 @@ export function moveCircle(x: Units, y: Units, dx: Units, dy: Units, r: Units, b
     let tx = rx - truncDiv(n.nx * dot, nn);
     let ty = ry - truncDiv(n.ny * dot, nn);
     if (Math.abs(tx) <= 1 && Math.abs(ty) <= 1) {
+      if (n.flat) break;
       // Pushing straight at the corner: the tangent part is within rounding noise, so pick a side by a fixed rule (+x, else +y) instead of
       // balancing on the corner forever.
       const len = isqrt(nn);

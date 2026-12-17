@@ -1,6 +1,7 @@
 # Inbox: ux
 
 ## Open
+- [2026-12-17] from QA: the settings screen must cover text size, colour presets, captions, rebinding, crouch/run toggle, difficulty and detection speed, and reduced motion (C14 agent is building settings).
 - [2026-12-16] from distractions: throw aim sends throw {x,y,item?} (repeatable in wind-up); planThrow() gives landing point, flight ticks, blocked flag for the aim preview; show device_refused reasons (no power, busy, cooling down).
 - [2026-12-16] from combat: combatOptions() returns {verb,target,hold}: subdue 30 ticks, kill 50, drag 10, drop 6, hide body 20; shoot aimed along facing, not prompted; refusals not_behind, no_ammo, no_weapon, carrying.
 - [2026-12-16] from missions: results screen reads controller.result(): stars[] met, score.rows (pen_* negative), difficultyPermille, stats/extras, pay, receipt.key, hardClear; HUD can listen to objective_done.

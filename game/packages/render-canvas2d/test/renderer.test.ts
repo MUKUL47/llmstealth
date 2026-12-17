@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parseMap } from "@llmstealth/schema";
-import { cameraTransform, type ArtPack, type Camera, type EntityView, type Frame, type IconDrawer, type LayerId, type Viewport } from "@llmstealth/render-api";
+import { RESERVED_LAYERS, cameraTransform, type ArtPack, type Camera, type EntityView, type Frame, type IconDrawer, type LayerId, type Viewport } from "@llmstealth/render-api";
 import { GeometryCache, buildFloorGeometry, drawFrame, layerHasDrawer, type Canvas2DOverlay } from "../src/index.ts";
 import { loadArtPack } from "../../../test-utils/art-pack.ts";
 import { GAME_ROOT, readJson } from "../../../test-utils/fixtures.ts";
@@ -103,18 +103,21 @@ describe("canvas2d renderer on the test map", () => {
     expect(seen.find((s) => s.layer === "cones")!.a).toBe(128);
     expect(seen.find((s) => s.layer === "hud")!.a).toBe(2);
     const at = (t: string) => calls.findIndex((c) => c.op === "fillText" && c.args[0] === t);
-    expect(at("mark:noise")).toBeLessThan(at(floor.rooms[0]!.label.toUpperCase()));
-    expect(at(floor.rooms[0]!.label.toUpperCase())).toBeLessThan(at("mark:hud"));
+    const label = at(floor.rooms[0]!.label.toUpperCase());
+    // Room labels land where the pack's order puts them relative to the noise layer, and always under the HUD.
+    expect(label < at("mark:noise")).toBe(real.order.indexOf("labels") < real.order.indexOf("noise"));
+    expect(label).toBeLessThan(at("mark:hud"));
   });
 
-  it("follows the pack's draw order: a reversed order draws labels before walls", () => {
-    const { ctx, calls } = fakeCtx();
-    const reversed = { ...real, order: [...real.order].reverse() };
-    drawFrame(ctx, reversed, frame(), vp, new GeometryCache());
-    const label = calls.findIndex((c) => c.op === "fillText");
-    const rim = buildFloorGeometry(map, floor, real.tokens).rims[0]!.join();
-    const wall = calls.findIndex((c) => c.op === "fillRect" && c.args.join() === rim);
-    expect(label).toBeLessThan(wall);
+  it("follows the pack's draw order: reversing it swaps labels and walls", () => {
+    const labelFirst = (order: readonly LayerId[]) => {
+      const { ctx, calls } = fakeCtx();
+      drawFrame(ctx, { ...real, order: [...order] }, frame(), vp, new GeometryCache());
+      const label = calls.findIndex((c) => c.op === "fillText");
+      const rim = buildFloorGeometry(map, floor, real.tokens).rims[0]!.join();
+      return label < calls.findIndex((c) => c.op === "fillRect" && c.args.join() === rim);
+    };
+    expect(labelFirst([...real.order].reverse())).toBe(!labelFirst(real.order));
   });
 
   it("balances save/restore and draws the same calls for the same frame", () => {
@@ -128,7 +131,7 @@ describe("canvas2d renderer on the test map", () => {
     expect(JSON.stringify(a.calls)).toBe(JSON.stringify(b.calls));
   });
 
-  it("every layer has a drawer", () => {
-    expect(real.order.filter((l) => !layerHasDrawer(l))).toEqual([]);
+  it("every layer has a drawer, except the ones the art pack reserved ahead of the renderer", () => {
+    expect(real.order.filter((l) => !layerHasDrawer(l) && !RESERVED_LAYERS.has(l))).toEqual([]);
   });
 });

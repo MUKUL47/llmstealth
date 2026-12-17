@@ -33,7 +33,7 @@ export interface StimulusEvent {
   actor?: EntityId;
   // Verb an investigating NPC uses on `source` to put things back (StimulusDef reset.action: "pickup", "relight", "switch_off", "answer", "close", "fix").
   resetAction?: string;
-  // How many times this kind fired at this source before (0 = first); repeats weigh double toward guard doubt.
+  // How many times this actor fired this kind before (0 = first); repeats weigh double toward guard doubt.
   repeat?: number;
 }
 
@@ -54,6 +54,6 @@ export const STIMULUS_DECL: EventDecl = {
     source: { type: "entity", doc: "device or thrown item, 0 = none" },
     actor: { type: "entity", optional: true, doc: "who caused it, 0 = the world" },
     resetAction: { type: "string", optional: true, doc: "verb to put it back" },
-    repeat: { type: "int", optional: true, doc: "earlier firings of this kind at this source" },
+    repeat: { type: "int", optional: true, doc: "earlier firings of this kind by this actor" },
   },
 };

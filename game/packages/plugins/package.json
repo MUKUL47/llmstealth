@@ -12,6 +12,10 @@
     "@llmstealth/actions": "workspace:*",
     "@llmstealth/world-rules": "workspace:*",
     "@llmstealth/senses": "workspace:*",
-    "@llmstealth/npc": "workspace:*"
+    "@llmstealth/npc": "workspace:*",
+    "@llmstealth/distractions": "workspace:*",
+    "@llmstealth/combat": "workspace:*",
+    "@llmstealth/missions": "workspace:*",
+    "@llmstealth/director": "workspace:*"
   }
 }

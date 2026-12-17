@@ -127,6 +127,8 @@ export class Bot {
   private burnt: Int32Array;
   private retreatsOnGoal = 0;
   private nudgeDir = { ix: 0, iy: 0 };
+  // Highest meter on the player among guards in view this tick and the last, of 1,000,000.
+  private meterNow = 0;
   private meterPrev = 0;
   private lightEvents = 0;
   private dropped = new Set<EntityId>();
@@ -262,7 +264,6 @@ export class Bot {
     this.lightEvents = this.s.events.length;
     if (lights > 0) this.grid.refreshLight();
   }
-  private meterNow = 0;
 
   private known(maxAge: number): Seen[] {
     const out: Seen[] = [];

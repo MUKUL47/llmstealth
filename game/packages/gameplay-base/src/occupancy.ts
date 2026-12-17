@@ -1,6 +1,7 @@
-import { tileToUnits, type EntityId, type Units, type World } from "@llmstealth/core";
+import { UNITS_PER_TILE, tileToUnits, type EntityId, type Units, type World } from "@llmstealth/core";
 import { Transform } from "./index.js";
 import { Solid, solidCells, solidEdges, type Blocks } from "./solid.js";
+import { circleHitsSeg, lineMeetsSeg, segTiles, segmentPieces, type Seg, type SegmentInput } from "./segments.js";
 
 // Structural shape of the schema package's MapData: this package does not depend on schema.
 export interface OccupancyMap {
@@ -9,7 +10,15 @@ export interface OccupancyMap {
     id: number;
     blocks: ReadonlyArray<{ x: number; y: number; w: number; h: number }>;
     edges?: ReadonlyArray<{ x: number; y: number; len: number; axis: "h" | "v"; blocks?: Blocks }>;
+    // Sixteenths of a tile, arcs already expanded (parseMap does it).
+    segments?: ReadonlyArray<SegmentInput & { blocks?: Blocks }>;
   }>;
+}
+
+// A map segment piece in units. `source` is the index in the floor's `segments`, shared by the pieces of one long wall.
+export interface SegSolid extends Seg {
+  source: number;
+  blocks: Blocks;
 }
 
 export type BlockKind = "move" | "sight";
@@ -51,6 +60,9 @@ export class Occupancy {
   private readonly edgeCells = new Map<number, Map<number, EntityId[]>>();
   private readonly tracked = new Map<EntityId, Tracked>();
   private readonly discs = new Map<EntityId, DiscSolid>();
+  private readonly segs = new Map<number, SegSolid[]>();
+  // Tile index -> indexes into segs of the pieces whose centre line meets the tile.
+  private readonly segCells = new Map<number, Map<number, number[]>>();
 
   constructor(map: OccupancyMap) {
     this.w = map.size.w;
@@ -71,6 +83,22 @@ export class Occupancy {
           if (idx >= 0) edges[idx] = edges[idx]! | bits;
         }
       }
+      const segs: SegSolid[] = [];
+      const segCells = new Map<number, number[]>();
+      (f.segments ?? []).forEach((src, source) => {
+        for (const p of segmentPieces(src)) {
+          for (const [tx, ty] of segTiles(p)) {
+            if (tx < 0 || ty < 0 || tx >= this.w || ty >= this.h) continue;
+            const k = ty * this.w + tx;
+            const list = segCells.get(k) ?? [];
+            list.push(segs.length);
+            segCells.set(k, list);
+          }
+          segs.push({ ...p, source, blocks: src.blocks ?? "both" });
+        }
+      });
+      this.segs.set(f.id, segs);
+      this.segCells.set(f.id, segCells);
       this.blocks.set(f.id, grid);
       this.edgeWalls.set(f.id, edges);
       this.cells.set(f.id, new Map());
@@ -112,6 +140,7 @@ export class Occupancy {
     if (dx < -1 || dx > 1 || dy < -1 || dy > 1 || (dx === 0 && dy === 0)) return false;
     if (dx === 0 || dy === 0) return this.orthStep(floor, tx, ty, dx, dy, kind);
     return (
+      !this.centresCut(floor, tx, ty, dx, dy, kind) &&
       this.orthStep(floor, tx, ty, dx, 0, kind) &&
       this.orthStep(floor, tx + dx, ty, 0, dy, kind) &&
       this.orthStep(floor, tx, ty, 0, dy, kind) &&
@@ -145,6 +174,63 @@ export class Occupancy {
       d.x = x;
       d.y = y;
     }
+  }
+
+  // Angled wall pieces of the floor, in map order.
+  segmentsOf(floor: number): readonly SegSolid[] {
+    return this.segs.get(floor) ?? [];
+  }
+
+  // Pieces whose capsule may touch the closed rect, in map order.
+  segmentsIn(floor: number, x0: Units, y0: Units, x1: Units, y1: Units, kind: BlockKind = "move"): SegSolid[] {
+    const out: SegSolid[] = [];
+    for (const s of this.segs.get(floor) ?? []) {
+      if (!this.blocksKind(s.blocks, kind)) continue;
+      if (Math.max(s.ax, s.bx) + s.half < x0 || Math.min(s.ax, s.bx) - s.half > x1) continue;
+      if (Math.max(s.ay, s.by) + s.half < y0 || Math.min(s.ay, s.by) - s.half > y1) continue;
+      out.push(s);
+    }
+    return out;
+  }
+
+  // Pieces whose centre line meets the tile, in map order.
+  segmentsAt(floor: number, tx: number, ty: number, kind: BlockKind = "move"): SegSolid[] {
+    if (tx < 0 || ty < 0 || tx >= this.w || ty >= this.h) return [];
+    const all = this.segs.get(floor);
+    const idx = this.segCells.get(floor)?.get(ty * this.w + tx);
+    return all && idx ? idx.map((i) => all[i]!).filter((s) => this.blocksKind(s.blocks, kind)) : [];
+  }
+
+  // A tile an angled wall cuts through: walkable in part. Pathfinding treats it with care (see canStep, discFits).
+  isPartlyBlocked(floor: number, tx: number, ty: number, kind: BlockKind = "move"): boolean {
+    return this.segmentsAt(floor, tx, ty, kind).length > 0;
+  }
+
+  // Whether a disc of radius r centred at (x, y) clears every angled wall. Grid walls and solids are not checked.
+  discFits(floor: number, x: Units, y: Units, r: Units, kind: BlockKind = "move"): boolean {
+    for (const s of this.segmentsIn(floor, x - r, y - r, x + r, y + r, kind)) if (circleHitsSeg(x, y, r, s)) return false;
+    return true;
+  }
+
+  // Whether the straight line meets an angled wall of the kind. Ends count, so a closed chain stays closed.
+  segmentBlocks(floor: number, x0: Units, y0: Units, x1: Units, y1: Units, kind: BlockKind = "move"): boolean {
+    const list = this.segs.get(floor);
+    if (!list || list.length === 0) return false;
+    for (const s of this.segmentsIn(floor, Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1), kind)) if (lineMeetsSeg(x0, y0, x1, y1, s)) return true;
+    return false;
+  }
+
+  // Every piece the line crosses, a joint of two pieces counted once, in map order. For costs like sound damping.
+  segmentsCrossed(floor: number, x0: Units, y0: Units, x1: Units, y1: Units): SegSolid[] {
+    const list = this.segs.get(floor);
+    if (!list || list.length === 0) return [];
+    const out: SegSolid[] = [];
+    for (const s of list) {
+      if (Math.max(s.ax, s.bx) < Math.min(x0, x1) || Math.min(s.ax, s.bx) > Math.max(x0, x1)) continue;
+      if (Math.max(s.ay, s.by) < Math.min(y0, y1) || Math.min(s.ay, s.by) > Math.max(y0, y1)) continue;
+      if (lineMeetsSeg(x0, y0, x1, y1, s, true)) out.push(s);
+    }
+    return out;
   }
 
   isBlocked(floor: number, tx: number, ty: number, kind: BlockKind = "move"): boolean {
@@ -195,6 +281,8 @@ export class Occupancy {
     for (const f of [...this.cells.keys()].sort((a, b) => a - b)) {
       lines.push(`floor ${f} blocks ${this.blocks.get(f)!.join("")}`);
       lines.push(`floor ${f} edges ${this.edgeWalls.get(f)!.join("")}`);
+      const segs = this.segs.get(f)!;
+      if (segs.length > 0) lines.push(`floor ${f} segs ${segs.map((s) => `${s.ax},${s.ay},${s.bx},${s.by},${s.half}${s.blocks[0]}`).join(" ")}`);
       for (const [tag, m] of [["", this.cells.get(f)!], ["e", this.edgeCells.get(f)!]] as const) {
         for (const c of [...m.keys()].sort((a, b) => a - b)) {
           lines.push(`  ${tag}${c}: ${m.get(c)!.map((e) => `${e}${this.tracked.get(e)!.blocks[0]}`).join(",")}`);
@@ -214,8 +302,17 @@ export class Occupancy {
     return x >= 0 && y >= 0 && x <= this.w && y < this.h ? this.hCount + y * (this.w + 1) + x : -1;
   }
 
+  // Angled walls between two tile centres. A rough rule for grid paths; movers still collide with the true capsule.
+  private centresCut(floor: number, tx: number, ty: number, dx: number, dy: number, kind: BlockKind): boolean {
+    const h = UNITS_PER_TILE / 2;
+    const x = tx * UNITS_PER_TILE + h;
+    const y = ty * UNITS_PER_TILE + h;
+    return this.segmentBlocks(floor, x, y, x + dx * UNITS_PER_TILE, y + dy * UNITS_PER_TILE, kind);
+  }
+
   private orthStep(floor: number, tx: number, ty: number, dx: number, dy: number, kind: BlockKind): boolean {
     if (this.isBlocked(floor, tx + dx, ty + dy, kind)) return false;
+    if (this.centresCut(floor, tx, ty, dx, dy, kind)) return false;
     // The edge crossed: right/left is the v line at the larger x, down/up the h line at the larger y.
     return dx !== 0
       ? !this.edgeBlocked(floor, "v", tx + Math.max(dx, 0), ty, kind)

@@ -26,7 +26,8 @@ export interface ActorAction {
   ix: number;
   iy: number;
   mode: MoveMode;
-  // Last non-zero move intent; (0, 0) until the first move, then the mover's heading stands in.
+  // Last non-zero move intent, or the face heading once the actor has a Facing; (0, 0) until either, then the
+  // mover's heading stands in.
   fx: number;
   fy: number;
   // What the UI shows for the use key, refreshed every tick by actions.prompt.

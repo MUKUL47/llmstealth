@@ -1,0 +1,4 @@
+Universal Animation Library (Standard, free version) by Quaternius - CC0 1.0 Universal (see LICENSE)
+Original: https://quaternius.com/packs/universalanimationlibrary.html and https://quaternius.itch.io/universal-animation-library
+glTF copy taken from https://github.com/J-Ponzo/gltf-universal-animation-library (unmodified mirror of the itch.io archive)
+Contents: AnimationLibrary_Godot_Standard.gltf/.bin (Mannequin mesh + 45 clips incl. Walk, Jog, Sprint, Crouch_Idle, Crouch_Fwd, Idle_Torch).

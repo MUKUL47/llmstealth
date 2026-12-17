@@ -1,0 +1,21 @@
+Poly Haven assets - CC0 1.0 Universal (public domain), https://polyhaven.com/license
+Downloaded 2026-12-16 via https://api.polyhaven.com/files/<id>
+
+Models (glTF, 1k textures unless noted):
+- metal_office_desk (1k and 2k)  https://polyhaven.com/a/metal_office_desk
+- drawer_cabinet                 https://polyhaven.com/a/drawer_cabinet
+- desk_lamp_arm_01               https://polyhaven.com/a/desk_lamp_arm_01
+- potted_plant_02                https://polyhaven.com/a/potted_plant_02
+- wooden_bookshelf_worn          https://polyhaven.com/a/wooden_bookshelf_worn
+- classic_laptop                 https://polyhaven.com/a/classic_laptop
+- SchoolChair_01                 https://polyhaven.com/a/SchoolChair_01
+- office_notepads                https://polyhaven.com/a/office_notepads
+- binder_notebook                https://polyhaven.com/a/binder_notebook
+
+Textures (textures/):
+- laminate_floor_02 (1k and 2k)    https://polyhaven.com/a/laminate_floor_02
+- painted_plaster_wall (1k and 2k) https://polyhaven.com/a/painted_plaster_wall
+- rough_pine_door (1k)             https://polyhaven.com/a/rough_pine_door
+
+HDRI (hdri/):
+- unfinished_office_night (1k .hdr) https://polyhaven.com/a/unfinished_office_night

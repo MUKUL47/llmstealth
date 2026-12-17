@@ -1,0 +1,57 @@
+import type { Rule, Scalar } from "./types.js";
+
+export interface MatchContext {
+  playerId?: number;
+  assetOf?(entity: number): string | undefined;
+}
+
+type Payload = Record<string, unknown>;
+
+// The actor of an event, for `who`: the field that names who did it differs per event family.
+const ACTOR_FIELDS = ["actor", "npc", "observer"] as const;
+
+function actorOf(p: Payload): number | undefined {
+  for (const f of ACTOR_FIELDS) if (typeof p[f] === "number") return p[f] as number;
+  return undefined;
+}
+
+// `<field>Asset` keys compare the asset id of the entity in payload[<field>], so rules can say "a read on a terminal".
+function fieldValue(p: Payload, key: string, ctx: MatchContext): unknown {
+  if (key in p) return p[key];
+  if (key.endsWith("Asset")) {
+    const ent = p[key.slice(0, -"Asset".length)];
+    return typeof ent === "number" ? ctx.assetOf?.(ent) : undefined;
+  }
+  return undefined;
+}
+
+export function matches(when: Record<string, Scalar | Scalar[]> | undefined, p: Payload, ctx: MatchContext): boolean {
+  if (!when) return true;
+  for (const [k, want] of Object.entries(when)) {
+    const v = fieldValue(p, k, ctx);
+    if (Array.isArray(want) ? !want.includes(v as Scalar) : v !== want) return false;
+  }
+  return true;
+}
+
+// First matching rule wins, so a table lists specific cases before the fallback.
+export function pickRule(rules: Rule[] | undefined, payload: unknown, ctx: MatchContext): Rule | undefined {
+  if (!rules) return undefined;
+  const p = (payload ?? {}) as Payload;
+  for (const r of rules) {
+    if (!matches(r.when, p, ctx)) continue;
+    // Without a known player id the `who` filter is skipped, so a listener that cannot tell still hears everything.
+    if (r.who && ctx.playerId !== undefined) {
+      const isPlayer = actorOf(p) === ctx.playerId;
+      if ((r.who === "player") !== isPlayer) continue;
+    }
+    return r;
+  }
+  return undefined;
+}
+
+// A loop key names a payload field ("device" -> "device:12") or, when the payload has no such field, is literal.
+export function resolveKey(key: string, payload: unknown): string {
+  const v = (payload as Payload | undefined)?.[key];
+  return v === undefined ? key : `${key}:${String(v)}`;
+}

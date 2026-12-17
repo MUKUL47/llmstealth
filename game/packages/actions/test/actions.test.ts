@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PluginManager, Scheduler, UNITS_PER_TILE as U, World, tileToUnits, type EntityId, type GameEvent } from "@llmstealth/core";
 import { Interactable, Mover, Solid, Transform, basePlugin, bindOccupancy, moverPlugin, objectsPlugin, solidPlugin } from "@llmstealth/gameplay-base";
-import { ACTION_REFUSED, ActorAction, CANCEL_COMMAND, Stance, INTERACT_EVENT, createActionsPlugin, findInteractTarget, type ActionsConfig, type DeepPartial, type InteractEvent } from "../src/index.ts";
+import { ACTION_REFUSED, ActorAction, CANCEL_COMMAND, Facing, Stance, degToVec, INTERACT_EVENT, createActionsPlugin, findInteractTarget, type ActionsConfig, type DeepPartial, type InteractEvent } from "../src/index.ts";
 
 // 12x12 room with border walls and one wall block at tiles (6..7, 3..4).
 const rect = (x: number, y: number, w: number, h: number) => ({ x, y, w, h });
@@ -258,6 +258,50 @@ describe("interact prompt and action", () => {
     const p = g.pos();
     g.sched.run(3);
     expect(g.pos()).toEqual(p);
+  });
+});
+
+describe("face action", () => {
+  it("sets heading and facing from an integer degree, deterministically, without taking the slot", () => {
+    const run = () => {
+      const g = setup();
+      g.cmd("face", { deg: 270 });
+      g.sched.step();
+      const a = { rot: g.w.get(g.player, Transform)!.rot, fx: g.slot().fx, fy: g.slot().fy, current: g.slot().current };
+      g.cmd("face", { deg: 135 });
+      g.sched.step();
+      return [a, { rot: g.w.get(g.player, Transform)!.rot, fx: g.slot().fx, fy: g.slot().fy, deg: g.w.get(g.player, Facing)!.deg }];
+    };
+    const r = run();
+    expect(r[0]).toEqual({ rot: 270, fx: 0, fy: -1024, current: "" });
+    expect(r[1]).toEqual({ rot: 135, fx: -724, fy: 724, deg: 135 });
+    expect(run()).toEqual(r);
+    expect(degToVec(0)).toEqual({ fx: 1024, fy: 0 });
+    expect(degToVec(90)).toEqual({ fx: 0, fy: 1024 });
+  });
+
+  it("refuses a heading that is not an integer 0..359", () => {
+    const g = setup();
+    for (const deg of [360, -1, 12.5, "90"]) g.cmd("face", { deg });
+    g.sched.step();
+    expect(g.events.filter((e) => e.type === ACTION_REFUSED)).toHaveLength(4);
+    expect(g.w.has(g.player, Facing)).toBe(false);
+  });
+
+  it("interact target follows facing, not the walking direction", () => {
+    const g = setup();
+    const east = g.prop(3, 5.5, ["open"]);
+    const west = g.prop(2, 5.5, ["take"]);
+    g.cmd("face", { deg: 180 });
+    g.sched.step();
+    expect(g.slot().promptTarget).toBe(west);
+    // Walking east while still aiming west keeps the west target.
+    g.cmd("move", { ix: 40, iy: 0, mode: "crouch" });
+    g.sched.run(2);
+    expect(g.slot().promptTarget).toBe(west);
+    g.cmd("face", { deg: 0 });
+    g.sched.step();
+    expect(g.slot().promptTarget).toBe(east);
   });
 });
 

@@ -1,6 +1,7 @@
 # Inbox: qa
 
 ## Open
+- [2026-12-17] bots only play card -> file -> east exit; teach them the routes in game/tools/maps/harbour-full.design.json (quiet, clever, loud, escapes). Captain shows 0 sight every run: check it moves.
 - [2026-12-16] from tech: headless Chromium reports a phantom drifting gamepad; screenshot scripts should stub navigator.getGamepads.
 - [2026-12-16] play golden re-pinned to c59ba60aef08d111 (guards + vision in the play profile); `pnpm sim --profile play` prints event counts.
 - [2026-12-16] from integrator: play golden cbf371e82bd1f249 (seed 1, will be re-pinned when guards join); `pnpm sim --profile play` runs the harbour-4 walkthrough.

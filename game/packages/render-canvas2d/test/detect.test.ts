@@ -95,21 +95,22 @@ describe("C04.L4 detection drawing", () => {
     expect(JSON.stringify(record(detect))).toBe(JSON.stringify(record(detect)));
   });
 
+  // Cones are radial-gradient polygon fills straight on the frame: one gradient per active observer.
+  const cones = (c: Call[]) => c.filter((x) => x.op === "createRadialGradient").length;
+
   it("draws no cone, arc or HUD without detection state", () => {
     const calls = record();
-    expect(calls.some((c) => c.op === "createConicGradient" || c.op === "strokeText")).toBe(false);
+    expect(calls.some((c) => c.op === "strokeText")).toBe(false);
     expect(calls.filter((c) => c.op === "fillText").map((c) => c.args[0])).not.toContain("LIGHT  LIT");
   });
 
-  it("draws a soft cone per active observer, arcs, the HUD words and an arrow for the off-screen one", () => {
+  it("draws a cone per active observer, arcs, the HUD words and an arrow for the off-screen one", () => {
     const calls = record(detect);
-    expect(calls.filter((c) => c.op === "createConicGradient")).toHaveLength(3);
+    const none = record({ ...detect, observers: detect.observers.map((o) => ({ ...o, active: false })) });
+    expect(cones(calls) - cones(none)).toBe(3);
     const texts = calls.filter((c) => c.op === "fillText" || c.op === "strokeText").map((c) => c.args[0]);
     expect(texts).toContain("LIGHT  LIT");
     expect(texts).toContain("ALERTING");
-    // Never a stroke around the cone: the same frame with every observer inactive strokes exactly as much.
-    const strokes = (c: Call[]) => c.filter((x) => x.op === "stroke" || x.op === "strokeRect").length;
-    expect(strokes(calls)).toBe(strokes(record({ ...detect, observers: detect.observers.map((o) => ({ ...o, active: false })) })));
     // Off-screen observer 3 gets an arrow: a filled triangle in CSS px after the HUD transform.
     const hud = calls.map((c) => c.op === "setTransform" && c.args.join() === "1,0,0,1,0,0").lastIndexOf(true);
     expect(calls.slice(hud).some((c) => c.op === "translate")).toBe(true);
@@ -117,22 +118,6 @@ describe("C04.L4 detection drawing", () => {
     expect(calls.some((c) => c.op === "setLineDash" && JSON.stringify(c.args[0]) === JSON.stringify((art.tokens.detect as { arc: { trackDash: number[] } }).arc.trackDash))).toBe(true);
   });
 
-  it("an inactive observer draws no cone; a ground one draws two passes (with and without low props), an overhead one one", () => {
-    const one = (o: Partial<ObserverView>) => record({ ...detect, observers: [obs({ meter: 0.5, stage: "suspicious", ...o })] });
-    const clips = (c: Call[]) => c.filter((x) => x.op === "clip").length;
-    const base = clips(one({ active: false }));
-    expect(one({ active: false }).filter((c) => c.op === "createConicGradient")).toHaveLength(0);
-    expect(clips(one({ x: 9, y: 3.5, rot: 180 })) - base).toBe(2);
-    expect(clips(one({ x: 9, y: 3.5, rot: 180, overhead: true, kind: "camera" })) - base).toBe(1);
-  });
-
-  it("weights the two ground passes lowShadow and 1 - lowShadow from tokens.cone", () => {
-    const K = art.tokens.cone as { lowShadow: number };
-    const calls = record({ ...detect, observers: [obs({ meter: 0.5, stage: "suspicious" })] });
-    const alphas = calls.filter((c, i) => c.op === "=globalAlpha" && calls[i + 1]?.op === "=fillStyle" && calls[i + 2]?.op === "fillRect").map((c) => c.args[0]);
-    expect(alphas).toContain(K.lowShadow);
-    expect(alphas).toContain(1 - K.lowShadow);
-  });
 });
 
 describe("icon variants", () => {

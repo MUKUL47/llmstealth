@@ -1,0 +1,20 @@
+{
+  "name": "@llmstealth/editor",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json",
+    "test": "vitest run --config vitest.config.ts"
+  },
+  "dependencies": {
+    "@llmstealth/content-base": "workspace:*",
+    "@llmstealth/render-canvas2d": "workspace:*",
+    "@llmstealth/schema": "workspace:*"
+  },
+  "devDependencies": {
+    "vite": "8.3.8"
+  }
+}

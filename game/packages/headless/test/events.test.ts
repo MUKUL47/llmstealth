@@ -2,9 +2,10 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { EventBus, Scheduler, World, checkEventWiring, type Plugin } from "@llmstealth/core";
 import { PLUGIN_EVENT_OVERLAY, attachEventChecks, buildEventCatalog, renderKnownEventsDoc, type EventCheckMode } from "@llmstealth/plugins";
-import { loadDetection, loadProfile } from "../src/profile.ts";
-import { playHash, runScript, startPlay } from "../src/play.ts";
-import { HARBOUR4_MAP_URL, HARBOUR4_WALKTHROUGH } from "../src/walkthrough.ts";
+import { loadDemoData } from "../src/profile.ts";
+import { startDemo } from "../src/demo.ts";
+import { playHash, runScript } from "../src/play.ts";
+import { HARBOUR4_DEMO_WALKTHROUGH, HARBOUR4_MAP_URL } from "../src/walkthrough.ts";
 
 const EVENTS_MD = new URL("../../../docs/EVENTS.md", import.meta.url);
 
@@ -90,20 +91,17 @@ describe("dev-mode emit checks", () => {
 });
 
 describe("dev checks and determinism", () => {
-  const detection = loadDetection();
-  if (!detection.ok) throw new Error(detection.errors.join("\n"));
-
   function walk(mode: EventCheckMode) {
-    const p = loadProfile("play");
-    if (!p.ok) throw new Error(p.errors.join("\n"));
-    const r = startPlay(p.plugins, JSON.parse(readFileSync(HARBOUR4_MAP_URL, "utf8")), { detection: detection.ok ? detection.config : undefined });
+    const data = loadDemoData();
+    if (!data.ok) throw new Error(data.errors.join("\n"));
+    const r = startDemo(data.data, JSON.parse(readFileSync(HARBOUR4_MAP_URL, "utf8")));
     if (!r.ok) throw new Error(r.errors.join("\n"));
-    const checks = attachEventChecks(r.session.sched.bus, p.plugins, mode);
-    runScript(r.session, HARBOUR4_WALKTHROUGH);
-    return { hash: playHash(r.session), events: JSON.stringify(r.session.events), checks };
+    const checks = attachEventChecks(r.demo.session.sched.bus, r.demo.plugins, mode);
+    runScript(r.demo.session, HARBOUR4_DEMO_WALKTHROUGH);
+    return { hash: playHash(r.demo.session), events: JSON.stringify(r.demo.session.events), checks };
   }
 
-  it("the harbour-4 walkthrough hashes the same with and without dev checks", () => {
+  it("the harbour-4 demo walkthrough hashes the same with and without dev checks", () => {
     const dev = walk("dev");
     const prod = walk("production");
     expect(dev.hash).toBe(prod.hash);

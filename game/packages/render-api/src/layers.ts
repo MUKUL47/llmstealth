@@ -3,7 +3,10 @@ export const LAYER_IDS = [
   "bg",
   "floor.tint",
   "floor.texture",
+  // Named by the art pack's draw order before any renderer draws them; see RESERVED_LAYERS.
+  "shadow.contact",
   "props.under",
+  "decals",
   "light.multiply",
   "light.screen",
   "emissive",
@@ -13,7 +16,10 @@ export const LAYER_IDS = [
   "props.over",
   "cones",
   "noise",
+  "fx.ground",
+  "bodies",
   "characters",
+  "fx.air",
   "labels",
   // Detection rings around observers (tokens.detect); drawn in world tiles above the labels.
   "detect.arcs",
@@ -21,6 +27,9 @@ export const LAYER_IDS = [
 ] as const;
 
 export type LayerId = (typeof LAYER_IDS)[number];
+
+// Layers the art pack's draw order already names but no renderer draws into yet.
+export const RESERVED_LAYERS: ReadonlySet<LayerId> = new Set<LayerId>(["shadow.contact", "decals", "fx.ground", "bodies", "fx.air"]);
 
 // Drawn in CSS pixels, not tile units, so they do not move or scale with the camera.
 export const SCREEN_LAYERS: ReadonlySet<LayerId> = new Set<LayerId>(["hud"]);

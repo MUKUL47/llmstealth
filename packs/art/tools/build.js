@@ -50,7 +50,7 @@ const flat = (o, p) => Object.entries(o).forEach(([k, v]) => {
 });
 css.push(`  --glow-global: ${tokens.glow.global};`);
 for (const [k, v] of Object.entries(tokens.glow.levels)) css.push(`  --glow-${k}: ${v};`);
-for (const sec of ['scale', 'light', 'cone', 'structure', 'floors', 'emissive', 'label', 'hud', 'noise', 'density', 'detect']) if (tokens[sec]) flat(tokens[sec], sec + '-');
+for (const sec of ['scale', 'light', 'interactive', 'cone', 'structure', 'floors', 'emissive', 'label', 'hud', 'noise', 'density', 'detect', 'motion', 'fx', 'camera', 'shadow']) if (tokens[sec]) flat(tokens[sec], sec + '-');
 css.push('}');
 fs.writeFileSync(path.join(root, 'tokens.css'), css.join('\n') + '\n');
 console.log(`ok: tokens v${tokens.version}, ${entries.length} icons, ${Object.keys(states).length} states`);
@@ -75,10 +75,7 @@ function checkLook(t) {
     if (!(S.door.leafLine in t.lines)) e.push('structure.door.leafLine not in lines');
     e.push(...checkWallBand(t));
   }
-  const DH = L.darkHatch;
-  if (!DH) e.push('light.darkHatch is required (alpha 0 turns it off)');
-  else { col('light.darkHatch.color', DH.color); in01('light.darkHatch.alpha', DH.alpha); if (!(DH.line in t.lines)) e.push('light.darkHatch.line not in lines');
-    if (!(DH.spacing > 0 && Number.isInteger(DH.pxPerTile * DH.spacing))) e.push('light.darkHatch: pxPerTile x spacing must be a whole number of pixels so the pattern tiles seamlessly'); }
+  e.push(...checkDark(L, t, col, in01));
   if (sc.wall && sc.wall.mode !== 'edge') e.push('scale.wall.mode must be "edge" (walls sit on grid lines)');
   if (sc.wall && Math.abs(sc.wall.endExtend - sc.wall.thickness / 2) > 1e-9) e.push('scale.wall.endExtend must be half the thickness so corners close');
   if (sc.wall && sc.wall.units !== sc.wall.thickness * 256) e.push('scale.wall.units must be thickness x 256 (engine units)');
@@ -95,7 +92,7 @@ function checkLook(t) {
   const ord = (t.draw || {}).order || [], at = need.map(k => ord.indexOf(k));
   if (at.includes(-1)) e.push(`draw.order must include ${need.join(', ')}`);
   else if (at.some((v, i) => i && v < at[i - 1])) e.push('draw.order: lighting must come after floors and low props, and before walls, interactives, cones and characters');
-  e.push(...checkMaterials(t), ...checkDetect(t, col), ...checkCone(t));
+  e.push(...checkMaterials(t), ...checkDetect(t, col), ...checkCone(t), ...checkInteractive(t, col, in01), ...checkPolish(t, col, in01), ...checkShadow(t, col));
   const D = t.density;
   if (!(D && D.roomSide[0] < D.roomSide[1] && D.corridorWidth >= (sc.corridorMin || 1))) e.push('density needs roomSide [min,max] and corridorWidth >= scale.corridorMin');
   return e;
@@ -193,5 +190,133 @@ function checkCone(t) {
   if (!(C.lowShadow >= 0 && C.lowShadow <= 1)) e.push('cone.lowShadow must be 0..1');
   if (!(Number.isInteger(C.stops) && C.stops >= 4)) e.push('cone.stops must be an integer >= 4');
   if (!(Number.isInteger(C.pxPerTile) && C.pxPerTile >= 8 && C.blurPx >= 0)) e.push('cone.pxPerTile must be an integer >= 8 and blurPx >= 0');
+  return e;
+}
+
+// Closed/unlit areas (owner 2026-12-16: no diagonal hatch by default). light.dark.style picks one of styles; each style is
+// cut out by the gameplay DARK map, so it only ever marks floor where light < bands.dark.
+function checkDark(L, t, col, in01) {
+  const e = [], D = L.dark;
+  if (!D || !D.styles) return ['light.dark with style and styles is required (style "none" turns it off)'];
+  if (!(D.style in D.styles)) e.push(`light.dark.style "${D.style}" is not in light.dark.styles`);
+  for (const [n, s] of Object.entries(D.styles)) {
+    const w = 'light.dark.styles.' + n;
+    if (n === 'none') continue;
+    if (!['floor', 'props'].includes(s.layer)) e.push(`${w}.layer must be "floor" (under props) or "props" (over the low props)`);
+    col(w + '.color', s.color); in01(w + '.alpha', s.alpha);
+    if (!(s.softPx >= 0 && s.softPx <= 16)) e.push(`${w}.softPx must be 0..16 (lightmap pixels of edge falloff)`);
+    if (s.desat !== undefined) in01(w + '.desat', s.desat);
+    if (s.dot) { col(w + '.dot', s.dot); in01(w + '.dotAlpha', s.dotAlpha); }
+    if (s.line && !(s.line in t.lines)) e.push(`${w}.line not in lines`);
+    if (s.spacing !== undefined && !(s.spacing > 0 && Number.isInteger(s.pxPerTile * s.spacing))) e.push(`${w}: pxPerTile x spacing must be a whole number of pixels so the pattern tiles seamlessly`);
+  }
+  return e;
+}
+
+// Contact shadows (owner 2026-12-17) are polish only: soft, non-directional, and always weaker than the DARK marking, so
+// no one reads a prop's foot or a wall base as a hiding spot. Lamp shadows must come from gameplay light (see STYLE.md).
+function checkShadow(t, col) {
+  const S = (t.shadow || {}).contact; if (!S) return ['shadow.contact is required (contact shadow look)'];
+  const e = [], B = S.byHeight || {}, a = k => (B[k] || {}).alpha;
+  col('shadow.contact.color', S.color);
+  if ('offset' in S || 'angle' in S) e.push('shadow.contact must not have offset or angle: contact shadows are not directional');
+  if (!(Number.isInteger(S.pxPerTile) && S.pxPerTile >= 8 && S.pxPerTile <= 64)) e.push('shadow.contact.pxPerTile must be an integer 8..64');
+  if (!(S.maxAlpha > 0 && S.maxAlpha <= 0.35)) e.push('shadow.contact.maxAlpha must be 0..0.35 (polish, not darkness)');
+  for (const k of ['flat', 'low', 'tall']) {
+    const h = B[k]; if (!h) { e.push(`shadow.contact.byHeight.${k} is required`); continue; }
+    if (!(h.alpha >= 0 && h.alpha <= S.maxAlpha)) e.push(`shadow.contact.byHeight.${k}.alpha must be 0..maxAlpha`);
+    if (!(h.spread >= 0 && h.spread <= 0.15)) e.push(`shadow.contact.byHeight.${k}.spread must be 0..0.15 tile`);
+    if (!(h.blur >= 0 && h.blur <= 0.25)) e.push(`shadow.contact.byHeight.${k}.blur must be 0..0.25 tile`);
+    if (!(k in (S.heightTag || {}))) e.push(`shadow.contact.heightTag.${k} is required`);
+  }
+  // the collision box sits scale.prop.inset inside the drawn icon, so a smaller spread hides the shadow under the prop
+  for (const k of ['low', 'tall']) if (B[k] && !(B[k].spread > t.scale.prop.inset)) e.push(`shadow.contact.byHeight.${k}.spread must exceed scale.prop.inset ${t.scale.prop.inset}`);
+  if (a('flat') !== 0) e.push('shadow.contact.byHeight.flat.alpha must be 0: floor items lie on the floor');
+  if (!(a('low') > 0 && a('low') <= a('tall'))) e.push('shadow.contact: low alpha must be > 0 and at most tall');
+  const W = S.wallFoot || {};
+  if (!(W.alpha >= 0 && W.alpha <= S.maxAlpha)) e.push('shadow.contact.wallFoot.alpha must be 0..maxAlpha');
+  if (!(W.width >= 0 && W.width <= 2 * t.scale.wall.thickness)) e.push('shadow.contact.wallFoot.width must be 0..2 x wall thickness');
+  if (!(W.blur >= 0 && W.blur <= 0.25)) e.push('shadow.contact.wallFoot.blur must be 0..0.25 tile');
+  if (W.doorGaps !== 'excluded') e.push('shadow.contact.wallFoot.doorGaps must be "excluded" (a gap is open floor)');
+  const Ch = S.character || {};
+  if (!(Ch.alpha >= 0 && Ch.alpha <= S.maxAlpha)) e.push('shadow.contact.character.alpha must be 0..maxAlpha');
+  if (!(Ch.radius >= 1 && Ch.radius <= 1.4)) e.push('shadow.contact.character.radius must be 1..1.4 x the marker radius');
+  if (!(Ch.core >= 0 && Ch.core < 1 && Ch.drone >= 0 && Ch.drone <= 1)) e.push('shadow.contact.character.core must be 0..<1 and drone 0..1');
+  if (!(S.litReduce >= 0 && S.litReduce <= 1)) e.push('shadow.contact.litReduce must be 0..1');
+  const D = t.light.dark, ds = D && D.styles[D.style];
+  if (ds && ds.alpha && !(S.maxAlpha < ds.alpha)) e.push(`shadow.contact.maxAlpha must stay below the DARK style alpha ${ds.alpha}, so a shadow never reads as hiding dark`);
+  const o = (t.draw || {}).order || [], i = o.indexOf('shadow.contact');
+  if (!(i > o.indexOf('floor.texture') && i < o.indexOf('props.under'))) e.push('draw.order: shadow.contact must sit after floor.texture and before props.under');
+  return e;
+}
+
+// Interactables must read apart from props at a glance (owner 2026-12-16): one treatment layer props never use.
+function checkInteractive(t, col, in01) {
+  const I = t.interactive; if (!I) return ['interactive is required (halo, lift, ping and prompt look of usable things)'];
+  const e = [];
+  if (I.tag !== (t.draw || {}).overLightTag) e.push('interactive.tag must equal draw.overLightTag');
+  col('interactive.tone.default', I.tone.default); I.tone.byTag.forEach((b, i) => col(`interactive.tone.byTag[${i}].color`, b.color));
+  const ids = new Set();
+  for (const r of I.tiers || []) {
+    if (ids.has(r.id)) e.push(`interactive.tiers: duplicate id ${r.id}`); ids.add(r.id);
+    if (!(Array.isArray(r.tags) && r.tags.length)) e.push(`interactive.tiers.${r.id}.tags must list at least one tag`);
+    if (!(r.halo >= 0 && r.halo <= 0.6)) e.push(`interactive.tiers.${r.id}.halo must be 0..0.6 tile beyond the icon`);
+    in01(`interactive.tiers.${r.id}.haloAlpha`, r.haloAlpha);
+  }
+  in01('interactive.haloCore', I.haloCore); in01('interactive.breath.amp', I.breath.amp); in01('interactive.ping.alpha', I.ping.alpha);
+  if (!(I.ping.durS < I.ping.periodS)) e.push('interactive.ping.durS must be shorter than periodS');
+  if (!(I.ping.line in t.lines)) e.push('interactive.ping.line not in lines');
+  col('interactive.lift.color', I.lift.color); in01('interactive.lift.alpha', I.lift.alpha);
+  col('interactive.prompt.bracket.color', I.prompt.bracket.color);
+  if (!(I.prompt.facingDeg > 0 && I.prompt.facingDeg <= 90)) e.push('interactive.prompt.facingDeg must be 0..90');
+  return e;
+}
+
+// Polish pass (owner 2026-12-17: "polish 2D like anything"): motion, feedback beats, camera and HUD. Every colour and line
+// must resolve, times must be positive, and HUD text must pass WCAG AA on its panel even with a light wall showing through.
+function checkPolish(t, col, in01) {
+  const e = [], M = t.motion, F = t.fx, K = t.camera, H = t.hud;
+  if (!M || !F || !K) return ['motion, fx and camera are required (polish pass)'];
+  const line = (w, v) => { if (!(v in t.lines)) e.push(`${w}: line "${v}" not in lines`); };
+  const pos = (w, v) => { if (!(typeof v === 'number' && v > 0)) e.push(`${w} must be > 0`); };
+  const T = M.turn; for (const k of ['playerMaxDegS', 'playerRate', 'npcMaxDegS', 'npcRate', 'headMaxDegS', 'headRate', 'headMaxDeg']) pos('motion.turn.' + k, T[k]);
+  if (!(T.headScanDeg < T.headMaxDeg)) e.push('motion.turn.headScanDeg must stay inside headMaxDeg');
+  if (!(M.gait.crouchTilesS < M.gait.walkTilesS && M.gait.walkTilesS < M.gait.runTilesS)) e.push('motion.gait needs crouch < walk < run');
+  pos('motion.stride.tiles', M.stride.tiles);
+  for (const g of ['walk', 'run', 'crouch']) { if (!(M[g].bob >= 0 && M[g].bob <= 0.08)) e.push(`motion.${g}.bob must be 0..0.08 (a pulse, not a hop)`); if (!(M[g].swayDeg >= 0 && M[g].swayDeg <= 15)) e.push(`motion.${g}.swayDeg must be 0..15`); }
+  if (!(M.idle.breathAmp >= 0 && M.idle.breathAmp <= 0.03)) e.push('motion.idle.breathAmp must be 0..0.03');
+  if (!(M.shoulders.r > 0 && M.shoulders.r < 1)) e.push('motion.shoulders.r must be inside the outline (0..1 of the marker radius)');
+  line('motion.shoulders.line', M.shoulders.line); in01('motion.shoulders.alpha', M.shoulders.alpha);
+  col('motion.dust.color', M.dust.color); in01('motion.dust.alpha', M.dust.alpha);
+  line('motion.down.line', M.down.line); line('motion.down.markLine', M.down.markLine); line('motion.drag.gripLine', M.drag.gripLine);
+  if (!(M.drag.trail > M.down.headX + M.down.headR)) e.push('motion.drag.trail must keep the dragged head clear of the body centre');
+  if (!['curious', 'suspicious', 'alerting', 'spotted'].includes(M.alert.fromStage)) e.push('motion.alert.fromStage must be a detection stage');
+  pos('fx.stagePop.s', F.stagePop.s); pos('fx.door.swingS', F.door.swingS); pos('fx.puff.s', F.puff.s); pos('fx.pickup.s', F.pickup.s); pos('fx.device.s', F.device.s); pos('fx.unlock.s', F.unlock.s);
+  if (!(F.spotted.flashS < t.detect.spotted.holdS)) e.push('fx.spotted.flashS must be shorter than detect.spotted.holdS (the beat stays short)');
+  if (!(F.caught.freezeS > 0 && F.caught.freezeS <= 0.5)) e.push('fx.caught.freezeS must be 0..0.5 s');
+  for (const [w, c] of [['fx.caught.color', F.caught.color], ['fx.caught.ring', F.caught.ring], ['fx.throw.shadow', F.throw.shadow], ['fx.puff.color', F.puff.color], ['fx.shards.color', F.shards.color], ['fx.device.color', F.device.color], ['fx.unlock.color', F.unlock.color]]) col(w, c);
+  for (const [w, l] of [['fx.caught.ringLine', F.caught.ringLine], ['fx.shards.line', F.shards.line], ['fx.device.line', F.device.line], ['fx.pickup.line', F.pickup.line], ['fx.unlock.line', F.unlock.line]]) line(w, l);
+  const st = F.lightOn.steps; if (!(st[0][0] === 0 && st[st.length - 1][1] === 1 && st[st.length - 1][0] < F.lightOn.s && st.every((p, i) => !i || p[0] > st[i - 1][0]))) e.push('fx.lightOn.steps must start at 0, rise in time and end on 1 before fx.lightOn.s');
+  if (!(F.shake.spotted <= 0.1 && F.shake.shot <= 0.15)) e.push('fx.shake must stay tiny (spotted <= 0.1, shot <= 0.15 tile)');
+  for (const k of ['followRate', 'lookAheadRate', 'zoomS']) pos('camera.' + k, K[k]);
+  if (!(K.lookAheadTiles >= 0 && K.lookAheadTiles <= 3)) e.push('camera.lookAheadTiles must be 0..3');
+  const R = t.noise.ring; if (!(R.lifeBase > 0 && R.lifePerTile >= 0 && Array.isArray(R.alphaByLevel))) e.push('noise.ring needs lifeBase, lifePerTile and alphaByLevel');
+  // HUD contrast: panel composited over the lightest wall band, the worst case under a HUD panel
+  const c = k => { const h = t.colors[k]; return h ? [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)) : null; };
+  const lum = rgb => { const [r, g, b] = rgb.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const panel = c(H.panel), wall = c('wall.band');
+  if (!panel) return e.concat(['hud.panel colour missing']);
+  const under = panel.map((v, i) => v * H.panelAlpha + wall[i] * (1 - H.panelAlpha)), Lb = lum(under);
+  const texts = [['hud.text', H.text], ['hud.textDim', H.textDim], ['hud.lightMeter.text', H.lightMeter.text], ['hud.lightMeter.textHidden', H.lightMeter.textHidden],
+    ...Object.entries(t.detect.stages).map(([k, s]) => [`detect.stages.${k}.color`, s.color])];
+  for (const [w, k] of texts) { const rgb = c(k); if (!rgb) { e.push(`${w}: colour "${k}" missing`); continue; } const L = lum(rgb), r = (Math.max(L, Lb) + 0.05) / (Math.min(L, Lb) + 0.05); if (r < H.minContrast) e.push(`${w} ${k}: contrast ${r.toFixed(2)} on the HUD panel, below ${H.minContrast}`); }
+  if (!(H.textPx >= 14)) e.push('hud.textPx must be at least 14 (packs/ui floor)');
+  // room names are floor stencils (owner 2026-12-17: text on top of the map "makes no sense"): under props, quiet
+  const LS = (t.label || {}).stencil, ord = (t.draw || {}).order || [];
+  if (!LS || !(LS.alpha > 0 && LS.alpha <= 0.7 && LS.overviewAlpha >= LS.alpha && LS.overviewAlpha <= 1)) e.push('label.stencil needs 0 < alpha <= 0.7 and alpha <= overviewAlpha <= 1');
+  if (!(ord.indexOf('labels') > ord.indexOf('floor.texture') && ord.indexOf('labels') < ord.indexOf('props.under'))) e.push('draw.order: labels are floor stencils, after floor.texture and before props.under');
+  const OB = H.objective;
+  if (!OB) e.push('hud.objective is required (briefing, world marker)');
+  else { col('hud.objective.color', OB.color); for (const k of ['briefingS', 'nearTiles', 'whereS', 'diamondPx']) pos('hud.objective.' + k, OB[k]); }
   return e;
 }

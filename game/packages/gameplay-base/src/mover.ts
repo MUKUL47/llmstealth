@@ -1,6 +1,7 @@
 import { UNITS_PER_TILE, floorDiv, isqrt, scale, stepAlong, tileToUnits, unitsToTile, type ComponentType, type EntityId, type Plugin } from "@llmstealth/core";
 import { EDGE_HALF, edgeBox, moveCircle, tileBox, type Box, type BoxQuery } from "./collision.js";
 import { Transform } from "./index.js";
+import { Solid } from "./solid.js";
 import { occupancyOf, type EdgeAxis, type Occupancy } from "./occupancy.js";
 
 // Intent is data: whoever decides (input, a guard's route) sets `heading` and `moving`; this component never decides.
@@ -65,16 +66,21 @@ export const Mover: ComponentType<Mover> = {
 
 const ceilDiv = (a: number, b: number): number => -floorDiv(-a, b);
 
-// Blocks, tile solids, edge walls and edge solids that stop movement, as boxes: tiles row by row, then h edges, then
+// Blocks, tile solids, edge walls and edge solids that stop movement, as boxes (angled walls as capsules): tiles row by row, then h edges, then
 // v edges, each row by row. Circle solids (characters) are discs instead, by ascending id: as whole tiles they kept two
 // characters most of a tile apart and closed corridors a character only half filled. A mover's own solid (a guard is
-// solid to others) must not block it, so its id is excluded.
-export function boxesFor(occ: Occupancy, floor: number, self?: EntityId): BoxQuery {
+// solid to others) must not block it, so its id is excluded. A ghost (a character whose circle solid is switched off,
+// e.g. an NPC giving way in a narrow passage) passes through every disc as the others pass through it.
+export function boxesFor(occ: Occupancy, floor: number, self?: EntityId, ghost = false): BoxQuery {
   const other = (e: EntityId) => e !== self;
   const tileSolid = (e: EntityId) => e !== self && !occ.isDisc(e);
   return {
     discs(x0, y0, x1, y1) {
+      if (ghost) return [];
       return occ.discsIn(floor, x0, y0, x1, y1).filter((d) => d.id !== self);
+    },
+    segs(x0, y0, x1, y1) {
+      return occ.segmentsIn(floor, x0, y0, x1, y1, "move");
     },
     boxes(x0, y0, x1, y1) {
       const out: Box[] = [];
@@ -102,12 +108,12 @@ export function boxesFor(occ: Occupancy, floor: number, self?: EntityId): BoxQue
   };
 }
 
-export function stepMover(occ: Occupancy, t: Transform, m: Mover, self?: EntityId): void {
+export function stepMover(occ: Occupancy, t: Transform, m: Mover, self?: EntityId, ghost = false): void {
   if (!m.moving || m.speed === 0) return;
   const { dx, dy } = m.ix || m.iy ? stepVector(m.ix, m.iy, m.speed) : stepAlong(m.heading, m.speed);
   // x and y stay tile floats: unit/256 is exact in binary, so a unit position round-trips without loss. A start that is
   // not on the unit grid (a map position like 3.3) is floored once, on its first move.
-  const r = moveCircle(tileToUnits(t.x), tileToUnits(t.y), dx, dy, m.radius, boxesFor(occ, t.floor, self));
+  const r = moveCircle(tileToUnits(t.x), tileToUnits(t.y), dx, dy, m.radius, boxesFor(occ, t.floor, self, ghost));
   t.x = unitsToTile(r.x);
   t.y = unitsToTile(r.y);
   if (self !== undefined) occ.moveDisc(self, r.x, r.y);
@@ -130,7 +136,10 @@ export const moverPlugin: Plugin = {
       run: (tick) => {
         const occ = occupancyOf(tick.world);
         if (!occ) return;
-        for (const e of tick.world.query(Mover, Transform)) stepMover(occ, tick.world.get(e, Transform)!, tick.world.get(e, Mover)!, e);
+        for (const e of tick.world.query(Mover, Transform)) {
+          const s = tick.world.get(e, Solid);
+          stepMover(occ, tick.world.get(e, Transform)!, tick.world.get(e, Mover)!, e, !!s && s.shape === "circle" && !s.active);
+        }
       },
     });
   },

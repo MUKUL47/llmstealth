@@ -165,6 +165,18 @@
       "questions": [
        "Install a coverage tool (@vitest/coverage-v8)? Optional"
       ]
+     },
+     {
+      "id": "tutorial",
+      "name": "Tutorial director",
+      "owns": "Tutorials for every section: one short teaching moment per mechanic, built into missions, not text walls",
+      "status": "parked",
+      "now": "Parked until the playable demo (feature freeze)",
+      "next": "Tutorial plan per mechanic",
+      "last": "Role created 2026-12-16",
+      "workers": [],
+      "questions": [],
+      "children": []
      }
     ]
    }

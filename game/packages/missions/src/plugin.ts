@@ -1,9 +1,18 @@
-import type { EventBus, Plugin } from "@llmstealth/core";
+import type { EventBus, Plugin, PluginManifest } from "@llmstealth/core";
 import { MISSION_EVENTS, MISSION_LISTENS, MissionRun, type MissionOptions, type MissionResult } from "./run.js";
 import { parseMission } from "./definition.js";
 
 export const MISSIONS_PLUGIN_ID = "missions.basic";
 export const MISSIONS_SYSTEM_ID = "missions.tracker";
+
+export const MISSIONS_MANIFEST: PluginManifest = {
+  id: MISSIONS_PLUGIN_ID,
+  version: "0.1.0",
+  kind: "gameplay",
+  provides: { systems: [MISSIONS_SYSTEM_ID] },
+  emits: Object.values(MISSION_EVENTS),
+  listens: Object.values(MISSION_LISTENS),
+};
 
 export interface MissionsController {
   readonly run: MissionRun;
@@ -20,14 +29,7 @@ export function createMissionsPlugin(rawMission: unknown, opts: MissionOptions):
   let bound: EventBus | null = null;
 
   const plugin: Plugin = {
-    manifest: {
-      id: MISSIONS_PLUGIN_ID,
-      version: "0.1.0",
-      kind: "gameplay",
-      provides: { systems: [MISSIONS_SYSTEM_ID] },
-      emits: Object.values(MISSION_EVENTS),
-      listens: Object.values(MISSION_LISTENS),
-    },
+    manifest: MISSIONS_MANIFEST,
     install(ctx) {
       ctx.registerSystem({
         id: MISSIONS_SYSTEM_ID,

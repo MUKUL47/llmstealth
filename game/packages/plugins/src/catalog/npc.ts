@@ -28,7 +28,7 @@ export const NPC_PLUGINS: Record<string, PluginEvents> = {
     listens: [
       "sight", "notice", "spot", "lost_sight", "witness", "takedown",
       "door_opened", "door_closed", "lights_switched", "power_cut", "power_restored", "noise", "report",
-      "feed_looped", "feed_restored", "alarm_level", "lockdown_started", "alarm_raised",
+      "feed_looped", "feed_restored", "alarm_level", "lockdown_started", "alarm_raised", "stimulus", "heard",
     ],
   },
 };

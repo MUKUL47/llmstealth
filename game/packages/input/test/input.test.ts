@@ -8,8 +8,11 @@ import {
   moveIntent,
   rebind,
   sample,
+  steerIntent,
   type RawFrame,
 } from "../src/index.ts";
+import { DIR_X, DIR_Y } from "@llmstealth/core";
+import { stepVector } from "@llmstealth/gameplay-base";
 
 const keys = (...k: string[]): RawFrame => ({ keys: k, mouse: [], pad: null });
 const pad = (x: number, y: number, ...buttons: number[]): RawFrame => {
@@ -122,5 +125,20 @@ describe("determinism", () => {
     };
     expect(run()).toEqual(run());
     expect(JSON.stringify(run())).toMatchInlineSnapshot(`"[{"tick":0,"source":"input","actor":1,"type":"move","payload":{"ix":0,"iy":-127,"gait":"walk"}},{"tick":1,"source":"input","actor":1,"type":"move","payload":{"ix":89,"iy":-89,"gait":"walk"}},{"tick":2,"source":"input","actor":1,"type":"move","payload":{"ix":35,"iy":83,"gait":"walk"}},{"tick":2,"source":"input","actor":1,"type":"interact"},{"tick":4,"source":"input","actor":1,"type":"move","payload":{"ix":0,"iy":0,"gait":"crouch"}},{"tick":4,"source":"input","actor":1,"type":"interact"},{"tick":5,"source":"input","actor":1,"type":"move","payload":{"ix":0,"iy":0,"gait":"walk"}}]"`);
+  });
+});
+
+describe("steer toward the cursor", () => {
+  it("gives the same intent, and so the same steps, as a fully tilted stick pointing the same way", () => {
+    const noDeadzone = { ...B, stick: { ...B.stick, deadzone: 0 } };
+    // Integer unit vectors on the 1024 scale, like the face table's.
+    for (let deg = 0; deg < 16; deg++) {
+      const fx = DIR_X[deg]!;
+      const fy = DIR_Y[deg]!;
+      const steer = steerIntent(fx, fy, "walk");
+      const stick = moveIntent(pad(fx / 1024, fy / 1024), noDeadzone);
+      expect(steer, `deg ${deg}`).toEqual(stick);
+      expect(stepVector(steer.ix, steer.iy, 31)).toEqual(stepVector(stick.ix, stick.iy, 31));
+    }
   });
 });

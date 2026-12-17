@@ -64,6 +64,30 @@ export interface EdgeRun {
   blocks?: EdgeBlocks;
 }
 
+// Angled thin wall. Ends are [x, y] in integer sixteenths of a tile (16 = one tile), so 0..w*16 by 0..h*16.
+export interface SegmentData {
+  id?: string;
+  a: [number, number];
+  b: [number, number];
+  // Same kinds as an edge run; absent means "both".
+  blocks?: EdgeBlocks;
+  // Sixteenths of a tile, 1..16; absent means 2, as thick as an edge wall.
+  thickness?: number;
+}
+
+// Authoring helper for curved walls: parseMap expands it into `pieces` segments (ids "<id>#<i>") appended to
+// `segments`. Angles are integer degrees, clockwise on screen from +x; a 360 sweep closes the ring.
+export interface ArcData {
+  id?: string;
+  center: [number, number];
+  radius: number;
+  from: number;
+  to: number;
+  pieces: number;
+  blocks?: EdgeBlocks;
+  thickness?: number;
+}
+
 export interface FloorData {
   // Stable handle that routes, connectors and objectives point at; never an array position.
   id: number;
@@ -75,6 +99,9 @@ export interface FloorData {
   blocks: TileRect[];
   // Thin walls on grid lines. A door gap is the stretch between two runs on the same line.
   edges?: EdgeRun[];
+  // Angled walls, off the grid. After parseMap this also holds the expanded `arcs`, and `arcs` is gone.
+  segments?: SegmentData[];
+  arcs?: ArcData[];
   // Optional rules layer over the rooms. `rooms[].lit` stays as the renderer's hint; `zones[].light` is what the sim reads.
   zones?: ZoneData[];
   // Per floor so the floor is implicit and entities cannot sit on a floor that does not exist.
