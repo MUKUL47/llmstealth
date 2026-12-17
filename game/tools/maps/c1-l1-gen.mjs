@@ -62,7 +62,9 @@ const entities = [
   // lobby
   A("sofa.basic", 4, 12, 0),
   A("plant.pot", 5, 6, 0),
-  A("note.readable", 1, 7, 0, "note-evac-plan"),
+  // F23: closed lift doors make the lobby read as a lift lobby; the evac plan hangs beside them.
+  A("lift.basic", 0, 7, 0, "lift-lobby"),
+  A("note.readable", 2, 7, 0, "note-evac-plan"),
   A("note.readable", 5, 9, 0, "note-reception"),
   // washroom: stalls along the south wall
   A("desk.basic", 4, 13, 0),

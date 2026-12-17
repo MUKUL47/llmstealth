@@ -42,3 +42,11 @@ prototype/game3d/assets/
 prototype/style-3d/assets/
 prototype/game3d/vendor/
 prototype/style-3d/vendor/
+
+# images (screenshots, look tests, critique shots) stay local only
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.bmp

@@ -11,7 +11,7 @@
   ],
   "objectivesText": {
     "take-drive": "Take the data drive from the records room",
-    "escape": "Leave by the lobby stairs or the fire exit"
+    "escape": "Leave by either stair: lobby or fire exit"
   },
   "optionalText": {
     "find-chips": "Find the hidden data chips ({count})"

@@ -20,7 +20,6 @@ const bot = new Bot(s, { style: STYLES[style], seed, size: raw.size, objective }
 const quiet = new Set(["noise", "footstep", "light_changed", "~stage", "zone_entered", "meter", "sound"]);
 let seen = s.events.length;
 let last = "";
-const name = (e) => (typeof e === "number" ? s.world.get?.(e, s.world.componentType("name"))?.value ?? e : e);
 for (let t = 0; t < 8000; t++) {
   bot.tick();
   const u = unitsOf(s.world, s.player);

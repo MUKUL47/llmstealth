@@ -548,5 +548,10 @@
   "date": "2026-12-17",
   "tag": "Demo",
   "text": "Demo now has menus: title, level select (Prologue, then Dead Hours; Open Plan and Shape test as extras), pause, settings, saved stars. Restart is a full reset (one caught, one sound per event over 30 restarts)."
+ },
+ {
+  "date": "2026-12-17",
+  "tag": "Critique",
+  "text": "Critic round 1: 30 of 34 findings fixed (escape window, sneak takedowns, honest cones, guard footsteps, story screens, hidden-behind-doors with peek and ghosts, objective pin, art classes, prologue rework). Next: critic round 2 with 3 specialist critics."
  }
 ]

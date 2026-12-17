@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-16",
+ "updated": "2026-12-17",
  "chapters": [
   {
    "id": "C00",
@@ -954,7 +954,7 @@
      "title": "Cones, characters and overlays",
      "goal": "Vision cones stopped by walls and tall props, characters never darkened, noise rings, light meter placeholder.",
      "check": "Cones never leak past wall ends at door gaps.",
-     "status": "todo",
+     "status": "done",
      "subs": []
     },
     {
@@ -962,7 +962,7 @@
      "title": "Look check and performance",
      "goal": "Side-by-side with the feel target; frame budget on a 100x100 map.",
      "check": "Owner demo: the engine looks like the approved mock.",
-     "status": "todo",
+     "status": "doing",
      "subs": []
     }
    ]
@@ -1044,7 +1044,7 @@
    "goal": "Objective types, level state machine, restart on fail, run stats, star evaluator, scripted events, caught rule.",
    "playerLesson": "Goals, failing, stars.",
    "size": "M",
-   "status": "doing",
+   "status": "done",
    "lessons": []
   },
   {

@@ -18,7 +18,8 @@
     "dossier": [
       "harbour4.dossier.0",
       "harbour4.dossier.1",
-      "harbour4.dossier.2"
+      "harbour4.dossier.2",
+      "harbour4.dossier.3"
     ],
     "pay": {
       "fee": 2000,
@@ -189,6 +190,18 @@
         }
       },
       "text": "harbour4.note.stairSign"
+    },
+    {
+      "id": "note-side-door",
+      "kind": "sticky",
+      "where": {
+        "entity": "door-manager-side",
+        "tile": {
+          "x": 13,
+          "y": 1
+        }
+      },
+      "text": "harbour4.note.sideDoor"
     }
   ],
   "cast": [

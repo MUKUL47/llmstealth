@@ -13,6 +13,7 @@ import furnitureBase from "./assets/furniture.base.json" with { type: "json" };
 import guardBasic from "./assets/guard.basic.json" with { type: "json" };
 import keycardBasic from "./assets/keycard.basic.json" with { type: "json" };
 import lampCeiling from "./assets/lamp.ceiling.json" with { type: "json" };
+import liftBasic from "./assets/lift.basic.json" with { type: "json" };
 import lightSwitch from "./assets/light.switch.json" with { type: "json" };
 import noteReadable from "./assets/note.readable.json" with { type: "json" };
 import npcBase from "./assets/npc.base.json" with { type: "json" };
@@ -47,6 +48,7 @@ export const assetFiles: Readonly<Record<string, unknown>> = {
   "assets/guard.basic.json": guardBasic,
   "assets/keycard.basic.json": keycardBasic,
   "assets/lamp.ceiling.json": lampCeiling,
+  "assets/lift.basic.json": liftBasic,
   "assets/light.switch.json": lightSwitch,
   "assets/note.readable.json": noteReadable,
   "assets/npc.base.json": npcBase,
@@ -70,7 +72,7 @@ export const contentBasePlugin: Plugin = {
     version: "0.1.0",
     kind: "content",
     requires: { "base.core": "^0.1.0", "base.furniture": "^0.1.0", "base.solid": "^0.1.0", "base.actors": "^0.1.0", "base.objects": "^0.1.0" },
-    provides: { assets: ["bin.waste", "cabinet.hide", "chair.basic", "civilian.basic", "cooler.water", "crate.small", "desk.basic", "desk.monitor", "document.basic", "door.basic", "furniture.base", "guard.basic", "keycard.basic", "lamp.ceiling", "light.switch", "note.readable", "npc.base", "partition.panel", "plant.pot", "player.basic", "player.spawn", "printer.basic", "server.rack", "shelf.basic", "sofa.basic", "stairs.basic", "table", "terminal.basic", "terminal.log"] },
+    provides: { assets: ["bin.waste", "cabinet.hide", "chair.basic", "civilian.basic", "cooler.water", "crate.small", "desk.basic", "desk.monitor", "document.basic", "door.basic", "furniture.base", "guard.basic", "keycard.basic", "lamp.ceiling", "lift.basic", "light.switch", "note.readable", "npc.base", "partition.panel", "plant.pot", "player.basic", "player.spawn", "printer.basic", "server.rack", "shelf.basic", "sofa.basic", "stairs.basic", "table", "terminal.basic", "terminal.log"] },
   },
   install: (ctx) => ctx.registerAssets(assetFiles),
 };

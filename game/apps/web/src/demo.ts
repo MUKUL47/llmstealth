@@ -14,6 +14,7 @@ import type { EntityId, EventBus, GameEvent } from "@llmstealth/core";
 import type { DetectionConfig } from "@llmstealth/senses";
 import pluginsJson from "../../../config/plugins.json?raw";
 import harbourJson from "../../../maps/harbour-4.json?raw";
+import harbourBJson from "../../../maps/harbour-4b.json?raw";
 import c1l1Map from "../../../maps/c1-l1.json?raw";
 import c1l2Map from "../../../maps/c1-l2.json?raw";
 import c1l1Design from "../../../tools/maps/c1-l1.design.json?raw";
@@ -59,6 +60,8 @@ const LEVEL_SOURCES: Record<string, () => LevelSources> = {
   "c1-l1": () => ({ id: "c1-l1", map: JSON.parse(c1l1Map), story: storyLevelFile("c1-l1"), design: JSON.parse(c1l1Design) }),
   "c1-l2": () => ({ id: "c1-l2", map: JSON.parse(c1l2Map), story: storyLevelFile("c1-l2"), design: JSON.parse(c1l2Design) }),
   "shapes-demo": () => ({ id: "shapes-demo", map: JSON.parse(shapesMap), mission: SHAPES_MISSION }),
+  // Lights-out proposal for the prologue: its own map, the harbour-4 mission and story.
+  "harbour-4b": () => ({ id: "harbour-4b", map: JSON.parse(harbourBJson), mission: JSON.parse(missionJson) }),
 };
 
 const DEMO_NEXT = "c1-l2";
@@ -87,7 +90,10 @@ function buildCatalog(): Catalog {
     if (h4) h4.unlocksLevels = [DEMO_NEXT, "c1-l1", "shapes-demo"];
   }
   const shapes = { id: "shapes-demo", chapterId: "x", title: SHAPES_MISSION.title, location: SHAPES_MISSION.location, ref: "", goals: [], unlocksLevels: [], unlocksGadgets: [], playable: true };
-  cat.chapters.push({ id: "x", title: "Extras", task: "Test rooms, not part of the story.", levels: [shapes as unknown as Catalog["chapters"][number]["levels"][number]] });
+  const h4 = storyOf("harbour-4");
+  const h4b = { id: "harbour-4b", chapterId: "x", title: "Prologue B (lights-out proposal)", location: h4?.location ?? "", ref: h4?.ref ?? "", goals: [], unlocksLevels: [], unlocksGadgets: [], playable: true };
+  type Row = Catalog["chapters"][number]["levels"][number];
+  cat.chapters.push({ id: "x", title: "Extras", task: "Test rooms and proposals, not part of the story.", levels: [h4b as unknown as Row, shapes as unknown as Row] });
   return cat;
 }
 
@@ -96,7 +102,11 @@ const docs = JSON.parse(docsJson) as unknown;
 const characters = Object.values(import.meta.glob("../../../../content/story/characters/*.json", { eager: true, import: "default" }));
 const pools = Object.values(import.meta.glob("../../../../content/story/chatter/*.json", { eager: true, import: "default" }));
 const STORY: Record<string, StoryLevel> = {};
-function storyOf(id: string): StoryLevel | undefined {
+// Levels that play another level's story (same mission ids, briefing, documents and cast).
+const STORY_OF: Record<string, string> = { "harbour-4b": "harbour-4" };
+const storyId = (id: string) => STORY_OF[id] ?? id;
+function storyOf(levelId: string): StoryLevel | undefined {
+  const id = storyId(levelId);
   if (STORY[id]) return STORY[id];
   try {
     const st = id === "harbour-4" ? storyLevel({ mission: JSON.parse(missionJson), strings }) : id === "shapes-demo" ? storyLevel({ mission: SHAPES_MISSION, strings }) : storyLevel({ level: storyLevelFile(id), strings });
@@ -173,6 +183,8 @@ function boot(levelId: string): void {
   rewinder = difficulty === "hard" ? undefined : new RunRewind(start);
   level = m.level;
   demo = rewinder ? rewinder.current : start();
+  // With the map, a guard in the player's own room is always shown (same-room rule).
+  pv.map = demo!.session.map;
   active = true;
   document.body.classList.add("in-level");
   const s = demo!.session;
@@ -500,7 +512,7 @@ function showCaught(): void {
   const room = caughtPos ? zoneRowAt({ x: caughtPos.x * UNITS, y: caughtPos.y * UNITS }) : undefined;
   shell.caught({
     levelId: level.id,
-    catcher: name ? chat.nameOf(level.id, name) : null,
+    catcher: name ? chat.nameOf(storyId(level.id), name) : null,
     cause: caughtCause(by, caughtTick),
     room: room?.name ?? room?.id ?? null,
     light: lastBand ?? null,
@@ -868,7 +880,11 @@ function onEvent(e: GameEvent): void {
 
 function pumpEvents(): void {
   const ev = demo!.session.events;
-  for (; seen < ev.length; seen++) onEvent(ev[seen]!);
+  for (; seen < ev.length; seen++) {
+    const e = ev[seen]!;
+    onEvent(e);
+    pv.onEvent(e.type, e.payload, world(), player());
+  }
   if (checks && checks.issues.length > checksSeen) {
     // The page and the sound engine listen to the bus too, so "no consumer" is expected here and not reported.
     for (const i of checks.issues.slice(checksSeen)) if ((i as { code?: string }).code !== "no_consumer") console.warn("[event check]", i);
@@ -957,14 +973,14 @@ let nextChatter = 0;
 const CHATTER_TILES = 6;
 const speakerOf = (npc: EntityId) => {
   const n = demo!.session.nameOf(npc);
-  return (n && chat.nameOf(level.id, n)) || (world().get(npc, Role)?.kind === "civilian" ? "Civilian" : "Guard");
+  return (n && chat.nameOf(storyId(level.id), n)) || (world().get(npc, Role)?.kind === "civilian" ? "Civilian" : "Guard");
 };
 function chatLine(npc: EntityId, state: string): string | undefined {
   const n = demo!.session.nameOf(npc);
   const t = world().get(npc, Transform);
   if (!n || !t) return undefined;
   const room = zoneRowAt({ x: t.x * UNITS, y: t.y * UNITS });
-  const l = chat.line({ levelId: level.id, npc: n, state, ...(room ? { location: room.name ?? room.id } : {}) });
+  const l = chat.line({ levelId: storyId(level.id), npc: n, state, ...(room ? { location: room.name ?? room.id } : {}) });
   return l ? `${l.speaker}: ${l.text}` : undefined;
 }
 // Calm NPCs near the player talk now and then (every 40 to 60 s), so the floor sounds lived in.
@@ -1293,7 +1309,7 @@ function openDocument(target: EntityId, verb: string): void {
 function showDocument(ids: string[]): void {
   if (!story) return;
   for (const id of ids) {
-    const d = storyDocument({ docs, story, ...(level.id === "harbour-4" ? { mission: JSON.parse(missionJson) } : {}), strings, id, ...(designNotes[level.id]?.[id] ? { text: designNotes[level.id]![id] } : {}) });
+    const d = storyDocument({ docs, story, ...(storyId(level.id) === "harbour-4" ? { mission: JSON.parse(missionJson) } : {}), strings, id, ...(designNotes[storyId(level.id)]?.[id] ? { text: designNotes[storyId(level.id)]![id] } : {}) });
     if (!d) continue;
     stopMoving();
     void shell.readDocument(d);
@@ -1454,7 +1470,7 @@ function endRewindBeat(): void {
 // ---------- drawing ----------
 const renderer = new Canvas2DRenderer();
 renderer.mount($("stage"), art);
-const pv = new PlayerView();
+const pv = new PlayerView({ hearing: soundsData.rules.spatial });
 let visibleNow: ReadonlySet<EntityId> = new Set();
 let showAllSetting = q.has("showall");
 // Easy always shows every guard; elsewhere the "Show all guards" setting (shell access.showAllGuards, once it exists).
@@ -1615,10 +1631,11 @@ function frame(now: number): void {
   const peeks = peekView ? [peekView] : [];
   // What the player can see (owner decision B): characters behind closed doors and walls are dropped with their cones
   // and arcs and leave a fading ghost; the HUD meter above was computed from every observer first.
-  visibleNow = pv.update(w, s.player, peeks);
+  // Tick plus the frame's fraction: a game clock that stops on pause, smooth enough for the fades.
+  visibleNow = pv.update(w, s.player, peeks, (w.tick + alpha) / 20);
   const seen = applyPlayerView(entities, detect, visibleNow, (id) => id >= 0 && isCharacter(w, id, s.player));
   renderer.draw({
-    view: { tick: w.tick, map: s.map, floor, entities: seen.entities, detect: seen.detect, ghosts: pv.ghostViews(w.tick, (id) => infos.get(id)?.sprite), peek: peeks, mission: missionView },
+    view: { tick: w.tick, map: s.map, floor, entities: seen.entities, detect: seen.detect, ghosts: pv.ghostViews(w.tick, (id) => infos.get(id)?.sprite), heard: pv.heardViews(), peek: peeks, mission: missionView },
     camera,
     alpha,
     time: (now - t0) / 1000,
@@ -1747,6 +1764,8 @@ if (dev || q.has("harness")) {
     visible: () => [...visibleNow],
     hud: () => hudRects(),
     ghosts: () => pv.ghostViews(world().tick, () => undefined).map((g) => g.id),
+    heard: () => pv.heardViews().length,
+    alphaOf: (id: EntityId) => (visibleNow as { alpha?: Map<EntityId, number> }).alpha?.get(id),
     prompt: () => {
       const p = currentPrompt();
       return p && { name: p.name, primary: p.primary?.verb, secondary: p.secondary?.verb };

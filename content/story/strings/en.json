@@ -32,7 +32,8 @@
     "summary": "Take the cheque stub book from the manager's office.",
     "dossier": [
       "Two guards. One walks the corridor, one sits by a side door.",
-      "Manager's office is locked. The keycard lives on a desk.",
+      "The side door to Haskett's office sticks.",
+      "Kestle props it open and sits in it.",
       "Fire stair is the way out. Its alarm is off since March."
     ],
     "intel": {
@@ -40,7 +41,7 @@
       "exclusion": "Someone keeps the manager's office out of the nightly backup."
     },
     "briefing": [
-      "Your first contract. Consider it an interview.",
+      "Your first contract. Listen first. Then look.",
       "{company} facilities, Harbour Street, floor 4.",
       "The manager keeps a cheque stub book. Bring it to me.",
       "Count the exits."
@@ -65,7 +66,8 @@
       "whiteboard": "DAYS SINCE LAST AUDIT: 412. Someone has crossed it out: 413.",
       "phone": "While you were out: Tern Works rang. Same amount. Said you'd know.",
       "crate": "TERN WORKS - MAINTENANCE SUPPLIES. Light as air. Invoiced as full.",
-      "stairSign": "FIRE EXIT. DOOR ALARMED. Underneath, in biro: it isn't."
+      "stairSign": "FIRE EXIT. DOOR ALARMED. Underneath, in biro: it isn't.",
+      "sideDoor": "Side door to G. Haskett sticks. Kestle props it open and sits in it. - Facilities"
     },
     "terminal": {
       "backupLog": "BACKUP EXCLUDE: MGR-04. Requested by: Tern Works maint. Approved: auto."

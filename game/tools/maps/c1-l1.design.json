@@ -407,6 +407,9 @@
     "exit-fire": [
       "exit: the marked fire exit, 2 doors from the drive"
     ],
+    "lift-lobby": [
+      "set dressing: closed lift doors, so the lobby reads as a lift lobby (F23); not an exit"
+    ],
     "door-lobby-office": [
       "route: first closed door, teaches open"
     ],

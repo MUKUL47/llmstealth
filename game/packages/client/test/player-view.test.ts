@@ -5,6 +5,8 @@ import { bindOccupancy, lineBlocked, occupancyOf } from "@llmstealth/gameplay-ba
 import { FADE_IN_S, FADE_OUT_S, HIDE_AFTER_S, PlayerView, applyPlayerView, bodySeen, bootContent, entityView, isCharacter, peekViewOf } from "../src/index.ts";
 import { DEFAULT_CONTENT_PLUGINS } from "../../headless/src/content-host.ts";
 
+const hearing = () => JSON.parse(readFileSync(new URL("../../../../content/audio/sounds.json", import.meta.url), "utf8")).rules.spatial;
+
 const map = parseMap(JSON.parse(readFileSync(new URL("../../../maps/harbour-4.json", import.meta.url), "utf8")));
 
 // harbour-4: the player one tile north of the break-room door, a guard 1.5 tiles south of it, behind it while shut.
@@ -134,20 +136,20 @@ describe("player view (owner decision B)", () => {
     expect(new PlayerView().update(w, player).has(guard)).toBe(new PlayerView().update(w, player).has(guard));
   });
 
-  it("heard but not seen: a hidden guard's steps within hearing leave pulses, others none", () => {
+  it("heard but not seen: a hidden guard's steps the player can hear leave pulses, others none", () => {
     const { w, player, guard, gt, setDoor } = setup();
-    const pv = new PlayerView();
+    const pv = new PlayerView({ hearing: hearing() });
     pv.update(w, player);
-    // Behind the closed door: muffled, so a step carries 0.4 of its radius.
-    const step = (x: number, y: number, radius = 2048, source = "footstep.walk") =>
-      pv.onEvent("noise", { x: x * 256, y: y * 256, level: 40, radius, source, actor: guard, floor: 0, audience: "player" }, w, player);
+    const step = (x: number, y: number, source = "footstep.walk") =>
+      pv.onEvent("noise", { x: x * 256, y: y * 256, level: 40, radius: 230, source, actor: guard, floor: 0, audience: "player" }, w, player);
+    // 2.5 tiles behind the closed door: far past the step's gameplay radius, well inside audio reach.
     step(gt.x, gt.y);
-    step(gt.x + 0.5, gt.y, 2048, "footstep.run");
-    step(gt.x + 1, gt.y, 1024);
-    step(gt.x, gt.y);
-    pv.onEvent("noise", { x: 0, y: 0, level: 40, radius: 1e6, actor: guard, floor: 0, audience: "guards" }, w, player);
+    step(gt.x + 0.5, gt.y, "footstep.run");
+    // Past spatial.maxTiles from the player.
+    step(23.5, 15.5);
+    pv.onEvent("noise", { x: gt.x * 256, y: gt.y * 256, level: 40, radius: 1e6, actor: guard, floor: 0, audience: "guards" }, w, player);
     const h = pv.heardViews();
-    expect(h.map((p) => [p.x, p.run])).toEqual([[gt.x, false], [gt.x + 0.5, true], [gt.x, false]]);
+    expect(h.map((p) => [p.x, p.run])).toEqual([[gt.x, false], [gt.x + 0.5, true]]);
     w.tick += 20;
     pv.update(w, player);
     expect(pv.heardViews()).toEqual([]);
@@ -155,6 +157,31 @@ describe("player view (owner decision B)", () => {
     pv.update(w, player);
     step(gt.x, gt.y);
     expect(pv.heardViews()).toEqual([]);
+  });
+
+  it("the wall cut makes a step behind a closed door quieter, as the audio engine plays it", () => {
+    const { w, player, guard, gt, setDoor } = setup();
+    const level = (open: boolean) => {
+      setDoor(open);
+      const pv = new PlayerView({ hearing: hearing() });
+      pv.onEvent("noise", { x: gt.x * 256, y: gt.y * 256, level: 40, radius: 230, actor: guard, floor: 0, audience: "player" }, w, player);
+      return pv.heardViews()[0]!.level;
+    };
+    const shut = level(false);
+    expect(shut / level(true)).toBeCloseTo(10 ** (hearing().occlusion.gainDb / 20), 6);
+  });
+
+  it("a guard first met mid-level fades in; only level start shows at once", () => {
+    const { w, player, guard, setDoor } = setup();
+    const pv = new PlayerView();
+    expect(pv.update(w, player).has(guard)).toBe(false);
+    w.tick++;
+    setDoor(true);
+    expect(pv.update(w, player).alpha.get(guard)).toBe(0);
+    w.tick += 2;
+    const a = pv.update(w, player).alpha.get(guard)!;
+    expect(a).toBeGreaterThan(0.5);
+    expect(a).toBeLessThan(1);
   });
 
   it("leaves the ghost at his last-seen pose, fading, and drops it when he is seen again", () => {
@@ -202,7 +229,10 @@ describe("player view soak", () => {
       const { startPlay } = await import("../../headless/src/play.ts");
       const { loadDetection, loadProfile } = await import("../../headless/src/profile.ts");
       const raw = JSON.parse(readFileSync(new URL(`../../../maps/${id}.json`, import.meta.url), "utf8"));
-      const r = startPlay(loadProfile("play").plugins, raw, { seed: 1, detection: loadDetection().config, difficulty: "normal" });
+      const prof = loadProfile("play");
+      const det = loadDetection();
+      if (!prof.ok || !det.ok) throw new Error("profile or detection failed to load");
+      const r = startPlay(prof.plugins, raw, { seed: 1, detection: det.config, difficulty: "normal" });
       if (!r.ok) throw new Error(r.errors.join("\n"));
       const s = r.session;
       const w = s.world;

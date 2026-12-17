@@ -1449,6 +1449,15 @@
      "id": "note-stair-sign"
     },
     {
+     "asset": "note.readable",
+     "at": {
+      "x": 13,
+      "y": 1
+     },
+     "rot": 0,
+     "id": "note-side-door"
+    },
+    {
      "asset": "light.switch",
      "at": {
       "x": 0,

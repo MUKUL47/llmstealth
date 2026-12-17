@@ -14,7 +14,8 @@ import { HARBOUR4_DEMO_WALKTHROUGH, HARBOUR4_MAP_URL } from "../src/walkthrough.
 // Re-pinned 2026-12-17 (levels, critic round 1 F1/F12/F28): harbour-4 spawn moved to the open plan's dark pocket,
 // the west door shut, the side door ajar, the desk guard sweeps on a route, the corridor patrol ends at (16,9); the
 // demo walkthrough was rewritten for that layout and the NPC round (coin look-around, touch-only catch).
-const GOLDEN_PLAY = "b5cb3497ca57c6a6";
+// Re-pinned 2026-12-17 (story F28): one more entity, the note-side-door sticky at (13,1), shifts entity ids.
+const GOLDEN_PLAY = "f6b7c36e0e295e69";
 
 const rawMap = () => JSON.parse(readFileSync(HARBOUR4_MAP_URL, "utf8"));
 const data = loadDemoData();

@@ -37,7 +37,8 @@ const validateFile = (rel: string) => {
 };
 
 describe("every data file parses", () => {
-  const files = allDataFiles();
+  // A *.design.json in maps/ is a design-notes sidecar (a stale copy sits there), not a map.
+  const files = allDataFiles().filter((f) => !(f.startsWith("maps/") && f.endsWith(".design.json")));
 
   it("finds the folders that matter", () => {
     for (const f of [

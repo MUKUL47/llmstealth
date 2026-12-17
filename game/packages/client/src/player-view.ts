@@ -16,6 +16,8 @@ export interface PlayerViewOptions {
   tickHz?: number;
   // With the map, a guard in the same zone (open room) as the player is always visible.
   map?: Readonly<MapData>;
+  // Without it, no heard-but-not-seen pulses.
+  hearing?: HearingRules;
 }
 
 export const GHOST_SECONDS = 20;
@@ -24,8 +26,24 @@ export const HIDE_AFTER_S = 0.4;
 export const FADE_IN_S = 0.15;
 export const FADE_OUT_S = 0.3;
 export const HEARD_SECONDS = 0.6;
-// 10^(-8/20): sounds.json spatial.occlusion.gainDb.
-const MUFFLE = 0.4;
+// The audio engine's own cut-off for a voice too quiet to play.
+const HEARD_MIN_GAIN = 0.001;
+
+// sounds.json rules.spatial (the audio package's SpatialConfig), passed in so pulses match what the player hears.
+export interface HearingRules {
+  unitsPerTile?: number;
+  refTiles: number;
+  maxTiles: number;
+  occlusion: { gainDb: number };
+}
+
+// A copy of audio/spatial.ts falloff: the client does not depend on the audio package.
+function falloff(distTiles: number, cfg: HearingRules): number {
+  if (distTiles >= cfg.maxTiles) return 0;
+  const inv = distTiles <= cfg.refTiles ? 1 : cfg.refTiles / distTiles;
+  const taperStart = cfg.maxTiles * 0.8;
+  return inv * (distTiles <= taperStart ? 1 : (cfg.maxTiles - distTiles) / (cfg.maxTiles - taperStart));
+}
 // Always visible this close, tiles.
 export const NEAR_TILES = 2;
 
@@ -104,12 +122,14 @@ export class PlayerView {
   readonly ghostS: number;
   readonly tickHz: number;
   map: Readonly<MapData> | undefined;
+  hearing: HearingRules | undefined;
 
   constructor(opts: PlayerViewOptions = {}) {
     this.showAll = !!opts.showAll;
     this.ghostS = opts.ghostS ?? GHOST_SECONDS;
     this.tickHz = opts.tickHz ?? 20;
     this.map = opts.map;
+    this.hearing = opts.hearing;
   }
 
   // Characters: every entity with a role other than the player's.
@@ -158,8 +178,8 @@ export class PlayerView {
           // Back from hidden mid fade-out: continue from the alpha he had, so nothing pops.
           const was = tr?.hiddenAt !== undefined ? Math.max(0, 1 - (time - tr.hiddenAt) / FADE_OUT_S) : 0;
           tr = { lastClear: time, shownAt: time - was * FADE_IN_S, hiddenAt: undefined };
-          // First sighting at level start shows at once.
-          if (!this.tracks.has(c)) tr.shownAt = -Infinity;
+          // Only the characters in view on the first update (level start) show at once; anyone met later fades in.
+          if (this.first) tr.shownAt = -Infinity;
           this.tracks.set(c, tr);
         }
         tr.lastClear = time;
@@ -181,11 +201,13 @@ export class PlayerView {
       }
     }
     this.now = time;
+    this.first = false;
     for (const [id, g] of this.ghosts) if (!world.isAlive(id) || time - g.tick / this.tickHz >= this.ghostS + HIDE_AFTER_S) this.ghosts.delete(id);
     return out;
   }
 
   private now = 0;
+  private first = true;
 
   // Ghosts for the renderer: they fade in while the guard fades out, then down to 0 over ghostS.
   ghostViews(nowTick: number, spriteOf: (id: EntityId) => string | undefined): GhostView[] {
@@ -214,13 +236,17 @@ export class PlayerView {
     const T = typeOf<{ x: number; y: number; floor: number }>(world, "transform");
     const pt = T && world.get(player, T);
     if (!pt || (p.floor !== undefined && p.floor !== pt.floor)) return;
+    const H = this.hearing;
+    if (!H) return;
     const px = tileToUnits(pt.x);
     const py = tileToUnits(pt.y);
-    // Through a wall or closed door the step carries MUFFLE as far and reads as quiet (the audio rule's -8 dB).
-    const muffled = viewBlocked(occupancyOf(world), pt.floor, px, py, p.x, p.y);
-    const k = muffled ? MUFFLE : 1;
-    if (Math.hypot(p.x - px, p.y - py) > (p.radius ?? 0) * k) return;
-    this.pulses.push({ x: p.x / 256, y: p.y / 256, floor: pt.floor, t0: this.now, level: (p.level ?? 50) * k, run: (p.source ?? "").endsWith("run") });
+    // Same loudness as the audio engine plays the step at (audio/spatial.ts falloff), with its wall cut when a wall
+    // or closed door stands between; a step the player cannot hear leaves no pulse.
+    const upt = H.unitsPerTile ?? 256;
+    let gain = falloff(Math.hypot(p.x - px, p.y - py) / upt, H);
+    if (viewBlocked(occupancyOf(world), pt.floor, px, py, p.x, p.y)) gain *= 10 ** (H.occlusion.gainDb / 20);
+    if (gain <= HEARD_MIN_GAIN) return;
+    this.pulses.push({ x: p.x / 256, y: p.y / 256, floor: pt.floor, t0: this.now, level: Math.min(100, 100 * gain), run: (p.source ?? "").endsWith("run") });
   }
 
   private pulses: { x: number; y: number; floor: number; t0: number; level: number; run: boolean }[] = [];
@@ -237,6 +263,7 @@ export class PlayerView {
 
   reset(): void {
     this.ghosts.clear();
+    this.first = true;
     this.pulses = [];
     this.tracks.clear();
     this.lastPose.clear();

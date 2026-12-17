@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "lift.basic",
+  "label": "Lift (closed doors)",
+  "category": "structure",
+  "components": {
+    "solid": {
+      "blocks": "both",
+      "shape": "tiles",
+      "w": 2,
+      "h": 2
+    }
+  },
+  "tags": [
+    "lift",
+    "floor-change"
+  ],
+  "editor": {
+    "palette": {
+      "group": "Structure",
+      "order": 20,
+      "icon": "lift.basic"
+    },
+    "footprint": {
+      "w": 2,
+      "h": 2
+    },
+    "rotatable": true,
+    "snap": "tile",
+    "placeable": true
+  }
+}
