@@ -24,10 +24,14 @@ export interface CatalogChapter {
   title: string;
   task: string;
   levels: CatalogLevel[];
+  // Test rooms and proposals: listed, but kept out of star and level totals.
+  extra?: boolean;
 }
 
 export interface Catalog {
   chapters: CatalogChapter[];
+  // Play order of the story when it differs from the listing (the demo plays Dead Hours before Open Plan).
+  path?: string[];
 }
 
 type Obj = Record<string, unknown>;
@@ -117,10 +121,36 @@ export function isUnlocked(c: Catalog, save: SaveData, levelId: string): boolean
   return levelStates(c, save).find((st) => st.level.id === levelId)?.lock === "open";
 }
 
-// "Play" goes to the first open level not yet cleared, else the last open one.
+// Story levels in play order: the path first, then any story level the path leaves out, in listing order.
+export function playOrder(c: Catalog): CatalogLevel[] {
+  const story = storyLevels(c);
+  const byId = new Map(story.map((l) => [l.id, l]));
+  const head = (c.path ?? []).map((id) => byId.get(id)).filter((l): l is CatalogLevel => !!l);
+  return [...head, ...story.filter((l) => !head.includes(l))];
+}
+
+// "Play" goes to the first open level not yet cleared, in play order, else the last open one.
 export function nextLevel(c: Catalog, save: SaveData): CatalogLevel | null {
-  const st = levelStates(c, save).filter((x) => x.lock === "open");
+  const open = new Map(levelStates(c, save).filter((x) => x.lock === "open").map((x) => [x.level.id, x]));
+  const st = playOrder(c).map((l) => open.get(l.id)).filter((x): x is LevelState => !!x);
   return (st.find((x) => !x.cleared) ?? st[st.length - 1])?.level ?? null;
+}
+
+/*
+ * "Next contract" after finishing `levelId`: the first open, uncleared level after it in play order. Only when none
+ * is left ahead does it fall back to an uncleared level earlier in the path, so the story never steps backwards.
+ */
+export function nextAfter(c: Catalog, save: SaveData, levelId: string): CatalogLevel | null {
+  const open = new Set(levelStates(c, save).filter((x) => x.lock === "open" && !x.cleared).map((x) => x.level.id));
+  const order = playOrder(c);
+  const i = order.findIndex((l) => l.id === levelId);
+  const ahead = i < 0 ? order : order.slice(i + 1);
+  return ahead.find((l) => open.has(l.id)) ?? (i < 0 ? null : order.slice(0, i).find((l) => open.has(l.id) && l.id !== levelId) ?? null);
+}
+
+// Levels that count toward the player's totals (no extras chapters).
+export function storyLevels(c: Catalog): CatalogLevel[] {
+  return c.chapters.filter((ch) => !ch.extra).flatMap((ch) => ch.levels);
 }
 
 export function findLevel(c: Catalog, id: string): CatalogLevel | null {

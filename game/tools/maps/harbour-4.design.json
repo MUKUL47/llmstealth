@@ -9,18 +9,228 @@
   "2026-12-17 F12: the desk guard sweeps on route r-kestle (west 4 s, south 2 s, west 4 s, north 2 s, all seeded jitter); the corridor patrol ends at (16,9) facing north at the manager door instead of walking up to it; Noor faces her laptop (east).",
   "2026-12-17 F28: door-manager-side starts ajar: the signalled risky route, 2 tiles past the desk guard's back."
  ],
- "objective": { "entity": "stub-book", "zone": "manager" },
+ "objective": {
+  "entity": "stub-book",
+  "zone": "manager"
+ },
  "entry": "player-start",
- "exits": ["exit-stair"],
+ "exits": [
+  "exit-stair"
+ ],
  "routes": [
   {
    "id": "route-keycard",
    "kind": "quiet",
    "to": "objective",
    "entry": "door-manager",
-   "needs": ["key.manager"],
+   "needs": [
+    "key.manager"
+   ],
    "summary": "The demo walkthrough (HARBOUR4_DEMO_WALKTHROUGH): crouch the open plan, keycard, coin into the far corner, wait by the east door for the corridor guard to walk west, manager door, book, wait in the dark office, fire stair.",
-   "slack": "east-door wait wins 60-120+ ticks"
+   "slack": "east-door wait wins 60-120+ ticks",
+   "script": [
+    {
+     "go": [
+      1.5,
+      6.5
+     ]
+    },
+    {
+     "go": [
+      1.5,
+      1.5
+     ],
+     "mode": "crouch"
+    },
+    {
+     "go": [
+      3.5,
+      1.5
+     ],
+     "mode": "crouch"
+    },
+    {
+     "go": [
+      3.5,
+      0.5
+     ],
+     "mode": "crouch"
+    },
+    {
+     "go": [
+      7.5,
+      0.5
+     ],
+     "mode": "crouch"
+    },
+    {
+     "use": "keycard-manager"
+    },
+    {
+     "throw": [
+      12.5,
+      0.8
+     ]
+    },
+    {
+     "go": [
+      3.5,
+      0.5
+     ],
+     "mode": "crouch"
+    },
+    {
+     "go": [
+      3.5,
+      1.5
+     ],
+     "mode": "crouch"
+    },
+    {
+     "go": [
+      1.5,
+      1.5
+     ],
+     "mode": "crouch"
+    },
+    {
+     "go": [
+      1.5,
+      7.5
+     ],
+     "mode": "crouch"
+    },
+    {
+     "go": [
+      2.5,
+      8.5
+     ],
+     "mode": "crouch"
+    },
+    {
+     "go": [
+      9.5,
+      8.5
+     ],
+     "mode": "crouch"
+    },
+    {
+     "wait": 200,
+     "mode": "crouch"
+    },
+    {
+     "go": [
+      10.5,
+      8.5
+     ]
+    },
+    {
+     "go": [
+      10.5,
+      10.5
+     ]
+    },
+    {
+     "go": [
+      16.5,
+      10.5
+     ]
+    },
+    {
+     "go": [
+      16.5,
+      6.6
+     ]
+    },
+    {
+     "use": "door-manager",
+     "verb": "open"
+    },
+    {
+     "go": [
+      16.5,
+      5.0
+     ]
+    },
+    {
+     "use": "door-manager",
+     "verb": "close"
+    },
+    {
+     "go": [
+      16.5,
+      4.5
+     ]
+    },
+    {
+     "go": [
+      19.62,
+      4.5
+     ]
+    },
+    {
+     "go": [
+      19.62,
+      2.5
+     ]
+    },
+    {
+     "use": "stub-book"
+    },
+    {
+     "go": [
+      19.5,
+      4.5
+     ]
+    },
+    {
+     "go": [
+      16.5,
+      4.5
+     ]
+    },
+    {
+     "go": [
+      16.5,
+      5.0
+     ]
+    },
+    {
+     "wait": 180,
+     "mode": "crouch"
+    },
+    {
+     "use": "door-manager",
+     "verb": "open"
+    },
+    {
+     "go": [
+      16.5,
+      7.5
+     ]
+    },
+    {
+     "go": [
+      17.5,
+      7.5
+     ]
+    },
+    {
+     "go": [
+      17.5,
+      12.5
+     ]
+    },
+    {
+     "go": [
+      21.5,
+      12.5
+     ]
+    },
+    {
+     "use": "exit-stair"
+    }
+   ]
   },
   {
    "id": "route-side-door",
@@ -29,21 +239,196 @@
    "entry": "door-manager-side",
    "needs": [],
    "summary": "No keycard: past the desk guard's back through the ajar side door while he looks west, book, then out the same way or with the card. Signalled by the ajar door and a found-note line (asked of story).",
-   "counters": { "guard-post": "his north glance is 2 s in 12 s; a coin pulls him off the post" }
+   "counters": {
+    "guard-post": "his north glance is 2 s in 12 s; a coin pulls him off the post"
+   },
+   "script": [
+    {
+     "go": [
+      1.5,
+      6.5
+     ]
+    },
+    {
+     "go": [
+      1.5,
+      1.5
+     ],
+     "mode": "crouch"
+    },
+    {
+     "go": [
+      3.5,
+      1.5
+     ],
+     "mode": "crouch"
+    },
+    {
+     "go": [
+      3.5,
+      0.5
+     ],
+     "mode": "crouch"
+    },
+    {
+     "go": [
+      7.5,
+      0.5
+     ],
+     "mode": "crouch"
+    },
+    {
+     "use": "keycard-manager"
+    },
+    {
+     "go": [
+      13.5,
+      0.5
+     ],
+     "mode": "crouch"
+    },
+    {
+     "go": [
+      13.5,
+      2.5
+     ],
+     "mode": "crouch"
+    },
+    {
+     "go": [
+      15.5,
+      2.5
+     ],
+     "mode": "crouch"
+    },
+    {
+     "go": [
+      15.5,
+      4.5
+     ],
+     "mode": "crouch"
+    },
+    {
+     "go": [
+      19.62,
+      4.5
+     ],
+     "mode": "crouch"
+    },
+    {
+     "go": [
+      19.62,
+      2.5
+     ]
+    },
+    {
+     "use": "stub-book"
+    },
+    {
+     "go": [
+      19.5,
+      4.5
+     ]
+    },
+    {
+     "go": [
+      16.5,
+      4.5
+     ]
+    },
+    {
+     "go": [
+      16.5,
+      5.0
+     ]
+    },
+    {
+     "wait": 225,
+     "mode": "crouch"
+    },
+    {
+     "use": "door-manager",
+     "verb": "open"
+    },
+    {
+     "go": [
+      16.5,
+      7.5
+     ]
+    },
+    {
+     "go": [
+      17.5,
+      7.5
+     ]
+    },
+    {
+     "go": [
+      17.5,
+      12.5
+     ]
+    },
+    {
+     "go": [
+      21.5,
+      12.5
+     ]
+    },
+    {
+     "use": "exit-stair"
+    }
+   ]
   },
   {
    "id": "route-south-loop",
    "kind": "alternate",
    "to": "objective",
    "entry": "door-manager",
-   "needs": ["key.manager"],
+   "needs": [
+    "key.manager"
+   ],
    "summary": "Shut west door (peek), break room past Noor, storage, the storage-stair door, into the hall from the fire stair side."
   }
  ],
  "guards": [
-  { "id": "guard-post", "name": "Kestle", "covers": "open-plan aisle and the side door", "counters": ["sweep timing", "coin", "cover behind the pod partitions"] },
-  { "id": "guard-patrol", "name": "Brannock", "covers": "corridor and hall", "counters": ["peek at the shut west door", "timing (22 s cycle)", "dark storage", "cabinet-hall", "dark manager office"] },
-  { "id": "civ-break", "name": "Noor", "covers": "break room (witness)", "counters": ["faces her laptop", "other routes"] }
+  {
+   "id": "guard-post",
+   "name": "Kestle",
+   "covers": "open-plan aisle and the side door",
+   "counters": [
+    "sweep timing",
+    "coin",
+    "cover behind the pod partitions"
+   ]
+  },
+  {
+   "id": "guard-patrol",
+   "name": "Brannock",
+   "covers": "corridor and hall",
+   "counters": [
+    "peek at the shut west door",
+    "timing (22 s cycle)",
+    "dark storage",
+    "cabinet-hall",
+    "dark manager office"
+   ]
+  },
+  {
+   "id": "civ-break",
+   "name": "Noor",
+   "covers": "break room (witness)",
+   "counters": [
+    "faces her laptop",
+    "other routes"
+   ]
+  }
  ],
- "soak": { "date": "2026-12-17", "runs": 40, "ghost": 65.0, "normal": 47.5, "reckless": 0.0, "before": "ghost 50%, normal 80% (25 s), reckless 0% on 10 runs" }
+ "soak": {
+  "date": "2026-12-17",
+  "runs": 40,
+  "ghost": 65.0,
+  "normal": 47.5,
+  "reckless": 0.0,
+  "before": "ghost 50%, normal 80% (25 s), reckless 0% on 10 runs"
+ }
 }

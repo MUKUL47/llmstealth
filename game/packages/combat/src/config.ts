@@ -30,6 +30,19 @@ export interface CombatConfig {
     facingCos: number;
     // Half-angle of the cone behind the target the attacker must stand in (500 = +-60 degrees off its back).
     behindCos: number;
+    // The wider back arc used while the target does not have the attacker in sight (0 = the whole back half). Critic
+    // round 2 G3/G19: 0 of 4 prologue take-downs landed, a guard with its back near a wall left only a sliver.
+    unseenCos: number;
+    // Strikes from a hiding spot or a doorway (critic round 2 G20): facing is ignored, the hold is short.
+    ambush: {
+      subdueTicks: number;
+      killTicks: number;
+      // Doorway: the attacker stands this close to an open door's middle, the target this close to the same middle,
+      // and the target does not face the attacker (outside its frontCos cone) or see it.
+      doorUnits: number;
+      doorTargetUnits: number;
+      frontCos: number;
+    };
     // Holds the target's mover still during the hold; its brain can still turn it, which breaks the hold.
     freezeTarget: boolean;
     // Owner F3b (2026-12-17): the target is held from the first tick, cannot turn or keep its routine, and only another
@@ -61,6 +74,8 @@ export const DEFAULT_COMBAT_CONFIG: CombatConfig = {
     reach: 320,
     facingCos: 500,
     behindCos: 500,
+    unseenCos: 0,
+    ambush: { subdueTicks: 12, killTicks: 20, doorUnits: 224, doorTargetUnits: 384, frontCos: 500 },
     freezeTarget: true,
     grab: true,
     subdue: { holdTicks: 30, noise: { level: 20, radius: 384 } },
@@ -84,6 +99,7 @@ export function mergeCombatConfig(over: CombatOverride = {}): CombatConfig {
     takedown: {
       ...d.takedown,
       ...t,
+      ambush: { ...d.takedown.ambush, ...t.ambush },
       subdue: { ...d.takedown.subdue, ...t.subdue, noise: { ...d.takedown.subdue.noise, ...t.subdue?.noise } },
       kill: { ...d.takedown.kill, ...t.kill, noise: { ...d.takedown.kill.noise, ...t.kill?.noise } },
     },
@@ -108,6 +124,12 @@ export function checkCombatConfig(c: CombatConfig): string[] {
   need("takedown.reach", c.takedown.reach, 1);
   need("takedown.facingCos", c.takedown.facingCos, -1000, 1000);
   need("takedown.behindCos", c.takedown.behindCos, -1000, 1000);
+  need("takedown.unseenCos", c.takedown.unseenCos, -1000, 1000);
+  need("takedown.ambush.subdueTicks", c.takedown.ambush.subdueTicks, 1);
+  need("takedown.ambush.killTicks", c.takedown.ambush.killTicks, 1);
+  need("takedown.ambush.doorUnits", c.takedown.ambush.doorUnits, 0, 4096);
+  need("takedown.ambush.doorTargetUnits", c.takedown.ambush.doorTargetUnits, 0, 4096);
+  need("takedown.ambush.frontCos", c.takedown.ambush.frontCos, -1000, 1000);
   for (const k of ["subdue", "kill"] as const) {
     need(`takedown.${k}.holdTicks`, c.takedown[k].holdTicks, 1);
     noise(`takedown.${k}.noise`, c.takedown[k].noise);

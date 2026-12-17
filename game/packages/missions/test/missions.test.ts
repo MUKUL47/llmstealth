@@ -223,3 +223,32 @@ describe("determinism", () => {
     expect(() => createMissionsPlugin({ id: "x", objectives: [] }, opts())).toThrow(/objectives/);
   });
 });
+
+describe("counted steal objectives", () => {
+  const chips = {
+    id: "chips",
+    objectives: [
+      { id: "take", type: "steal", params: { item: "drive" } },
+      { id: "find-chips", type: "steal", optional: true, params: { item: "chip", count: 3 } },
+    ],
+  };
+  const pick = (t: number, item: string): Step => [t, "item_picked", { actor: PLAYER, pickup: t, item, kind: "document" }];
+
+  it("needs every pickup before it is done, and reports progress", () => {
+    const parsed = parseMission(chips, Object.keys(scoring.stars.kinds));
+    if (!parsed.ok) throw new Error(parsed.errors.join("\n"));
+    const run = new MissionRun(parsed.mission, opts());
+    run.begin(0);
+    const done = (steps: Step[]) => steps.flatMap((s, i) => run.handle(ev(s, i))).filter((e) => e.type === "objective_done").map((e) => (e.payload as { id: string }).id);
+    expect(done([pick(10, "chip"), pick(20, "chip")])).toEqual([]);
+    expect(run.result().objectives.find((o) => o.id === "find-chips")).toMatchObject({ done: false, got: 2 });
+    expect(done([pick(30, "chip")])).toEqual(["find-chips"]);
+    expect(run.result().objectives.find((o) => o.id === "find-chips")).toMatchObject({ done: true, got: 3 });
+  });
+
+  it("rejects a count on a non-steal objective or a bad number", () => {
+    const bad = parseMission({ id: "m", objectives: [{ id: "a", type: "reach", params: { zone: "z", count: 2 } }, { id: "b", type: "steal", params: { item: "x", count: 0 } }] }, []);
+    expect(bad.ok).toBe(false);
+    if (!bad.ok) expect(bad.errors.join("\n")).toMatch(/only steal objectives count[\s\S]*positive integer/);
+  });
+});

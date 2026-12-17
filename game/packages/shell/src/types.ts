@@ -1,9 +1,10 @@
 import type { Catalog } from "./catalog.js";
-import type { ActionView, BindingsView } from "./glyphs.js";
+import type { ActionView, BindingsView, ControlView } from "./glyphs.js";
 import type { Checkpoint, KeyValueStore, RunResult, SaveData, Settings } from "./save.js";
 import type { CaughtInput, DebriefInput, DebriefView, DocumentView, StoryLevel } from "./story.js";
+import type { MapMarks } from "./mapstill.js";
 
-export type ScreenId = "title" | "levels" | "settings" | "credits" | "pause" | "briefing" | "document" | "debrief" | "caught";
+export type ScreenId = "title" | "setup" | "levels" | "settings" | "credits" | "pause" | "briefing" | "document" | "debrief" | "caught";
 // Screens that sit over a running level; the rest are menus.
 export type OverlayId = "pause" | "briefing" | "document" | "debrief" | "caught";
 
@@ -24,6 +25,8 @@ export interface ShellOptions {
   // Pass @llmstealth/input DEFAULT_BINDINGS (or the player's) and ACTIONS; the Controls tab shows them.
   bindings?: BindingsView;
   actions?: ActionView[];
+  // @llmstealth/input controlRows(): when given, the Controls tables show these instead of bindings and actions.
+  controls?: ControlView[];
   // Defaults to window.localStorage; pass null to keep everything in memory.
   storage?: KeyValueStore | null;
   version?: string;
@@ -49,12 +52,22 @@ export interface ShellEvents {
   documentClosed: { id: string };
   settings: Settings;
   open: { screen: ScreenId };
+  // Menu sound cues for the host's sound engine; the shell itself plays nothing.
+  sound: { id: "ui.move" | "ui.confirm" | "ui.back" | "ui.stamp" | "ui.tally" };
   close: Record<string, never>;
+}
+
+// Live state of the run for the pause card: where the player is, what is left to do and where.
+export interface PauseInfo {
+  story?: StoryLevel;
+  map?: unknown;
+  objectives: { text: string; done: boolean; optional: boolean; current: boolean }[];
+  marks?: MapMarks;
 }
 
 export interface ShellHandle {
   show(screen: Exclude<ScreenId, OverlayId>): void;
-  pause(levelId: string): void;
+  pause(levelId: string, info?: PauseInfo): void;
   // Pre-mission screen over the paused, dimmed level. Any key emits "begin" and closes it.
   brief(b: BriefingInput): void;
   // Reading overlay for a picked-up document; resolves when closed, after the "Intel added" toast is queued.
@@ -63,6 +76,11 @@ export interface ShellHandle {
   debrief(run: DebriefInput): DebriefView;
   caught(c: CaughtInput): void;
   toast(text: string, kind?: "ok" | "warn" | "info", title?: string): void;
+  // A minor pickup (keycard, chip): a side card that closes itself and never pauses; kept for the pause card's Intel tab.
+  sideCard(doc: DocumentView, ms?: number): void;
+  // First-time prompts: each id shows once per save.
+  tipSeen(id: string): boolean;
+  markTip(id: string): void;
   hide(): void;
   readonly isOpen: boolean;
   readonly screen: ScreenId | null;
@@ -81,9 +99,13 @@ export interface Ctx {
   save: SaveData;
   bindings: BindingsView | null;
   actions: ActionView[];
+  controls: ControlView[] | null;
+  // Minor pickups seen this run (side cards), for the pause card.
+  intel: DocumentView[];
   version: string;
   credits: CreditLine[];
   pauseLevel: string | null;
+  pauseInfo: PauseInfo | null;
   // Data for the story screens (briefing, document, debrief, caught).
   payload: unknown;
   go(screen: ScreenId): void;
@@ -94,4 +116,6 @@ export interface Ctx {
   confirm(o: { title: string; body: string; ok: string; danger?: boolean }): Promise<boolean>;
   toast(text: string, kind?: "ok" | "warn" | "info"): void;
   rerender(): void;
+  // Saves that the one-time setup card was answered.
+  setOnboarded(): void;
 }

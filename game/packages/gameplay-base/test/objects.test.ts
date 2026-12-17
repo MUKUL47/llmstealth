@@ -52,7 +52,7 @@ describe("overrides and diffs", () => {
       "interactable.enabled", "interactable.range",
       "inventory.capacity",
       "light.color", "light.flicker", "light.group", "light.intensity", "light.on", "light.radius",
-      "lockable.hint", "lockable.key", "lockable.kind", "lockable.locked", "lockable.opener",
+      "lockable.hint", "lockable.key", "lockable.kind", "lockable.locked", "lockable.opener", "lockable.stuck",
       "noisy.loudness", "noisy.radius",
       "pickup.item", "pickup.kind",
       "switch.group",

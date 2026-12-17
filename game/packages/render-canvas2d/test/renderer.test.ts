@@ -53,6 +53,8 @@ describe("canvas2d renderer on the test map", () => {
     for (const r of geo.rims) expect(fills).toContain(r.join());
     const { bleed: b, coreInset: k } = real.tokens.structure.edge;
     for (const { rect: [x, y, w, h], blocks } of geo.edgeBands) {
+      // Glass (blocks movement only) is drawn by its own pass, not as a wall band.
+      if (blocks === "move") continue;
       expect(fills).toContain([x - b, y - b, w + 2 * b, h + 2 * b].join());
       if (blocks === "both") expect(fills).toContain([x + k, y + k, w - 2 * k, h - 2 * k].join());
     }

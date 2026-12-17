@@ -114,7 +114,7 @@ describe("meter rules", () => {
   it("caps fill at meterMax / minTicksToSpot", () => {
     const o = cfg.observers.guard;
     const r = exposure(cfg, { kind: "guard", dx: 100, dy: 0, heading: 0, rangeUnits: o.rangeUnits, cosHalf: o.cosHalf, light: 1000, speed: 80, visibleRays: 3, lowCover: false, disguised: false, vigilance: 100, awareness: "searching", difficulty: "hard" });
-    expect(r.fill).toBe(M / cfg.minTicksToSpot);
+    expect(r.fill).toBe(Math.trunc(M / cfg.minTicksToSpot));
   });
 });
 
@@ -318,7 +318,7 @@ describe("vision system in a world", () => {
       const { sched, w, obs, ex, events } = exampleWorld(id);
       sched.step();
       expect(detectionOf(cfg, w, obs)!.meter).toBe(ex.expect.fillPerTick);
-      expect(events.map((e) => e.type)).toEqual(["sight"]);
+      expect(events.map((e) => e.type).filter((t) => t !== "stage")).toEqual(["sight"]);
       sched.step();
       expect(detectionOf(cfg, w, obs)!.meter).toBe(2 * ex.expect.fillPerTick);
     });
@@ -327,9 +327,9 @@ describe("vision system in a world", () => {
   it("fills to spot with notice on the way, stores the last seen point, and emits lost_sight", () => {
     const { sched, w, obs, player, events, ex } = exampleWorld("camera-standing-still");
     sched.run(ex.expect.ticksToSpotted!);
-    const types = events.map((e) => e.type);
+    const types = events.map((e) => e.type).filter((t) => t !== "stage");
     expect(types).toEqual(["sight", "notice", "spot"]);
-    const spot = events[2]!.payload as { observer: number; target: number; x: number; y: number };
+    const spot = events.find((e) => e.type === "spot")!.payload as { observer: number; target: number; x: number; y: number };
     expect(spot).toMatchObject({ observer: obs, target: player, x: centre(12), y: centre(12) });
     const st = detectionOf(cfg, w, obs)!;
     expect([st.stage, st.pips, st.lastSeen?.x, st.lastSeen?.y]).toEqual(["spotted", 3, centre(12), centre(12)]);
@@ -337,6 +337,14 @@ describe("vision system in a world", () => {
     sched.step();
     expect(events.at(-1)!.type).toBe("lost_sight");
     expect(events.at(-1)!.payload).toMatchObject({ lastX: centre(12), lastY: centre(12) });
+  });
+
+  it("emits one stage event per stage change on the way up, alerting included", () => {
+    const { sched, events, ex, obs } = exampleWorld("camera-standing-still");
+    sched.run(ex.expect.ticksToSpotted!);
+    const stages = events.filter((e) => e.type === "stage").map((e) => e.payload as { observer: number; from: string; to: string });
+    expect(stages.map((p) => `${p.from}>${p.to}`)).toEqual(["unaware>curious", "curious>suspicious", "suspicious>alerting", "alerting>spotted"]);
+    expect(stages.every((p) => p.observer === obs)).toBe(true);
   });
 
   it("an inactive observer never fills", () => {
@@ -361,8 +369,8 @@ describe("vision system in a world", () => {
     const first = detectionOf(cfg, w, obs)!.meter;
     sched.step();
     const second = detectionOf(cfg, w, obs)!.meter - first;
-    // Tick 0 has no previous position (still); tick 1 moved 51 units north, so the run factor applies.
-    expect(second).toBeGreaterThan(first * 3);
+    // Tick 0 has no previous position (still); tick 1 moved 51 units north, so the run factor applies (up to the cap).
+    expect(second).toBeGreaterThan(first * 1.9);
   });
 
   it("a valid disguise far away does not fill; close it fills and full blows it", () => {
@@ -374,7 +382,7 @@ describe("vision system in a world", () => {
     const still = exposure(cfg, { kind: "guard", dx: 384, dy: 0, heading: 0, rangeUnits: o.rangeUnits, cosHalf: o.cosHalf, light: 1000, speed: 0, visibleRays: 3, lowCover: false, disguised: true, vigilance: 50, awareness: "calm", difficulty: "normal" });
     expect(detectionOf(cfg, w, obs)!.meter).toBe(still.fill);
     sched.run(Math.ceil(M / still.fill));
-    expect(events.map((e) => e.type)).toEqual(["sight", "notice", "disguise_blown"]);
+    expect(events.map((e) => e.type).filter((t) => t !== "stage")).toEqual(["sight", "notice", "disguise_blown"]);
     const far = exampleWorld("lit-centre-close-running");
     far.w.add(far.player, Wearable, { disguise: "staff", faction: "staff" });
     const t = far.w.get(far.obs, Transform)!;

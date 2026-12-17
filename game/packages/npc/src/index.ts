@@ -18,6 +18,7 @@ export * from "./watch.js";
 export * from "./stimulus.js";
 export * from "./orders.js";
 export * from "./footsteps.js";
+export * from "./escalation.js";
 export { checkContainer } from "./search.js";
 export { NpcMark } from "./common.js";
 

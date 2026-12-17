@@ -2,38 +2,35 @@
   "id": "c2-l1",
   "chapter": "c2",
   "title": "Stairwell",
-  "location": "{company} tower, annex, 2 floors",
+  "location": "{company} tower annex, 3 floors",
   "briefing": [
-    "The annex joins the tower by a service stair.",
-    "Payment slips for Tern Works sit on the upper floor.",
-    "Vents run both floors. Guards use the stairs only.",
+    "Three thin floors round one stair. Sound carries.",
+    "Photograph the Tern Works slips. Take none of them.",
+    "Vents link the floors. The cargo lift is slow.",
     "Count the exits."
   ],
   "objectivesText": {
-    "reach-archive": "Reach the slip archive on the upper floor",
-    "escape": "Leave by the cargo lift"
+    "photograph-slips": "Photograph the payment slips on floor 3",
+    "escape": "Call the cargo lift and ride it down"
   },
   "optionalText": {
-    "find-vent-plan": "Find the vent plan in the facilities office"
+    "find-vent-plan": "Photograph the vent plan in facilities"
   },
   "stars": [
     {
       "star": 1,
       "kind": "finish",
-      "text": "Escape with the payment slips"
+      "text": "Escape with the photographs"
     },
     {
       "star": 2,
-      "kind": "time",
-      "params": {
-        "seconds": 150
-      },
-      "text": "Finish in under {seconds} s"
+      "kind": "noAlarm",
+      "text": "No alarm: no body found, no call missed"
     },
     {
       "star": 3,
       "kind": "allOptional",
-      "text": "Find the vent plan"
+      "text": "Photograph the vent plan"
     }
   ],
   "issued": [
@@ -58,32 +55,33 @@
   ],
   "itemNotes": {
     "payment-slips": "Stamped, never signed. Authorised by a code, SVC-GF-07.",
-    "vent-plan": "Someone drew a smiley in the boiler room. The only warm thing here."
+    "vent-plan": "Someone drew a smiley in the boiler room. The only warm thing here.",
+    "crooked-sign": "Floor 2, hung crooked. Ashby can't walk past a crooked sign."
   },
   "debrief": [
     "Forty slips, all stamped. A routing code, no signature.",
-    "Odd, for money this size. Hold on to the code."
+    "Nothing missing, so nothing moves. Hold on to the code."
   ],
-  "notes": "Two floors via stair and vents; two guards on stairs. Teaches floors and vents. SVC-GF-07 first appears here.",
+  "notes": "Mission bible c2-l1 (approved 2026-12-17): vertical annex, 3 thin floors round an open stair core with metal treads (steps carry 2 floors). Objective type photograph: the slips stay in place, so the money does not move. Ashby ping-pongs floors 1-3 and stops to straighten signs (lure); Corwin posts on floor 2, the cargo lift bell pulls him. Vents link boiler room, floor 2 and the archive. Exit: a cargo lift you call (about 8 s). SVC-GF-07 first appears here.",
   "contract": {
     "ref": "HO-0201",
-    "type": "reach",
+    "type": "photograph",
     "client": {
       "name": "Ostrel Freight",
       "presentedAs": "Rival carrier, needs a name for its lawyers"
     },
-    "summary": "Reach the slip archive in the annex.",
+    "summary": "Photograph the Tern Works slips in the annex.",
     "dossier": [
-      "{company} tower, annex. Two floors, one service stair.",
-      "Slips for Tern Works filed on the upper floor.",
-      "Ashby and Corwin walk the stair. Vents are unwatched."
+      "{company} tower annex. Three floors, one open stair.",
+      "Slips for Tern Works filed on floor 3. Leave them there.",
+      "Ashby walks the stair. Corwin holds floor 2."
     ],
     "pay": {
       "fee": 6500,
       "bonuses": [
         {
           "star": 2,
-          "kind": "time",
+          "kind": "noAlarm",
           "amount": 1200
         },
         {
@@ -103,8 +101,12 @@
         "id": "vent-route",
         "source": "field",
         "text": "A drawn vent route skips both guards on the stair.",
-        "item": "vent-plan"
+        "item": "find-vent-plan"
       }
     ]
+  },
+  "ledger": {
+    "remitted": 12000,
+    "tally": "12,000. a round number. somebody new is paying."
   }
 }

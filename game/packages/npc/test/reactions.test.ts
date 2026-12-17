@@ -148,6 +148,7 @@ describe("guard reactions to changes", () => {
     occupancyOf(sim.world)!.sync(sim.world);
     runUntil(sim, 600, () => of(sim, "npc_use").length > 0);
     expect(of(sim, "npc_use")[0]!.payload).toMatchObject({ npc: g, target: d, verb: "close" });
+    expect(of(sim, "door_noticed").map((e) => e.payload)).toMatchObject([{ npc: g, door: d }]);
   });
 
   it("a door opened by an NPC is not tampering", () => {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PluginManager, Scheduler, UNITS_PER_TILE as U, World, tileToUnits, type EntityId, type GameEvent } from "@llmstealth/core";
-import { Interactable, Mover, Solid, Transform, basePlugin, bindOccupancy, moverPlugin, objectsPlugin, solidPlugin } from "@llmstealth/gameplay-base";
-import { ACTION_REFUSED, ActorAction, CANCEL_COMMAND, DEFAULT_ACTIONS_CONFIG, Facing, PEEK_EVENT, Stance, degToVec, INTERACT_EVENT, createActionsPlugin, findInteractTarget, type ActionsConfig, type DeepPartial, type InteractEvent, type PeekEvent } from "../src/index.ts";
+import { Interactable, Inventory, Lockable, Mover, Solid, Transform, basePlugin, bindOccupancy, moverPlugin, objectsPlugin, solidPlugin } from "@llmstealth/gameplay-base";
+import { ACTION_REFUSED, ActorAction, CANCEL_COMMAND, DEFAULT_ACTIONS_CONFIG, Facing, PEEK_EVENT, Stance, degToVec, INTERACT_EVENT, createActionsPlugin, doorUse, findInteractTarget, FORCE_ACTION, type ActionsConfig, type DeepPartial, type InteractEvent, type PeekEvent } from "../src/index.ts";
 
 // 12x12 room with border walls and one wall block at tiles (6..7, 3..4).
 const rect = (x: number, y: number, w: number, h: number) => ({ x, y, w, h });
@@ -40,7 +40,7 @@ function setup(over?: DeepPartial<ActionsConfig>) {
 
 describe("move action", () => {
   it("follows the intent at the speed of each mode", () => {
-    for (const [mode, speed] of [["crouch", 10], ["sneak", 26], ["walk", 31], ["run", 44]] as const) {
+    for (const [mode, speed] of [["crouch", 10], ["sneak", 30], ["walk", 31], ["run", 44]] as const) {
       const g = setup();
       const x0 = g.pos().x;
       g.cmd("move", { ix: 127, iy: 0, mode });
@@ -419,3 +419,98 @@ describe("config", () => {
     expect(() => createActionsPlugin({ interact: { defaultTicks: 0 } })).toThrow(/defaultTicks/);
   });
 });
+
+describe("critic round 2: targeting (G8, G9)", () => {
+  const { facingCos, wideCos } = DEFAULT_ACTIONS_CONFIG.interact;
+
+  it("the target closest to the aim line wins over a nearer one beside it", () => {
+    const g = setup();
+    // Player at (3,6) aims 30 degrees south of east, at a cabinet; a switch sits nearer, due east.
+    g.w.add(g.player, Facing, { deg: 30 });
+    g.slot().fx = degToVec(30).fx;
+    g.slot().fy = degToVec(30).fy;
+    const r320 = (e: EntityId) => void (g.w.get(e, Interactable)!.range = 320);
+    const sw = g.prop(3.4, 5.5, ["use"], r320); // centre (3.9, 6.0): 0.9 tiles, 30 degrees off the aim
+    const cab = g.prop(3.45, 6.0, ["use"], r320); // centre (3.95, 6.5): 1.07 tiles, 2 degrees off the aim
+    expect(findInteractTarget(g.w, g.player, facingCos, wideCos)?.target).toBe(cab);
+    g.w.get(g.player, Facing)!.deg = 0;
+    g.slot().fx = 1024;
+    g.slot().fy = 0;
+    expect(findInteractTarget(g.w, g.player, facingCos, wideCos)?.target).toBe(sw);
+  });
+
+  it("a door within doorUnderUnits is targetable while facing along the wall, for the prompt and the use", () => {
+    const g = setup();
+    // Player at (3.6, 8.48) faces east along a horizontal door on the line y = 9 from x 3..4: its middle (3.5, 9) is 0.53 tiles off.
+    const t = g.w.get(g.player, Transform)!;
+    t.x = 3.6;
+    t.y = 8.48;
+    g.w.add(g.player, Facing, { deg: 0 });
+    const door = g.prop(3, 9, ["open", "close", "peek"], (e) => {
+      g.w.add(e, Solid, { blocks: "both", shape: "edge", w: 1, active: true });
+      g.w.get(e, Interactable)!.range = 384;
+    });
+    expect(findInteractTarget(g.w, g.player, facingCos, wideCos)).toBeUndefined();
+    expect(findInteractTarget(g.w, g.player, facingCos, wideCos, undefined, DEFAULT_ACTIONS_CONFIG.doorUnderUnits)?.target).toBe(door);
+    g.sched.step();
+    expect(g.slot().promptTarget).toBe(door);
+  });
+});
+
+describe("critic round 2: doors (G7 peek vs unlock, stuck doors)", () => {
+  function lockedDoor(opts: { key?: string; stuck?: boolean; held?: string[] } = {}) {
+    const g = setup();
+    g.w.add(g.player, Inventory, { keys: opts.held ?? [] });
+    const door = g.prop(4, 6, ["open", "close", "lock", "unlock", "peek"], (e) => {
+      g.w.get(e, Transform)!.rot = 90;
+      g.w.add(e, Solid, { blocks: "both", shape: "edge", w: 1, active: true });
+      g.w.get(e, Interactable)!.range = 384;
+      g.w.add(e, Lockable, { locked: true, key: opts.key ?? "", ...(opts.stuck ? { stuck: true } : {}) });
+    });
+    return { ...g, door };
+  }
+
+  it("with the key the use key unlocks on tap or hold and the peek moves to the second key", () => {
+    const g = lockedDoor({ key: "key.a", held: ["key.a"] });
+    expect(doorUse(g.w, g.player, g.door, DEFAULT_ACTIONS_CONFIG)).toEqual({ primary: "unlock", peek: "secondary" });
+  });
+
+  it("an unlocked closed door opens on a tap and peeks on a hold; a locked one without a key only peeks; an open one closes", () => {
+    const g = lockedDoor({ key: "key.a" });
+    expect(doorUse(g.w, g.player, g.door, DEFAULT_ACTIONS_CONFIG)).toEqual({ primary: "locked", peek: "hold" });
+    g.w.get(g.door, Lockable)!.locked = false;
+    expect(doorUse(g.w, g.player, g.door, DEFAULT_ACTIONS_CONFIG)).toEqual({ primary: "open", peek: "hold" });
+    g.w.get(g.door, Solid)!.active = false;
+    expect(doorUse(g.w, g.player, g.door, DEFAULT_ACTIONS_CONFIG)).toEqual({ primary: "close", peek: "none" });
+  });
+
+  it("a stuck door is forced open with a hold: unlocked, a scrape noise, then an open through interact", () => {
+    const g = lockedDoor({ key: "key.a", stuck: true });
+    expect(doorUse(g.w, g.player, g.door, DEFAULT_ACTIONS_CONFIG)).toEqual({ primary: "force", peek: "secondary" });
+    g.cmd(FORCE_ACTION);
+    g.sched.run(DEFAULT_ACTIONS_CONFIG.force.ticks - 1);
+    expect(g.w.get(g.door, Lockable)!.locked).toBe(true);
+    expect(g.slot().current).toBe(FORCE_ACTION);
+    g.sched.step();
+    expect(g.w.get(g.door, Lockable)).toMatchObject({ locked: false, stuck: false });
+    expect(g.events.filter((e) => e.type === "noise").map((e) => e.payload)).toEqual([
+      { x: 4 * U, y: 6.5 * U, level: 10, radius: 1280, source: "door.force", actor: g.player, floor: 0, tick: expect.any(Number) },
+    ]);
+    expect(g.interacts()).toMatchObject([{ actor: g.player, target: g.door, verb: "open" }]);
+  });
+
+  it("moving cancels a force; a door that is not stuck cannot be forced", () => {
+    const g = lockedDoor({ stuck: true });
+    g.cmd(FORCE_ACTION);
+    g.sched.run(20);
+    g.cmd("move", { ix: 0, iy: -127, mode: "walk" });
+    g.sched.run(DEFAULT_ACTIONS_CONFIG.force.ticks);
+    expect(g.w.get(g.door, Lockable)!.locked).toBe(true);
+    expect(g.interacts()).toEqual([]);
+    const n = lockedDoor();
+    n.cmd(FORCE_ACTION);
+    n.sched.step();
+    expect(n.events.some((e) => e.type === ACTION_REFUSED && (e.payload as { reason: string }).reason === "no_door")).toBe(true);
+  });
+});
+

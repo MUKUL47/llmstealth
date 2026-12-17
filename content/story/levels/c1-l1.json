@@ -2,16 +2,16 @@
   "id": "c1-l1",
   "chapter": "c1",
   "title": "Open Plan",
-  "location": "Harbour Street office, floor 4",
+  "location": "Harbour Street, floor 4, the night after",
   "briefing": [
-    "Offices are empty after nine. One cleaner works late.",
+    "Floor 4 again, the other wing. Guards moved downstairs.",
     "A keycard sits on a desk near the printer.",
-    "It opens the records room. Take the data drive, then go.",
+    "It opens records. Take the data drive, then go.",
     "Count the exits."
   ],
   "objectivesText": {
     "take-drive": "Take the data drive from the records room",
-    "escape": "Leave by either stair: lobby or fire exit"
+    "escape": "Leave by the lobby stairs or the fire stair"
   },
   "optionalText": {
     "find-chips": "Find the hidden data chips ({count})"
@@ -57,15 +57,15 @@
   ],
   "chatterPools": [],
   "itemNotes": {
-    "keycard": "Level 2 access. Name tag says 'R. Bell, Records'.",
-    "data-drive": "Labelled 'Q3 reconciliation'. Nobody labels a boring thing this carefully.",
+    "keycard": "Level 2 access. Tag: 'R. Penhale, Records'. A Pellam & Strand card clipped on.",
+    "data-drive": "Nobody labels a boring thing this carefully.",
     "chip": "A chip taped under a desk. Someone hid it badly, or on purpose."
   },
   "debrief": [
-    "Clean. The cleaner kept the headphones on. Good.",
+    "Clean. The cleaner kept humming.",
     "Payment follows. Keep the receipt."
   ],
-  "notes": "No guards. One cleaner (civ-mags) on a loop, a witness only. Teaches move, interact, doors, keycard. Lockpick is the optional shortcut to the records door. Either stairwell ends the job.",
+  "notes": "No guards: after the prologue they sit downstairs (the night after). One cleaner (civ-mags) on a loop, a witness only. Teaches move, interact, doors, keycard. Lockpick is the optional shortcut to the records door. Either stairwell ends the job.",
   "contract": {
     "ref": "HO-0101",
     "type": "retrieve",
@@ -75,9 +75,9 @@
     },
     "summary": "Take the data drive from the records room.",
     "dossier": [
-      "Harbour Street office, floor 4. Empty after nine.",
+      "Floor 4, the night after. Guards moved downstairs.",
       "Drive is labelled \"Q3 reconciliation\".",
-      "No guards. One cleaner, headphones on, works late."
+      "One cleaner works late. Mags. Hums to the hoover."
     ],
     "pay": {
       "fee": 3000,
@@ -103,8 +103,8 @@
       {
         "id": "hidden-chips",
         "source": "field",
-        "text": "Someone hid chips around the floor. Worth a look.",
-        "item": "chip"
+        "text": "Three chips taped under desks. The rota says leave them. Don't.",
+        "item": "find-chips"
       }
     ]
   },
@@ -113,6 +113,53 @@
   },
   "ledger": {
     "remitted": 9600,
-    "tally": "9,600. TWO OF THE SAME NUMBER."
+    "tally": "9,600. twice a number i know."
+  },
+  "debriefBy": {
+    "lethal": [
+      "The drive is here. The cleaner is not going home.",
+      "Payment follows. The file is longer."
+    ],
+    "witness": [
+      "Mags rang the desk downstairs. Nobody came up.",
+      "Payment follows. Next time, mind the hoover."
+    ],
+    "spotted": [
+      "A shape on floor 4. Shapes don't file reports.",
+      "Payment follows. Keep the receipt."
+    ]
+  },
+  "remark": "Penhale will find the drawer tidier than she left it.",
+  "itemNames": {
+    "key.records": "Penhale's records keycard",
+    "data-drive": "the Q3 drive",
+    "chip": "a data chip"
+  },
+  "radio": [
+    {
+      "on": "firstRead",
+      "text": "Somebody on this floor writes things down. Keep reading."
+    },
+    {
+      "on": "near",
+      "target": "door-records",
+      "text": "Records. Penhale's card, or the pick. The pick is louder."
+    },
+    {
+      "on": "exitNoOptional",
+      "text": "Chips still taped somewhere. Only if you want the full rate."
+    },
+    {
+      "on": "idle",
+      "text": "Mags keeps to her loop. Read it once, then move."
+    },
+    {
+      "on": "failTwice",
+      "text": "Twice now. Mags walks a loop. Let her pass first."
+    }
+  ],
+  "exitNames": {
+    "exit-main": "Lobby stairs",
+    "exit-fire": "Fire stair"
   }
 }

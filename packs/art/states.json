@@ -2,20 +2,61 @@
   "idle": {},
   "suspicious": {
     "overlay": [
-      { "t": "text", "text": "?", "x": 0, "y": -0.62, "size": 0.42, "fill": "state.suspicious", "glow": "alert" }
+      {
+        "t": "text",
+        "text": "?",
+        "x": 0,
+        "y": -0.62,
+        "size": 0.42,
+        "fill": "state.suspicious",
+        "glow": "alert"
+      }
     ]
   },
   "alert": {
     "overlay": [
-      { "t": "circle", "x": 0, "y": 0, "r": 0.44, "stroke": "state.alert", "lw": "hair", "a": 0.55, "glow": "alert" },
-      { "t": "text", "text": "!", "x": 0, "y": -0.66, "size": 0.46, "fill": "state.alert", "glow": "alert" }
+      {
+        "t": "circle",
+        "x": 0,
+        "y": 0,
+        "r": 0.44,
+        "stroke": "state.alert",
+        "lw": "hair",
+        "a": 0.55,
+        "glow": "alert"
+      },
+      {
+        "t": "text",
+        "text": "!",
+        "x": 0,
+        "y": -0.66,
+        "size": 0.46,
+        "fill": "state.alert",
+        "glow": "alert"
+      }
     ]
   },
   "ko": {
     "role": "state.ko",
     "overlay": [
-      { "t": "line", "x1": -0.12, "y1": -0.12, "x2": 0.12, "y2": 0.12, "stroke": "state.ko", "lw": "normal" },
-      { "t": "line", "x1": -0.12, "y1": 0.12, "x2": 0.12, "y2": -0.12, "stroke": "state.ko", "lw": "normal" }
+      {
+        "t": "line",
+        "x1": -0.12,
+        "y1": -0.12,
+        "x2": 0.12,
+        "y2": 0.12,
+        "stroke": "state.ko",
+        "lw": "normal"
+      },
+      {
+        "t": "line",
+        "x1": -0.12,
+        "y1": 0.12,
+        "x2": 0.12,
+        "y2": -0.12,
+        "stroke": "state.ko",
+        "lw": "normal"
+      }
     ],
     "alpha": 0.8,
     "noGlow": true
@@ -23,16 +64,68 @@
   "dead": {
     "role": "state.dead",
     "overlay": [
-      { "t": "line", "x1": -0.14, "y1": -0.14, "x2": 0.14, "y2": 0.14, "stroke": "state.alert", "lw": "normal", "a": 0.8 },
-      { "t": "line", "x1": -0.14, "y1": 0.14, "x2": 0.14, "y2": -0.14, "stroke": "state.alert", "lw": "normal", "a": 0.8 }
+      {
+        "t": "line",
+        "x1": -0.14,
+        "y1": -0.14,
+        "x2": 0.14,
+        "y2": 0.14,
+        "stroke": "state.alert",
+        "lw": "normal",
+        "a": 0.8
+      },
+      {
+        "t": "line",
+        "x1": -0.14,
+        "y1": 0.14,
+        "x2": 0.14,
+        "y2": -0.14,
+        "stroke": "state.alert",
+        "lw": "normal",
+        "a": 0.8
+      }
     ],
     "alpha": 0.7,
     "noGlow": true
   },
-  "hidden": { "alpha": 0.4, "dash": [0.08, 0.06], "noGlow": true },
+  "hidden": {
+    "role": "role.player.hidden",
+    "lw": "thin",
+    "alpha": 0.9,
+    "noGlow": true
+  },
   "disguised": {
     "overlay": [
-      { "t": "circle", "x": 0, "y": 0, "r": 0.4, "stroke": "$true", "lw": "hair", "dash": [0.06, 0.05], "a": 0.8 }
+      {
+        "t": "circle",
+        "x": 0,
+        "y": 0,
+        "r": 0.4,
+        "stroke": "$true",
+        "lw": "hair",
+        "dash": [
+          0.06,
+          0.05
+        ],
+        "a": 0.8
+      }
     ]
+  },
+  "hiddenCrouch": {
+    "shape": "crouch",
+    "role": "role.player.hidden",
+    "outline": true,
+    "lw": "thin",
+    "alpha": 0.85,
+    "noGlow": true
+  },
+  "ghost": {
+    "outline": true,
+    "lw": "thin",
+    "dash": [
+      0.08,
+      0.06
+    ],
+    "noGlow": true
   }
 }

@@ -66,6 +66,8 @@ export interface ObjectiveState {
   optional: boolean;
   done: boolean;
   doneTick: number | null;
+  // Pickups so far toward a counted steal objective (params.count); absent otherwise.
+  got?: number;
 }
 
 export interface RunExtras {
@@ -121,6 +123,8 @@ export class MissionRun {
   private startTick: number | null = null;
   private endTick: number | null = null;
   private done = new Map<string, number>();
+  // Pickups so far for steal objectives with a count above 1.
+  private progress = new Map<string, number>();
   private lastSpot: number | null = null;
   private spots = 0;
   private spotsRaw = 0;
@@ -251,7 +255,7 @@ export class MissionRun {
       endTick: this.endTick,
       stats: s,
       extras: { takedownsLethal: this.tdLethal, takedownsNonLethal: this.tdNonLethal, spotsRaw: this.spotsRaw },
-      objectives: this.mission.objectives.map((o) => ({ id: o.id, type: o.type, optional: o.optional, done: this.done.has(o.id), doneTick: this.done.get(o.id) ?? null })),
+      objectives: this.mission.objectives.map((o) => ({ id: o.id, type: o.type, optional: o.optional, done: this.done.has(o.id), doneTick: this.done.get(o.id) ?? null, ...(o.params.count !== undefined ? { got: Math.min(o.params.count, this.progress.get(o.id) ?? 0) } : {}) })),
       stars,
       starsEarned,
       hardClear: won && difficulty === "hard",
@@ -302,6 +306,11 @@ export class MissionRun {
     for (const o of this.mission.objectives) {
       if (o.type !== type || this.done.has(o.id) || !match(o)) continue;
       if (o.requires.some((r) => !this.done.has(r))) continue;
+      if (o.params.count !== undefined) {
+        const got = (this.progress.get(o.id) ?? 0) + 1;
+        this.progress.set(o.id, got);
+        if (got < o.params.count) continue;
+      }
       this.done.set(o.id, e.tick);
       out.push({ type: MISSION_EVENTS.objectiveDone, payload: { id: o.id, type: o.type, optional: o.optional, tick: e.tick } satisfies ObjectiveDoneEvent });
     }

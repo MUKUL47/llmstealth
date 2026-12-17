@@ -2,26 +2,26 @@
   "id": "c2-l3",
   "chapter": "c2",
   "title": "Switchboard",
-  "location": "{company} tower, switch room and roof",
+  "location": "{company} tower, switch floor and roof, dawn",
   "briefing": [
     "Every approval call in the tower runs through one room.",
-    "Phones ring on a schedule. Miss a check-in and they look.",
-    "A survey drone sits on the roof pad. Avoid its sight line.",
+    "Tap the line. Listen. Merrin's calls come on a clock.",
+    "Miss a check-in and they look. Answer one if you must.",
     "Count the exits."
   ],
   "objectivesText": {
-    "reach-switch-room": "Reach the switchboard room",
-    "read-line": "Read the approval line log",
-    "escape": "Leave from the roof pad"
+    "tap-approval-line": "Tap the approval line at a junction cupboard",
+    "hear-approval": "Listen to one approval call to the end",
+    "escape": "Leave from the roof pad once the drone docks"
   },
   "optionalText": {
-    "tap-lines": "Tap the phone lines ({count})"
+    "answer-check-in": "Answer a check-in call as Merrin"
   },
   "stars": [
     {
       "star": 1,
       "kind": "finish",
-      "text": "Escape with the line log"
+      "text": "Escape with the call recorded"
     },
     {
       "star": 2,
@@ -31,10 +31,7 @@
     {
       "star": 3,
       "kind": "allOptional",
-      "params": {
-        "count": 2
-      },
-      "text": "Tap all {count} lines"
+      "text": "Answer a check-in as Merrin"
     }
   ],
   "issued": [
@@ -61,26 +58,27 @@
   ],
   "itemNotes": {
     "line-log": "Every approval call for a year. One caller. No voice, only a tone.",
-    "drone-dock": "A charging cradle. The drone sleeps here at dawn."
+    "drone-dock": "A charging cradle. The drone sleeps here at dawn.",
+    "call-sheet": "Merrin's phrasing, every check-in: 'Board's quiet. Nine to go.'"
   },
   "debrief": [
     "Every Tern Works approval came down one line: SVC-GF-07.",
     "A service account of grid forecasting. No person signs.",
     "So the signing happens somewhere. Beneath the tower."
   ],
-  "notes": "Phones, radios and check-ins; operator Merrin must be called in on schedule. Roof pad has one patrol drone. Twist: signature is a machine account.",
+  "notes": "Mission bible c2-l3 (approved 2026-12-17): objective type eavesdrop. Tap a line at one of 5 junction cupboards, hear an approval call (a tone, no voice). Phones are remote lures (ring the guard lounge). Merrin's check-in every 2 min; if he is down, answer as him with the phrasing heard on the line or found on his call sheet (rules check it, the director voices the reply). Skiff flies a fixed survey line on the roof (readable like a camera; hunting drones wait for chapter 5) and docks at dawn, which opens the roof pad. Wind on the roof masks steps both ways. Twist: signature is a machine account.",
   "contract": {
     "ref": "HO-0203",
-    "type": "reach",
+    "type": "eavesdrop",
     "client": {
       "name": "Ostrel Freight",
       "presentedAs": "Rival carrier, needs a name for its lawyers"
     },
-    "summary": "Read the approval line log in the switch room.",
+    "summary": "Tap the approval line and hear who calls it in.",
     "dossier": [
-      "Switch room, 38th level. One operator, two guards.",
-      "Check-in calls every few minutes. Answer, or they look.",
-      "Exit via the roof pad. A survey drone patrols it."
+      "Switch floor, 38th level. One operator, two guards.",
+      "Check-in calls every two minutes. Answer, or they look.",
+      "Exit via the roof pad. A survey drone flies it till dawn."
     ],
     "pay": {
       "fee": 9500,
@@ -104,11 +102,15 @@
         "text": "The tower plans I hold stop at street level. I asked why. Once."
       },
       {
-        "id": "drone-habit",
+        "id": "merrin-phrasing",
         "source": "field",
-        "text": "The drone docks to charge. Sleeping drones see nothing.",
-        "item": "drone-dock"
+        "text": "Merrin says the same words every call. So could you.",
+        "item": "answer-check-in"
       }
     ]
+  },
+  "ledger": {
+    "remitted": 16000,
+    "tally": "16,000. two thousand up, each time. a schedule."
   }
 }

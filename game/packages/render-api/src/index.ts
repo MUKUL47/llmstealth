@@ -51,6 +51,23 @@ export interface EntityView {
   sightBox?: readonly [number, number, number, number];
   // Tile box of an active low tile solid (desks, crates): ground observers' cones show a soft shadow behind it.
   coverBox?: readonly [number, number, number, number];
+  // A down body being dragged: where its carrier stands (tiles) and faces (degrees). The renderer trails the body
+  // behind on a rope with grip lines instead of drawing it under the carrier.
+  carrier?: { x: number; y: number; rot: number };
+  // A knocked-out character: the share of its knockout time still left, 1 just down, 0 waking.
+  wake?: number;
+}
+
+// A thrown item in flight (distractions Projectile): from x0, y0 to x1, y1 in tiles, u 0..1 of its flight.
+export interface ThrowView {
+  id: EntityId;
+  item: string;
+  floor: number;
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+  u: number;
 }
 
 // Read-only on purpose: a renderer gets plain data, never the World.
@@ -93,6 +110,8 @@ export interface WorldView {
   readonly ghosts?: readonly GhostView[];
   // Door peeks under way (actions `peek {door, side}`): cones and light behind the door are revealed for a moment.
   readonly peek?: readonly PeekView[];
+  // Thrown items in the air; a throw that drops out of the list has landed (puff at x1, y1).
+  readonly throws?: readonly ThrowView[];
 }
 
 // A module's extra drawing (cones, noise rings, debug paths) in one of the art pack's layers. Api is renderer-specific:
@@ -113,6 +132,8 @@ export interface Frame {
   overlays?: readonly Overlay[];
   // prefers-reduced-motion: no spotted pulse, walk cycle, door swing or flicker-on.
   reducedMotion?: boolean;
+  // The player's text-size setting; canvas HUD text scales with it like the DOM panels do.
+  textScale?: number;
   // The caught beat (tokens.fx.caught): where the player was caught, tiles, and seconds since. The host freezes the
   // sim for freezeS itself; the renderer draws the iris closing on that point, then the word.
   caught?: { x: number; y: number; age: number };

@@ -1,15 +1,15 @@
 import { startDemo, DEMO_VERB_TICKS, RunRewind, type Demo, type DemoData } from "@llmstealth/headless/demo";
 import { mergeLevel, wireLevel, type LevelDef, type LevelSources } from "@llmstealth/headless/level";
-import { mountShell, storyCatalog, storyChatter, storyDocument, storyLevel, type Catalog, type CaughtCause, type Difficulty, type Settings, type StoryLevel } from "@llmstealth/shell";
+import { chatterClock, mapExits, mapStill, mountShell, storyCatalog, storyChatter, storyDocument, storyLevel, storyRadio, guardState, type Catalog, type CaughtCause, type Difficulty, type MapPin, type PauseInfo, type Settings, type StoryLevel } from "@llmstealth/shell";
 import { attachEventChecks } from "@llmstealth/plugins";
-import { ACTIONS, BrowserInput, DEFAULT_BINDINGS, glyphId, moveIntent, steerIntent, type MovePayload } from "@llmstealth/input";
-import { ActorAction, CANCEL_COMMAND, DEFAULT_ACTIONS_CONFIG, INTERACT_ACTION, PEEK_ACTION, Stance, centreOf, degToVec, inReach } from "@llmstealth/actions";
-import { Body, Carrying, combatOptions, mergeCombatConfig, type CombatOption } from "@llmstealth/combat";
-import { Health, Interactable, Inventory, Lockable, Pickup, Role, Solid, Transform, lookupOf } from "@llmstealth/gameplay-base";
+import { ACTIONS, BrowserInput, CLIENT_BINDINGS, DEFAULT_BINDINGS, controlRows, glyphId, moveIntent, steerIntent, type MovePayload } from "@llmstealth/input";
+import { ActorAction, CANCEL_COMMAND, DEFAULT_ACTIONS_CONFIG, FORCE_ACTION, INTERACT_ACTION, PEEK_ACTION, Stance, centreOf, degToVec, doorUse, inReach } from "@llmstealth/actions";
+import { AMBUSH_VERB, Body, Carrying, combatOptions, mergeCombatConfig, takedownTicks, type CombatOption } from "@llmstealth/combat";
+import { Health, Interactable, Inventory, Pickup, Role, Solid, Transform, lookupOf } from "@llmstealth/gameplay-base";
 import { Hidden } from "@llmstealth/world-rules";
 import { Projectile } from "@llmstealth/distractions";
 import { FixedStepper, LightFieldCache, PlayerView, applyPlayerView, degOf, detectView, entityView, isCharacter, peekViewOf, stickDeg, turnToward, viewInfoOf, type ViewInfo } from "@llmstealth/client";
-import { CameraRig, Canvas2DRenderer, cameraTransform, interactClass, withPalette, worldToScreen, type Canvas2DOverlay, type EntityView, type MissionView } from "@llmstealth/render-canvas2d";
+import { CameraRig, Canvas2DRenderer, cameraTransform, interactClass, keepInSafe, withPalette, worldToScreen, zoomForViewport, type Canvas2DOverlay, type EntityView, type MissionView, type ThrowView } from "@llmstealth/render-canvas2d";
 import type { EntityId, EventBus, GameEvent } from "@llmstealth/core";
 import type { DetectionConfig } from "@llmstealth/senses";
 import pluginsJson from "../../../config/plugins.json?raw";
@@ -27,11 +27,16 @@ import scoringJson from "../../../../content/design/scoring.json?raw";
 import missionJson from "../../../../content/story/missions/harbour-4.json?raw";
 import stringsJson from "../../../../content/story/strings/en.json?raw";
 import docsJson from "../../../../content/story/documents.json?raw";
+import storyConfigJson from "../../../../content/story/config.json?raw";
+import { debriefRemark, memoryRemarkCache, rulesRemarkBackend, type RemarkCache, type RemarkRules } from "@llmstealth/director";
 import verbsJson from "../../../../packs/ui/data/verbs.json?raw";
 import { loadArtPack } from "./art.js";
 // The HUD's CSS colours (--c-hud-*) come from the art pack.
 import "../../../../packs/art/tokens.css";
-import { createAudio, type GameAudio, type Settings as AudioSettings, type SoundsData } from "@llmstealth/audio";
+import { createAudio, createMenuAudio, type AmbientSource, type GameAudio, type MenuAudio, type Settings as AudioSettings, type SoundCaption, type SoundsData } from "@llmstealth/audio";
+import { soundCost } from "@llmstealth/senses";
+import { occupancyOf, solidEdges } from "@llmstealth/gameplay-base";
+import type { ComponentType } from "@llmstealth/core";
 import soundsJson from "../../../../content/audio/sounds.json?raw";
 import { runScript, zoneAt, type PlayStep } from "@llmstealth/headless/play";
 
@@ -89,11 +94,13 @@ function buildCatalog(): Catalog {
     const h4 = ch.levels.find((l) => l.id === "harbour-4");
     if (h4) h4.unlocksLevels = [DEMO_NEXT, "c1-l1", "shapes-demo"];
   }
-  const shapes = { id: "shapes-demo", chapterId: "x", title: SHAPES_MISSION.title, location: SHAPES_MISSION.location, ref: "", goals: [], unlocksLevels: [], unlocksGadgets: [], playable: true };
+  // "Next contract" follows this path, so the story never steps back to a lower ref (critic round 2 W1).
+  cat.path = ["harbour-4", DEMO_NEXT, "c1-l1"];
+  const shapes ={ id: "shapes-demo", chapterId: "x", title: SHAPES_MISSION.title, location: SHAPES_MISSION.location, ref: "", goals: [], unlocksLevels: [], unlocksGadgets: [], playable: true };
   const h4 = storyOf("harbour-4");
   const h4b = { id: "harbour-4b", chapterId: "x", title: "Prologue B (lights-out proposal)", location: h4?.location ?? "", ref: h4?.ref ?? "", goals: [], unlocksLevels: [], unlocksGadgets: [], playable: true };
   type Row = Catalog["chapters"][number]["levels"][number];
-  cat.chapters.push({ id: "x", title: "Extras", task: "Test rooms and proposals, not part of the story.", levels: [h4b as unknown as Row, shapes as unknown as Row] });
+  cat.chapters.push({ id: "x", title: "Extras", task: "Test rooms and proposals, not part of the story.", extra: true, levels: [h4b as unknown as Row, shapes as unknown as Row] });
   return cat;
 }
 
@@ -131,10 +138,11 @@ const text = (key: string): string => {
 };
 const verbRows = (JSON.parse(verbsJson) as { verbs: Array<{ id: string; label: string; hold: boolean }> }).verbs;
 const VERB_LABEL: Record<string, string> = Object.fromEntries(verbRows.map((v) => [v.id, v.label]));
-Object.assign(VERB_LABEL, { jam: "Jam", drop: "Put down", hide_body: "Hide body", pick_up: "Take", use: "Use" });
+// One verb for picking up a body and moving it (critic round 2 U22); exits say what they do (U19).
+Object.assign(VERB_LABEL, { ambush_subdue: "Strike from cover", ambush_kill: "Kill from cover", force: "Force open", jam: "Jam", drop: "Put down", hide_body: "Hide body", pick_up: "Take", use: "Use", drag: "Carry", leave: "Leave" });
 const label = (verb: string) => VERB_LABEL[verb] ?? verb.charAt(0).toUpperCase() + verb.slice(1).replace(/_/g, " ");
 // Verbs whose key must stay down until they finish (release cancels): the take-downs.
-const HOLD = new Set(["subdue", "kill"]);
+const HOLD = new Set(["subdue", "kill", "force", "peek"]);
 const combatCfg = mergeCombatConfig();
 const dev = import.meta.env.DEV;
 
@@ -172,6 +180,7 @@ function boot(levelId: string): void {
   pv.showAll = showAllWanted();
   // A fresh seed per start, so guard routines vary run to run (critic round 1 F14); ?seed=<n> pins one for repro.
   const seed = q.has("seed") ? Number(q.get("seed")) : 1 + Math.floor(Math.random() * 0x7fffffff);
+  runSeed = seed;
   // Each call is a fresh, identical start: the rewinder replays its command log onto these.
   const start = (): Demo => {
     const r = startDemo({ ...baseData, mission: m.level.mission, parTimeSeconds: m.level.parTimeSeconds, difficulty }, m.level.map, seed);
@@ -198,6 +207,10 @@ function boot(levelId: string): void {
   }
   seen = 0;
   crouchOn = false;
+  sneakOn = false;
+  displayNames.clear();
+  lockedHit = false;
+  lastZone = undefined;
   stackDx = stackOffsets(s);
   exitIds = undefined;
   keysUntil = performance.now() + KEYS_OPEN_MS;
@@ -206,6 +219,9 @@ function boot(levelId: string): void {
   lightField = new LightFieldCache();
   // The sim holds while the shell is open, so the briefing keeps the level paused until "begin".
   story = storyOf(levelId);
+  radio = story ? storyRadio(story) : undefined;
+  stillSince = 0;
+  if (failLevel !== levelId) (fails = []), (failLevel = levelId);
   if (story) shell.brief({ levelId, story, map: m.level.map });
 }
 
@@ -231,24 +247,37 @@ function attachRun(): void {
   heldPrompt = undefined;
   pv.reset();
   caughtWhy = { sightAt: new Map(), spotBy: new Set(), heardBy: new Set(), camera: -1, alarm: -1, body: -1 };
+  witness = null;
   npcState.clear();
-  nextChatter = 0;
+  chatClock.reset();
+  talk = undefined;
   clearBubbles();
   // Dev only: wrong payloads, unknown events and undeclared emitters go to the console; production skips the checks.
   checks?.detach();
   checks = dev ? attachEventChecks(s.sched.bus, demo!.plugins, "dev") : undefined;
-  // One sound engine per run, on this run's bus only; a restart or rewind disposes it first, so no cue plays twice.
-  sound?.dispose();
-  sound = startSound(s.sched.bus);
+  // One sound engine for the page: a restart or rewind moves it onto the new run's bus (the old bus is dropped, so
+  // no cue plays twice) and resets it, instead of a new AudioContext and a second of silence.
+  pendingLines.clear();
+  menuAudio?.bed(false);
+  if (!sound) sound = startSound(s.sched.bus);
+  else {
+    sound.rebind(s.sched.bus);
+    sound.reset(rewinding ? { keepMusic: true, tension: replayTension() } : { newMap: true });
+  }
   renderObjectives();
 }
 
 function rewind(): void {
   if (!rewinder || ended !== "caught" || caughtTick < 0) return;
+  // A catch in the first 10 s rewinds to the very start; saying "10 s" there was wrong (critic round 2 U27).
+  ($("rewind").firstElementChild as HTMLElement).textContent = caughtTick < 200 ? "\u25C0\u25C0 Back to the start" : "\u25C0\u25C0 Rewound 10 s";
   demo = rewinder.rewindFromCaught(caughtTick);
   // The replay's events were already shown once; only new ones from here on drive the HUD.
   seen = demo.session.events.length;
+  rewinding = true;
   attachRun();
+  rewinding = false;
+  sound?.ui("ui.rewind");
   crouchOn = crouchToggle && !!world().get(player(), Stance)?.crouched;
   for (const id of ["caught", "caption", "toast", "prompt"]) $(id).style.display = "none";
   captionUntil = 0;
@@ -264,8 +293,7 @@ function teardown(): void {
   rewinder = undefined;
   endRewindBeat();
   clearBubbles();
-  sound?.dispose();
-  sound = undefined;
+  // The sound engine stays for the next run (attachRun resets it); only leaving the level drops it.
   checks?.detach();
   checks = undefined;
   demo = undefined;
@@ -275,7 +303,10 @@ function teardown(): void {
   infos = new Map();
   spawned = new Set();
   captionUntil = 0;
-  for (const id of ["caught", "won", "caption", "toast", "prompt", "investigating", "pin-arrow", "overview"]) $(id).style.display = "none";
+  for (const id of ["caught", "won", "caption", "toast", "prompt", "investigating", "pin-arrow", "overview", "tip", "room", "carry", "spot-ring"]) $(id).style.display = "none";
+  carryShown = false;
+  tipUntil = 0;
+  spottedAt = 0;
   overviewHtml = "";
   pinsNow = [];
   investigatingShown = -1;
@@ -290,6 +321,8 @@ function fail(errors: string[]): never {
 function leaveLevel(): void {
   active = false;
   teardown();
+  sound?.dispose();
+  sound = undefined;
   document.body.classList.remove("in-level");
 }
 
@@ -307,8 +340,63 @@ const zoneRowAt = (p: { x: number; y: number }) => {
   return demo!.session.map.floors.find((f) => f.id === floorOf())?.zones?.find((z) => z.id === id);
 };
 const soundsData = JSON.parse(soundsJson) as SoundsData;
+// Open doors are inactive edge solids, which the occupancy grid drops; the sim's hearing still damps them a little.
+let openDoorCache: { tick: number; set: Set<string> } | undefined;
+function openDoorEdges(): Set<string> {
+  const w = world();
+  if (openDoorCache?.tick === w.tick) return openDoorCache.set;
+  const set = new Set<string>();
+  for (const e of w.query(Solid, Transform)) {
+    const sd = w.get(e, Solid)!;
+    if (sd.active || sd.shape !== "edge") continue;
+    const t = w.get(e, Transform)!;
+    for (const [axis, x, y] of solidEdges(t, sd)) set.add(`${t.floor}:${axis}:${x}:${y}`);
+  }
+  openDoorCache = { tick: w.tick, set };
+  return set;
+}
+const traitsOf = new Map<string, string[]>();
+for (const c of characters as { id?: unknown; traits?: unknown }[]) if (typeof c.id === "string" && Array.isArray(c.traits)) traitsOf.set(c.id, c.traits.filter((t): t is string => typeof t === "string"));
+// Lamps that buzz or die and NPCs with a sound trait (headphones): the ambience is placed from these, per map.
+function ambientSources(): AmbientSource[] {
+  if (!demo) return [];
+  const w = world();
+  const s = demo.session;
+  const out: AmbientSource[] = [];
+  const lightT = w.componentType("light") as ComponentType<{ on: boolean; flicker: string }> | undefined;
+  if (lightT) {
+    for (const e of w.query(lightT, Transform)) {
+      const l = w.get(e, lightT)!;
+      const t = w.get(e, Transform)!;
+      if (t.floor !== floorOf() || !l.flicker || l.flicker === "steady") continue;
+      out.push({ name: s.nameOf(e) ?? `e${e}`, kind: "light", x: t.x * UNITS, y: t.y * UNITS, on: l.on, flicker: l.flicker });
+    }
+  }
+  for (const e of w.query(Role)) {
+    if (e === player()) continue;
+    const n = s.nameOf(e);
+    const id = n ? chat.characterOf(storyId(level.id), n) : null;
+    const tags = id ? traitsOf.get(id) : undefined;
+    const t = w.get(e, Transform);
+    if (!tags?.length || !t) continue;
+    const up = w.get(e, Health)?.state === "alive" && !w.get(e, Body);
+    out.push({ name: n!, kind: "npc", x: t.x * UNITS, y: t.y * UNITS, on: up && t.floor === floorOf(), tags });
+  }
+  return out;
+}
+// The bark line chosen for the sound engine (so the murmur lasts as long as it), shown by captionFor right after.
+const pendingLines = new Map<EntityId, string>();
+let rewinding = false;
+// Music mood of a rewound run: the last state each guard was replayed into.
+function replayTension(): number {
+  const last = new Map<unknown, string>();
+  for (const e of demo!.session.events) if (e.type === "state") last.set((e.payload as { npc?: unknown }).npc, String((e.payload as { to?: unknown }).to));
+  const MOOD: Record<string, number> = { chase: 0.9, detain: 0.9, search: 0.42, investigate: 0.42, curious: 0.2 };
+  return Math.max(0, ...[...last.values()].map((st) => MOOD[st] ?? 0));
+}
 // The engine's timer can fire between a teardown and the next boot, so every callback tolerates no run.
 function startSound(bus: EventBus): GameAudio {
+  const H = detection.hearing!;
   return createAudio(
     bus,
     soundsData,
@@ -320,9 +408,35 @@ function startSound(bus: EventBus): GameAudio {
       zoneIdAt: (p) => (demo ? zoneRowAt(p)?.id : undefined),
       assetOf: (e) => demo?.session.assetOf(e),
       npcs: () => (demo ? world().query(Role).filter((e) => e !== player()) : []),
+      // Walls muffle by the sim's own hearing rule, so what sounds behind a wall is what a guard would hear through it.
+      soundCost: (a, b) => (demo ? soundCost(H, occupancyOf(world()), openDoorEdges(), floorOf(), Math.round(a.x), Math.round(a.y), Math.round(b.x), Math.round(b.y), 4096) : 0),
+      hearRadius: (src) => H.sources[src]?.radius,
+      ambientSources,
+      zones: () => (demo ? ((demo.session.map.floors.find((f) => f.id === floorOf())?.zones ?? []) as unknown as { id: string; kind: string; rects: { x: number; y: number; w: number; h: number }[] }[]) : []),
+      npcRole: (e) => (demo && world().get(e, Health)?.state === "alive" && !world().get(e, Body) ? world().get(e, Role)?.kind : undefined),
+      lineFor: (npc, e) => {
+        if (!demo || e.type !== "state") return undefined;
+        const to = String((e.payload as { to?: unknown }).to);
+        const line = chatLine(npc as EntityId, to);
+        if (line) pendingLines.set(npc as EntityId, line);
+        return line;
+      },
+      playerGait: () => (demo && world().get(player(), Stance)?.crouched ? "crouch" : undefined),
+      levelId: () => (demo ? level.id : undefined),
     },
-    { settings: audioSettings, onCue: (c) => void (c.hearTiles > 0 && renderer.pushSoundRing({ ...c, reachTiles: c.hearTiles })) },
+    {
+      settings: audioSettings,
+      onCue: (c) => void (c.hearTiles > 0 && renderer.pushSoundRing({ ...c, reachTiles: c.hearTiles })),
+      onCaption: soundCaption,
+    },
   );
+}
+// Title, level select and settings: UI cues and the night bed, before any level has an engine.
+let menuAudio: MenuAudio | undefined;
+try {
+  menuAudio = createMenuAudio(soundsData, { settings: audioSettings });
+} catch {
+  menuAudio = undefined;
 }
 let muted = false;
 
@@ -356,15 +470,15 @@ window.addEventListener("keydown", (e) => {
   if (!active || shell.isOpen) return;
   if (e.code === "Tab") {
     e.preventDefault();
-    tabHeld = true;
+    tabKey = true;
   } else if (e.code === "F1") {
     e.preventDefault();
     keysPinned = !(keysPinned || performance.now() < keysUntil);
     keysUntil = 0;
   }
 });
-window.addEventListener("keyup", (e) => e.code === "Tab" && (tabHeld = false));
-window.addEventListener("blur", () => (tabHeld = false));
+window.addEventListener("keyup", (e) => e.code === "Tab" && (tabKey = false));
+window.addEventListener("blur", () => (tabKey = false));
 // Holding the use key this long on a closed door peeks instead of opening (critic round 1 call 7).
 const PEEK_HOLD_TICKS = 8;
 let doorHold: { key: string; choice: Choice; ticks: number } | undefined;
@@ -379,40 +493,57 @@ const STEER_STOP = 0.5;
 window.addEventListener("wheel", (e) => e.ctrlKey && e.preventDefault(), { passive: false });
 
 // Keyboard codes and pad buttons (as "Pad<index>", W3C standard mapping) per demo control; the first of each is shown.
+// Built from the input package's bindings, the same ones the Settings table and the keys strip read (critic round 2 U4).
+const padIds = (ids: readonly number[] | undefined) => (ids ?? []).map((i) => `Pad${i}`);
+const fromAction = (a: keyof typeof DEFAULT_BINDINGS.keys, extra: string[] = []) => [...(DEFAULT_BINDINGS.keys[a] ?? []), ...extra, ...padIds(DEFAULT_BINDINGS.pad[a])];
+const fromClient = (c: keyof typeof CLIENT_BINDINGS) => [...CLIENT_BINDINGS[c].keys, ...padIds(CLIENT_BINDINGS[c].pad)];
 const CONTROLS = {
-  primary: ["KeyE", "Pad0"],
-  secondary: ["KeyR", "Pad2"],
-  cancel: ["KeyQ", "Pad1"],
-  throw: ["KeyF", "KeyG", "Pad3"],
-  pause: ["Escape", "KeyP", "Pad9"],
-  mute: ["KeyM", "Pad8"],
-  restart: ["Enter", "Pad0", "Pad9"],
-  rewind: ["Backspace", "Pad4"],
-} as const;
+  primary: fromAction("interact"),
+  secondary: fromAction("takedown"),
+  cancel: fromClient("cancel"),
+  throw: fromAction("gadget", ["KeyG"]),
+  pause: fromAction("pause"),
+  mute: fromClient("mute"),
+  restart: fromClient("restart"),
+  rewind: fromClient("rewind"),
+  overview: fromClient("overview"),
+};
 type Control = keyof typeof CONTROLS;
+const CONTROL_ROWS = controlRows();
 const RIGHT_STICK = { x: 2, y: 3, deadzone: 0.35 };
 // Crouch and run are hold or toggle per the shell's settings. Toggle mode reads those inputs as presses, so the move
 // intent is taken from bindings without them.
 const padKeys = (ids: readonly number[] | undefined) => (ids ?? []).map((i) => `Pad${i}`);
 const CROUCH_KEYS = [...(DEFAULT_BINDINGS.keys.crouch ?? []), ...padKeys(DEFAULT_BINDINGS.pad.crouch)];
 const RUN_KEYS = [...(DEFAULT_BINDINGS.keys.run ?? []), ...padKeys(DEFAULT_BINDINGS.pad.run)];
+const SNEAK_KEYS = [...(DEFAULT_BINDINGS.keys.sneak ?? []), ...padKeys(DEFAULT_BINDINGS.pad.sneak)];
 let crouchToggle = false;
 let runToggle = false;
+let sneakToggle = false;
 let crouchOn = false;
 let runOn = false;
+let sneakOn = false;
 function moveBindings() {
   const keys = { ...DEFAULT_BINDINGS.keys };
   const pad = { ...DEFAULT_BINDINGS.pad };
   if (crouchToggle) (keys.crouch = []), (pad.crouch = []);
   if (runToggle) (keys.run = []), (pad.run = []);
+  if (sneakToggle) (keys.sneak = []), (pad.sneak = []);
   return { ...DEFAULT_BINDINGS, keys, pad };
 }
 let bindingsNow = moveBindings();
 
-const KEY_LABEL: Record<string, string> = { KeyE: "E", KeyR: "R", KeyQ: "Q", KeyF: "F", Escape: "Esc", KeyM: "M", Enter: "Enter", Backspace: "Backspace" };
+const KEY_WORD: Record<string, string> = {
+  Escape: "Esc", Enter: "Enter", Backspace: "Backspace", Space: "Space", Tab: "Tab", ShiftLeft: "Shift", ShiftRight: "R Shift", AltLeft: "Alt",
+  "mouse.right": "Right mouse", "mouse.left": "Left click", "mouse.move": "Mouse",
+};
+const keyWord = (code: string) => KEY_WORD[code] ?? code.replace(/^Key|^Digit/, "");
 // Shapes and positions only, never a console brand's letters (bindings.ts glyph ids).
 const PAD_FACE: Record<string, [number, number]> = { "pad.face.top": [11, 4], "pad.face.right": [18, 11], "pad.face.bottom": [11, 18], "pad.face.left": [4, 11] };
 const PAD_WORD: Record<string, string> = {
+  "pad.stick.left.half": "L stick half tilt",
+  "pad.stick.right.half": "R stick half tilt",
+  "pad.trigger.left": "L trigger",
   "pad.bumper.left": "L bumper",
   "pad.bumper.right": "R bumper",
   "pad.trigger.right": "R trigger",
@@ -424,7 +555,7 @@ const PAD_WORD: Record<string, string> = {
 };
 function padGlyph(id: string): string {
   if (PAD_FACE[id]) {
-    let svg = '<svg viewBox="0 0 22 22" width="14" height="14" aria-hidden="true">';
+    let svg = '<svg viewBox="0 0 22 22" style="width:1.2em;height:1.2em" aria-hidden="true">';
     for (const [k, [x, y]] of Object.entries(PAD_FACE)) {
       svg += k === id ? `<circle cx="${x}" cy="${y}" r="4.4" fill="currentColor"/>` : `<circle cx="${x}" cy="${y}" r="2.6" fill="none" stroke="currentColor" stroke-width="1.4"/>`;
     }
@@ -439,49 +570,34 @@ function glyph(c: Control): string {
     if (b) return padGlyph(glyphId("pad", Number(b.slice(3))));
   }
   const k = CONTROLS[c].find((x) => !x.startsWith("Pad"))!;
-  return `<span class="k">${esc(KEY_LABEL[k] ?? k)}</span>`;
+  return `<span class="k">${esc(keyWord(k))}</span>`;
 }
 let hintMode = "";
 function renderHints(): void {
   const mode = usingPad() ? "pad" : "keys";
   const killUp = !!demo && active && currentPrompt()?.secondary?.verb === "kill";
   const open = keysPinned || performance.now() < keysUntil;
-  const key = `${mode}|${crouchToggle}|${runToggle}|${killUp}|${open}`;
+  const key = `${mode}|${crouchToggle}|${runToggle}|${sneakToggle}|${killUp}|${open}`;
   if (key === hintMode) return;
   hintMode = key;
   const b = (s: string) => `<b>${s}</b>`;
+  const toggled: Record<string, boolean> = { crouch: crouchToggle, run: runToggle, sneak: sneakToggle };
+  // The strip shows the same rows and words as the Settings table (input controlRows); a row with no glyph on this device is left out.
+  const cell = (r: (typeof CONTROL_ROWS)[number]) => {
+    if (mode === "pad") return r.pad.length ? r.pad.map(padGlyph).join("/") : "";
+    if (r.id === "move") return b("WASD");
+    return r.keys.length ? b(r.keys.map(keyWord).join(" / ")) : "";
+  };
+  const rows = CONTROL_ROWS.filter((r) => r.id !== "kill" || killUp)
+    .filter((r) => !(mode === "pad" && r.id === "help"))
+    .map((r) => [cell(r), `${r.label.toLowerCase()}${toggled[r.id] ? " (toggle)" : ""}`] as const)
+    .filter(([g]) => g !== "")
+    .map(([g, l]) => `${g} ${l}`);
+  const where = mode === "pad" ? padGlyph(glyphId("pad", CLIENT_BINDINGS.overview.pad[0]!)) : b("Tab");
   $("keys").classList.toggle("short", !open);
   $("keys").innerHTML = !open
-    ? [`${b("F1")} controls`, `${b("Tab")} where to go`, ...(killUp ? [`${mode === "pad" ? glyph("secondary") : b("R")} kill (hold)`] : [])].join(" &middot; ")
-    : mode === "pad"
-      ? [
-          `${b("L stick")} move`,
-          `${b("R stick")} aim`,
-          `${b("L bumper")} crouch${crouchToggle ? " (toggle)" : ""}`,
-          `${b("R trigger")} run${runToggle ? " (toggle)" : ""}`,
-          `${glyph("primary")} use / subdue (hold)`,
-          ...(killUp ? [`${glyph("secondary")} kill (hold)`] : []),
-          `${glyph("cancel")} cancel`,
-          `${glyph("throw")} throw coin`,
-          `${b("View")} mute`,
-          `${b("Menu")} pause`,
-        ].join(" &middot; ")
-      : [
-          `${b("WASD")} move`,
-          `${b("Space / right mouse")} walk to cursor`,
-          `${b("Mouse")} aim`,
-          `${b("C")} crouch${crouchToggle ? " (toggle)" : ""}`,
-          `${b("Shift")} run${runToggle ? " (toggle)" : ""}`,
-          `${b("Alt")} sneak`,
-          `${b("E")} use / subdue (hold) / peek at a door (hold)`,
-          ...(killUp ? [`${b("R")} kill (hold)`] : []),
-          `${b("Q")} cancel`,
-          `${b("F")} throw coin`,
-          `${b("M")} mute`,
-          `${b("Tab")} where to go`,
-          `${b("F1")} hide controls`,
-          `${b("Esc")} pause`,
-        ].join(" &middot; ");
+    ? [...(mode === "pad" ? [] : [`${b("F1")} controls`]), `${where} where to go`, ...(killUp ? [`${glyph("secondary")} kill (hold)`] : [])].join(" &middot; ")
+    : rows.join(" &middot; ");
   const go = mode === "pad" ? glyph("restart") : "<b>Enter</b>";
   for (const id of ["again-caught", "again-won"]) {
     const el = document.getElementById(id);
@@ -518,7 +634,9 @@ function showCaught(): void {
     light: lastBand ?? null,
     seconds: sight !== undefined ? (caughtTick - sight) / 20 : null,
     canRewind: !!rewinder,
+    quote: by !== undefined ? (chatLine(by, "alert") ?? null) : null,
   });
+  noteFail();
 }
 
 interface Choice {
@@ -528,6 +646,8 @@ interface Choice {
   payload?: unknown;
   enabled: boolean;
   why?: string;
+  // Verb shown when it differs from the one sent (an exit's "use" reads "Leave").
+  shown?: string;
 }
 interface Prompt {
   target: EntityId;
@@ -545,20 +665,59 @@ function nameOf(e: EntityId): string {
   return (a && s.registry.get(a)?.label) || s.nameOf(e) || "";
 }
 
+// Prompt names (critic round 2 U20): a character's story name, an item's document label, an exit's own name.
+const displayNames = new Map<EntityId, string>();
+function displayName(e: EntityId): string {
+  const hit = displayNames.get(e);
+  if (hit !== undefined) return hit;
+  const s = demo!.session;
+  const w = world();
+  const id = s.nameOf(e);
+  let out = "";
+  if (isExit(e)) out = exitName(e);
+  else if (w.has(e, Role) && id) out = chat.nameOf(storyId(level.id), id) ?? "";
+  else {
+    const item = w.get(e, Pickup)?.item;
+    const doc = story ? [item, id].filter((x): x is string => !!x).map((x) => storyDocument({ docs, story: story!, ...(storyId(level.id) === "harbour-4" ? { mission: JSON.parse(missionJson) } : {}), strings, id: x })).find((d) => !!d) : undefined;
+    // Document labels read "Item · stub book"; the prompt wants the thing, capitalised.
+    const l = doc?.label.split(" · ").pop() ?? "";
+    out = l && doc?.label !== "Found on site" ? l.charAt(0).toUpperCase() + l.slice(1) : "";
+  }
+  out ||= nameOf(e);
+  displayNames.set(e, out);
+  return out;
+}
+
+const isExit = (e: EntityId) => !!lookupOf(world())?.tagsOf(e).includes("exit");
+// One name per exit everywhere (prompt, pins, Tab map): its stairwell's name, else the room it opens from (U19).
+function exitName(e: EntityId): string {
+  const named = story?.exitNames[demo!.session.nameOf(e) ?? ""];
+  if (named) return named;
+  const t = world().get(e, Transform);
+  const room = t ? zoneRowAt({ x: (t.x + 0.5) * UNITS, y: (t.y + 0.5) * UNITS }) : undefined;
+  const lift = (demo!.session.assetOf(e) ?? "").startsWith("lift.");
+  if (lift) return room?.name ? `${room.name} lift` : "Lift";
+  if (room?.kind === "stairwell" && room.name) return room.name;
+  return room?.name ? `${room.name} stairs` : "Stairs";
+}
+
 // A door offers open or close by its state, a hiding spot "step out" while inside; otherwise the target's verbs.
 function interactChoices(target: EntityId): Choice[] {
   const w = world();
   const it = w.get(target, Interactable);
   if (!it) return [];
-  const lock = w.get(target, Lockable);
-  const sol = w.get(target, Solid);
-  if (lock && sol?.shape === "edge") {
-    const open = !sol.active;
-    if (open) return [{ verb: "close", type: INTERACT_ACTION, payload: { verb: "close", target }, enabled: true }];
-    // "open" on a locked door unlocks it first when the key is in the bag (world rules), so one key does both.
-    const hasKey = (w.get(player(), Inventory)?.keys ?? []).includes(lock.key);
-    if (!lock.locked) return [{ verb: "open", type: INTERACT_ACTION, payload: { verb: "open", target }, enabled: true }];
-    return [{ verb: hasKey ? "unlock" : "open", type: INTERACT_ACTION, payload: { verb: "open", target }, enabled: hasKey, ...(hasKey ? {} : { why: "Locked" }) }];
+  // What E does at a door comes from the actions package, so tap, hold and peek never disagree (critic round 2 G7).
+  const du = doorUse(w, player(), target, DEFAULT_ACTIONS_CONFIG);
+  if (du) {
+    const use = (verb: string, send: string): Choice => ({ verb, type: INTERACT_ACTION, payload: { verb: send, target }, enabled: true });
+    const first: Choice =
+      du.primary === "close" ? use("close", "close")
+      : du.primary === "open" ? use("open", "open")
+      // "open" on a locked door unlocks it first when the key is in the bag (world rules), so one key does both.
+      : du.primary === "unlock" ? use("unlock", "open")
+      : du.primary === "force" ? { verb: "force", type: FORCE_ACTION, payload: { target }, enabled: true }
+      : { ...use("open", "open"), enabled: false, why: "Locked" };
+    return du.peek === "secondary" ? [first, { verb: "peek", type: PEEK_ACTION, enabled: true }] : [first];
   }
   if (w.has(player(), Hidden)) return [{ verb: "exit_hide", type: INTERACT_ACTION, payload: { verb: it.actions[0], target }, enabled: true }];
   const skip = new Set(["peek", "lock", "unlock", "search", "hack"]);
@@ -567,7 +726,7 @@ function interactChoices(target: EntityId): Choice[] {
 
 function combatChoice(o: CombatOption): Choice {
   if (o.verb === "hide" || o.verb === "drop") return { verb: o.verb === "hide" ? "hide_body" : "drop", type: "drop", payload: {}, enabled: true };
-  return { verb: o.verb, type: o.verb, payload: { target: o.target }, enabled: true };
+  return { verb: o.verb, type: o.verb, payload: { target: o.target }, enabled: true, ...(o.ambush ? { shown: `ambush_${o.verb}` } : {}) };
 }
 
 // F31: walking past a guard and a note flipped the use key between them every frame. A valid take-down locks the
@@ -600,16 +759,17 @@ function heldTakedown(guard: EntityId): Prompt | undefined {
   const pt = w.get(player(), Transform);
   if (!g || !pt || g.floor !== pt.floor || w.get(guard, Health)?.state !== "alive" || w.has(player(), Carrying)) return undefined;
   if (Math.hypot(g.x - pt.x, g.y - pt.y) * UNITS > combatCfg.takedown.reach) return undefined;
-  return { target: guard, name: nameOf(guard), primary: { verb: "subdue", type: "subdue", payload: { target: guard }, enabled: false, why: "Get behind them" } };
+  return { target: guard, name: displayName(guard), primary: { verb: "subdue", type: "subdue", payload: { target: guard }, enabled: false, why: "Get behind them" } };
 }
 
 function interactPrompt(t: EntityId): Prompt | undefined {
   const w = world();
   const it = w.isAlive(t) ? w.get(t, Interactable) : undefined;
   if (!it || !it.enabled || !inReach(w, player(), t, it)) return undefined;
-  const choices = interactChoices(t);
+  const exit = isExit(t);
+  const choices = interactChoices(t).map((c) => (exit && c.verb === "use" ? { ...c, shown: "leave" } : c));
   if (choices.length === 0) return undefined;
-  return { target: t, name: nameOf(t) || "Item", primary: choices[0], ...(choices[1] ? { secondary: choices[1] } : {}) };
+  return { target: t, name: displayName(t) || "Item", primary: choices[0], ...(choices[1] ? { secondary: choices[1] } : {}) };
 }
 
 function freshPrompt(): Prompt | undefined {
@@ -621,7 +781,7 @@ function freshPrompt(): Prompt | undefined {
     const first = opts[0]!;
     const sub = opts.find((o) => o.verb === "kill" && o.target === first.target);
     const carrying = w.has(p, Carrying);
-    return { target: first.target, name: carrying ? (first.verb === "hide" ? nameOf(first.target) : "Body") : nameOf(first.target), primary: combatChoice(first), ...(sub && first.verb === "subdue" ? { secondary: combatChoice(sub) } : {}) };
+    return { target: first.target, name: carrying ? (first.verb === "hide" ? displayName(first.target) : "Body") : displayName(first.target), primary: combatChoice(first), ...(sub && first.verb === "subdue" ? { secondary: combatChoice(sub) } : {}) };
   }
   const t = w.get(p, ActorAction)?.promptTarget ?? 0;
   return t === 0 ? undefined : interactPrompt(t);
@@ -629,7 +789,8 @@ function freshPrompt(): Prompt | undefined {
 
 function ticksOf(action: string, verb: string): number {
   if (action === INTERACT_ACTION) return DEMO_VERB_TICKS[verb] ?? DEFAULT_ACTIONS_CONFIG.interact.ticks[verb] ?? DEFAULT_ACTIONS_CONFIG.interact.defaultTicks;
-  if (action === "subdue" || action === "kill") return combatCfg.takedown[action].holdTicks;
+  if (action === "subdue" || action === "kill") return takedownTicks(action, verb === AMBUSH_VERB, combatCfg);
+  if (action === FORCE_ACTION) return DEFAULT_ACTIONS_CONFIG.force.ticks;
   if (action === "drag") return combatCfg.drag.pickupTicks;
   if (action === "drop") return verb === "hide" ? combatCfg.drag.hideTicks : combatCfg.drag.dropTicks;
   if (action === "throw") return 6;
@@ -644,6 +805,7 @@ function screenToWorld(sx: number, sy: number): { x: number; y: number } | undef
   return { x: (sx * vp.dpr - t.ox) / t.scale, y: (sy * vp.dpr - t.oy) / t.scale };
 }
 
+const THROWABLES = new Set(["coin", "can"]);
 function throwCoin(): void {
   const w = world();
   const pt = w.get(player(), Transform);
@@ -658,20 +820,24 @@ function throwCoin(): void {
     aim = { x: pt.x + (3 * fx) / n, y: pt.y + (3 * fy) / n };
   }
   const inv = w.get(player(), Inventory);
-  if (!inv?.items.includes("coin")) return toast("No coin left. Pick it up again where it landed.");
+  if (!inv?.items.some((i) => THROWABLES.has(i))) return toast("Nothing to throw. A coin or can you threw can be picked up again where it landed.");
   demo!.session.command("throw", { x: Math.round(aim.x * 256), y: Math.round(aim.y * 256) });
 }
 
-// A closed door that lists the peek verb; open doors are doorways and need no peek.
+// A closed door whose peek is a hold of the use key; when the use key unlocks or forces, the peek is on the second key.
 function canPeek(p: Prompt): boolean {
-  const w = world();
-  const sol = w.get(p.target, Solid);
-  return !!sol?.active && sol.shape === "edge" && !!w.get(p.target, Interactable)?.actions.includes(DEFAULT_ACTIONS_CONFIG.peek.verb);
+  return doorUse(world(), player(), p.target, DEFAULT_ACTIONS_CONFIG)?.peek === "hold";
 }
 
 function run(c: Choice | undefined, key: string): void {
   if (!c) return;
-  if (!c.enabled) return toast(c.why ?? "Not now");
+  if (!c.enabled) {
+    if (c.why === "Locked" && !lockedHit) {
+      lockedHit = true;
+      renderObjectives();
+    }
+    return toast(c.why === "Locked" ? "Locked. It needs a keycard." : (c.why ?? "Not now"));
+  }
   demo!.session.command(c.type, c.payload);
   if (HOLD.has(c.verb)) holding = { key, action: c.type };
 }
@@ -730,6 +896,9 @@ function readInput(): void {
   prevDown = down;
   const pressedKey = (c: Control) => CONTROLS[c].find((k) => down.has(k) && !before.has(k));
   const pressed = (c: Control) => pressedKey(c) !== undefined;
+  // View on a pad holds the where-to-go map like Tab does.
+  padOverview = CONTROLS.overview.some((k) => k.startsWith("Pad") && down.has(k));
+  tabHeld = tabKey || padOverview;
   // No game input while a menu is open; the shell takes the keys.
   if (shell.isOpen || !active) return;
   if (swallowHeld) {
@@ -738,7 +907,7 @@ function readInput(): void {
   }
   if (pressed("pause") && !ended) {
     stopMoving();
-    shell.pause(level.id);
+    shell.pause(level.id, pauseInfo());
     return;
   }
   if (pressed("mute")) {
@@ -763,8 +932,13 @@ function readInput(): void {
   }
   if (crouchToggle && fresh(CROUCH_KEYS)) {
     crouchOn = !crouchOn;
-    if (crouchOn) runOn = false;
+    if (crouchOn) (runOn = false), (sneakOn = false);
   }
+  if (sneakToggle && fresh(SNEAK_KEYS)) {
+    sneakOn = !sneakOn;
+    if (sneakOn) (runOn = false), (crouchOn = false);
+  }
+  if (sneakOn && mv.gait === "walk") mv = { ...mv, gait: "sneak" };
   // Starting to run stands up, as crouched you cannot run.
   if (mv.gait === "run") crouchOn = false;
   if (runOn && mv.gait === "walk") mv = { ...mv, gait: "run" };
@@ -850,6 +1024,7 @@ function onEvent(e: GameEvent): void {
       break;
     case "spot":
       if (pl.target === s.player) nearMiss.spotted = true;
+      if (pl.target === s.player) spottedAt = performance.now();
       if (pl.target === s.player && typeof pl.observer === "number") caughtWhy.spotBy.add(pl.observer as EntityId);
       break;
     case "objective_done":
@@ -858,12 +1033,33 @@ function onEvent(e: GameEvent): void {
       break;
     case "item_picked":
       if (pl.actor === s.player) {
-        toast(`Took: ${pl.item === "key.manager" ? "manager's keycard" : pl.item === "stub-book" ? "the stub book" : String(pl.item)}`, "ok");
-        showDocument([String(pl.item)]);
+        // Keys are minor pickups: a side card, no pause (owner, critic round 2 Q4). Story documents still open to read.
+        if (isKeyItem(String(pl.item))) showSideCard(String(pl.item));
+        else {
+          const item = String(pl.item);
+          // A counted pickup (the chips) reads its own fragment, in the order found.
+          const counted = demo!.mission.result().objectives.find((o) => o.got !== undefined && demo!.mission.run.mission.objectives.some((d) => d.id === o.id && d.params.item === item));
+          const n = counted?.got;
+          const total = demo!.mission.run.mission.objectives.find((d) => d.id === counted?.id)?.params.count;
+          toast(`Took: ${story?.itemNames[item] ?? item}${n && total ? ` (${n} of ${total})` : ""}`, "ok");
+          showDocument([...(n ? [`${item}-${n}`] : []), item]);
+        }
       }
       break;
     case "door_locked":
-      if (pl.actor === s.player) toast("Locked. It needs a keycard.");
+      if (pl.actor === s.player) {
+        toast("Locked. It needs a keycard.");
+        if (!lockedHit) {
+          lockedHit = true;
+          renderObjectives();
+        }
+      }
+      break;
+    case "knocked_out":
+      if (pl.actor === s.player && typeof pl.target === "number") {
+        const wake = world().get(pl.target as EntityId, Health)?.wakeIn ?? 0;
+        toast(wake > 0 ? `Out cold. Wakes in about ${Math.max(5, Math.round(wake / 20 / 5) * 5)} s` : "Out cold.", "ok");
+      }
       break;
     case "item_pocketed":
       toast("A guard pocketed your coin.");
@@ -897,8 +1093,10 @@ function pumpEvents(): void {
 let captionUntil = 0;
 const ARROWS = ["\u2192", "\u2198", "\u2193", "\u2199", "\u2190", "\u2196", "\u2191", "\u2197"];
 let subtitles = true;
-function caption(text: string, at?: { x: number; y: number }): void {
-  if (!subtitles) return;
+let soundCaptions = true;
+// Speech (barks, radio, chatter) follows "Bark subtitles"; non-speech cues follow "Sound captions", on by default (U13).
+function caption(text: string, at?: { x: number; y: number }, kind: "speech" | "sound" = "speech"): void {
+  if (!(kind === "speech" ? subtitles : soundCaptions)) return;
   const pt = world().get(player(), Transform);
   let dir = "";
   if (at && pt) {
@@ -928,17 +1126,19 @@ function barkFor(type: string, pl: Record<string, unknown>): { text: string; sou
 // Inner reactions read as thoughts; shouts, searches and the radio are said aloud.
 const THOUGHT_BARKS = new Set(["bark.curious", "bark.investigate", "bark.standdown"]);
 function captionFor(e: GameEvent): void {
-  const s = demo!.session;
   const pl = e.payload as Record<string, unknown>;
   switch (e.type) {
     case "state": {
       if (typeof pl.npc !== "number") break;
       const npc = pl.npc as EntityId;
       npcState.set(npc, String(pl.to));
+      if (witness === null && guardState(String(pl.to)) === "alert" && world().get(npc, Role)?.kind === "civilian") witness = speakerOf(npc);
       const b = barkFor(e.type, pl);
       if (!b) break;
       // The character's own line when the story has one for this state, else the sound's caption under his name.
-      const said = chatLine(npc, String(pl.to));
+      // The sound engine already picked the line to fit the murmur to it; the bubble shows that same line.
+      const said = pendingLines.get(npc) ?? chatLine(npc, String(pl.to));
+      pendingLines.delete(npc);
       const line = said ?? `${speakerOf(npc)}: ${b.text}`;
       bubble(npc, line, THOUGHT_BARKS.has(b.sound) ? "think" : "say");
       caption(line, posOfEntity(npc));
@@ -951,26 +1151,33 @@ function captionFor(e: GameEvent): void {
       break;
     }
     case "alarm_raised":
-      caption("ALARM", fromUnits(pl) ?? posOfEntity(pl.npc));
+      caption("ALARM", fromUnits(pl) ?? posOfEntity(pl.npc), "sound");
       break;
     case "alarm_level":
-      if (pl.level !== pl.prev) caption(`Alarm level: ${String(pl.level)}`);
-      break;
-    case "landed":
-      caption("Coin clatters", fromUnits(pl));
-      break;
-    case "door_opened":
-    case "door_closed":
-      if (pl.actor !== s.player) caption(e.type === "door_opened" ? "A door opens" : "A door closes", posOfEntity(pl.door));
+      if (pl.level !== pl.prev) caption(`Alarm level: ${String(pl.level)}`, undefined, "sound");
       break;
   }
+  // Doors, landings, idle coughs and guard steps are captioned by the sound engine as they play (soundCaption).
+}
+// The sound engine's caption for a non-speech cue someone else made; the radio and alarm keep their named lines above.
+function soundCaption(c: SoundCaption): void {
+  if (!demo || c.sound === "radio.call" || c.sound.startsWith("alarm.")) return;
+  caption(c.text, c.x !== undefined && c.y !== undefined ? { x: c.x / UNITS, y: c.y / UNITS } : undefined, "sound");
 }
 
 // ---------- named chatter ----------
 // Last behaviour state per NPC from the state events; absent means still on the route.
 const npcState = new Map<EntityId, string>();
-let nextChatter = 0;
-const CHATTER_TILES = 6;
+// First line 8-12 s after a calm NPC is in earshot, then every 15-25 s (critic round 2 W12).
+const chatClock = chatterClock({ tickRate: 20, seed: 7 });
+// Heard through walls up to earshot; past clear range it is captioned as muffled.
+const HEAR_TILES = 9;
+const CLEAR_TILES = 5;
+// Partners further apart than this are not talking to each other.
+const PAIR_TILES = 8;
+// An overheard exchange in progress: one line every 2.8 s while both stay calm.
+let talk: { lines: { npc: EntityId; text: string }[]; at: number } | undefined;
+let pairTurn = false;
 const speakerOf = (npc: EntityId) => {
   const n = demo!.session.nameOf(npc);
   return (n && chat.nameOf(storyId(level.id), n)) || (world().get(npc, Role)?.kind === "civilian" ? "Civilian" : "Guard");
@@ -980,34 +1187,114 @@ function chatLine(npc: EntityId, state: string): string | undefined {
   const t = world().get(npc, Transform);
   if (!n || !t) return undefined;
   const room = zoneRowAt({ x: t.x * UNITS, y: t.y * UNITS });
-  const l = chat.line({ levelId: storyId(level.id), npc: n, state, ...(room ? { location: room.name ?? room.id } : {}) });
+  const l = chat.line({ levelId: storyId(level.id), npc: n, state, ...(room ? { location: room.name ?? room.id, room: room.name ?? room.id } : {}) });
   return l ? `${l.speaker}: ${l.text}` : undefined;
 }
-// Calm NPCs near the player talk now and then (every 40 to 60 s), so the floor sounds lived in.
+// Calm NPCs in earshot talk now and then, alone or to each other, so the floor sounds lived in.
+const isCalm = (e: EntityId) => world().get(e, Health)?.state === "alive" && ["patrol", "return", "work"].includes(npcState.get(e) ?? "patrol");
+function sayChatter(npc: EntityId, line: string): void {
+  const pt = world().get(player(), Transform);
+  const t = world().get(npc, Transform);
+  const muffled = !!pt && !!t && Math.hypot(t.x - pt.x, t.y - pt.y) > CLEAR_TILES;
+  bubble(npc, line, "say");
+  caption(muffled ? `(muffled) ${line}` : line, posOfEntity(npc));
+  sound?.handle({ type: "chatter", payload: { npc, line } });
+}
 function idleChatter(): void {
   const w = world();
-  if (nextChatter === 0 || w.tick < nextChatter) {
-    if (nextChatter === 0) nextChatter = w.tick + 800 + Math.floor(Math.random() * 400);
+  if (talk) {
+    if (w.tick < talk.at) return;
+    const l = talk.lines.shift();
+    if (!l || !isCalm(l.npc)) talk = undefined;
+    else {
+      sayChatter(l.npc, l.text);
+      talk = talk.lines.length ? { lines: talk.lines, at: w.tick + 56 } : undefined;
+    }
     return;
   }
-  nextChatter = w.tick + 800 + Math.floor(Math.random() * 400);
   const pt = w.get(player(), Transform);
   if (!pt) return;
   let best: EntityId | undefined;
-  let bestD = CHATTER_TILES;
+  let bestD = HEAR_TILES;
   for (const e of w.query(Role)) {
-    if (e === player() || w.get(e, Health)?.state !== "alive") continue;
-    const st = npcState.get(e) ?? "patrol";
-    if (!["patrol", "return", "work"].includes(st)) continue;
+    if (e === player() || !isCalm(e)) continue;
     const t = w.get(e, Transform)!;
     const d = Math.hypot(t.x - pt.x, t.y - pt.y);
     if (d < bestD) (best = e), (bestD = d);
   }
-  if (best === undefined) return;
+  if (!chatClock.step(w.tick, best !== undefined) || best === undefined) return;
+  const lid = storyId(level.id);
+  const name = demo!.session.nameOf(best);
+  const partners = name ? chat.partners(lid, name) : [];
+  const bt = w.get(best, Transform)!;
+  const mate = partners.length
+    ? [...w.query(Role)].find((e) => {
+        const n2 = e !== best && isCalm(e) ? demo!.session.nameOf(e) : undefined;
+        const t2 = w.get(e, Transform);
+        return !!n2 && !!t2 && partners.includes(chat.characterOf(lid, n2) ?? "") && Math.hypot(t2.x - bt.x, t2.y - bt.y) <= PAIR_TILES;
+      })
+    : undefined;
+  // Every other turn with a partner close by, the line becomes an overheard exchange (W12, W25).
+  pairTurn = !pairTurn;
+  if (mate !== undefined && pairTurn && name) {
+    const x = chat.exchange(lid, name, demo!.session.nameOf(mate)!);
+    const me = chat.characterOf(lid, name);
+    if (x) {
+      talk = { lines: x.lines.map((l) => ({ npc: l.characterId === me ? best! : mate, text: `${l.speaker}: ${l.text}` })), at: w.tick };
+      return;
+    }
+  }
   const line = chatLine(best, "calm");
-  if (!line) return;
-  bubble(best, line, "say");
-  caption(line, posOfEntity(best));
+  if (line) sayChatter(best, line);
+}
+
+// ---------- Lantern on the radio ----------
+// Authored lines on triggers, each once per level load, never while anyone is chasing (critic round 2 W16).
+let radio: ReturnType<typeof storyRadio> | undefined;
+let stillSince = 0;
+// Catch spots for this level, kept across rewinds and restarts so "two fails in one spot" can be told.
+let fails: { x: number; y: number }[] = [];
+let failLevel = "";
+let failTwice = false;
+const RADIO_NEAR = 2;
+const IDLE_TICKS = 30 * 20;
+function sayRadio(text: string | null): void {
+  if (text) toast(text, "info", "Lantern · radio");
+}
+function noteFail(): void {
+  if (!caughtPos) return;
+  const at = caughtPos;
+  if (fails.some((p) => Math.hypot(p.x - at.x, p.y - at.y) < 3)) failTwice = true;
+  fails.push(at);
+}
+function radioTick(): void {
+  if (!radio) return;
+  const w = world();
+  if ([...npcState.values()].some((st) => guardState(st) === "alert")) return;
+  const pt = w.get(player(), Transform);
+  if (!pt) return;
+  const near = (name: string | undefined) => {
+    const e = name ? demo!.session.byName(name) : undefined;
+    const t = e !== undefined ? w.get(e, Transform) : undefined;
+    return !!t && Math.hypot(t.x - pt.x, t.y - pt.y) <= RADIO_NEAR;
+  };
+  if (failTwice) {
+    failTwice = false;
+    return sayRadio(radio.line("failTwice"));
+  }
+  for (const target of radio.targets()) if (near(target)) return sayRadio(radio.line("near", target));
+  const m = demo!.mission.run.mission;
+  const done = new Set(demo!.mission.result().objectives.filter((o) => o.done).map((o) => o.id));
+  const exit = m.objectives.find((o) => o.type === "escape" && !o.optional);
+  const mainDone = m.objectives.every((o) => o.optional || o === exit || done.has(o.id));
+  // An escape with no named target ends at any stair.
+  const atExit = exit?.params.target ? near(exit.params.target) : mapExits(level.map).some((x) => Math.hypot(x.x + 0.5 - pt.x, x.y + 0.5 - pt.y) <= RADIO_NEAR);
+  if (mainDone && exit && atExit && m.objectives.some((o) => o.optional && !done.has(o.id))) return sayRadio(radio.line("exitNoOptional"));
+  if (lastMove && (lastMove.ix !== 0 || lastMove.iy !== 0)) stillSince = w.tick;
+  else if (w.tick - stillSince > IDLE_TICKS) {
+    stillSince = w.tick;
+    sayRadio(radio.line("idle"));
+  }
 }
 
 // ---------- HUD and screens ----------
@@ -1030,7 +1317,9 @@ function renderObjectives(): void {
   const rows = m.objectives
     .filter((o) => o === next || o.optional || done.has(o.id))
     .map((o) => `<div class="o ${o.optional ? "opt" : ""} ${done.has(o.id) ? "done" : ""}">${o.optional ? "Optional: " : ""}${esc(o.text ? text(o.text) : o.id)}</div>`);
-  if (exit && exit !== next && !done.has(exit.id)) rows.splice(next ? 1 : 0, 0, `<div class="o then"><b>then leave:</b> ${esc(exit.text ? text(exit.text) : exit.id)}</div>`);
+  if (exit && exit !== next && !done.has(exit.id)) rows.splice(next ? 1 : 0, 0, `<div class="o then"><b>then:</b> ${esc(exit.text ? text(exit.text) : exit.id)}</div>`);
+  // After the first locked door the way on is a key or another route; the pin alone led newcomers to that door (U10).
+  if (lockedHit && next && !hasAnyKey()) rows.splice(1, 0, `<div class="o sub">&rsaquo; Locked. Find its card, or another way round</div>`);
   $("objective").innerHTML = `<div class="t">${esc(text(level.title))}</div>${rows.join("")}`;
 }
 
@@ -1045,6 +1334,9 @@ interface Site {
 const PIN = (art.tokens.hud as unknown as { objective?: { diamondPx: number; bobPx: number; nearTiles: number; color: string } }).objective ?? { diamondPx: 8, bobPx: 3, nearTiles: 4, color: "interactive.objective" };
 // Visual only: small items on one tile are spread apart so a keycard is never drawn under the note beside it.
 let stackDx = new Map<EntityId, number>();
+let tabKey = false;
+let padOverview = false;
+// Tab on keys, View on a pad.
 let tabHeld = false;
 
 function nextObjective(): ObjectiveDef | undefined {
@@ -1055,7 +1347,7 @@ function nextObjective(): ObjectiveDef | undefined {
 
 const siteOf = (e: EntityId, fallback: string): Site | undefined => {
   const c = centreOf(world(), e);
-  return c && { x: c.x / UNITS, y: c.y / UNITS, name: nameOf(e) || fallback, id: e };
+  return c && { x: c.x / UNITS, y: c.y / UNITS, name: displayName(e) || fallback, id: e };
 };
 
 function zoneSite(id: string | undefined): Site | undefined {
@@ -1127,6 +1419,7 @@ function updatePins(): void {
     exits: ids(exitSites()),
   };
   if (!tabHeld) return;
+  if (lockedHit && !hasAnyKey()) for (const k of keycardSites()) pinsNow.push({ ...k, main: false });
   for (const o of demo!.mission.run.mission.objectives) if (o !== cur && !done.has(o.id)) for (const p of sitesOf(o)) pinsNow.push({ ...p, main: false });
   for (const p of exitSites()) if (!pinsNow.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < 0.5)) pinsNow.push({ ...p, main: false });
 }
@@ -1140,8 +1433,9 @@ const pinOverlay: Canvas2DOverlay = {
     const bob = reducedMotion ? 0 : Math.sin(performance.now() / 300) * PIN.bobPx * px;
     ctx.save();
     ctx.textAlign = "center";
-    ctx.textBaseline = "top";
-    ctx.font = `600 ${13 * px}px system-ui, sans-serif`;
+    // The distance sits above the diamond: below it, it ran into the item's class badge (critic A20).
+    ctx.textBaseline = "bottom";
+    ctx.font = `600 ${13 * px * textScale}px system-ui, sans-serif`;
     for (const p of pinsNow) {
       const r = (p.main ? PIN.diamondPx : PIN.diamondPx * 0.7) * px;
       const y = p.y - 0.75 + bob;
@@ -1161,8 +1455,8 @@ const pinOverlay: Canvas2DOverlay = {
       if (d > PIN.nearTiles || !p.main) {
         const label = `${p.main ? "" : `${p.name} `}${Math.round(d)} m`;
         ctx.lineWidth = 3 * px;
-        ctx.strokeText(label, p.x, y + r + 2 * px);
-        ctx.fillText(label, p.x, y + r + 2 * px);
+        ctx.strokeText(label, p.x, y - r - 2 * px);
+        ctx.fillText(label, p.x, y - r - 2 * px);
       }
     }
     ctx.restore();
@@ -1180,13 +1474,13 @@ function safeRect(withOverview = true): { l: number; t: number; r: number; b: nu
   const bottomOf = (id: string) => box(id)?.bottom ?? 0;
   const topOf = (id: string) => box(id)?.top ?? vp.h;
   const meterTop = vp.h - lightMeterHeight(vp.h);
-  return { l: 24, r: vp.w - 24, t: Math.max(bottomOf("objective"), withOverview ? bottomOf("overview") : 0) + 12, b: Math.min(topOf("keys"), meterTop, topOf("investigating")) - 12 };
+  return { l: 24, r: vp.w - 24, t: Math.max(bottomOf("objective"), withOverview ? bottomOf("overview") : 0) + 12, b: Math.min(topOf("keys"), meterTop, topOf("investigating"), topOf("carry")) - 12 };
 }
 
 // Every HUD box on screen now, the canvas light meter included; the overlap check in the harness reads the same list.
 function hudRects(): Array<{ id: string; left: number; top: number; right: number; bottom: number }> {
   const out: Array<{ id: string; left: number; top: number; right: number; bottom: number }> = [];
-  for (const id of ["objective", "keys", "caption", "investigating", "overview", "prompt", "pin-arrow"]) {
+  for (const id of ["objective", "keys", "caption", "investigating", "overview", "prompt", "pin-arrow", "carry", "tip"]) {
     const r = $(id).getBoundingClientRect();
     if (r.width > 0 && r.height > 0) out.push({ id, left: r.left, top: r.top, right: r.right, bottom: r.bottom });
   }
@@ -1197,7 +1491,7 @@ function hudRects(): Array<{ id: string; left: number; top: number; right: numbe
   const vp = renderer.viewport();
   const H = (art.tokens.hud as unknown as { lightMeter?: { margin: number; textSize: number } }).lightMeter;
   if (H) {
-    const k = Math.max(1, (18 / H.textSize) * (vp.h / 1080));
+    const k = Math.max(1, (18 / H.textSize) * (vp.h / 1080)) * textScale;
     // drawHud's panel: x from margin + 6 - 10, about 230 pack px wide.
     out.push({ id: "light-meter", left: (Math.max(H.margin, 10) - 4) * k, top: vp.h - lightMeterHeight(vp.h), right: (Math.max(H.margin, 10) + 226) * k, bottom: vp.h - H.margin * k });
   }
@@ -1209,68 +1503,135 @@ function hudRects(): Array<{ id: string; left: number; top: number; right: numbe
 function lightMeterHeight(vh: number): number {
   const H = (art.tokens.hud as unknown as { lightMeter?: { segH: number; textSize: number; margin: number } }).lightMeter;
   if (!H) return 0;
-  const k = Math.max(1, (18 / H.textSize) * (vh / 1080));
+  const k = Math.max(1, (18 / H.textSize) * (vh / 1080)) * textScale;
   return (2 * (Math.max(H.segH, H.textSize) + 12) + H.margin) * k;
+}
+
+// U9: the arrow sits on the true screen edge, pointing at the pin, and slides along that edge clear of HUD boxes. A pin
+// on screen but under a panel fades that panel instead, so the arrow never lands on the map.
+// Not the Tab map: it shows the pins itself.
+const FADE_PANELS = ["objective", "keys", "caption", "investigating", "carry", "tip"];
+// The canvas light meter is HUD too: no shell screen shows it through (critic round 2 U8).
+function withoutHud<T extends { hud?: unknown }>(d: T): T {
+  const { hud: _hud, ...rest } = d;
+  return rest as T;
 }
 
 function renderPinArrow(): void {
   const el = $("pin-arrow");
   const cam = rig.camera;
   const cur = nextObjective();
-  const p = cur && cam && !ended ? nearest(sitesOf(cur)) : undefined;
-  if (!p || !cam) return void (el.style.display = "none");
+  // With the Tab map up, the map is the guide; an arrow on top of it would only cover it.
+  const p = cur && cam && !ended && !tabHeld ? nearest(sitesOf(cur)) : undefined;
+  const fade = (under: Set<string>) => {
+    for (const id of FADE_PANELS) document.getElementById(id)?.classList.toggle("under-pin", under.has(id));
+  };
+  if (!p || !cam) {
+    fade(new Set());
+    return void (el.style.display = "none");
+  }
   const vp = renderer.viewport();
   const at = worldToScreen(cam, vp, { x: p.x, y: p.y - 0.75 });
-  // Inset by the arrow's own half size, so the arrow and its distance line stay clear of the panels.
-  const band = safeRect();
-  const s = { l: band.l + 28, r: band.r - 28, t: band.t + 28, b: band.b - 36 };
-  // The arrow shows only when the pin itself cannot be seen: off screen, or under a HUD panel.
-  const under = hudRects().some((r) => at.x >= r.left && at.x <= r.right && at.y >= r.top && at.y <= r.bottom);
-  if (at.x >= 24 && at.x <= vp.w - 24 && at.y >= 24 && at.y <= vp.h - 24 && !under) return void (el.style.display = "none");
-  const cx = (s.l + s.r) / 2;
-  const cy = (s.t + s.b) / 2;
+  const rects = hudRects().filter((r) => r.id !== "pin-arrow" && r.id !== "prompt" && r.id !== "overview");
+  const edge = 26;
+  const onScreen = at.x >= edge && at.x <= vp.w - edge && at.y >= edge && at.y <= vp.h - edge;
+  fade(new Set(onScreen ? rects.filter((r) => at.x >= r.left && at.x <= r.right && at.y >= r.top && at.y <= r.bottom).map((r) => r.id) : []));
+  if (onScreen) return void (el.style.display = "none");
+  const cx = vp.w / 2;
+  const cy = vp.h / 2;
   const dx = at.x - cx;
   const dy = at.y - cy;
-  // Where the ray from the safe area's centre to the pin leaves the safe area.
-  const k = Math.min(dx !== 0 ? (dx > 0 ? s.r - cx : s.l - cx) / dx : Infinity, dy !== 0 ? (dy > 0 ? s.b - cy : s.t - cy) / dy : Infinity);
-  const x = cx + dx * Math.min(1, k);
-  const y = cy + dy * Math.min(1, k);
-  const dir = ARROWS[((Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8]!;
-  (el.firstElementChild as HTMLElement).textContent = dir;
+  const k = Math.min(dx !== 0 ? (dx > 0 ? vp.w - edge - cx : edge - cx) / dx : Infinity, dy !== 0 ? (dy > 0 ? vp.h - edge - cy : edge - cy) / dy : Infinity);
+  let x = cx + dx * k;
+  let y = cy + dy * k;
+  const side = Math.abs(x - edge) < 1 || Math.abs(x - (vp.w - edge)) < 1;
+  const half = 22;
+  for (let n = 0; n < 6; n++) {
+    const r = rects.find((q) => x + half > q.left && x - half < q.right && y + half + 16 > q.top && y - half < q.bottom);
+    if (!r) break;
+    if (side) {
+      const up = r.top - half - 18;
+      const down = r.bottom + half;
+      y = up >= edge && (Math.abs(up - y) <= Math.abs(down - y) || down > vp.h - edge - 16) ? up : Math.min(down, vp.h - edge - 16);
+    } else {
+      const left = r.left - half;
+      const right = r.right + half;
+      x = left >= edge && (Math.abs(left - x) <= Math.abs(right - x) || right > vp.w - edge) ? left : Math.min(right, vp.w - edge);
+    }
+  }
+  const deg = (Math.atan2(dy, dx) * 180) / Math.PI;
+  (el.firstElementChild as HTMLElement).style.transform = `rotate(${Math.round(deg)}deg)`;
   (el.lastElementChild as HTMLElement).textContent = `${Math.round(distTo(p))} m`;
   el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -50%)`;
   el.style.display = "block";
 }
 
 let overviewHtml = "";
+let overviewKey = "";
+// The map, not a list (owner, critic round 2 Q5): the briefing still with you-are-here, pins and named exits.
+function mapMarksNow(): { you?: { x: number; y: number; rot: number }; pins: MapPin[] } {
+  const t = world().get(player(), Transform);
+  const cur = nextObjective();
+  const done = new Set(demo!.mission.result().objectives.filter((o) => o.done).map((o) => o.id));
+  const pins: MapPin[] = [];
+  if (cur && cur.type !== "escape") for (const p of sitesOf(cur)) pins.push({ x: p.x, y: p.y, kind: "main", label: p.name });
+  for (const o of demo!.mission.run.mission.objectives) if (o !== cur && o.optional && !done.has(o.id)) for (const p of sitesOf(o)) pins.push({ x: p.x, y: p.y, kind: "opt", label: p.name });
+  for (const p of exitSites()) pins.push({ x: p.x, y: p.y, kind: cur?.type === "escape" ? "main" : "exit", label: p.name });
+  if (lockedHit && !hasAnyKey()) for (const k of keycardSites()) pins.push({ x: k.x, y: k.y, kind: "key", label: "Keycard" });
+  return { ...(t ? { you: { x: t.x, y: t.y, rot: t.rot } } : {}), pins };
+}
+
 function renderOverview(): void {
   const el = $("overview");
   if (!tabHeld || ended) {
     if (el.style.display !== "none") el.style.display = "none";
     document.body.style.setProperty("--ov-h", "0px");
     overviewHtml = "";
+    overviewKey = "";
     return;
   }
+  const cur = nextObjective();
+  const marks = mapMarksNow();
+  // Rebuilt only when what it shows changes; the SVG is too big to rewrite every frame.
+  const key = `${marks.you ? `${Math.round(marks.you.x * 2)},${Math.round(marks.you.y * 2)},${Math.round(marks.you.rot / 15)}` : ""}|${marks.pins.map((p) => `${p.kind}${Math.round(p.x)},${Math.round(p.y)}`).join(";")}|${cur?.id ?? ""}`;
+  if (key !== overviewKey) {
+    overviewKey = key;
+    const now = cur ? `<div class="now"><b>Now:</b> ${esc(cur.text ? text(cur.text) : cur.id)}</div>` : "";
+    const html = `<div class="t">Where to go</div><div class="ov-map">${mapStill(level.map, { labels: true, key: "ov", marks })}</div>${now}`;
+    if (html !== overviewHtml) el.innerHTML = overviewHtml = html;
+  }
+  el.style.display = "block";
+  document.body.style.setProperty("--ov-h", `${Math.ceil(el.getBoundingClientRect().height) + 8}px`);
+}
+
+// What the pause card shows: the map with the player and pins, the objectives with ticks, the dossier.
+function pauseInfo(): PauseInfo {
   const m = demo!.mission.run.mission;
   const done = new Set(demo!.mission.result().objectives.filter((o) => o.done).map((o) => o.id));
   const cur = nextObjective();
-  const where = (sites: Site[]) => {
-    const p = nearest(sites);
-    const t = world().get(player(), Transform);
-    if (!p || !t) return "";
-    const a = ARROWS[((Math.round(Math.atan2(p.y - t.y, p.x - t.x) / (Math.PI / 4)) % 8) + 8) % 8]!;
-    return `${a} ${Math.round(distTo(p))} m`;
+  return {
+    ...(story ? { story } : {}),
+    map: level.map,
+    objectives: m.objectives.map((o) => ({ text: o.text ? text(o.text) : o.id, done: done.has(o.id), optional: !!o.optional, current: o === cur })),
+    marks: mapMarksNow(),
   };
-  const rows = m.objectives.map((o) => {
-    const cls = done.has(o.id) ? "done" : o.optional ? "opt" : "";
-    const lead = o === cur ? "Now: " : o.type === "escape" ? "Then: " : o.optional ? "Optional: " : "";
-    return `<div class="r ${cls}"><span>${lead}${esc(o.text ? text(o.text) : o.id)}</span><span class="w">${done.has(o.id) ? "" : where(sitesOf(o))}</span></div>`;
-  });
-  const exits = exitSites().map((p) => `<div class="r"><span>${esc(p.name)}</span><span class="w">${where([p])}</span></div>`);
-  const html = `<div class="t">Where to go</div>${rows.join("")}${exits.length ? `<div class="t" style="margin-top:.4rem">Exits</div>${exits.join("")}` : ""}`;
-  if (html !== overviewHtml) el.innerHTML = overviewHtml = html;
-  el.style.display = "block";
-  document.body.style.setProperty("--ov-h", `${Math.ceil(el.getBoundingClientRect().height) + 8}px`);
+}
+
+const hasAnyKey = () => (world().get(player(), Inventory)?.keys.length ?? 0) > 0;
+const isKeyItem = (item: string) => item.startsWith("key");
+function keycardSites(): Site[] {
+  const w = world();
+  const out: Site[] = [];
+  for (const e of w.query(Pickup)) if (isKeyItem(w.get(e, Pickup)!.item) && w.has(e, Transform)) out.push(siteOf(e, "Keycard")!);
+  const n = nearest(out);
+  return n ? [n] : [];
+}
+
+// A minor pickup: the shell's side card, closing itself; the run keeps going.
+function showSideCard(item: string): void {
+  const d = story ? storyDocument({ docs, story, ...(storyId(level.id) === "harbour-4" ? { mission: JSON.parse(missionJson) } : {}), strings, id: item }) : null;
+  if (d) shell.sideCard(d);
+  else toast(`Took: ${story?.itemNames[item] ?? item}`, "ok");
 }
 
 function stackOffsets(s: Demo["session"]): Map<EntityId, number> {
@@ -1312,7 +1673,7 @@ function showDocument(ids: string[]): void {
     const d = storyDocument({ docs, story, ...(storyId(level.id) === "harbour-4" ? { mission: JSON.parse(missionJson) } : {}), strings, id, ...(designNotes[storyId(level.id)]?.[id] ? { text: designNotes[storyId(level.id)]![id] } : {}) });
     if (!d) continue;
     stopMoving();
-    void shell.readDocument(d);
+    void shell.readDocument(d).then(() => sayRadio(radio?.line("firstRead") ?? null));
     return;
   }
 }
@@ -1322,12 +1683,58 @@ function showDebrief(): void {
   const voided = r.stars.some((x) => x.met && ghostLost(x.kind)) ? ["ghost"] : [];
   const rewinds = difficulty === "hard" ? null : (rewinder?.rewinds ?? 0);
   if (story) {
-    shell.debrief({ levelId: level.id, story, result: r, voided, rewinds });
+    shell.debrief({ levelId: level.id, story, result: r, voided, rewinds, witness: witness !== null, remark: remarkFor(story, r, rewinds) });
     return;
   }
   // A test room without story data still records the finish.
   shell.recordRun({ levelId: level.id, stars: [true, false, false], timeS: r.stats.ticks / 20 });
   toLevels();
+}
+
+// ---------- Lantern's debrief remark (director) ----------
+// The director composes one line from the run's facts; the authored line covers a miss. Rules backend only: the page
+// makes no network call. The remote backend stays possible through debriefRemarkAsync.
+let runSeed = 0;
+let witness: string | null = null;
+const remarkRules: RemarkRules = {
+  maxChars: (JSON.parse(storyConfigJson) as { limits: { debriefLineChars: number } }).limits.debriefLineChars,
+  knownNames: (characters as Array<{ name?: string }>).flatMap((c) => (c.name ? [c.name, ...c.name.split(" ")] : [])).filter((n) => n.length > 2),
+  blocked: [],
+};
+// Replays of a seed read the same line: kept for the page's life, and in localStorage when it is there.
+const remarkCache: RemarkCache = (() => {
+  const mem = memoryRemarkCache();
+  return {
+    get: (k) => mem.get(k) ?? (() => { try { return localStorage.getItem(`ghostledger.${k}`) ?? undefined; } catch { return undefined; } })(),
+    set: (k, v) => {
+      mem.set(k, v);
+      try { localStorage.setItem(`ghostledger.${k}`, v); } catch { /* private mode: memory only */ }
+    },
+  };
+})();
+function remarkFor(st: StoryLevel, r: ReturnType<NonNullable<typeof demo>["mission"]["result"]>, rewinds: number | null): string | null {
+  const w = world();
+  const cast = [...w.query(Role)].map((e) => speakerOf(e)).filter((n) => n !== "Guard" && n !== "Civilian");
+  const style = r.receipt?.variant ?? (r.stats.kills > 0 ? "lethal" : r.stats.spots === 0 ? "ghost" : "nonLethal");
+  return debriefRemark({
+    facts: {
+      levelId: st.id,
+      seed: runSeed,
+      style,
+      spottedBy: [...caughtWhy.spotBy].map((e) => speakerOf(e)).filter((n) => n !== "Guard" && n !== "Civilian"),
+      kills: r.stats.kills,
+      witness,
+      rewinds,
+      timeS: r.stats.ticks / 20,
+      optionalDone: r.stats.optionalDone,
+      optionalTotal: r.stats.optionalTotal,
+      cast,
+    },
+    fallback: st.remark,
+    backend: rulesRemarkBackend,
+    cache: remarkCache,
+    rules: remarkRules,
+  }).text;
 }
 
 function toLevels(): void {
@@ -1358,12 +1765,15 @@ function renderPrompt(p: Prompt | undefined): void {
   const at = worldToScreen(cam, renderer.viewport(), { x: (v?.x ?? t.x) + (stackDx.get(p.target) ?? 0), y: (v?.y ?? t.y) - 0.6 });
   const slot = w.get(player(), ActorAction);
   const busy = slot && slot.current !== "" && slot.current !== "move" ? slot : undefined;
-  const row = (key: string, c?: Choice) => (c ? `<div class="row ${c.enabled ? "" : "off"}">${key}${esc(label(c.verb))}${HOLD.has(c.verb) ? " (hold)" : ""}${c.why ? ` &middot; ${esc(c.why)}` : ""}</div>` : "");
-  const bar = busy ? `<div class="bar"><i style="${busy.current === "kill" ? "background:var(--bad);" : ""}width:${Math.min(100, Math.round(((busy.elapsed + 1) / Math.max(1, ticksOf(busy.current, busy.verb))) * 100))}%"></i></div>` : "";
+  const row = (key: string, c?: Choice, on = false) => (c ? `<div class="row ${c.enabled ? "" : "off"}${on ? " on" : ""}">${key}${esc(label(c.shown ?? c.verb))}${HOLD.has(c.verb) ? " (hold)" : ""}${c.why ? ` &middot; ${esc(c.why)}` : ""}</div>` : "");
+  // A closed door teaches its second verb on the card itself (critic round 2 U3): tap opens, hold peeks.
+  const peekRow = canPeek(p) ? `<div class="row${busy?.current === PEEK_ACTION ? " on" : ""}">${glyph("primary")}${esc(label("peek"))} (hold)</div>` : "";
+  const busyLabel = busy ? label(busy.current === PEEK_ACTION ? "peek" : busy.current === INTERACT_ACTION ? busy.verb : busy.current) : "";
+  const bar = busy ? `<div class="bar-l">${esc(busyLabel)}</div><div class="bar"><i style="${busy.current === "kill" ? "background:var(--bad);" : ""}width:${busy.current === PEEK_ACTION ? 100 : Math.min(100, Math.round(((busy.elapsed + 1) / Math.max(1, ticksOf(busy.current, busy.verb))) * 100))}%"></i></div>` : "";
   const sprite = infos.get(p.target)?.sprite;
   const cls = interactClass(art, sprite ? art.entries.get(sprite) : undefined, p.target, missionView);
   const nameCol = cls ? art.tokens.colors[cls.color] : undefined;
-  el.innerHTML = `<div class="name"${nameCol ? ` style="color:${nameCol}"` : ""}>${esc(p.name)}</div>${row(glyph("primary"), p.primary)}${row(glyph("secondary"), p.secondary)}${bar}`;
+  el.innerHTML = `<div class="name"${nameCol ? ` style="color:${nameCol}"` : ""}>${esc(p.name)}</div>${row(glyph("primary"), p.primary, !!busy && busy.current !== PEEK_ACTION)}${peekRow}${row(glyph("secondary"), p.secondary)}${bar}`;
   el.style.left = `${at.x}px`;
   el.style.top = `${at.y}px`;
   el.style.display = "block";
@@ -1388,7 +1798,8 @@ function bubble(npc: EntityId, text: string, kind: "think" | "say"): void {
     bubbles.push(b);
   }
   b.el.className = `bubble ${kind}`;
-  b.el.innerHTML = `<span class="arrow"></span>${esc(text)}`;
+  // The bubble sits over the speaker, so his name is said once, in the caption line, not again here (U30).
+  b.el.innerHTML = `<span class="arrow"></span>${esc(text.replace(/^[^:\n]{1,32}: /, ""))}`;
   b.until = performance.now() + BUBBLE_MS;
 }
 function clearBubbles(): void {
@@ -1411,15 +1822,21 @@ function placeBubbles(now: number, posOf: (e: EntityId) => { x: number; y: numbe
     }
     return true;
   });
+  // A guard facing up would have his bubble over his own cone, so it goes below him instead (U30).
+  const facingUp = (e: EntityId) => Math.sin(((world().get(e, Transform)?.rot ?? 90) * Math.PI) / 180) < -0.5;
   const rows = bubbles
-    .map((b) => ({ b, at: worldToScreen(cam, vp, { x: posOf(b.npc)!.x, y: posOf(b.npc)!.y - 0.95 }) }))
+    .map((b) => {
+      const below = facingUp(b.npc);
+      return { b, below, at: worldToScreen(cam, vp, { x: posOf(b.npc)!.x, y: posOf(b.npc)!.y + (below ? 0.7 : -0.95) }) };
+    })
     .sort((u, v) => v.at.y - u.at.y);
-  for (const { b, at } of rows) {
+  for (const { b, at, below } of rows) {
     const w = b.el.offsetWidth;
     const h = b.el.offsetHeight;
     const off = at.x < 0 || at.x > vp.w || at.y < 0 || at.y > vp.h + h;
+    b.el.classList.toggle("below", below && !off);
     let l = Math.min(Math.max(at.x - w / 2, margin), vp.w - w - margin);
-    let t = Math.min(Math.max(at.y - h - 10, margin), vp.h - h - margin);
+    let t = Math.min(Math.max(below ? at.y + 10 : at.y - h - 10, margin), vp.h - h - margin);
     for (let guard = 0; guard < 8; guard++) {
       const hit = placed.find((q) => l < q.r && l + w > q.l && t < q.b && t + h > q.t);
       if (!hit) break;
@@ -1451,6 +1868,134 @@ function trackNearMiss(meter: number): void {
   nearMiss = { peak: 0, spotted: false };
 }
 
+// ---------- teaching and feedback (critic round 2 U2, U18, U22, U24) ----------
+// Set after the first "locked" refusal: adds the keycard sub-step and pins.
+let lockedHit = false;
+let lastZone: string | undefined;
+let roomTagUntil = 0;
+let spottedAt = 0;
+let tipUntil = 0;
+let tipGapUntil = 0;
+let litSince = 0;
+
+// One line per verb, shown at first contact and once per save (owner, critic round 2 Q1).
+type TipId = "peek" | "takedown" | "ambush" | "hide" | "switch" | "light" | "sneak" | "coin";
+function tipText(id: TipId): string {
+  const pad = usingPad();
+  const k = (code: string) => `<span class="k">${esc(keyWord(code))}</span>`;
+  const sneakKeys = pad ? "Half-tilt the stick" : `${k("AltLeft")} or ${k("KeyV")}`;
+  switch (id) {
+    case "peek":
+      return `Listen first. Hold ${glyph("primary")} to look under the door; tap to open.`;
+    case "takedown":
+      return `Back turned. Hold ${glyph("primary")} to put him down, quietly.`;
+    case "ambush":
+      return `He is passing you. Hold ${glyph("primary")} to strike from cover; it is quick but loud.`;
+    case "hide":
+      return `${glyph("primary")} to step inside. Guards walk past what they don't see.`;
+    case "switch":
+      return `${glyph("primary")} for the lights. Dark is cover; a dead switch gets checked.`;
+    case "light":
+      return `Lit floor shows you. ${pad ? padGlyph(glyphId("pad", DEFAULT_BINDINGS.pad.crouch![0]!)) : k("KeyC")} to crouch, or find the dark.`;
+    case "sneak":
+      return `${sneakKeys} to sneak: quick, quiet, close.`;
+    case "coin":
+      return `${glyph("throw")} throws a coin. He looks there. You go elsewhere.`;
+  }
+}
+
+function showTip(id: TipId): boolean {
+  if (shell.tipSeen(id) || performance.now() < tipGapUntil) return false;
+  shell.markTip(id);
+  const el = $("tip");
+  el.innerHTML = tipText(id);
+  el.style.display = "block";
+  tipUntil = performance.now() + 7000;
+  // One lesson at a time: the next waits until this one had its moment.
+  tipGapUntil = performance.now() + 9000;
+  return true;
+}
+
+function updateTips(now: number, p: Prompt | undefined, band: string | undefined): void {
+  if (tipUntil && now > tipUntil) {
+    $("tip").style.display = "none";
+    tipUntil = 0;
+  }
+  if (tipUntil) {
+    // Sits just above the keys strip, which is three lines tall while it is open.
+    const k = $("keys").getBoundingClientRect();
+    if (k.height > 0) $("tip").style.bottom = `${Math.round(innerHeight - k.top + 8)}px`;
+  }
+  if (ended || caughtAt >= 0) return;
+  const w = world();
+  if (p?.primary) {
+    const v = p.primary.verb;
+    if (canPeek(p) && p.primary.enabled && showTip("peek")) return;
+    if (v === "subdue" && p.primary.enabled && p.primary.shown && showTip("ambush")) return;
+    if (v === "subdue" && p.primary.enabled && !p.primary.shown && showTip("takedown")) return;
+    if (v === "hide" && !w.has(p.target, Role) && showTip("hide")) return;
+    if (lookupOf(w)?.tagsOf(p.target).includes("switch") && showTip("switch")) return;
+  }
+  litSince = band === "lit" ? litSince || now : 0;
+  if (litSince && now - litSince > 600 && showTip("light")) return;
+  const pt = w.get(player(), Transform);
+  if (!pt) return;
+  let guardNear = Infinity;
+  for (const e of visibleNow) {
+    if (e === player() || w.get(e, Role)?.kind === "civilian" || w.get(e, Health)?.state !== "alive") continue;
+    const t = w.get(e, Transform);
+    if (t) guardNear = Math.min(guardNear, Math.hypot(t.x - pt.x, t.y - pt.y));
+  }
+  if (guardNear < 7 && showTip("sneak")) return;
+  if (guardNear < 9 && w.get(player(), Inventory)?.items.some((i) => THROWABLES.has(i))) showTip("coin");
+}
+
+// Room names on the floor are faint by design; entering a room says its name once, briefly (U18).
+function renderRoomTag(now: number): void {
+  const t = world().get(player(), Transform);
+  const z = t ? zoneRowAt({ x: t.x * UNITS, y: t.y * UNITS }) : undefined;
+  const id = z?.id;
+  if (id !== lastZone) {
+    const first = lastZone === undefined;
+    lastZone = id;
+    if (z && !first) {
+      $("room").textContent = z.name ?? z.id;
+      $("room").style.display = "block";
+      roomTagUntil = now + 1800;
+    }
+  }
+  if (roomTagUntil && now > roomTagUntil) {
+    $("room").style.display = "none";
+    roomTagUntil = 0;
+  }
+}
+
+// One ring around the player and one edge pulse when spotted; nothing under reduced motion (QA P3).
+function renderSpotRing(now: number, at: { x: number; y: number } | undefined): void {
+  const el = $("spot-ring");
+  const on = !reducedMotion && spottedAt > 0 && now - spottedAt < 700 && !!at;
+  document.body.classList.toggle("spotted", on);
+  if (!on) {
+    if (el.style.display !== "none") el.style.display = "none";
+    return;
+  }
+  if (el.style.display !== "block") {
+    el.style.display = "block";
+    // Restart the one-shot animation.
+    el.classList.remove("go");
+    void el.offsetWidth;
+    el.classList.add("go");
+  }
+  el.style.transform = `translate(${Math.round(at!.x)}px, ${Math.round(at!.y)}px)`;
+}
+
+let carryShown = false;
+function renderCarry(on: boolean): void {
+  if (on === carryShown) return;
+  carryShown = on;
+  $("carry").style.display = on ? "block" : "none";
+}
+
 let investigatingShown = -1;
 function renderInvestigating(n: number): void {
   if (n === investigatingShown) return;
@@ -1473,7 +2018,7 @@ renderer.mount($("stage"), art);
 const pv = new PlayerView({ hearing: soundsData.rules.spatial });
 let visibleNow: ReadonlySet<EntityId> = new Set();
 let showAllSetting = q.has("showall");
-// Easy always shows every guard; elsewhere the "Show all guards" setting (shell access.showAllGuards, once it exists).
+// Easy always shows every guard; elsewhere the "Show all guards" setting (shell access.showAllGuards).
 const showAllWanted = () => difficulty === "easy" || showAllSetting;
 function useArt(next: typeof art): void {
   if (next === art) return;
@@ -1482,6 +2027,8 @@ function useArt(next: typeof art): void {
   renderer.mount($("stage"), art);
 }
 const rig = new CameraRig({ zoom: art.tokens.scale.tilePx, tokens: (art.tokens as unknown as { camera?: ConstructorParameters<typeof CameraRig>[0]["tokens"] }).camera });
+// Owner Q3 (critic A18): play zoom from the screen height, so every resolution sees the same number of tiles.
+const playZoom = (h: number) => zoomForViewport({ h }, rig.tokens.tilesTall ?? 12, rig.tokens.minTilePx ?? 40);
 // Right stick reach for the camera lean on a pad: the stick at full tilt aims this many tiles from the player.
 const PAD_AIM_TILES = 5.7;
 let padStick: { x: number; y: number } | undefined;
@@ -1490,29 +2037,25 @@ const PG = (art.tokens.light as unknown as { mood: { playerGlow: { r: number; i:
 const playerGlow = { radius: PG.r, color: PG.color, intensity: PG.i, flicker: "steady", on: true };
 const systemReducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let reducedMotion = systemReducedMotion;
+// Mirrors the shell's text-size setting for the text the renderer draws on canvas (light meter, pins).
+let textScale = 1;
 const PLAYER_VIEW = -1;
 
-// Thrown and landed coins are runtime entities with no asset: a small amber disc, with a faint trail while in the air.
-const coinOverlay: Canvas2DOverlay = {
-  id: "demo.coins",
-  layer: "props.over",
-  draw({ ctx, art: pack, px }) {
-    const w = world();
-    ctx.fillStyle = pack.tokens.colors["interactive.use"] ?? "#e8a948";
-    ctx.strokeStyle = pack.tokens.colors["bg"] ?? "#000";
-    ctx.lineWidth = px * 1.5;
-    for (const e of w.query(Transform)) {
-      if (spawned.has(e) || e === player()) continue;
-      const flying = w.has(e, Projectile);
-      if (!flying && w.get(e, Pickup)?.item !== "coin") continue;
-      const t = w.get(e, Transform)!;
-      ctx.beginPath();
-      ctx.arc(t.x, t.y, flying ? 0.09 : 0.12, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-    }
-  },
-};
+// Thrown and landed coins are runtime entities with no asset: drawn as the pack's coin, in flight on its arc (the
+// renderer's throw view: shadow, lift, spin, landing puff).
+function throwViews(w: ReturnType<typeof world>, floor: number): { throws: ThrowView[]; coins: EntityView[] } {
+  const throws: ThrowView[] = [];
+  const coins: EntityView[] = [];
+  for (const e of w.query(Transform)) {
+    if (spawned.has(e) || e === player()) continue;
+    const pr = w.get(e, Projectile);
+    const t = w.get(e, Transform)!;
+    if (pr) {
+      throws.push({ id: e, item: pr.item, floor: t.floor, x0: pr.x0 / UNITS, y0: pr.y0 / UNITS, x1: pr.x1 / UNITS, y1: pr.y1 / UNITS, u: Math.min(1, pr.t / Math.max(1, pr.n)) });
+    } else if (THROWABLES.has(w.get(e, Pickup)?.item ?? "")) coins.push({ id: e, x: t.x, y: t.y, floor: t.floor ?? floor, rot: 0, sprite: "coin.basic" });
+  }
+  return { throws, coins };
+}
 
 const stepper = new FixedStepper(50);
 const t0 = performance.now();
@@ -1545,7 +2088,10 @@ function frame(now: number): void {
     pumpEvents();
   }
   rewinder?.pump();
-  if (!ended && caughtAt < 0 && !shell.isOpen && !paused) idleChatter();
+  if (!ended && caughtAt < 0 && !shell.isOpen && !paused) {
+    idleChatter();
+    radioTick();
+  }
   // The sim froze at the catch; the renderer closes the iris on the player, then the card comes up.
   if (caughtAt >= 0 && !ended && now - caughtAt > (CAUGHT_FX.freezeS + CAUGHT_FX.closeS) * 1000) {
     ended = "caught";
@@ -1567,6 +2113,8 @@ function frame(now: number): void {
     const p = prevPos.get(e);
     if (!p || paused || ended) return rot;
     const d = ((((rot - p.rot) % 360) + 540) % 360) - 180;
+    // A reversal in one tick snaps: easing it drew a figure facing sideways mid-run (critic A5).
+    if (Math.abs(d) > 120) return alpha < 0.5 ? p.rot : rot;
     return p.rot + d * alpha;
   };
   const detect = detectView(w, detection, s.map, { floor, player: s.player, lightField });
@@ -1589,13 +2137,27 @@ function frame(now: number): void {
       v.y = p.y;
       v.rot = lerpRot(e, v.rot);
       const h = w.get(e, Health)?.state;
-      if (h === "knockedOut") v.state = "ko";
+      if (h === "knockedOut") {
+        v.state = "ko";
+        const hp = w.get(e, Health);
+        if (hp && hp.koTicks > 0 && hp.wakeIn > 0) v.wake = Math.min(1, hp.wakeIn / hp.koTicks);
+      }
       else if (h === "dead") v.state = "dead";
       else if (full.has(e)) v.state = "alert";
       else if (half.has(e)) v.state = "suspicious";
     }
     entities.push(v);
   }
+  // A dragged body trails its carrier on a rope (critic A7); the sim keeps it on the carrier's spot.
+  const carried = w.get(s.player, Carrying)?.body;
+  const ptc = w.get(s.player, Transform);
+  if (carried !== undefined && ptc) {
+    const v = entities.find((x) => x.id === carried);
+    const p = lerp(s.player, ptc.x, ptc.y);
+    if (v) v.carrier = { x: p.x, y: p.y, rot: lerpRot(s.player, ptc.rot) };
+  }
+  const flying = throwViews(w, floor);
+  entities.push(...flying.coins);
   const pt = w.get(s.player, Transform);
   let focus = { x: s.map.size.w / 2, y: s.map.size.h / 2 };
   if (pt) {
@@ -1613,7 +2175,8 @@ function frame(now: number): void {
         rot: lerpRot(s.player, pt.rot),
         sprite: "player.basic",
         light: playerGlow,
-        ...(crouched ? { state: "crouch", ...(dark ? { alpha: 0.55 } : {}) } : dark ? { state: "hidden" } : {}),
+        // Critic A3: hidden reads as a dark, desaturated figure; crouched in the dark as an outline only.
+        ...(crouched ? { state: dark ? "hiddenCrouch" : "crouch" } : dark ? { state: "hidden" } : {}),
       });
     }
   }
@@ -1622,10 +2185,14 @@ function frame(now: number): void {
   // Safe area (critic round 1 F8): the clamp uses a viewport shrunk by the HUD bands, so at a map edge the camera
   // pulls the edge in past the panels instead of parking rooms, labels or the player under them.
   const vpReal = renderer.viewport();
-  // The Tab overview is held for a moment only; the camera ignores it so the view does not jump.
   const safe = safeRect(false);
   const band = Math.max(0, safe.t, vpReal.h - safe.b);
-  const camera = rig.update(focus, dt, s.map.size, { ...vpReal, h: Math.max(vpReal.h / 3, vpReal.h - 2 * band) }, { ...(aim ? { aim } : {}), reducedMotion });
+  rig.zoom = playZoom(vpReal.h);
+  // Critic A19: the clamp uses the real screen, so panels sit over the dark outside the map; the camera is pushed only
+  // when the player would end up under a panel.
+  // Holding Tab eases the camera out to the whole level (gameplay critic); the UX map overlay draws on top.
+  const camOpts = { ...(aim && !tabHeld ? { aim } : {}), reducedMotion, overview: tabHeld && !ended };
+  const camera = band > 0 && !camOpts.overview ? keepInSafe(rig.update(focus, dt, s.map.size, vpReal, camOpts), vpReal, focus, { l: safe.l, t: safe.t + 24, r: safe.r, b: safe.b - 24 }) : rig.update(focus, dt, s.map.size, vpReal, camOpts);
   updatePins();
   const peekView = lastPeek ? peekViewOf(lastPeek, w.tick, 20, alpha) : undefined;
   const peeks = peekView ? [peekView] : [];
@@ -1635,18 +2202,25 @@ function frame(now: number): void {
   visibleNow = pv.update(w, s.player, peeks, (w.tick + alpha) / 20);
   const seen = applyPlayerView(entities, detect, visibleNow, (id) => id >= 0 && isCharacter(w, id, s.player));
   renderer.draw({
-    view: { tick: w.tick, map: s.map, floor, entities: seen.entities, detect: seen.detect, ghosts: pv.ghostViews(w.tick, (id) => infos.get(id)?.sprite), heard: pv.heardViews(), peek: peeks, mission: missionView },
+    view: { tick: w.tick, map: s.map, floor, entities: seen.entities, detect: shell.isOpen && seen.detect ? withoutHud(seen.detect) : seen.detect, ghosts: pv.ghostViews(w.tick, (id) => infos.get(id)?.sprite), heard: pv.heardViews(), peek: peeks, mission: missionView, throws: flying.throws },
     camera,
     alpha,
     time: (now - t0) / 1000,
-    overlays: [coinOverlay, pinOverlay],
+    overlays: [pinOverlay],
     reducedMotion,
+    textScale,
     ...(caughtAt >= 0 && caughtPos ? { caught: { ...caughtPos, age: (now - caughtAt) / 1000 } } : {}),
   });
-  renderInvestigating(detect.hud?.investigating ?? 0);
+  // Guards checking a noise raise no meter, so the count comes from their behaviour state (critic round 2 U11).
+  renderInvestigating([...npcState].filter(([e, st]) => (st === "investigate" || st === "search") && w.isAlive(e) && w.get(e, Health)?.state === "alive").length);
   renderPinArrow();
   renderOverview();
-  renderPrompt(shell.isOpen ? undefined : currentPrompt());
+  const promptNow = shell.isOpen ? undefined : currentPrompt();
+  renderPrompt(promptNow);
+  if (!shell.isOpen) updateTips(now, promptNow, detect.hud?.band);
+  renderRoomTag(now);
+  renderSpotRing(now, pt ? worldToScreen(camera, vpReal, lerp(s.player, pt.x, pt.y)) : undefined);
+  renderCarry(w.has(s.player, Carrying));
   placeBubbles(now, (e) => {
     // A bubble over a guard the player cannot see would give him away; the caption line still names the sound.
     const t = w.isAlive(e) && visibleNow.has(e) ? w.get(e, Transform) : undefined;
@@ -1659,6 +2233,7 @@ const shell = mountShell(document.body, {
   catalog: buildCatalog(),
   bindings: DEFAULT_BINDINGS,
   actions: ACTIONS.map((a) => ({ id: a.id, label: a.label })),
+  controls: CONTROL_ROWS,
   version: "0.14",
   // Save stamps; the shell package itself stays free of wall-clock reads.
   now: () => new Date().toISOString(),
@@ -1666,21 +2241,26 @@ const shell = mountShell(document.body, {
 });
 
 function applySettings(st: Settings): void {
-  audioSettings = { master: st.audio.master, music: st.audio.music, sfx: st.audio.sfx, muted: st.audio.muted };
+  audioSettings = { master: st.audio.master, music: st.audio.music, sfx: st.audio.sfx, muted: st.audio.muted, headphones: st.audio.headphones };
   sound?.settings(audioSettings);
+  menuAudio?.settings(audioSettings);
   muted = st.audio.muted;
-  if (crouchToggle !== (st.access.crouchMode === "toggle") || runToggle !== (st.access.runMode === "toggle")) {
+  if (crouchToggle !== (st.access.crouchMode === "toggle") || runToggle !== (st.access.runMode === "toggle") || sneakToggle !== (st.access.sneakMode === "toggle")) {
     crouchToggle = st.access.crouchMode === "toggle";
     runToggle = st.access.runMode === "toggle";
+    sneakToggle = st.access.sneakMode === "toggle";
     crouchOn = false;
     runOn = false;
+    sneakOn = false;
     bindingsNow = moveBindings();
   }
   subtitles = st.access.subtitles;
-  if (!subtitles) $("caption").style.display = "none";
+  soundCaptions = st.access.soundCaptions;
+  if (!subtitles && !soundCaptions) $("caption").style.display = "none";
   reducedMotion = systemReducedMotion || st.access.reducedMotion;
+  textScale = st.access.textScale || 1;
   useArt(withPalette(baseArt, st.access.detectPalette));
-  showAllSetting = q.has("showall") || !!(st.access as { showAllGuards?: boolean }).showAllGuards;
+  showAllSetting = q.has("showall") || st.access.showAllGuards;
   pv.showAll = showAllWanted();
   document.documentElement.style.setProperty("--text-scale", String(st.access.textScale));
 }
@@ -1709,6 +2289,18 @@ try {
     boot(direct);
   }
   shell.on("close", () => (swallowHeld = true));
+  // Sound under the menus: a run's mix goes muffled and its clock stops while a card is up; outside a level the
+  // night bed plays. The shell's sound event carries every menu cue (move, confirm, back, stamp, tally).
+  shell.on("open", () => {
+    if (active) sound?.pause(true);
+    else menuAudio?.bed(true);
+  });
+  shell.on("sound", (e) => (active ? sound : menuAudio)?.ui(e.id));
+  shell.on("close", () => {
+    sound?.pause(false);
+    if (active) menuAudio?.bed(false);
+  });
+  if (!active && shell.isOpen) menuAudio?.bed(true);
   requestAnimationFrame(frame);
 } catch (e) {
   $("fatal").textContent = e instanceof Error ? e.message : String(e);

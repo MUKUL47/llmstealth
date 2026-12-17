@@ -1,12 +1,13 @@
 import { footstepEcho, type AudioBackend, type PlayRequest } from "./director.js";
-import { dbToGain, type Spatial } from "./spatial.js";
+import { dbToGain, occlusionFor, type Spatial } from "./spatial.js";
 import { Synth, mulberry32, resolve } from "./synth.js";
-import type { AmbienceDef, AudioListener, Layer, MusicDef, Point, Settings, SoundDef, SoundsData } from "./types.js";
+import type { AmbienceDef, AmbientSource, AudioListener, Layer, MusicDef, Point, Settings, SoundDef, SoundsData } from "./types.js";
 
-const BUS_NAMES = ["ambience", "music", "foley", "sfx", "stinger", "ui"] as const;
+// voice: barks on their own bus over foley; self: the player's own steps, kept under the guards'.
+const BUS_NAMES = ["ambience", "music", "foley", "sfx", "stinger", "ui", "voice", "self"] as const;
 type BusName = (typeof BUS_NAMES)[number];
-const SFX_BUSES: BusName[] = ["ambience", "foley", "sfx", "stinger", "ui"];
-const busOf = (cat: string): BusName => (cat === "stinger" || cat === "ui" || cat === "foley" ? cat : "sfx");
+const isBus = (b: string | undefined): b is BusName => !!b && (BUS_NAMES as readonly string[]).includes(b);
+const busOf = (cat: string): BusName => (cat === "bark" ? "voice" : cat === "stinger" || cat === "ui" || cat === "foley" ? cat : "sfx");
 
 interface Bus {
   gain: GainNode;
@@ -22,9 +23,32 @@ interface LoopNodes {
   timer?: ReturnType<typeof setInterval>;
 }
 
+interface AmbienceNode {
+  id: string;
+  def: AmbienceDef;
+  // The map source this instance belongs to (a lamp, an NPC); absent for global and zone beds.
+  source?: string;
+  out: GainNode;
+  lp: BiquadFilterNode;
+  srcs: AudioScheduledSourceNode[];
+}
+
 interface MusicLayerNode {
   def: MusicDef["layers"][number];
   g: GainNode;
+}
+
+interface MusicSeq {
+  def: MusicDef;
+  layers: MusicLayerNode[];
+  step: number;
+  next: number;
+  timer: ReturnType<typeof setInterval>;
+  rng: () => number;
+  bar: number;
+  prog: number[];
+  phraseLeft: number;
+  restUntil: number;
 }
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -35,38 +59,98 @@ export function fadeAt(p: [number, number][], t: number): number {
 }
 const noteFreq = (m: number) => 440 * 2 ** ((m - 69) / 12);
 
+// Distance in tiles from p to the nearest rect, and that nearest point.
+export function nearestInRects(rects: { x: number; y: number; w: number; h: number }[], p: Point): { d: number; at: Point } {
+  let best = { d: Infinity, at: p };
+  for (const r of rects) {
+    const x = Math.max(r.x, Math.min(r.x + r.w, p.x));
+    const y = Math.max(r.y, Math.min(r.y + r.h, p.y));
+    const d = Math.hypot(p.x - x, p.y - y);
+    if (d < best.d) best = { d, at: { x, y } };
+  }
+  return best;
+}
+
+// Ambience instances for this map: globals once, zone beds when a zone of that kind exists, and one loop per lamp
+// or NPC that matches a template. Hosts that cannot list map sources keep the fixed point emitters.
+export function ambienceInstances(data: SoundsData, listener: Pick<AudioListener, "ambientSources" | "zones">): { id: string; def: AmbienceDef; source?: string }[] {
+  const out: { id: string; def: AmbienceDef; source?: string }[] = [];
+  const sources = listener.ambientSources ? [...listener.ambientSources()] : undefined;
+  const zones = listener.zones?.();
+  for (const [id, def] of Object.entries(data.ambience)) {
+    if (typeof def === "string") continue;
+    const e = def.emitter;
+    if (e.kind === "global") out.push({ id, def });
+    else if (e.kind === "zone") {
+      if (!zones || zones.some((z) => (e.zoneKind ? z.kind === e.zoneKind : z.id === e.zone))) out.push({ id, def });
+    } else if (e.kind === "point") {
+      if (!sources) out.push({ id, def });
+    } else if (e.kind === "light") {
+      for (const s of sources ?? []) if (s.kind === "light" && s.flicker && e.flicker.includes(s.flicker)) out.push({ id: `${id}@${s.name}`, def, source: s.name });
+    } else if (e.kind === "tagged") {
+      for (const s of sources ?? []) if (s.kind === "npc" && s.tags?.includes(e.tag)) out.push({ id: `${id}@${s.name}`, def, source: s.name });
+    }
+  }
+  return out;
+}
+
+export interface BackendOptions {
+  // Menus: no ambience, the menu score.
+  menu?: boolean;
+}
+
 export class WebAudioBackend implements AudioBackend {
   readonly ctx: AudioContext;
   readonly synth: Synth;
   private master: GainNode;
+  private pauseLp: BiquadFilterNode;
+  private pauseGain: GainNode;
   private buses = {} as Record<BusName, Bus>;
+  private ducks = new Map<BusName, { db: number; until: number }[]>();
+  private holds = new Map<BusName, number>();
+  private hiddenOn = false;
   private voices = new Map<number, GainNode>();
   private loops = new Map<string, LoopNodes>();
-  private ambience = new Map<string, { def: AmbienceDef; out: GainNode; srcs: AudioScheduledSourceNode[] }>();
-  private settings: Settings = { master: 0.8, music: 1, sfx: 1, muted: false };
-  private seq: { def: MusicDef; layers: MusicLayerNode[]; step: number; next: number; timer: ReturnType<typeof setInterval>; rng: () => number } | undefined;
+  private ambience = new Map<string, AmbienceNode>();
+  private reverbs = new Map<string, AudioNode>();
+  private settings: Settings = { master: 0.8, music: 1, sfx: 1, muted: false, headphones: false };
+  private seq: MusicSeq | undefined;
   private tension = 0;
   private musicWanted = true;
+  private caught = false;
 
   constructor(
     private readonly data: SoundsData,
     private readonly listener: AudioListener,
     ctx?: AudioContext,
+    private readonly opts: BackendOptions = {},
   ) {
     this.ctx = ctx ?? new AudioContext();
     const c = this.ctx;
     this.master = c.createGain();
+    this.pauseLp = c.createBiquadFilter();
+    this.pauseLp.type = "lowpass";
+    this.pauseLp.frequency.value = 20000;
+    this.pauseGain = c.createGain();
     const comp = c.createDynamicsCompressor();
     comp.threshold.value = -10;
     comp.ratio.value = 4;
-    this.master.connect(comp).connect(c.destination);
+    this.master.connect(this.pauseLp).connect(this.pauseGain).connect(comp).connect(c.destination);
     for (const name of BUS_NAMES) {
       const gain = c.createGain();
       const lp = c.createBiquadFilter();
       lp.type = "lowpass";
       lp.frequency.value = 20000;
-      gain.connect(lp).connect(this.master);
-      this.buses[name] = { gain, lp, base: dbToGain(Number(data.buses[name] ?? 0)) };
+      gain.connect(lp);
+      // Stingers stay off the footstep band (rules.stingers.bandHz); sting.caught keeps its sub on the sfx bus.
+      if (name === "stinger") {
+        const hp = c.createBiquadFilter();
+        hp.type = "highpass";
+        hp.frequency.value = Math.min(300, data.rules.stingers.bandHz?.[0] ?? 300);
+        lp.connect(hp).connect(this.master);
+      } else lp.connect(this.master);
+      const base = data.buses[name] ?? (name === "voice" ? -4 : name === "self" ? -12 : 0);
+      this.buses[name] = { gain, lp, base: dbToGain(Number(base)) };
     }
     const e = data.rooms.echo;
     const echo = new Synth(c, undefined).makeEcho(e.delay, e.feedback, e.lowpassHz, this.buses.sfx.gain, e.highpassHz);
@@ -86,32 +170,67 @@ export class WebAudioBackend implements AudioBackend {
   }
 
   private busLevel(name: BusName): number {
-    const scale = name === "music" ? this.settings.music : SFX_BUSES.includes(name) ? this.settings.sfx : 1;
+    const scale = name === "music" ? this.settings.music : this.settings.sfx;
     return this.buses[name].base * scale;
+  }
+
+  // Every gain on a bus in one place: the deepest live duck wins (a short stinger duck never cancels the longer
+  // caught duck), plus a hold (caught) and the hidden cut.
+  private applyBus(name: BusName, tc: number): void {
+    const now = this.ctx.currentTime;
+    const live = (this.ducks.get(name) ?? []).filter((d) => d.until > now);
+    this.ducks.set(name, live);
+    let db = Math.min(0, ...live.map((d) => d.db), this.holds.get(name) ?? 0);
+    if (this.hiddenOn && this.data.rules.hidden.buses.includes(name)) db += this.data.rules.hidden.gainDb ?? 0;
+    const g = this.buses[name].gain.gain;
+    g.cancelScheduledValues(now);
+    g.setTargetAtTime(this.busLevel(name) * dbToGain(db), now, tc);
   }
 
   private applySettings(): void {
     const now = this.ctx.currentTime;
     this.master.gain.setTargetAtTime(this.settings.muted ? 0 : this.settings.master, now, 0.03);
-    for (const name of BUS_NAMES) this.buses[name].gain.gain.setTargetAtTime(this.busLevel(name), now, 0.03);
+    for (const name of BUS_NAMES) this.applyBus(name, 0.03);
   }
 
   duck(bus: string, db: number, sec: number): void {
-    const b = this.buses[bus as BusName];
-    if (!b) return;
-    const now = this.ctx.currentTime;
-    const g = b.gain.gain;
-    g.cancelScheduledValues(now);
-    g.setTargetAtTime(this.busLevel(bus as BusName) * dbToGain(db), now, 0.05);
-    g.setTargetAtTime(this.busLevel(bus as BusName), now + sec, 0.3);
+    if (!isBus(bus)) return;
+    const until = this.ctx.currentTime + sec;
+    this.ducks.set(bus, [...(this.ducks.get(bus) ?? []), { db, until }]);
+    this.applyBus(bus, 0.05);
+    setTimeout(() => this.applyBus(bus, 0.3), sec * 1000 + 30);
   }
 
   setHidden(on: boolean): void {
     const h = this.data.rules.hidden;
+    this.hiddenOn = on;
     for (const name of h.buses) {
       const b = this.buses[name as BusName];
-      if (b) b.lp.frequency.setTargetAtTime(on ? h.lowpassHz : 20000, this.ctx.currentTime, h.glideSec / 3);
+      if (!b) continue;
+      b.lp.frequency.setTargetAtTime(on ? h.lowpassHz : 20000, this.ctx.currentTime, h.glideSec / 3);
+      this.applyBus(name as BusName, h.glideSec / 3);
     }
+  }
+
+  setPaused(on: boolean): void {
+    const P = this.data.pause ?? { lowpassHz: 600, gainDb: -8 };
+    const now = this.ctx.currentTime;
+    this.pauseLp.frequency.setTargetAtTime(on ? P.lowpassHz : 20000, now, 0.08);
+    this.pauseGain.gain.setTargetAtTime(on ? dbToGain(P.gainDb) : 1, now, 0.08);
+  }
+
+  caughtMix(on: boolean): void {
+    const C = this.data.caughtMix;
+    this.caught = on;
+    if (on) {
+      this.holds.set("ambience", C?.ambienceDb ?? -10);
+      this.musicWanted = false;
+      this.stopMusic(C?.musicFadeSec ?? 1.5);
+    } else {
+      this.holds.delete("ambience");
+      this.musicWanted = true;
+    }
+    this.applyBus("ambience", on ? 0.3 : 0.6);
   }
 
   // ---------- one-shots ----------
@@ -121,48 +240,124 @@ export class WebAudioBackend implements AudioBackend {
     vg.gain.value = r.gain;
     let head: AudioNode = vg;
     const chain: AudioNode[] = [vg];
+    const add = (n: AudioNode) => {
+      head.connect(n);
+      head = n;
+      chain.push(n);
+    };
     if (r.lowpassHz) {
       const lp = c.createBiquadFilter();
       lp.type = "lowpass";
       lp.frequency.value = r.lowpassHz;
-      head.connect(lp);
-      head = lp;
-      chain.push(lp);
+      add(lp);
     }
-    if (r.pan) {
+    if (r.shelfDb) {
+      const sh = c.createBiquadFilter();
+      sh.type = "highshelf";
+      sh.frequency.value = this.data.rules.spatial.vertical?.shelfHz ?? 4000;
+      sh.gain.value = r.shelfDb;
+      add(sh);
+    }
+    const rel = r.rel;
+    if (this.settings.headphones && rel && (rel.x !== 0 || rel.y !== 0)) {
+      // Direction only: distance is already in the gain, so the panner never attenuates.
+      const p = c.createPanner();
+      p.panningModel = "HRTF";
+      p.rolloffFactor = 0;
+      const n = Math.hypot(rel.x, rel.y);
+      // Screen up is ahead (-z), right is +x.
+      p.positionX.value = rel.x / n;
+      p.positionY.value = 0;
+      p.positionZ.value = rel.y / n;
+      add(p);
+    } else if (r.pan) {
       const p = c.createStereoPanner();
       p.pan.value = r.pan;
-      head.connect(p);
-      head = p;
-      chain.push(p);
+      add(p);
     }
-    head.connect(this.buses[busOf(r.def.category)].gain);
+    const bus = isBus(r.bus) ? r.bus : isBus(r.def.bus) ? r.def.bus : busOf(r.def.category);
+    head.connect(this.buses[bus].gain);
+    const when = c.currentTime + 0.01 + (r.delay ?? 0);
+    const echoDest = this.reverbFor(r.room);
     let len: number;
-    if (r.surface) len = this.playStep(vg, r);
-    else len = this.synth.playRecipe(vg, r.sound, r.def, { echoSend: r.echoSend, pitchSemis: r.pitchSemis ?? 0 });
+    if (r.surface) len = this.playStep(vg, r, when, echoDest);
+    else {
+      const o: Parameters<Synth["playRecipe"]>[3] = { when, echoSend: r.echoSend, pitchSemis: r.pitchSemis ?? 0 };
+      if (echoDest) o.echoDest = echoDest;
+      if (r.words) Object.assign(o, { words: r.words, maxSec: r.maxSec });
+      if (r.formant) o.formant = r.formant;
+      if (r.rate) o.rate = r.rate;
+      len = this.synth.playRecipe(vg, r.sound, r.def, o);
+    }
     this.voices.set(r.voice, vg);
     setTimeout(() => {
       this.voices.delete(r.voice);
       chain.forEach((n) => n.disconnect());
-    }, (len + 0.6) * 1000);
+    }, (len + (r.delay ?? 0) + 2.5) * 1000);
   }
 
-  // One composer for every surface: gait recipe + surface layers, gain, pitch and post filter + room echo.
-  private playStep(out: AudioNode, r: PlayRequest): number {
+  // One composer for every surface: gait recipe + surface layers, gain, pitch and post filter + room echo; guard
+  // boots add a heel tick so they read on small speakers.
+  private playStep(out: AudioNode, r: PlayRequest, when: number, echoDest: AudioNode | undefined): number {
     const F = this.data.footsteps;
     const s = F.surfaces[r.surface!] ?? F.surfaces[F.fallbackSurface]!;
     const g = r.surfaceGain ?? 1;
     const extra = (s.layers ?? []).map((l) => ({ ...l, _gainMul: g }));
-    const opts: Parameters<Synth["playRecipe"]>[3] = { gain: s.gain ?? 1, pitchSemis: (s.pitchSemis ?? 0) + (r.pitchSemis ?? 0), extraLayers: extra, echoSend: footstepEcho(s.echoSend ?? 0, r.echoSend) };
+    const opts: Parameters<Synth["playRecipe"]>[3] = { when, gain: s.gain ?? 1, pitchSemis: (s.pitchSemis ?? 0) + (r.pitchSemis ?? 0), extraLayers: extra, echoSend: footstepEcho(s.echoSend ?? 0, r.echoSend) };
     if (s.filter) opts.postFilter = s.filter;
-    return this.synth.playRecipe(out, r.sound, r.def, opts);
+    if (echoDest) opts.echoDest = echoDest;
+    const len = this.synth.playRecipe(out, r.sound, r.def, opts);
+    const boots = r.guard ? F.guards?.layers : undefined;
+    // Played apart from the step so the carpet's lowpass cannot take the heel tick away again.
+    if (boots?.length) return Math.max(len, this.synth.playRecipe(out, "guard.boots", { layers: boots, seed: 77 }, { when, gain: g }));
+    return len;
+  }
+
+  // A diffuse room per zone kind (noise under an exponential decay), instead of one slapback delay for every room.
+  private reverbFor(room: string | undefined): AudioNode | undefined {
+    if (!room) return undefined;
+    const hit = this.reverbs.get(room);
+    if (hit) return hit;
+    const sec = (this.data.rooms[room] as { reverbSec?: number } | undefined)?.reverbSec;
+    if (!sec) return undefined;
+    const c = this.ctx;
+    const len = Math.max(1, Math.floor(c.sampleRate * sec));
+    const buf = c.createBuffer(2, len, c.sampleRate);
+    const rng = mulberry32(room.length * 7717 + Math.round(sec * 1000));
+    for (let ch = 0; ch < 2; ch++) {
+      const d = buf.getChannelData(ch);
+      // -60 dB at `sec`; the first 8 ms are left quiet so the dry hit stays in front.
+      for (let i = 0; i < len; i++) d[i] = i < c.sampleRate * 0.008 ? 0 : (rng() * 2 - 1) * Math.exp((-6.9 * i) / len);
+    }
+    const conv = c.createConvolver();
+    conv.buffer = buf;
+    const hp = c.createBiquadFilter();
+    hp.type = "highpass";
+    hp.frequency.value = this.data.rooms.echo.highpassHz ?? 200;
+    const lp = c.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.value = this.data.rooms.echo.lowpassHz;
+    hp.connect(conv).connect(lp).connect(this.buses.sfx.gain);
+    this.reverbs.set(room, hp);
+    return hp;
   }
 
   stop(voice: number): void {
     const vg = this.voices.get(voice);
     if (!vg) return;
+    vg.gain.cancelScheduledValues(this.ctx.currentTime);
     vg.gain.setTargetAtTime(0, this.ctx.currentTime, 0.015);
     this.voices.delete(voice);
+  }
+
+  // A flat UI cue (menus, the rewind), outside the director's spatial rules.
+  playUi(id: string): void {
+    const def = this.data.sounds[id];
+    if (!def) return;
+    const vg = this.ctx.createGain();
+    vg.connect(this.buses[isBus(def.bus) ? def.bus : busOf(def.category)].gain);
+    const len = this.synth.playRecipe(vg, id, def);
+    setTimeout(() => vg.disconnect(), (len + 1) * 1000);
   }
 
   // ---------- loops ----------
@@ -174,7 +369,7 @@ export class WebAudioBackend implements AudioBackend {
     lp.type = "lowpass";
     lp.frequency.value = 20000;
     const pan = c.createStereoPanner();
-    out.connect(lp).connect(pan).connect(this.buses[busOf(def.category)].gain);
+    out.connect(lp).connect(pan).connect(this.buses[isBus(def.bus) ? def.bus : busOf(def.category)].gain);
     const n: LoopNodes = { out, lp, pan, srcs: [] };
     if (def.voices) n.srcs = this.synth.startVoices(out, def.voices);
     if (def.layers?.length) {
@@ -220,34 +415,97 @@ export class WebAudioBackend implements AudioBackend {
 
   // ---------- ambience ----------
   private startAmbience(): void {
-    for (const [id, def] of Object.entries(this.data.ambience)) {
-      if (typeof def === "string") continue;
+    for (const inst of ambienceInstances(this.data, this.listener)) {
       const out = this.ctx.createGain();
       out.gain.value = 0;
-      out.connect(this.buses.ambience.gain);
-      this.ambience.set(id, { def, out, srcs: this.synth.startVoices(out, def.voices) });
+      const lp = this.ctx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.value = 20000;
+      out.connect(lp).connect(this.buses.ambience.gain);
+      const node: AmbienceNode = { id: inst.id, def: inst.def, out, lp, srcs: this.synth.startVoices(out, inst.def.voices) };
+      if (inst.source) node.source = inst.source;
+      this.ambience.set(inst.id, node);
     }
   }
 
-  private emitterGain(def: AmbienceDef, p: Point): number {
-    if (def.follows && this.listener.isOn && !this.listener.isOn(def.follows)) return 0;
+  private stopAmbience(): void {
+    for (const a of this.ambience.values()) {
+      a.out.gain.setTargetAtTime(0, this.ctx.currentTime, 0.2);
+      setTimeout(() => {
+        a.srcs.forEach((s) => s.stop());
+        a.out.disconnect();
+      }, 1200);
+    }
+    this.ambience.clear();
+  }
+
+  // Gain and lowpass of one ambience instance heard at p (sim units): distance, the sim's damping, on state.
+  emitterMix(a: Pick<AmbienceNode, "def" | "source">, p: Point, sources?: Map<string, AmbientSource>): { gain: number; lowpassHz?: number } {
+    const def = a.def;
+    if (def.follows && this.listener.isOn && !this.listener.isOn(def.follows)) return { gain: 0 };
     const e = def.emitter;
+    const S = this.data.rules.spatial;
+    const T = S.unitsPerTile;
+    const occluded = (from: Point, gain: number) => {
+      const cost = this.listener.soundCost ? this.listener.soundCost(from, p) : 0;
+      const o = occlusionFor(cost, S);
+      return { gain: gain * dbToGain(o.gainDb), ...(o.lowpassHz ? { lowpassHz: o.lowpassHz } : {}) };
+    };
     if (e.kind === "global") {
       const kind = this.listener.zoneKindAt?.(p);
-      return (kind ? def.roomGain?.[kind] : undefined) ?? 1;
+      return { gain: (kind ? def.roomGain?.[kind] : undefined) ?? 1 };
     }
-    if (e.kind === "zone") return this.listener.zoneIdAt?.(p) === e.zone ? 1 : 0;
-    const T = this.data.rules.spatial.unitsPerTile;
-    const d = Math.hypot(p.x / T - e.at.x, p.y / T - e.at.y);
-    return Math.max(0, 1 - d / e.radius) ** 1.5;
+    if (e.kind === "zone") {
+      const match = (z: { id: string; kind: string }) => (e.zoneKind ? z.kind === e.zoneKind : z.id === e.zone);
+      const zones = this.listener.zones?.();
+      if (!zones) {
+        const inside = e.zoneKind ? this.listener.zoneKindAt?.(p) === e.zoneKind : this.listener.zoneIdAt?.(p) === e.zone;
+        return { gain: inside ? 1 : 0 };
+      }
+      const rects = zones.filter(match).flatMap((z) => z.rects);
+      const near = nearestInRects(rects, { x: p.x / T, y: p.y / T });
+      if (near.d <= 0) return { gain: 1 };
+      const fade = e.fadeTiles ?? 2;
+      if (near.d >= fade) return { gain: 0 };
+      // Heard from the room's edge, through whatever stands between: leaks through an open door, dull through a wall.
+      const ux = (near.at.x * T - p.x) / (near.d * T);
+      const uy = (near.at.y * T - p.y) / (near.d * T);
+      const from = { x: near.at.x * T + ux * 0.3 * T, y: near.at.y * T + uy * 0.3 * T };
+      return occluded(from, (1 - near.d / fade) ** 1.5);
+    }
+    let at: Point;
+    let radius: number;
+    if (e.kind === "point") {
+      at = { x: e.at.x * T, y: e.at.y * T };
+      radius = e.radius;
+    } else {
+      const s = a.source ? sources?.get(a.source) : undefined;
+      if (!s || !s.on) return { gain: 0 };
+      at = { x: s.x, y: s.y };
+      radius = e.radius;
+    }
+    const d = Math.hypot(p.x - at.x, p.y - at.y) / T;
+    const g = Math.max(0, 1 - d / radius) ** 1.5;
+    return g > 0 ? occluded(at, g) : { gain: 0 };
   }
 
   frame(p: Point | undefined): void {
     if (this.ctx.state !== "running") return;
-    if (this.ambience.size === 0) this.startAmbience();
+    if (this.ambience.size === 0 && !this.opts.menu) this.startAmbience();
     if (!this.seq && this.musicWanted) this.startMusic();
     if (!p) return;
-    for (const a of this.ambience.values()) a.out.gain.setTargetAtTime(this.emitterGain(a.def, p), this.ctx.currentTime, 0.4);
+    const sources = this.listener.ambientSources ? new Map([...this.listener.ambientSources()].map((s) => [s.name, s])) : undefined;
+    const now = this.ctx.currentTime;
+    for (const a of this.ambience.values()) {
+      const m = this.emitterMix(a, p, sources);
+      a.out.gain.setTargetAtTime(m.gain, now, 0.4);
+      a.lp.frequency.setTargetAtTime(m.lowpassHz ?? 20000, now, 0.4);
+    }
+  }
+
+  // A new map in the same engine: ambience is rebuilt from it on the next frame.
+  resetMap(): void {
+    this.stopAmbience();
   }
 
   // ---------- music ----------
@@ -256,12 +514,21 @@ export class WebAudioBackend implements AudioBackend {
   }
 
   music(cmd: "start" | "stop"): void {
-    this.musicWanted = cmd === "start";
+    this.musicWanted = cmd === "start" && !this.caught;
     if (cmd === "stop") this.stopMusic();
   }
 
+  private trackId(): string | undefined {
+    const lv = this.opts.menu ? "menu" : this.listener.levelId?.();
+    return (lv ? this.data.levels?.[lv]?.music : undefined) ?? this.data.musicTrack ?? Object.keys(this.data.music)[0];
+  }
+
+  get musicTrack(): string | undefined {
+    return this.seq ? this.trackId() : undefined;
+  }
+
   private startMusic(): void {
-    const id = this.data.musicTrack ?? Object.keys(this.data.music)[0];
+    const id = this.trackId();
     const def = id ? this.data.music[id] : undefined;
     if (!def) return;
     const layers = def.layers.map((d) => {
@@ -270,16 +537,18 @@ export class WebAudioBackend implements AudioBackend {
       g.connect(this.buses.music.gain);
       return { def: d, g };
     });
-    this.seq = { def, layers, step: 0, next: this.ctx.currentTime + 0.1, timer: setInterval(() => this.musicTick(), 25), rng: mulberry32(4242) };
+    const now = this.ctx.currentTime;
+    this.seq = { def, layers, step: 0, next: now + 0.1, timer: setInterval(() => this.musicTick(), 25), rng: mulberry32(4242 + (id?.length ?? 0)), bar: 0, prog: def.progression, phraseLeft: 0, restUntil: 0 };
   }
 
-  private stopMusic(): void {
+  private stopMusic(fadeSec = 0.45): void {
     const m = this.seq;
     if (!m) return;
     clearInterval(m.timer);
     for (const L of m.layers) {
-      L.g.gain.setTargetAtTime(0, this.ctx.currentTime, 0.15);
-      setTimeout(() => L.g.disconnect(), 1500);
+      L.g.gain.cancelScheduledValues(this.ctx.currentTime);
+      L.g.gain.setTargetAtTime(0, this.ctx.currentTime, fadeSec / 3);
+      setTimeout(() => L.g.disconnect(), fadeSec * 1000 + 1500);
     }
     this.seq = undefined;
   }
@@ -292,7 +561,8 @@ export class WebAudioBackend implements AudioBackend {
   private musicTick(): void {
     const m = this.seq!;
     const now = this.ctx.currentTime;
-    for (const L of m.layers) L.g.gain.setTargetAtTime(fadeAt(L.def.fade, this.tension) * (L.def.gain ?? 1), now, 0.35);
+    const resting = this.calmRest(now);
+    for (const L of m.layers) L.g.gain.setTargetAtTime(resting ? 0 : fadeAt(L.def.fade, this.tension) * (L.def.gain ?? 1), now, resting ? 1.5 : 0.35);
     // A suspended tab freezes currentTime; never try to catch up a backlog of steps after it resumes.
     if (m.next < now - 0.5) m.next = now + 0.05;
     while (m.next < now + 0.14) {
@@ -302,12 +572,40 @@ export class WebAudioBackend implements AudioBackend {
     }
   }
 
+  // Calm music comes in phrases with long silences between them; any tension cancels the rest at once.
+  private calmRest(time: number): boolean {
+    const m = this.seq!;
+    const C = m.def.calm;
+    if (!C || this.tension >= C.below) {
+      m.restUntil = 0;
+      return false;
+    }
+    return time < m.restUntil;
+  }
+
   private scheduleStep(time: number): void {
     const m = this.seq!;
     const def = m.def;
     const sib = m.step % 16;
-    const bar = Math.floor(m.step / 16);
-    const root = def.progression[bar % def.progression.length]!;
+    const C = def.calm;
+    if (sib === 0) {
+      if (C && this.tension < C.below) {
+        if (time < m.restUntil) return;
+        if (m.phraseLeft <= 0) {
+          if (m.restUntil > 0 || m.bar > 0) {
+            m.restUntil = time + resolve(C.restSec, m.rng);
+            m.phraseLeft = Math.round(resolve(C.phraseBars, m.rng));
+            m.prog = C.progressions?.length ? C.progressions[Math.floor(m.rng() * C.progressions.length) % C.progressions.length]! : def.progression;
+            m.bar = 0;
+            return;
+          }
+          m.phraseLeft = Math.round(resolve(C.phraseBars, m.rng));
+        }
+        m.phraseLeft--;
+      }
+      m.bar++;
+    } else if (C && this.tension < C.below && time < m.restUntil) return;
+    const root = m.prog[Math.max(0, m.bar - 1) % m.prog.length]!;
     const degreeMidi = (deg: number, oct: number) => {
       const n = def.scale.length, o = Math.floor(deg / n), i = ((deg % n) + n) % n;
       return def.root + def.scale[i]! + 12 * (o + oct);
@@ -335,3 +633,4 @@ export class WebAudioBackend implements AudioBackend {
     void this.ctx.close();
   }
 }
+

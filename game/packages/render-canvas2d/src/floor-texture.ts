@@ -7,7 +7,8 @@ export interface OffscreenSurface {
 }
 
 // Kept as a factory so drawFrame stays DOM-free: the browser renderer makes real canvases, tests a recording fake.
-export type CanvasFactory = (w: number, h: number) => OffscreenSurface | undefined;
+// readback: the caller reads pixels back (getImageData), so the browser keeps that canvas in CPU memory.
+export type CanvasFactory = (w: number, h: number, opts?: { readback?: boolean }) => OffscreenSurface | undefined;
 
 export interface FloorTexture {
   canvas: CanvasImageSource;
@@ -178,5 +179,60 @@ export function buildFloorTexture(geo: FloorGeometry, tokens: ArtTokens, make: C
     const [x, y, w, h] = a.rect;
     g.fillRect(x * TP, y * TP, w * TP, h * TP);
   }
+  paintAccents(g, geo, tokens, TP);
   return { canvas: out.canvas, w: W, h: H };
+}
+
+interface AccentTokens {
+  rug: string;
+  rugAlpha: number;
+  rugEdge: string;
+  rugEdgeAlpha: number;
+  aisle: string;
+  aisleAlpha: number;
+  aisleEdgeAlpha: number;
+}
+
+const rgbaOf = (hex: string | undefined, a: number) => {
+  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(hex ?? "");
+  return m ? `rgba(${parseInt(m[1]!, 16)},${parseInt(m[2]!, 16)},${parseInt(m[3]!, 16)},${a})` : `rgba(0,0,0,0)`;
+};
+
+// Critic A12, A27: one floor accent per room so rooms are told apart without a label: a rug in offices, lounges and
+// lobbies, a cold-aisle stripe down the long axis of a server room. Baked with the texture, so free per frame.
+function paintAccents(g: CanvasRenderingContext2D, geo: FloorGeometry, tokens: ArtTokens, TP: number): void {
+  const A = (tokens.floors as unknown as { accent?: AccentTokens }).accent;
+  if (!A) return;
+  const C = tokens.colors;
+  const seen = new Set<string>();
+  for (const a of [...geo.areas].sort((p, q) => q.rect[2] * q.rect[3] - p.rect[2] * p.rect[3])) {
+    const [x, y, w, h] = a.rect;
+    const key = `${a.kind}@${Math.floor(x / 6)},${Math.floor(y / 6)}`;
+    if (seen.has(key) || w < 3 || h < 3) continue;
+    seen.add(key);
+    if (a.kind === "office" || a.kind === "lounge" || a.kind === "lobby") {
+      const rw = Math.min(4, w * 0.45);
+      const rh = Math.min(3, h * 0.45);
+      const rx = (x + w / 2 - rw / 2) * TP;
+      const ry = (y + h / 2 - rh / 2) * TP;
+      g.fillStyle = rgbaOf(C[A.rug], A.rugAlpha);
+      g.fillRect(rx, ry, rw * TP, rh * TP);
+      g.strokeStyle = rgbaOf(C[A.rugEdge], A.rugEdgeAlpha);
+      g.lineWidth = 2;
+      g.strokeRect(rx + 0.12 * TP, ry + 0.12 * TP, (rw - 0.24) * TP, (rh - 0.24) * TP);
+    } else if (a.kind === "server") {
+      const hz = w >= h;
+      const sx = hz ? x + 0.5 : x + w / 2 - 0.5;
+      const sy = hz ? y + h / 2 - 0.5 : y + 0.5;
+      const sw = hz ? w - 1 : 1;
+      const sh = hz ? 1 : h - 1;
+      g.fillStyle = rgbaOf(C[A.aisle], A.aisleAlpha);
+      g.fillRect(sx * TP, sy * TP, sw * TP, sh * TP);
+      g.strokeStyle = rgbaOf(C[A.aisle], A.aisleEdgeAlpha);
+      g.lineWidth = 2;
+      g.setLineDash([0.3 * TP, 0.2 * TP]);
+      g.strokeRect(sx * TP, sy * TP, sw * TP, sh * TP);
+      g.setLineDash([]);
+    }
+  }
 }

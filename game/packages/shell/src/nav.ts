@@ -4,6 +4,7 @@ export interface NavHooks {
   back(): void;
   tab(step: -1 | 1): void;
   menu(): void;
+  moved?(): void;
 }
 
 const FOCUSABLE = "[data-focusable]";
@@ -83,6 +84,7 @@ export class Nav {
     }
     best?.focus();
     best?.scrollIntoView?.({ block: "nearest" });
+    if (best) this.hooks.moved?.();
   }
 
   private adjust(dir: -1 | 1): boolean {

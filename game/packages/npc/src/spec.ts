@@ -28,6 +28,8 @@ export interface BrainSpec {
   searchTries: number;
   // Touch catch: centre distance within the two collision radii plus this slack, so contact always counts.
   touchMarginUnits: number;
+  // A bump (contact with a guard that has not spotted) needs real contact: brushing past at the catch margin is not one.
+  bumpMarginUnits: number;
   repathTicks: number;
   stuckTicks: number;
   // Minimum ticks a guard stays back on its route after a fix before another door or light pulls it off again: the
@@ -47,6 +49,28 @@ export interface BrainSpec {
   // (units); verbs not listed reset at once within two tiles. A coin pocketed on arrival left the player no window.
   resetLook: Readonly<Record<string, { lookTicks: number; reachUnits: number }>>;
   routine: RoutineJitterSpec;
+  // Every spot opens with this beat (critic round 2, G1/G5): the guard freezes facing the target before any chase or
+  // catch. A guard that has not spotted never catches; a bump only makes it spot.
+  reaction: { beatTicks: number };
+  checkIn: CheckInSpec;
+  alarm: AlarmTierSpec;
+}
+
+// Radio check-ins (critic round 2, G11): each guard answers the net every everyTicks (+- jitterTicks, seeded stream
+// "npc.radio"). A downed guard misses it; graceTicks later the nearest partner reports him missing (guard_missing) and
+// goes to search his last route point. Under alert or lockdown the interval is scaled by alertPermille.
+export interface CheckInSpec {
+  everyTicks: number;
+  jitterTicks: number;
+  graceTicks: number;
+  alertPermille: number;
+}
+
+// What each facility alarm tier does to guards on their route: their lowest awareness, and on which tiers one guard
+// leaves to hold the exit nearest the player.
+export interface AlarmTierSpec {
+  awareness: Readonly<Record<"calm" | "alert" | "lockdown", "calm" | "wary" | "searching">>;
+  postExitOn: readonly string[];
 }
 
 // Seeded variety per run (world rng stream "npc.routine"): each route pause is scaled by up to +-pauseJitterPermille,
@@ -165,6 +189,7 @@ export const GUARD_SPEC: BrainSpec = {
   searchRadius: 4,
   searchTries: 8,
   touchMarginUnits: 16,
+  bumpMarginUnits: 4,
   repathTicks: 5,
   stuckTicks: 20,
   fixDwellTicks: 20,
@@ -178,4 +203,7 @@ export const GUARD_SPEC: BrainSpec = {
   memory: { causes: MEMORY_CAUSES, detourTicks: 160, items: ["coin", "can"], movedUnits: 256 },
   resetLook: { pickup: { lookTicks: 70, reachUnits: 256 } },
   routine: { pauseJitterPermille: 300, startPhaseTicks: 40 },
+  reaction: { beatTicks: 8 },
+  checkIn: { everyTicks: 700, jitterTicks: 100, graceTicks: 100, alertPermille: 500 },
+  alarm: { awareness: { calm: "calm", alert: "wary", lockdown: "searching" }, postExitOn: ["lockdown"] },
 };

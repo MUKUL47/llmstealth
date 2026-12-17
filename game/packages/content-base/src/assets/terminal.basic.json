@@ -18,7 +18,7 @@
       "h": 1
     },
     "interactable": {
-      "range": 256,
+      "range": 320,
       "actions": [
         "use",
         "hack"

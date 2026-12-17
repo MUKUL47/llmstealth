@@ -11,7 +11,7 @@
   },
   "receipt": {
     "c1": {
-      "ghost": "No file to speak of. Good.",
+      "ghost": "Nothing to file.",
       "nonLethal": "Everyone went home. The file notes it.",
       "lethal": "The file is longer tonight."
     },
@@ -31,10 +31,9 @@
     },
     "summary": "Take the cheque stub book from the manager's office.",
     "dossier": [
-      "Two guards. One walks the corridor, one sits by a side door.",
-      "The side door to Haskett's office sticks.",
-      "Kestle props it open and sits in it.",
-      "Fire stair is the way out. Its alarm is off since March."
+      "Two guards. Brannock walks the corridor, counting.",
+      "Kestle sits in Haskett's side door. It sticks.",
+      "The fire stair is the way out. Alarm off since March."
     ],
     "intel": {
       "noReason": "Bring the book. What it says is not part of the contract.",
@@ -59,13 +58,14 @@
     "item": {
       "keycard": "Facilities keycard. Tag says 'G. Haskett'. Someone drew a moustache on him.",
       "stubBook": "Carbon stubs. Every one paid to Tern Works. Every one 4,800.00.",
-      "stubBookLast": "The last stub is signed and blank. A signature waiting for a number."
+      "stubBookLast": "The last stub is signed and blank. A signature waiting for a number.",
+      "crateLabel": "TERN WORKS · MAINTENANCE SUPPLIES · GROSS 40 KG"
     },
     "note": {
       "keycard": "Gil's card. Back in his drawer by 7 or he counts the pens again.",
       "whiteboard": "DAYS SINCE LAST AUDIT: 412. Someone has crossed it out: 413.",
       "phone": "While you were out: Tern Works rang. Same amount. Said you'd know.",
-      "crate": "TERN WORKS - MAINTENANCE SUPPLIES. Light as air. Invoiced as full.",
+      "crate": "Light as air. Invoiced as full.",
       "stairSign": "FIRE EXIT. DOOR ALARMED. Underneath, in biro: it isn't.",
       "sideDoor": "Side door to G. Haskett sticks. Kestle props it open and sits in it. - Facilities"
     },
@@ -80,7 +80,7 @@
       },
       "kestle": {
         "name": "Kestle",
-        "line": "Twenty years on posts. Barely turns a page, never misses a shadow.",
+        "line": "Has sat on every post in the city. Never misses a shadow.",
         "bark": "Sit long enough and the building tells you everything."
       },
       "noor": {
@@ -101,13 +101,33 @@
       "ghost": "Nobody saw you. I will remember it for both of us.",
       "nonLethal": "Everyone on floor 4 went home. The file notes it.",
       "lethal": "Your file opens longer than most.",
-      "tally": "REMITTED {remitted}. PAID {paid}. THE GAP HAS NO LINE."
+      "tally": "{remitted}. same as every stub. and 451 was blank."
     },
     "radio": {
-      "stair": "Stair door. Read the sign, then ignore it."
+      "stair": "Stair door. Read the sign, then ignore it.",
+      "firstRead": "Paper talks. Bring it home before it talks to someone else.",
+      "exitNoOptional": "The terminal in the server room. Your call. It pays.",
+      "idle": "Kestle doesn't move. Brannock does. Use the one that moves.",
+      "failTwice": "Same spot twice. Wait for Brannock's back, then go."
+    },
+    "debriefBy": {
+      "lethal": [
+        "You brought the book. Someone stays on floor 4.",
+        "Interview over. We will talk about the floor."
+      ],
+      "spotted": [
+        "The book is here. So is your description, by now.",
+        "Interview over. You are on the books. Ours, for now."
+      ]
+    },
+    "remark": "Brannock will count forty-one again tomorrow.",
+    "itemName": {
+      "stubBook": "the stub book",
+      "keycard": "Haskett's keycard"
     }
   },
   "drop": {
-    "c1": "A gym locker, number 101. The padlock was already open."
+    "c1": "A gym locker, number 101. The padlock was already open.",
+    "c2": "A left-luggage ticket, folded into a bus timetable."
   }
 }

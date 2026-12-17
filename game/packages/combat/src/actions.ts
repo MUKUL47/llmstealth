@@ -1,9 +1,9 @@
-import { isqrt, type EntityId, type World } from "@llmstealth/core";
-import { Container, Health, Inventory, Mover, Solid, Transform, occupancyOf } from "@llmstealth/gameplay-base";
+import { isqrt, tileToUnits, type EntityId, type TickContext, type World } from "@llmstealth/core";
+import { Container, Health, Interactable, Inventory, Mover, Solid, Transform, occupancyOf } from "@llmstealth/gameplay-base";
 import { centreOf, type Action, type ActorAction, type Refusal } from "@llmstealth/actions";
 import type { CombatConfig, WeaponSpec } from "./config.js";
 import { canStowIn, dropCarried, emitNoise, putDown } from "./body.js";
-import { actorFacing, bodyFacing, fireBlocked, inCone, isDown, isStowed, nearestCharacter, posOf, radiusOf, victimOf } from "./geometry.js";
+import { actorFacing, bodyFacing, fireBlocked, inCone, isDown, isStowed, nearestCharacter, posOf, radiusOf, victimOf, type Pt } from "./geometry.js";
 import { Body, COMBAT_EVENTS as EV, Carrying, Grabbed, type BodyEvent, type ShotEvent, type TakedownEvent, type TakedownKindId } from "./state.js";
 
 export const COMBAT_ACTIONS = { subdue: "subdue", kill: "kill", shoot: "shoot", drag: "drag", drop: "drop" } as const;
@@ -69,33 +69,136 @@ function holdTarget(world: World, target: EntityId): void {
   if (m) m.heading = g.heading;
 }
 
-function takedownTarget(world: World, actor: EntityId, args: TargetArgs, c: CombatConfig): EntityId | Refusal {
+// How a take-down on this target would land right now, or undefined when it cannot. "hiding" and "doorway" are the
+// ambushes: no facing, a short hold.
+export type TakedownMode = "behind" | "hiding" | "doorway";
+
+// Read by id so combat never imports world-rules: where a hidden actor stood before hiding, which is where it strikes
+// from.
+function hiddenOf(world: World, e: EntityId): { container: number; x: number; y: number; solid: boolean } | undefined {
+  const ht = world.componentType("hidden");
+  return ht && world.has(e, ht) ? (world.get(e, ht) as { container: number; x: number; y: number; solid: boolean }) : undefined;
+}
+
+function attackPoint(world: World, actor: EntityId): (Pt & { floor: number }) | undefined {
+  const p = posOf(world, actor);
+  const h = hiddenOf(world, actor);
+  return p && h ? { x: tileToUnits(h.x), y: tileToUnits(h.y), floor: p.floor } : p;
+}
+
+// Read by id so combat never imports senses: the observer has this actor in sight right now.
+function sees(world: World, observer: EntityId, actor: EntityId): boolean {
+  const dt = world.componentType("detection");
+  if (!dt || !world.has(observer, dt)) return false;
+  const d = world.get(observer, dt) as { inSight?: unknown; target?: unknown };
+  return d.inSight === true && d.target === actor;
+}
+
+const within = (a: Pt, b: Pt, r: number) => (a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y) <= r * r;
+
+// The attacker beside an open door the target is passing through, out of the target's front cone and sight.
+function atDoorway(world: World, actor: EntityId, target: EntityId, c: CombatConfig): boolean {
+  const am = c.takedown.ambush;
+  const a = posOf(world, actor);
+  const t = posOf(world, target);
+  if (!a || !t || sees(world, target, actor)) return false;
+  if (inCone(bodyFacing(world, target), { x: a.x - t.x, y: a.y - t.y }, am.frontCos)) return false;
+  for (const e of world.query(Solid, Interactable, Transform)) {
+    const s = world.get(e, Solid)!;
+    if (s.shape !== "edge" || s.active || world.get(e, Transform)!.floor !== a.floor) continue;
+    const m = centreOf(world, e);
+    if (m && within(a, m, am.doorUnits) && within(t, m, am.doorTargetUnits)) return true;
+  }
+  return false;
+}
+
+export function takedownMode(world: World, actor: EntityId, target: EntityId, c: CombatConfig): TakedownMode | undefined {
+  if (target === actor || !alive(world, target)) return undefined;
+  const a = attackPoint(world, actor);
+  const t = posOf(world, target);
+  if (!a || !t || a.floor !== t.floor || !within(a, t, c.takedown.reach)) return undefined;
+  if (hiddenOf(world, actor)) return "hiding";
+  const arc = sees(world, target, actor) ? c.takedown.behindCos : Math.min(c.takedown.behindCos, c.takedown.unseenCos);
+  if (behindOf(world, actor, target, arc)) return "behind";
+  return atDoorway(world, actor, target, c) ? "doorway" : undefined;
+}
+
+// The player sends no target: the nearest character in front that can be taken down; failing that, the nearest an
+// ambush works on whatever the facing (a guard passing the cabinet or the door jamb).
+export function findTakedown(world: World, actor: EntityId, c: CombatConfig): { target: EntityId; mode: TakedownMode } | undefined {
   const td = c.takedown;
-  const ok = (e: EntityId) => alive(world, e);
-  const target = args.target ?? nearestCharacter(world, actor, td.reach, td.facingCos, ok);
-  if (target === undefined) return { refused: "no_target" };
-  if (target === actor || !ok(target) || !inReach(world, actor, target, td.reach)) return { refused: "no_target" };
+  const front = nearestCharacter(world, actor, td.reach, td.facingCos, (e) => takedownMode(world, actor, e, c) !== undefined);
+  if (front !== undefined) return { target: front, mode: takedownMode(world, actor, front, c)! };
+  const a = attackPoint(world, actor);
+  if (!a) return undefined;
+  let best: { target: EntityId; mode: TakedownMode } | undefined;
+  let bestD = 0;
+  for (const e of world.query(Health, Transform)) {
+    const mode = takedownMode(world, actor, e, c);
+    if (mode !== "hiding" && mode !== "doorway") continue;
+    const p = posOf(world, e)!;
+    const d2 = (p.x - a.x) * (p.x - a.x) + (p.y - a.y) * (p.y - a.y);
+    if (!best || d2 < bestD) {
+      best = { target: e, mode };
+      bestD = d2;
+    }
+  }
+  return best;
+}
+
+function takedownTarget(world: World, actor: EntityId, args: TargetArgs, c: CombatConfig): { target: EntityId; mode: TakedownMode } | Refusal {
+  if (args.target !== undefined) {
+    const mode = takedownMode(world, actor, args.target, c);
+    if (mode) return { target: args.target, mode };
+    return alive(world, args.target) && inReach(world, actor, args.target, c.takedown.reach) ? { refused: "not_behind" } : { refused: "no_target" };
+  }
+  const found = findTakedown(world, actor, c);
+  if (found) return found;
   // Struggle (a front take-down that can go either way) is deferred: from the front it is simply refused.
-  if (!behindOf(world, actor, target, td.behindCos)) return { refused: "not_behind" };
-  return target;
+  const near = nearestCharacter(world, actor, c.takedown.reach, c.takedown.facingCos, (e) => alive(world, e));
+  return { refused: near === undefined ? "no_target" : "not_behind" };
+}
+
+export const AMBUSH_VERB = "ambush";
+
+export function takedownTicks(kind: TakedownKindId, ambush: boolean, c: CombatConfig): number {
+  if (!ambush) return c.takedown[kind].holdTicks;
+  return kind === "kill" ? c.takedown.ambush.killTicks : c.takedown.ambush.subdueTicks;
+}
+
+// Leaving the hiding spot for the strike, the same steps world-rules' unhide takes; read and written by id.
+function leaveHiding(ctx: TickContext, actor: EntityId): void {
+  const w = ctx.world;
+  const h = hiddenOf(w, actor);
+  const t = w.get(actor, Transform);
+  if (!h || !t) return;
+  t.x = h.x;
+  t.y = h.y;
+  const sol = w.get(actor, Solid);
+  if (sol) sol.active = h.solid;
+  w.remove(actor, w.componentType("hidden")!);
+  occupancyOf(w)?.sync(w);
+  ctx.bus.emit("unhid", { actor, container: h.container, tick: ctx.tick });
 }
 
 export function takedownAction(kind: TakedownKindId, c: CombatConfig): Action<TargetArgs> {
   const spec = c.takedown[kind];
   return {
     id: COMBAT_ACTIONS[kind],
-    duration: () => spec.holdTicks,
+    // slot.verb is the kind, or "ambush" for a strike from hiding or a doorway.
+    duration: (slot) => takedownTicks(kind, slot.verb === AMBUSH_VERB, c),
     interruptible: true,
     parse: parseTarget,
     canStart(world, actor, args) {
       if (world.has(actor, Carrying)) return { refused: "carrying" };
       const t = takedownTarget(world, actor, args, c);
-      return typeof t === "number" ? true : t;
+      return "refused" in t ? t : true;
     },
     start(ctx, actor, args, slot) {
       const w = ctx.world;
-      slot.target = takedownTarget(w, actor, args, c) as number;
-      slot.verb = kind;
+      const found = takedownTarget(w, actor, args, c) as { target: EntityId; mode: TakedownMode };
+      slot.target = found.target;
+      slot.verb = found.mode === "behind" ? kind : AMBUSH_VERB;
       stopMover(w, actor);
       if (c.takedown.grab && !w.has(slot.target, Grabbed)) {
         w.add(slot.target, Grabbed, { by: actor, rot: w.get(slot.target, Transform)?.rot ?? 0, heading: w.get(slot.target, Mover)?.heading ?? 0 });
@@ -107,8 +210,10 @@ export function takedownAction(kind: TakedownKindId, c: CombatConfig): Action<Ta
       const w = ctx.world;
       const t = slot.target;
       if (c.takedown.grab) holdTarget(w, t);
-      if (!alive(w, t) || !inReach(w, actor, t, c.takedown.reach)) return "failed";
-      if (c.takedown.grab ? seenByOther(w, actor, t) : !behindOf(w, actor, t, c.takedown.behindCos)) return "failed";
+      const a = attackPoint(w, actor);
+      const p = posOf(w, t);
+      if (!alive(w, t) || !a || !p || a.floor !== p.floor || !within(a, p, c.takedown.reach)) return "failed";
+      if (c.takedown.grab ? seenByOther(w, actor, t) : slot.verb !== AMBUSH_VERB && !behindOf(w, actor, t, c.takedown.behindCos)) return "failed";
       stopMover(w, actor);
       if (c.takedown.freezeTarget || c.takedown.grab) stopMover(w, t);
       return "running";
@@ -117,6 +222,8 @@ export function takedownAction(kind: TakedownKindId, c: CombatConfig): Action<Ta
       // Unconditional: an add made at start this same phase is still pending and the ops apply in order.
       if (c.takedown.grab) ctx.world.remove(slot.target, Grabbed);
       if (why !== "done") return;
+      // From a hiding spot the player leaves it only when the strike lands, so a released hold keeps them hidden.
+      leaveHiding(ctx, actor);
       ctx.bus.emit<TakedownEvent>(EV.takedown, { actor, target: slot.target, kind, ...victimOf(ctx.world, slot.target), tick: ctx.tick });
       putDown(ctx, actor, slot.target, kind, kind === "kill", 0, c.drag.dropNoise);
       emitNoise(ctx, actor, spec.noise, kind);

@@ -1,4 +1,4 @@
-import { allLevels, findLevel, levelStates, nextLevel } from "../catalog.js";
+import { findLevel, levelStates, nextLevel, storyLevels } from "../catalog.js";
 import { h } from "../dom.js";
 import type { Ctx } from "../types.js";
 import { button, hint, hints } from "../widgets.js";
@@ -20,12 +20,17 @@ function mark(): SVGSVGElement {
 export function titleScreen(ctx: Ctx): HTMLElement {
   const { catalog, save } = ctx;
   const cp = save.checkpoint;
-  const contLevel = cp ? findLevel(catalog, cp.levelId) : save.lastLevel ? findLevel(catalog, save.lastLevel) : null;
   const next = nextLevel(catalog, save);
+  const last = save.lastLevel ? findLevel(catalog, save.lastLevel) : null;
+  // Continue never replays a cleared level (critic round 2 U14): the checkpoint, the last level if unfinished, else what is next.
+  const contLevel = cp ? findLevel(catalog, cp.levelId) : last && !save.progress[last.id]?.cleared ? last : last ? next : null;
   const states = levelStates(catalog, save);
-  const earned = states.reduce((a, s) => a + s.stars, 0);
-  const total = allLevels(catalog).filter((l) => l.playable).length * 3;
+  const counted = new Set(storyLevels(catalog).map((l) => l.id));
+  const earned = states.filter((s) => counted.has(s.level.id)).reduce((a, s) => a + s.stars, 0);
+  const total = storyLevels(catalog).filter((l) => l.playable).length * 3;
   const canContinue = contLevel !== null && states.some((s) => s.level.id === contLevel.id && s.lock === "open");
+  // With Continue already leading to the next contract, a second button to the same place is noise.
+  const showPlay = !canContinue || next?.id !== contLevel?.id;
 
   const menu = h(
     "nav",
@@ -40,7 +45,7 @@ export function titleScreen(ctx: Ctx): HTMLElement {
       key: "continue",
       onClick: () => ctx.emit("continue", { levelId: contLevel!.id, checkpoint: cp?.levelId === contLevel!.id ? cp : null }),
     }),
-    button({
+    !showPlay ? null : button({
       label: canContinue ? "Play" : "New contract",
       sub: next ? (next.ref ? `${next.ref} · ${next.title}` : next.title) : "Nothing to play yet",
       ico: "forward",
@@ -48,7 +53,11 @@ export function titleScreen(ctx: Ctx): HTMLElement {
       disabled: !next,
       autofocus: !canContinue,
       key: "play",
-      onClick: () => next && ctx.emit("play", { levelId: next.id }),
+      onClick: () => {
+        if (!next) return;
+        if (!ctx.save.onboarded) ctx.go("setup");
+        else ctx.emit("play", { levelId: next.id });
+      },
     }),
     button({ label: "Level select", sub: `${earned} of ${total} stars`, ico: "map", key: "levels", onClick: () => ctx.go("levels") }),
     button({ label: "Settings", ico: "gear", key: "settings", onClick: () => ctx.go("settings") }),

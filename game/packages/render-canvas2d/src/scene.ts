@@ -5,6 +5,7 @@ import { buildFloorTexture, type CanvasFactory, type FloorTexture } from "./floo
 import { DetectCache, SoundRings } from "./detect-draw.js";
 import { Lightmap } from "./lightmap.js";
 import { ContactShadows, FlipClock, MotionCache, placeLabels, type LabelSpot } from "./polish.js";
+import { FxState } from "./juice.js";
 import type { EntityView } from "@llmstealth/render-api";
 
 export type Rect = readonly [x: number, y: number, w: number, h: number];
@@ -298,6 +299,8 @@ export class GeometryCache {
   readonly motion = new MotionCache();
   readonly doors = new FlipClock();
   readonly sounds = new SoundRings();
+  // Feedback beats found by comparing frames (spotted, takedown, drag rope, throws, pickups, unlocks).
+  readonly fx = new FxState();
   private labelSpots = new WeakMap<object, Map<number, LabelSpot[]>>();
 
   constructor(private readonly makeCanvas?: CanvasFactory) {

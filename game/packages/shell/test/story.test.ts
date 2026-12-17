@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { caughtView, debriefView, defaultSave, levelStates, mapExits, nextLevel, storyCatalog, storyChatter, storyDocument, storyLevel } from "../src/index.ts";
+import { caughtView, chatterClock, debriefView, defaultSave, levelStates, mapExits, nextAfter, nextLevel, recordRun, storyCatalog, storyChatter, storyDocument, storyLevel, storyRadio } from "../src/index.ts";
 
 const STORY = fileURLToPath(new URL("../../../../content/story/", import.meta.url));
 const MAPS = fileURLToPath(new URL("../../../maps/", import.meta.url));
@@ -31,7 +31,7 @@ describe("story level view", () => {
 
   it("reads a chapter level file and fills objective counts from star params", () => {
     expect(l1.objectives.find((o) => o.id === "find-chips")?.text).toBe("Find the hidden data chips (3)");
-    expect(l1.receipt.ghost).toBe("No file to speak of. Good.");
+    expect(l1.receipt.ghost).toBe("Nothing to file.");
     expect(l1.objectives.find((o) => o.id === "escape")?.text).toMatch(/ or /);
   });
 });
@@ -39,11 +39,11 @@ describe("story level view", () => {
 describe("debrief", () => {
   const all = { objectives: h4.objectives.map((o) => ({ id: o.id, done: true })), stars: h4.stars.map((s) => ({ kind: s.kind, met: true })), stats: { ticks: 2400, spots: 0 } };
 
-  it("keeps the prologue gap: 4,800 received, 3,000 paid", () => {
+  it("keeps the prologue gap: 4,800 received, 3,000 paid, and Tally points at the stub match", () => {
     const v = debriefView({ levelId: "harbour-4", story: h4, result: all });
     expect(v.paid).toBe(3000);
     expect(v.remitted).toBe(4800);
-    expect(v.tally).toBe("REMITTED 4,800. PAID 3,000. THE GAP HAS NO LINE.");
+    expect(v.tally).toBe("4,800. same as every stub. and 451 was blank.");
     expect(v.earned).toEqual([true, true, true]);
     expect(v.style).toBe("ghost");
     expect(v.timeS).toBe(120);
@@ -54,7 +54,19 @@ describe("debrief", () => {
     expect(v.earned).toEqual([true, false, true]);
     expect(v.stars[1]?.voided).toBe(true);
     expect(v.paid).toBe(2400);
-    expect(v.tally).toContain("PAID 2,400");
+  });
+
+  it("debrief lines follow the run: a kill or a spot replaces the clean-run lines", () => {
+    expect(debriefView({ levelId: "harbour-4", story: h4, result: all }).debrief[0]).toMatch(/You noticed/);
+    const lethal = debriefView({ levelId: "harbour-4", story: h4, result: { ...all, stats: { ticks: 10, spots: 2, kills: 1 } } });
+    expect(lethal.debrief.join(" ")).not.toMatch(/Good/);
+    expect(debriefView({ levelId: "harbour-4", story: h4, result: { ...all, stats: { ticks: 10, spots: 2 } } }).debrief[0]).toMatch(/description/);
+    expect(debriefView({ levelId: "c1-l1", story: l1, result: all, witness: true }).debrief[0]).toMatch(/Mags/);
+  });
+
+  it("the remark is the director's line when given, else the authored one", () => {
+    expect(debriefView({ levelId: "harbour-4", story: h4, result: all }).remark).toBe(h4.remark);
+    expect(debriefView({ levelId: "harbour-4", story: h4, result: all, remark: "x" }).remark).toBe("x");
   });
 
   it("play style picks the receipt line; kills read as lethal without a receipt variant", () => {
@@ -72,6 +84,21 @@ describe("catalog", () => {
     expect(cat.chapters[0]?.levels[0]?.id).toBe("harbour-4");
     expect(cat.chapters[0]?.levels[0]?.ref).toBe("HO-0100");
     expect(nextLevel(cat, defaultSave())?.title).toBe("Carbon Copy");
+  });
+
+  it("Next contract follows the demo path and never steps back to a lower ref", () => {
+    const c = { ...cat, path: ["harbour-4", "c1-l2", "c1-l1"] };
+    for (const ch of c.chapters) for (const l of ch.levels) if (l.id === "harbour-4") l.unlocksLevels = ["c1-l2", "c1-l1"];
+    let save = recordRun(defaultSave(), { levelId: "harbour-4", stars: [true, false, false], timeS: 60 });
+    expect(nextAfter(c, save, "harbour-4")?.id).toBe("c1-l2");
+    expect(nextLevel(c, save)?.id).toBe("c1-l2");
+    save = recordRun(save, { levelId: "c1-l2", stars: [true, false, false], timeS: 60 });
+    expect(nextAfter(c, save, "c1-l2")?.id).toBe("c1-l1");
+    // Open Plan played out of order, Dead Hours still open: go forward to it, not back to the prologue.
+    const skip = recordRun(recordRun(defaultSave(), { levelId: "harbour-4", stars: [true, false, false], timeS: 60 }), { levelId: "c1-l1", stars: [true, false, false], timeS: 60 });
+    expect(nextAfter(c, skip, "c1-l1")?.id).toBe("c1-l2");
+    save = recordRun(save, { levelId: "c1-l1", stars: [true, false, false], timeS: 60 });
+    expect(nextAfter(c, save, "c1-l1")).toBeNull();
   });
 
   it("counts stars only for built levels", () => {
@@ -102,8 +129,21 @@ describe("documents", () => {
       for (const id of Object.keys((docs as Record<string, Record<string, unknown>>)[lid] ?? {})) {
         const d = storyDocument({ docs, story, mission: lid === "harbour-4" ? mission : undefined, strings, id, text: "host text" });
         if (d?.clue && d.text !== "host text") expect(d.text, `${lid}.${id}`).toContain(d.clue);
+        if (d?.aside?.clue) expect(d.aside.text, `${lid}.${id} aside`).toContain(d.aside.clue);
       }
     }
+  });
+
+  it("the access log is readable: swipe rows with one marked clue row", () => {
+    const d = storyDocument({ docs, story: l2, strings, id: "access-log" });
+    expect(d?.rows.length).toBeGreaterThanOrEqual(5);
+    expect(d?.rows[d.mark ?? -1]?.join(" ")).toMatch(/Haskett.*on leave/);
+  });
+
+  it("the chip intel comes from the cleaning rota, not from a chip", () => {
+    expect(storyDocument({ docs, story: l1, strings, id: "note-rota", text: "host" })?.intel?.ref).toBe("HO-0101");
+    expect(storyDocument({ docs, story: l1, strings, id: "chip-1" })?.intel).toBeNull();
+    expect(storyDocument({ docs, story: l1, strings, id: "chip-3" })?.text).toMatch(/9,600/);
   });
 });
 
@@ -132,6 +172,51 @@ describe("chatter", () => {
     const l = chat.line({ levelId: "c1-l2", npc: "guard-marrow", state: "hunting" });
     expect(l?.speaker).toBe("Marrow");
     expect(l?.text).not.toMatch(/\{other\}/);
+  });
+});
+
+describe("chatter clock", () => {
+  // A calm patrol in earshot must be heard within about 30 s (critic round 2 W12).
+  it("first line 8-12 s after coming in range, then every 15-25 s", () => {
+    for (const seed of [1, 2, 3, 9, 42]) {
+      const clock = chatterClock({ tickRate: 20, seed });
+      const fired: number[] = [];
+      for (let t = 0; t < 20 * 60; t++) if (clock.step(t, true)) fired.push(t / 20);
+      expect(fired[0]).toBeGreaterThanOrEqual(8);
+      expect(fired[0]).toBeLessThanOrEqual(12);
+      for (let i = 1; i < fired.length; i++) {
+        expect(fired[i]! - fired[i - 1]!).toBeGreaterThanOrEqual(15);
+        expect(fired[i]! - fired[i - 1]!).toBeLessThanOrEqual(25);
+      }
+      expect(fired.filter((s) => s <= 30).length).toBeGreaterThanOrEqual(1);
+    }
+  });
+
+  it("is silent with nobody in range, and a short step out of range keeps the queue", () => {
+    const clock = chatterClock({ tickRate: 20 });
+    for (let t = 0; t < 2000; t++) expect(clock.step(t, false)).toBe(false);
+    let first = -1;
+    for (let t = 2000; t < 3000 && first < 0; t++) if (clock.step(t, !(t > 2100 && t < 2140))) first = t;
+    expect((first - 2000) / 20).toBeLessThanOrEqual(12);
+  });
+});
+
+describe("overheard exchanges and the radio", () => {
+  const chat = storyChatter({ levels: [h4, l1, l2], characters, pools, seed: 3 });
+
+  it("pairs Brannock with Kestle and Marrow with Pike, speakers alternating", () => {
+    expect(chat.partners("harbour-4", "guard-patrol")).toEqual(["g-kestle"]);
+    const x = chat.exchange("c1-l2", "guard-pike", "guard-marrow");
+    expect(x?.lines.length).toBeGreaterThanOrEqual(3);
+    expect(new Set(x?.lines.map((l) => l.speaker))).toEqual(new Set(["Marrow", "Pike"]));
+    expect(chat.exchange("c1-l1", "cleaner", "cleaner")).toBeNull();
+  });
+
+  it("each radio trigger speaks once", () => {
+    const r = storyRadio(h4);
+    expect(r.line("near", "door-stair")).toBe("Stair door. Read the sign, then ignore it.");
+    expect(r.line("near", "door-stair")).toBeNull();
+    expect(r.line("firstRead")).not.toBeNull();
   });
 });
 

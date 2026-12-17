@@ -5,7 +5,7 @@
   "category": "item",
   "components": {
     "interactable": {
-      "range": 256,
+      "range": 320,
       "actions": [
         "pick_up"
       ]

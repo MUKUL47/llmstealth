@@ -8,6 +8,8 @@ export interface AudioSettings {
   music: number;
   sfx: number;
   muted: boolean;
+  // HRTF panning in the sound engine; it only helps on headphones.
+  headphones: boolean;
 }
 
 export type HoldMode = "hold" | "toggle";
@@ -20,7 +22,13 @@ export interface AccessSettings {
   crouchMode: HoldMode;
   runMode: HoldMode;
   detectPalette: DetectPalette;
+  sneakMode: HoldMode;
+  // Guard lines (barks, radio, chatter) as text in the caption line; bubbles show either way.
   subtitles: boolean;
+  // Non-speech sounds that carry information (doors, a coin landing, the alarm) as captions.
+  soundCaptions: boolean;
+  // Every guard drawn through walls; Easy forces it on whatever this says.
+  showAllGuards: boolean;
 }
 
 export interface DisplaySettings {
@@ -64,6 +72,10 @@ export interface SaveData {
   progress: Record<string, LevelProgress>;
   lastLevel: string | null;
   checkpoint: Checkpoint | null;
+  // First-time action prompts already shown (peek, sneak, ...), each once per save.
+  tips: string[];
+  // The one-time "how do you want to play" card was answered.
+  onboarded: boolean;
 }
 
 export const TEXT_SCALES = [1, 1.15, 1.3] as const;
@@ -72,7 +84,7 @@ export const UI_SCALES = [0.85, 1, 1.15, 1.3] as const;
 export function defaultSettings(): Settings {
   return {
     game: { difficulty: "normal" },
-    audio: { master: 0.8, music: 0.7, sfx: 0.9, muted: false },
+    audio: { master: 0.8, music: 0.7, sfx: 0.9, muted: false, headphones: false },
     access: {
       reducedMotion: false,
       textScale: 1,
@@ -80,8 +92,12 @@ export function defaultSettings(): Settings {
       crouchMode: "hold",
       runMode: "hold",
       detectPalette: "default",
+      sneakMode: "hold",
       // Guard lines show as bubbles over the guard; the bottom line is the extra subtitle option (owner, 2026-12-17).
       subtitles: false,
+      // On by default: a deaf player must get door, coin and alarm cues without hunting for an option (owner, critic round 2 Q3).
+      soundCaptions: true,
+      showAllGuards: false,
     },
     display: { fullscreen: false, uiScale: 1 },
   };
@@ -89,7 +105,7 @@ export function defaultSettings(): Settings {
 
 // Stamps come from an injected clock: packages/*/src stay free of wall-clock reads (hygiene scan), so "" means unstamped.
 export function defaultSave(now = ""): SaveData {
-  return { version: SAVE_VERSION, savedAt: now, settings: defaultSettings(), progress: {}, lastLevel: null, checkpoint: null };
+  return { version: SAVE_VERSION, savedAt: now, settings: defaultSettings(), progress: {}, lastLevel: null, checkpoint: null, tips: [], onboarded: false };
 }
 
 export function emptyProgress(): LevelProgress {
@@ -120,6 +136,7 @@ export function sanitizeSettings(raw: unknown): Settings {
       music: num(a.music, d.audio.music, 0, 1),
       sfx: num(a.sfx, d.audio.sfx, 0, 1),
       muted: bool(a.muted, d.audio.muted),
+      headphones: bool(a.headphones, d.audio.headphones),
     },
     access: {
       reducedMotion: bool(x.reducedMotion, d.access.reducedMotion),
@@ -128,7 +145,10 @@ export function sanitizeSettings(raw: unknown): Settings {
       crouchMode: pick(x.crouchMode, ["hold", "toggle"] as const, d.access.crouchMode),
       runMode: pick(x.runMode, ["hold", "toggle"] as const, d.access.runMode),
       detectPalette: pick(x.detectPalette, ["default", "cbSafe"] as const, d.access.detectPalette),
+      sneakMode: pick(x.sneakMode, ["hold", "toggle"] as const, d.access.sneakMode),
       subtitles: bool(x.subtitles, d.access.subtitles),
+      soundCaptions: bool(x.soundCaptions, d.access.soundCaptions),
+      showAllGuards: bool(x.showAllGuards, d.access.showAllGuards),
     },
     display: {
       fullscreen: bool(p.fullscreen, d.display.fullscreen),
@@ -169,6 +189,9 @@ function sanitizeCurrent(r: Obj): SaveData {
     progress,
     lastLevel: str(r.lastLevel),
     checkpoint: sanitizeCheckpoint(r.checkpoint),
+    tips: Array.isArray(r.tips) ? [...new Set(r.tips.filter((t): t is string => typeof t === "string"))] : [],
+    // A save that already cleared a level predates the card; asking that player again would only get in the way.
+    onboarded: bool(r.onboarded, Object.keys(progress).length > 0),
   };
 }
 
@@ -296,6 +319,14 @@ export function recordRun(s: SaveData, run: RunResult): SaveData {
   };
   const checkpoint = s.checkpoint?.levelId === run.levelId ? null : s.checkpoint;
   return { ...s, progress: { ...s.progress, [run.levelId]: next }, lastLevel: run.levelId, checkpoint };
+}
+
+export function tipSeen(s: SaveData, id: string): boolean {
+  return s.tips.includes(id);
+}
+
+export function markTip(s: SaveData, id: string): SaveData {
+  return tipSeen(s, id) ? s : { ...s, tips: [...s.tips, id] };
 }
 
 export function starCount(p: LevelProgress | undefined): number {

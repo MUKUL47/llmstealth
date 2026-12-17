@@ -41,7 +41,7 @@ describe("loadLevel", () => {
     expect(objs.find((o) => o.id === "find-chips")!.text).toBe("Find the hidden data chips (3)");
     expect((l.mission.stars as Array<{ text: string }>).map((s) => s.text)).toEqual(["Escape with the drive", "Finish in under 90 s", "Find all 3 data chips"]);
     expect(l.mission.contract).toEqual(story.contract);
-    expect(l.parTimeSeconds).toBe(90);
+    expect(l.parTimeSeconds).toBe((design.par as { seconds: number }).seconds);
     expect(l.title).toBe("Open Plan");
   });
 
@@ -51,7 +51,7 @@ describe("loadLevel", () => {
     const s = start(l).session;
     for (const m of l.circuits[0]!.members) expect(s.world.get(s.byName(m)!, Circuit)?.id).toBe(l.circuits[0]!.id);
     const box = l.fuseBoxes[0]!;
-    expect(s.world.get(s.byName(box.standIn)!, Fuse)).toEqual({ circuit: box.circuit, powered: true });
+    expect(s.world.get(s.byName(box.standIn)!, Fuse)).toMatchObject({ circuit: box.circuit, powered: true });
   });
 
   it("reports what is missing", () => {

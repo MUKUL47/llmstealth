@@ -1,7 +1,7 @@
 import { HEADINGS, isqrt, normalizeHeading, tileToUnits, type ComponentType, type EntityId, type GameEvent, type Plugin, type World } from "@llmstealth/core";
 import { Health, Mover, Role, Solid, Traits, Transform, Wearable, occupancyOf } from "@llmstealth/gameplay-base";
 import { AWARENESS, OBSERVER_KINDS, exposure, gate, stageOf, type Awareness, type DetectionConfig, type Difficulty, type ObserverKind } from "./config.js";
-import { SENSES_EVENTS, type DetectionState, type DisguiseBlownEvent, type HideSeenEvent, type LostSightEvent, type LostTrackEvent, type NoticeEvent, type SightEvent, type SpotEvent, type WitnessEvent } from "./events.js";
+import { SENSES_EVENTS, type DetectionState, type DisguiseBlownEvent, type HideSeenEvent, type LostSightEvent, type LostTrackEvent, type NoticeEvent, type SightEvent, type SpotEvent, type StageEvent, type WitnessEvent } from "./events.js";
 import { DEFAULT_LIGHT_OPTIONS, lightAt, type LightOptions } from "./light.js";
 import { clearRays, lowPropOnRay, rayCounts } from "./ray.js";
 
@@ -43,11 +43,13 @@ export interface Detection {
   lastTick: number;
   lastDx: number;
   lastDy: number;
+  // Index into cfg.stages at the last vision step, so a change emits one stage event.
+  stage: number;
 }
 const int = { kind: "number", int: true } as const;
 export const Detection: ComponentType<Detection> = {
   id: "detection",
-  defaults: () => ({ meter: 0, outTicks: 0, latched: false, inSight: false, rays: 0, awareness: "calm", hasLast: false, lastX: 0, lastY: 0, lastTick: 0, lastDx: 0, lastDy: 0 }),
+  defaults: () => ({ meter: 0, outTicks: 0, latched: false, inSight: false, rays: 0, awareness: "calm", hasLast: false, lastX: 0, lastY: 0, lastTick: 0, lastDx: 0, lastDy: 0, stage: 0 }),
   schema: {
     target: { kind: "entityRef", optional: true },
     meter: { kind: "number", int: true, min: 0 },
@@ -62,6 +64,7 @@ export const Detection: ComponentType<Detection> = {
     lastTick: int,
     lastDx: int,
     lastDy: int,
+    stage: { kind: "number", int: true, min: 0 },
   },
 };
 
@@ -152,6 +155,17 @@ export function raiseMeter(world: World, observer: EntityId, min: number, at?: {
   if (at) Object.assign(d, { hasLast: true, lastX: at.x, lastY: at.y, lastTick: at.tick, lastDx: 0, lastDy: 0 });
 }
 
+// A body bump (critic round 2, G1): the observer turns and knows, but the spot still comes from its own eyes on the next
+// vision step, so every spot goes through one path (events, alarm, radio). Fill is at least 1 at touching distance.
+export function bumpMeter(cfg: DetectionConfig, world: World, observer: EntityId, target: EntityId): boolean {
+  const d = opt(world, observer, Detection);
+  if (!d || d.latched) return false;
+  d.meter = Math.max(d.meter, cfg.units.meterMax - 1);
+  d.outTicks = 0;
+  d.target = target;
+  return true;
+}
+
 interface TargetInfo {
   e: EntityId;
   floor: number;
@@ -197,7 +211,7 @@ export function stepObserver(world: World, cfg: DetectionConfig, e: EntityId, ta
   const det = world.get(e, Detection) ?? world.add(e, Detection);
   const o = cfg.observers[obs.kind];
   if (observerBlind(world, e)) {
-    Object.assign(det, { meter: 0, outTicks: 0, latched: false, inSight: false, rays: 0 });
+    Object.assign(det, { meter: 0, outTicks: 0, latched: false, inSight: false, rays: 0, stage: 0 });
     return;
   }
   const eye = units(t);
@@ -256,6 +270,20 @@ export function stepObserver(world: World, cfg: DetectionConfig, e: EntityId, ta
       else emit<SpotEvent>(SENSES_EVENTS.spot, at);
     }
   }
+  const stage = stageIndex(cfg, det.meter);
+  if (stage !== det.stage) {
+    const from = cfg.stages[det.stage]?.id ?? "unaware";
+    det.stage = stage;
+    if (det.target !== undefined) emit<StageEvent>(SENSES_EVENTS.stage, { observer: e, target: det.target, from, to: cfg.stages[stage]!.id, tick });
+  }
+}
+
+function stageIndex(cfg: DetectionConfig, meter: number): number {
+  let i = 0;
+  cfg.stages.forEach((s, k) => {
+    if (meter >= s.from) i = k;
+  });
+  return i;
 }
 
 export type MeterEvent = "sight" | "notice" | "full" | "lost_sight" | "lost_track";

@@ -4,11 +4,11 @@ import type { SoundCue } from "./detect-draw.js";
 import { GeometryCache } from "./scene.js";
 import type { CanvasFactory } from "./floor-texture.js";
 
-const domCanvas: CanvasFactory = (w, h) => {
+const domCanvas: CanvasFactory = (w, h, opts) => {
   const canvas = document.createElement("canvas");
   canvas.width = w;
   canvas.height = h;
-  const ctx = canvas.getContext("2d");
+  const ctx = canvas.getContext("2d", opts?.readback ? { willReadFrequently: true } : undefined);
   return ctx ? { canvas, ctx } : undefined;
 };
 

@@ -243,5 +243,132 @@
    },
    "weight": 1
   }
+ ],
+ "exchanges": [
+  {
+   "id": "forty-one",
+   "between": [
+    "g-brannock",
+    "g-kestle"
+   ],
+   "lines": [
+    {
+     "by": "g-brannock",
+     "text": "Kestle. Forty-one again."
+    },
+    {
+     "by": "g-kestle",
+     "text": "Then walk forty-one. I'll watch the door."
+    },
+    {
+     "by": "g-brannock",
+     "text": "You always watch the door. Who watches the stair?"
+    },
+    {
+     "by": "g-kestle",
+     "text": "Nobody. Its alarm's been dead since March."
+    }
+   ]
+  },
+  {
+   "id": "end-of-corridor",
+   "between": [
+    "g-kestle",
+    "g-brannock"
+   ],
+   "lines": [
+    {
+     "by": "g-kestle",
+     "text": "Brannock. You stopped at the end again."
+    },
+    {
+     "by": "g-brannock",
+     "text": "Looking at nothing. Nothing looks back."
+    },
+    {
+     "by": "g-kestle",
+     "text": "Haskett's door sticks. If it moves, I'll hear it."
+    },
+    {
+     "by": "g-brannock",
+     "text": "If it moves, you'll be asleep in it."
+    }
+   ]
+  },
+  {
+   "id": "violet-light",
+   "between": [
+    "g-pike",
+    "g-marrow"
+   ],
+   "lines": [
+    {
+     "by": "g-pike",
+     "text": "Marrow, the violet light's blinking again."
+    },
+    {
+     "by": "g-marrow",
+     "text": "It blinks when someone's in that rack."
+    },
+    {
+     "by": "g-pike",
+     "text": "Nobody's in that rack."
+    },
+    {
+     "by": "g-marrow",
+     "text": "Then walk, Pike. Don't jog."
+    }
+   ]
+  },
+  {
+   "id": "fuse-box",
+   "between": [
+    "g-pike",
+    "g-marrow"
+   ],
+   "lines": [
+    {
+     "by": "g-pike",
+     "text": "Why is the fuse box by the stairs? Anyone could reach it."
+    },
+    {
+     "by": "g-marrow",
+     "text": "Anyone could. Nobody does. Do your ring."
+    },
+    {
+     "by": "g-pike",
+     "text": "If the lights go, I'm checking electrical first."
+    },
+    {
+     "by": "g-marrow",
+     "text": "Good. And slowly. Slowly is how you come back."
+    }
+   ]
+  },
+  {
+   "id": "ghost-badge",
+   "between": [
+    "g-pike",
+    "g-marrow"
+   ],
+   "lines": [
+    {
+     "by": "g-pike",
+     "text": "Marrow? Haskett's badge was on the board last week."
+    },
+    {
+     "by": "g-marrow",
+     "text": "Haskett's on leave."
+    },
+    {
+     "by": "g-pike",
+     "text": "That's what I said. His badge wasn't."
+    },
+    {
+     "by": "g-marrow",
+     "text": "Then it's a ghost with a badge. Write it down."
+    }
+   ]
+  }
  ]
 }

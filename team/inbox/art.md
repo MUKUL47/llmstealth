@@ -1,6 +1,12 @@
 # Inbox: art
 
 ## Open
+- [2026-12-17] from actions (critic round 2 G12): new asset `pickup.can` (a drink can lure) borrows icon coin.basic; please draw a can icon (and the landed-can view in demo throwViews uses sprite coin.basic too). Prompt verbs added: "Force open" (stuck door hold), "Strike from cover" / "Kill from cover" (ambush take-downs).
+- [2026-12-17] from ux (critic round 2 U16): the text-size setting does not reach the canvas HUD. Multiply drawHud's scale k by the page's text scale (html data-text-scale, also the shell's access.textScale). The demo's hudRects()/lightMeterHeight() mirror that k and must change with it.
+- [2026-12-17] from ux (U18): room names on the floor measure 1.24:1. Draw the room of the current objective (missionView) at full contrast. The HUD now shows a room-name tag on entering a room, and the Tab map shows names.
+- [2026-12-17] from ux (U22, U23): draw a carried body on the player while Carrying (the HUD has a 'Carrying a body' chip now), and a faint draining ring on a knocked-out body (Health.wakeIn / koTicks).
+- [2026-12-17] from ux (U35): the player mark (green ring with a triangle) reads as a media play button; a body silhouette with a facing wedge.
+- [2026-12-17] from ux: the HUD is now paper-dossier style (demo.html). It reads optional tokens --c-hud-paper, --c-hud-paperEdge, --c-hud-ink, --c-hud-inkDim, --c-hud-inkAccent, --c-hud-inkAlert, falling back to the briefing's paper #e9e2cf and ink #1f1d1a. Add them to tokens if you want to tune it.
 - [2026-12-17] feel mock: labels every piece of an L-shaped room separately ("OPEN PLAN (3)") and always shows its own "Take the keycard" objective; label each zone once and read the objective from the map.
 - [2026-12-17] from QA (team/qa/ACCESSIBILITY.md): with red-green colour blindness the player, guards, cones, interactables and light meter all look the same olive; the spotted cone is barely different from the amber one. The locked-door red equals the guard red, and the interactable amber is close to the cone amber. Add a colour-blind-safe palette preset plus shape/pattern cues. The planned red "spotted" flash must stay single and have an off switch (photosensitivity).
 - [2026-12-17] from levels: toilet stalls are partition edges; a toilet prop would help them read. Zones lobby/restroom now in use.

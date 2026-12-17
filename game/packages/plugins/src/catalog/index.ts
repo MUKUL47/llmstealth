@@ -11,6 +11,9 @@ import { WORLD_RULES_EVENTS } from "./world-rules.js";
 
 // Declarations for packages whose owners have not moved them into their own manifests yet. When an owner does, the
 // overlay entry here is deleted; pluginEvents() unions manifest and overlay so both work meanwhile.
+// Director triggers npc.guards emits now (critic round 2: radio check-ins and door memory).
+const NPC_PRODUCED = new Set(["guard_missing", "door_noticed"]);
+
 export const EVENT_DECLS: readonly EventDecl[] = [
   STIMULUS_DECL,
   ...ACTIONS_EVENTS,
@@ -23,7 +26,7 @@ export const EVENT_DECLS: readonly EventDecl[] = [
   ...DISTRACTION_EVENT_DECLS,
   ...DIRECTOR_EVENT_DECLS,
   // Director triggers whose producers (npc, senses) do not emit them yet; listed so the director's listens resolve.
-  ...PROPOSED_TRIGGER_DECLS.map((d) => ({ ...d, description: `Planned: ${d.description} No producer yet.` })),
+  ...PROPOSED_TRIGGER_DECLS.map((d) => (NPC_PRODUCED.has(d.name) ? d : { ...d, description: `Planned: ${d.description} No producer yet.` })),
 ];
 
 export const PLUGIN_EVENT_OVERLAY: Readonly<Record<string, PluginEvents>> = {

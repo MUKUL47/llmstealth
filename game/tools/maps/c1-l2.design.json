@@ -3,17 +3,18 @@
   "level": "c1-l2",
   "map": "../../maps/c1-l2.json",
   "generator": "c1-l2-gen.mjs",
-  "about": "Design data for c1-l2 'Dead Hours' that the map and story files cannot hold yet: objective params, the fuse circuit, lures, throwable pickups, routes, the escape change and the purpose of every object.",
+  "about": "Design data for c1-l2 'Dead Hours' that the map and story files cannot hold yet: objective params, the fuse circuit, lures, throwable pickups, routes (scripted ones are proven by route-slack.test.ts), the escape change and the purpose of every object.",
   "layout": [
-    "30x18, one floor. A 2-wide ring corridor around an L-shaped server hall (racks in three rows) with a glass ops room in its corner.",
-    "Below the hall: a UPS room and a tape library, linked by an open door; the library has a door up into the hall.",
-    "West column: locker room, electrical room (fuse box), landing (spawn, main stair exit). East column: service stairs (marked exit), tech office, restroom."
+    "30x18, one floor. A 2-wide ring corridor (rounded outer corners) around an L-shaped server hall with lit aisles, a cold-aisle pod splitting the main aisle and a glass ops room whose south-west corner is cut on a diagonal.",
+    "Below the hall: a UPS room and a tape library, linked by an open door; the library has a door up into the hall and two glass panes that each show one column of the hall.",
+    "West column: locker room, electrical room (fuse box), landing (spawn; its stair is night-locked behind you). East column: service stairs (the only exit), tech office, restroom.",
+    "Round 2 (critic L1): the landing locks, so every run is a loop: in from the west or south, out by the ops room or the east door to the service stairs."
   ],
   "objective": {
     "entity": "access-log",
     "zone": "server"
   },
-  "entry": "exit-main",
+  "entry": "player-start",
   "exits": [
     "exit-service",
     "exit-main"
@@ -31,11 +32,13 @@
       {
         "id": "escape",
         "type": "escape",
-        "params": {},
+        "params": {
+          "target": "exit-service"
+        },
         "requires": [
           "take-log"
         ],
-        "note": "any exit; the service stairs are the marked one"
+        "note": "the landing stair is night-locked behind you (owner Q3); the service stairs are the only way out"
       }
     ]
   },
@@ -66,6 +69,8 @@
         "lamp-server-1",
         "lamp-server-2",
         "lamp-server-3",
+        "lamp-server-4",
+        "lamp-server-5",
         "lamp-ops",
         "printer-ops"
       ]
@@ -85,6 +90,21 @@
         "cut",
         "restore"
       ]
+    },
+    {
+      "id": "breaker-ups",
+      "asset": "fuse.box",
+      "standIn": "breaker-ups",
+      "at": {
+        "x": 14,
+        "y": 11
+      },
+      "circuit": "server-wing",
+      "interactable": [
+        "cut",
+        "restore"
+      ],
+      "note": "opportunity (note-breaker): the UPS breaker B3 also cuts the server wing. Story wants ~30 s dark, Pike to electrical first and Marrow holding: today it behaves like the fuse box (25 s, nearest guard in range answers); the rest is engine (tech inbox)."
     }
   ],
   "devices": [
@@ -186,10 +206,11 @@
   ],
   "keyHints": [],
   "notes": {
-    "note-landing": "Floor plan: main stair (here), service stairs (north-east). Server hall power: electrical room, next door.",
+    "note-landing": "Floor plan: service stairs (north-east). The landing stair locks behind you at night: badge out by the service stairs. Server hall power: electrical room, next door.",
     "note-rota": "Night rota: Pike - ring rounds, stop at tech and electrical. Marrow - hall. Keep the ops printer fed.",
     "note-ops": "Access log: end of rack row A, by the glass. The rack with the violet status light.",
-    "fuse-box": "Labelled 'Do not touch'. Naturally."
+    "fuse-box": "Labelled 'Do not touch'. Naturally.",
+    "breaker-ups": "Breaker B3. Server hall and UPS."
   },
   "routes": [
     {
@@ -199,7 +220,7 @@
       "entry": "door-tape-server",
       "needs": [],
       "lures": [],
-      "about": "behind the walls: south corridor, UPS room, tape library, up into the hall's east end while Marrow faces west",
+      "about": "behind the walls: wait at the landing for Pike to pass north, the south corridor, the open UPS room and the dark tape library, up into the hall's bottom row; watch Marrow through the rack gap (x 15) and go when he walks west past it; the log, out through the ops room and the north corridor to the service stairs",
       "waypoints": [
         {
           "x": 3,
@@ -238,12 +259,121 @@
           "y": 10
         },
         {
-          "x": 17,
+          "x": 15,
+          "y": 10
+        },
+        {
+          "x": 15,
+          "y": 8
+        },
+        {
+          "x": 16,
           "y": 6
         },
         {
-          "x": 17,
+          "x": 16,
           "y": 4
+        }
+      ],
+      "plan": [
+        {
+          "raw": {
+            "wait": 200,
+            "mode": "crouch"
+          }
+        },
+        {
+          "tile": [
+            7,
+            16
+          ],
+          "mode": "sneak"
+        },
+        {
+          "tile": [
+            9,
+            13
+          ],
+          "mode": "sneak"
+        },
+        {
+          "tile": [
+            18,
+            13
+          ],
+          "mode": "sneak"
+        },
+        {
+          "tile": [
+            19,
+            12
+          ],
+          "mode": "sneak"
+        },
+        {
+          "tile": [
+            19,
+            10
+          ],
+          "mode": "crouch"
+        },
+        {
+          "tile": [
+            15,
+            10
+          ],
+          "mode": "crouch"
+        },
+        {
+          "raw": {
+            "until": {
+              "npc": "guard-marrow",
+              "in": [
+                15,
+                6,
+                15,
+                8
+              ]
+            },
+            "max": 1200,
+            "mode": "crouch"
+          }
+        },
+        {
+          "tile": [
+            15,
+            8
+          ]
+        },
+        {
+          "tile": [
+            16,
+            6
+          ]
+        },
+        {
+          "to": "access-log"
+        },
+        {
+          "tile": [
+            19,
+            6
+          ]
+        },
+        {
+          "tile": [
+            21,
+            6
+          ]
+        },
+        {
+          "tile": [
+            21,
+            1
+          ]
+        },
+        {
+          "to": "exit-service"
         }
       ]
     },
@@ -256,7 +386,7 @@
       "lures": [
         "fuse-box"
       ],
-      "about": "wait at the fuse box for Marrow's pause by the log, cut it; the hall goes dark and Marrow walks round by the east door and the landing to the box; in by the west door, take the log, out through the ops room to the service stair",
+      "about": "wait at the fuse box for Marrow's pause by the log, cut it; the hall goes dark and Marrow walks round by the east door and the landing to the box; in by the lit west junction, take the log, out through the ops room to the service stairs",
       "waypoints": [
         {
           "x": 3,
@@ -298,6 +428,69 @@
           "x": 17,
           "y": 4
         }
+      ],
+      "plan": [
+        {
+          "tile": [
+            1,
+            8
+          ],
+          "mode": "crouch"
+        },
+        {
+          "raw": {
+            "wait": 180,
+            "mode": "crouch"
+          }
+        },
+        {
+          "to": "fuse-box",
+          "verb": "cut",
+          "mode": "crouch"
+        },
+        {
+          "tile": [
+            7,
+            8
+          ],
+          "mode": "crouch"
+        },
+        {
+          "tile": [
+            9,
+            8
+          ],
+          "mode": "crouch"
+        },
+        {
+          "tile": [
+            9,
+            4
+          ],
+          "mode": "crouch"
+        },
+        {
+          "to": "access-log",
+          "mode": "crouch"
+        },
+        {
+          "tile": [
+            21,
+            7
+          ],
+          "mode": "crouch"
+        },
+        {
+          "tile": [
+            21,
+            1
+          ],
+          "mode": "crouch"
+        },
+        {
+          "to": "exit-service",
+          "mode": "crouch"
+        }
       ]
     },
     {
@@ -307,7 +500,7 @@
       "entry": "door-server-e",
       "needs": [],
       "lures": [],
-      "about": "round the ring and straight in the open east door; crosses Pike's loop and Marrow's east pause",
+      "about": "round the ring to the shut east door, opened under Marrow's east pause; the shortest line, so the bots' sprint, and the one he catches",
       "waypoints": [
         {
           "x": 3,
@@ -320,6 +513,10 @@
         {
           "x": 24,
           "y": 16
+        },
+        {
+          "x": 25,
+          "y": 8
         },
         {
           "x": 24,
@@ -350,11 +547,11 @@
           "y": 4
         },
         {
-          "x": 20,
+          "x": 21,
           "y": 6
         },
         {
-          "x": 20,
+          "x": 21,
           "y": 5
         },
         {
@@ -367,17 +564,18 @@
         },
         {
           "x": 25,
-          "y": 1
+          "y": 0
         },
         {
           "x": 26,
-          "y": 1
+          "y": 0
         },
         {
           "x": 27,
           "y": 1
         }
-      ]
+      ],
+      "about": "the log, the ops room (door by the diagonal glass), the north corridor, the service stairs"
     },
     {
       "id": "escape-main",
@@ -417,6 +615,44 @@
           "x": 2,
           "y": 16
         }
+      ],
+      "about": "paper only: the landing stair is night-locked (owner Q3), so this escape never ends the mission; kept so the walk is checked"
+    },
+    {
+      "id": "escape-east",
+      "kind": "escape",
+      "to": "exit-service",
+      "needs": [],
+      "about": "the log, the main aisle east under Marrow's east pause, the shut east door, the east ring north to the service stairs",
+      "waypoints": [
+        {
+          "x": 17,
+          "y": 4
+        },
+        {
+          "x": 17,
+          "y": 6
+        },
+        {
+          "x": 23,
+          "y": 8
+        },
+        {
+          "x": 25,
+          "y": 8
+        },
+        {
+          "x": 25,
+          "y": 1
+        },
+        {
+          "x": 26,
+          "y": 0
+        },
+        {
+          "x": 27,
+          "y": 1
+        }
       ]
     }
   ],
@@ -431,23 +667,24 @@
         },
         "face": 270,
         "seconds": 30,
-        "note": "Marrow notices the empty slot and stands by row A for 30 s; the ops-room exit is the better way out"
+        "note": "Marrow notices the empty slot and stands by row A for 30 s. NOT LIVE: needs the onObjective guard_post hook (team/inbox/tech.md); owner Q2 (radio + second guard to the nearest exit when spotted with the objective) is the npc-side version and would cover it."
       }
     ]
   },
   "par": {
-    "seconds": 180,
-    "note": "chapter 1 target 2-4 min; ghost bot wins in about 115 s"
+    "seconds": 50,
+    "note": "median ghost win 39.65 s x 1.2 (soak 2026-12-17)"
   },
   "soak": {
     "runs": 40,
     "difficulty": "normal",
-    "ghost": "77.5%",
+    "ghost": "75.0%",
     "normal": "42.5%",
-    "reckless": "0.0%",
-    "tool": "node tools/maps/c1-soak.mjs c1-l2 40",
+    "reckless": "2.5%",
+    "tool": "node tools/maps/c1-soak.mjs c1-l2 40 --write",
     "date": "2026-12-17",
-    "note": "after the NPC avoidance / reset-at-source / fixDwell fix; Marrow east pause 60 -> 80; log rack status light added"
+    "note": "critic round 2: landing night-locked, service door off the stair, lit aisles and west junction, aisle pod, east door shut, UPS door open, glass vantages, diagonal ops glass, ring arcs, Pike's west pause faces the doors, non-solid chairs. Before: ghost 87.5 / normal 32.5 / reckless 82.5.",
+    "ghostMedianWinSeconds": 39.65
   },
   "purposeByAsset": {
     "player.spawn": [
@@ -520,10 +757,10 @@
       "spawn: out of both routes' cones for the first 10 s; the landing opens on the south corridor"
     ],
     "exit-main": [
-      "exit: where you came in"
+      "exit (locked): where you came in; night lock, so the way out is the service stairs (owner Q3)"
     ],
     "exit-service": [
-      "exit: the marked one, through the ops room after the log"
+      "exit: the only one, through the ops room or the east ring after the log"
     ],
     "guard-marrow": [
       "threat: calm veteran on the hall aisle, looks east then north into the ops glass"
@@ -544,13 +781,13 @@
       "lure: Pike, at his tech-door pause"
     ],
     "switch-server": [
-      "lure, light: the hall's own switch, 1 tile inside the west door"
+      "lure, light: the hall's own switch inside the tape-library door; Marrow comes to relight it"
     ],
     "switch-electrical": [
       "lure, light: Pike's west pause"
     ],
     "door-server-e": [
-      "route: left open, the loud line"
+      "route: shut; the loud line, opened under Marrow's east pause"
     ],
     "door-ups-tape": [
       "route: left open, the quiet line behind the hall"
@@ -566,13 +803,49 @@
     ],
     "lamp-log-rack": [
       "info, light: the only rack status light, marks the objective; not on the fuse circuit"
+    ],
+    "door-ups": [
+      "route: left open, the quiet line behind the hall"
+    ],
+    "door-ops-server": [
+      "route: the ops room door beside the diagonal glass, the short way out"
+    ],
+    "cabinet-hall-e": [
+      "hide: by the east door, for a careful player caught out on the loud line"
+    ],
+    "cabinet-ops": [
+      "hide, block: closes the ops side of the diagonal glass"
+    ],
+    "lamp-corr-w": [
+      "light: lights the west-door junction, so the shortest way in is a lit choke (L1)"
+    ],
+    "switch-ops": [
+      "lure, light: darkens the glass ops room for the ops-room escape"
+    ],
+    "breaker-ups": [
+      "lure, light: UPS breaker B3, a second switch for the server-wing circuit (stand-in until fuse.box exists)"
+    ],
+    "note-breaker": [
+      "info, opportunity: tells that B3 also darkens the hall and that Pike checks electrical first"
     ]
   },
   "engineNeeds": [
-    "fuse.box asset (fuse component, interactable cut/restore) so the map can place it; the test adds Fuse to the stand-in",
-    "per-entity circuit membership in map data (circuit.id override on lamps and devices), today added by the test",
-    "pickup.coin / pickup.can assets for the throwable pickups listed here",
-    "onObjective changes (guard_post) read by missions or npc",
-    "level loader that merges story levels/<id>.json with this file's mission.objectives"
-  ]
+    "fuse.box asset (fuse component, interactable cut/restore) so the map can place it; the level loader adds Fuse to the stand-in today",
+    "per-entity circuit membership in map data (circuit.id override on lamps and devices), today added by wireLevel",
+    "pickup.coin / pickup.can assets for the throwable pickups listed here (L18)",
+    "onObjective changes (guard_post) read by missions or npc; and a mission hook that locks an exit when an objective is done, so the landing could lock at the log instead of on arrival",
+    "bots: the exit goal is the first exit by entity id and they send interact without a target, so the service stair sits first in the map and its door is not beside it (verb_not_offered otherwise)"
+  ],
+  "shapes": {
+    "segments": [
+      "ops-glass-diag: the ops room's south-west corner on a 45 degree glass line; the cabinet, bin and terminal close its ops side so tile paths never cross it"
+    ],
+    "arcs": [
+      "ring-nw, ring-se: rounded outer corners of the ring corridor (radius one corridor width)"
+    ],
+    "glass": [
+      "v8,6-7: the ring beside the west door sees the main aisle's west end",
+      "h15,11 / h22,11: the tape library sees up the rack gap (x 15) and the east column (x 22)"
+    ]
+  }
 }

@@ -13,12 +13,13 @@ import {
   type System,
   type World,
 } from "@llmstealth/core";
-import { Health, INTENT_MAX, Mover, Role, Routine, Solid, Transform, MAX_MOVER_RADIUS, occupancyOf, type Occupancy } from "@llmstealth/gameplay-base";
+import { Health, INTENT_MAX, Mover, Pickup, Role, Routine, Solid, Transform, MAX_MOVER_RADIUS, occupancyOf, type Occupancy } from "@llmstealth/gameplay-base";
 import { doorSignature, keysOf, pathFinderOf, type PathFinder, type PathRules, type Tile } from "./path.js";
 import { GUARD_STATES, MEMORY_CAUSES, type BrainSpec, type GuardState, type MemoryCause } from "./spec.js";
 import type { DetectionConfig, HeardEvent, HideSeenEvent, LostSightEvent, LostTrackEvent, NoticeEvent } from "@llmstealth/senses";
-import { BRAIN_LISTENS, awareness, ensureObserver, readDetection } from "./senses-adapter.js";
-import { grabbedSet, isCarriedBody, jitterTicks, sq, takeInbox, tileCentre } from "./common.js";
+import { BRAIN_LISTENS, awareness, bump, ensureObserver, readDetection } from "./senses-adapter.js";
+import { grabbedSet, isCarriedBody, jitterTicks, sq, standTile, takeInbox, tileCentre, tileOfUnits } from "./common.js";
+import { ESCALATION_LISTENS, alarmFloor, escalate, radioChecks } from "./escalation.js";
 import { WORLD_LISTENS, perceive, recordClues, remember, reportWake, worldEvents } from "./reactions.js";
 import { ORDER_KINDS, ORDER_STATUSES, interruptOrder, orderArrive, orderGoal, startOrder, type OrderKind, type OrderState } from "./orders.js";
 import { checkContainer, planSearch } from "./search.js";
@@ -132,6 +133,18 @@ export interface Brain {
   orderFace: number;
   // Next point; -1 = assigned, not yet taken over by the brain.
   orderStep: number;
+  // Tick the reaction beat that opens a chase ends; before it, no moving and no catching.
+  react: number;
+  // Radio check-in: tick the next one is due (0 = not scheduled yet), whether the last one was missed, and whether
+  // a partner already reported this guard missing.
+  checkAt: number;
+  missed: boolean;
+  reported: boolean;
+  // Timed leave from the route (route.errand): tick it is next due (0 = not scheduled yet) and whether it is on it.
+  errandAt: number;
+  errand: boolean;
+  // A fix that checks another spot first (fuse.checkFirst): that entity, 0 once looked at.
+  via: number;
 }
 
 const int = { kind: "number", int: true } as const;
@@ -144,6 +157,7 @@ export const Brain: ComponentType<Brain> = {
     task: "", taskTarget: 0, taskVerb: "", taskNext: "", taskTicks: 0, working: false, wary: false, approached: false,
     hunted: false, pull: 0, plan: [], nextSearch: 0, memo: [], clues: [], looked: false,
     order: "", orderStatus: "idle", orderPts: [], orderIds: [], orderFace: 0, orderStep: 0,
+    react: 0, checkAt: 0, missed: false, reported: false, errandAt: 0, errand: false, via: 0,
   }),
   schema: {
     state: { kind: "string", enum: GUARD_STATES },
@@ -161,6 +175,8 @@ export const Brain: ComponentType<Brain> = {
     looked: { kind: "bool" }, order: { kind: "string", enum: ["", ...ORDER_KINDS] }, orderStatus: { kind: "string", enum: ORDER_STATUSES },
     orderPts: { kind: "list", of: int, maxLength: 256 }, orderIds: { kind: "list", of: { ...int, min: 0 }, maxLength: 64 },
     orderFace: { ...int, min: 0, max: 15 }, orderStep: { ...int, min: -1 },
+    react: { ...int, min: 0 }, checkAt: { ...int, min: 0 }, missed: { kind: "bool" }, reported: { kind: "bool" },
+    errandAt: { ...int, min: 0 }, errand: { kind: "bool" }, via: { ...int, min: 0 },
   },
 };
 
@@ -170,25 +186,38 @@ export interface NpcWaypoint {
   pause?: number;
   face?: number;
 }
+// A timed leave from the route (harbour-4 Kestle's kettle run): every everyTicks the guard walks to `at`, stays
+// stayTicks facing `face`, then picks his route up where he left it. Both times take the routine pause jitter.
+export interface NpcErrand {
+  at: { x: number; y: number };
+  everyTicks: number;
+  stayTicks: number;
+  face?: number;
+}
 export interface NpcRoute {
   id: string;
   mode: "loop" | "pingpong";
   waypoints: readonly NpcWaypoint[];
+  errand?: NpcErrand;
 }
 export interface NpcEnv {
   routes: Map<string, NpcRoute>;
   detection?: DetectionConfig;
   stimuli?: Readonly<Record<string, NpcStimulusDef>>;
+  // Inventory items that make a spotted player "carrying the objective" (a guard then heads for the exit).
+  objectiveItems: readonly string[];
 }
 
 const envs = new WeakMap<World, NpcEnv>();
-export const envOf = (world: World): NpcEnv => envs.get(world) ?? { routes: new Map() };
+export const envOf = (world: World): NpcEnv => envs.get(world) ?? { routes: new Map(), objectiveItems: [] };
 
 // Routes come from the map, which components cannot see, so the host binds them per world next to bindOccupancy.
 // The detection config is optional: without it (or without the senses plugin), "in sight" follows the senses events alone.
 // Without a stimulus table, distractions reach guards only as sounds (hearing).
-export function bindNpcWorld(world: World, opts: { routes?: readonly NpcRoute[]; detection?: DetectionConfig; stimuli?: Readonly<Record<string, NpcStimulusDef>> }): void {
-  envs.set(world, { routes: new Map((opts.routes ?? []).map((r) => [r.id, r])), detection: opts.detection, stimuli: opts.stimuli });
+// Without objectiveItems, documents and intel lying in the world at bind time count as the objective.
+export function bindNpcWorld(world: World, opts: { routes?: readonly NpcRoute[]; detection?: DetectionConfig; stimuli?: Readonly<Record<string, NpcStimulusDef>>; objectiveItems?: readonly string[] }): void {
+  const objectiveItems = opts.objectiveItems ?? (world.componentType(Pickup.id) ? world.query(Pickup as ComponentType<unknown>).map((e) => world.get(e, Pickup)!).filter((p) => p.kind === "document" || p.kind === "intel").map((p) => p.item) : []);
+  envs.set(world, { routes: new Map((opts.routes ?? []).map((r) => [r.id, r])), detection: opts.detection, stimuli: opts.stimuli, objectiveItems });
 }
 
 const ARRIVE_UNITS = 4;
@@ -207,6 +236,7 @@ export interface Ctx {
   env: NpcEnv;
   // Characters held in a take-down this tick: they keep no routine and do not turn.
   grabbed: ReadonlySet<EntityId>;
+  player?: EntityId;
 }
 
 export function brainSystem(spec: BrainSpec): System {
@@ -218,6 +248,7 @@ export function brainSystem(spec: BrainSpec): System {
       const inbox = takeInbox(bus, "npc.brain", BRAIN_LISTENS);
       const worldBox = takeInbox(bus, "npc.brain.world", WORLD_LISTENS);
       const stimBox = takeInbox(bus, "npc.brain.stimulus", STIMULUS_LISTENS);
+      const escBox = takeInbox(bus, "npc.brain.escalation", ESCALATION_LISTENS);
       if (!occ) return;
       const pf = pathFinderOf(world, occ);
       pf.setEpoch(doorSignature(world));
@@ -233,7 +264,9 @@ export function brainSystem(spec: BrainSpec): System {
       const c: Ctx = { world, bus, tick, spec, occ, pf, env, grabbed: grabbedSet(world) };
       const guards: EntityId[] = [];
       for (const e of world.query(Role, Transform)) {
-        if (!spec.roles.includes(world.get(e, Role)!.kind)) continue;
+        const kind = world.get(e, Role)!.kind;
+        if (kind === "player" && c.player === undefined) c.player = e;
+        if (!spec.roles.includes(kind)) continue;
         if (!world.has(e, Brain) || !world.has(e, Mover)) {
           attach(c, e);
           continue;
@@ -243,6 +276,8 @@ export function brainSystem(spec: BrainSpec): System {
       // Radio calls and reports land before each guard thinks, so they act on them this tick.
       worldEvents(c, guards, inbox, worldBox);
       routeStimuli(c, guards, stimBox);
+      escalate(c, guards, inbox, escBox);
+      radioChecks(c, guards);
       for (const e of guards) think(c, e, byObserver.get(e) ?? []);
     },
   };
@@ -304,6 +339,12 @@ export function enter(c: Ctx, e: EntityId, b: Brain, to: GuardState, parent?: Ga
   b.taskNext = "";
   b.approached = false;
   b.plan = [];
+  b.react = 0;
+  b.via = 0;
+  if (to !== "patrol" && to !== "return" && b.errand) {
+    b.errand = false;
+    b.errandAt = 0;
+  }
   if (to === "search") {
     b.hunted = from === "chase";
     // A guard that lost a chase never goes fully calm again this mission.
@@ -311,9 +352,9 @@ export function enter(c: Ctx, e: EntityId, b: Brain, to: GuardState, parent?: Ga
     planSearch(c, e, b);
   }
   // Searching makes the meter fill faster (DETECTION.md awareness); back on the route it is calm again, or wary once a
-  // body has been found.
+  // body has been found, never below what the alarm tier asks.
   if (to === "search") awareness(c.world, e, "searching");
-  else if (to === "patrol") awareness(c.world, e, b.wary ? "wary" : "calm");
+  else if (to === "patrol") awareness(c.world, e, alarmFloor(c, b));
   const payload: StateEvent = { npc: e, from, to, tick: c.tick };
   c.bus.emit(NPC_EVENTS.state, payload, parent);
 }
@@ -371,7 +412,10 @@ function onEvent(c: Ctx, e: EntityId, b: Brain, ev: GameEvent): void {
       b.task = "";
       b.taskTarget = 0;
     }
-  } else enter(c, e, b, to, ev);
+  } else {
+    enter(c, e, b, to, ev);
+    if (to === "chase") b.react = c.tick + c.spec.reaction.beatTicks;
+  }
   if (to === "investigate") startApproach(c, e, b);
 }
 
@@ -482,6 +526,12 @@ function think(c: Ctx, e: EntityId, events: readonly GameEvent[]): void {
     }
   }
 
+  // The reaction beat: frozen, facing the target, so a spot is always a beat the player can act on.
+  if (b.state === "chase" && c.tick < b.react) {
+    stop(m);
+    face(m, t, b.px, b.py);
+    return;
+  }
   if (b.state === "chase" && b.target) {
     const tt = world.get(b.target, Transform);
     if (b.seen && tt) {
@@ -491,10 +541,12 @@ function think(c: Ctx, e: EntityId, events: readonly GameEvent[]): void {
     }
     // Touch only (owner, critic round 1): seeing from afar never catches, so breaking line of sight can save a run.
     if (touching(c, e, b.target)) catchTarget(c, e, b);
-  } else if ((b.state === "search" || b.state === "investigate") && b.target && touching(c, e, b.target)) {
-    // A searcher who walks into the player catches too: the escape window is about sight, not about luck in a bump.
-    catchTarget(c, e, b);
+  } else if (b.state !== "detain" && c.player !== undefined && touching(c, e, c.player, c.spec.bumpMarginUnits)) {
+    // Owner (critic round 2, G1): a guard that has not spotted cannot catch; contact makes it spot instead.
+    bumped(c, e, b, m, t, c.player);
+    return;
   }
+  if (b.state === "patrol" && !b.order) scheduleErrand(c, e, b);
 
   // Live sight keeps a curious or investigating guard engaged: no decay while it still sees something, and a searcher
   // that sees it again goes back to investigating that point.
@@ -521,20 +573,45 @@ function think(c: Ctx, e: EntityId, events: readonly GameEvent[]): void {
   }
 }
 
+function face(m: Mover, t: Transform, x: number, y: number): void {
+  const h = headingOf(x - tileToUnits(t.x), y - tileToUnits(t.y));
+  m.heading = h;
+  t.rot = headingToRot(h);
+}
+
+// Turned round at once by the touch; with senses the spot follows from its own eyes next tick (one path for every
+// spot: events, alarm, radio); without senses the chase starts here, beat first.
+function bumped(c: Ctx, e: EntityId, b: Brain, m: Mover, t: Transform, player: EntityId): void {
+  const pt = c.world.get(player, Transform)!;
+  b.target = player;
+  b.px = tileToUnits(pt.x);
+  b.py = tileToUnits(pt.y);
+  face(m, t, b.px, b.py);
+  stop(m);
+  if (readDetection(c.env.detection, c.world, e)) {
+    if (!bump(c.env.detection!, c.world, e, player)) return;
+    if (c.spec.states[b.state].rank < c.spec.states.curious.rank) enter(c, e, b, "curious");
+    else b.hold = 0;
+    return;
+  }
+  enter(c, e, b, "chase");
+  b.react = c.tick + c.spec.reaction.beatTicks;
+}
+
 function catchTarget(c: Ctx, e: EntityId, b: Brain): void {
   c.bus.emit(NPC_EVENTS.caught, { npc: e, target: b.target, tick: c.tick } satisfies CaughtEvent);
   enter(c, e, b, "detain");
 }
 
 // Contact with a target that is out in the open (not hidden in a container).
-function touching(c: Ctx, e: EntityId, target: EntityId): boolean {
+function touching(c: Ctx, e: EntityId, target: EntityId, margin = c.spec.touchMarginUnits): boolean {
   const { world } = c;
   const hidden = world.componentType("hidden");
   if (!world.isAlive(target) || (hidden && world.has(target, hidden))) return false;
   const tt = world.get(target, Transform);
   const t = world.get(e, Transform)!;
   if (!tt || tt.floor !== t.floor) return false;
-  const reach = (world.get(e, Mover)?.radius ?? 0) + bodyRadius(world, target) + c.spec.touchMarginUnits;
+  const reach = (world.get(e, Mover)?.radius ?? 0) + bodyRadius(world, target) + margin;
   return sq(tileToUnits(tt.x) - tileToUnits(t.x)) + sq(tileToUnits(tt.y) - tileToUnits(t.y)) <= sq(reach);
 }
 
@@ -582,7 +659,8 @@ function pickGoal(c: Ctx, e: EntityId, b: Brain, t: Transform): boolean {
         break;
       }
       const w = route?.waypoints[b.wp];
-      if (w) goal = { x: w.at.x, y: w.at.y };
+      if (b.errand && route?.errand) goal = { x: route.errand.at.x, y: route.errand.at.y };
+      else if (w) goal = { x: w.at.x, y: w.at.y };
       else {
         const home = ptile(b.homeX, b.homeY);
         if (b.state === "return" || home.x !== here.x || home.y !== here.y) goal = home;
@@ -725,6 +803,16 @@ function arrive(c: Ctx, e: EntityId, b: Brain, m: Mover): void {
     case "patrol": {
       const route = routeOf(c, e);
       if (!route) return;
+      if (b.errand && route.errand) {
+        const er = route.errand;
+        const stay = jitterTicks(c.world, er.stayTicks, c.spec.routine.pauseJitterPermille);
+        b.hold = stay;
+        b.sweep = false;
+        b.holdHeading = er.face !== undefined ? rotToHeading(er.face) : m.heading;
+        b.errand = false;
+        b.errandAt = c.tick + stay + Math.max(1, jitterTicks(c.world, er.everyTicks, c.spec.routine.pauseJitterPermille));
+        return;
+      }
       const w = route.waypoints[b.wp]!;
       b.hold = jitterTicks(c.world, w.pause ?? 0, c.spec.routine.pauseJitterPermille);
       b.sweep = false;
@@ -736,6 +824,19 @@ function arrive(c: Ctx, e: EntityId, b: Brain, m: Mover): void {
       enter(c, e, b, "patrol");
       return;
     case "investigate":
+      if (b.task && b.via) {
+        // Looked at the wrong panel first; now on to the real one.
+        b.via = 0;
+        const tt = c.world.isAlive(b.taskTarget) ? c.world.get(b.taskTarget, Transform) : undefined;
+        const t = c.world.get(e, Transform)!;
+        const stand = tt && standTile(c.pf, tt.floor, tileOfUnits(tileToUnits(tt.x), tileToUnits(tt.y)), tileOfUnits(tileToUnits(t.x), tileToUnits(t.y)));
+        if (stand) {
+          b.px = tileCentre(stand.x);
+          b.py = tileCentre(stand.y);
+        }
+        startLook(c, b, m.heading);
+        return;
+      }
       if (b.task) {
         // arrive() also runs when the guard gives up on a blocked path; a fix only happens within reach of the thing.
         const look = b.task === "reset" ? c.spec.resetLook[b.taskVerb] : undefined;
@@ -825,6 +926,19 @@ export function startLook(c: Ctx, b: Brain, heading: number, ticks = c.spec.look
   b.hold = ticks;
   b.sweep = true;
   b.holdHeading = heading;
+}
+
+// First due time is a jittered interval after the guard is first on its route, so two posts never leave together.
+function scheduleErrand(c: Ctx, e: EntityId, b: Brain): void {
+  const er = routeOf(c, e)?.errand;
+  if (!er || b.errand) return;
+  if (b.errandAt === 0) {
+    b.errandAt = c.tick + Math.max(1, jitterTicks(c.world, er.everyTicks, c.spec.routine.pauseJitterPermille));
+    return;
+  }
+  if (c.tick < b.errandAt || b.hold > 0) return;
+  b.errand = true;
+  clearGoal(b);
 }
 
 function advance(route: NpcRoute, b: Brain): void {

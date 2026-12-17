@@ -67,6 +67,12 @@
         "default": ""
       },
       {
+        "key": "lockable.stuck",
+        "label": "Stuck (force open without the key)",
+        "type": "bool",
+        "default": false
+      },
+      {
         "key": "lockable.opener",
         "label": "Opened by",
         "type": "entityRef",

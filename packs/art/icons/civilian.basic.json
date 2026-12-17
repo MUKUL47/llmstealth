@@ -1,9 +1,16 @@
 {
-  "id": "civilian.basic", "label": "Civilian", "category": "character", "tags": ["npc", "civilian", "unarmed"],
-  "role": "role.civilian", "size": [0.6, 0.6],
+  "id": "civilian.basic",
+  "label": "Civilian",
+  "category": "character",
+  "tags": ["npc", "civilian", "unarmed"],
+  "role": "role.civilian",
+  "size": [0.6, 0.6],
   "prims": [
-    { "t": "circle", "x": 0, "y": 0, "r": 0.27, "fill": "char.fill", "stroke": "$role", "lw": "char", "glow": "character" },
-    { "t": "line", "x1": 0.27, "y1": 0, "x2": 0.45, "y2": 0, "stroke": "$role", "lw": "normal" },
-    { "t": "circle", "x": 0, "y": 0, "r": 0.07, "fill": "$role" }
+    {"t": "rect", "x": -0.13, "y": -0.27, "w": 0.25, "h": 0.54, "r": 0.12, "fill": "char.fill"},
+    {"t": "rect", "x": -0.13, "y": -0.27, "w": 0.25, "h": 0.54, "r": 0.12, "fill": "$role", "stroke": "$role", "lw": "normal", "a": 0.45, "glow": "character"},
+    {"t": "line", "x1": -0.1, "y1": -0.17, "x2": 0.06, "y2": 0.2, "stroke": "char.fill", "lw": "normal"},
+    {"t": "rect", "x": -0.07, "y": 0.16, "w": 0.17, "h": 0.12, "r": 0.03, "fill": "$role", "stroke": "char.fill", "lw": "thin"},
+    {"t": "circle", "x": 0.02, "y": 0, "r": 0.13, "fill": "$role", "stroke": "char.fill", "lw": "thin", "part": "head"},
+    {"t": "arc", "x": 0.02, "y": 0, "r": 0.085, "a0": 100, "a1": 260, "stroke": "char.fill", "lw": "thick", "part": "head"}
   ]
 }

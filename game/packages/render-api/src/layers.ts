@@ -29,7 +29,7 @@ export const LAYER_IDS = [
 export type LayerId = (typeof LAYER_IDS)[number];
 
 // Layers the art pack's draw order already names but no renderer draws into yet.
-export const RESERVED_LAYERS: ReadonlySet<LayerId> = new Set<LayerId>(["decals", "fx.ground", "fx.air"]);
+export const RESERVED_LAYERS: ReadonlySet<LayerId> = new Set<LayerId>(["decals"]);
 
 // Drawn in CSS pixels, not tile units, so they do not move or scale with the camera.
 export const SCREEN_LAYERS: ReadonlySet<LayerId> = new Set<LayerId>(["hud"]);

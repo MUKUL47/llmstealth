@@ -1,5 +1,5 @@
 {
-  "_about": "Paper kind, rows and clue for readable things, keyed by level id then the id the game uses (item, prop, objective or map entity). Words stay in the level or mission file; text here only when they live nowhere else. note: itemNotes key. clue: the part that gets the marker swipe.",
+  "_about": "Paper kind, rows and clue for readable things, keyed by level id then the id the game uses (item, prop, objective or map entity). Words stay in the level or mission file; text here only when they live nowhere else. note: itemNotes key. clue: the part that gets the marker swipe. text overrides the host's note text (map design notes). aside: Tally's own note beside the printed paper (an itemNotes key, a strings path or literal), asideClue its marker. mark: row index that gets the marker. intel: the field intel id this read unlocks.",
   "harbour-4": {
     "stub-book": {
       "kind": "stubs",
@@ -60,7 +60,9 @@
     "note-crate": {
       "kind": "label",
       "label": "Crate label",
-      "clue": "Invoiced as full."
+      "text": "harbour4.item.crateLabel",
+      "aside": "harbour4.note.crate",
+      "asideClue": "Invoiced as full."
     },
     "note-stair-sign": {
       "kind": "sign",
@@ -80,6 +82,12 @@
       "text": "harbour4.terminal.backupLog",
       "clue": "Approved: auto.",
       "intel": "exclusion"
+    },
+    "note-kettle": {
+      "kind": "sticky",
+      "label": "Note on the kettle",
+      "text": "KESTLE: kettle on, then back to the door. Four minutes, not ten. The side door does not guard itself. - Facilities",
+      "clue": "Four minutes, not ten."
     }
   },
   "c1-l1": {
@@ -87,12 +95,14 @@
       "kind": "card",
       "label": "Item · keycard",
       "note": "keycard",
-      "clue": "'R. Bell, Records'"
+      "clue": "'R. Penhale, Records'"
     },
     "data-drive": {
       "kind": "label",
       "label": "Item · data drive",
-      "clue": "Nobody labels a boring thing this carefully."
+      "text": "Q3 RECONCILIATION · DO NOT COPY",
+      "aside": "data-drive",
+      "asideClue": "Nobody labels a boring thing this carefully."
     },
     "chip": {
       "kind": "paper",
@@ -102,11 +112,14 @@
     "note-rota": {
       "kind": "sticky",
       "label": "Cleaning rota",
-      "clue": "Do not touch the records wing."
+      "text": "Cleaning rota: floor 4 done by ten. Do not touch the records wing. Things taped under desks are NOT ours. Leave them.",
+      "clue": "Things taped under desks",
+      "intel": "hidden-chips"
     },
     "note-meeting": {
       "kind": "whiteboard",
       "label": "Whiteboard",
+      "text": "Q3 reconciliation - Penhale to file. NOT on the share drive. TW: 4,800 x 2?",
       "clue": "NOT on the share drive"
     },
     "note-fire-door": {
@@ -120,23 +133,98 @@
     },
     "note-reception": {
       "kind": "paper",
-      "label": "Reception note"
+      "label": "Reception note",
+      "text": "Records card is with R. Penhale. Desk by the printer, as always. Pellam & Strand rang for her twice. Said she'd know.",
+      "clue": "Desk by the printer"
+    },
+    "chip-1": {
+      "kind": "paper",
+      "label": "Item · data chip 1 of 3",
+      "title": "Transfer slip, torn · row 1",
+      "text": "FROM: client account ending 0417.",
+      "aside": "Half a slip. Somebody wanted it found in pieces.",
+      "clue": "0417"
+    },
+    "chip-2": {
+      "kind": "paper",
+      "label": "Item · data chip 2 of 3",
+      "title": "Transfer slip, torn · row 2",
+      "text": "TO: Tern Works, maintenance.",
+      "aside": "Tern Works again. Floor 4 buys a lot of air.",
+      "clue": "Tern Works"
+    },
+    "chip-3": {
+      "kind": "paper",
+      "label": "Item · data chip 3 of 3",
+      "title": "Transfer slip, torn · row 3",
+      "text": "AMOUNT: 9,600.00. APPROVED: auto.",
+      "aside": "Nobody signed. Nobody needed to.",
+      "clue": "APPROVED: auto."
+    },
+    "note-guard-memo": {
+      "kind": "sign",
+      "label": "Notice by the lift",
+      "text": "FACILITIES: after Tuesday's incident, night security sits on floor 2. Under it, in biro: shutting the stable door.",
+      "clue": "night security sits on floor 2"
+    },
+    "note-supply-door": {
+      "kind": "sign",
+      "label": "Supply closet door",
+      "text": "DOOR STICKS. Lift the handle and lean. Do NOT ring maintenance again. Records is through the back.",
+      "clue": "Lift the handle and lean."
     }
   },
   "c1-l2": {
     "access-log": {
-      "kind": "paper",
+      "kind": "stubs",
       "label": "Item · access log",
-      "clue": "read who swiped"
+      "title": "Badge log · Harbour Street · last week",
+      "rows": [
+        [
+          "SRV-A",
+          "23:58",
+          "Marrow",
+          "rounds"
+        ],
+        [
+          "SRV-A",
+          "00:41",
+          "Pike",
+          "rounds"
+        ],
+        [
+          "MGR-04",
+          "02:14",
+          "G. Haskett",
+          "on leave"
+        ],
+        [
+          "SRV-A",
+          "03:02",
+          "Pike",
+          "rounds"
+        ],
+        [
+          "MGR-04",
+          "03:30",
+          "auto",
+          "no backup"
+        ]
+      ],
+      "mark": 2,
+      "clue": "read who swiped",
+      "foot": "badge G. Haskett: status on leave since the 2nd"
     },
     "note-ops": {
       "kind": "sticky",
       "label": "Ops note",
+      "text": "Access log: end of rack row A, by the glass. The rack with the violet status light. (Pike: it blinks when someone's in it??)",
       "clue": "The rack with the violet status light."
     },
     "note-rota": {
       "kind": "paper",
       "label": "Night rota",
+      "text": "Night rota: Pike - ring rounds, stop at tech and electrical. Marrow - hall. Swipe report to G. Haskett (on leave, so: nobody).",
       "clue": "Marrow - hall."
     },
     "note-landing": {
@@ -147,6 +235,20 @@
       "kind": "label",
       "label": "Fuse box",
       "clue": "Naturally."
+    },
+    "note-breaker": {
+      "kind": "sticky",
+      "label": "Tape on the breaker",
+      "text": "B3 trips the server hall too, not just UPS. Pike checks electrical first, every time. - Ops",
+      "clue": "Pike checks electrical first, every time."
+    }
+  },
+  "c1-l3": {
+    "note-vending": {
+      "kind": "sticky",
+      "label": "Note on the vending machine",
+      "text": "Machine 2 eats coins. Teague stands here a full minute before he gives up. Every night.",
+      "clue": "a full minute"
     }
   }
 }

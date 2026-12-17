@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "pickup.coin",
+  "label": "Coin",
+  "category": "item",
+  "components": {
+    "interactable": {
+      "range": 320,
+      "actions": [
+        "take"
+      ]
+    },
+    "pickup": {
+      "item": "coin",
+      "kind": "gadget"
+    },
+    "visible": {
+      "level": 30
+    }
+  },
+  "tags": [
+    "throwable"
+  ],
+  "editor": {
+    "palette": {
+      "group": "Items",
+      "order": 40,
+      "icon": "coin.basic"
+    },
+    "footprint": {
+      "w": 1,
+      "h": 1
+    },
+    "rotatable": false,
+    "snap": "tile",
+    "placeable": true,
+    "params": []
+  }
+}

@@ -157,11 +157,10 @@ describe("catch reach and timing", () => {
   const chaseTick = (sim: Sim, g: EntityId) =>
     sim.log.find((e) => e.type === "state" && (e.payload as { npc: number; to: string }).npc === g && (e.payload as { to: string }).to === "chase")!.tick;
 
-  it("a touch catches at once, even on the spot tick", () => {
-    const { sim, g, p } = frozen(REACH);
-    sim.emit("spot", { observer: g, target: p, x: 5 * U + 128, y: 5 * U + 128, tick: sim.world.tick });
-    runUntil(sim, 5, () => caughtTick(sim) !== undefined);
-    expect(caughtTick(sim)).toBe(chaseTick(sim, g));
+  it("contact with a guard that has not spotted starts a chase, and the touch catches only after the reaction beat", () => {
+    const { sim, g } = frozen(REACH - GUARD_SPEC.touchMarginUnits + GUARD_SPEC.bumpMarginUnits);
+    runUntil(sim, 20, () => caughtTick(sim) !== undefined);
+    expect(caughtTick(sim)! - chaseTick(sim, g)).toBe(GUARD_SPEC.reaction.beatTicks);
   });
 
   it("in sight but out of reach is never a catch", () => {
@@ -174,7 +173,13 @@ describe("catch reach and timing", () => {
   it("touch catches at contact distance plus the margin", () => {
     const { sim, g, p } = frozen(REACH);
     spotAndLose(sim, g, p);
-    runUntil(sim, 3, () => caughtTick(sim) !== undefined);
+    runUntil(sim, GUARD_SPEC.reaction.beatTicks + 3, () => caughtTick(sim) !== undefined);
+  });
+
+  it("brushing past within the catch margin but out of contact is no bump", () => {
+    const { sim, g } = frozen(REACH);
+    sim.step(40);
+    expect(states(sim.log, g)).toEqual([]);
   });
 
   it("just past the reach is no touch", () => {

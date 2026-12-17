@@ -153,7 +153,7 @@
       "contract": {
         "ref": "HO-0201",
         "client": "Ostrel Freight",
-        "type": "reach",
+        "type": "photograph",
         "fee": 6500
       },
       "file": "levels/c2-l1.json"
@@ -165,7 +165,7 @@
       "contract": {
         "ref": "HO-0202",
         "client": "Ostrel Freight",
-        "type": "reach",
+        "type": "plant",
         "fee": 7800
       },
       "file": "levels/c2-l2.json"
@@ -177,7 +177,7 @@
       "contract": {
         "ref": "HO-0203",
         "client": "Ostrel Freight",
-        "type": "reach",
+        "type": "eavesdrop",
         "fee": 9500
       },
       "file": "levels/c2-l3.json"

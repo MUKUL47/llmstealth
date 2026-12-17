@@ -162,9 +162,11 @@ function stepFootsteps(world: World, cfg: DetectionConfig, emit: (p: NoiseEvent)
     f.primed = true;
     if (speed === 0) continue;
     f.travelled += speed;
-    if (f.travelled < h.strideUnits) continue;
-    f.travelled %= h.strideUnits;
-    const source = `footstep.${gaitOf(world, e, speed, cfg)}`;
+    const gait = gaitOf(world, e, speed, cfg);
+    const stride = h.strideByGait?.[gait] ?? h.strideUnits;
+    if (f.travelled < stride) continue;
+    f.travelled %= stride;
+    const source = `footstep.${gait}`;
     const s = h.sources[source];
     if (!s || s.radius <= 0 || s.level <= 0) continue;
     const radius = truncDiv(s.radius * surfaceFactor(h.surfaces, surfaceLookups.get(world)?.(t.floor, x, y)), 1000);

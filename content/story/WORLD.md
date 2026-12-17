@@ -76,12 +76,14 @@ Clients are named per contract and are cut-outs; in the end all of them lead bac
 
 ### Chapter 4: Gala Night
 - Task: guest list, schedule, encore. Reach Veyne, take him alone, ideally alive.
+- Shape (mission bible, 2026-12-17): swap his place card, tail him and overhear three talks, then lure him to the cellar, hear him out and put him back before he is missed. Killing him stays possible, never required.
 - Thinks: Veyne is the villain.
 - Twist: Veyne is a compliance chief forced to sign. He shows the buyer account. Tally checks it against a fee statement: the buyer pays the Office's fees, and Tally's.
 - Reframe: ch5 is no longer for the client. It is to learn what the Office is, through Fenn.
 
 ### Chapter 5: Last Signal
 - Task: perimeter, cell block, broadcast tower. Free Fenn, take the key, transmit.
+- Shape (mission bible, 2026-12-17): Cell Block opens with Tally already in a cell, kit stripped: the Office tipped off the station. Lantern's card leaves this out and never lies. The three endings are three exits off the tower.
 - Thinks: confirm a rogue buyer inside the Office, expose it.
 - Twist: the Office is not infiltrated; it is the buyer. Every contract was a cleanup of its partners' tracks, and the trail was arranged to end on Tally, the "saboteur" the city will be told about. Lantern's reason: Lantern chose Tally because an auditor would read the receipts, and has been leaving the omissions as clues.
 - Ending choice: broadcast everything, including the Office; or trade the key to the Office for a clean name; or hand it to Veyne's compliance board. Owner decides.
@@ -103,7 +105,7 @@ Clients are named per contract and are cut-outs; in the end all of them lead bac
 
 
 ### Chapter 2 as written (HO-0201 to HO-0203, client Ostrel Freight)
-- c2-l1 Stairwell: annex, reach `reach-archive`, payment slips stamped by code SVC-GF-07, never signed.
-- c2-l2 Dress Code: HR floor, reach `reach-hr-records`, roster shows an approver with no desk, no photo, no leave record.
-- c2-l3 Switchboard: switch room and roof pad, reach `reach-switch-room`, `read-line`; the twist lands in the debrief: SVC-GF-07 is a service account of grid forecasting, and the signing happens beneath the tower.
+- c2-l1 Stairwell: annex, 3 floors round one stair, photograph `photograph-slips` in place (nothing goes missing, so the money does not move); slips stamped by code SVC-GF-07, never signed.
+- c2-l2 Dress Code: HR floor working late, plant `file-request` then `collect-printout`: the system prints the approver chain; it shows an approver with no desk, no photo, no leave record.
+- c2-l3 Switchboard: switch floor and roof at dawn, eavesdrop `tap-approval-line`, `hear-approval`, optional `answer-check-in` as Merrin; the twist lands in the debrief: SVC-GF-07 is a service account of grid forecasting, and the signing happens beneath the tower.
 - New cast: Ashby, Corwin, Vane (guards), Captain Rudd (checks lanyards), Dena Quill (badge desk, disguise source), Bell (night cleaner, witness), Merrin (switchboard operator), Skiff (roof survey drone; drones exist from chapter 2, chasers only from chapter 5).

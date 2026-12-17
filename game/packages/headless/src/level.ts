@@ -24,6 +24,10 @@ export interface FuseBoxDef {
   standIn: string;
   circuit: string;
   interactable: string[];
+  // Breaker extras (world-rules fuse): more circuits, self-reset after ticks, and the entity a fixer checks first.
+  also: string[];
+  autoRestoreTicks: number;
+  checkFirst: string;
 }
 
 export interface LevelDef {
@@ -109,7 +113,14 @@ export function mergeLevel(src: LevelSources): LevelResult {
       circuits: (Array.isArray(design.circuits) ? design.circuits : []).filter(isObj).map((c) => ({ id: str(c.id), members: strs(c.members) })),
       fuseBoxes: (Array.isArray(design.fuseBoxes) ? design.fuseBoxes : [])
         .filter(isObj)
-        .map((f) => ({ standIn: str(f.standIn), circuit: str(f.circuit), interactable: strs(f.interactable) })),
+        .map((f) => ({
+          standIn: str(f.standIn),
+          circuit: str(f.circuit),
+          interactable: strs(f.interactable),
+          also: strs(f.also),
+          autoRestoreTicks: Number.isInteger(f.autoRestoreTicks) && (f.autoRestoreTicks as number) > 0 ? (f.autoRestoreTicks as number) : 0,
+          checkFirst: str(f.checkFirst),
+        })),
     },
   };
 }
@@ -138,7 +149,9 @@ export function wireLevel(session: { world: World; byName(name: string): EntityI
       errors.push(`level ${level.id}: fuse box stand-in ${f.standIn} not in the map`);
       continue;
     }
-    w.add(e, Fuse, { circuit: f.circuit, powered: true });
+    const first = f.checkFirst ? session.byName(f.checkFirst) : undefined;
+    if (f.checkFirst && first === undefined) errors.push(`level ${level.id}: fuse box ${f.standIn} checkFirst names unknown entity ${f.checkFirst}`);
+    w.add(e, Fuse, { circuit: f.circuit, powered: true, also: f.also.join(","), autoRestoreTicks: f.autoRestoreTicks, ...(first !== undefined ? { checkFirst: first } : {}) });
     const it = w.get(e, Interactable);
     if (it) it.actions = [...f.interactable];
     else w.add(e, Interactable, { actions: [...f.interactable] });

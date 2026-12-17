@@ -48,7 +48,8 @@ const L = (arr, ind) => arr.map((o) => ind + J(o)).join(",\n");
 
 // spec: { name, seed, label, rows, legend: {char: zoneId}, zones: {zoneId: {name, kind, access, light, roles, lit}},
 //   open: ["v6,8", ...] edge units with no wall, glass: [...] edge units that block movement only,
-//   walls: [...] extra wall units inside one zone, entities, routes }
+//   walls: [...] extra wall units inside one zone, segments: [...] angled walls, arcs: [...] curved walls (schema v3
+//   shapes, sixteenths of a tile; list the grid units they replace in `open`), entities, routes }
 export function buildMap(spec) {
   const { W, H, grid } = parseGrid(spec.rows, spec.legend);
   const at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? "OFF" : grid[y][x]);
@@ -116,7 +117,7 @@ ${L(rooms, "        ")}
       "edges": [
 ${L(edges, "        ")}
       ],
-      "zones": [
+${spec.segments?.length ? `      "segments": [\n${L(spec.segments, "        ")}\n      ],\n` : ""}${spec.arcs?.length ? `      "arcs": [\n${L(spec.arcs, "        ")}\n      ],\n` : ""}      "zones": [
 ${L(zones, "        ")}
       ],
       "entities": [

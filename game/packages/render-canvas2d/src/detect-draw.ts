@@ -21,7 +21,7 @@ import {
 import type { FloorData } from "@llmstealth/schema";
 import type { Canvas2DApi } from "./draw.js";
 import { rgbOf } from "./lightmap.js";
-import type { CanvasFactory } from "./floor-texture.js";
+import type { CanvasFactory, OffscreenSurface } from "./floor-texture.js";
 
 const TAU = Math.PI * 2;
 
@@ -40,8 +40,18 @@ export class DetectCache {
   readonly stageOf = new Map<EntityView["id"], { stage: string; at: number }>();
   private peekSegs = new Map<string, Segment[]>();
 
-  // Kept so callers that pass a canvas factory still compile; cones are drawn straight onto the frame now.
-  constructor(_makeCanvas?: CanvasFactory) {}
+  private cone: { surf: OffscreenSurface; px: number } | undefined;
+  constructor(private readonly makeCanvas?: CanvasFactory) {}
+
+  // One scratch canvas for every cone, grown to the biggest cone seen.
+  coneSurface(px: number): OffscreenSurface | undefined {
+    if (!this.cone || this.cone.px < px) {
+      const surf = this.makeCanvas?.(px, px);
+      if (!surf) return undefined;
+      this.cone = { surf, px };
+    }
+    return this.cone.surf;
+  }
 
   segments(view: WorldView, floor: Readonly<FloorData>, art: ArtPack): readonly Segment[] {
     const key = blockerKey(view.entities, floor.id);
@@ -86,51 +96,86 @@ function path(c: CanvasRenderingContext2D, pts: readonly number[]): void {
   c.closePath();
 }
 
-// Per observer, straight onto the frame at full resolution and cast against the sim's own sight blockers (walls,
-// closed doors, tall props), so no blur or low-res layer can carry a cone through a wall:
-// - the reach: only where it would see the player at the light there (coneShape), radial fade from tokens.cone and a
-//   thin rim, so a dark stretch the guard cannot see is left undrawn;
-// - the near band: rangeFloor of the range, where it sees even in full dark, filled a little stronger.
-// Knocked-out, dead and carried observers are blind and draw nothing.
-export function drawCones(api: Canvas2DApi, detect: DetectView, floorId: number, segs: readonly Segment[], _cache: DetectCache, boost = 1): void {
+// Critic round 2 A14: a cone is a soft light on the floor, with no visible start, end or side (STYLE "Vision cones"):
+// the reach shape (coneShape: only where it would see the player at the light there) is filled with the radial profile
+// into a small offscreen at tokens.cone.pxPerTile, masked by the angular profile, then drawn up with smoothing. The near
+// band (rangeFloor, where it sees even in full dark) is a soft core, not a second wedge with a hard arc. Cones lie under
+// the walls in the draw order, so the soft edge never shows on a wall band. Knocked-out, dead and carried observers are
+// blind and draw nothing. The alert cone alone keeps a crisp outline and hatch (QA V5).
+export function drawCones(api: Canvas2DApi, detect: DetectView, floorId: number, segs: readonly Segment[], cache: DetectCache, boost = 1): void {
   const { ctx, art } = api;
-  const K = art.tokens.cone as ConeTokens | undefined;
+  const K = art.tokens.cone as (ConeTokens & { pxPerTile?: number; edgeSoftDeg?: number }) | undefined;
   const cones = detect.observers.filter((o) => o.active && !o.down && o.floor === floorId);
   if (!K || !cones.length) return;
   const radial = (u: number) => art.drawer?.coneRadial?.(K, u) ?? radialOf(K, u);
   const strength = Math.min(1, ((art.tokens.light as unknown as { cone?: number }).cone ?? 0.5) * boost);
-  const hair = art.tokens.lines["hair"] ?? 0.02;
+  const ppt = K.pxPerTile ?? 24;
   ctx.save();
   for (const o of cones) {
     const rgb = rgbOf(coneColor(art, o.kind, o.stage)).join(",");
     const shape = coneShape(o, segs, detect.lightField);
-    const g = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.range);
-    // The fade-in at the eye is skipped: a cone that starts invisible reads as detached from its guard.
-    for (let i = 0; i <= K.stops; i++) {
-      const u = i / K.stops;
-      g.addColorStop(u, `rgba(${rgb},${strength * (u < K.fadeIn ? 1 : radial(u))})`);
+    if (!shape.quads.length) continue;
+    const R = o.range;
+    const half = Math.acos(Math.max(-1, Math.min(1, o.cosHalf)));
+    const px = Math.max(2, Math.ceil(2 * R * ppt));
+    const surf = cache.coneSurface(px);
+    if (surf) {
+      const c = surf.ctx;
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      c.globalCompositeOperation = "source-over";
+      c.clearRect(0, 0, px, px);
+      c.setTransform(ppt, 0, 0, ppt, (R - o.x) * ppt, (R - o.y) * ppt);
+      const g = c.createRadialGradient(o.x, o.y, 0, o.x, o.y, R);
+      // The fade-in at the eye is skipped: a cone that starts invisible reads as detached from its guard.
+      for (let i = 0; i <= K.stops; i++) {
+        const u = i / K.stops;
+        g.addColorStop(u, `rgba(${rgb},${strength * (u < K.fadeIn ? 1 : radial(u))})`);
+      }
+      c.beginPath();
+      for (const q of shape.quads) path(c, q);
+      c.fillStyle = g;
+      c.fill();
+      if (o.rangeFloor > 0 && o.rangeFloor < 1) {
+        const near = conePolygon({ ...o, range: R * o.rangeFloor }, segs);
+        const n = c.createRadialGradient(o.x, o.y, 0, o.x, o.y, R * o.rangeFloor);
+        n.addColorStop(0, `rgba(${rgb},${strength * 0.5})`);
+        n.addColorStop(0.6, `rgba(${rgb},${strength * 0.3})`);
+        n.addColorStop(1, `rgba(${rgb},0)`);
+        c.beginPath();
+        path(c, near);
+        c.fillStyle = n;
+        c.fill();
+      }
+      if (half < Math.PI - 1e-3 && typeof c.createConicGradient === "function") {
+        const rot = (o.rot * Math.PI) / 180;
+        const soft = Math.min(half, ((K.edgeSoftDeg ?? 14) * Math.PI) / 180);
+        const q = c.createConicGradient(rot - half, o.x, o.y);
+        const span = (2 * half) / TAU;
+        const steps = 12;
+        for (let i = 0; i <= steps; i++) {
+          const a = (2 * half * i) / steps;
+          const edge = Math.min(a, 2 * half - a);
+          const x = soft > 0 ? Math.min(1, edge / soft) : 1;
+          q.addColorStop((span * i) / steps, `rgba(0,0,0,${x * x * (3 - 2 * x)})`);
+        }
+        q.addColorStop(Math.min(1, span + 1e-4), "rgba(0,0,0,0)");
+        q.addColorStop(1, "rgba(0,0,0,0)");
+        c.globalCompositeOperation = "destination-in";
+        c.fillStyle = q;
+        c.fillRect(o.x - R, o.y - R, 2 * R, 2 * R);
+        c.globalCompositeOperation = "source-over";
+      }
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(surf.canvas, 0, 0, px, px, o.x - R, o.y - R, px / ppt, px / ppt);
     }
-    // One path, so the shared sides of neighbouring quads never show as seams.
-    ctx.beginPath();
-    for (const q of shape.quads) path(ctx, q);
-    ctx.fillStyle = g;
-    ctx.fill();
-    ctx.strokeStyle = `rgba(${rgb},${Math.min(1, strength * 1.4)})`;
-    ctx.lineWidth = hair;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    for (const [x1, y1, x2, y2] of shape.rim) {
-      ctx.moveTo(x1!, y1!);
-      ctx.lineTo(x2!, y2!);
-    }
-    ctx.stroke();
     // QA V5 (cone.alertCue): an alert cone also gets a crisp outline and a static 45 degree hatch, so it reads
     // without hue.
     const Q = (art.tokens.cone as { alertCue?: { edgeLine: string; edgeAlpha: number; hatchSpacing: number; hatchAngleDeg: number; hatchLine: string; hatchAlpha: number } } | undefined)?.alertCue;
-    if (Q && o.stage === "spotted" && shape.quads.length) {
+    if (Q && o.stage === "spotted") {
       ctx.save();
       ctx.strokeStyle = `rgba(${rgb},${Q.edgeAlpha})`;
       ctx.lineWidth = art.tokens.lines[Q.edgeLine] ?? 0.035;
+      ctx.lineCap = "round";
       ctx.beginPath();
       for (const [x1, y1, x2, y2] of shape.rim) {
         ctx.moveTo(x1!, y1!);
@@ -145,28 +190,20 @@ export function drawCones(api: Canvas2DApi, detect: DetectView, floorId: number,
       const a = (Q.hatchAngleDeg * Math.PI) / 180;
       const dx = Math.cos(a);
       const dy = Math.sin(a);
-      const R = o.range;
       ctx.beginPath();
       // Lines along the hatch angle, spaced along its normal, anchored to the world grid so they do not crawl.
       const n0 = Math.floor((-dy * o.x + dx * o.y - R) / Q.hatchSpacing);
       const n1 = Math.ceil((-dy * o.x + dx * o.y + R) / Q.hatchSpacing);
       for (let n = n0; n <= n1; n++) {
-        const c = n * Q.hatchSpacing;
-        const px = -dy * c;
-        const py = dx * c;
+        const cc = n * Q.hatchSpacing;
+        const px0 = -dy * cc;
+        const py0 = dx * cc;
         const t0 = dx * o.x + dy * o.y;
-        ctx.moveTo(px + dx * (t0 - R), py + dy * (t0 - R));
-        ctx.lineTo(px + dx * (t0 + R), py + dy * (t0 + R));
+        ctx.moveTo(px0 + dx * (t0 - R), py0 + dy * (t0 - R));
+        ctx.lineTo(px0 + dx * (t0 + R), py0 + dy * (t0 + R));
       }
       ctx.stroke();
       ctx.restore();
-    }
-    if (o.rangeFloor > 0 && o.rangeFloor < 1) {
-      const near = conePolygon({ ...o, range: o.range * o.rangeFloor }, segs);
-      ctx.beginPath();
-      path(ctx, near);
-      ctx.fillStyle = `rgba(${rgb},${strength * 0.45})`;
-      ctx.fill();
     }
   }
   ctx.restore();
@@ -271,21 +308,66 @@ export function noiseRing(N: RingTokens, r: { age: number; radius?: number; leve
   return { r: N.r0 + (r.radius - N.r0) * e, alpha: N.alpha * mul * level * (1 - u) };
 }
 
-function strokeRings(api: Canvas2DApi, rings: readonly { x: number; y: number; age: number; radius?: number; level?: number; muffled?: boolean }[]): void {
+// Critic round 2 A29: a ring is a firm line with a faint fill inside, so its reach reads on lit carpet; a muffled sound
+// (through a wall or door) is dashed as well as fainter.
+// Critic S12: rings start at the figure's edge, not its centre, so a step ring is not hidden under the glyph.
+const RING_START = 0.45;
+
+// Critic S11: with reach radii (one per ray, east first, clockwise on screen) the ring follows where the sound
+// actually carries, cut short by walls; otherwise a circle.
+function ringPath(ctx: CanvasRenderingContext2D, x: number, y: number, R: number, radius: number | undefined, reach: readonly number[] | undefined): void {
+  ctx.beginPath();
+  if (!reach?.length || !radius) {
+    ctx.arc(x, y, R, 0, TAU);
+    return;
+  }
+  const k = R / radius;
+  for (let i = 0; i < reach.length; i++) {
+    const a = (i / reach.length) * TAU;
+    const r = Math.max(RING_START, Math.min(R, reach[i]! * k + RING_START * (1 - k)));
+    if (i === 0) ctx.moveTo(x + r * Math.cos(a), y + r * Math.sin(a));
+    else ctx.lineTo(x + r * Math.cos(a), y + r * Math.sin(a));
+  }
+  ctx.closePath();
+}
+
+function strokeRings(api: Canvas2DApi, rings: readonly { x: number; y: number; age: number; radius?: number; level?: number; muffled?: boolean; reach?: readonly number[] }[]): void {
   const { ctx, art, frame } = api;
-  const N = ringTokens(art);
+  const N = ringTokens(art) as (RingTokens & { fillAlpha?: number; muffledDash?: [number, number] }) | undefined;
   if (!N || !rings.length) return;
-  ctx.strokeStyle = art.tokens.colors[N.color] ?? "#ff00ff";
+  const col = art.tokens.colors[N.color] ?? "#ff00ff";
+  ctx.save();
+  ctx.strokeStyle = col;
   ctx.lineWidth = art.tokens.lines[N.line] ?? 0.02;
   for (const r of rings) {
     const ring = noiseRing(N, r, !!frame.reducedMotion);
     if (!ring) continue;
+    const R = r.radius && r.radius > RING_START ? RING_START + Math.max(0, ring.r) * (1 - RING_START / r.radius) : Math.max(0, ring.r);
+    const cut = !!r.reach?.some((v) => v < (r.radius ?? 0) - 0.05);
+    if (N.fillAlpha) {
+      const g = ctx.createRadialGradient(r.x, r.y, 0, r.x, r.y, Math.max(1e-3, R));
+      g.addColorStop(0, hexA(col, 0));
+      g.addColorStop(0.7, hexA(col, N.fillAlpha * 0.4 * ring.alpha));
+      g.addColorStop(1, hexA(col, N.fillAlpha * ring.alpha));
+      ctx.fillStyle = g;
+      ringPath(ctx, r.x, r.y, R, r.radius, r.reach);
+      ctx.fill();
+    }
+    if (cut) {
+      // Faint spill: the full circle, so the player sees how far the sound would have gone without the walls.
+      ctx.globalAlpha = ring.alpha * 0.18;
+      ctx.setLineDash(N.muffledDash ?? []);
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, R, 0, TAU);
+      ctx.stroke();
+    }
     ctx.globalAlpha = ring.alpha;
-    ctx.beginPath();
-    ctx.arc(r.x, r.y, Math.max(0, ring.r), 0, TAU);
+    ctx.setLineDash(r.muffled && N.muffledDash ? N.muffledDash : []);
+    ringPath(ctx, r.x, r.y, R, r.radius, r.reach);
     ctx.stroke();
+    ctx.globalAlpha = 1;
   }
-  ctx.globalAlpha = 1;
+  ctx.restore();
 }
 
 export function drawNoise(api: Canvas2DApi, detect: DetectView): void {
@@ -299,6 +381,7 @@ export interface SoundCue {
   reachTiles: number;
   muffled?: boolean;
   level?: number;
+  reachRadii?: number[];
 }
 
 interface LiveRing {
@@ -307,6 +390,7 @@ interface LiveRing {
   radius: number;
   muffled: boolean;
   level?: number;
+  reach?: number[];
   // Render clock of the first frame that drew it; unset until then, since cues arrive between frames.
   t0?: number;
 }
@@ -320,7 +404,7 @@ export class SoundRings {
 
   push(c: SoundCue): void {
     if (!(c.reachTiles > 0)) return;
-    this.live.push({ x: c.x / UNITS_PER_TILE, y: c.y / UNITS_PER_TILE, radius: c.reachTiles, muffled: !!c.muffled, ...(c.level !== undefined ? { level: c.level } : {}) });
+    this.live.push({ x: c.x / UNITS_PER_TILE, y: c.y / UNITS_PER_TILE, radius: c.reachTiles, muffled: !!c.muffled, ...(c.level !== undefined ? { level: c.level } : {}), ...(c.reachRadii?.length ? { reach: c.reachRadii } : {}) });
   }
 
   clear(): void {
@@ -332,12 +416,12 @@ export class SoundRings {
   }
 
   // Ages at `time`, dropping finished rings.
-  current(art: ArtPack, time: number): { x: number; y: number; age: number; radius: number; level?: number; muffled: boolean }[] {
+  current(art: ArtPack, time: number): { x: number; y: number; age: number; radius: number; level?: number; muffled: boolean; reach?: number[] }[] {
     const N = ringTokens(art);
     if (!N) return [];
     for (const r of this.live) r.t0 ??= time;
     this.live = this.live.filter((r) => time - r.t0! < (N.lifeBase ?? N.life) + (N.lifePerTile ?? 0) * r.radius);
-    return this.live.map((r) => ({ x: r.x, y: r.y, age: time - r.t0!, radius: r.radius, muffled: r.muffled, ...(r.level !== undefined ? { level: r.level } : {}) }));
+    return this.live.map((r) => ({ x: r.x, y: r.y, age: time - r.t0!, radius: r.radius, muffled: r.muffled, ...(r.level !== undefined ? { level: r.level } : {}), ...(r.reach ? { reach: r.reach } : {}) }));
   }
 
   draw(api: Canvas2DApi): void {
@@ -434,6 +518,33 @@ function glyph(ctx: CanvasRenderingContext2D, font: string, size: number, text: 
     ctx.lineJoin = "round";
     ctx.strokeText(text, x, y);
   }
+}
+
+// Round-1 A20: who is seeing you. A dotted eye line from each observer that has the player in sight and is past curious
+// to the player, in the observer's stage colour, so the source of a rising meter is never a guess.
+export function drawSeenBy(api: Canvas2DApi, detect: DetectView, floorId: number, player: { x: number; y: number } | undefined): void {
+  if (!player) return;
+  const { ctx, art } = api;
+  ctx.save();
+  ctx.lineWidth = art.tokens.lines["thin"] ?? 0.035;
+  ctx.setLineDash([0.06, 0.12]);
+  ctx.lineCap = "round";
+  for (const o of detect.observers) {
+    if (o.floor !== floorId || o.down || !o.inSight || o.stage === "unaware" || o.stage === "curious") continue;
+    const look = arcDraw(art, detect.stages, o)?.look;
+    if (!look) continue;
+    const d = Math.hypot(player.x - o.x, player.y - o.y);
+    if (d < 0.8) continue;
+    const ux = (player.x - o.x) / d;
+    const uy = (player.y - o.y) / d;
+    ctx.strokeStyle = look.color;
+    ctx.globalAlpha = 0.75;
+    ctx.beginPath();
+    ctx.moveTo(o.x + ux * 0.55, o.y + uy * 0.55);
+    ctx.lineTo(player.x - ux * 0.4, player.y - uy * 0.4);
+    ctx.stroke();
+  }
+  ctx.restore();
 }
 
 export function drawArcs(api: Canvas2DApi, detect: DetectView, floorId: number, cache: DetectCache): void {
@@ -540,7 +651,7 @@ export function drawHud(api: Canvas2DApi, detect: DetectView): void {
   if (H && hud) {
     // Readable from the couch: the whole panel scales so its text is HUD_TEXT_PX at a 1080 px tall window, and never
     // drops below the pack's own size on small windows.
-    const k = Math.max(1, (HUD_TEXT_PX / H.textSize) * (vp.h / 1080));
+    const k = Math.max(1, (HUD_TEXT_PX / H.textSize) * (vp.h / 1080)) * (frame.textScale ?? 1);
     ctx.save();
     ctx.translate(0, vp.h);
     ctx.scale(k, k);

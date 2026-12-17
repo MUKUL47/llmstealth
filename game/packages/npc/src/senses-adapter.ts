@@ -1,5 +1,5 @@
 import type { EntityId, World } from "@llmstealth/core";
-import { Detection, HEARING_EVENTS, Observer, SENSES_EVENTS, detectionOf, raiseMeter, setAwareness, type Awareness, type DetectionConfig, type DetectionState, type ObserverKind } from "@llmstealth/senses";
+import { Detection, HEARING_EVENTS, Observer, SENSES_EVENTS, bumpMeter, detectionOf, raiseMeter, setAwareness, type Awareness, type DetectionConfig, type DetectionState, type ObserverKind } from "@llmstealth/senses";
 
 // The brain's glue to the senses package: which events it listens to, how it reads a meter and how it gives guards an
 // observer. Kept in one file so the brain never reaches into senses internals.
@@ -44,4 +44,18 @@ export function setObserverActive(world: World, e: EntityId, active: boolean): v
 
 export function observerActive(world: World, e: EntityId): boolean {
   return !world.componentType(Observer.id) || (world.get(e, Observer)?.active ?? true);
+}
+
+// Contact with an observer that has not spotted: its meter goes to the brink, so its own eyes spot next tick.
+export function bump(cfg: DetectionConfig, world: World, e: EntityId, target: EntityId): boolean {
+  return world.componentType(Observer.id) ? bumpMeter(cfg, world, e, target) : false;
+}
+
+// Sets the awareness outright, down as well as up (the alarm tier's floor follows the tier back down).
+export function setAwarenessTo(world: World, e: EntityId, a: Awareness): void {
+  if (world.componentType(Observer.id)) setAwareness(world, e, a);
+}
+
+export function awarenessOf(world: World, e: EntityId): Awareness | undefined {
+  return world.componentType(Observer.id) ? world.get(e, Detection)?.awareness : undefined;
 }

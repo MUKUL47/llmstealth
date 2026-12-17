@@ -1,4 +1,4 @@
-import { DIR_X, DIR_Y, UNITS_PER_TILE, distSq, floorDiv, isqrt, tileToUnits, type EntityId, type World } from "@llmstealth/core";
+import { DIR_X, DIR_Y, UNITS_PER_TILE, distSq, floorDiv, isqrt, tileToUnits, truncDiv, type EntityId, type World } from "@llmstealth/core";
 import { Interactable, Mover, Solid, Transform } from "@llmstealth/gameplay-base";
 import type { Action } from "./action.js";
 import type { ActionsConfig } from "./config.js";
@@ -74,18 +74,21 @@ export function inReach(world: World, actor: EntityId, target: EntityId, it: Int
   return distSq(tileToUnits(a.x), tileToUnits(a.y), c.x, c.y) <= it.range * it.range;
 }
 
-// Nearest enabled interactable in reach that lies in front (facingCos); when none does, the nearest within the wider
-// wideCos cone. Ties go to the lower entity id. Integer only: cos >= c
-// is tested as dot * 1000 >= c * |f| * |d|.
-export function findInteractTarget(world: World, actor: EntityId, facingCos: number, wideCos = facingCos, accept?: (e: EntityId, it: Interactable) => boolean): InteractPrompt | undefined {
+// The enabled interactable in reach that lies in front (facingCos) and closest to the facing ray; when none does, the
+// one in the wider wideCos cone closest to the ray. Closest to the ray rather than nearest (critic round 2 G9): with the
+// cursor on a cabinet, a switch beside it at the same range lost to nothing but distance. Ties go to the nearer, then
+// the lower entity id. A target under the actor (centre within half a tile, or a door within doorUnder) counts as in
+// front whatever the facing. Integer only: cos >= c is tested as dot * 1000 >= c * |f| * |d|.
+export function findInteractTarget(world: World, actor: EntityId, facingCos: number, wideCos = facingCos, accept?: (e: EntityId, it: Interactable) => boolean, doorUnder = 0): InteractPrompt | undefined {
   const a = world.get(actor, Transform);
   if (!a) return undefined;
   const ax = tileToUnits(a.x);
   const ay = tileToUnits(a.y);
   const { fx, fy } = facingOf(world, actor);
-  const flen = isqrt(fx * fx + fy * fy);
+  const flen = Math.max(1, isqrt(fx * fx + fy * fy));
   const wide = Math.min(facingCos, wideCos);
   let best: InteractPrompt | undefined;
+  let bestOff = 0;
   let bestD = 0;
   let bestFront = false;
   for (const e of world.query(Interactable, Transform)) {
@@ -97,14 +100,17 @@ export function findInteractTarget(world: World, actor: EntityId, facingCos: num
     const d2 = dx * dx + dy * dy;
     const dot1000 = (fx * dx + fy * dy) * 1000;
     const scale = flen * isqrt(d2);
-    // A target under the actor (centre closer than half a tile) counts whatever the facing: notes and switches on the
-    // floor the player stands on.
-    const under = d2 < HALF * HALF;
+    const edge = world.get(e, Solid)?.shape === "edge";
+    const under = d2 < HALF * HALF || (edge && d2 <= doorUnder * doorUnder);
     if (!under && dot1000 < wide * scale) continue;
     const front = under || dot1000 >= facingCos * scale;
-    // query() is in ascending id order, so a strict < keeps the lower id on a tie.
-    if (!best || (front && !bestFront) || (front === bestFront && d2 < bestD)) {
+    // Distance from the facing ray, in units; a target behind the actor (only ever an under one) uses its distance.
+    const off = fx * dx + fy * dy <= 0 ? isqrt(d2) : truncDiv(Math.abs(dx * fy - dy * fx), flen);
+    // query() is in ascending id order, so strict comparisons keep the lower id on a full tie.
+    const better = !best || (front && !bestFront) || (front === bestFront && (off < bestOff || (off === bestOff && d2 < bestD)));
+    if (better) {
       best = { target: e, verb: it.actions[0]! };
+      bestOff = off;
       bestD = d2;
       bestFront = front;
     }
@@ -114,7 +120,7 @@ export function findInteractTarget(world: World, actor: EntityId, facingCos: num
 
 export function interactAction(config: ActionsConfig): Action<InteractArgs> {
   const pick = (world: World, actor: EntityId, args: InteractArgs): InteractPrompt | undefined => {
-    if (args.target === undefined) return findInteractTarget(world, actor, config.interact.facingCos, config.interact.wideCos);
+    if (args.target === undefined) return findInteractTarget(world, actor, config.interact.facingCos, config.interact.wideCos, undefined, config.doorUnderUnits);
     const it = usable(world, actor, args.target);
     return it && inReach(world, actor, args.target, it) ? { target: args.target, verb: it.actions[0]! } : undefined;
   };
@@ -156,8 +162,8 @@ export function interactAction(config: ActionsConfig): Action<InteractArgs> {
   };
 }
 
-export function refreshPrompt(world: World, actor: EntityId, slot: ActorAction, facingCos: number, wideCos = facingCos): void {
-  const p = findInteractTarget(world, actor, facingCos, wideCos);
+export function refreshPrompt(world: World, actor: EntityId, slot: ActorAction, facingCos: number, wideCos = facingCos, doorUnder = 0): void {
+  const p = findInteractTarget(world, actor, facingCos, wideCos, undefined, doorUnder);
   slot.promptTarget = p ? p.target : 0;
   slot.promptVerb = p ? p.verb : "";
 }

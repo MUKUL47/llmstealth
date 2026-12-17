@@ -84,6 +84,25 @@ export function loadStatic(id: string) {
   }
   const W = map.size.w;
   const H = map.size.h;
+  // Angled and curved walls (sixteenths of a tile, arcs already expanded by parseMap): a tile whose centre sits on or
+  // just past one is not stood on, and a step whose centre-to-centre line crosses one is a wall.
+  const segs = (floor.segments ?? []).filter((g) => g.blocks !== "sight").map((g) => ({ ax: g.a[0] / 16, ay: g.a[1] / 16, bx: g.b[0] / 16, by: g.b[1] / 16 }));
+  const near = (px: number, py: number) => segs.some((g) => {
+    const dx = g.bx - g.ax;
+    const dy = g.by - g.ay;
+    const t = Math.max(0, Math.min(1, ((px - g.ax) * dx + (py - g.ay) * dy) / (dx * dx + dy * dy)));
+    return Math.hypot(px - g.ax - t * dx, py - g.ay - t * dy) < 0.35;
+  });
+  const cross = (x0: number, y0: number, x1: number, y1: number) => segs.some((g) => {
+    const side = (ax: number, ay: number, bx: number, by: number, px: number, py: number) => Math.sign((bx - ax) * (py - ay) - (by - ay) * (px - ax));
+    return side(x0, y0, x1, y1, g.ax, g.ay) !== side(x0, y0, x1, y1, g.bx, g.by) && side(g.ax, g.ay, g.bx, g.by, x0, y0) !== side(g.ax, g.ay, g.bx, g.by, x1, y1);
+  });
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      if (segs.length && near(x + 0.5, y + 0.5)) solid.add(key(x, y));
+      if (cross(x + 0.5, y + 0.5, x + 1.5, y + 0.5)) walls.add(`v${x + 1},${y}`);
+      if (cross(x + 0.5, y + 0.5, x + 0.5, y + 1.5)) walls.add(`h${x},${y + 1}`);
+    }
   const free = (x: number, y: number) => x >= 0 && y >= 0 && x < W && y < H && !solid.has(key(x, y));
   const steps = (x: number, y: number): Array<[number, number, string]> =>
     [[x + 1, y, `v${x + 1},${y}`], [x - 1, y, `v${x},${y}`], [x, y + 1, `h${x},${y + 1}`], [x, y - 1, `h${x},${y}`]];
@@ -144,7 +163,8 @@ export type Static = ReturnType<typeof loadStatic>;
 export type Plan =
   | { to: string; mode?: "walk" | "crouch" | "sneak" | "run"; verb?: string; use?: boolean; keys?: string[] }
   | { tile: [number, number]; mode?: "walk" | "crouch" | "sneak" | "run"; keys?: string[] }
-  | { raw: PlayStep };
+  // A watch step (see runRoute) passes through as it is; only runRoute plays it.
+  | { raw: PlayStep | WatchStep };
 
 // Turns a plan into play steps: each leg walks the BFS tile path (corners only) to a tile next to the target, then
 // leans in a little so the target is in reach and in the facing cone, and uses it.
@@ -160,7 +180,7 @@ export function planSteps(st: Static, start: At, plan: readonly Plan[]): PlaySte
     }
   };
   for (const p of plan) {
-    if ("raw" in p) { out.push(p.raw); continue; }
+    if ("raw" in p) { out.push(p.raw as PlayStep); continue; }
     if (p.keys) keys = [...keys, ...p.keys];
     if ("tile" in p) {
       const tiles = st.tilePath(at, [{ x: p.tile[0], y: p.tile[1] }], keys);
@@ -212,4 +232,69 @@ export function wireCircuits(
     w.add(e, types.Fuse, { circuit: f.circuit, powered: true });
     w.get(e, types.Interactable)!.actions = [...f.interactable];
   }
+}
+
+// A wait a player makes while watching a guard through a vantage (glass, a door peek): stand still until the named
+// NPC is inside the tile rect [x0, y0, x1, y1] (inclusive), then go on. `max` ticks without it fails the run. Used
+// only where the level gives a view of that rect from where the player stands; the route-slack test shifts it by
+// growing the rect one tile (going about 0.5 s early) and by a 10-tick late start.
+export interface WatchStep { until: { npc: string; in: [number, number, number, number] }; max: number; mode?: "walk" | "crouch" | "sneak" | "run" }
+export type RouteStep = PlayStep | WatchStep;
+export const isWatch = (s: RouteStep): s is WatchStep => "until" in s;
+
+export function runRoute(
+  s: import("../src/play.ts").PlaySession,
+  steps: readonly RouteStep[],
+  run: (s: import("../src/play.ts").PlaySession, steps: readonly PlayStep[]) => { ok: boolean; error?: string; caught?: boolean },
+  types: { Transform: never },
+): { ok: boolean; error?: string } {
+  let chunk: PlayStep[] = [];
+  const flush = () => {
+    const r = chunk.length ? run(s, chunk) : { ok: true };
+    chunk = [];
+    return r;
+  };
+  for (const st of steps) {
+    if (!isWatch(st)) {
+      chunk.push(st);
+      continue;
+    }
+    const r = flush();
+    if (!r.ok) return r;
+    const npc = s.byName(st.until.npc);
+    if (npc === undefined) return { ok: false, error: `no npc ${st.until.npc}` };
+    const [x0, y0, x1, y1] = st.until.in;
+    const from = s.events.length;
+    let met = false;
+    for (let i = 0; i < st.max && !met; i++) {
+      const t = (s.world as unknown as { get(e: number, t: unknown): { x: number; y: number } }).get(npc, types.Transform);
+      const tx = Math.floor(t.x);
+      const ty = Math.floor(t.y);
+      if (tx >= x0 && tx <= x1 && ty >= y0 && ty <= y1) met = true;
+      else {
+        s.command("move", { ix: 0, iy: 0, mode: st.mode ?? "crouch" });
+        s.sched.step();
+      }
+      if (s.events.slice(from).some((e) => e.type === "caught" && (e.payload as { target?: number }).target === s.player)) return { ok: false, error: "caught while watching" };
+    }
+    if (!met) return { ok: false, error: `${st.until.npc} never entered ${st.until.in.join(",")}` };
+  }
+  return flush();
+}
+
+// The route-slack variants of a route: base, every wait and every watch shifted by about 0.5 s each way, and a
+// 10-tick stand before the first move.
+export function slackVariants(steps: readonly RouteStep[], shift = 10): Array<{ name: string; steps: RouteStep[] }> {
+  const out: Array<{ name: string; steps: RouteStep[] }> = [{ name: "base", steps: [...steps] }];
+  steps.forEach((s, i) => {
+    if ("wait" in s) {
+      for (const d of [-shift, shift]) out.push({ name: `wait#${i}${d > 0 ? "+" : ""}${d}`, steps: steps.map((x, j) => (j === i ? { ...s, wait: Math.max(0, s.wait + d) } : x)) });
+    } else if (isWatch(s)) {
+      const [x0, y0, x1, y1] = s.until.in;
+      out.push({ name: `watch#${i}-early`, steps: steps.map((x, j) => (j === i ? { ...s, until: { ...s.until, in: [x0 - 1, y0 - 1, x1 + 1, y1 + 1] as [number, number, number, number] } } : x)) });
+      out.push({ name: `watch#${i}+${shift}`, steps: steps.flatMap((x, j) => (j === i ? [x, { wait: shift, mode: s.mode ?? "crouch" } as PlayStep] : [x])) });
+    }
+  });
+  out.push({ name: `late-start+${shift}`, steps: [{ wait: shift }, ...steps] });
+  return out;
 }

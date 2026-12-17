@@ -3,12 +3,14 @@ import {
   DEFAULT_BINDINGS as B,
   EMPTY_FRAME,
   InputSampler,
+  controlRows,
   glyphsFor,
   isSimCommand,
   moveIntent,
   rebind,
   sample,
   steerIntent,
+  CLIENT_BINDINGS,
   type RawFrame,
 } from "../src/index.ts";
 import { DIR_X, DIR_Y } from "@llmstealth/core";
@@ -41,7 +43,7 @@ describe("keyboard", () => {
   it("fires press actions once on the edge, not while held", () => {
     expect(step(keys("KeyE")).map((c) => c.type)).toEqual(["interact"]);
     expect(step(keys("KeyE"), keys("KeyE"))).toEqual([]);
-    expect(step(keys("Space", "KeyF")).map((c) => c.type)).toEqual(["gadget", "takedown"]);
+    expect(step(keys("KeyR", "KeyF")).map((c) => c.type)).toEqual(["gadget", "takedown"]);
   });
 
   it("sends move only when intent changes, and a stop", () => {
@@ -101,8 +103,8 @@ describe("gamepad", () => {
 
 describe("rebinding", () => {
   it("moves a key to a new action and takes it off the old one", () => {
-    const b = rebind(B, "interact", "keys", "Space");
-    expect(step(keys("Space"), EMPTY_FRAME, b).map((c) => c.type)).toEqual(["interact"]);
+    const b = rebind(B, "interact", "keys", "KeyR");
+    expect(step(keys("KeyR"), EMPTY_FRAME, b).map((c) => c.type)).toEqual(["interact"]);
     expect(b.keys.takedown).toEqual([]);
     expect(B.keys.interact).toEqual(["KeyE"]);
   });
@@ -141,5 +143,46 @@ describe("steer toward the cursor", () => {
       expect(steer, `deg ${deg}`).toEqual(stick);
       expect(stepVector(steer.ix, steer.iy, 31)).toEqual(stepVector(stick.ix, stick.iy, 31));
     }
+  });
+});
+
+describe("controls table (critic round 2 U4)", () => {
+  const rows = controlRows();
+  const row = (id: string) => rows.find((r) => r.id === id)!;
+  it("names the real keys: subdue and peek are holds on E, kill is R, Space walks to the cursor", () => {
+    expect(row("subdue").keys).toEqual(["KeyE"]);
+    expect(row("peek").keys).toEqual(["KeyE"]);
+    expect(row("kill").keys).toEqual(["KeyR"]);
+    expect(row("steer").keys).toContain("Space");
+    expect(rows.filter((r) => r.id !== "steer" && r.keys.includes("Space"))).toEqual([]);
+  });
+
+  it("follows the bindings, so a rebind shows in the table", () => {
+    expect(controlRows(rebind(B, "takedown", "keys", "KeyK")).find((r) => r.id === "kill")!.keys).toEqual(["KeyK"]);
+  });
+
+  it("every row has an input; sneak has a second key and the pad sneaks by half tilt; View is where to go", () => {
+    for (const r of rows) expect(r.keys.length + r.pad.length, r.id).toBeGreaterThan(0);
+    expect(row("sneak").keys).toEqual(["AltLeft", "KeyV"]);
+    expect(row("sneak").pad).toEqual(["pad.stick.left.half"]);
+    expect(row("overview").pad).toEqual(["pad.menu.left"]);
+    expect(row("throw").keys).toEqual(["KeyF", "KeyG"]);
+  });
+});
+
+describe("pad conflicts (critic round 2 G18)", () => {
+  const simPad = Object.entries(B.pad).flatMap(([a, ids]) => (ids ?? []).map((i) => [a, i] as const));
+  it("restart shares no pad button with any in-play action or client control", () => {
+    for (const i of CLIENT_BINDINGS.restart.pad) {
+      expect(simPad.filter(([, b]) => b === i), `pad ${i}`).toEqual([]);
+      for (const [id, c] of Object.entries(CLIENT_BINDINGS)) if (id !== "restart") expect(c.pad, `${id} pad ${i}`).not.toContain(i);
+    }
+    expect(CLIENT_BINDINGS.restart.pad).not.toContain(B.pad.interact![0]);
+    expect(CLIENT_BINDINGS.restart.pad).not.toContain(B.pad.pause![0]);
+  });
+
+  it("the controls table shows the restart and rewind buttons", () => {
+    expect(controlRows().find((r) => r.id === "rewind")!.pad).toEqual(["pad.bumper.left"]);
+    expect(CLIENT_BINDINGS.restart.pad.map((i) => glyphsFor({ ...B, pad: { pause: [i] } }, "pause", "pad")[0])).toEqual(["pad.trigger.left"]);
   });
 });

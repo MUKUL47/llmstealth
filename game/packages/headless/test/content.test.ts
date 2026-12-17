@@ -10,7 +10,7 @@ describe("content.base pack", () => {
     const r = loadContent();
     if (!r.ok) throw new Error(r.errors.join("\n"));
     expect(r.installed).toEqual(["base.core", "base.actors", "base.furniture", "base.objects", "base.solid", "content.base"]);
-    expect(r.registry.ids()).toEqual(["bin.waste", "cabinet.hide", "chair.basic", "civilian.basic", "cooler.water", "crate.small", "desk.basic", "desk.monitor", "document.basic", "door.basic", "furniture.base", "guard.basic", "keycard.basic", "lamp.ceiling", "lift.basic", "light.switch", "note.readable", "npc.base", "partition.panel", "plant.pot", "player.basic", "player.spawn", "printer.basic", "server.rack", "shelf.basic", "sofa.basic", "stairs.basic", "table", "terminal.basic", "terminal.log"]);
+    expect(r.registry.ids()).toEqual(["bin.waste", "cabinet.hide", "chair.basic", "civilian.basic", "cooler.water", "crate.small", "desk.basic", "desk.monitor", "document.basic", "door.basic", "furniture.base", "guard.basic", "keycard.basic", "lamp.ceiling", "lift.basic", "light.switch", "note.readable", "npc.base", "partition.panel", "pickup.can", "pickup.coin", "plant.pot", "player.basic", "player.spawn", "printer.basic", "server.rack", "shelf.basic", "sofa.basic", "stairs.basic", "table", "terminal.basic", "terminal.log"]);
     expect(r.registry.abstractIds().has("furniture.base")).toBe(true);
     const t = r.registry.get("table")!;
     expect(t.chain).toEqual(["furniture.base"]);
@@ -87,6 +87,8 @@ describe("asset catalog", () => {
         "note.readable    Readable note         item       Items      interactable                                   -",
         "npc.base         NPC (abstract)        character  NPCs       health,routine,solid,traits                    -",
         "partition.panel  Partition panel       prop       Furniture  furniture,solid                                furniture.base",
+        "pickup.can       Drink can             item       Items      interactable,pickup,visible                    -",
+        "pickup.coin      Coin                  item       Items      interactable,pickup,visible                    -",
         "plant.pot        Potted plant          prop       Props      furniture,solid                                furniture.base",
         "player.basic     Player                character  Player     inventory,role,solid,visible                   -",
         "player.spawn     Player start          structure  Player     -                                              -",

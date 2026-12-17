@@ -123,6 +123,34 @@ describe("power", () => {
     expect(h.send("npc_use", { npc: guard, target: box, verb: "relight", tick: 0 })).toEqual([["power_restored", { circuit: "a", box, actor: guard }]]);
   });
 
+  it("a breaker cuts every circuit it names, one event each, and resets itself after autoRestoreTicks", () => {
+    const h = facility();
+    const w = h.world;
+    const [ups, hall] = [h.make(), h.make()];
+    w.add(ups, Circuit, { id: "ups" });
+    w.add(hall, Circuit, { id: "server-hall" });
+    const box = h.make();
+    w.add(box, Fuse, { circuit: "server-hall", also: "ups, server-hall", autoRestoreTicks: 10 });
+    expect(h.act(h.player, box, "cut")).toEqual([
+      ["power_cut", { circuit: "server-hall", box, actor: h.player }],
+      ["power_cut", { circuit: "ups", box, actor: h.player }],
+    ]);
+    expect([w.get(ups, Circuit)!.powered, w.get(hall, Circuit)!.powered]).toEqual([false, false]);
+    h.events.length = 0;
+    for (let i = 0; i < 10; i++) h.sched.step();
+    expect(h.events.filter((e) => e.type === "power_restored").map((e) => (e.payload as { circuit: string; actor: number }).circuit)).toEqual(["server-hall", "ups"]);
+    expect([w.get(ups, Circuit)!.powered, w.get(hall, Circuit)!.powered, w.get(box, Fuse)!.powered]).toEqual([true, true, true]);
+  });
+
+  it("a fix before the reset cancels the timer", () => {
+    const h = facility();
+    const box = h.make();
+    h.world.add(box, Fuse, { circuit: "a", autoRestoreTicks: 50 });
+    h.act(h.player, box, "cut");
+    h.send("npc_use", { npc: h.id("guard-post"), target: box, verb: "restore", tick: 0 });
+    expect(h.world.get(box, Fuse)!.left).toBe(0);
+  });
+
   it("an unpowered device refuses interaction", () => {
     const h = facility();
     const panel = h.make();
@@ -135,11 +163,32 @@ describe("power", () => {
 
 describe("alarm and lockdown", () => {
   it("N spots raise the alarm", () => {
-    const h = facility({ spotsToAlarm: 3 });
+    const h = facility({ spotsToAlarm: 3, spotMergeTicks: 0 });
     expect(h.send("spot", { observer: 1, target: h.player })).toEqual([]);
     expect(h.send("spot", { observer: 1, target: h.player })).toEqual([]);
     expect(h.send("spot", { observer: 1, target: h.player })).toEqual([["alarm_level", { level: "alert", prev: "calm", cause: "spots", actor: 0 }]]);
     expect(alarmOf(h.world)).toMatchObject({ level: "alert", spots: 0, raises: 1 });
+  });
+
+  it("spots within spotMergeTicks are one sighting", () => {
+    const h = facility({ spotsToAlarm: 2, spotMergeTicks: 100 });
+    expect(h.send("spot", { observer: 1, target: h.player })).toEqual([]);
+    expect(h.send("spot", { observer: 2, target: h.player })).toEqual([]);
+    expect(alarmOf(h.world).spots).toBe(1);
+    for (let i = 0; i < 100; i++) h.sched.step();
+    expect(h.send("spot", { observer: 1, target: h.player })).toEqual([["alarm_level", { level: "alert", prev: "calm", cause: "spots", actor: 0 }]]);
+  });
+
+  it("escalation tiers: a found body and a missing guard each raise one tier, and each tier decays one step", () => {
+    const h = facility({ alertTicks: 30, lockdownTicks: 20, raisesToLockdown: 2 });
+    const guard = h.id("guard-post");
+    expect(h.send("body_found", { npc: guard, body: 99, x: 0, y: 0, tick: 0 })).toEqual([["alarm_level", { level: "alert", prev: "calm", cause: "body", actor: guard }]]);
+    const up = h.send("guard_missing", { npc: guard, missing: 99, x: 0, y: 0, tick: 0 }).filter(([t]) => t === "alarm_level");
+    expect(up).toEqual([["alarm_level", { level: "lockdown", prev: "alert", cause: "missing", actor: guard }]]);
+    for (let i = 0; i < 20; i++) h.sched.step();
+    expect(alarmOf(h.world).level).toBe("alert");
+    for (let i = 0; i < 30; i++) h.sched.step();
+    expect(alarmOf(h.world).level).toBe("calm");
   });
 
   it("lockdown locks tagged doors, closes open ones, and ends after its timer", () => {

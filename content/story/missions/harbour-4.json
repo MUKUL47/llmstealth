@@ -18,8 +18,7 @@
     "dossier": [
       "harbour4.dossier.0",
       "harbour4.dossier.1",
-      "harbour4.dossier.2",
-      "harbour4.dossier.3"
+      "harbour4.dossier.2"
     ],
     "pay": {
       "fee": 2000,
@@ -119,14 +118,16 @@
         }
       },
       "note": "harbour4.item.stubBook",
-      "noteOnRead": "harbour4.item.stubBookLast"
+      "noteOnRead": "harbour4.item.stubBookLast",
+      "name": "harbour4.itemName.stubBook"
     },
     {
       "id": "key.manager",
       "where": {
         "entity": "keycard-manager"
       },
-      "note": "harbour4.item.keycard"
+      "note": "harbour4.item.keycard",
+      "name": "harbour4.itemName.keycard"
     }
   ],
   "props": [
@@ -272,5 +273,42 @@
   "ledger": {
     "remitted": 4800,
     "tally": "harbour4.receipt.tally"
+  },
+  "debriefBy": {
+    "lethal": [
+      "harbour4.debriefBy.lethal.0",
+      "harbour4.debriefBy.lethal.1"
+    ],
+    "spotted": [
+      "harbour4.debriefBy.spotted.0",
+      "harbour4.debriefBy.spotted.1"
+    ]
+  },
+  "remark": "harbour4.remark",
+  "radio": [
+    {
+      "on": "near",
+      "target": "door-stair",
+      "text": "harbour4.radio.stair"
+    },
+    {
+      "on": "firstRead",
+      "text": "harbour4.radio.firstRead"
+    },
+    {
+      "on": "exitNoOptional",
+      "text": "harbour4.radio.exitNoOptional"
+    },
+    {
+      "on": "idle",
+      "text": "harbour4.radio.idle"
+    },
+    {
+      "on": "failTwice",
+      "text": "harbour4.radio.failTwice"
+    }
+  ],
+  "exitNames": {
+    "exit-stair": "Fire stair"
   }
 }

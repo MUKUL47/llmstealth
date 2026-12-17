@@ -10,6 +10,19 @@ const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 
 export type StyleVariant = "ghost" | "nonLethal" | "lethal";
 
+export type DebriefFact = "lethal" | "witness" | "spotted" | "rewound";
+// Worst first: a kill outranks a witness, which outranks being seen.
+export const DEBRIEF_ORDER: readonly DebriefFact[] = ["lethal", "witness", "spotted", "rewound"];
+
+export type RadioTrigger = "firstRead" | "near" | "exitNoOptional" | "idle" | "failTwice";
+
+export interface RadioLine {
+  on: RadioTrigger;
+  // Map entity name, for "near".
+  target: string | null;
+  text: string;
+}
+
 // Dot paths into strings/en.json resolve; anything else is literal text. {company} and {agency} come from strings.tokens.
 export function storyText(strings: unknown, v: unknown, params?: Obj): string {
   const raw = str(v);
@@ -64,6 +77,17 @@ export interface StoryLevel {
   // Entity name in the map -> character id, for chatter and the caught card.
   cast: Record<string, string>;
   itemNotes: Record<string, string>;
+  // Player-facing names for item ids ("key.records" -> "Penhale's records keycard").
+  itemNames: Record<string, string>;
+  // Map exit entity -> the name every prompt, pin and objective uses ("Fire stair").
+  exitNames: Record<string, string>;
+  // The contract drop: how the card reached Tally.
+  drop: string | null;
+  // Debrief lines that replace `debrief` when the run shows the fact (first match in DEBRIEF_ORDER).
+  debriefBy: Partial<Record<DebriefFact, string[]>>;
+  // Authored fallback for the director's one-line debrief remark.
+  remark: string | null;
+  radio: RadioLine[];
   intel: { id: string; source: string; text: string; item: string | null }[];
 }
 
@@ -104,6 +128,15 @@ export function storyLevel(src: { level?: unknown; mission?: unknown; strings: u
   const itemNotes: Record<string, string> = {};
   if (isObj(f.itemNotes)) for (const [k, v] of Object.entries(f.itemNotes)) itemNotes[k] = t(v);
   for (const it of arr(f.items).filter(isObj)) if (typeof it.id === "string" && it.note) itemNotes[it.id] = t(it.note);
+  const itemNames: Record<string, string> = {};
+  if (isObj(f.itemNames)) for (const [k, v] of Object.entries(f.itemNames)) itemNames[k] = t(v);
+  for (const it of arr(f.items).filter(isObj)) if (typeof it.id === "string" && it.name) itemNames[it.id] = t(it.name);
+  const exitNames: Record<string, string> = {};
+  if (isObj(f.exitNames)) for (const [k, v] of Object.entries(f.exitNames)) exitNames[k] = t(v);
+  const debriefBy: Partial<Record<DebriefFact, string[]>> = {};
+  if (isObj(f.debriefBy)) for (const k of DEBRIEF_ORDER) if (Array.isArray(f.debriefBy[k])) debriefBy[k] = arr(f.debriefBy[k]).map((d) => t(d));
+  const drops = isObj(S) && isObj(S.drop) ? S.drop : {};
+  const dropRaw = c.drop ?? drops[chapter];
   const motif = isObj(S) && isObj(S.motif) ? str(S.motif.phrase, "Count the exits.") : "Count the exits.";
   return {
     id: str(f.id),
@@ -127,6 +160,12 @@ export function storyLevel(src: { level?: unknown; mission?: unknown; strings: u
     tally: typeof ledger.tally === "string" ? t(ledger.tally) : null,
     cast,
     itemNotes,
+    itemNames,
+    exitNames,
+    drop: typeof dropRaw === "string" ? t(dropRaw) : null,
+    debriefBy,
+    remark: typeof f.remark === "string" ? t(f.remark) : null,
+    radio: arr(f.radio).filter(isObj).map((r) => ({ on: str(r.on) as RadioTrigger, target: typeof r.target === "string" ? r.target : null, text: t(r.text) })),
     intel,
   };
 }
@@ -170,7 +209,11 @@ export interface DocumentView {
   // The clue part of text; gets the marker swipe.
   clue: string | null;
   rows: string[][];
+  // Row index that gets the marker (the one row that matters in a log).
+  mark: number | null;
   foot: string | null;
+  // Tally's own note beside the printed paper, so commentary never reads as printed text.
+  aside: { text: string; clue: string | null } | null;
   // The second note when read again (noteOnRead).
   later: { text: string; clue: string | null } | null;
   intel: { ref: string; text: string } | null;
@@ -193,7 +236,11 @@ export function storyDocument(o: { docs: unknown; story: StoryLevel; mission?: u
   const text = d && d.text ? t(d.text) : noteRef ?? (item ? t(item.note) : prop ? t(prop.text) : objective?.reveal ? t(objective.reveal) : (o.story.itemNotes[o.id] ?? o.text ?? ""));
   if (!text && !d) return null;
   const laterText = d && d.later ? t(d.later) : item?.noteOnRead ? t(item.noteOnRead) : "";
-  const intelLine = o.story.intel.find((n) => n.source === "field" && (n.item === o.id || (d !== null && (n.id === d.intel || n.item === d.note))));
+  const intelLine = d && typeof d.intel === "string"
+    ? o.story.intel.find((n) => n.id === d.intel)
+    : o.story.intel.find((n) => n.source === "field" && (n.item === o.id || (d !== null && n.item === d.note)));
+  const asideKey = d && typeof d.aside === "string" ? d.aside : null;
+  const asideText = asideKey ? (o.story.itemNotes[asideKey] ?? t(asideKey)) : "";
   return {
     id: o.id,
     kind: (str(d?.kind, prop ? str(prop.kind, "paper") : "paper") as DocumentKind),
@@ -202,6 +249,8 @@ export function storyDocument(o: { docs: unknown; story: StoryLevel; mission?: u
     text,
     clue: typeof d?.clue === "string" ? t(d.clue) : null,
     rows: arr(d?.rows).map((r) => arr(r).map((c) => t(c))),
+    mark: num(d?.mark),
+    aside: asideText ? { text: asideText, clue: typeof d?.asideClue === "string" ? t(d.asideClue) : null } : null,
     foot: typeof d?.foot === "string" ? t(d.foot) : null,
     later: laterText ? { text: laterText, clue: typeof d?.laterClue === "string" ? t(d.laterClue) : null } : null,
     intel: intelLine ? { ref: o.story.ref, text: intelLine.text } : null,
@@ -234,19 +283,38 @@ export interface ChatterQuery {
   // Game AI states are mapped onto calm / suspicious / alert.
   state: string;
   location?: string;
+  // Zone label for {room} in a line; a generator suffix like "(2)" is dropped.
+  room?: string;
   event?: string;
+}
+
+export interface ExchangeLine {
+  characterId: string;
+  speaker: string;
+  text: string;
+}
+
+export interface Exchange {
+  id: string;
+  lines: ExchangeLine[];
 }
 
 export interface StoryChatter {
   nameOf(levelId: string, npc: string): string | null;
   characterOf(levelId: string, npc: string): string | null;
   line(q: ChatterQuery): ChatterLine | null;
+  // Character ids this NPC has overheard exchanges with.
+  partners(levelId: string, npc: string): string[];
+  // The next unused exchange between two NPCs (map names or character ids), cycling once all are used.
+  exchange(levelId: string, a: string, b: string): Exchange | null;
 }
 
 const STATE_ALIAS: Record<string, GuardState> = {
   calm: "calm", idle: "calm", patrol: "calm", working: "calm",
   curious: "suspicious", suspicious: "suspicious", investigate: "suspicious", investigating: "suspicious", searching: "suspicious", search: "suspicious",
   alert: "alert", alarmed: "alert", hunting: "alert", hunt: "alert", chase: "alert", combat: "alert",
+  // Detain is the catch itself: never a calm line.
+  detain: "alert",
 };
 
 export function guardState(s: string): GuardState {
@@ -288,7 +356,8 @@ export function storyChatter(o: { levels: StoryLevel[]; characters: unknown[]; p
     const role = str(c?.role, "guard");
     const speaker = c ? str(c.name) : role === "civilian" ? "Civilian" : "Guard";
     const others = Object.values(levels.get(q.levelId)?.cast ?? {}).filter((x) => x !== id).map((x) => str(chars.get(x)?.name)).filter(Boolean);
-    const fill = (text: string) => text.replace(/\{other\}/g, others[0] ?? "Hey");
+    const room = (q.room ?? "room").replace(/\s*\(\d+\)$/, "").toLowerCase();
+    const fill = (text: string) => text.replace(/\{other\}/g, others[0] ?? "Hey").replace(/\{room\}/g, room);
     const voice = c && isObj(c.voice) ? arr(c.voice[state]).filter((x): x is string => typeof x === "string") : [];
     const own = voice.map((text, i) => ({ id: `${id}.${state}.${i}`, text, weight: 1, personal: true }));
     const poolIds = [...new Set([...(c ? arr(c.chatterPools) : []), ...(o.levelPools?.[q.levelId] ?? [])].filter((x): x is string => typeof x === "string"))];
@@ -323,7 +392,74 @@ export function storyChatter(o: { levels: StoryLevel[]; characters: unknown[]; p
     return { speaker, characterId: id, text: fill(chosen.text), lineId: chosen.id, personal: chosen.personal };
   };
 
-  return { nameOf, characterOf, line };
+  const exchanges = o.pools.filter(isObj).flatMap((p) =>
+    arr(p.exchanges).filter(isObj).map((x) => ({
+      id: `${str(p.id)}.${str(x.id)}`,
+      between: arr(x.between).map((c) => str(c)),
+      lines: arr(x.lines).filter(isObj).map((l) => ({ by: str(l.by), text: str(l.text) })),
+    })),
+  );
+  const usedEx = new Set<string>();
+  const pairOf = (levelId: string, a: string, b: string) => [characterOf(levelId, a), characterOf(levelId, b)];
+  const partners = (levelId: string, npc: string): string[] => {
+    const id = characterOf(levelId, npc);
+    return id ? [...new Set(exchanges.filter((x) => x.between.includes(id)).flatMap((x) => x.between.filter((c) => c !== id)))] : [];
+  };
+  const exchange = (levelId: string, a: string, b: string): Exchange | null => {
+    const [ca, cb] = pairOf(levelId, a, b);
+    if (!ca || !cb || ca === cb) return null;
+    const fits = exchanges.filter((x) => x.between.includes(ca) && x.between.includes(cb));
+    if (!fits.length) return null;
+    let fresh = fits.filter((x) => !usedEx.has(x.id));
+    if (!fresh.length) {
+      for (const x of fits) usedEx.delete(x.id);
+      fresh = fits;
+    }
+    const x = fresh[Math.floor(rnd() * fresh.length)]!;
+    usedEx.add(x.id);
+    return { id: x.id, lines: x.lines.map((l) => ({ characterId: l.by, speaker: str(chars.get(l.by)?.name, l.by), text: l.text })) };
+  };
+
+  return { nameOf, characterOf, line, partners, exchange };
+}
+
+/*
+ * When calm chatter is due. The first line comes 8-12 s after someone is in earshot, then one every 15-25 s while
+ * anyone stays in earshot; 5 s out of earshot re-arms the short first wait. Pure and seeded, so tests can count lines.
+ */
+export interface ChatterClock {
+  step(tick: number, inRange: boolean): boolean;
+  reset(): void;
+}
+
+export function chatterClock(o: { tickRate: number; seed?: number; firstS?: [number, number]; gapS?: [number, number] }): ChatterClock {
+  const [f0, f1] = o.firstS ?? [8, 12];
+  const [g0, g1] = o.gapS ?? [15, 25];
+  let seed = (o.seed ?? 1) >>> 0;
+  const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32);
+  const ticks = (a: number, b: number) => Math.round((a + rnd() * (b - a)) * o.tickRate);
+  let due: number | null = null;
+  let lastIn = -Infinity;
+  return {
+    step(tick, inRange) {
+      if (!inRange) {
+        // A patrol that steps behind a corner for a moment keeps its place in the queue.
+        if (tick - lastIn > 5 * o.tickRate) due = null;
+        return false;
+      }
+      lastIn = tick;
+      if (due === null) {
+        due = tick + ticks(f0, f1);
+        return false;
+      }
+      if (tick < due) return false;
+      due = tick + ticks(g0, g1);
+      return true;
+    },
+    reset() {
+      due = null;
+    },
+  };
 }
 
 // ---------- caught ----------
@@ -340,6 +476,8 @@ export interface CaughtInput {
   // How long the catcher had sight before the grab.
   seconds?: number | null;
   canRewind: boolean;
+  // The catcher's own alert line ("Kestle: I see you."), quoted above the tip.
+  quote?: string | null;
 }
 
 const TIPS: Record<CaughtCause, string> = {
@@ -351,7 +489,14 @@ const TIPS: Record<CaughtCause, string> = {
   body: "A found body puts the floor on alert. Hide bodies in the dark or in a cabinet.",
 };
 
-export function caughtView(c: CaughtInput): { line: string; tip: string } {
+// "Seen" depends on the light where it happened, so the tip follows the room rather than repeating one line.
+const SEEN_BY_LIGHT: Record<"lit" | "dim" | "dark", string> = {
+  lit: TIPS.seen,
+  dim: "Dim light hides you only at a distance. Crouch, and keep two tiles clear of a guard.",
+  dark: "Dark hides you, not your outline up close. Wait for the back to turn before you pass.",
+};
+
+export function caughtView(c: CaughtInput): { line: string; tip: string; quote: string | null } {
   const who = c.catcher || "A guard";
   const where = c.room ? ` in the ${c.light && c.light !== "dim" ? `${c.light} ` : ""}${c.room.toLowerCase()}` : "";
   const secs = c.seconds != null && c.seconds > 0 ? ` (${c.seconds.toFixed(1)} s)` : "";
@@ -362,7 +507,8 @@ export function caughtView(c: CaughtInput): { line: string; tip: string } {
     : c.cause === "camera" ? `A camera caught you${where}, and ${c.catcher ?? "a guard"} came running.`
     : c.cause === "body" ? `${who} found a body and searched until finding you${where}.`
     : `The alarm brought ${c.catcher ?? "the guards"} to you${where}.`;
-  return { line, tip: TIPS[c.cause] };
+  const tip = c.cause === "seen" && c.light ? SEEN_BY_LIGHT[c.light] : TIPS[c.cause];
+  return { line, tip, quote: c.quote ?? null };
 }
 
 // ---------- debrief ----------
@@ -385,6 +531,19 @@ export interface DebriefInput {
   tickRate?: number;
   // Default true: the shell records stars and time in the save before it shows the card.
   record?: boolean;
+  // A civilian raised the alarm or ran for help.
+  witness?: boolean;
+  // The director's line for this run (already checked), else the level's authored remark is used.
+  remark?: string | null;
+}
+
+export function debriefFacts(d: Pick<DebriefInput, "result" | "rewinds" | "witness">, style: StyleVariant): Set<DebriefFact> {
+  const f = new Set<DebriefFact>();
+  if (style === "lethal") f.add("lethal");
+  if (d.witness) f.add("witness");
+  if (d.result.stats.spots > 0) f.add("spotted");
+  if ((d.rewinds ?? 0) > 0) f.add("rewound");
+  return f;
 }
 
 export interface DebriefView {
@@ -403,6 +562,8 @@ export interface DebriefView {
   styleLine: string;
   tally: string | null;
   debrief: string[];
+  // Lantern's one-line remark on this run, in the margin.
+  remark: string | null;
   timeS: number;
   spots: number;
   rewinds: number | null;
@@ -425,6 +586,8 @@ export function debriefView(d: DebriefInput): DebriefView {
   const paid = (feeEarned ? s.fee : 0) + lines.reduce((a, l) => a + (l.earned ? l.amount : 0), 0);
   const kills = d.result.stats.kills ?? 0;
   const style: StyleVariant = d.result.receipt?.variant ?? (kills > 0 ? "lethal" : d.result.stats.spots === 0 ? "ghost" : "nonLethal");
+  const facts = debriefFacts(d, style);
+  const fact = DEBRIEF_ORDER.find((k) => facts.has(k) && (s.debriefBy[k]?.length ?? 0) > 0);
   const tally = s.tally && s.remitted !== null
     ? s.tally.replace("{remitted}", money(s.remitted, false)).replace("{paid}", money(paid, false))
     : null;
@@ -446,9 +609,26 @@ export function debriefView(d: DebriefInput): DebriefView {
     style,
     styleLine: s.receipt[style],
     tally,
-    debrief: s.debrief,
+    debrief: fact ? s.debriefBy[fact]! : s.debrief,
+    remark: d.remark ?? s.remark,
     timeS: d.result.stats.ticks / (d.tickRate ?? 20),
     spots: d.result.stats.spots,
     rewinds: d.rewinds === undefined ? 0 : d.rewinds,
+  };
+}
+
+// ---------- Lantern on the radio ----------
+
+// Each authored trigger speaks once per run; the host decides when a trigger holds and keeps it quiet during a chase.
+export function storyRadio(story: StoryLevel): { line(on: RadioTrigger, target?: string): string | null; targets(): string[] } {
+  const said = new Set<RadioLine>();
+  return {
+    line(on, target) {
+      const r = story.radio.find((x) => x.on === on && !said.has(x) && (on !== "near" || x.target === target));
+      if (!r) return null;
+      said.add(r);
+      return r.text;
+    },
+    targets: () => story.radio.filter((x) => x.on === "near" && x.target).map((x) => x.target!),
   };
 }

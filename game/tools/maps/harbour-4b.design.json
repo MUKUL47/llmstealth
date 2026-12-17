@@ -28,7 +28,7 @@
     "guard-patrol": "peek first, follow behind, storage pocket while he passes, dark office while he turns",
     "civ-break": "not on this route"
    },
-   "slack": "each wait wins at least \u00b110 ticks (0.5 s): peek wait 50-80, storage 130-170, office 160-200",
+   "slack": "each wait wins at least ±10 ticks (0.5 s): peek wait 50-80, storage 130-170, office 160-200",
    "script": [
     {
      "go": [
@@ -114,7 +114,7 @@
      "verb": "peek"
     },
     {
-     "wait": 60,
+     "wait": 100,
      "mode": "crouch"
     },
     {
@@ -146,7 +146,7 @@
      ]
     },
     {
-     "wait": 150,
+     "wait": 75,
      "mode": "crouch"
     },
     {
@@ -227,7 +227,7 @@
      ]
     },
     {
-     "wait": 180,
+     "wait": 130,
      "mode": "crouch"
     },
     {
@@ -254,7 +254,7 @@
     },
     {
      "go": [
-      21.5,
+      19.2,
       12.5
      ]
     },
@@ -282,11 +282,83 @@
     {
      "go": [
       1.5,
-      6.5
+      7.5
      ]
     },
     {
+     "go": [
+      2.5,
+      8.5
+     ],
+     "mode": "crouch"
+    },
+    {
+     "go": [
+      3.5,
+      8.5
+     ],
+     "mode": "crouch"
+    },
+    {
+     "use": "door-open-plan-w",
+     "verb": "peek"
+    },
+    {
+     "wait": 120,
+     "mode": "crouch"
+    },
+    {
+     "use": "door-open-plan-w",
+     "verb": "open"
+    },
+    {
+     "go": [
+      3.5,
+      9.5
+     ],
+     "mode": "sneak"
+    },
+    {
+     "go": [
+      4.6,
+      9.5
+     ],
+     "mode": "sneak"
+    },
+    {
      "use": "switch-open-plan"
+    },
+    {
+     "go": [
+      3.5,
+      9.5
+     ],
+     "mode": "sneak"
+    },
+    {
+     "go": [
+      3.5,
+      8.5
+     ],
+     "mode": "sneak"
+    },
+    {
+     "use": "door-open-plan-w",
+     "verb": "close"
+    },
+    {
+     "go": [
+      2.5,
+      8.5
+     ],
+     "mode": "sneak"
+    },
+    {
+     "go": [
+      1.5,
+      7.5
+     ],
+     "mode": "sneak"
     },
     {
      "go": [
@@ -382,7 +454,20 @@
      ]
     },
     {
-     "wait": 180,
+     "use": "door-manager",
+     "verb": "peek"
+    },
+    {
+     "until": {
+      "npc": "guard-patrol",
+      "in": [
+       2,
+       9,
+       7,
+       10
+      ]
+     },
+     "max": 800,
      "mode": "crouch"
     },
     {
@@ -409,7 +494,7 @@
     },
     {
      "go": [
-      21.5,
+      19.2,
       12.5
      ]
     },

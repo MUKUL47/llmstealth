@@ -95,8 +95,8 @@ describe("C04.L4 detection drawing", () => {
     expect(JSON.stringify(record(detect))).toBe(JSON.stringify(record(detect)));
   });
 
-  // Cones are radial-gradient polygon fills straight on the frame: one gradient per active observer.
-  const cones = (c: Call[]) => c.filter((x) => x.op === "createRadialGradient").length;
+  // Each cone is drawn on a scratch canvas and cut by one conic-gradient angular mask: one per active observer.
+  const cones = (c: Call[]) => c.filter((x) => x.op === "createConicGradient").length;
 
   it("draws no cone, arc or HUD without detection state", () => {
     const calls = record();

@@ -1,6 +1,6 @@
-import { allLevels } from "../catalog.js";
+import { storyLevels } from "../catalog.js";
 import { h, icon } from "../dom.js";
-import { bindingCells } from "../glyphs.js";
+import { bindingCells, controlCells } from "../glyphs.js";
 import { DETECT_PALETTES } from "../palette.js";
 import { DIFFICULTIES, defaultSave, defaultSettings, exportSave, importSave, SaveError, starCount, TEXT_SCALES, UI_SCALES, type Settings } from "../save.js";
 import type { Ctx } from "../types.js";
@@ -20,7 +20,7 @@ let currentTab: TabId = "game";
 
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 
-const DIFFICULTY_TEXT = {
+export const DIFFICULTY_TEXT = {
   easy: { label: "Easy", sub: "Slower spotting. Rewind 10 s when caught, stars kept" },
   normal: { label: "Normal", sub: "Rewind 10 s when caught; a rewind costs the ghost star" },
   hard: { label: "Hard", sub: "Faster spotting. No rewind: caught means restart" },
@@ -49,32 +49,44 @@ function audioTab(ctx: Ctx, set: (fn: (s: Settings) => Settings) => void): HTMLE
     vol("music", "Music", "Score and stingers"),
     vol("sfx", "Sound effects", "Steps, doors, guards, gadgets"),
     toggle({ label: "Mute all", sub: "Silences the game, keeps the levels above", key: "a-mute", value: a.muted, onChange: (v) => set((s) => ({ ...s, audio: { ...s.audio, muted: v } })) }),
+    toggle({ label: "Headphones (3D sound)", sub: "Hear above, below and behind; for headphones only", key: "a-phones", value: a.headphones, onChange: (v) => set((s) => ({ ...s, audio: { ...s.audio, headphones: v } })) }),
   ];
 }
 
-function controlsTab(ctx: Ctx): HTMLElement[] {
-  if (!ctx.bindings) return [h("p", { class: "note" }, icon("info"), "Bindings appear here once the game passes them in.")];
-  const b = ctx.bindings;
-  const rows = ctx.actions
-    .map((a) => ({ a, c: bindingCells(b, a.id) }))
+// Shared with the pause card, so both tables are the same one.
+export function controlsTable(ctx: Ctx): HTMLElement | null {
+  const rowsOf = (): { label: string; c: { keys: HTMLElement[]; pad: HTMLElement[] } }[] => {
+    if (ctx.controls) return ctx.controls.map((r) => ({ label: r.label, c: controlCells(r) }));
+    const b = ctx.bindings;
+    return b ? ctx.actions.map((a) => ({ label: a.label, c: bindingCells(b, a.id) })) : [];
+  };
+  const list = rowsOf();
+  if (list.length === 0) return null;
+  const rows = list
     .filter(({ c }) => c.keys.length + c.pad.length > 0)
-    .map(({ a, c }) =>
+    .map(({ label, c }) =>
       h(
         "tr",
         {},
-        h("td", {}, a.label),
+        h("td", {}, label),
         h("td", {}, h("span", {}, c.keys.length ? c.keys : "—")),
         h("td", {}, h("span", {}, c.pad.length ? c.pad : "—")),
       ),
     );
+  // Focusable wrapper so keyboard and pad users can reach (and scroll) the table.
+  return h(
+    "div",
+    { "data-focusable": true, tabindex: "0", "data-key": "c-table", "aria-label": "Current controls", style: "border-radius:10px" },
+    h("table", { class: "binds" }, h("thead", {}, h("tr", {}, h("th", {}, "Action"), h("th", {}, "Keyboard"), h("th", {}, "Gamepad"))), h("tbody", {}, rows)),
+  );
+}
+
+function controlsTab(ctx: Ctx): HTMLElement[] {
+  const table = controlsTable(ctx);
+  if (!table) return [h("p", { class: "note" }, icon("info"), "Bindings appear here once the game passes them in.")];
   return [
-    // Focusable wrapper so keyboard and pad users can reach (and scroll) the table.
-    h(
-      "div",
-      { "data-focusable": true, tabindex: "0", "data-key": "c-table", "aria-label": "Current controls", style: "border-radius:10px" },
-      h("table", { class: "binds" }, h("thead", {}, h("tr", {}, h("th", {}, "Action"), h("th", {}, "Keyboard"), h("th", {}, "Gamepad"))), h("tbody", {}, rows)),
-    ),
-    h("p", { class: "note" }, icon("info"), "Rebinding comes in a later update. Crouch and run can switch to toggle under Accessibility."),
+    table,
+    h("p", { class: "note" }, icon("info"), "Rebinding comes in a later update. Crouch, run and sneak can switch to toggle under Accessibility."),
   ];
 }
 
@@ -95,7 +107,8 @@ function accessTab(ctx: Ctx, set: (fn: (s: Settings) => Settings) => void): HTML
   return [
     h("div", { class: "group-title" }, "Reading"),
     choice({ label: "Text size", sub: "Menus and HUD text", key: "x-text", value: x.textScale, options: TEXT_SCALES.map((v) => ({ value: v as number, label: v === 1 ? "Normal" : v < 1.2 ? "Large" : "Largest" })), onChange: (v) => upd({ textScale: v }) }),
-    toggle({ label: "Subtitles for barks", sub: "Guard lines and radio chatter as text", key: "x-subs", value: x.subtitles, onChange: (v) => upd({ subtitles: v }) }),
+    toggle({ label: "Sound captions", sub: "Doors, a coin landing, the alarm: as text with a direction", key: "x-sndcap", value: x.soundCaptions, onChange: (v) => upd({ soundCaptions: v }) }),
+    toggle({ label: "Bark subtitles", sub: "Guard lines and radio chatter in the caption line too", key: "x-subs", value: x.subtitles, onChange: (v) => upd({ subtitles: v }) }),
     toggle({ label: "High-contrast HUD", sub: "Solid panels and brighter outlines in play", key: "x-hc", value: x.highContrastHud, onChange: (v) => upd({ highContrastHud: v }) }),
     choice({
       label: "Detection colours",
@@ -109,10 +122,18 @@ function accessTab(ctx: Ctx, set: (fn: (s: Settings) => Settings) => void): HTML
       ],
       onChange: (v) => upd({ detectPalette: v }),
     }),
+    toggle({
+      label: "Show all guards",
+      sub: ctx.save.settings.game.difficulty === "easy" ? "Always on in Easy. Every guard through walls" : "See every guard through walls",
+      key: "x-showall",
+      value: x.showAllGuards,
+      onChange: (v) => upd({ showAllGuards: v }),
+    }),
     h("div", { class: "group-title" }, "Motion and input"),
     toggle({ label: "Reduced motion", sub: "No sweeps, pulses or screen shake", key: "x-motion", value: x.reducedMotion, onChange: (v) => upd({ reducedMotion: v }) }),
     choice({ label: "Crouch", sub: "Hold the button, or press once to switch", key: "x-crouch", value: x.crouchMode, options: holdOpts, onChange: (v) => upd({ crouchMode: v }) }),
     choice({ label: "Run", sub: "Hold the button, or press once to switch", key: "x-run", value: x.runMode, options: holdOpts, onChange: (v) => upd({ runMode: v }) }),
+    choice({ label: "Sneak", sub: "Hold the key, or press once to switch", key: "x-sneak", value: x.sneakMode, options: holdOpts, onChange: (v) => upd({ sneakMode: v }) }),
   ];
 }
 
@@ -135,7 +156,7 @@ function download(name: string, text: string) {
 
 function dataTab(ctx: Ctx): HTMLElement[] {
   const s = ctx.save;
-  const levels = allLevels(ctx.catalog);
+  const levels = storyLevels(ctx.catalog);
   const cleared = levels.filter((l) => s.progress[l.id]?.cleared).length;
   const earned = levels.reduce((a, l) => a + starCount(s.progress[l.id]), 0);
   const file = h("input", { type: "file", accept: "application/json,.json", hidden: true, "aria-hidden": "true" });

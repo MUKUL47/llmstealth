@@ -24,11 +24,11 @@ export const NPC_EVENTS: EventDecl[] = [
 
 export const NPC_PLUGINS: Record<string, PluginEvents> = {
   "npc.guards": {
-    emits: ["state", "caught", "door_request", "npc_use", "body_found", "radio_call", "report", "camera_call", "alarm_raised", "noise"],
+    emits: ["state", "caught", "door_request", "npc_use", "body_found", "radio_call", "report", "camera_call", "alarm_raised", "noise", "guard_missing", "door_noticed"],
     listens: [
       "sight", "notice", "spot", "lost_sight", "lost_track", "hide_seen", "witness", "takedown",
       "door_opened", "door_closed", "lights_switched", "power_cut", "power_restored", "noise", "report",
-      "feed_looped", "feed_restored", "alarm_level", "lockdown_started", "alarm_raised", "stimulus", "heard",
+      "feed_looped", "feed_restored", "alarm_level", "lockdown_started", "alarm_raised", "stimulus", "heard", "item_picked",
     ],
   },
 };

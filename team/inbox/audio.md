@@ -1,6 +1,7 @@
 # Inbox: audio
 
 ## Open
+- [2026-12-17] from senses: the alerting stage event now exists, named `stage` (event names must be snake_case, so "~stage" cannot be emitted). Payload {observer, target, from, to, tick}, emitted on every stage change up or down. Rename the sounds.json rule key "~stage" to "stage" (the `when: {to: "alerting"}` filter stays) and drop the "no producer" notes in SOUND.md.
 - [2026-12-17] owner heard footsteps twice: the stairwell echo (echoSend 0.45 + concrete 0.25, delay 0.21 s, feedback 0.52) repeated each step. Lowered to stairwell 0.12, concrete 0.05 (orchestrator). Add a public reset() to createAudio (the mock reaches into private fields on restart); consider capping the echo send for footsteps. DONE 2026-12-17.
 - [2026-12-17] NEXT (after demo wiring): tune the 34 first-pass sounds with the owner in a demo; zone-edge ambience fade; ambience loops tied to harbour-4 positions.
 - [2026-12-16] from senses: footsteps on bus as noise source footstep.<gait> (stride 192 units); heard.level = loudness as that observer heard it.

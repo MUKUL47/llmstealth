@@ -48,6 +48,7 @@ Each prop and solid device names one material; it draws its body in the material
   - along the cone (u = distance / range): 0 at the observer, up to 1 at `fadeIn` 0.14, flat, then down from `fadeStart` 0.5 to 0 at the range;
   - across: 1 in the middle, down to 0 at the half angle over the last `edgeSoftDeg` 14 degrees. The cone never draws past the gameplay angle or range; the soft edge sits inside it, where detection is already slower (`angleEdge`).
 - Clipped like sight: walls, closed doors, open leaves and tall props for every observer. Ground observers (guards, captains, civilians) also get a soft shade behind low props: the cone keeps `lowShadow` 0.6 there (low props hide only a crouched player). Overhead observers (cameras, drones) ignore low props.
+- Engine (critic round 2 A14): cones draw after the light and before blocks, walls, doors and items, so a wall always sits on top of a cone. Each cone goes into one scratch canvas at `pxPerTile` 24 (radial gradient in the clip quads, a soft near core, a conic-gradient angular mask), then back with smoothing; no rim except on the alert cone.
 - Rendering in the mock: each cone into a `pxPerTile` 24 layer (radial gradient in the clip polygon, conic gradient as an angular alpha mask), the layer blurred `blurPx` 2 like the lightmap, so wall cuts are soft too. `light.coneInnerR` is no longer used.
 - Colours unchanged: guards `cone.guard`, cameras and drones `cone.camera`, any observer at full meter `cone.alert`.
 
@@ -87,7 +88,8 @@ Light is a game rule the player reads, not decoration. Tokens: `tokens.light`. P
   - mask (near-white `maskTint`), composited with multiply: it decides how dark a place is;
   - wash (the light's colour desaturated by `desat` 0.4 toward `desatTo`, scaled by `wash`), composited with screen: the only source of colour, and never the hue of a cone.
 - Dark areas (`light.dark`, owner 2026-12-16: "the diagonal lines in closed dark areas: not a fan"). A third map holds gameplay light / `bands.dark` as alpha (same lights, polygons and falloff as `lightAt`, mood lights excluded, sampled not stop-clamped), blurred by the style's `softPx` (lightmap pixels): that blur is the soft edge. The style is filled over the map and cut out by this map, so it shows only where light < `bands.dark` and fades in just below that edge. `light.dark.style` picks one of `light.dark.styles`:
-  - `fog` (default): `dark.fog` cool navy at `alpha` 0.5, `softPx` 9. Chosen because the hidden zone reads as its own place (cool, the `state.hidden` family) while props stay readable enough to plan a route; the warm light pools and the cool dark make the rule legible without any pattern.
+  - `night` (default since critic round 2, owner Q2: dark about half as bright as lit): `dark.night` near-black at `alpha` 0.4, `softPx` 9, over `ambient` [186,192,214]. The validator requires lit/dark luma >= `litRatioMin` 2 for every room tint.
+  - `fog` (default until round 2): `dark.fog` cool navy at `alpha` 0.5, `softPx` 9. Chosen because the hidden zone reads as its own place (cool, the `state.hidden` family) while props stay readable enough to plan a route; the warm light pools and the cool dark make the rule legible without any pattern.
   - `shade`: `dark.shade` near-black at 0.45, `softPx` 7. Plain deep darkness; props sink to silhouettes.
   - `grain`: desaturate by `desat` 0.7 (saturation blend), `dark.shade` at 0.38, then a fine `dark.grain` dot (one jittered 1 px dot per `spacing` 0.125 tile, `dotAlpha` 0.22).
   - `hatch`: the old diagonal `hair` lines in `dark.hatch`; kept only as an option (cheap), never a default.
@@ -284,9 +286,21 @@ T throw a coin, B a bottle (the mouse aims, else the facing), J starts or stops 
 - V1: empty pips (`hud.pips.off`, `hud.lightMeter.off`) are `hud.pipOff` #6b778c, 4.0:1 on the panel (validator: 3:1 for non-text marks).
 - V11: noise rings start at 0.45 alpha (was 0.3).
 - Simulation: `tools/cvd.js` (Machado 2009, severity 1, linear RGB; CIE76). Screenshots are converted with the same matrices: `feel/shots/*-protan.png`, `-deutan.png`, `-tritan.png`.
-- Known limits: under deuteranopia the player green and the guard red both turn olive (delta E 19), and under tritanopia the player is close to the exit and switch tones; shape carries them (player arrow, guard square, items small and badged). The room label stencils stay quiet on purpose (owner 2026-12-17); V12 is not changed.
+- Round 2 (A15): cbSafe also moves the roles: player `role.player` #cc79a7 (reddish purple), guard `role.guard` #d55e00. Player vs guard and player vs both cones keep delta E >= `palettes.roleMinDE` 30 under every dichromacy (validator and a render test). Blue failed: too close to the interactable tones.
+- Known limits (default palette): under deuteranopia the player green and the guard red both turn olive (delta E 19), and under tritanopia the player is close to the exit and switch tones; shape carries them (player arrow, guard square, items small and badged). The room label stencils stay quiet on purpose (owner 2026-12-17); V12 is not changed.
 
 ## Render requests (2026-12-17)
 - Camera lean and idle zoom (`camera`): `leanTiles` 2 (the most the view leans toward the cursor), `leanShare` 0.35 (of the half-screen the player may drift from centre), `idleZoom` 0.9 (zoom factor after standing still), `idleS` 1.5 s (still time before it starts). Validator: lean 0..3, share 0..0.5, idleZoom 0.75..1, idleS 0.5..5.
 - Void (`structure.void`): the mass outside shaped rooms is `void` #07090d with a `wall.band.edge` rim of 0.02 where it meets floor. Validator: within 1.3:1 of the floor (mass, not a feature).
 - Peek (`peek`): `radius` 3 tiles around the peeked door, `tint` `peek.tint` #9fc3e6 at `tintAlpha` 0.12 over the revealed area, `boost` 0.35 light added inside it (never full bright), `s` 2 s. Validator: radius 1..6, tintAlpha <= 0.25, boost 0..0.6.
+
+## Critic round 2 (2026-12-17)
+- Figures (owner Q1): player, guard and civilian are top-down people, facing +x: shoulders capsule, head (`part: "head"` prims turn with the look direction, the body with movement), arms swing from the shoulders in render. Guard: square shoulders, radio, peaked cap. Civilian: bag strap. The ring tokens are gone.
+- Player states: `hidden` (in the dark: `role.player.hidden` grey-green, thin line, no glow), `hiddenCrouch` (outline only), `crouch`, normal. Lit vs hidden reads by fill and glow, not only the HUD.
+- Camera (owner Q3): zoom = screen height / `camera.tilesTall` 12, never below `minTilePx` 40; the same view at 720p and 1080p. Panels push the camera only when the player would be under one. Holding Tab eases out to the whole level and back (reduced motion: snaps).
+- Light: the mask and each pool are blurred once and cached; flicker only changes draw alpha. A switched-off lamp shrinks its pool over `light.off.s` 0.2 s and leaves tick marks. Doors leak a strip of light into the dark side. A few dust motes drift in lamp pools; EXIT signs breathe (both off with reduced motion).
+- Beats (`fx`): spotted vignette and shake (no shake with reduced motion), takedown lunge then squash then a lying figure with a ko/dead head, a draining wake ring on a knocked-out body, drag rope with grips, coin arc with a ground shadow and a landing puff, pickup pop, unlock flash.
+- Structure: void and blocks are `mass` with a 45 degree `mass.hatch`; glass is a solid pale band with a hair centre line and two glints; trim never draws on the void side; tall props get a darker south face (`props3d`); contact shadows drop 0.05 tile.
+- Stairs and exits: dark body, `exit.tread` treads lighter toward the top, an exit-green arrow.
+- Floors: office/lounge/lobby rug and server cold-aisle stripe (`floors.accent`), baked into the floor texture. Room labels: stencil alpha 0.7; the room holding the current objective is redrawn above the light; "(...)" editor notes are stripped.
+- Detection: a dotted eye line from each observer past curious that sees the player. Sound rings start at the figure's edge and follow the audio's `reachRadii` (cut by walls) with a faint full-circle spill.

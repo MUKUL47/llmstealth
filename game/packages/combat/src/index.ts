@@ -1,7 +1,7 @@
 import type { ComponentType, EntityId, Plugin, TickContext, World } from "@llmstealth/core";
 import { Health, Mover, Solid, Transform, occupancyOf } from "@llmstealth/gameplay-base";
 import type { ActionRegistry } from "@llmstealth/actions";
-import { COMBAT_ACTIONS, behindOf, dragAction, dropAction, shootAction, stowTarget, takedownAction } from "./actions.js";
+import { COMBAT_ACTIONS, dragAction, dropAction, findTakedown, shootAction, stowTarget, takedownAction, takedownTicks } from "./actions.js";
 import { dropCarried } from "./body.js";
 import { checkCombatConfig, mergeCombatConfig, type CombatConfig, type CombatOverride, type NoiseSpec } from "./config.js";
 import { isDown, isStowed, nearestCharacter } from "./geometry.js";
@@ -68,6 +68,8 @@ export interface CombatOption {
   target: EntityId;
   // Ticks the use key must be held.
   hold: number;
+  // A take-down from a hiding spot or a doorway: the prompt names it so the player knows facing does not matter.
+  ambush?: boolean;
 }
 
 // What the use prompt can offer for combat right now, for the UI. Shoot is left out: it is aimed, not prompted.
@@ -78,11 +80,12 @@ export function combatOptions(world: World, actor: EntityId, c: CombatConfig): C
     out.push(box !== undefined ? { verb: "hide", target: box, hold: c.drag.hideTicks } : { verb: COMBAT_ACTIONS.drop, target: world.get(actor, Carrying)!.body, hold: c.drag.dropTicks });
     return out;
   }
-  const td = c.takedown;
-  const victim = nearestCharacter(world, actor, td.reach, td.facingCos, (e) => world.get(e, Health)?.state === "alive" && behindOf(world, actor, e, td.behindCos));
-  if (victim !== undefined) {
-    out.push({ verb: COMBAT_ACTIONS.subdue, target: victim, hold: td.subdue.holdTicks });
-    out.push({ verb: COMBAT_ACTIONS.kill, target: victim, hold: td.kill.holdTicks });
+  const td = findTakedown(world, actor, c);
+  if (td !== undefined) {
+    const ambush = td.mode !== "behind";
+    const extra = ambush ? { ambush } : {};
+    out.push({ verb: COMBAT_ACTIONS.subdue, target: td.target, hold: takedownTicks("subdue", ambush, c), ...extra });
+    out.push({ verb: COMBAT_ACTIONS.kill, target: td.target, hold: takedownTicks("kill", ambush, c), ...extra });
   }
   const body = nearestCharacter(world, actor, c.drag.reach, c.drag.facingCos, (e) => isDown(world, e) && !isStowed(world, e));
   if (body !== undefined) out.push({ verb: COMBAT_ACTIONS.drag, target: body, hold: c.drag.pickupTicks });
@@ -107,7 +110,7 @@ export function createCombatPlugin(registry: ActionRegistry, over?: CombatOverri
       requires: { "base.core": "^0.1.0", "base.actors": "^0.1.0", "base.objects": "^0.1.0", "base.solid": "^0.1.0", "base.mover": "^0.1.0", "base.actions": "^0.1.0" },
       provides: { components: [Carrying.id, Body.id, Grabbed.id], systems: ["combat.carry-speed", "combat.carry-follow", "combat.wake"], actions: Object.values(COMBAT_ACTIONS) },
       // The verbs run inside base.actions' system; the dev checker credits these to combat through provides.actions.
-      emits: ["body_dragged", "body_dropped", "body_hidden", "kill", "knocked_out", "noise", "shot", "takedown", "woke"],
+      emits: ["body_dragged", "body_dropped", "body_hidden", "kill", "knocked_out", "noise", "shot", "takedown", "unhid", "woke"],
     },
     install(ctx) {
       ctx.registerComponent(Carrying as ComponentType<unknown>);

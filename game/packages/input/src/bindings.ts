@@ -17,13 +17,15 @@ export const DEFAULT_BINDINGS: Bindings = {
     moveDown: ["KeyS", "ArrowDown"],
     moveLeft: ["KeyA", "ArrowLeft"],
     moveRight: ["KeyD", "ArrowRight"],
-    // Sneak (26 u/t, quiet) is a fast upright gait for closing on a walking guard; crouch is the slow, silent one.
-    sneak: ["AltLeft"],
+    // Sneak (30 u/t, quiet) is a fast upright gait for closing on a walking guard; crouch is the slow, silent one.
+    // V as well: Alt alone focuses the browser menu bar on Windows and Firefox, and Alt-drag moves windows on Linux.
+    sneak: ["AltLeft", "KeyV"],
     crouch: ["KeyC"],
     run: ["ShiftLeft", "ShiftRight"],
     interact: ["KeyE"],
     gadget: ["KeyF"],
-    takedown: ["Space"],
+    // The lethal take-down (hold); the non-lethal one is a hold on interact. Space is walk-to-cursor (CLIENT_BINDINGS).
+    takedown: ["KeyR"],
     pause: ["Escape", "KeyP"],
   },
   pad: {
@@ -89,4 +91,60 @@ export function glyphsFor(b: Bindings, action: ActionId, device: Device): string
   const g = ((b[device] as Partial<Record<ActionId, (string | number)[]>>)[action] ?? []).map((i) => glyphId(device, i));
   if (device === "pad" && action.startsWith("move")) g.unshift(b.stick.xAxis >= 2 ? "pad.stick.right" : "pad.stick.left");
   return g;
+}
+
+// Controls the page handles itself and never sends to the sim: menus, help, the camera and the rewind.
+export type ClientControl = "cancel" | "steer" | "overview" | "help" | "mute" | "restart" | "rewind";
+
+export const CLIENT_BINDINGS: Record<ClientControl, { keys: string[]; pad: number[]; mouse?: number[] }> = {
+  cancel: { keys: ["KeyQ"], pad: [1] },
+  steer: { keys: ["Space"], pad: [], mouse: [2] },
+  // View is "where to go" on a pad (critic round 2 U21); mute lives in the pause menu's settings there.
+  overview: { keys: ["Tab"], pad: [8] },
+  help: { keys: ["F1"], pad: [] },
+  mute: { keys: ["KeyM"], pad: [] },
+  // Critic round 2 G18: restart shared Pad 0 (use) and Pad 9 (pause), so mashing either on the end card replayed at
+  // once. The left trigger is bound to nothing in play.
+  restart: { keys: ["Enter"], pad: [6] },
+  rewind: { keys: ["Backspace"], pad: [4] },
+};
+
+// One row of the controls table. keys are KeyboardEvent codes or mouse.* glyph ids; pad holds glyph ids.
+export interface ControlRow {
+  id: string;
+  label: string;
+  keys: string[];
+  pad: string[];
+}
+
+const extraKeys: Partial<Record<string, string[]>> = { gadget: ["KeyG"] };
+
+// The single source for the Settings controls table, the pause card and the in-game keys strip, so they cannot drift.
+export function controlRows(b: Bindings = DEFAULT_BINDINGS, c: Record<ClientControl, { keys: string[]; pad: number[]; mouse?: number[] }> = CLIENT_BINDINGS): ControlRow[] {
+  const k = (a: ActionId) => [...(b.keys[a] ?? []), ...(extraKeys[a] ?? []), ...(b.mouse[a] ?? []).map((m) => glyphId("mouse", m))];
+  const p = (a: ActionId) => (b.pad[a] ?? []).map((i) => glyphId("pad", i));
+  const ck = (id: ClientControl) => [...c[id].keys, ...(c[id].mouse ?? []).map((m) => glyphId("mouse", m))];
+  const cp = (id: ClientControl) => c[id].pad.map((i) => glyphId("pad", i));
+  const stick = b.stick.xAxis >= 2 ? "pad.stick.right" : "pad.stick.left";
+  const aim = b.stick.xAxis >= 2 ? "pad.stick.left" : "pad.stick.right";
+  return [
+    { id: "move", label: "Move", keys: ["KeyW", "KeyA", "KeyS", "KeyD"], pad: [stick] },
+    { id: "aim", label: "Aim and face", keys: ["mouse.move"], pad: [aim] },
+    { id: "steer", label: "Walk to cursor", keys: ck("steer"), pad: [] },
+    { id: "crouch", label: "Crouch", keys: k("crouch"), pad: p("crouch") },
+    { id: "run", label: "Run", keys: k("run"), pad: p("run") },
+    // A half-tilted stick sneaks on a pad; there is no button for it.
+    { id: "sneak", label: "Sneak", keys: k("sneak"), pad: [`${stick}.half`] },
+    { id: "interact", label: "Use, open, take", keys: k("interact"), pad: p("interact") },
+    { id: "peek", label: "Peek through a door (hold)", keys: k("interact"), pad: p("interact") },
+    { id: "subdue", label: "Subdue from behind (hold)", keys: k("interact"), pad: p("interact") },
+    { id: "kill", label: "Kill from behind (hold)", keys: k("takedown"), pad: p("takedown") },
+    { id: "cancel", label: "Cancel", keys: ck("cancel"), pad: cp("cancel") },
+    { id: "throw", label: "Throw coin or can", keys: k("gadget"), pad: p("gadget") },
+    { id: "overview", label: "Where to go (hold)", keys: ck("overview"), pad: cp("overview") },
+    { id: "pause", label: "Pause", keys: k("pause"), pad: p("pause") },
+    { id: "rewind", label: "Rewind when caught", keys: ck("rewind"), pad: cp("rewind") },
+    { id: "help", label: "Show or hide the keys strip", keys: ck("help"), pad: [] },
+    { id: "mute", label: "Mute", keys: ck("mute"), pad: [] },
+  ];
 }

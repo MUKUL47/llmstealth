@@ -146,7 +146,7 @@ function def(id: string, r: Row): StimulusDef {
 }
 
 export const DEFAULT_DISTRACTIONS_CONFIG: DistractionsConfig = {
-  throw: { windupTicks: 6, landingInset: 32, pickupRange: 256 },
+  throw: { windupTicks: 6, landingInset: 32, pickupRange: 320 },
   stimuli: {
     coin_land: def("coin_land", { sense: "sound", soundRadius: 4 * T, loudness: 30, sightCue: "none", priority: 4, category: "distraction", approach: "touch", reset: { action: "pickup", ticks: 30 }, ttlTicks: 600, dedupeUnits: 2 * T, strike: 1, maxResponse: "investigate", attracts: GUARDS }),
     can_land: def("can_land", { sense: "sound", soundRadius: 5 * T, loudness: 40, sightCue: "none", priority: 4, category: "distraction", approach: "touch", reset: { action: "pickup", ticks: 30 }, ttlTicks: 600, dedupeUnits: 2 * T, strike: 1, maxResponse: "investigate", attracts: EVERYONE }),

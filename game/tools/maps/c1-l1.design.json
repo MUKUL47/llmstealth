@@ -46,8 +46,7 @@
         "params": {
           "item": "chip",
           "count": 3
-        },
-        "note": "count is not read by missions yet: the first chip completes it"
+        }
       }
     ]
   },
@@ -90,15 +89,15 @@
         "note-reception"
       ],
       "text": {
-        "note-reception": "Records card is with R. Bell. Desk by the printer, as always."
+        "note-reception": "Records card is with R. Penhale. Desk by the printer, as always."
       }
     }
   ],
   "notes": {
     "note-evac-plan": "Evacuation plan, floor 4: lift lobby stair (west), fire stair (east). Records has its own fire door.",
-    "note-reception": "Records card is with R. Bell. Desk by the printer, as always.",
+    "note-reception": "Records card is with R. Penhale. Desk by the printer, as always.",
     "note-rota": "Cleaning rota: floor 4 done by ten. Do not touch the records wing.",
-    "note-meeting": "Whiteboard: 'Q3 reconciliation - Bell to file, NOT on the share drive.'",
+    "note-meeting": "Whiteboard: 'Q3 reconciliation - Penhale to file, NOT on the share drive.'",
     "note-fire-door": "Fire door. Records side opens with a records card only."
   },
   "routes": [
@@ -147,6 +146,26 @@
         {
           "x": 24,
           "y": 15
+        }
+      ],
+      "plan": [
+        {
+          "to": "keycard-records"
+        },
+        {
+          "tile": [
+            15,
+            9
+          ],
+          "keys": [
+            "key.records"
+          ]
+        },
+        {
+          "to": "data-drive"
+        },
+        {
+          "to": "exit-fire"
         }
       ]
     },
@@ -235,6 +254,38 @@
         {
           "x": 24,
           "y": 15
+        }
+      ],
+      "plan": [
+        {
+          "to": "keycard-records"
+        },
+        {
+          "tile": [
+            22,
+            8
+          ]
+        },
+        {
+          "tile": [
+            25,
+            12
+          ],
+          "keys": [
+            "key.records"
+          ]
+        },
+        {
+          "tile": [
+            25,
+            13
+          ]
+        },
+        {
+          "to": "data-drive"
+        },
+        {
+          "to": "exit-fire"
         }
       ]
     },
@@ -331,8 +382,8 @@
     }
   ],
   "par": {
-    "seconds": 90,
-    "note": "story time star is 90 s; the scripted keycard run takes about 40 s"
+    "seconds": 40,
+    "note": "median ghost win 32.7 s x 1.2 (soak 2026-12-17)"
   },
   "purposeByAsset": {
     "player.spawn": [
@@ -441,7 +492,7 @@
       "route: corridor to the fire stair"
     ],
     "keycard-records": [
-      "key: R. Bell's card on the desk by the printer"
+      "key: R. Penhale's card on the desk by the printer"
     ],
     "printer-open": [
       "info: the landmark the reception note names ('desk by the printer'); a lure from c1-l2 on"
@@ -490,13 +541,19 @@
     ],
     "cleaner": [
       "teach: a slow cleaner whose cone shows how sight works; with no guard on the floor a report goes nowhere"
+    ],
+    "note-guard-memo": [
+      "info: security moved downstairs (the night after); explains the empty floor"
+    ],
+    "note-supply-door": [
+      "info, opportunity: the supply door sticks; hold use to force it without the card (engine need: force verb), Mags hears the scrape"
     ]
   },
   "engineNeeds": [
     "lockpick gadget: open a key-locked door without its key (issued here, route-clever depends on it)",
-    "steal objective with params.count (find-chips needs 3 chips)",
     "level loader that merges story levels/<id>.json with objective params (this file's mission.objectives)",
-    "pickup asset that looks like a chip/drive (document.basic stands in)"
+    "pickup asset that looks like a chip/drive (document.basic stands in)",
+    "stuck-door force verb: door-supply-records opens without key.records after a ~3 s hold, with a scrape noise (~5 tiles) the cleaner hears (note-supply-door opportunity)"
   ],
   "civilians": [
     {
@@ -505,5 +562,15 @@
       "route": "r-cleaner",
       "note": "pauses 4-5 s at each stop facing the desks, the manager glass and the meeting door; harmless: no guard to report to"
     }
-  ]
+  ],
+  "soak": {
+    "runs": 40,
+    "difficulty": "normal",
+    "ghost": "100.0%",
+    "normal": "100.0%",
+    "reckless": "100.0%",
+    "ghostMedianWinSeconds": 32.7,
+    "tool": "node tools/maps/c1-soak.mjs c1-l1 40 --write",
+    "date": "2026-12-17"
+  }
 }

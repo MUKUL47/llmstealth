@@ -86,15 +86,17 @@ function checkLook(t) {
   for (const c of Object.keys(t.colors)) if (c.startsWith('room.') && !(F.byRoom || {})[c.slice(5)]) e.push(`floors.byRoom has no entry for ${c}`);
   const fmax = F.maxAlpha || 0.09;
   // texture contrast stays far under props, cones and rings (F21: material, never competition); wear and trim have their own limits
-  for (const [k, f] of Object.entries(F)) if (f && typeof f === 'object' && !Array.isArray(f) && !['byRoom', 'wear', 'trim'].includes(k)) for (const [n, v] of Object.entries(f)) if (/Alpha$/.test(n)) [].concat(v).forEach(a => { in01(`floors.${k}.${n}`, a); if (a > fmax) e.push(`floors.${k}.${n} ${a} > floors.maxAlpha ${fmax}`); });
+  for (const [k, f] of Object.entries(F)) if (f && typeof f === 'object' && !Array.isArray(f) && !['byRoom', 'wear', 'trim', 'accent'].includes(k)) for (const [n, v] of Object.entries(f)) if (/Alpha$/.test(n)) [].concat(v).forEach(a => { in01(`floors.${k}.${n}`, a); if (a > fmax) e.push(`floors.${k}.${n} ${a} > floors.maxAlpha ${fmax}`); });
   const E = t.emissive || {}; col('emissive.ledOn', E.ledOn); col('emissive.ledOff', E.ledOff); if (E.exitSign) col('emissive.exitSign', E.exitSign.color);
   if (t.label) col('label.color', t.label.color);
   const H = (t.hud || {}).lightMeter; if (H) for (const k of ['on', 'off', 'text', 'textHidden', 'panel']) col('hud.lightMeter.' + k, H[k]);
   const N = (t.noise || {}).ring; if (N) { col('noise.ring.color', N.color); if (!(N.line in t.lines)) e.push('noise.ring.line not in lines'); }
-  const need = ['floor.texture', 'props.under', 'light.multiply', 'emissive', 'edges', 'doors', 'props.over', 'cones', 'characters'];
+  // Critic round 2 A14: cones lie on the floor under the walls, doors and items, so no cone paints over a wall band.
+  const need = ['floor.texture', 'props.under', 'light.multiply', 'emissive', 'cones', 'blocks', 'edges', 'doors', 'props.over', 'characters'];
   const ord = (t.draw || {}).order || [], at = need.map(k => ord.indexOf(k));
   if (at.includes(-1)) e.push(`draw.order must include ${need.join(', ')}`);
-  else if (at.some((v, i) => i && v < at[i - 1])) e.push('draw.order: lighting must come after floors and low props, and before walls, interactives, cones and characters');
+  else if (at.some((v, i) => i && v < at[i - 1])) e.push('draw.order: lighting after floors and low props; cones after the light and before the walls; then interactives and characters');
+  e.push(...checkLitRatio(t));
   e.push(...checkMaterials(t), ...checkDetect(t, col), ...checkCone(t), ...checkInteractive(t, col, in01), ...checkPolish(t, col, in01), ...checkShadow(t, col), ...checkClasses(t, col, in01), ...checkPlace(t, col, in01));
   const D = t.density;
   if (!(D && D.roomSide[0] < D.roomSide[1] && D.corridorWidth >= (sc.corridorMin || 1))) e.push('density needs roomSide [min,max] and corridorWidth >= scale.corridorMin');
@@ -373,6 +375,8 @@ function checkClasses(t, col, in01) {
       const v = CVD.dE(CVD.rgbOf(cols[fam[i].color]), CVD.rgbOf(cols[fam[j].color]));
       if (v < K.classMinDE) e.push(`classes ${fam[i].id} and ${fam[j].id}: delta E ${v.toFixed(1)} (normal vision), below ${K.classMinDE}`);
     }
+    // Critic round 2 A15: in the colour-blind set the roles split by hue under every dichromacy, not by a 6 px glyph.
+    if (pn === 'cbSafe') for (const [a, b] of [['role.player', 'role.guard'], ['role.player', 'cone.guard'], ['role.player', 'cone.alert']]) { const v = CVD.minDE(cols[a], cols[b]); if (v < (P.roleMinDE || 30)) e.push(`[cbSafe] ${a} vs ${b} delta E ${v.toFixed(1)} under some colour vision, below ${P.roleMinDE || 30}`); }
     // QA V5: the alert cone must not be a guard cone with a little more red
     const cv = CVD.minDE(cols['cone.guard'], cols['cone.alert']); if (pn === 'cbSafe' && cv < 30) e.push(`[cbSafe] cone.guard vs cone.alert delta E ${cv.toFixed(1)} under some colour vision, below 30`);
   }
@@ -400,5 +404,24 @@ function checkPlace(t, col, in01) {
   else { col('structure.void.fill', V.fill); col('structure.void.edge', V.edge); if (!(V.edgeWidth >= 0 && V.edgeWidth <= 0.05)) e.push('structure.void.edgeWidth must be 0..0.05'); if (CVD.contrast(t.colors[V.fill], t.colors.floor) > 1.3) e.push('structure.void.fill must stay darker than, and close to, the floor (it is mass, not a feature)'); }
   if (!Pk) e.push('peek is required (door peek look)');
   else { if (!(Pk.radius >= 1 && Pk.radius <= 6)) e.push('peek.radius must be 1..6 tiles'); col('peek.tint', Pk.tint); in01('peek.tintAlpha', Pk.tintAlpha); if (!(Pk.tintAlpha <= 0.25)) e.push('peek.tintAlpha must be <= 0.25'); if (!(Pk.boost >= 0 && Pk.boost <= 0.6)) e.push('peek.boost must be 0..0.6 (light added inside the peek, never full bright)'); if (!(Pk.s > 0 && Pk.s <= 4)) e.push('peek.s must be 0..4 s'); }
+  return e;
+}
+
+// Critic round 2 A1 (owner Q2): light is the core rule, so an unlit floor must read at most half as bright as a lit one.
+// Per room tint: dark = tint x ambient under the dark style's ink; lit = tint x (ambient + maskTint x bands.lit), the
+// weakest light that still counts as LIT, before any wash. Luma ratio >= light.litRatioMin.
+function checkLitRatio(t) {
+  const e = [], L = t.light || {}, min = L.litRatioMin || 2, D = (L.dark || {}).styles && L.dark.styles[L.dark.style];
+  const lin = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  const luma = rgb => 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2]);
+  const ink = D && D.color ? CVD.rgbOf(t.colors[D.color]) : [0, 0, 0], ia = D && D.alpha ? D.alpha : 0;
+  for (const [k, hex] of Object.entries(t.colors)) {
+    if (!k.startsWith('room.')) continue;
+    const c = CVD.rgbOf(hex);
+    const dark = c.map((v, i) => (v * L.ambient[i] / 255) * (1 - ia) + ink[i] * ia);
+    const lit = c.map((v, i) => v * Math.min(255, L.ambient[i] + L.maskTint[i] * L.bands.lit) / 255);
+    const r = luma(lit) / Math.max(1e-6, luma(dark));
+    if (r < min) e.push(`light: ${k} lit/dark luma ratio ${r.toFixed(2)} below ${min} (dark must read about half as bright as lit)`);
+  }
   return e;
 }

@@ -45,7 +45,8 @@ export const CSS = `
 
 /* layout */
 .gl-shell .screen { position: relative; min-height: 100%; display: grid; padding: var(--sp-6) clamp(var(--sp-4), 6vw, 96px); gap: var(--sp-5); align-content: start; }
-.gl-shell .screen.center { place-items: center; align-content: center; }
+/* safe: content taller than the window scrolls from its top instead of being cut off above it (critic round 2 U17). */
+.gl-shell .screen.center { place-items: center; align-content: safe center; }
 .gl-shell .head h1 { margin: 0; font-size: var(--fs-xl); line-height: 1.1; }
 .gl-shell .head p { margin: var(--sp-1) 0 0; color: var(--c-text-dim); }
 .gl-shell .crumb { display: flex; align-items: center; gap: var(--sp-2); color: var(--c-text-dim); font-size: var(--fs-sm);
@@ -68,7 +69,8 @@ export const CSS = `
 .gl-shell .btn { display: flex; align-items: center; gap: var(--sp-3); width: 100%; min-height: var(--hit); padding: var(--sp-2) var(--sp-4);
   font: var(--fw-bold) var(--fs-md) var(--font-ui); color: var(--c-text); text-align: left; cursor: pointer;
   background: var(--c-bg-2); border: var(--bw) solid var(--c-line); border-radius: var(--r-md); transition: background var(--t-fast), border-color var(--t-fast); }
-.gl-shell .btn:hover { background: color-mix(in srgb, var(--c-bg-2) 70%, var(--c-accent)); }
+/* Hover only tints the border; the fill belongs to focus, so a hovered and a focused item never both look selected (U32). */
+.gl-shell .btn:hover { border-color: color-mix(in srgb, var(--c-line) 40%, var(--c-accent)); }
 .gl-shell .btn:focus { background: color-mix(in srgb, var(--c-bg-2) 80%, var(--c-accent)); border-color: var(--c-accent); }
 .gl-shell .btn-primary { background: var(--c-accent); color: var(--c-text-on-accent); border-color: var(--c-accent); }
 .gl-shell .btn-primary:hover, .gl-shell .btn-primary:focus { background: color-mix(in srgb, var(--c-accent) 85%, white); }
@@ -98,7 +100,8 @@ export const CSS = `
 .gl-shell .card { display: grid; gap: var(--sp-2); align-content: start; text-align: left; cursor: pointer; padding: var(--sp-4); min-height: 210px;
   font: inherit; color: var(--c-text); background: color-mix(in srgb, var(--c-bg-1) 94%, transparent); border: var(--bw) solid var(--c-line); border-radius: var(--r-md);
   transition: border-color var(--t-fast), background var(--t-fast); }
-.gl-shell .card:focus, .gl-shell .card:hover { border-color: var(--c-accent); background: color-mix(in srgb, var(--c-bg-1) 85%, var(--c-accent)); }
+.gl-shell .card:hover { border-color: color-mix(in srgb, var(--c-line) 40%, var(--c-accent)); }
+.gl-shell .card:focus { border-color: var(--c-accent); background: color-mix(in srgb, var(--c-bg-1) 85%, var(--c-accent)); }
 .gl-shell .card-top { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-2); }
 .gl-shell .card-id { font: var(--fw-bold) var(--fs-sm) var(--font-mono); color: var(--c-text-dim); text-transform: uppercase; }
 .gl-shell .card h3 { margin: 0; font-size: var(--fs-lg); }
@@ -169,12 +172,49 @@ export const CSS = `
   font: var(--fw-bold) var(--fs-sm)/1 var(--font-mono); color: var(--c-text); background: var(--c-bg-2);
   border: var(--bw) solid var(--c-line); border-bottom-width: 3px; border-radius: var(--r-sm); white-space: nowrap; }
 .gl-shell .glyph-pad { border-radius: var(--r-round); border-bottom-width: var(--bw); }
-.gl-shell .glyph .face { width: 20px; height: 20px; }
+.gl-shell .glyph .face { width: 1.2em; height: 1.2em; min-width: 20px; min-height: 20px; }
 .gl-shell .glyph .face circle { fill: none; stroke: var(--c-text-dim); stroke-width: 1.5; }
 .gl-shell .glyph .face circle.on { fill: var(--c-text); stroke: var(--c-text); }
 .gl-shell[data-input="kbd"] .hint-pad, .gl-shell[data-input="pad"] .hint-kbd { display: none; }
 .gl-shell .hints { display: flex; gap: var(--sp-5); flex-wrap: wrap; color: var(--c-text-dim); font-size: var(--fs-sm); }
-.gl-shell .hints > span { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.gl-shell .hints > span, .gl-shell .hints > .hint { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.gl-shell .hint { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: default; }
+.gl-shell .hint[data-hint="Escape"] { cursor: pointer; }
+.gl-shell .hint[data-hint="Escape"]:hover { color: var(--c-text); }
+
+/* one-time setup card */
+.gl-shell .setup { width: min(560px, 100%); }
+.gl-shell .setup-body { display: grid; gap: var(--sp-3); }
+.gl-shell .setup-diff { display: grid; gap: var(--sp-2); }
+.gl-shell .setup-diff .btn.on { border-color: var(--c-accent); box-shadow: inset 3px 0 0 var(--c-accent); }
+
+/* pause: menu left, map, briefing and controls right */
+.gl-shell .pause-grid { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 760px); gap: var(--sp-5); align-items: start; width: min(1180px, 100%); }
+.gl-shell .pause-grid .dialog { width: 100%; }
+.gl-shell .pause-side { display: grid; gap: var(--sp-3); min-width: 0; }
+.gl-shell .pause-body { display: grid; gap: var(--sp-3); max-height: calc(100vh - 220px); overflow: auto; }
+.gl-shell .pause-map svg { display: block; width: 100%; height: auto; max-height: 52vh; }
+.gl-shell .pause-obj { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-1); }
+.gl-shell .pause-obj li { display: flex; align-items: center; gap: var(--sp-2); }
+.gl-shell .pause-obj li .icon { width: 1em; height: 1em; color: var(--c-text-dim); }
+.gl-shell .pause-obj li.done { color: var(--c-text-dim); text-decoration: line-through; }
+.gl-shell .pause-obj li.done .icon { color: var(--c-ok); }
+.gl-shell .pause-obj li.now { font-weight: var(--fw-bold); }
+.gl-shell .pause-obj li.now .icon { color: var(--c-star); }
+.gl-shell .pause-body .dossier { rotate: 0deg; animation: none; }
+.gl-shell .pause-lines p { margin: 0 0 var(--sp-1); }
+.gl-shell .pause-lines p.motif { font: italic calc(22px * var(--txt)) var(--font-hand); color: #a9c9e6; }
+.gl-shell .intel-row { display: grid; gap: 2px; padding: var(--sp-2) 0; border-bottom: var(--bw) solid var(--c-line); }
+.gl-shell .intel-row p { margin: 0; }
+@media (max-width: 980px) { .gl-shell .pause-grid { grid-template-columns: 1fr; } }
+
+/* side card for minor pickups: never pauses, closes itself */
+/* .side-card.paper: the paper rule below sets position: relative, which would drop the card into the flow. */
+.gl-shell .side-card.paper { position: fixed; right: var(--sp-5); top: 50%; transform: translateY(-50%); width: min(300px, calc(100vw - 2 * var(--sp-5))); display: grid; gap: var(--sp-1);
+  padding: var(--sp-3) var(--sp-4); border-radius: 3px; font: calc(15px * var(--txt))/1.4 var(--font-type); animation: gl-fadeup .35s both; pointer-events: none; }
+.gl-shell .side-card p { margin: 0; }
+.gl-shell .side-card .side-head { display: flex; align-items: center; gap: var(--sp-2); font: 700 var(--fs-sm) var(--font-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-dim); }
+.gl-shell .side-card small { color: var(--ink-dim); font: 600 calc(13px * var(--txt)) var(--font-ui); }
 
 /* credits, toast */
 .gl-shell .credits { width: min(620px, 100%); display: grid; gap: var(--sp-4); }
@@ -223,7 +263,7 @@ export const CSS = `
 @keyframes gl-print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
 
 /* briefing: dossier card left, Lantern's lines, the map still and objectives right */
-.gl-shell .story-brief { align-content: center; padding-block: var(--sp-5); }
+.gl-shell .story-brief { align-content: safe center; padding-block: var(--sp-5); }
 .gl-shell .brief-grid { display: grid; grid-template-columns: minmax(380px, 600px) minmax(340px, 520px); gap: var(--sp-5); justify-content: center; align-items: start; }
 .gl-shell .dossier { padding: var(--sp-4) var(--sp-5) var(--sp-5); border-radius: 3px; rotate: -.6deg; font: calc(15px * var(--txt))/1.4 var(--font-type); animation: gl-fadeup .45s both; }
 .gl-shell .dossier .card-head { display: flex; align-items: center; gap: var(--sp-2); padding-bottom: var(--sp-2); border-bottom: 2px solid var(--ink); margin-bottom: var(--sp-2); }
@@ -267,7 +307,9 @@ export const CSS = `
 }
 
 /* document reading */
-.gl-shell .doc-wrap { display: grid; gap: var(--sp-4); width: min(900px, 100%); }
+/* One centred column: crumb, paper, then the close row under it (critic round 2 U29). */
+.gl-shell .doc-wrap { display: grid; gap: var(--sp-4); width: min(900px, 100%); justify-items: center; }
+.gl-shell .doc-wrap > .crumb { margin-bottom: 0; }
 .gl-shell .doc-body { display: flex; gap: var(--sp-5); align-items: flex-start; justify-content: center; flex-wrap: wrap; }
 .gl-shell .doc-paper { width: min(460px, 100%); padding: var(--sp-4) var(--sp-5); border-radius: 3px; rotate: -1.2deg; font: calc(17px * var(--txt))/1.45 var(--font-type); animation: gl-fadeup .45s both; }
 .gl-shell .doc-paper h6 { margin: 0 0 var(--sp-2); font: 700 var(--fs-sm) var(--font-ui); letter-spacing: .12em; color: var(--ink-dim); text-transform: uppercase; }
@@ -294,11 +336,11 @@ export const CSS = `
 .gl-shell .readnote mark.hl { color: #14110a; --hl: #d9b45f; }
 .gl-shell .readnote .later { border-top: var(--bw) solid var(--c-line); padding-top: var(--sp-2); animation: gl-fadeup .5s 1.4s both; }
 .gl-shell .readnote small { color: var(--c-text-dim); font-weight: var(--fw-bold); letter-spacing: var(--ls-caps); text-transform: uppercase; font-size: var(--fs-sm); }
-.gl-shell .doc-foot { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-4); }
+.gl-shell .doc-foot { display: flex; justify-content: center; align-items: center; gap: var(--sp-5); }
 .gl-shell .doc-foot .btn { width: auto; }
 
 /* debrief: the win card is the receipt */
-.gl-shell .story-debrief { align-content: center; padding-block: var(--sp-5); }
+.gl-shell .story-debrief { align-content: safe center; padding-block: var(--sp-5); }
 .gl-shell .debrief { display: flex; gap: var(--sp-6); align-items: flex-start; justify-content: center; flex-wrap: wrap; }
 .gl-shell .dpanel { width: min(470px, 100%); padding: var(--sp-4) var(--sp-5); background: var(--c-bg-1); border: var(--bw) solid var(--c-line); border-radius: var(--r-lg); display: grid; gap: 2px; }
 .gl-shell .dpanel h3 { margin: 0; font-size: var(--fs-sm); letter-spacing: .1em; text-transform: uppercase; color: var(--c-text-dim); }
@@ -306,7 +348,7 @@ export const CSS = `
 .gl-shell .dstars { display: flex; gap: var(--sp-3); align-items: center; margin: var(--sp-1) 0 var(--sp-2); }
 .gl-shell .stars.big .icon { width: 36px; height: 36px; }
 .gl-shell .srow { display: grid; grid-template-columns: 20px 1fr auto; gap: var(--sp-2); padding: 3px 0; align-items: center; }
-.gl-shell .srow .ok { color: var(--c-ok); } .gl-shell .srow .no { color: var(--c-alert); }
+.gl-shell .srow .ok { color: var(--c-ok); } .gl-shell .srow .no { color: var(--c-alert); } .gl-shell .srow .skip { color: var(--c-text-dim); }
 .gl-shell .srow.off { color: var(--c-text-dim); }
 .gl-shell .srow .dim, .gl-shell .dim { color: var(--c-text-dim); font-size: var(--fs-sm); }
 .gl-shell .dpanel .rule { border-top: var(--bw) solid var(--c-line); margin: var(--sp-2) 0; }
@@ -330,7 +372,22 @@ export const CSS = `
 .gl-shell .rcpt .li.lost .v { text-decoration: line-through; }
 .gl-shell .rcpt .li.tot { font-weight: 700; font-size: calc(17px * var(--txt)); }
 .gl-shell .rcpt .remark { font: italic calc(19px * var(--txt))/1.25 var(--font-hand); color: var(--lantern); margin: 4px 0 6px; }
-.gl-shell .rcpt .tally { font: 700 calc(14px * var(--txt))/1.35 var(--font-mono); color: var(--pencil); margin-top: var(--sp-2); transform: rotate(-1.5deg); }
+/* Tally's pencil: hand font in graphite with a tick, so it never reads as the Office's print (critic round 2 W4). */
+.gl-shell .tally { font: calc(21px * var(--txt))/1.2 var(--font-hand); color: #55555a; margin-top: var(--sp-2); transform: rotate(-2deg); text-decoration: underline 1.5px rgba(85,85,90,.55); text-underline-offset: 4px; }
+.gl-shell .tally::before { content: "\\2713  "; }
+.gl-shell .rcpt .rcpt-note { margin: 2px 0 6px auto; width: 85%; transform: rotate(-1.5deg); text-align: right; }
+.gl-shell .rcpt .rcpt-note .hand { display: block; }
+.gl-shell .rcpt .rcpt-note .sig { display: inline-flex; align-items: center; gap: var(--sp-1); color: var(--lantern); }
+.gl-shell .carbon { width: min(390px, 100%); margin-top: -4px; padding: 12px 26px 16px; background: #d9deea; color: var(--carbon); font-family: var(--font-mono); font-size: calc(14px * var(--txt)); transform: rotate(.6deg); border-radius: 0 0 3px 3px; }
+.gl-shell .carbon .carbon-face { font-style: italic; margin-bottom: var(--sp-2); }
+.gl-shell .carbon.turned .carbon-face { display: none; }
+.gl-shell .carbon .c { text-align: center; }
+.gl-shell .carbon .li { display: flex; gap: 6px; }
+.gl-shell .carbon .li .lead { flex: 1; min-width: 12px; border-bottom: 1.5px dotted rgba(52,72,138,.45); transform: translateY(-5px); }
+.gl-shell .carbon .li.odd { font-weight: 700; }
+.gl-shell .carbon-back:not([hidden]) { animation: gl-fadeup .5s both; }
+.gl-shell .dossier .drop { font-style: italic; font-size: var(--fs-sm); margin: 2px 0 var(--sp-2); color: var(--ink-dim); }
+.gl-shell .caught-quote { margin: 0; font-style: italic; }
 .gl-shell .rcpt .stamp-row { position: relative; height: 48px; }
 .gl-shell .rcpt .stamp-row .stamp { right: 8px; top: 8px; }
 

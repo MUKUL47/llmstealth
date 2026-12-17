@@ -49,7 +49,7 @@ describe("maps/harbour-4.json (feel target C04.F1 as an engine map)", () => {
       document: count("document.basic"),
       note: count("note.readable"),
       terminal: count("terminal.log"),
-    }).toEqual({ door: 10, guard: 2, civilian: 1, lamp: 13, spawn: 1, keycard: 1, switch: 1, cabinet: 3, stairs: 1, desk: 12, chair: 18, partition: 6, bin: 6, rack: 5, document: 1, note: 6, terminal: 1 });
+    }).toEqual({ door: 10, guard: 2, civilian: 1, lamp: 13, spawn: 1, keycard: 1, switch: 1, cabinet: 3, stairs: 1, desk: 12, chair: 18, partition: 6, bin: 6, rack: 5, document: 1, note: 7, terminal: 1 });
     expect(w.get(byId("guard-patrol"), Routine)).toEqual({ route: "r-corridor" });
   });
 

@@ -98,7 +98,16 @@
     "reach",
     "sabotage",
     "target",
-    "rescue"
+    "rescue",
+    "photograph",
+    "plant",
+    "eavesdrop",
+    "noTrace",
+    "swap",
+    "tail",
+    "extract",
+    "escort",
+    "broadcast"
   ],
   "intelSources": [
     "handler",

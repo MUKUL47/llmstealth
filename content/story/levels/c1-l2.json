@@ -56,6 +56,7 @@
     "access-log": "Every badge swipe for a year. Boring, until you read who swiped."
   },
   "debrief": [
+    "The log says Haskett swiped in at 02:14. On leave.",
     "You were never there. The logs will say so too."
   ],
   "notes": "Two guards (marrow calm veteran, pike jumpy rookie). Teaches fuse box and lights, vision cones, throwing noise. Knockout issued here as a tool, not required.",
@@ -66,7 +67,7 @@
       "name": "Pellam & Strand",
       "presentedAs": "Audit firm acting for minority shareholders"
     },
-    "summary": "Copy the access log from the server rack.",
+    "summary": "Take the access log from the server rack.",
     "dossier": [
       "Server floor. Two guards walk a fixed loop.",
       "Marrow is calm and by the book. Pike is new and jumpy.",
@@ -107,6 +108,48 @@
   },
   "ledger": {
     "remitted": 14400,
-    "tally": "14,400. THREE STUBS NOW. NOBODY ROUNDS THAT."
+    "tally": "14,400. three of his stubs."
+  },
+  "debriefBy": {
+    "lethal": [
+      "The log says Haskett swiped in at 02:14. On leave.",
+      "Someone on the server floor won't swipe out."
+    ],
+    "spotted": [
+      "The log says Haskett swiped in at 02:14. On leave.",
+      "Marrow saw something twice. He'll write it down."
+    ],
+    "rewound": [
+      "The log says Haskett swiped in at 02:14. On leave.",
+      "You took the long way. The log doesn't care."
+    ]
+  },
+  "remark": "Pike will tell this one for weeks. Badly.",
+  "itemNames": {
+    "access-log": "the access log",
+    "fuse-box": "the fuse box"
+  },
+  "radio": [
+    {
+      "on": "firstRead",
+      "text": "Names, not data. Read the log before you run with it."
+    },
+    {
+      "on": "near",
+      "target": "fuse-box",
+      "text": "Fuse box. Dark buys you the hall. It also wakes Pike."
+    },
+    {
+      "on": "idle",
+      "text": "Marrow walks slow. Pike walks fast. Count them both."
+    },
+    {
+      "on": "failTwice",
+      "text": "Twice in one spot. The ring corridor goes round."
+    }
+  ],
+  "exitNames": {
+    "exit-main": "Landing stairs",
+    "exit-service": "Service stairs"
   }
 }

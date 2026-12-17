@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { PluginManager, Scheduler, World, stateHash, tileToUnits, type ComponentType, type EntityId, type GameEvent } from "@llmstealth/core";
-import { Container, Health, Inventory, Mover, Role, Solid, Transform, actorsPlugin, basePlugin, bindOccupancy, moverPlugin, objectsPlugin, solidPlugin } from "@llmstealth/gameplay-base";
-import { ACTION_REFUSED, ActorAction, createActionsPlugin } from "@llmstealth/actions";
-import { Body, COMBAT_EVENTS as EV, Carrying, Grabbed, createCombatPlugin, type BodyEvent, type NoiseEvent, type ShotEvent, type TakedownEvent } from "../src/index.ts";
+import { PluginManager, Scheduler, World, stateHash, tileToUnits, type ComponentType, type EntityId, type GameEvent, type Plugin } from "@llmstealth/core";
+import { readFileSync } from "node:fs";
+import { Container, Health, Interactable, Inventory, Mover, Role, Solid, Transform, actorsPlugin, basePlugin, bindOccupancy, moverPlugin, objectsPlugin, solidPlugin } from "@llmstealth/gameplay-base";
+import { ACTION_REFUSED, ActorAction, DEFAULT_ACTIONS_CONFIG, createActionsPlugin } from "@llmstealth/actions";
+// Test only: the real hearing, so "unheard" is the game's rule and not a stand-in (combat does not depend on senses).
+import { Observer, createHearingPlugin, createSensesPlugin, type DetectionConfig } from "../../senses/src/index.ts";
+import { GUARD_SPEC } from "../../npc/src/spec.ts";
+import { Body, COMBAT_EVENTS as EV, Carrying, Grabbed, combatOptions, createCombatPlugin, type BodyEvent, type NoiseEvent, type ShotEvent, type TakedownEvent } from "../src/index.ts";
 
 // 16x12 room with border walls and one wall block at tiles (6..7, 2..3).
 const rect = (x: number, y: number, w: number, h: number) => ({ x, y, w, h });
@@ -25,15 +29,15 @@ const FakeDetection: ComponentType<{ inSight: boolean; target: number }> = {
   schema: { inSight: { kind: "bool" }, target: { kind: "number", int: true, min: 0 } },
 };
 
-function setup(at = { x: 3, y: 6 }, over?: Parameters<typeof createCombatPlugin>[1]) {
+function setup(at = { x: 3, y: 6 }, over?: Parameters<typeof createCombatPlugin>[1], extra: Plugin[] = []) {
   const w = new World(1);
   const sched = new Scheduler(w);
   const pm = new PluginManager({ registerComponent: (t) => w.register(t), registerSystem: (s, order) => sched.addSystem(s, order) });
   const actions = createActionsPlugin();
   const combat = createCombatPlugin(actions.registry, over);
-  expect(pm.install([basePlugin, solidPlugin, moverPlugin, objectsPlugin, actorsPlugin, actions.plugin, combat.plugin])).toMatchObject({ ok: true });
+  expect(pm.install([basePlugin, solidPlugin, moverPlugin, objectsPlugin, actorsPlugin, actions.plugin, combat.plugin, ...extra])).toMatchObject({ ok: true });
   w.register(FakeHidden as ComponentType<unknown>);
-  w.register(FakeDetection as ComponentType<unknown>);
+  if (!w.componentType("detection")) w.register(FakeDetection as ComponentType<unknown>);
   const events: GameEvent[] = [];
   sched.bus.on("*", (e) => events.push(e));
   const character = (x: number, y: number, rot = 0) => {
@@ -259,3 +263,124 @@ describe("determinism", () => {
     expect(run()).toBe(run());
   });
 });
+
+describe("critic round 2: take-downs you can land (G2, G3, G19, G20)", () => {
+  it("unseen, the whole back half works; while the target sees the attacker only the narrow back arc does", () => {
+    const g = setup();
+    // Guard one tile east facing 67.5 degrees (south-south-east): the player due west is 67.5 degrees off its back.
+    const guard = g.character(4, 6, 68);
+    expect(combatOptions(g.w, g.player, g.config).map((o) => o.verb)).toEqual(["subdue", "kill"]);
+    g.w.add(guard, FakeDetection, { inSight: true, target: g.player });
+    g.sched.step();
+    expect(combatOptions(g.w, g.player, g.config)).toEqual([]);
+    g.w.get(guard, FakeDetection)!.inSight = false;
+    g.cmd("subdue");
+    g.sched.run(g.config.takedown.subdue.holdTicks);
+    expect(g.health(guard).state).toBe("knockedOut");
+  });
+
+  it("from a cabinet: a guard passing in reach of the cabinet's front is taken whatever its facing, fast, and the player steps out", () => {
+    const g = setup();
+    // Hidden in a cabinet at (3,4); the player stood at (3,6) before hiding and strikes from there.
+    const t = g.w.get(g.player, Transform)!;
+    t.x = 3.5;
+    t.y = 4.5;
+    g.w.get(g.player, Solid)!.active = false;
+    g.w.add(g.player, FakeHidden, { container: 99, x: 3, y: 6, solid: true });
+    g.sched.step();
+    const guard = g.character(4, 6, 180); // walking west, straight at the player's exit spot
+    const opts = combatOptions(g.w, g.player, g.config);
+    expect(opts[0]).toEqual({ verb: "subdue", target: guard, hold: g.config.takedown.ambush.subdueTicks, ambush: true });
+    g.cmd("subdue");
+    g.sched.run(g.config.takedown.ambush.subdueTicks - 1);
+    expect(g.w.has(g.player, FakeHidden)).toBe(true);
+    g.sched.step();
+    expect(g.health(guard).state).toBe("knockedOut");
+    expect(g.w.has(g.player, FakeHidden)).toBe(false);
+    expect([g.w.get(g.player, Transform)!.x, g.w.get(g.player, Transform)!.y, g.w.get(g.player, Solid)!.active]).toEqual([3, 6, true]);
+    expect(g.of("unhid")).toEqual([{ actor: g.player, container: 99, tick: expect.any(Number) }]);
+    expect(g.config.takedown.ambush.subdueTicks).toBeLessThan(g.config.takedown.subdue.holdTicks);
+  });
+
+  it("from a cabinet: a released hold leaves the player hidden and the guard walking", () => {
+    const g = setup();
+    g.w.get(g.player, Transform)!.y = 4.5;
+    g.w.add(g.player, FakeHidden, { container: 99, x: 3, y: 6, solid: true });
+    g.sched.step();
+    const guard = g.character(4, 6, 180);
+    g.cmd("subdue");
+    g.sched.run(4);
+    g.cmd("cancel");
+    g.sched.run(20);
+    expect(g.health(guard).state).toBe("alive");
+    expect(g.w.has(g.player, FakeHidden)).toBe(true);
+    expect(g.w.has(guard, Grabbed)).toBe(false);
+  });
+
+  it("from a cabinet: nobody in reach of the exit spot, nothing offered", () => {
+    const g = setup();
+    g.w.add(g.player, FakeHidden, { container: 99, x: 3, y: 6, solid: true });
+    g.sched.step();
+    g.character(5, 6, 180);
+    expect(combatOptions(g.w, g.player, g.config)).toEqual([]);
+  });
+
+  // A door on the vertical line x = 5 from y 6 to 7 (middle (5, 6.5)); the player stands against the wall north of it.
+  function doorway(open: boolean) {
+    const g = setup({ x: 4.7, y: 5.75 });
+    const door = g.w.create();
+    g.w.add(door, Transform, { x: 5, y: 6, rot: 90, floor: 0 });
+    g.w.add(door, Solid, { blocks: "both", shape: "edge", w: 1, active: !open });
+    g.w.add(door, Interactable, { range: 384, actions: ["open", "close"], enabled: true });
+    // Coming through westward, facing west: the player is 70 degrees off its nose, outside the front cone.
+    const guard = g.character(5, 6.6, 180);
+    g.sched.step();
+    return { ...g, guard };
+  }
+
+  it("from a doorway: a guard walking through an open door past the player is taken from the jamb, fast", () => {
+    const g = doorway(true);
+    expect(combatOptions(g.w, g.player, g.config)[0]).toMatchObject({ verb: "subdue", target: g.guard, ambush: true });
+    g.cmd("subdue");
+    g.sched.run(g.config.takedown.ambush.subdueTicks);
+    expect(g.health(g.guard).state).toBe("knockedOut");
+  });
+
+  it("from a doorway: not through a closed door, and not when the guard sees the player", () => {
+    const shut = doorway(false);
+    shut.cmd("subdue");
+    shut.sched.run(40);
+    expect(shut.health(shut.guard).state).toBe("alive");
+    const seen = doorway(true);
+    seen.w.add(seen.guard, FakeDetection, { inSight: true, target: seen.player });
+    seen.sched.step();
+    expect(combatOptions(seen.w, seen.player, seen.config)).toEqual([]);
+  });
+
+  it("sneaking closes on a walking guard from 2.5 tiles, unheard, and the subdue lands", () => {
+    const det = JSON.parse(readFileSync(new URL("../../../../content/design/detection.json", import.meta.url), "utf8")) as DetectionConfig;
+    const g = setup({ x: 3, y: 6 }, undefined, [createSensesPlugin(det), createHearingPlugin(det)]);
+    g.w.add(g.player, Role, { kind: "player" });
+    const guard = g.character(5.5, 6, 0);
+    g.w.add(guard, Role, { kind: "guard" });
+    const o = det.observers.guard;
+    g.w.add(guard, Observer, { kind: "guard", cosHalf: o.cosHalf, range: o.rangeUnits, active: true });
+    g.cmd("move", { ix: 127, iy: 0, mode: "sneak" });
+    const gap = () => Math.round((g.w.get(guard, Transform)!.x - g.w.get(g.player, Transform)!.x) * 256);
+    let ticks = 0;
+    while (gap() > g.config.takedown.reach - 32 && ticks < 200) {
+      g.w.get(guard, Transform)!.x += GUARD_SPEC.walkSpeed / 256;
+      g.sched.step();
+      ticks++;
+    }
+    // (2.5 tiles - reach) at 30 - 24 = 6 units a tick: about 3.5 s.
+    expect(ticks).toBeLessThan(120);
+    expect(DEFAULT_ACTIONS_CONFIG.move.speeds.sneak - GUARD_SPEC.walkSpeed).toBeGreaterThanOrEqual(6);
+    g.cmd("move", { ix: 0, iy: 0, mode: "sneak" });
+    g.cmd("subdue");
+    g.sched.run(g.config.takedown.subdue.holdTicks + 1);
+    expect(g.of("heard")).toEqual([]);
+    expect(g.health(guard).state).toBe("knockedOut");
+  });
+});
+

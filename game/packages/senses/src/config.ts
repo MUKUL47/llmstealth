@@ -47,6 +47,8 @@ export interface HearingSource {
 
 export interface HearingConfig {
   strideUnits: number;
+  // Per-gait stride (S14), so a sneak steps less often than a walk; a gait not listed uses strideUnits.
+  strideByGait?: Partial<Record<"crouch" | "sneak" | "walk" | "run", number>>;
   sources: Record<string, HearingSource>;
   // Units subtracted from a noise's reach for each crossing on the straight line.
   damping: Record<DampingKind, number>;
@@ -100,6 +102,7 @@ export function checkDetectionConfig(raw: unknown): string[] {
     for (const k of OBSERVER_KINDS) if (!h.observers?.[k]) errors.push(`hearing.observers.${k} missing`);
     if (!c.stages?.some((s) => s.id === h.maxStage)) errors.push("hearing.maxStage must name a stage");
     if (!(Number.isInteger(h.strideUnits) && h.strideUnits > 0)) errors.push("hearing.strideUnits must be a positive integer");
+    for (const [g, v] of Object.entries(h.strideByGait ?? {})) if (!(Number.isInteger(v) && v > 0)) errors.push(`hearing.strideByGait.${g} must be a positive integer`);
     if (h.surfaces) {
       const sf = h.surfaces;
       for (const [k, v] of Object.entries(sf.factor ?? {})) if (!(Number.isInteger(v) && v >= 0 && v <= 4000)) errors.push(`hearing.surfaces.factor.${k} must be an integer 0..4000`);

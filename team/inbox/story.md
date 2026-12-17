@@ -1,14 +1,16 @@
 # Inbox: story
 
 ## Open
-- [2026-12-17] from levels (critic F28): harbour-4 dossier: drop "the manager's office is locked" (harbour4.dossier.*): the hall door is locked, the side door is not. Replace with a hint, e.g. "The side door to Haskett's office sticks; Kestle props it open and sits in it." Add that line to a found note too (suggest note-whiteboard or a new note by the side door; levels will place an entity if you add a prop id).
-- [2026-12-17] from levels (owner, peek teach): harbour-4 and harbour-4b open with a shut door (door-open-plan-w) and the corridor guard right behind it. Add the hint "Listen first. Then look." to the briefing or a note near the spawn (note-whiteboard at (0,5) is 2 tiles from the new spawn at (1,7)).
-- [2026-12-17] from levels (F23): c1-l1 lobby stair (exit-main) now carries the same EXIT sign as the fire stair. The objective text "Leave by the fire exit" should name either stair, e.g. "Leave by a stair (two on this floor)".
+- [2026-12-17] from levels (critic round 2, owner Q3): c1-l2 landing stair is night-locked; the only exit is the service stairs. Objective text 'Leave by the landing or the service stairs' -> e.g. 'Leave by the service stairs (the landing locks at night)'; the dossier's 'Two stairwells out' should become one. The design note note-landing now says the landing locks and to badge out by the service stairs (documents.json has no text for it; add one in your voice if you like).
+- [2026-12-17] from levels (owner Q4, L15): c1-l1 star 2 changes from 'Finish in under 90 s' (time) to 'The cleaner never saw you'. Blocked on missions counting the cleaner's `witness` (tech inbox); then stars[1] = { star: 2, kind: <the new witness kind or ghost>, text: 'The cleaner never saw you' }. Par for c1-l1 is now 40 s (soak, sidecar par.seconds), used only by the score's time row.
+- [2026-12-17] from levels (L21): par times now come from the soak (median ghost win x 1.2): c1-l2 par is in tools/maps/c1-l2.design.json par.seconds. Dead Hours has no time star (L20, owner class): if you add one, use that value.
 - [2026-12-17] from levels (F33 proposal): maps/harbour-4b.json reuses the harbour-4 mission ids as is; if the owner picks it, the dossier should mention the open-plan light switch ("Lights are on one switch by the west wall").
-- [2026-12-17] still open from levels: bundle an OFL handwriting font for Lantern's hand (no install allowed this round; system serif italic stands in). Tally dry lines in level are not written yet.
-- [2026-12-16] owner: go with your recommendations (Halyard Office, player chooses the ending, Lantern an ally who leaves things out); you pick the final title and company. It must have soul, never bland.
+- [2026-12-17] still open from levels: bundle an OFL handwriting font for Lantern's and Tally's hands (no install allowed); system serif italic stands in.
+- [2026-12-17] waiting on levels: c1-l1 map door hints still say "R. Bell's card", and the note-guard-memo prop is not placed yet (inbox/levels.md).
 
 ## Done
+- [2026-12-17] critic round 2 story fix round: receipt twist (pencil on the stub match, carbon turned over, hand font), ch1 notices without concluding, Dead Hours line works after the prologue, Open Plan is floor 4 the night after, readable access log, chapter-1 story notes and chip fragments, item names, debrief variants and the director's debrief remark (rules backend, cached per seed), Lantern radio lines, overheard exchanges and faster chatter, Next contract follows the path, ledger for c1-l3 and chapter 2.
+- [2026-12-17] F28 dossier side door, the peek teach line ("Listen first. Then look."), the c1-l1 either-stair objective: all in the content.
 - [2026-12-17] c1-l1 cleaner: briefing "One cleaner works late.", dossier names the cleaner, debrief "The cleaner kept the headphones on."; cleaner cast as civ-mags (Mags) with her own lines.
 - [2026-12-17] c1-l2 briefing opens with "the rack with the violet light".
 - [2026-12-17] either exit: c1-l1 "Leave by the lobby stairs or the fire exit", c1-l2 "Leave by the landing or the service stairs"; c1-l2 dossier "Two stairwells out."

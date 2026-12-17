@@ -55,6 +55,33 @@ const checkLines = (f, where, arr, [min, max], maxChars) => {
   arr.forEach((t, i) => checkText(f, `${where}[${i}]`, t, maxChars));
 };
 
+// Run-reactive story fields shared by level files and the prologue mission. `res` resolves strings paths for the mission.
+const DEBRIEF_KEYS = ['lethal', 'witness', 'spotted', 'rewound'];
+const RADIO_ON = ['firstRead', 'near', 'exitNoOptional', 'idle', 'failTwice'];
+const strPath = (v) => (typeof v === 'string' && /^[a-z0-9]+(\.[A-Za-z0-9]+)+$/.test(v) ? v.split('.').reduce((o, k) => (o ? o[k] : undefined), strings) : v);
+function checkReactive(f, l, res = (v) => v) {
+  for (const [k, lines] of Object.entries(l.debriefBy || {})) {
+    if (!DEBRIEF_KEYS.includes(k)) err(f, `debriefBy: unknown key "${k}" (known: ${DEBRIEF_KEYS.join(', ')})`);
+    checkLines(f, `debriefBy.${k}`, Array.isArray(lines) ? lines.map(res) : lines, cfg.limits.debriefLines, cfg.limits.debriefLineChars);
+  }
+  if (l.remark !== undefined) checkText(f, 'remark', res(l.remark), cfg.limits.debriefLineChars);
+  const seenOn = new Set();
+  for (const [i, r] of (l.radio || []).entries()) {
+    if (!RADIO_ON.includes(r.on)) err(f, `radio[${i}]: unknown trigger "${r.on}"`);
+    if (r.on === 'near' && !(typeof r.target === 'string' && idRe.test(r.target))) err(f, `radio[${i}]: near needs a map entity target`);
+    const key = `${r.on}:${r.target ?? ''}`;
+    if (seenOn.has(key)) err(f, `radio[${i}]: duplicate trigger ${key}`);
+    seenOn.add(key);
+    checkText(f, `radio[${i}]`, res(r.text), cfg.limits.intelChars);
+  }
+  if ((l.radio || []).length > 5) err(f, 'radio: at most 5 lines per level');
+  for (const [k, v] of Object.entries(l.itemNames || {})) checkText(f, `itemNames.${k}`, res(v), 40);
+  for (const [k, v] of Object.entries(l.exitNames || {})) {
+    if (!idRe.test(k)) err(f, `exitNames: bad map entity "${k}"`);
+    checkText(f, `exitNames.${k}`, res(v), 24);
+  }
+}
+
 for (const c of campaign.chapters) {
   for (const k of ['task', 'twist']) if (typeof c[k] !== 'string' || !c[k].trim()) err('campaign.json', `chapter ${c.id} needs ${k}`);
 }
@@ -67,6 +94,11 @@ if (prologue) {
   const pm = readJson(prologue.mission || '');
   if (pm && pm.id !== prologue.id) err('campaign.json', `prologue mission id "${pm.id}" does not match "${prologue.id}"`);
   if (pm && pm.ledger) checkLedger(prologue.mission, pm.ledger);
+  if (pm) {
+    checkReactive(prologue.mission, pm, strPath);
+    for (const it of pm.items || []) if (it.name !== undefined) checkText(prologue.mission, `items.${it.id}.name`, strPath(it.name), 40);
+    for (const [i, d] of (pm.debrief || []).entries()) checkText(prologue.mission, `debrief[${i}]`, strPath(d), cfg.limits.debriefLineChars);
+  }
   campaignLevelIds.add(prologue.id);
 }
 const levelChapter = new Map(campaign.chapters.flatMap((c) => c.levels.map((l) => [l, c.id])));
@@ -156,6 +188,7 @@ for (const file of levelFiles) {
     if (!charIds.has(who)) err(rel, `cast: unknown character "${who}"`);
     else if (!(l.characters || []).includes(who)) warn(rel, `cast: "${who}" is not in characters`);
   }
+  checkReactive(rel, l);
   if (l.ledger) checkLedger(rel, l.ledger);
   levels.push({
     id,
@@ -223,6 +256,22 @@ for (const file of poolFiles) {
     for (const e of when.event || []) if (!cfg.events.includes(e)) err(rel, `${w}: unknown event "${e}"`);
     if (line.weight !== undefined && !(line.weight > 0)) err(rel, `${w}: weight must be positive`);
   }
+  // Overheard two-person talk: each line answers the one before, so the speakers alternate.
+  for (const x of p.exchanges || []) {
+    const w = `exchange "${x.id}"`;
+    if (!idRe.test(x.id || '') || seen.has(x.id)) err(rel, `${w}: bad or duplicate id`);
+    seen.add(x.id);
+    const pair = x.between || [];
+    if (pair.length !== 2 || pair[0] === pair[1]) err(rel, `${w}: between needs two different characters`);
+    for (const c of pair) if (!charIds.has(c)) err(rel, `${w}: unknown character "${c}"`);
+    const lines = x.lines || [];
+    if (lines.length < 3 || lines.length > 4) err(rel, `${w}: needs 3 to 4 lines`);
+    lines.forEach((ln, i) => {
+      if (!pair.includes(ln.by)) err(rel, `${w}[${i}]: speaker "${ln.by}" is not in between`);
+      if (i > 0 && ln.by === lines[i - 1].by) err(rel, `${w}[${i}]: same speaker twice in a row`);
+      checkText(rel, `${w}[${i}]`, ln.text, cfg.limits.chatterChars);
+    });
+  }
   for (const s of cfg.guardStates) if (!perState[s]) warn(rel, `no lines for state "${s}"`);
   if (!usedPools.has(id)) warn(rel, 'pool not used by any level');
   pools.push({ id, lines: p.lines.length, file: rel });
@@ -238,6 +287,10 @@ for (const [lid, entries] of Object.entries(docs || {})) {
     if (!DOC_KINDS.includes(d.kind)) err('documents.json', `${lid}.${id}: unknown kind "${d.kind}"`);
     if (d.note && lf && !(d.note in (lf.itemNotes || {}))) err('documents.json', `${lid}.${id}: note "${d.note}" not in itemNotes`);
     if (d.rows && !d.rows.every((r) => Array.isArray(r))) err('documents.json', `${lid}.${id}: rows must be arrays`);
+    if (d.mark !== undefined && !(Number.isInteger(d.mark) && d.rows && d.mark >= 0 && d.mark < d.rows.length)) err('documents.json', `${lid}.${id}: mark must index a row`);
+    const intelIds = ((lf || (lid === prologue?.id ? readJson(prologue.mission) : null) || {}).contract?.intel || []).map((n) => n.id);
+    if (d.intel && !intelIds.includes(d.intel)) err('documents.json', `${lid}.${id}: intel "${d.intel}" is not in the contract`);
+    if (d.asideClue && !d.aside) err('documents.json', `${lid}.${id}: asideClue without aside`);
   }
 }
 

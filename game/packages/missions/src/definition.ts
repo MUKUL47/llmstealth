@@ -8,7 +8,8 @@ export interface ObjectiveDef {
   optional: boolean;
   requires: string[];
   // steal: item; reach: zone; escape: target (exit entity name) and/or zone; interact: target, zone.
-  params: { item?: string; zone?: string; target?: string };
+  // count (steal): how many matching pickups complete it; default 1.
+  params: { item?: string; zone?: string; target?: string; count?: number };
 }
 
 export interface StarDef {
@@ -72,6 +73,11 @@ export function parseMission(raw: unknown, starKinds: readonly string[]): ParseR
         else out[k] = params[k];
       }
       for (const k of NEEDS[type]) if (out[k] === undefined) err(`${p}.params.${k}`, `required for ${type}`);
+      if (params.count !== undefined) {
+        if (type !== "steal") err(`${p}.params.count`, "only steal objectives count");
+        else if (!isInt(params.count) || params.count < 1) err(`${p}.params.count`, "must be a positive integer");
+        else if (params.count > 1) out.count = params.count;
+      }
       if (o.optional !== undefined && typeof o.optional !== "boolean") err(`${p}.optional`, "must be a boolean");
       const requires = o.requires ?? [];
       if (!Array.isArray(requires) || requires.some((r) => !isId(r))) err(`${p}.requires`, "must be an array of objective ids");

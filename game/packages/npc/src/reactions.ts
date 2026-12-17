@@ -32,6 +32,14 @@ export interface ReportEvent {
 }
 
 
+// The director's door trigger: a guard on its route found a door left open and goes to close it.
+export const DOOR_NOTICED_EVENT = "door_noticed";
+export interface DoorNoticedEvent {
+  npc: EntityId;
+  door: EntityId;
+  tick: number;
+}
+
 const CALLERS = new Set(["guard", "captain", "drone"]);
 
 export function worldEvents(c: Ctx, guards: readonly EntityId[], senses: readonly GameEvent[], box: readonly GameEvent[]): void {
@@ -135,7 +143,10 @@ export function perceive(c: Ctx, e: EntityId, b: Brain, t: Transform, heading: n
     const tile = { x: Math.floor(dt.x), y: Math.floor(dt.y) };
     if (!near(tileCentre(tile.x), tileCentre(tile.y))) continue;
     makeWary(c, e, b, "door");
-    if (fix(c, e, b, d, m, tile, "door")) return;
+    if (fix(c, e, b, d, m, tile, "door")) {
+      c.bus.emit(DOOR_NOTICED_EVENT, { npc: e, door: d, tick: c.tick } satisfies DoorNoticedEvent);
+      return;
+    }
   }
   for (const l of world.query(Light as ComponentType<unknown>, NpcMark as ComponentType<unknown>, Transform as ComponentType<unknown>)) {
     const light = world.get(l, Light)!;

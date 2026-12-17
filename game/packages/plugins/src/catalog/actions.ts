@@ -26,5 +26,5 @@ export const ACTIONS_EVENTS: EventDecl[] = [
 ];
 
 export const ACTIONS_PLUGINS: Record<string, PluginEvents> = {
-  "base.actions": { emits: ["interact", "action_refused", "peek"] },
+  "base.actions": { emits: ["interact", "action_refused", "peek", "noise"] },
 };

@@ -2,8 +2,9 @@ import type { CatalogLevel } from "../catalog.js";
 import { formatTime } from "../catalog.js";
 import { h, icon, stars } from "../dom.js";
 import { mapExits, mapStill } from "../mapstill.js";
-import { caughtView, money, splitClue, type CaughtInput, type DebriefView, type DocumentView } from "../story.js";
+import { caughtView, money, splitClue, type CaughtInput, type DebriefView, type DocumentView, type StoryLevel } from "../story.js";
 import type { BriefingInput, Ctx } from "../types.js";
+import { keyGlyph } from "../glyphs.js";
 import { button, hint, hints } from "../widgets.js";
 
 const LINE_STEP = 0.7;
@@ -20,23 +21,19 @@ function lanternMark(): HTMLElement {
 
 // ---------- briefing ----------
 
-export function briefingScreen(ctx: Ctx): HTMLElement {
-  const { story: s, map } = ctx.payload as BriefingInput;
-  const motifAt = Math.max(0, s.briefing.findIndex((l) => l === s.motif));
-  const exitsAt = LINE_START + (s.briefing.length > 0 ? motifAt : 0) * LINE_STEP + 0.5;
-  const exits = map ? mapExits(map) : [];
-  const begin = () => ctx.emit("begin", { levelId: s.id });
-
+// The contract card: shared by the briefing and the pause card's Briefing tab.
+export function dossierCard(s: StoryLevel): HTMLElement {
   const pay = h(
     "table",
     { class: "pay" },
     h("tr", {}, h("td", { class: "st" }, "★"), h("td", {}, s.stars.find((x) => x.star === 1)?.text ?? "Finish"), h("td", { class: "amt" }, money(s.fee))),
     s.bonuses.map((b) => h("tr", {}, h("td", { class: "st" }, "★".repeat(b.star)), h("td", {}, s.stars.find((x) => x.star === b.star)?.text ?? b.kind), h("td", { class: "amt" }, `+${money(b.amount)}`))),
   );
-  const card = h(
+  return h(
     "article",
     { class: "dossier paper", "aria-label": `Contract ${s.ref}` },
     h("div", { class: "card-head" }, icon("office"), h("span", { class: "org" }, "Halyard Office · Contract"), h("span", { class: "ref" }, s.ref)),
+    s.drop ? h("div", { class: "drop dimink" }, s.drop) : null,
     s.client ? h("div", { class: "fld" }, h("span", {}, "Client"), h("span", {}, h("b", {}, s.client.name), h("br"), s.client.presentedAs)) : null,
     h("div", { class: "fld" }, h("span", {}, "Job"), h("span", {}, `${s.title} · ${s.location}`)),
     h("div", { class: "fld" }, h("span", {}, "Summary"), h("span", {}, s.summary)),
@@ -45,6 +42,16 @@ export function briefingScreen(ctx: Ctx): HTMLElement {
     s.handler ? h("div", { class: "margin-note" }, h("span", { class: "hand" }, s.handler), h("span", { class: "sig" }, icon("lantern"), h("span", { class: "hand" }, "L."))) : null,
     h("span", { class: "stamp", style: "--r:-7deg;animation-delay:.4s" }, "Issued"),
   );
+}
+
+export function briefingScreen(ctx: Ctx): HTMLElement {
+  const { story: s, map } = ctx.payload as BriefingInput;
+  const motifAt = Math.max(0, s.briefing.findIndex((l) => l === s.motif));
+  const exitsAt = LINE_START + (s.briefing.length > 0 ? motifAt : 0) * LINE_STEP + 0.5;
+  const exits = map ? mapExits(map) : [];
+  const begin = () => ctx.emit("begin", { levelId: s.id });
+
+  const card = dossierCard(s);
 
   const lines = s.briefing.map((l, i) => h("p", { class: l === s.motif ? "motif" : "", style: `animation-delay:${LINE_START + i * LINE_STEP}s` }, l));
   const still = map
@@ -52,7 +59,7 @@ export function briefingScreen(ctx: Ctx): HTMLElement {
         "figure",
         { class: "still" },
         h("div", { class: "still-map" }),
-        h("figcaption", { style: `animation-delay:${exitsAt}s` }, exits.length === 1 ? "1 way out. Find the others yourself." : `${exits.length} ways out.`),
+        h("figcaption", { style: `animation-delay:${exitsAt}s` }, exits.length === 1 ? "1 way out. Count again anyway." : `${exits.length} ways out.`),
       )
     : null;
   if (still) (still.firstElementChild as HTMLElement).innerHTML = mapStill(map, { exits: true, exitsDelay: exitsAt, key: `b-${s.id}`, labels: true });
@@ -69,8 +76,9 @@ export function briefingScreen(ctx: Ctx): HTMLElement {
         "div",
         { class: "brief-foot" },
         lanternMark(),
-        button({ label: "Begin", sub: "Any key", ico: "play", primary: true, autofocus: true, key: "begin", onClick: begin }),
+        button({ label: "Begin", ico: "play", primary: true, autofocus: true, key: "begin", onClick: begin }),
       ),
+      hints(hint("Enter", 0, "Begin"), hint("Escape", 1, "Level select")),
     ),
     still,
     h(
@@ -106,18 +114,27 @@ export function documentScreen(ctx: Ctx): HTMLElement {
       d.title ? h("h6", {}, d.title) : null,
       d.rows.map((r, i) => {
         const blank = r.every((c, j) => j === 0 || c === "" || c.toLowerCase() === "blank");
-        return h("div", { class: blank ? "row blank" : "row" }, r.map((c, j) => h("span", { class: j === r.length - 1 ? "amt" : "" }, j === r.length - 1 && d.clue?.includes(c) && c ? h("mark", { class: "hl", style: `animation-delay:${0.6 + i * 0.18}s` }, c) : c)));
+        const marked = d.mark === i;
+        const hl = (c: string) => h("mark", { class: "hl", style: `animation-delay:${0.6 + i * 0.18}s` }, c);
+        // Logs have four columns; the stub book's three-column grid would wrap them.
+        const cols = r.length === 4 ? "grid-template-columns:76px 52px 1fr 104px" : undefined;
+        return h(
+          "div",
+          { class: blank ? "row blank" : "row", style: cols },
+          r.map((c, j) => h("span", { class: j === r.length - 1 ? "amt" : "" }, c && (marked || (j === r.length - 1 && d.clue?.includes(c))) ? hl(c) : c)),
+        );
       }),
       d.foot ? h("div", { class: "sigs" }, d.foot) : null,
     );
   } else {
     paper = h("div", { class: `doc-paper doc-${d.kind} paper` }, d.title ? h("h6", {}, d.title) : null, h("p", {}, withClue(d.text, d.clue)));
   }
-  const note = d.rows.length || d.later
+  const note = d.rows.length || d.later || d.aside
     ? h(
         "div",
         { class: "readnote" },
         d.rows.length ? h("p", {}, withClue(d.text, d.clue, 0.5)) : null,
+        d.aside ? h("p", { class: "aside" }, h("small", {}, "Tally"), h("br"), withClue(d.aside.text, d.aside.clue, 0.9)) : null,
         d.later ? h("p", { class: "later" }, h("small", {}, "On a second look"), h("br"), withClue(d.later.text, d.later.clue, 1.8)) : null,
       )
     : null;
@@ -145,8 +162,10 @@ export function debriefScreen(ctx: Ctx): HTMLElement {
   const { view: v, next } = ctx.payload as DebriefPayload;
   const n = v.earned.filter(Boolean).length;
   const li = (label: string, value: string, cls = "") => h("div", { class: `li ${cls}`.trim() }, h("span", {}, label), h("span", { class: "lead" }), h("span", { class: "v" }, value));
-  const srow = (ok: boolean, label: string, note: string) =>
-    h("div", { class: ok ? "srow" : "srow off" }, h("span", { class: ok ? "ok" : "no" }, icon(ok ? "check" : "cross")), h("span", {}, label), h("span", { class: "dim" }, note));
+  const srow = (ok: boolean, label: string, note: string, skipped = false) =>
+    h("div", { class: ok ? "srow" : "srow off" }, h("span", { class: ok ? "ok" : skipped ? "skip" : "no" }, icon(ok ? "check" : skipped ? "dash" : "cross")), h("span", {}, label), h("span", { class: "dim" }, note));
+  // A star that restates an objective says it once (critic round 2 U28).
+  const starTexts = new Set(v.stars.map((s) => s.text.trim().toLowerCase()));
 
   const panel = h(
     "div",
@@ -156,7 +175,7 @@ export function debriefScreen(ctx: Ctx): HTMLElement {
     h("div", { class: "dstars" }, stars(n, "big"), h("span", { class: "dim" }, `${n} of 3 stars`)),
     v.stars.map((s) => srow(s.met, `${"★".repeat(s.star)} ${s.text}`, s.voided ? "lost to a rewind" : s.met ? "earned" : "not earned")),
     h("div", { class: "rule" }),
-    v.objectives.map((o) => srow(o.done, o.text, o.optional ? "optional" : o.done ? "done" : "missed")),
+    v.objectives.filter((o) => !starTexts.has(o.text.trim().toLowerCase())).map((o) => srow(o.done, o.text, o.done ? "done" : o.optional ? "skipped" : "missed", o.optional && !o.done)),
     h(
       "div",
       { class: "dstats" },
@@ -173,6 +192,32 @@ export function debriefScreen(ctx: Ctx): HTMLElement {
     ),
   );
 
+  /*
+   * The Office never prints its own take (Lantern omits, never lies). It shows only on the carbon under the slip,
+   * which the player turns over; Tally's pencil line is written on the carbon, so it appears with it.
+   */
+  let carbon: HTMLElement | null = null;
+  let turnCarbon: (() => void) | null = null;
+  if (v.remitted !== null) {
+    const back = h(
+      "div",
+      { class: "carbon-back", hidden: true },
+      h("div", { class: "c dimink" }, "Carbon copy · not for the operative"),
+      li("Received for contract", money(v.remitted), "odd"),
+      li("Paid to operative", money(v.paid)),
+      v.tally ? h("div", { class: "tally" }, v.tally) : null,
+    );
+    const turn = (): void => {
+      if (!back.hidden) return;
+      back.hidden = false;
+      carbon!.classList.add("turned");
+      flip.remove();
+    };
+    const flip = button({ label: "Turn the carbon", sub: "E", ico: "doc", key: "carbon", onClick: turn });
+    carbon = h("div", { class: "carbon", "aria-label": "Carbon copy" }, h("div", { class: "carbon-face dimink" }, "A faint carbon sits under the slip."), flip, back);
+    turnCarbon = turn;
+  }
+
   const receipt = h(
     "div",
     { class: "rcpt-wrap" },
@@ -187,31 +232,34 @@ export function debriefScreen(ctx: Ctx): HTMLElement {
       li("Operative", "TALLY"),
       h("div", { class: "hr" }),
       v.debrief.map((d) => h("div", { class: "remark" }, d)),
+      v.remark ? h("div", { class: "margin-note rcpt-note" }, h("span", { class: "hand" }, v.remark), h("span", { class: "sig" }, icon("lantern"), h("span", { class: "hand" }, "L."))) : null,
       h("div", { class: "hr" }),
       li("Fee ★", money(v.fee), v.feeEarned ? "" : "lost"),
-      v.lines.map((l) => li(`Bonus ${"★".repeat(l.star)} ${l.text}`, money(l.amount), l.earned ? "" : "lost")),
+      // Star number only: the long goal text wrapped on the narrow slip, and the panel beside it already names it.
+      v.lines.map((l) => li(`Bonus ${"★".repeat(l.star)}`, money(l.amount), l.earned ? "" : "lost")),
       h("div", { class: "hr" }),
       li("Paid to operative", money(v.paid), "tot"),
-      // The owner kept this mismatch: what the Office received is not what it paid out.
-      v.remitted !== null ? li("Received for contract", money(v.remitted), "odd") : null,
       h("div", { class: "hr" }),
       v.styleLine ? h("div", { class: "remark" }, v.styleLine) : null,
-      v.tally ? h("div", { class: "tally" }, v.tally) : null,
       h("div", { class: "stamp-row" }, h("span", { class: "stamp red", style: "--r:-12deg;animation-delay:1.2s" }, "Paid")),
     ),
+    carbon,
   );
-  return h(
+  const root = h(
     "section",
     { class: "screen story-debrief", role: "dialog", "aria-modal": "true", "aria-label": `Debrief: ${v.title}` },
     h("div", { class: "debrief" }, panel, receipt),
   );
+  // E (and the pad's right bumper) arrive as the shell's tab step.
+  if (turnCarbon) root.addEventListener("shell:tab", () => turnCarbon?.());
+  return root;
 }
 
 // ---------- caught ----------
 
 export function caughtScreen(ctx: Ctx): HTMLElement {
   const c = ctx.payload as CaughtInput;
-  const { line, tip } = caughtView(c);
+  const { line, tip, quote } = caughtView(c);
   return h(
     "section",
     { class: "screen story-caught", role: "alertdialog", "aria-modal": "true", "aria-label": "Caught" },
@@ -220,15 +268,17 @@ export function caughtScreen(ctx: Ctx): HTMLElement {
       { class: "caught-card" },
       h("div", { class: "caught-head" }, icon("alert"), h("h1", {}, "Caught")),
       h("p", { class: "caught-line" }, line),
+      quote ? h("p", { class: "caught-quote" }, quote) : null,
       h("p", { class: "caught-tip" }, h("b", {}, "Tip "), tip),
       h(
         "div",
         { class: "caught-acts" },
         c.canRewind ? button({ label: "Rewind", sub: "Back 10 s", ico: "back", primary: true, autofocus: true, key: "rewind", onClick: () => ctx.emit("rewind", { levelId: c.levelId }) }) : null,
         button({ label: "Restart", sub: "From the start", ico: "restart", primary: !c.canRewind, autofocus: !c.canRewind, key: "restart", onClick: () => ctx.emit("restart", { levelId: c.levelId }) }),
-        button({ label: "Level select", sub: "L", ico: "map", key: "levels", onClick: () => ctx.emit("quit", { levelId: c.levelId, to: "levels" }) }),
+        button({ label: "Level select", ico: "map", key: "levels", onClick: () => ctx.emit("quit", { levelId: c.levelId, to: "levels" }) }),
       ),
-      hints(...(c.canRewind ? [hint("Backspace", 1, "Rewind")] : []), hint("Enter", 0, "Select")),
+      // L has no pad twin (the pad moves focus to the button instead), so its hint shows on keyboard only.
+      hints(...(c.canRewind ? [hint("Backspace", 1, "Rewind")] : []), hint("Enter", 0, "Select"), h("span", { class: "hint-kbd" }, keyGlyph("KeyL"), "Level select")),
     ),
   );
 }

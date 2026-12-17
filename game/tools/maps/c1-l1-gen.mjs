@@ -4,6 +4,8 @@ import { A, buildMap, wp } from "./lib/build-map.mjs";
 // c1-l1 "Open Plan": Harbour Street office, floor 4, after hours. No guards: a readable tutorial floor. One late
 // cleaner walks a slow loop so the first level shows a vision cone; with no guard on the floor a report goes nowhere.
 // Writes maps/c1-l1.json; the design sidecar (routes, purposes, mission wiring) is c1-l1.design.json beside this file.
+// Chairs never stop the player dead (UX U34): they stay as set dressing and cover nobody.
+const chair = (x, y, rot) => A("chair.basic", x, y, rot, undefined, { "solid.active": false });
 const rows = [
   "OOOOOOOOOOOOOOGGGGGGKKKKKKKK",
   "OOOOOOOOOOOOOOGGGGGGKKKKKKKK",
@@ -40,7 +42,7 @@ const zones = {
 
 const lamp = (id, x, y, radius, color, intensity, more = {}) =>
   A("lamp.ceiling", x, y, 0, id, { "light.radius": radius, "light.color": color, "light.intensity": intensity, ...more });
-const locked = { "lockable.locked": true, "lockable.key": "key.records", "lockable.hint": "Records: R. Bell's card" };
+const locked = { "lockable.locked": true, "lockable.key": "key.records", "lockable.hint": "Records: R. Penhale's card" };
 const open = { "solid.active": false };
 
 const entities = [
@@ -65,6 +67,9 @@ const entities = [
   // F23: closed lift doors make the lobby read as a lift lobby; the evac plan hangs beside them.
   A("lift.basic", 0, 7, 0, "lift-lobby"),
   A("note.readable", 2, 7, 0, "note-evac-plan"),
+  // The night after: security moved downstairs (story W8); the memo sits by the lift, the empty guard chair beside it.
+  A("note.readable", 2, 11, 0, "note-guard-memo"),
+  chair(3, 11, 0),
   A("note.readable", 5, 9, 0, "note-reception"),
   // washroom: stalls along the south wall
   A("desk.basic", 4, 13, 0),
@@ -75,43 +80,45 @@ const entities = [
   // open plan: three desk pods, the printer by the keycard desk
   A("printer.basic", 0, 0, 0, "printer-open"),
   A("desk.monitor", 2, 1, 180), A("desk.basic", 2, 2, 0), A("partition.panel", 2, 2, 0),
-  A("chair.basic", 3, 0, 90), A("chair.basic", 2, 3, 270),
+  chair(3, 0, 90), chair(2, 3, 270),
   A("keycard.basic", 2, 1, 0, "keycard-records", { "pickup.item": "key.records" }),
   A("desk.basic", 6, 1, 180), A("desk.monitor", 6, 2, 0), A("partition.panel", 6, 2, 0),
-  A("chair.basic", 6, 0, 90), A("chair.basic", 7, 3, 270),
+  chair(6, 0, 90), chair(7, 3, 270),
   A("desk.monitor", 10, 1, 180), A("desk.basic", 10, 2, 0), A("partition.panel", 10, 2, 0),
-  A("chair.basic", 11, 0, 90), A("chair.basic", 10, 3, 270),
-  A("desk.monitor", 10, 6, 0), A("chair.basic", 10, 7, 270),
-  A("desk.basic", 13, 6, 0), A("chair.basic", 14, 7, 270),
+  chair(11, 0, 90), chair(10, 3, 270),
+  A("desk.monitor", 10, 6, 0), chair(10, 7, 270),
+  A("desk.basic", 13, 6, 0), chair(14, 7, 270),
   A("shelf.basic", 0, 4, 90),
   A("plant.pot", 13, 0, 0), A("plant.pot", 19, 7, 0),
   A("bin.waste", 4, 3, 0),
   // manager's glass office
-  A("desk.monitor", 16, 1, 0), A("chair.basic", 16, 2, 270),
+  A("desk.monitor", 16, 1, 0), chair(16, 2, 270),
   A("shelf.basic", 18, 3, 0), A("plant.pot", 19, 0, 0),
   A("light.switch", 15, 1, 0, "switch-manager", { "switch.group": "manager" }),
   A("document.basic", 17, 1, 0, "chip-1", { "pickup.item": "chip" }),
   // kitchen
-  A("table", 23, 1, 0), A("chair.basic", 23, 0, 90), A("chair.basic", 24, 2, 270),
+  A("table", 23, 1, 0), chair(23, 0, 90), chair(24, 2, 270),
   A("cooler.water", 27, 0, 0), A("bin.waste", 21, 0, 0), A("sofa.basic", 26, 3, 0),
   A("shelf.basic", 20, 5, 0),
   A("note.readable", 22, 3, 0, "note-rota"),
   // meeting room
   A("table", 8, 13, 0), A("table", 10, 13, 0),
-  A("chair.basic", 8, 12, 90), A("chair.basic", 10, 12, 90), A("chair.basic", 9, 14, 270), A("chair.basic", 11, 14, 270),
+  chair(8, 12, 90), chair(10, 12, 90), chair(9, 14, 270), chair(11, 14, 270),
   A("shelf.basic", 6, 17, 0), A("plant.pot", 12, 17, 0),
   A("note.readable", 12, 11, 0, "note-meeting"),
   A("light.switch", 10, 11, 0, "switch-meeting", { "switch.group": "meeting" }),
   A("document.basic", 11, 13, 0, "chip-2", { "pickup.item": "chip" }),
   // records: archive stacks, the drive on the clerk's desk
   A("shelf.basic", 13, 13, 90), A("shelf.basic", 16, 14, 90), A("shelf.basic", 19, 14, 90), A("shelf.basic", 22, 15, 90),
-  A("desk.monitor", 24, 16, 0), A("chair.basic", 24, 17, 270),
+  A("desk.monitor", 24, 16, 0), chair(24, 17, 270),
   A("cabinet.hide", 27, 17, 0, "cabinet-records"),
   A("document.basic", 24, 16, 0, "data-drive", { "pickup.item": "data-drive" }),
   A("light.switch", 14, 11, 0, "switch-records", { "switch.group": "records" }),
   // supply closet
   A("shelf.basic", 20, 12, 0), A("crate.small", 21, 10, 0),
   A("cabinet.hide", 18, 12, 0, "cabinet-supply"),
+  // Opportunity (story): the sign on the sticking supply door. The hold-to-force verb is an engine need (tech inbox).
+  A("note.readable", 18, 10, 0, "note-supply-door"),
   // fire stair
   A("plant.pot", 27, 11, 0),
   A("note.readable", 23, 11, 0, "note-fire-door"),

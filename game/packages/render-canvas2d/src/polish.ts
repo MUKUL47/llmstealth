@@ -102,8 +102,8 @@ export class ContactShadows {
     const ppt = Math.max(1, Math.min(C.pxPerTile, Math.floor(MAX_TEXTURE_PX / Math.max(w, h))));
     let s = s0;
     if (!s || s.map !== view.map || s.floor !== floor || s.ppt !== ppt) {
-      const mk = () => this.makeCanvas!(w * ppt, h * ppt);
-      const [acc, tmp, out] = [mk(), mk(), mk()];
+      const mk = (readback = false) => this.makeCanvas!(w * ppt, h * ppt, readback ? { readback } : undefined);
+      const [acc, tmp, out] = [mk(true), mk(), mk()];
       if (!acc || !tmp || !out) return undefined;
       s = this.surf = { map: view.map, floor, ppt, acc, tmp, out };
     }
@@ -280,7 +280,8 @@ export function placeLabels(floor: Readonly<FloorData>, entities: readonly Reado
   const S = L.stencil ?? { alpha: 1, pad: 0.3, clear: 0.12, step: 0.25 };
   const groups = new Map<string, Rect[]>();
   const add = (name: string, r: { x: number; y: number; w: number; h: number }) => {
-    const n = name.replace(/\s*\(\d+\)\s*$/, "").trim();
+    // " (2)" numbers pieces of one zone; any other "(...)" is an editor note such as "(OVAL)" (critic A11).
+    const n = name.replace(/\s*\([^)]*\)\s*$/, "").trim();
     if (!n) return;
     let g = groups.get(n);
     if (!g) groups.set(n, (g = []));
@@ -452,94 +453,6 @@ export function roleColor(art: ArtPack, e: Pick<EntityView, "sprite">): string {
   return tokenColor(art, key);
 }
 
-// Feet under the body, then the caller draws the icon at the head angle, then the shoulder arcs on top.
-export function drawFeet(ctx: CanvasRenderingContext2D, art: ArtPack, M: MotionTokens, e: Readonly<EntityView>, s: CharMotion, pose: CharPose): void {
-  if (!pose.feet) return;
-  const R = markerRadius(art, e);
-  const b = rad(s.body);
-  const c = Math.cos(b);
-  const n = Math.sin(b);
-  ctx.save();
-  ctx.fillStyle = roleColor(art, e);
-  ctx.globalAlpha = M.walk.footAlpha * (e.alpha ?? 1);
-  for (const f of pose.feet) {
-    const lx = f.along * R;
-    const ly = f.across * R;
-    ctx.beginPath();
-    ctx.arc(e.x + lx * c - ly * n, e.y + lx * n + ly * c, M.walk.footR, 0, TAU);
-    ctx.fill();
-  }
-  ctx.restore();
-}
-
-export function drawShoulders(ctx: CanvasRenderingContext2D, art: ArtPack, M: MotionTokens, e: Readonly<EntityView>, s: CharMotion, pose: CharPose, stageColor?: string): void {
-  const R = markerRadius(art, e) * M.shoulders.r * pose.scale;
-  const half = rad(M.shoulders.spanDeg / 2);
-  ctx.save();
-  ctx.strokeStyle = stageColor ?? roleColor(art, e);
-  ctx.globalAlpha = M.shoulders.alpha * (e.alpha ?? 1);
-  ctx.lineWidth = art.tokens.lines[M.shoulders.line] ?? 0.03;
-  ctx.lineCap = "round";
-  for (const side of [1, -1]) {
-    const a = rad(s.body + side * pose.shoulderDeg + pose.sway);
-    ctx.beginPath();
-    ctx.arc(e.x, e.y, R, a - half, a + half);
-    ctx.stroke();
-  }
-  ctx.restore();
-}
-
-// Knocked out or dead: a lying torso capsule and head, char.fill with the state colour outline, an x on the head.
-export function drawDownPose(ctx: CanvasRenderingContext2D, art: ArtPack, M: MotionTokens, e: Readonly<EntityView>): void {
-  const D = M.down;
-  const col = tokenColor(art, e.state === "dead" ? "state.dead" : "state.ko");
-  ctx.save();
-  ctx.translate(e.x, e.y);
-  ctx.rotate(rad(e.rot));
-  ctx.globalAlpha = e.alpha ?? 1;
-  ctx.fillStyle = tokenColor(art, "char.fill");
-  ctx.strokeStyle = col;
-  ctx.lineWidth = art.tokens.lines[D.line] ?? 0.04;
-  const [tw, th] = D.torso;
-  const r = th / 2;
-  ctx.beginPath();
-  ctx.moveTo(D.torsoX - tw / 2 + r, -r);
-  ctx.lineTo(D.torsoX + tw / 2 - r, -r);
-  ctx.arc(D.torsoX + tw / 2 - r, 0, r, -Math.PI / 2, Math.PI / 2);
-  ctx.lineTo(D.torsoX - tw / 2 + r, r);
-  ctx.arc(D.torsoX - tw / 2 + r, 0, r, Math.PI / 2, (3 * Math.PI) / 2);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(D.headX, 0, D.headR, 0, TAU);
-  ctx.fill();
-  ctx.stroke();
-  // The true role as one hair across the shoulders.
-  ctx.strokeStyle = roleColor(art, e);
-  ctx.globalAlpha = D.markAlpha * (e.alpha ?? 1);
-  ctx.lineWidth = art.tokens.lines[D.markLine] ?? 0.02;
-  ctx.beginPath();
-  ctx.moveTo(D.torsoX + tw / 2 - r, -r * 0.9);
-  ctx.lineTo(D.torsoX + tw / 2 - r, r * 0.9);
-  ctx.stroke();
-  ctx.restore();
-  // The x stays upright whatever way the body lies.
-  const hx = e.x + Math.cos(rad(e.rot)) * D.headX;
-  const hy = e.y + Math.sin(rad(e.rot)) * D.headX;
-  const k = D.headR * 0.7;
-  ctx.save();
-  ctx.strokeStyle = col;
-  ctx.lineWidth = art.tokens.lines.normal ?? 0.03;
-  ctx.beginPath();
-  ctx.moveTo(hx - k, hy - k);
-  ctx.lineTo(hx + k, hy + k);
-  ctx.moveTo(hx - k, hy + k);
-  ctx.lineTo(hx + k, hy - k);
-  ctx.stroke();
-  ctx.restore();
-}
-
 // ---------- door swing and light flicker-on ----------
 
 export interface Flip {
@@ -668,6 +581,16 @@ export function drawWearTrim(ctx: CanvasRenderingContext2D, art: ArtPack, geo: F
     const k = T.width;
     const rects = geo.edgeBands.filter((b) => b.blocks !== "move").map((b) => b.rect);
     ctx.save();
+    // Critic A10: trim only on floor, never on the void side of a wall (it left light stubs in the void wedges).
+    ctx.beginPath();
+    for (const a of geo.areas) ctx.rect(...a.rect);
+    ctx.clip();
+    if (geo.voids.clip.length) {
+      ctx.beginPath();
+      ctx.rect(0, 0, geo.size.w, geo.size.h);
+      for (const r of geo.voids.runs) ctx.rect(r[0] + r[2], r[1], -r[2], r[3]);
+      ctx.clip("nonzero");
+    }
     ctx.globalAlpha = T.alpha;
     ctx.fillStyle = tokenColor(art, T.color);
     for (const [x, y, w, h] of rects) ctx.fillRect(x - k, y - k, w + 2 * k, h + 2 * k);
@@ -677,4 +600,127 @@ export function drawWearTrim(ctx: CanvasRenderingContext2D, art: ArtPack, geo: F
     for (const [x, y, w, h] of rects) ctx.strokeRect(x - k, y - k, w + 2 * k, h + 2 * k);
     ctx.restore();
   }
+}
+
+// ---------- figures (critic round 2 A4, A5, A6; owner Q1): arms, the lying body ----------
+
+// A hand at each shoulder end on a short arm, swinging fore and aft with the stride (the two in opposition), drawn
+// under the torso so the shoulder joint is hidden. At rest the hands hang just forward of the shoulders.
+export function drawArms(ctx: CanvasRenderingContext2D, art: ArtPack, e: Readonly<EntityView>, body: number, pose: CharPose, scale: number, alpha: number, crouch: boolean): void {
+  const R = markerRadius(art, e) * scale;
+  const b = rad(body);
+  const c = Math.cos(b);
+  const n = Math.sin(b);
+  const col = e.state === "hidden" ? tokenColor(art, "role.player.hidden") : roleColor(art, e);
+  const ink = tokenColor(art, "char.fill");
+  const rest = crouch ? 0.32 : 0.12;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.lineCap = "round";
+  for (const [i, side] of [[0, 1], [1, -1]] as const) {
+    const swing = pose.feet ? pose.feet[i]!.along * 0.55 : 0;
+    const across = side * R * (crouch ? 0.72 : 0.86);
+    const along = R * (rest + swing);
+    const sx = e.x - across * n;
+    const sy = e.y + across * c;
+    const hx = e.x + along * c - across * n;
+    const hy = e.y + along * n + across * c;
+    // Sleeve: an ink core under a role-tinted rim, so the arm joins the torso; the hand is a solid role dot.
+    ctx.strokeStyle = col;
+    ctx.globalAlpha = alpha * 0.55;
+    ctx.lineWidth = R * 0.36;
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.lineTo(hx, hy);
+    ctx.stroke();
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = R * 0.2;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(hx, hy, R * 0.16, 0, TAU);
+    ctx.fillStyle = col;
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+// Knocked out or dead, seen from above lying flat: legs, torso, splayed arms and the head, at (x, y) along rot (head
+// toward +rot). The outline keeps the true role colour faintly, so a downed guard still reads as a guard; the head is
+// the state colour.
+export function drawDownFigure(ctx: CanvasRenderingContext2D, art: ArtPack, e: Readonly<EntityView>, at: { x: number; y: number; rot: number }, scale = 1, alpha = 1): void {
+  const dead = e.state === "dead";
+  const role = roleColor(art, e);
+  const ink = tokenColor(art, "char.fill");
+  const head = tokenColor(art, dead ? "state.dead" : "state.ko");
+  const lw = art.tokens.lines.thin ?? 0.035;
+  ctx.save();
+  ctx.translate(at.x, at.y);
+  ctx.rotate(rad(at.rot));
+  ctx.scale(scale, scale);
+  ctx.globalAlpha = alpha * (e.alpha ?? 1);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  // Legs: two thick strokes, ink core with a role rim.
+  for (const [w, col] of [[0.13, role], [0.13 - 2 * lw, ink]] as const) {
+    ctx.strokeStyle = col;
+    ctx.lineWidth = w;
+    ctx.globalAlpha = alpha * (e.alpha ?? 1) * (col === role ? 0.7 : 1);
+    ctx.beginPath();
+    ctx.moveTo(-0.14, -0.07);
+    ctx.lineTo(-0.44, -0.12);
+    ctx.moveTo(-0.14, 0.07);
+    ctx.lineTo(-0.42, 0.14);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = alpha * (e.alpha ?? 1);
+  // Arms flung out from the shoulders.
+  for (const [w, col] of [[0.11, role], [0.11 - 2 * lw, ink]] as const) {
+    ctx.strokeStyle = col;
+    ctx.lineWidth = w;
+    ctx.globalAlpha = alpha * (e.alpha ?? 1) * (col === role ? 0.7 : 1);
+    ctx.beginPath();
+    ctx.moveTo(0.1, -0.15);
+    ctx.lineTo(0.02, -0.34);
+    ctx.moveTo(0.1, 0.15);
+    ctx.lineTo(0.24, 0.3);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = alpha * (e.alpha ?? 1);
+  ctx.fillStyle = ink;
+  ctx.strokeStyle = role;
+  ctx.lineWidth = lw;
+  ctx.beginPath();
+  ctx.roundRect(-0.17, -0.19, 0.33, 0.38, 0.1);
+  ctx.fill();
+  ctx.globalAlpha *= 0.7;
+  ctx.stroke();
+  ctx.globalAlpha = alpha * (e.alpha ?? 1);
+  ctx.fillStyle = head;
+  ctx.strokeStyle = ink;
+  ctx.beginPath();
+  ctx.arc(0.29, 0, 0.115, 0, TAU);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
+// Dragging: two hair lines from the carrier's hands to the body's shoulders (STYLE motion.drag).
+export function drawGrip(ctx: CanvasRenderingContext2D, art: ArtPack, carrier: { x: number; y: number; rot: number }, body: { x: number; y: number; rot: number }, alpha: number, lw: number): void {
+  const R = (art.tokens.scale as unknown as { player: { markerRadius: number } }).player.markerRadius;
+  const b = rad(body.rot);
+  ctx.save();
+  ctx.strokeStyle = tokenColor(art, "role.player");
+  ctx.globalAlpha = alpha;
+  ctx.lineWidth = lw;
+  ctx.beginPath();
+  for (const s of [1, -1]) {
+    const ha = rad(carrier.rot + s * 125);
+    const sx = body.x + Math.cos(b) * 0.1 - Math.sin(b) * s * 0.15;
+    const sy = body.y + Math.sin(b) * 0.1 + Math.cos(b) * s * 0.15;
+    ctx.moveTo(carrier.x + Math.cos(ha) * R, carrier.y + Math.sin(ha) * R);
+    ctx.lineTo(sx, sy);
+  }
+  ctx.stroke();
+  ctx.restore();
 }

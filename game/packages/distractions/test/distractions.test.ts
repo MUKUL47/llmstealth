@@ -18,7 +18,7 @@ import {
   type StimulusEvent,
 } from "@llmstealth/core";
 import { Interactable, Inventory, Light, Mover, Pickup, Role, Solid, Transform, actorsPlugin, basePlugin, bindOccupancy, moverPlugin, objectsPlugin, solidPlugin } from "@llmstealth/gameplay-base";
-import { ActorAction, createActionsPlugin } from "@llmstealth/actions";
+import { ActorAction, Facing, createActionsPlugin } from "@llmstealth/actions";
 import {
   DEFAULT_DISTRACTIONS_CONFIG,
   DISTRACTION_EVENTS as EV,
@@ -346,5 +346,63 @@ describe("data and determinism", () => {
     const b = run();
     expect(a.hash).toBe(b.hash);
     expect(a.events).toBe(b.events);
+  });
+});
+
+describe("coin recovery with the real world rules (critic round 2 G12)", () => {
+  // Test only: world-rules turns the take into the bag again (distractions does not depend on it).
+  async function rig() {
+    const { worldRulesPlugin } = await import("../../world-rules/src/index.ts");
+    const w = new World(1);
+    const sched = new Scheduler(w);
+    const pm = new PluginManager({ registerComponent: (t) => w.register(t), registerSystem: (s, order) => sched.addSystem(s, order) });
+    const actions = createActionsPlugin();
+    const d = createDistractionsPlugin(actions.registry);
+    expect(pm.install([basePlugin, solidPlugin, moverPlugin, objectsPlugin, actorsPlugin, actions.plugin, d.plugin, worldRulesPlugin])).toMatchObject({ ok: true });
+    const events: GameEvent[] = [];
+    sched.bus.on("*", (e) => events.push(e));
+    const player = w.create();
+    w.add(player, Transform, { x: 3.5, y: 6.5, rot: 0, floor: 0 });
+    w.add(player, Mover, { radius: 90 });
+    w.add(player, ActorAction);
+    w.add(player, Inventory, { items: ["coin"], keys: [], capacity: 8 });
+    bindOccupancy(w, map);
+    const cmd = (type: string, payload?: unknown) => sched.commands.push({ tick: w.tick, source: "input", actor: player, type, payload });
+    const landed = () => events.filter((e) => e.type === EV.landed).map((e) => e.payload as LandedEvent);
+    return { w, sched, player, cmd, landed, events };
+  }
+
+  it("a thrown coin nobody pocketed goes back in the bag from the next tile over, and throws again", async () => {
+    const g = await rig();
+    g.cmd("throw", { x: u(3) + 128, y: u(2) + 128 });
+    g.sched.run(30);
+    expect(g.w.get(g.player, Inventory)!.items).toEqual([]);
+    const coin = g.landed()[0]!.entity;
+    // One tile below the coin's tile (critic round 2 G6: the next tile is in reach).
+    const t = g.w.get(g.player, Transform)!;
+    t.x = 3.5;
+    t.y = 3.55;
+    g.w.add(g.player, Facing, { deg: 270 });
+    g.cmd("interact");
+    g.sched.run(20);
+    expect(g.w.isAlive(coin)).toBe(false);
+    expect(g.w.get(g.player, Inventory)!.items).toEqual(["coin"]);
+    g.cmd("throw", { x: u(10), y: u(3) });
+    g.sched.run(30);
+    expect(g.landed()).toHaveLength(2);
+  });
+
+  it("a coin a guard pocketed is gone for good", async () => {
+    const g = await rig();
+    g.cmd("throw", { x: u(3) + 128, y: u(2) + 128 });
+    g.sched.run(30);
+    const coin = g.landed()[0]!.entity;
+    g.sched.bus.emit("npc_use", { npc: 99, target: coin, verb: "pickup", tick: g.w.tick });
+    g.sched.run(2);
+    expect(g.w.isAlive(coin)).toBe(false);
+    g.w.get(g.player, Transform)!.y = 3.55;
+    g.cmd("interact");
+    g.sched.run(20);
+    expect(g.w.get(g.player, Inventory)!.items).toEqual([]);
   });
 });

@@ -2,19 +2,19 @@
   "id": "c1-l3",
   "chapter": "c1",
   "title": "Records Vault",
-  "location": "Harbour Street office, records wing",
+  "location": "Harbour Street basement and loading dock",
   "briefing": [
-    "The ledger is in the vault. Three guards stand between us.",
-    "Sleeping guards are quiet guards. Hide them well.",
-    "Found bodies make loud mornings. Plan around that.",
+    "The vault runs on a time lock. It opens at four.",
+    "The shift changes just before. Routes change with it.",
+    "The van leaves at ten past. Be in it, or walk.",
     "Count the exits."
   ],
   "objectivesText": {
     "take-ledger": "Take the ledger from the vault",
-    "escape": "Leave through the loading dock"
+    "escape": "Be back in the delivery van before 04:10"
   },
   "optionalText": {
-    "find-memo": "Find the memo in the manager's desk"
+    "find-memo": "Find the memo in the supervisor's cage"
   },
   "stars": [
     {
@@ -53,14 +53,15 @@
   ],
   "itemNotes": {
     "ledger": "Two columns of numbers. One of them is not meant to exist.",
-    "guard-uniform": "Slightly too big. Smells of coffee and regret.",
-    "memo": "'Move the Tern Works payments before the audit.' Underlined twice."
+    "memo": "'Move the Tern Works payments before the audit.' Underlined twice.",
+    "time-lock": "Opens 04:00. Override at the security desk. Sable signs for it.",
+    "roll-call": "Sable's clipboard. Three names, a tick every minute."
   },
   "debrief": [
     "The ledger names a shell firm: Tern Works. Remember it.",
     "Its biggest payer is Pellam & Strand. Our client."
   ],
-  "notes": "Three guards (sable supervisor on the vault, teague roaming, lowell at the desk). Teaches take-down, carry and hide body, uniform. Tern Works hook leads into chapter 2.",
+  "notes": "Mission bible c1-l3 (approved 2026-12-17): basement stacks, time-locked vault and a loading dock yard before dawn. Mission clock: shift change 03:55 swaps the patrols, the time lock opens 04:00 (security-desk console overrides it early), the van leaves 04:10. Teaches take-down, carry and hide body; Sable's roll call every 60 s names a missing guard. No uniform (disguises start in chapter 2). Sable supervisor with the roll call, Teague rover at the vending machines, Lowell on the desk, afraid of the dark (the stacks breaker pulls him). Van driver is a civilian witness (name: narrative lead).",
   "contract": {
     "ref": "HO-0103",
     "type": "retrieve",
@@ -68,11 +69,11 @@
       "name": "Pellam & Strand",
       "presentedAs": "Audit firm acting for minority shareholders"
     },
-    "summary": "Take the ledger from the vault.",
+    "summary": "Take the ledger from the basement vault.",
     "dossier": [
-      "Records wing. Three guards on the wing.",
-      "Sable holds the vault, Teague roams, Lowell sits the desk.",
-      "Exit through the loading dock."
+      "Basement records. A time-locked vault, three guards.",
+      "Sable runs a roll call. Teague roams. Lowell sits the desk.",
+      "In and out by the delivery van. It keeps its schedule."
     ],
     "pay": {
       "fee": 5500,
@@ -93,7 +94,7 @@
       {
         "id": "dock-detail",
         "source": "handler",
-        "text": "The client was oddly specific about the dock. Noted."
+        "text": "The client booked the van. Oddly specific about the dock. Noted."
       },
       {
         "id": "audit-memo",
@@ -102,5 +103,9 @@
         "item": "memo"
       }
     ]
+  },
+  "ledger": {
+    "remitted": 19200,
+    "tally": "19,200. four of them. i keep a column now."
   }
 }

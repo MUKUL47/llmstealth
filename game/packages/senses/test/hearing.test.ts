@@ -123,7 +123,8 @@ describe("footsteps by gait", () => {
     r.w.add(p, Action, { mode: "sneak" });
     r.bind();
     r.sched.step();
-    for (let i = 0; i < 10; i++) {
+    // One sneak stride (strideByGait.sneak 320) at 31 units a tick.
+    for (let i = 0; i < 11; i++) {
       r.w.get(p, Transform)!.y -= 31 / U;
       r.sched.step();
     }

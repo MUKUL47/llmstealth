@@ -90,6 +90,30 @@ export interface CameraTokens {
   idleS?: number;
   // Seconds of the zoom tween.
   zoomS?: number;
+  // Critic round 2 A18 (owner Q3): world tiles the screen height shows at play zoom, the same at every resolution.
+  tilesTall?: number;
+  // Floor for the play zoom on tiny windows, CSS px per tile.
+  minTilePx?: number;
+}
+
+// Play zoom (CSS px per tile) from the screen height, so a 1080p player sees the same world as a 720p one. Whole px:
+// the transform snaps offsets to device px, and a whole zoom keeps tile edges on the same pixel phase.
+export function zoomForViewport(vp: Pick<Viewport, "h">, tilesTall: number, minTilePx = 1): number {
+  return Math.max(minTilePx, Math.round(vp.h / Math.max(1, tilesTall)));
+}
+
+// Critic round 2 A19: the camera is clamped to the map on the real screen, so HUD panels sit over the dark outside;
+// only when a point that matters (the player) would end up under a panel is the camera pushed, by the least amount,
+// until that point is back inside `safe` (CSS px).
+export function keepInSafe(cam: Camera, vp: Viewport, p: Point, safe: { l: number; t: number; r: number; b: number }): Camera {
+  const sx = vp.w / 2 + (p.x - cam.x) * cam.zoom;
+  const sy = vp.h / 2 + (p.y - cam.y) * cam.zoom;
+  let dx = 0;
+  let dy = 0;
+  if (safe.r - safe.l > 0) dx = sx < safe.l ? sx - safe.l : sx > safe.r ? sx - safe.r : 0;
+  if (safe.b - safe.t > 0) dy = sy < safe.t ? sy - safe.t : sy > safe.b ? sy - safe.b : 0;
+  if (!dx && !dy) return cam;
+  return { ...cam, x: cam.x + dx / cam.zoom, y: cam.y + dy / cam.zoom };
 }
 
 export const CAMERA_DEFAULTS = { followRate: 8, leanTiles: 2, leanShare: 0.35, lookAheadRate: 3, idleZoom: 0.9, idleS: 1.5, zoomS: 0.45 } as const;
@@ -109,6 +133,8 @@ export interface CameraUpdate {
   aim?: Point;
   // prefers-reduced-motion: no lean, the zoom snaps.
   reducedMotion?: boolean;
+  // Held map view (Tab): ease out to fit the whole level, centred; back to the player on release.
+  overview?: boolean;
 }
 
 export interface CameraRigOptions {
@@ -129,6 +155,7 @@ export class CameraRig {
   zoomK = 1;
   still = 0;
   private lastTarget: Point | null = null;
+  private wasOverview = false;
 
   constructor(opts: CameraRigOptions) {
     this.zoom = opts.zoom;
@@ -164,12 +191,20 @@ export class CameraRig {
     // Easing never overshoots, but clamp anyway so the lean is never more than the cap.
     const L = Math.hypot(this.lean.x, this.lean.y);
     if (L > T.leanTiles) this.lean = { x: (this.lean.x * T.leanTiles) / L, y: (this.lean.y * T.leanTiles) / L };
-    const zoomTo = this.still >= T.idleS ? T.idleZoom : 1;
+    // 0.94 leaves a margin so the outer walls are not flush with the screen edge.
+    const fitK = (0.94 * Math.min(vp.w / Math.max(1, map.w), vp.h / Math.max(1, map.h))) / this.zoom;
+    const zoomTo = opts.overview ? Math.min(1, fitK) : this.still >= T.idleS ? T.idleZoom : 1;
     // zoomS is the tween time; 3/zoomS as a rate closes 95% of the gap in that time.
     this.zoomK = opts.reducedMotion ? zoomTo : this.zoomK + (zoomTo - this.zoomK) * (1 - Math.exp((-3 / Math.max(1e-3, T.zoomS)) * step));
     const zoom = this.zoom * this.zoomK;
-    const goal = { x: target.x + this.lean.x, y: target.y + this.lean.y };
+    const goal = opts.overview ? { x: map.w / 2, y: map.h / 2 } : { x: target.x + this.lean.x, y: target.y + this.lean.y };
     if (!this.cam) return this.snapTo(goal, map, vp);
+    if (opts.reducedMotion && (opts.overview || this.wasOverview)) {
+      this.wasOverview = !!opts.overview;
+      this.cam = clampCamera({ ...goal, zoom }, map, vp);
+      return this.cam;
+    }
+    this.wasOverview = !!opts.overview;
     const moved = followCamera({ ...this.cam, zoom }, goal, dt, this.rate);
     this.cam = clampCamera(moved, map, vp);
     return this.cam;

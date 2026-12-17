@@ -5,7 +5,7 @@
   "category": "device",
   "components": {
     "interactable": {
-      "range": 256,
+      "range": 320,
       "actions": [
         "toggle"
       ]

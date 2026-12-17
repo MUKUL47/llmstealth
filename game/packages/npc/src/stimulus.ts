@@ -1,4 +1,4 @@
-import { STIMULUS_EVENT, tileToUnits, type EntityId, type GameEvent, type StimulusEvent } from "@llmstealth/core";
+import { STIMULUS_EVENT, tileToUnits, type EntityId, type GameEvent, type StimulusEvent, type World } from "@llmstealth/core";
 import { Role, Transform } from "@llmstealth/gameplay-base";
 import { Brain, investigate, type Ctx } from "./brain.js";
 import { sq, standTile, tileCentre, tileOfUnits, unitsOf } from "./common.js";
@@ -49,16 +49,26 @@ export function routeStimuli(c: Ctx, guards: readonly EntityId[], box: readonly 
       const here = tileOfUnits(tileToUnits(t.x), tileToUnits(t.y));
       // A reset is done at its source (the fuse box, the printer), not at the stimulus point, which for a power cut
       // is the middle of the room that went dark.
-      const src = resetVerb ? world.get(s.source, Transform) : undefined;
+      // A breaker with checkFirst sends the fixer to the panel the crew believes in before the real one.
+      const via = resetVerb ? checkFirstOf(world, s.source) : 0;
+      const src = via ? world.get(via, Transform) : resetVerb ? world.get(s.source, Transform) : undefined;
       const at = src ? tileOfUnits(tileToUnits(src.x), tileToUnits(src.y)) : tileOfUnits(s.x, s.y);
-      const stand = standTile(c.pf, s.floor, at, here);
+      const stand = standTile(c.pf, src?.floor ?? s.floor, at, here);
       if (!stand) continue;
       const task = resetVerb ? { kind: "reset" as const, target: s.source } : undefined;
       if (!investigate(c, g, b, tileCentre(stand.x), tileCentre(stand.y), ev, task)) continue;
+      b.via = via;
       b.taskVerb = resetVerb;
       b.taskTicks = resetVerb ? Math.max(0, def.reset.ticks ?? 0) : 0;
       b.taskNext = def.maxResponse === "investigate" ? "return" : "search";
       want--;
     }
   }
+}
+
+// world-rules' fuse.checkFirst, read by component id; 0 when absent or gone.
+function checkFirstOf(world: World, box: EntityId): EntityId {
+  const t = world.componentType("fuse");
+  const v = t && world.has(box, t) ? (world.get(box, t) as { checkFirst?: unknown }).checkFirst : undefined;
+  return typeof v === "number" && v !== 0 && world.isAlive(v) && world.get(v, Transform) ? v : 0;
 }

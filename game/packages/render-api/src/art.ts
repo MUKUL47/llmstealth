@@ -84,8 +84,9 @@ export interface IconDef {
 export interface IconDrawOpts {
   x: number;
   y: number;
-  // Radians, unlike EntityView.rot.
+  // Radians, unlike EntityView.rot. For a figure this is the torso; headRot turns its "head" prims.
   rot?: number;
+  headRot?: number;
   state?: string;
   alpha?: number;
   variant?: number;

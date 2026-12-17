@@ -136,7 +136,20 @@
     {
      "x": 4,
      "y": 9,
-     "len": 6,
+     "len": 2,
+     "axis": "h"
+    },
+    {
+     "x": 6,
+     "y": 9,
+     "len": 2,
+     "axis": "h",
+     "blocks": "move"
+    },
+    {
+     "x": 8,
+     "y": 9,
+     "len": 2,
      "axis": "h"
     },
     {
@@ -576,7 +589,10 @@
       "x": 5,
       "y": 0
      },
-     "rot": 90
+     "rot": 90,
+     "overrides": {
+      "solid.active": false
+     }
     },
     {
      "asset": "chair.basic",
@@ -584,7 +600,10 @@
       "x": 6,
       "y": 0
      },
-     "rot": 90
+     "rot": 90,
+     "overrides": {
+      "solid.active": false
+     }
     },
     {
      "asset": "chair.basic",
@@ -592,7 +611,10 @@
       "x": 5,
       "y": 3
      },
-     "rot": 270
+     "rot": 270,
+     "overrides": {
+      "solid.active": false
+     }
     },
     {
      "asset": "chair.basic",
@@ -600,7 +622,10 @@
       "x": 6,
       "y": 3
      },
-     "rot": 270
+     "rot": 270,
+     "overrides": {
+      "solid.active": false
+     }
     },
     {
      "asset": "desk.basic",
@@ -656,7 +681,10 @@
       "x": 10,
       "y": 0
      },
-     "rot": 90
+     "rot": 90,
+     "overrides": {
+      "solid.active": false
+     }
     },
     {
      "asset": "chair.basic",
@@ -664,7 +692,10 @@
       "x": 11,
       "y": 0
      },
-     "rot": 90
+     "rot": 90,
+     "overrides": {
+      "solid.active": false
+     }
     },
     {
      "asset": "chair.basic",
@@ -672,7 +703,10 @@
       "x": 10,
       "y": 3
      },
-     "rot": 270
+     "rot": 270,
+     "overrides": {
+      "solid.active": false
+     }
     },
     {
      "asset": "chair.basic",
@@ -680,7 +714,10 @@
       "x": 11,
       "y": 3
      },
-     "rot": 270
+     "rot": 270,
+     "overrides": {
+      "solid.active": false
+     }
     },
     {
      "asset": "partition.panel",
@@ -720,7 +757,10 @@
       "x": 5,
       "y": 7
      },
-     "rot": 270
+     "rot": 270,
+     "overrides": {
+      "solid.active": false
+     }
     },
     {
      "asset": "chair.basic",
@@ -728,7 +768,10 @@
       "x": 6,
       "y": 7
      },
-     "rot": 270
+     "rot": 270,
+     "overrides": {
+      "solid.active": false
+     }
     },
     {
      "asset": "desk.monitor",
@@ -744,7 +787,10 @@
       "x": 12,
       "y": 6
      },
-     "rot": 180
+     "rot": 180,
+     "overrides": {
+      "solid.active": false
+     }
     },
     {
      "asset": "bin.waste",
@@ -848,7 +894,10 @@
       "x": 21,
       "y": 2
      },
-     "rot": 180
+     "rot": 180,
+     "overrides": {
+      "solid.active": false
+     }
     },
     {
      "asset": "chair.basic",
@@ -856,7 +905,10 @@
       "x": 18,
       "y": 2
      },
-     "rot": 0
+     "rot": 0,
+     "overrides": {
+      "solid.active": false
+     }
     },
     {
      "asset": "chair.basic",
@@ -864,7 +916,10 @@
       "x": 18,
       "y": 3
      },
-     "rot": 0
+     "rot": 0,
+     "overrides": {
+      "solid.active": false
+     }
     },
     {
      "asset": "bin.waste",
@@ -1008,7 +1063,10 @@
       "x": 6,
       "y": 12
      },
-     "rot": 90
+     "rot": 90,
+     "overrides": {
+      "solid.active": false
+     }
     },
     {
      "asset": "chair.basic",
@@ -1016,7 +1074,10 @@
       "x": 5,
       "y": 14
      },
-     "rot": 270
+     "rot": 270,
+     "overrides": {
+      "solid.active": false
+     }
     },
     {
      "asset": "chair.basic",
@@ -1024,7 +1085,10 @@
       "x": 4,
       "y": 13
      },
-     "rot": 0
+     "rot": 0,
+     "overrides": {
+      "solid.active": false
+     }
     },
     {
      "asset": "chair.basic",
@@ -1032,7 +1096,10 @@
       "x": 7,
       "y": 13
      },
-     "rot": 180
+     "rot": 180,
+     "overrides": {
+      "solid.active": false
+     }
     },
     {
      "asset": "cooler.water",
@@ -1492,6 +1559,15 @@
      },
      "rot": 0,
      "id": "note-side-door"
+    },
+    {
+     "asset": "note.readable",
+     "at": {
+      "x": 6,
+      "y": 11
+     },
+     "rot": 0,
+     "id": "note-kettle"
     }
    ]
   }
@@ -1507,7 +1583,7 @@
       "x": 2,
       "y": 10
      },
-     "pause": 32,
+     "pause": 48,
      "face": 180
     },
     {
@@ -1528,7 +1604,7 @@
     {
      "floor": 0,
      "at": {
-      "x": 13,
+      "x": 11,
       "y": 4
      },
      "pause": 80,
@@ -1537,16 +1613,25 @@
     {
      "floor": 0,
      "at": {
-      "x": 13,
+      "x": 12,
       "y": 4
      },
      "pause": 40,
-     "face": 90
+     "face": 270
     },
     {
      "floor": 0,
      "at": {
-      "x": 13,
+      "x": 8,
+      "y": 4
+     },
+     "pause": 40,
+     "face": 270
+    },
+    {
+     "floor": 0,
+     "at": {
+      "x": 11,
       "y": 4
      },
      "pause": 80,
@@ -1555,10 +1640,136 @@
     {
      "floor": 0,
      "at": {
-      "x": 13,
+      "x": 12,
       "y": 4
      },
      "pause": 40,
+     "face": 270
+    },
+    {
+     "floor": 0,
+     "at": {
+      "x": 8,
+      "y": 4
+     },
+     "pause": 40,
+     "face": 270
+    },
+    {
+     "floor": 0,
+     "at": {
+      "x": 11,
+      "y": 4
+     },
+     "pause": 80,
+     "face": 180
+    },
+    {
+     "floor": 0,
+     "at": {
+      "x": 12,
+      "y": 4
+     },
+     "pause": 40,
+     "face": 270
+    },
+    {
+     "floor": 0,
+     "at": {
+      "x": 8,
+      "y": 4
+     },
+     "pause": 40,
+     "face": 270
+    },
+    {
+     "floor": 0,
+     "at": {
+      "x": 11,
+      "y": 4
+     },
+     "pause": 80,
+     "face": 180
+    },
+    {
+     "floor": 0,
+     "at": {
+      "x": 12,
+      "y": 4
+     },
+     "pause": 40,
+     "face": 270
+    },
+    {
+     "floor": 0,
+     "at": {
+      "x": 8,
+      "y": 4
+     },
+     "pause": 40,
+     "face": 270
+    },
+    {
+     "floor": 0,
+     "at": {
+      "x": 11,
+      "y": 4
+     },
+     "pause": 80,
+     "face": 180
+    },
+    {
+     "floor": 0,
+     "at": {
+      "x": 12,
+      "y": 4
+     },
+     "pause": 40,
+     "face": 270
+    },
+    {
+     "floor": 0,
+     "at": {
+      "x": 8,
+      "y": 4
+     },
+     "pause": 40,
+     "face": 270
+    },
+    {
+     "floor": 0,
+     "at": {
+      "x": 11,
+      "y": 4
+     },
+     "pause": 80,
+     "face": 180
+    },
+    {
+     "floor": 0,
+     "at": {
+      "x": 12,
+      "y": 4
+     },
+     "pause": 40,
+     "face": 270
+    },
+    {
+     "floor": 0,
+     "at": {
+      "x": 8,
+      "y": 4
+     },
+     "pause": 40,
+     "face": 270
+    },
+    {
+     "floor": 0,
+     "at": {
+      "x": 6,
+      "y": 12
+     },
+     "pause": 80,
      "face": 270
     }
    ]

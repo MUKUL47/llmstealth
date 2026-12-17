@@ -9,7 +9,7 @@ import {
   type PortalLockedEvent,
   type PowerEvent,
 } from "./events.js";
-import { Alarm, Circuit, Codelock, Codes, Fuse, Hidden, Portal, type AlarmLevel } from "./components.js";
+import { Alarm, Circuit, Codelock, Codes, Fuse, Hidden, Portal, fuseCircuits, type AlarmLevel } from "./components.js";
 import { canUnlock, codesOf, emit, facilityOf, getIf, isDoor, moverType, registered, resync, type RulesCtx } from "./ctx.js";
 import { closeDoor, doorBlocker } from "./doors.js";
 
@@ -35,20 +35,35 @@ function setCircuit(c: RulesCtx, circuit: string, powered: boolean): void {
   }
 }
 
+// One power event per circuit, so listeners keyed on a circuit (cameras, lights) need no list handling.
 export function cutPower(c: RulesCtx, actor: EntityId, box: EntityId): boolean {
   const fuse = c.world.get(box, Fuse)!;
-  if (fuse.circuit === "" || !fuse.powered) return false;
-  setCircuit(c, fuse.circuit, false);
-  emit<PowerEvent>(c, EV.powerCut, { circuit: fuse.circuit, box, actor });
+  const circuits = fuseCircuits(fuse);
+  if (circuits.length === 0 || !fuse.powered) return false;
+  fuse.left = fuse.autoRestoreTicks;
+  for (const circuit of circuits) setCircuit(c, circuit, false);
+  for (const circuit of circuits) emit<PowerEvent>(c, EV.powerCut, { circuit, box, actor });
   return true;
 }
 
 export function restorePower(c: RulesCtx, actor: EntityId, box: EntityId): boolean {
   const fuse = c.world.get(box, Fuse)!;
-  if (fuse.circuit === "" || fuse.powered) return false;
-  setCircuit(c, fuse.circuit, true);
-  emit<PowerEvent>(c, EV.powerRestored, { circuit: fuse.circuit, box, actor });
+  const circuits = fuseCircuits(fuse);
+  if (circuits.length === 0 || fuse.powered) return false;
+  fuse.left = 0;
+  for (const circuit of circuits) setCircuit(c, circuit, true);
+  for (const circuit of circuits) emit<PowerEvent>(c, EV.powerRestored, { circuit, box, actor });
   return true;
+}
+
+// Breakers that reset themselves; actor 0 marks the restore as nobody's.
+export function tickFuses(c: RulesCtx): void {
+  const w = c.world;
+  for (const f of w.query(Fuse as ComponentType<unknown>)) {
+    const fuse = w.get(f, Fuse)!;
+    if (fuse.powered || fuse.left <= 0) continue;
+    if (--fuse.left === 0) restorePower(c, 0, f);
+  }
 }
 
 export function fuseVerb(c: RulesCtx, actor: EntityId, box: EntityId, verb: string): void {
@@ -157,6 +172,9 @@ export function panelVerb(c: RulesCtx, actor: EntityId, verb: string): void {
 
 export function countSpot(c: RulesCtx): void {
   const a = alarmOf(c.world);
+  const now = c.world.tick;
+  if (a.spotTick >= 0 && now - a.spotTick < facilityOf(c).spotMergeTicks) return;
+  a.spotTick = now;
   a.spots++;
   if (a.spots < facilityOf(c).spotsToAlarm) return;
   a.spots = 0;

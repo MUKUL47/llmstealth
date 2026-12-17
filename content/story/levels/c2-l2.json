@@ -2,15 +2,16 @@
   "id": "c2-l2",
   "chapter": "c2",
   "title": "Dress Code",
-  "location": "{company} tower, HR floor",
+  "location": "{company} tower, HR floor, working late",
   "briefing": [
-    "The HR floor works late. Civilians see everything.",
-    "Staff lanyards are checked at every door.",
-    "A captain walks the floor and asks questions.",
+    "The HR floor works late. Everyone knows everyone.",
+    "File a request. The system prints who approves it.",
+    "The printer is in the middle of the room. Be first.",
     "Count the exits."
   ],
   "objectivesText": {
-    "reach-hr-records": "Reach the HR records office",
+    "file-request": "File the approval request at the HR records terminal",
+    "collect-printout": "Collect the approver printout from the print hub",
     "escape": "Leave by the staff lift"
   },
   "optionalText": {
@@ -20,7 +21,7 @@
     {
       "star": 1,
       "kind": "finish",
-      "text": "Escape with the staff roster"
+      "text": "Escape with the printout"
     },
     {
       "star": 2,
@@ -56,26 +57,27 @@
     "ch2-hr-floor"
   ],
   "itemNotes": {
-    "staff-roster": "Every approver in the tower. One entry has no face and no desk.",
-    "lanyard": "Laminated, a little chewed. Opens most doors on the floor."
+    "approver-printout": "Every approver for Tern Works. One has no face and no desk.",
+    "lanyard": "Laminated, a little chewed. Says you belong. Quill knows better.",
+    "request-form": "Leave request, approver field blank. The system fills it in."
   },
   "debrief": [
-    "The roster lists an approver for Tern Works: SVC-GF-07.",
+    "The printout lists an approver for Tern Works: SVC-GF-07.",
     "No desk, no photo, no leave record. Nobody works there."
   ],
-  "notes": "Disguise via lanyard; captain questions anyone unfamiliar; civilians Quill and Bell as witnesses. Taser issued.",
+  "notes": "Mission bible c2-l2 (approved 2026-12-17): a working office, no party (crowds wait for chapter 4). Objective type plant: file a fake request at the records terminal, the system auto-approves and prints the approver chain at the central print hub; collect it before a clerk does. The lanyard is a social pass, not a key: it lets you walk staff zones and slows distant fills; doors open by tailgating staff. Quill sees through it within 3 tiles; Rudd stops unfamiliar faces for a 3 s check (stand at a desk to pass). Corwin posts at records, the kitchen kettle pulls him. Clerks report. Taser issued.",
   "contract": {
     "ref": "HO-0202",
-    "type": "reach",
+    "type": "plant",
     "client": {
       "name": "Ostrel Freight",
       "presentedAs": "Rival carrier, needs a name for its lawyers"
     },
-    "summary": "Take the staff roster from HR records.",
+    "summary": "Make HR print who approves Tern Works. Collect it.",
     "dossier": [
       "HR floor, 31st level. Staff work until midnight.",
       "Dena Quill runs the badge desk. Captain Rudd patrols.",
-      "Lanyards open doors. A wrong face does not."
+      "A lanyard says you belong. A known face does not."
     ],
     "pay": {
       "fee": 7800,
@@ -102,8 +104,12 @@
         "id": "badge-desk",
         "source": "field",
         "text": "The badge desk keeps a spare lanyard in a drawer.",
-        "item": "lanyard"
+        "item": "borrow-lanyard"
       }
     ]
+  },
+  "ledger": {
+    "remitted": 14000,
+    "tally": "14,000. round again. 4,800 never was."
   }
 }

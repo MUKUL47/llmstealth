@@ -38,23 +38,25 @@ export const HARBOUR4_WALKTHROUGH: readonly PlayStep[] = [
   { use: "exit-stair" },
 ];
 
-// The demo run on the play profile: out of the dark spawn pocket, a crouch along the open plan, keycard, a coin into
-// the far corner that sends the desk guard off to pocket it (pod partitions hide the way back), a wait by the east
-// door until the corridor guard has walked west, the manager door closed behind, the stub book, a wait in the dark
-// office for the corridor guard to leave the hall, fire-stair exit. The first wait wins from 60 to 120+ ticks.
+// Old harbour-4 (an extra since critic round 2; route-keycard in its sidecar): the north lane to the keycard, a coin into
+// the far corner for the desk guard, back down the west wall, a watch by the corridor glass until the corridor guard
+// has walked west, the manager door closed behind, the stub book, a wait in the dark office, fire-stair exit. Each
+// wait wins at +-10 ticks over seeds 1-20 (route-slack).
 export const HARBOUR4_DEMO_WALKTHROUGH: readonly PlayStep[] = [
   { go: [1.5, 6.5] },
-  { go: [3.5, 6.5] },
-  { go: [3.5, 4.5], mode: "crouch" },
-  { go: [8.5, 4.5], mode: "crouch" },
-  { go: [8.5, 1.5], mode: "crouch" },
-  { go: [8.4, 1.5], mode: "crouch" },
+  { go: [1.5, 1.5], mode: "crouch" },
+  { go: [3.5, 1.5], mode: "crouch" },
+  { go: [3.5, 0.5], mode: "crouch" },
+  { go: [7.5, 0.5], mode: "crouch" },
   { use: "keycard-manager" },
   { throw: [12.5, 0.8] },
-  { go: [8.5, 4.5], mode: "crouch" },
-  { go: [9.5, 4.5], mode: "crouch" },
+  { go: [3.5, 0.5], mode: "crouch" },
+  { go: [3.5, 1.5], mode: "crouch" },
+  { go: [1.5, 1.5], mode: "crouch" },
+  { go: [1.5, 7.5], mode: "crouch" },
+  { go: [2.5, 8.5], mode: "crouch" },
   { go: [9.5, 8.5], mode: "crouch" },
-  { wait: 80, mode: "crouch" },
+  { wait: 200, mode: "crouch" },
   { go: [10.5, 8.5] },
   { go: [10.5, 10.5] },
   { go: [16.5, 10.5] },
@@ -63,7 +65,6 @@ export const HARBOUR4_DEMO_WALKTHROUGH: readonly PlayStep[] = [
   { go: [16.5, 5.0] },
   { use: "door-manager", verb: "close" },
   { go: [16.5, 4.5] },
-  // The book lies on the far side of a desk; stand against the desk to reach it.
   { go: [19.62, 4.5] },
   { go: [19.62, 2.5] },
   { use: "stub-book" },
@@ -76,5 +77,54 @@ export const HARBOUR4_DEMO_WALKTHROUGH: readonly PlayStep[] = [
   { go: [17.5, 7.5] },
   { go: [17.5, 12.5] },
   { go: [21.5, 12.5] },
+  { use: "exit-stair" },
+];
+
+export const PROLOGUE_MAP_URL = new URL("../../../maps/harbour-4b.json", import.meta.url);
+
+// The prologue's demo run (harbour-4b, route-peek-corridor in its design sidecar): the dark lane to the keycard, a peek
+// at the shut west door, in behind the corridor guard, the dark storage pocket while he walks back, manager door with
+// the card, book, a wait in the dark office, fire stair. Each wait wins at +-10 ticks over seeds 1-20 (route-slack).
+export const PROLOGUE_WALKTHROUGH: readonly PlayStep[] = [
+  { go: [1.5, 6.5] },
+  { go: [1.5, 1.5], mode: "crouch" },
+  { go: [3.5, 1.5], mode: "crouch" },
+  { go: [3.5, 0.5], mode: "crouch" },
+  { go: [7.5, 0.5], mode: "crouch" },
+  { use: "keycard-manager" },
+  { go: [3.5, 0.5], mode: "crouch" },
+  { go: [3.5, 1.5], mode: "crouch" },
+  { go: [1.5, 1.5], mode: "crouch" },
+  { go: [1.5, 7.5], mode: "crouch" },
+  { go: [2.5, 8.5], mode: "crouch" },
+  { go: [3.5, 8.5], mode: "crouch" },
+  { use: "door-open-plan-w", verb: "peek" },
+  { wait: 100, mode: "crouch" },
+  { use: "door-open-plan-w", verb: "open" },
+  { go: [3.5, 10.5] },
+  { go: [12.5, 10.5] },
+  { go: [12.5, 12.5] },
+  { go: [11.5, 12.5] },
+  { wait: 75, mode: "crouch" },
+  { go: [12.5, 12.5] },
+  { go: [12.5, 10.5] },
+  { go: [16.5, 10.5] },
+  { go: [16.5, 6.6] },
+  { use: "door-manager", verb: "open" },
+  { go: [16.5, 5.0] },
+  { use: "door-manager", verb: "close" },
+  { go: [16.5, 4.5] },
+  { go: [19.62, 4.5] },
+  { go: [19.62, 2.5] },
+  { use: "stub-book" },
+  { go: [19.5, 4.5] },
+  { go: [16.5, 4.5] },
+  { go: [16.5, 5.0] },
+  { wait: 130, mode: "crouch" },
+  { use: "door-manager", verb: "open" },
+  { go: [16.5, 7.5] },
+  { go: [17.5, 7.5] },
+  { go: [17.5, 12.5] },
+  { go: [19.2, 12.5] },
   { use: "exit-stair" },
 ];

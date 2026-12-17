@@ -23,10 +23,11 @@ export function button(o: { label: string; sub?: string; ico?: string; primary?:
 }
 
 // One footer hint: keyboard glyph and pad glyph side by side, CSS shows the one matching the last device.
+// A button, not a span, so mouse users can click Back (critic round 2 U31); the shell maps the click by data-hint.
 export function hint(kbd: string, pad: number | string, label: string): HTMLElement {
   return h(
-    "span",
-    {},
+    "button",
+    { type: "button", class: "hint", tabindex: "-1", "data-hint": kbd },
     h("span", { class: "hint-kbd" }, keyGlyph(kbd)),
     h("span", { class: "hint-pad" }, typeof pad === "number" ? padGlyph(pad) : h("span", { class: "glyph glyph-pad" }, pad)),
     label,

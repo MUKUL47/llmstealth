@@ -2,6 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   BACKUP_KEY,
   catalogFromStory,
+  closesShell,
+  markTip,
+  storyLevels,
+  tipSeen,
   CORRUPT_KEY,
   defaultSave,
   exportSave,
@@ -41,7 +45,7 @@ describe("save migration", () => {
     const v1 = { version: 1, audio: { master: 0.5, music: 2, sfx: 0.3, muted: true }, levels: { a1: { stars: 2, bestMs: 81234 } }, lastLevel: "a1" };
     const s = migrate(v1);
     expect(s.version).toBe(SAVE_VERSION);
-    expect(s.settings.audio).toEqual({ master: 0.5, music: 1, sfx: 0.3, muted: true });
+    expect(s.settings.audio).toEqual({ master: 0.5, music: 1, sfx: 0.3, muted: true, headphones: false });
     expect(s.settings.access.subtitles).toBe(false);
     expect(s.progress.a1).toEqual({ cleared: true, stars: [true, true, false], bestTimeS: 81.2, gadgets: [] });
     expect(s.lastLevel).toBe("a1");
@@ -168,5 +172,63 @@ describe("unlock rules", () => {
 
   it("fills star goal text from level params", () => {
     expect(catalog.chapters[0]?.levels[0]?.goals[0]?.text).toBe("Under 90 s");
+  });
+});
+
+describe("screen flow (critic round 2 U1)", () => {
+  it("a start that opened the briefing keeps it open; one that opened nothing closes the shell", () => {
+    expect(closesShell("play", true)).toBe(false);
+    expect(closesShell("continue", true)).toBe(false);
+    expect(closesShell("restart", true)).toBe(false);
+    expect(closesShell("play", false)).toBe(true);
+    expect(closesShell("begin", false)).toBe(true);
+    expect(closesShell("resume", false)).toBe(true);
+    expect(closesShell("quit", false)).toBe(false);
+    expect(closesShell("settings", false)).toBe(false);
+  });
+});
+
+describe("settings defaults (critic round 2)", () => {
+  it("sound captions on, bark subtitles off, show all guards off, sneak held", () => {
+    const a = defaultSave().settings.access;
+    expect(a.soundCaptions).toBe(true);
+    expect(a.subtitles).toBe(false);
+    expect(a.showAllGuards).toBe(false);
+    expect(a.sneakMode).toBe("hold");
+  });
+
+  it("an older save without the new fields gets the defaults, and the new fields survive a round trip", () => {
+    const s = migrate({ version: SAVE_VERSION, settings: { access: { subtitles: true } } });
+    expect(s.settings.access).toMatchObject({ subtitles: true, soundCaptions: true, showAllGuards: false });
+    const t = { ...s, settings: { ...s.settings, access: { ...s.settings.access, showAllGuards: true, soundCaptions: false } } };
+    expect(importSave(exportSave(t)).settings.access).toMatchObject({ showAllGuards: true, soundCaptions: false });
+  });
+});
+
+describe("first-time prompts and the setup card", () => {
+  it("a tip is stored once and stays seen after a reload", () => {
+    let s = defaultSave();
+    expect(tipSeen(s, "peek")).toBe(false);
+    s = markTip(s, "peek");
+    s = markTip(s, "peek");
+    expect(s.tips).toEqual(["peek"]);
+    const st = store();
+    writeSave(st, s);
+    expect(tipSeen(loadSave(st).save, "peek")).toBe(true);
+    expect(tipSeen(loadSave(st).save, "coin")).toBe(false);
+  });
+
+  it("a fresh save asks the setup card; a save with progress from before the card does not", () => {
+    expect(defaultSave().onboarded).toBe(false);
+    expect(migrate({ version: SAVE_VERSION, progress: { a1: { stars: [true, false, false] } } }).onboarded).toBe(true);
+    expect(migrate({ version: SAVE_VERSION }).onboarded).toBe(false);
+  });
+});
+
+describe("totals skip extras (critic round 2 U15)", () => {
+  it("storyLevels leaves out chapters marked extra", () => {
+    const c = { chapters: [...catalog.chapters, { id: "x", title: "Extras", task: "", extra: true, levels: [{ ...catalog.chapters[0]!.levels[0]!, id: "t1", chapterId: "x" }] }] };
+    expect(storyLevels(c).map((l) => l.id)).not.toContain("t1");
+    expect(storyLevels(c)).toHaveLength(5);
   });
 });

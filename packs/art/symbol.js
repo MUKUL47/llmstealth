@@ -7,7 +7,8 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   const NUM = 'number';
   // field -> type; "req" lists required fields. Style fields are shared by all primitives.
-  const STYLE = { fill: 'color', stroke: 'color', lw: 'line', a: NUM, glow: 'glow', dash: 'array' };
+  // part: "head" marks prims that turn with the head (opts.headRot) instead of the torso.
+  const STYLE = { fill: 'color', stroke: 'color', lw: 'line', a: NUM, glow: 'glow', dash: 'array', part: 'string' };
   const PRIMS = {
     rect:   { req: ['x', 'y', 'w', 'h'], f: { x: NUM, y: NUM, w: NUM, h: NUM, r: NUM } },
     circle: { req: ['x', 'y', 'r'], f: { x: NUM, y: NUM, r: NUM } },
@@ -117,6 +118,7 @@
     for (const [name, st] of Object.entries(states)) {
       if (st.role && !(st.role in tokens.colors)) errs.push(`states.${name}.role "${st.role}" not in tokens.colors`);
       if (st.overlay) validatePrims(st.overlay, tokens, `states.${name}.overlay`, errs);
+      if (st.lw && !(st.lw in tokens.lines)) errs.push(`states.${name}.lw "${st.lw}" not in tokens.lines`);
     }
     return errs;
   }
@@ -151,6 +153,7 @@
   function drawPrims(ctx, pack, prims, env) {
     for (const p of prims) {
       ctx.save();
+      if (p.part === 'head' && env.headTurn) ctx.rotate(env.headTurn);
       ctx.globalAlpha *= p.a === undefined ? 1 : p.a;
       if (p.t === 'text') {
         const col = color(pack, p.fill, env);
@@ -162,14 +165,19 @@
       }
       path(ctx, p);
       const dash = p.dash || env.dash;
-      if (p.fill) {
+      // Outline states (a crouched player in the dark, a ghost): no fills, a filled-only prim keeps its edge in its colour.
+      if (env.outline && p.fill) {
+        if (!p.stroke) {
+          ctx.lineWidth = pack.tokens.lines[env.lw || 'hair']; ctx.strokeStyle = color(pack, p.fill, env); ctx.setLineDash(dash || []); ctx.stroke();
+        }
+      } else if (p.fill) {
         const col = color(pack, p.fill, env);
         ctx.fillStyle = col;
         if (!p.stroke) setGlow(ctx, pack, p.glow, col, env);
         ctx.fill(); ctx.shadowBlur = 0;
       }
       if (p.stroke) {
-        const col = color(pack, p.stroke, env), lw = p.lw === undefined ? 'thin' : p.lw;
+        const col = color(pack, p.stroke, env), lw = env.lw && (p.lw === 'char' || p.lw === undefined) ? env.lw : p.lw === undefined ? 'thin' : p.lw;
         ctx.lineWidth = typeof lw === NUM ? lw : pack.tokens.lines[lw];
         ctx.lineCap = 'round'; ctx.lineJoin = 'round';
         ctx.strokeStyle = col; ctx.setLineDash(dash || []);
@@ -180,22 +188,24 @@
     }
   }
 
-  /* opts: x, y (tile units), rot (radians), state ("open" for icon states or a character state from states.json),
+  /* opts: x, y (tile units), rot (radians, the torso), headRot (radians, the head; defaults to rot), state ("open" for icon states or a character state from states.json),
      role (colour token override), disguiseAs (role token, used by the "disguised" state), alpha,
      variant (integer, the map entity's optional pick), entityId (map entity id: hashed when variant is absent). */
   function drawIcon(ctx, icon, pack, opts) {
     opts = opts || {};
     const st = (pack.states && pack.states[opts.state]) || {};
+    // st.shape: the icon state whose shape this style uses (hiddenCrouch draws the crouch shape); st.lw thins the body line.
     const env = {
       trueRole: icon.role, role: st.role || (opts.state === 'disguised' && opts.disguiseAs) || opts.role || icon.role,
-      dash: st.dash, noGlow: !!st.noGlow
+      dash: st.dash, noGlow: !!st.noGlow, outline: !!st.outline, lw: st.lw,
+      headTurn: opts.headRot === undefined ? 0 : opts.headRot - (opts.rot || 0)
     };
     ctx.save();
     ctx.translate(opts.x || 0, opts.y || 0);
     ctx.globalAlpha *= (opts.alpha === undefined ? 1 : opts.alpha) * (st.alpha === undefined ? 1 : st.alpha);
     ctx.save();
     ctx.rotate(opts.rot || 0);
-    const shaped = icon.states && icon.states[opts.state];
+    const shaped = icon.states && (icon.states[opts.state] || (st.shape && icon.states[st.shape]));
     drawPrims(ctx, pack, shaped || variantPrims(icon, pickVariant(icon, opts.variant, opts.entityId)), env);
     ctx.restore();
     // overlays (?, !, rings) stay upright whatever the facing is

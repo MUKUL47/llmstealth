@@ -9,6 +9,7 @@ export const SENSES_EVENTS = {
   disguiseBlown: "disguise_blown",
   lostTrack: "lost_track",
   hideSeen: "hide_seen",
+  stage: "stage",
 } as const;
 
 // First tick with fill > 0 after the meter was empty.
@@ -82,6 +83,16 @@ export interface DisguiseBlownEvent {
   target: EntityId;
   x: number;
   y: number;
+  tick: number;
+}
+
+// The observer's meter moved into another stage (either way), seen at the end of its vision step; hearing's raises show
+// up on the next one. Audio plays the alerting stinger off `to`.
+export interface StageEvent {
+  observer: EntityId;
+  target: EntityId;
+  from: StageId;
+  to: StageId;
   tick: number;
 }
 

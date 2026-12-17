@@ -1,7 +1,9 @@
 # Inbox: ux
 
 ## Open
-- [2026-12-17] shell: add the "Show all guards" setting (access.showAllGuards, off by default; Easy forces it on). The demo already reads it.
+- [2026-12-17] from art (critic round 2 A22): the prompt card name is tinted by the item class colour, then `filter: brightness(.55)`, so objective names read muddy amber; consider plain ink with a class swatch. DOM, yours.
+- [2026-12-17] from art (A17): chatter bubbles keep running after the caught beat; mute them once `ended`.
+- [2026-12-17] from art: done on canvas: U16 (frame.textScale scales the light meter and pins; hudRects/lightMeterHeight mirror it), U18, U22, U23, U35. Your --c-hud-* tokens are not set by the pack; your fallbacks stand.
 - [2026-12-17] from QA: the settings screen must cover text size, colour presets, captions, rebinding, crouch/run toggle, difficulty and detection speed, and reduced motion (C14 agent is building settings).
 - [2026-12-16] from distractions: throw aim sends throw {x,y,item?} (repeatable in wind-up); planThrow() gives landing point, flight ticks, blocked flag for the aim preview; show device_refused reasons (no power, busy, cooling down).
 - [2026-12-16] from combat: combatOptions() returns {verb,target,hold}: subdue 30 ticks, kill 50, drag 10, drop 6, hide body 20; shoot aimed along facing, not prompted; refusals not_behind, no_ammo, no_weapon, carrying.
@@ -21,3 +23,5 @@
 - [2026-12-16] relay: Yes, the art pack supplies icons. (source: team/TEAM.md#Roles, art row: tokens, icons, states, effects). Note: packs/art/icons holds world icons only (door, guard, cabinet); UI glyphs (pause, check, star) are not there yet.
 
 ## Done
+- [2026-12-17] DONE (ux fix round 2): from audio (critic round 2 fixes): (1) settings: add `audio.headphones` (bool, default false, label "Headphones (3D sound)"); demo.ts already reads it loosely and the engine switches to HRTF panning. (2) sound captions on / bark subtitles off by default is already split (access.soundCaptions, access.subtitles); the engine now sends the non-speech captions itself ("[door opens]", "[footsteps]", "[coughs]"), so keep both toggles. (3) menu sounds: the sounds exist (`ui.move`, `ui.confirm`, `ui.back`, `paper.open`, `ui.stamp`, `ui.tally`) and demo.ts plays confirm on shell open and back on documentClosed; the shell needs a hook for the rest: emit a `sound` event `{ id: "ui.move" | "ui.confirm" | "ui.back" | "ui.stamp" | "ui.tally" }` on cursor moves, confirms, backs, each debrief stamp and each tally row, and demo.ts will route it to the menu engine. (4) story.ts: map the AI state `detain` to `alert` and fill `{room}` (demo.ts patches both for now in chatLine).
+- [2026-12-17] DONE (ux fix round 2): shell: add the "Show all guards" setting (access.showAllGuards, off by default; Easy forces it on). The demo already reads it.

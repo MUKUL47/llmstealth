@@ -130,6 +130,9 @@ export interface Lockable {
   key: string;
   // A switch or terminal that unlocks it remotely; absent when none.
   opener?: string | number;
+  // Jammed rather than keyed shut: the force verb (actions) opens it without the key, loudly. Absent means false, so
+  // doors without it keep their state hash.
+  stuck?: boolean;
 }
 export const Lockable: ComponentType<Lockable> = {
   id: "lockable",
@@ -140,6 +143,7 @@ export const Lockable: ComponentType<Lockable> = {
     hint: { kind: "string" },
     key: { kind: "string" },
     opener: { kind: "entityRef", optional: true },
+    stuck: { kind: "bool", optional: true },
   },
 };
 

@@ -12,10 +12,19 @@ export interface ActionView {
   label: string;
 }
 
+// Structural copy of @llmstealth/input ControlRow: keys are KeyboardEvent codes or mouse.* ids, pad holds glyph ids.
+export interface ControlView {
+  id: string;
+  label: string;
+  keys: string[];
+  pad: string[];
+}
+
 const KEY_NAMES: Record<string, string> = {
   Space: "Space", Escape: "Esc", Enter: "Enter", Tab: "Tab", Backspace: "Bksp",
   ShiftLeft: "L Shift", ShiftRight: "R Shift", ControlLeft: "L Ctrl", ControlRight: "R Ctrl", AltLeft: "L Alt", AltRight: "R Alt",
   ArrowUp: "↑", ArrowDown: "↓", ArrowLeft: "←", ArrowRight: "→",
+  "mouse.left": "Left click", "mouse.right": "Right mouse", "mouse.middle": "Middle click", "mouse.move": "Mouse",
 };
 
 export function keyLabel(code: string): string {
@@ -67,4 +76,24 @@ export function bindingCells(b: BindingsView, action: string): { keys: HTMLEleme
   const pad = (b.pad[action] ?? []).map(padGlyph);
   if (action.startsWith("move")) pad.unshift(h("span", { class: "glyph glyph-pad" }, b.stick && b.stick.xAxis >= 2 ? "R stick" : "L stick"));
   return { keys, pad };
+}
+
+const PAD_IDS: Record<string, number> = {
+  "pad.face.bottom": 0, "pad.face.right": 1, "pad.face.left": 2, "pad.face.top": 3, "pad.bumper.left": 4, "pad.bumper.right": 5,
+  "pad.trigger.left": 6, "pad.trigger.right": 7, "pad.menu.left": 8, "pad.menu.right": 9, "pad.stick.left.press": 10,
+  "pad.stick.right.press": 11, "pad.dpad.up": 12, "pad.dpad.down": 13, "pad.dpad.left": 14, "pad.dpad.right": 15, "pad.home": 16,
+};
+const PAD_WORDS: Record<string, string> = {
+  "pad.stick.left": "L stick", "pad.stick.right": "R stick", "pad.stick.left.half": "L stick, half tilt", "pad.stick.right.half": "R stick, half tilt",
+};
+
+export function padGlyphId(id: string): HTMLElement {
+  const i = PAD_IDS[id];
+  return i !== undefined ? padGlyph(i) : h("span", { class: "glyph glyph-pad" }, PAD_WORDS[id] ?? id);
+}
+
+export function controlCells(c: ControlView): { keys: HTMLElement[]; pad: HTMLElement[] } {
+  // WASD reads as one glyph, not four.
+  const keys = c.id === "move" ? [keyGlyph("WASD")] : c.keys.map(keyGlyph);
+  return { keys, pad: c.pad.map(padGlyphId) };
 }

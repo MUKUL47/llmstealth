@@ -5,7 +5,7 @@ import { Brain } from "@llmstealth/npc";
 import { loadDemoData } from "../src/profile.ts";
 import { startDemo } from "../src/demo.ts";
 import { playHash, runScript, worldEvents, type PlayStep } from "../src/play.ts";
-import { HARBOUR4_DEMO_WALKTHROUGH, HARBOUR4_MAP_URL } from "../src/walkthrough.ts";
+import { PROLOGUE_MAP_URL, PROLOGUE_WALKTHROUGH } from "../src/walkthrough.ts";
 
 // Pinned on purpose: a change means the play profile's systems (actions, rules, vision, hearing, guards, combat,
 // distractions, missions), harbour-4, the design data or the demo walkthrough changed; update deliberately.
@@ -15,9 +15,12 @@ import { HARBOUR4_DEMO_WALKTHROUGH, HARBOUR4_MAP_URL } from "../src/walkthrough.
 // the west door shut, the side door ajar, the desk guard sweeps on a route, the corridor patrol ends at (16,9); the
 // demo walkthrough was rewritten for that layout and the NPC round (coin look-around, touch-only catch).
 // Re-pinned 2026-12-17 (story F28): one more entity, the note-side-door sticky at (13,1), shifts entity ids.
-const GOLDEN_PLAY = "f6b7c36e0e295e69";
+// Re-pinned 2026-12-17 (levels, critic round 2 Q1): the prologue is now maps/harbour-4b.json with its own walkthrough
+// (PROLOGUE_WALKTHROUGH, the peek route); the old harbour-4 map is an extra.
+// Re-pinned 2026-12-17 (actions, critic round 2 G2/G6): sneak 30, item and switch reach 320, aim-line targeting.
+const GOLDEN_PLAY = "ad92a6eda9f39838";
 
-const rawMap = () => JSON.parse(readFileSync(HARBOUR4_MAP_URL, "utf8"));
+const rawMap = () => JSON.parse(readFileSync(PROLOGUE_MAP_URL, "utf8"));
 const data = loadDemoData();
 if (!data.ok) throw new Error(data.errors.join("\n"));
 
@@ -27,7 +30,7 @@ function start() {
   return r.demo;
 }
 
-function play(script: readonly PlayStep[] = HARBOUR4_DEMO_WALKTHROUGH) {
+function play(script: readonly PlayStep[] = PROLOGUE_WALKTHROUGH) {
   const demo = start();
   const result = runScript(demo.session, script);
   return { s: demo.session, mission: demo.mission, result };
@@ -39,10 +42,11 @@ const CARELESS: readonly PlayStep[] = [
   { go: [3.5, 6.5], mode: "run" },
   { go: [3.5, 4.5], mode: "run" },
   { go: [12.5, 4.5], mode: "run" },
+  { go: [12.5, 2.5], mode: "run" },
 ];
 
-describe("the harbour-4 demo on the play profile, driven by commands", () => {
-  it("crouch, keycard, coin, manager door, stub book and exit win the mission unseen", () => {
+describe("the prologue (harbour-4b) on the play profile, driven by commands", () => {
+  it("lane, keycard, peek, corridor, manager door, stub book and exit win the mission unseen", () => {
     const { s, mission, result } = play();
     expect(result).toMatchObject({ ok: true });
     const id = (n: string) => s.byName(n);
@@ -50,8 +54,13 @@ describe("the harbour-4 demo on the play profile, driven by commands", () => {
     const exit = id("exit-stair")!;
     const actor = s.player;
     const tick = expect.any(Number);
+    const westDoor = id("door-open-plan-w")!;
+    const patrol = id("guard-patrol")!;
     expect(worldEvents(s)).toEqual([
       ["item_picked", { actor, pickup: expect.any(Number), item: "key.manager", kind: "key", tick }],
+      ["door_opened", { door: westDoor, actor, tick }],
+      // The corridor guard shuts the door the player left open behind him (guard memory: he turns wary).
+      ["door_closed", { door: westDoor, actor: patrol, tick }],
       ["door_unlocked", { door, actor, tick }],
       ["door_opened", { door, actor, tick }],
       ["door_closed", { door, actor, tick }],
@@ -65,11 +74,11 @@ describe("the harbour-4 demo on the play profile, driven by commands", () => {
     expect(r.stats.spots).toBe(0);
     expect(r.starsEarned).toBe(2);
     expect(s.events.some((e) => e.type === "caught")).toBe(false);
-    expect(s.world.get(actor, Inventory)!.items).not.toContain("coin");
   });
 
   it("a thrown coin sends the nearest guard to pocket it, then back to its post", () => {
-    const upToThrow = HARBOUR4_DEMO_WALKTHROUGH.slice(0, HARBOUR4_DEMO_WALKTHROUGH.findIndex((st) => "throw" in st) + 1);
+    const upToCard = PROLOGUE_WALKTHROUGH.slice(0, PROLOGUE_WALKTHROUGH.findIndex((st) => "use" in st && st.use === "keycard-manager") + 1);
+    const upToThrow: PlayStep[] = [...upToCard, { throw: [11.5, 0.8] }];
     // 240 ticks: the guard walks to the far corner, looks round there before pocketing (F15), then walks back.
     const { s, result } = play([...upToThrow, { wait: 240, mode: "crouch" }]);
     expect(result).toMatchObject({ ok: true });
@@ -80,8 +89,8 @@ describe("the harbour-4 demo on the play profile, driven by commands", () => {
       ["state", "investigate"],
       ["npc_use", "pickup"],
       ["state", "return"],
-      ["item_pocketed", ""],
       ["state", "patrol"],
+      ["item_pocketed", ""],
     ]);
     expect(s.events.find((e) => e.type === "npc_use")!.payload).toMatchObject({ npc: guard });
   });
@@ -99,14 +108,15 @@ describe("the harbour-4 demo on the play profile, driven by commands", () => {
   });
 
   it("without the keycard the manager door stays locked", () => {
-    const toDoor = HARBOUR4_DEMO_WALKTHROUGH.filter((st) => !("use" in st && st.use === "keycard-manager"));
+    const toDoor = PROLOGUE_WALKTHROUGH.filter((st) => !("use" in st && st.use === "keycard-manager"));
     const upToDoor = toDoor.slice(0, toDoor.findIndex((st) => "use" in st && st.use === "door-manager") + 1);
     const { s, result } = play(upToDoor);
     expect(result).toMatchObject({ ok: true });
-    expect(worldEvents(s)).toEqual([["door_locked", { door: s.byName("door-manager"), actor: s.player, key: "key.manager", tick: expect.any(Number) }]]);
+    expect(worldEvents(s).filter(([type]) => type === "door_locked")).toEqual([["door_locked", { door: s.byName("door-manager"), actor: s.player, key: "key.manager", tick: expect.any(Number) }]]);
+    expect(worldEvents(s).some(([type, p]) => type === "door_unlocked" || (type === "door_opened" && (p as { door: number }).door === s.byName("door-manager")))).toBe(false);
   });
 
-  it("with no player around, the corridor guard walks its ping-pong route and stays on patrol", () => {
+  it("with no player around, the corridor guard walks its route end to end and stays on patrol", () => {
     const { session: s } = start();
     s.world.destroy(s.player);
     const g = s.byName("guard-patrol")!;
@@ -117,7 +127,7 @@ describe("the harbour-4 demo on the play profile, driven by commands", () => {
       const k = `${Math.floor(t.x)},${Math.floor(t.y)}`;
       if (tiles.at(-1) !== k) tiles.push(k);
     }
-    // Waypoints (2,10) <-> (16,9); it spawns at (12,10) and heads for the nearest one first.
+    // Waypoints (2,10) -> (16,9), two pauses there, back; it spawns at (12,10) and heads for the nearest one first.
     const ends = tiles.filter((k) => k === "16,9" || k === "2,10");
     expect(ends.slice(0, 3)).toEqual(["16,9", "2,10", "16,9"]);
     expect(tiles).toContain("10,10");

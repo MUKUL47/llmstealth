@@ -36,6 +36,13 @@ export interface RecipeOpts {
   freq?: number;
   dur?: number;
   rng?: () => number;
+  // Murmur fitted to a line: syllables = words, cut at maxSec; formant and rate give each NPC its own voice.
+  words?: number;
+  maxSec?: number;
+  formant?: number;
+  rate?: number;
+  // Reverb send target for this play (a room's convolver); falls back to the shared echo.
+  echoDest?: AudioNode;
 }
 
 interface LayerOpts {
@@ -44,6 +51,10 @@ interface LayerOpts {
   freq?: number | undefined;
   dur?: number | undefined;
   pan?: number | undefined;
+  words?: number | undefined;
+  maxSec?: number | undefined;
+  formant?: number | undefined;
+  rate?: number | undefined;
 }
 
 export class Synth {
@@ -107,7 +118,10 @@ export class Synth {
   // syllable ever resolves into a word. Pitch follows o.pitchMul, so each guard's voice sits at its own height.
   private playMurmur(out: AudioNode, l: Layer, at: number, rng: () => number, o: LayerOpts): number {
     const ctx = this.ctx;
-    const n = Math.max(1, Math.round(resolve(l.syllables ?? 3, rng)));
+    const n = o.words ? Math.max(1, Math.min(24, o.words)) : Math.max(1, Math.round(resolve(l.syllables ?? 3, rng)));
+    const stopAt = o.maxSec ? at + o.maxSec : Infinity;
+    const fShift = o.formant ?? 1;
+    const rate = o.rate ?? 1;
     const f0 = resolve(l.pitch ?? 120, rng) * o.pitchMul;
     const contour = resolve(l.contour ?? 1, rng);
     const breath = Math.min(1, Math.max(0, resolve(l.breath ?? 0.3, rng)));
@@ -127,9 +141,9 @@ export class Synth {
     tail.connect(out);
     let t = at;
     let end = at;
-    for (let i = 0; i < n; i++) {
-      const len = resolve(l.syllable ?? [0.08, 0.14], rng);
-      const [F1, F2] = vowels[Math.floor(rng() * vowels.length) % vowels.length]!;
+    for (let i = 0; i < n && t < stopAt - 0.05; i++) {
+      const len = resolve(l.syllable ?? [0.08, 0.14], rng) / rate;
+      const [F1, F2] = vowels[Math.floor(rng() * vowels.length) % vowels.length]!.map((f) => f * fShift) as [number, number];
       const pitch = f0 * contour ** (n > 1 ? i / (n - 1) : 1) * (0.97 + rng() * 0.06);
       const stress = 0.7 + rng() * 0.3;
       const amp = ctx.createGain();
@@ -169,7 +183,8 @@ export class Synth {
       nz.start(t, rng() * 1.5);
       nz.stop(t + len + 0.02);
       end = t + len;
-      t = end + resolve(l.gap ?? [0.02, 0.05], rng);
+      // A fitted line breathes between words, so it reads as a sentence and not a buzz.
+      t = end + resolve(l.gap ?? [0.02, 0.05], rng) / rate + (o.words && rng() < 0.18 ? 0.12 : 0);
     }
     setTimeout(() => tail.disconnect(), (end - ctx.currentTime + 0.3) * 1000);
     return end;
@@ -276,6 +291,10 @@ export class Synth {
       freq: opts.freq,
       dur: opts.dur,
       pan: opts.pan,
+      words: opts.words,
+      maxSec: opts.maxSec,
+      formant: opts.formant,
+      rate: opts.rate,
     };
     let dest: AudioNode = out;
     const temp: AudioNode[] = [];
@@ -298,10 +317,10 @@ export class Synth {
       split.connect(send);
       dest = split;
       temp.push(send, split, ...chain.nodes);
-    } else if (opts.echoSend && this.echoIn) {
+    } else if (opts.echoSend && (opts.echoDest ?? this.echoIn)) {
       const send = ctx.createGain();
       send.gain.value = opts.echoSend;
-      send.connect(this.echoIn);
+      send.connect((opts.echoDest ?? this.echoIn)!);
       const split = ctx.createGain();
       split.connect(dest);
       split.connect(send);

@@ -38,7 +38,7 @@ describe("config/plugins.json profiles", () => {
     const full = loadContent(profile("default").plugins);
     const min = loadContent(profile("minimal").plugins);
     if (!full.ok || !min.ok) throw new Error("load failed");
-    expect(full.registry.ids()).toEqual(["bin.waste", "cabinet.hide", "chair.basic", "civilian.basic", "cooler.water", "crate.small", "desk.basic", "desk.monitor", "document.basic", "door.basic", "furniture.base", "guard.basic", "keycard.basic", "lamp.ceiling", "lift.basic", "light.switch", "note.readable", "npc.base", "partition.panel", "plant.pot", "player.basic", "player.spawn", "printer.basic", "server.rack", "shelf.basic", "sofa.basic", "stairs.basic", "table", "terminal.basic", "terminal.log"]);
+    expect(full.registry.ids()).toEqual(["bin.waste", "cabinet.hide", "chair.basic", "civilian.basic", "cooler.water", "crate.small", "desk.basic", "desk.monitor", "document.basic", "door.basic", "furniture.base", "guard.basic", "keycard.basic", "lamp.ceiling", "lift.basic", "light.switch", "note.readable", "npc.base", "partition.panel", "pickup.can", "pickup.coin", "plant.pot", "player.basic", "player.spawn", "printer.basic", "server.rack", "shelf.basic", "sofa.basic", "stairs.basic", "table", "terminal.basic", "terminal.log"]);
     expect(min.registry.ids()).toEqual([]);
     expect(min.installed).toEqual(["base.core"]);
   });

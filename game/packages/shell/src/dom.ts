@@ -24,6 +24,7 @@ function append(el: Element, kids: Kid[]) {
 const P: Record<string, string> = {
   check: "M4 12.5l5 5L20 6.5",
   cross: "M6 6l12 12M18 6L6 18",
+  dash: "M6 12h12",
   circle: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z",
   lock: "M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3",
   play: "M7 4l13 8-13 8z",

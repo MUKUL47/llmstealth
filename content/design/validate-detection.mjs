@@ -193,6 +193,10 @@ const h = cfg.hearing;
 if (!h) err("hearing block missing");
 else {
   if (!(isInt(h.strideUnits) && h.strideUnits > 0)) err("hearing.strideUnits must be a positive integer");
+  for (const [g, v] of Object.entries(h.strideByGait ?? {})) if (!(isInt(v) && v > 0)) err(`hearing.strideByGait.${g} must be a positive integer`);
+  // Noise per tile travelled must not rise from walk to a slower gait: sneak steps less often, so it must also be quieter per tile.
+  const perTile = (g) => (h.sources[`footstep.${g}`]?.level ?? 0) * 1000 / (h.strideByGait?.[g] ?? h.strideUnits);
+  if (perTile("sneak") >= perTile("walk")) err("footstep.sneak must make less noise per tile than footstep.walk");
   for (const [id, s] of Object.entries(h.sources)) {
     if (!isInt(s.radius) || s.radius < 0 || s.radius > 4096) err(`hearing.sources.${id}.radius must be 0..4096 units`);
     if (!isInt(s.level) || s.level < 0 || s.level > 100) err(`hearing.sources.${id}.level must be 0..100`);

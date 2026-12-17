@@ -101,7 +101,7 @@ Stages and events come from `content/design/DETECTION.md`:
 |---|---|---|---|
 | curious | `sight` | `sting.curious`: one small high glint (E6, 0.16 s), like a pin dropping in the next room | 0.20 (3 s) |
 | suspicious | `notice` | `sting.suspicious`: two soft notes a minor third apart, rising (D5, F5) | 0.42 (6 s) |
-| alerting | none yet (`~stage`, see to tech) | `sting.alerting`: three tight rising pulses over a low D swell | 0.66 (8 s) |
+| alerting | `stage` (to: alerting) | `sting.alerting`: three tight rising pulses over a low D swell | 0.66 (8 s) |
 | spotted | `spot`, `disguise_blown` | `sting.spotted`: a clashing D5/D#5 pair over a sub drop, under 0.6 s | 0.90 (12 s) |
 | caught | `caught` | `sting.caught`: the same clash, lower and sinking | 1.0 |
 | (relief) | `lost_sight` | `sting.lost`: one quiet falling note | none |
@@ -177,4 +177,19 @@ Extra cues: `heart.beat` while the player is hidden and a guard is within 2 tile
 
 Engine handle: `reset()` starts a new run in the same engine (loops, voices, stage holds, caught, music, voice gate); `npcMoved()` as above; `opts.onCue` reports every positional sound played: x, y, `reachTiles` (audio reach), `hearTiles` (gameplay radius from the event's `radius` or `soundRadius`, 0 when no NPC hears it), `muffled`, `actor`, `source`. Rings are drawn at `hearTiles` only, so what looks heard is heard; guard steps (audience player) get 0: edge ping, no ring.
 
-Not covered yet: the alerting stinger (no `~stage` producer), `zone_entered` and `read` (no producer), pip tick (no meter-pip event), per-chapter music variants and briefing cues (F18), muffled room tone behind closed doors (A34).
+Not covered yet: `zone_entered` and `read` (no producer), pip tick (no meter-pip event), per-chapter music variants and briefing cues (F18), muffled room tone behind closed doors (A34).
+
+## Round 2 (critic round 2 fixes, 2026-12-17)
+
+- **Walls muffle (S1).** The host gives `soundCost(a, b)`, the sim's own hearing damping. `rules.spatial.occlusion` maps it: under 100 (an open door) no filter; a closed door (384) 1.5 kHz; a wall (512) 800 Hz; two walls 350 Hz; `gainDb` (-6) per wall's worth. One-shots, loops, idle sounds and zone beds all use it.
+- **Up and down (S16).** Sources below the player on screen get a -3 dB shelf above 4 kHz (`rules.spatial.vertical`). The `headphones` setting switches to HRTF panning (direction only; distance stays in the gain).
+- **Rings (S10, S11).** Rules may name a hearing source (`hear: "door.open"`); the host answers `hearRadius`. A distraction rings from its `stimulus.soundRadius` (`ring: true`). Every ring cue carries `reachRadii`: 32 rays, the furthest point where radius minus damping still covers the distance.
+- **Idle sounds (S2).** `idle`: an NPC standing still makes a sniff, cough, keys, radio squelch (guards) or chair, typing, mug (civilians) every 5 to 12 s, 10 dB under a step. Walkers are heard by their steps.
+- **Footsteps (S3, S13, S15).** Guard boots add a heel tick and leather layer at 1 to 3 kHz (`footsteps.guards.layers`), played outside the carpet filter. A guard step within 6 tiles dips the ambience 3 dB and the player's own steps 3 dB. The player's steps sit on the `self` bus (-12 dB). Crouch-walking plays a soft cloth shuffle on the client (`crouch`), with no ring. The air bed is high-passed at 120 Hz and its rumble is 6 dB lower.
+- **Voices (S4, S5, S6, S17).** Barks are about 17 dB louder (layers x4, `voice` bus at -1 dB against sfx -6), and dip the ambience 3 dB. A bark's murmur has one syllable per word of its bubble line, capped at 2.5 s (`murmurFit`); the host gives the line through `lineFor`. Idle chatter plays `bark.calm` from the `chatter` event. Each NPC in a level gets the next `voiceProfiles` entry (pitch, formant, rate), at least 4 semitones apart.
+- **Ambience from the map (S7, S20).** Templates, not coordinates: `light` (one loop per lamp whose flicker is listed, off when the lamp is), `tagged` (one loop per NPC with the trait, following it while it is up), `zone` by `zoneKind` with a distance fade over `fadeTiles` heard through the damping.
+- **Caught, pile-ups (S8, S9).** On caught the music fades over 1.5 s, the ambience holds at -10 dB and `drone.caught` comes in. A spot stinger still ringing when the catch lands is cut. Ducks keep the deepest live duck. `radio.call` waits 0.4 s; `mission.won` waits for `exit.release` (`after`); `objective.done` is skipped right after the book or keycard (`unlessRecent`).
+- **Music (S18).** `levels.<id>.music` picks the track (prologue D dorian, Open Plan A aeolian with a triangle lead, Dead Hours C phrygian with a hollow FM lead, a menu bed). Below tension 0.15 the music plays 3 to 5 bar phrases with 20 to 40 s of silence between them (`music.*.calm`).
+- **Rooms (S19).** Each zone kind has a generated reverb (`rooms.<kind>.reverbSec`: office 0.25 s to stairwell 1.8 s) instead of the 210 ms slapback.
+- **Stingers (S23).** The stinger bus is high-passed at 300 Hz; `sting.caught` keeps its sub on the sfx bus.
+- **Other.** Pause muffles the mix (600 Hz, -8 dB) and stops the director's clock (S21). A rewind keeps the engine and the score, plays `ui.rewind` and seeds tension from the replayed guards (S25). Menu cues `ui.*`, `paper.open` on `read` (S22). Sound captions come from each sound's `caption`, sent for sounds someone else made, and for a thrown item's landing (S26). The hidden mix applies `gainDb` (S27). The heartbeat speeds from 70 to 120 bpm and gains 4 dB as a guard closes from 2 tiles to 0.5 (S28). The subdue hold is a 1.5 s struggle that ends in the slump (S24).

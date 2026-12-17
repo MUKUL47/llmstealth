@@ -94,8 +94,14 @@ export function levelsScreen(ctx: Ctx): HTMLElement {
     );
     // Moving focus onto a chapter shows it, so the pad needs no extra press before stepping right into its levels.
     b.addEventListener("focus", () => showChapter(ch.id));
-    b.addEventListener("click", () => {
+    b.addEventListener("click", (e) => {
       showChapter(ch.id);
+      // Enter or A (a click with no pointer, detail 0) plays the chapter's next level, so one press is enough (critic round 2 U32).
+      if (e.detail === 0) {
+        const lv = states.filter((s) => s.level.chapterId === ch.id && s.lock === "open");
+        const pick = lv.find((s) => !s.cleared) ?? lv[0];
+        if (pick) return ctx.emit("play", { levelId: pick.level.id });
+      }
       (pane.querySelector('.card[data-lock="open"]') as HTMLElement | null)?.focus();
     });
     chapButtons.push(b);

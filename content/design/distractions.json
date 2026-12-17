@@ -5,7 +5,7 @@
     "throw": {
       "windupTicks": 6,
       "landingInset": 32,
-      "pickupRange": 256
+      "pickupRange": 320
     },
     "stimuli": {
       "coin_land": {

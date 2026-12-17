@@ -16,6 +16,13 @@ export const SENSES_EVENTS: EventDecl[] = [
     description: "The target hid right after this observer had it in sight; container is 0 when unknown.",
     payload: { ...seen, container: ent(), ...xy, meter: int("meter when it hid"), tick },
   },
+  {
+    name: "stage",
+    version: 1,
+    category: "sense",
+    description: "An observer's meter moved into another detection stage, up or down (audio's alerting stinger).",
+    payload: { ...seen, from: oneOf(["unaware", "curious", "suspicious", "alerting", "spotted"]), to: oneOf(["unaware", "curious", "suspicious", "alerting", "spotted"]), tick },
+  },
   { name: "witness", version: 1, category: "sense", description: "Meter full on a civilian observer.", payload: { ...seen, ...xy, tick } },
   { name: "disguise_blown", version: 1, category: "sense", description: "Meter full while the target wore a valid disguise.", payload: { ...seen, ...xy, tick } },
   {
@@ -35,6 +42,6 @@ export const SENSES_EVENTS: EventDecl[] = [
 ];
 
 export const SENSES_PLUGINS: Record<string, PluginEvents> = {
-  "senses.vision": { emits: ["sight", "notice", "spot", "lost_sight", "lost_track", "hide_seen", "witness", "disguise_blown"] },
+  "senses.vision": { emits: ["sight", "notice", "spot", "lost_sight", "lost_track", "hide_seen", "witness", "disguise_blown", "stage"] },
   "senses.hearing": { emits: ["heard", "noise"], listens: ["noise", "door_opened", "door_closed"] },
 };

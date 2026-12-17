@@ -1,6 +1,6 @@
 {
  "schemaVersion": 3,
- "name": "Harbour Street, floor 4 (proposal B: two ways in)",
+ "name": "Harbour Street, floor 4 (prologue)",
  "tile": 12,
  "size": {
   "w": 24,
@@ -438,9 +438,7 @@
      },
      "rot": 90,
      "id": "door-manager-side",
-     "overrides": {
-      "solid.active": false
-     }
+     "overrides": {}
     },
     {
      "asset": "door.basic",
@@ -576,7 +574,10 @@
       "x": 5,
       "y": 3
      },
-     "rot": 270
+     "rot": 270,
+     "overrides": {
+      "solid.active": false
+     }
     },
     {
      "asset": "chair.basic",
@@ -584,7 +585,10 @@
       "x": 6,
       "y": 3
      },
-     "rot": 270
+     "rot": 270,
+     "overrides": {
+      "solid.active": false
+     }
     },
     {
      "asset": "desk.basic",
@@ -640,7 +644,10 @@
       "x": 10,
       "y": 3
      },
-     "rot": 270
+     "rot": 270,
+     "overrides": {
+      "solid.active": false
+     }
     },
     {
      "asset": "chair.basic",
@@ -648,7 +655,10 @@
       "x": 11,
       "y": 3
      },
-     "rot": 270
+     "rot": 270,
+     "overrides": {
+      "solid.active": false
+     }
     },
     {
      "asset": "partition.panel",
@@ -688,7 +698,10 @@
       "x": 5,
       "y": 7
      },
-     "rot": 270
+     "rot": 270,
+     "overrides": {
+      "solid.active": false
+     }
     },
     {
      "asset": "chair.basic",
@@ -696,7 +709,10 @@
       "x": 6,
       "y": 7
      },
-     "rot": 270
+     "rot": 270,
+     "overrides": {
+      "solid.active": false
+     }
     },
     {
      "asset": "desk.monitor",
@@ -712,7 +728,10 @@
       "x": 12,
       "y": 6
      },
-     "rot": 180
+     "rot": 180,
+     "overrides": {
+      "solid.active": false
+     }
     },
     {
      "asset": "bin.waste",
@@ -808,7 +827,10 @@
       "x": 21,
       "y": 2
      },
-     "rot": 180
+     "rot": 180,
+     "overrides": {
+      "solid.active": false
+     }
     },
     {
      "asset": "chair.basic",
@@ -816,7 +838,10 @@
       "x": 18,
       "y": 2
      },
-     "rot": 0
+     "rot": 0,
+     "overrides": {
+      "solid.active": false
+     }
     },
     {
      "asset": "chair.basic",
@@ -824,7 +849,10 @@
       "x": 18,
       "y": 3
      },
-     "rot": 0
+     "rot": 0,
+     "overrides": {
+      "solid.active": false
+     }
     },
     {
      "asset": "bin.waste",
@@ -968,7 +996,10 @@
       "x": 6,
       "y": 12
      },
-     "rot": 90
+     "rot": 90,
+     "overrides": {
+      "solid.active": false
+     }
     },
     {
      "asset": "chair.basic",
@@ -976,7 +1007,10 @@
       "x": 5,
       "y": 14
      },
-     "rot": 270
+     "rot": 270,
+     "overrides": {
+      "solid.active": false
+     }
     },
     {
      "asset": "chair.basic",
@@ -984,7 +1018,10 @@
       "x": 4,
       "y": 13
      },
-     "rot": 0
+     "rot": 0,
+     "overrides": {
+      "solid.active": false
+     }
     },
     {
      "asset": "chair.basic",
@@ -992,7 +1029,10 @@
       "x": 7,
       "y": 13
      },
-     "rot": 180
+     "rot": 180,
+     "overrides": {
+      "solid.active": false
+     }
     },
     {
      "asset": "cooler.water",
@@ -1134,7 +1174,7 @@
      "asset": "cabinet.hide",
      "at": {
       "x": 0,
-      "y": 7
+      "y": 0
      },
      "rot": 90,
      "id": "cabinet-open-plan"
@@ -1193,7 +1233,7 @@
     {
      "asset": "stairs.basic",
      "at": {
-      "x": 22,
+      "x": 20,
       "y": 12
      },
      "rot": 0,
@@ -1380,7 +1420,7 @@
     {
      "asset": "lamp.ceiling",
      "at": {
-      "x": 22,
+      "x": 21,
       "y": 11
      },
      "rot": 0,
@@ -1460,8 +1500,8 @@
     {
      "asset": "light.switch",
      "at": {
-      "x": 0,
-      "y": 6
+      "x": 5,
+      "y": 9
      },
      "rot": 0,
      "id": "switch-open-plan",
@@ -1485,6 +1525,15 @@
      },
      "rot": 0,
      "id": "cabinet-pod"
+    },
+    {
+     "asset": "cabinet.hide",
+     "at": {
+      "x": 16,
+      "y": 14
+     },
+     "rot": 90,
+     "id": "cabinet-stair"
     }
    ]
   }
@@ -1492,7 +1541,7 @@
  "routes": [
   {
    "id": "r-corridor",
-   "mode": "pingpong",
+   "mode": "loop",
    "waypoints": [
     {
      "floor": 0,
@@ -1500,7 +1549,7 @@
       "x": 2,
       "y": 10
      },
-     "pause": 32,
+     "pause": 24,
      "face": 180
     },
     {
@@ -1509,8 +1558,17 @@
       "x": 16,
       "y": 9
      },
-     "pause": 40,
+     "pause": 20,
      "face": 270
+    },
+    {
+     "floor": 0,
+     "at": {
+      "x": 16,
+      "y": 9
+     },
+     "pause": 40,
+     "face": 0
     }
    ]
   },
@@ -1533,7 +1591,7 @@
       "x": 12,
       "y": 5
      },
-     "pause": 60,
+     "pause": 30,
      "face": 180
     }
    ]

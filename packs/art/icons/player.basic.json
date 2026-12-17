@@ -1,18 +1,23 @@
 {
-  "id": "player.basic", "label": "Player", "category": "character", "tags": ["player"],
-  "role": "role.player", "size": [0.7, 0.7],
+  "id": "player.basic",
+  "label": "Player",
+  "category": "character",
+  "tags": ["player"],
+  "role": "role.player",
+  "size": [0.7, 0.7],
   "prims": [
-    { "t": "circle", "x": 0, "y": 0, "r": 0.32, "fill": "char.fill", "stroke": "$role", "lw": "char", "glow": "character" },
-    { "t": "line", "x1": 0.32, "y1": 0, "x2": 0.52, "y2": 0, "stroke": "$role", "lw": "normal" },
-    { "t": "poly", "pts": [[0.15, 0], [-0.1, -0.11], [-0.1, 0.11]], "fill": "$role" }
+    {"t": "rect", "x": -0.15, "y": -0.31, "w": 0.28, "h": 0.62, "r": 0.13, "fill": "char.fill"},
+    {"t": "rect", "x": -0.15, "y": -0.31, "w": 0.28, "h": 0.62, "r": 0.13, "fill": "$role", "stroke": "$role", "lw": "normal", "a": 0.45, "glow": "character"},
+    {"t": "circle", "x": 0.05, "y": 0, "r": 0.155, "fill": "$role", "stroke": "char.fill", "lw": "thin", "part": "head"},
+    {"t": "arc", "x": 0.05, "y": 0, "r": 0.1, "a0": 125, "a1": 235, "stroke": "char.fill", "lw": "thick", "part": "head"}
   ],
   "states": {
     "crouch": [
-      { "t": "circle", "x": 0, "y": 0, "r": 0.33, "stroke": "$role", "lw": "hair", "a": 0.5 },
-      { "t": "circle", "x": 0, "y": 0, "r": 0.235, "fill": "char.fill", "stroke": "char.fill", "lw": "thick" },
-      { "t": "circle", "x": 0, "y": 0, "r": 0.235, "stroke": "$role", "lw": "char", "glow": "character" },
-      { "t": "line", "x1": 0.235, "y1": 0, "x2": 0.38, "y2": 0, "stroke": "$role", "lw": "normal" },
-      { "t": "poly", "pts": [[0.1, 0], [-0.07, -0.08], [-0.07, 0.08]], "fill": "$role" }
+      {"t": "circle", "x": 0, "y": 0, "r": 0.32, "stroke": "$role", "lw": "hair", "a": 0.35},
+      {"t": "rect", "x": -0.13, "y": -0.25, "w": 0.25, "h": 0.5, "r": 0.12, "fill": "char.fill"},
+      {"t": "rect", "x": -0.13, "y": -0.25, "w": 0.25, "h": 0.5, "r": 0.12, "fill": "$role", "stroke": "$role", "lw": "normal", "a": 0.45, "glow": "character"},
+      {"t": "circle", "x": 0.09, "y": 0, "r": 0.135, "fill": "$role", "stroke": "char.fill", "lw": "thin", "part": "head"},
+      {"t": "arc", "x": 0.09, "y": 0, "r": 0.085, "a0": 125, "a1": 235, "stroke": "char.fill", "lw": "thick", "part": "head"}
     ]
   }
 }

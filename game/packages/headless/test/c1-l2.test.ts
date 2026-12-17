@@ -22,20 +22,9 @@ function play(seed = 1) {
   return r.demo;
 }
 
-// The fuse route: wait at the box for Marrow's pause by the log (the cut only draws a guard within the stimulus' sound
-// radius of the hall's middle), cut, then go in by the west door while he walks the long way round to the box.
-const WALKTHROUGH: Plan[] = [
-  { tile: [1, 8], mode: "crouch" },
-  { raw: { wait: 180, mode: "crouch" } },
-  { to: "fuse-box", verb: "cut", mode: "crouch" },
-  { tile: [7, 8], mode: "crouch" },
-  { tile: [9, 8], mode: "crouch" },
-  { tile: [9, 4], mode: "crouch" },
-  { to: "access-log", mode: "crouch" },
-  { tile: [20, 7], mode: "crouch" },
-  { tile: [21, 1], mode: "crouch" },
-  { to: "exit-service", mode: "crouch" },
-];
+// The fuse route from the sidecar: wait at the box for Marrow's pause by the log (the cut only draws a guard within
+// the stimulus' sound radius of the hall's middle), cut, then in by the west door while he walks the long way round.
+const WALKTHROUGH = (design.routes.find((r) => r.id === "route-clever") as unknown as { plan: Plan[] }).plan;
 
 describe("maps/c1-l2.json (Dead Hours)", () => {
   it("validates with no errors or warnings and spawns every entity", () => {
@@ -98,13 +87,21 @@ describe("maps/c1-l2.json (Dead Hours)", () => {
     expect(st.floor.zones!.find((z) => z.id === "server")!.rects.length).toBeGreaterThan(1);
   });
 
+  it("locks the landing stair (night lock, owner Q3): only the service stair ends the mission", () => {
+    const demo = play();
+    const s = demo.session;
+    expect(s.world.get(s.byName("exit-main")!, Interactable)!.enabled).toBe(false);
+    const esc = (design.mission.objectives as Array<{ id: string; params: { target?: string } }>).find((o) => o.id === "escape")!;
+    expect(esc.params.target).toBe("exit-service");
+  });
+
   it("cutting the fuse darkens the server wing and leaves the rest lit", () => {
     const demo = play();
     const s = demo.session;
     const res = runScript(s, planSteps(st, start, [{ to: "fuse-box", verb: "cut" }]));
     expect(res).toMatchObject({ ok: true });
     expect(s.events.some((e) => e.type === "power_cut")).toBe(true);
-    for (const id of ["lamp-server-1", "lamp-server-2", "lamp-server-3", "lamp-ops"]) expect(s.world.get(s.byName(id)!, Light)!.on, id).toBe(false);
+    for (const id of ["lamp-server-1", "lamp-server-2", "lamp-server-3", "lamp-server-4", "lamp-server-5", "lamp-ops"]) expect(s.world.get(s.byName(id)!, Light)!.on, id).toBe(false);
     expect(s.world.get(s.byName("lamp-landing")!, Light)!.on).toBe(true);
   });
 

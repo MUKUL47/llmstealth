@@ -7,7 +7,7 @@
     "dirScale": 1024,
     "factor": "permille: 1000 = x1.0",
     "light": "permille 0..1000 at the player's centre, mood lights excluded",
-    "speed": "player displacement in units per tick (crouch 0.8 tiles/s = 10, sneak 2.0 tiles/s = 26, walk 2.4 tiles/s = 31, run 3.4 tiles/s = 44, the guard chase speed: a runner never outruns a chase)"
+    "speed": "player displacement in units per tick (crouch 0.8 tiles/s = 10, sneak 2.3 tiles/s = 30, walk 2.4 tiles/s = 31, run 3.4 tiles/s = 44, the guard chase speed: a runner never outruns a chase)"
   },
   "stages": [
     { "id": "unaware", "from": 0, "pips": 0, "icon": "none" },
@@ -16,15 +16,15 @@
     { "id": "alerting", "from": 666667, "pips": 2, "icon": "!" },
     { "id": "spotted", "from": 1000000, "pips": 3, "icon": "!" }
   ],
-  "minTicksToSpot": 8,
-  "stance": { "crouchSpeed": 10, "sneakSpeed": 26, "walkSpeed": 31, "slowPerTileMax": 850 },
+  "minTicksToSpot": 12,
+  "stance": { "crouchSpeed": 10, "sneakSpeed": 30, "walkSpeed": 31, "slowPerTileMax": 850 },
   "light": { "rangeFloor": 300, "fillAtDark": 250, "bands": { "dark": 150, "dim": 400 } },
   "distance": {
-    "closeByUnits": [[0, 4000], [256, 3000], [512, 1500], [768, 0]],
+    "closeByUnits": [[0, 3000], [256, 2600], [512, 2200], [768, 650], [1024, 0]],
     "byRangePermille": [[0, 1000], [300, 1000], [1000, 250]]
   },
   "motion": {
-    "bySpeed": [[0, 255], [10, 255], [26, 700], [31, 1000], [44, 1600]]
+    "bySpeed": [[0, 255], [10, 255], [30, 700], [31, 1000], [44, 1600]]
   },
   "cover": {
     "rays": 3,
@@ -62,7 +62,7 @@
     "camera": {
       "vantage": "overhead", "rangeUnits": 1920, "cosHalf": 921, "baseFill": 75000, "angleEdge": 700,
       "holdTicks": 10, "drainPerTick": 25000, "loseTrackTicks": 40, "afterLoseTrack": 333334,
-      "motionOverride": [[0, 150], [10, 150], [26, 650], [31, 1000], [44, 1500]], "lowCover": false,
+      "motionOverride": [[0, 150], [10, 150], [30, 650], [31, 1000], [44, 1500]], "lowCover": false,
       "disguise": { "nearUnits": 0, "near": 0 },
       "onFull": "spot", "canCatch": false
     },
@@ -84,11 +84,13 @@
   "hearing": {
     "note": "C09 hearing. A noise reaches radius units (its own reach before damping); every wall, door or window the straight line crosses subtracts its damping. Heard when distance <= reach. Hearing never spots: it raises the observer's meter at most to maxStage.",
     "strideUnits": 192,
+    "strideByGait": { "crouch": 320, "sneak": 320, "walk": 192, "run": 256 },
+    "strideNote": "S14: steps per gait at their own stride; each step's level is scaled by stride / 192 so noise per tile travelled stays as it was (sneak 5 -> 8, run 25 -> 33).",
     "sources": {
       "footstep.crouch": { "radius": 0, "level": 0, "fromNpc": false, "investigateAlways": false },
-      "footstep.sneak": { "radius": 154, "level": 5, "fromNpc": false, "investigateAlways": false },
+      "footstep.sneak": { "radius": 154, "level": 8, "fromNpc": false, "investigateAlways": false },
       "footstep.walk": { "radius": 230, "level": 10, "fromNpc": false, "investigateAlways": false },
-      "footstep.run": { "radius": 1024, "level": 25, "fromNpc": false, "investigateAlways": false },
+      "footstep.run": { "radius": 1024, "level": 33, "fromNpc": false, "investigateAlways": false },
       "door.open": { "radius": 640, "level": 15, "fromNpc": false, "investigateAlways": false },
       "door.close": { "radius": 768, "level": 20, "fromNpc": false, "investigateAlways": false },
       "subdue": { "radius": 384, "level": 20, "fromNpc": false, "investigateAlways": false },
@@ -115,14 +117,14 @@
     "meterPerLevel": 4000,
     "maxStage": "suspicious",
     "examples": [
-      { "id": "run-open-3-5-tiles", "observer": "guard", "source": "footstep.run", "distanceUnits": 896, "crossings": {}, "expect": { "heard": true, "level": 3, "investigate": false, "meter": 12000 } },
+      { "id": "run-open-3-5-tiles", "observer": "guard", "source": "footstep.run", "distanceUnits": 896, "crossings": {}, "expect": { "heard": true, "level": 4, "investigate": false, "meter": 16000 } },
       { "id": "walk-open-3-5-tiles", "observer": "guard", "source": "footstep.walk", "distanceUnits": 896, "crossings": {}, "expect": { "heard": false, "level": 0, "investigate": false, "meter": 0 } },
       { "id": "walk-open-half-tile", "observer": "guard", "source": "footstep.walk", "distanceUnits": 128, "crossings": {}, "expect": { "heard": true, "level": 4, "investigate": false, "meter": 16000 } },
       { "id": "walk-at-takedown-reach", "observer": "guard", "source": "footstep.walk", "distanceUnits": 320, "crossings": {}, "expect": { "heard": false, "level": 0, "investigate": false, "meter": 0 } },
       { "id": "sneak-open-1-tile", "observer": "guard", "source": "footstep.sneak", "distanceUnits": 256, "crossings": {}, "expect": { "heard": false, "level": 0, "investigate": false, "meter": 0 } },
-      { "id": "run-half-tile", "observer": "guard", "source": "footstep.run", "distanceUnits": 128, "crossings": {}, "expect": { "heard": true, "level": 21, "investigate": true, "meter": 333334 } },
-      { "id": "run-1-5-tiles-open", "observer": "guard", "source": "footstep.run", "distanceUnits": 384, "crossings": {}, "expect": { "heard": true, "level": 15, "investigate": true, "meter": 333334 } },
-      { "id": "run-1-5-tiles-1-wall", "observer": "guard", "source": "footstep.run", "distanceUnits": 384, "crossings": { "wall": 1 }, "expect": { "heard": true, "level": 3, "investigate": false, "meter": 12000 } },
+      { "id": "run-half-tile", "observer": "guard", "source": "footstep.run", "distanceUnits": 128, "crossings": {}, "expect": { "heard": true, "level": 28, "investigate": true, "meter": 333334 } },
+      { "id": "run-1-5-tiles-open", "observer": "guard", "source": "footstep.run", "distanceUnits": 384, "crossings": {}, "expect": { "heard": true, "level": 20, "investigate": true, "meter": 333334 } },
+      { "id": "run-1-5-tiles-1-wall", "observer": "guard", "source": "footstep.run", "distanceUnits": 384, "crossings": { "wall": 1 }, "expect": { "heard": true, "level": 4, "investigate": false, "meter": 16000 } },
       { "id": "run-1-5-tiles-3-walls", "observer": "guard", "source": "footstep.run", "distanceUnits": 384, "crossings": { "wall": 3 }, "expect": { "heard": false, "level": 0, "investigate": false, "meter": 0 } },
       { "id": "door-close-through-closed-door", "observer": "guard", "source": "door.close", "distanceUnits": 256, "crossings": { "closedDoor": 1 }, "expect": { "heard": true, "level": 3, "investigate": false, "meter": 12000 } },
       { "id": "kill-next-room-open-door", "observer": "guard", "source": "kill", "distanceUnits": 256, "crossings": { "openDoor": 1 }, "expect": { "heard": true, "level": 11, "investigate": true, "meter": 333334 } },
@@ -137,35 +139,35 @@
       "note": "Player still in a DARK corner (light 0.10), 2 tiles from a calm guard, near the edge of the cone. Effective range shrinks to 2.2 tiles.",
       "observer": "guard", "vigilance": 50, "awareness": "calm", "difficulty": "normal",
       "player": { "x": 451, "y": 242, "light": 100, "speed": 0, "visibleRays": 3, "lowCover": false, "disguise": "none" },
-      "expect": { "inSight": true, "fillPerTick": 5387, "ticksToSpotted": 186 }
+      "expect": { "inSight": true, "fillPerTick": 7877, "ticksToSpotted": 127 }
     },
     {
       "id": "lit-centre-close-running",
       "note": "Running straight across a lit room (light 0.90), 2 tiles in front of a calm guard.",
       "observer": "guard", "vigilance": 50, "awareness": "calm", "difficulty": "normal",
       "player": { "x": 512, "y": 0, "light": 900, "speed": 44, "visibleRays": 3, "lowCover": false, "disguise": "none" },
-      "expect": { "inSight": true, "fillPerTick": 125000, "ticksToSpotted": 8 }
+      "expect": { "inSight": true, "fillPerTick": 83333, "ticksToSpotted": 13 }
     },
     {
       "id": "dim-sneak-past",
       "note": "Slow analog sneak through a DIM area (light 0.30), 2.5 tiles out, halfway to the cone edge, behind a desk.",
       "observer": "guard", "vigilance": 50, "awareness": "calm", "difficulty": "normal",
       "player": { "x": 609, "y": 222, "light": 300, "speed": 12, "visibleRays": 3, "lowCover": true, "disguise": "none" },
-      "expect": { "inSight": true, "fillPerTick": 4540, "ticksToSpotted": 221 }
+      "expect": { "inSight": true, "fillPerTick": 8566, "ticksToSpotted": 117 }
     },
     {
       "id": "peek-round-partition",
       "note": "Lit (light 0.70), walking, 3 tiles out at the cone centre, only one of three sight rays clears a tall partition.",
       "observer": "guard", "vigilance": 50, "awareness": "calm", "difficulty": "normal",
       "player": { "x": 768, "y": 0, "light": 700, "speed": 31, "visibleRays": 1, "lowCover": false, "disguise": "none" },
-      "expect": { "inSight": true, "fillPerTick": 18715, "ticksToSpotted": 54 }
+      "expect": { "inSight": true, "fillPerTick": 18890, "ticksToSpotted": 53 }
     },
     {
       "id": "wary-guard-hard-walk",
       "note": "Hard mode, a wary guard (body found earlier, vigilance 70), player walking through the lit cone centre at 3.5 tiles.",
       "observer": "guard", "vigilance": 70, "awareness": "wary", "difficulty": "hard",
       "player": { "x": 896, "y": 0, "light": 1000, "speed": 31, "visibleRays": 3, "lowCover": false, "disguise": "none" },
-      "expect": { "inSight": true, "fillPerTick": 125000, "ticksToSpotted": 8 }
+      "expect": { "inSight": true, "fillPerTick": 83333, "ticksToSpotted": 13 }
     },
     {
       "id": "camera-standing-still",
@@ -179,7 +181,7 @@
       "note": "Wearing a valid staff outfit, walking 1.5 tiles past a guard in a lit hall: inside the disguise check distance, so fill is slowed, not zero.",
       "observer": "guard", "vigilance": 50, "awareness": "calm", "difficulty": "normal",
       "player": { "x": 384, "y": 0, "light": 1000, "speed": 31, "visibleRays": 3, "lowCover": false, "disguise": "valid" },
-      "expect": { "inSight": true, "fillPerTick": 24374, "ticksToSpotted": 42 }
+      "expect": { "inSight": true, "fillPerTick": 25999, "ticksToSpotted": 39 }
     },
     {
       "id": "dark-beyond-range",
@@ -222,14 +224,14 @@
       "note": "Crouch-walking (10 u/t) across open floor, light 0.70, 3 tiles out at the cone centre: crouching alone does not hide, it only slows you.",
       "observer": "guard", "vigilance": 50, "awareness": "calm", "difficulty": "normal",
       "player": { "x":  768, "y":  0, "light":  700, "speed":  10, "visibleRays":  3, "lowRays":  0, "crouched":  true, "lowCover":  false, "disguise":  "none" },
-      "expect": { "inSight": true, "fillPerTick": 10605, "ticksToSpotted": 95 }
+      "expect": { "inSight": true, "fillPerTick": 10704, "ticksToSpotted": 94 }
     },
     {
       "id": "lit-walk-1-5-tiles",
       "note": "Walking in full light (1.0) at the cone centre of a calm guard, 1.5 tiles away: close range ramps the fill up.",
       "observer": "guard", "vigilance": 50, "awareness": "calm", "difficulty": "normal",
       "player": { "x": 384, "y": 0, "light": 1000, "speed": 31, "visibleRays": 3, "lowCover": false, "disguise": "none" },
-      "expect": { "inSight": true, "fillPerTick": 125000, "ticksToSpotted": 8 }
+      "expect": { "inSight": true, "fillPerTick": 83333, "ticksToSpotted": 13 }
     },
     {
       "id": "lit-walk-6-tiles",
@@ -243,7 +245,7 @@
       "note": "Standing still in full light half a tile in front of a calm guard, almost touching: under a second even when still.",
       "observer": "guard", "vigilance": 50, "awareness": "calm", "difficulty": "normal",
       "player": { "x": 128, "y": 0, "light": 1000, "speed": 0, "visibleRays": 3, "lowCover": false, "disguise": "none" },
-      "expect": { "inSight": true, "fillPerTick": 74374, "ticksToSpotted": 14 }
+      "expect": { "inSight": true, "fillPerTick": 59499, "ticksToSpotted": 17 }
     },
     {
       "id": "lit-still-3-tiles",
@@ -258,12 +260,12 @@
       "id": "cross-guard-view-by-gait",
       "note": "Cross 3 tiles of a calm guard's lit (0.70) view, 3 tiles out at the cone centre, in the open. Slower gaits stay in view longer but must still end lower: crouch and sneak are safer than walk for the same crossing.",
       "observer": "guard", "light": 700, "x": 768, "y": 0, "lengthUnits": 768,
-      "gaits": { "crouch": 10, "sneak": 26, "walk": 31, "run": 44 },
+      "gaits": { "crouch": 10, "sneak": 30, "walk": 31, "run": 44 },
       "expect": {
-        "crouch": { "fillPerTick": 10605, "ticks": 77, "meter": 816585, "stage": "alerting" },
-        "sneak": { "fillPerTick": 29113, "ticks": 30, "meter": 873390, "stage": "alerting" },
-        "walk": { "fillPerTick": 41591, "ticks": 25, "meter": 1000000, "stage": "spotted" },
-        "run": { "fillPerTick": 66545, "ticks": 18, "meter": 1000000, "stage": "spotted" }
+        "crouch": { "fillPerTick": 10704, "ticks": 77, "meter": 824208, "stage": "alerting" },
+        "sneak": { "fillPerTick": 29384, "ticks": 26, "meter": 763984, "stage": "alerting" },
+        "walk": { "fillPerTick": 41978, "ticks": 25, "meter": 1000000, "stage": "spotted" },
+        "run": { "fillPerTick": 67164, "ticks": 18, "meter": 1000000, "stage": "spotted" }
       }
     }
   ],
@@ -272,7 +274,7 @@
       "id": "cross-cone-and-hide",
       "note": "Run 6 ticks (0.3 s) through the lit-centre case, then out of sight 70 ticks: hold 40, then drain 30 ticks.",
       "observer": "guard", "fillPerTick": 125000, "inTicks": 6, "outTicks": 70,
-      "expect": { "peak": 750000, "peakStage": "alerting", "end": 225000, "endStage": "curious" }
+      "expect": { "peak": 750000, "end": 225000, "peakStage": "alerting", "endStage": "curious" }
     }
   ]
 }
