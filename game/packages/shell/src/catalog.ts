@@ -17,6 +17,7 @@ export interface CatalogLevel {
   unlocksGadgets: string[];
   // False when the level has no data yet; shown as "coming later".
   playable: boolean;
+  badges: { id: string; name: string }[];
 }
 
 export interface CatalogChapter {
@@ -70,6 +71,7 @@ export function catalogFromStory(manifest: unknown, levelFiles: Record<string, u
         unlocksLevels: strs(unlocks.levels),
         unlocksGadgets: strs(unlocks.gadgets),
         playable: file !== null,
+        badges: file && Array.isArray(file.badges) ? file.badges.filter(isObj).map((b) => ({ id: s(b.id), name: s(b.name) })) : [],
       });
     }
     chapters.push({ id: s(c.id), title: s(c.title), task: s(c.task), levels });

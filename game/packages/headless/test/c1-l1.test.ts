@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { loadDemoData } from "../src/profile.ts";
 import { startDemo } from "../src/demo.ts";
-import { runScript } from "../src/play.ts";
-import { designOf, loadStatic, missionOf, planSteps, rawMap, storyOf, type Plan } from "./c1-helpers.ts";
+import { runScript, type PlayStep } from "../src/play.ts";
+import { Transform } from "@llmstealth/gameplay-base";
+import { designOf, loadStatic, missionOf, planSteps, rawMap, runRoute, storyOf, type Plan } from "./c1-helpers.ts";
 
 const ID = "c1-l1";
 const st = loadStatic(ID);
@@ -79,8 +80,10 @@ describe("maps/c1-l1.json (Open Plan)", () => {
     if (!data.ok) throw new Error(data.errors.join("\n"));
     const r = startDemo({ ...data.data, mission: missionOf(ID) }, rawMap(ID));
     if (!r.ok) throw new Error(r.errors.join("\n"));
+    // Mags stops by the keycard desk on her loop (critic round 3 LI-16): wait for her to go down the corridor.
     const plan: Plan[] = [
       { to: "note-reception" },
+      { raw: { until: { npc: "cleaner", in: [12, 5, 20, 10] }, max: 1600, mode: "walk" } } as unknown as Plan,
       { to: "keycard-records" },
       { to: "chip-1", keys: ["key.records"] },
       { to: "chip-2" },
@@ -88,7 +91,7 @@ describe("maps/c1-l1.json (Open Plan)", () => {
       { to: "chip-3" },
       { to: "exit-fire" },
     ];
-    const res = runScript(r.demo.session, planSteps(st, start, plan));
+    const res = runRoute(r.demo.session, planSteps(st, start, plan), (s, steps) => runScript(s, steps as PlayStep[]), { Transform } as never);
     expect(res).toMatchObject({ ok: true });
     const out = r.demo.mission.result();
     expect(out.phase).toBe("won");

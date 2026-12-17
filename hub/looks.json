@@ -1,5 +1,22 @@
 [
  {
+  "title": "Dead Hours: top-down vs isometric (2026-12-17)",
+  "items": [
+   {
+    "file": "dh-today.png",
+    "label": "Today: current top-down view (photo mode, F2)"
+   },
+   {
+    "file": "dh-iso-2d.png",
+    "label": "Fake isometric: same map on a 2D canvas, simple wall heights, game colours"
+   },
+   {
+    "file": "dh-iso-3d.png",
+    "label": "Fixed-camera 3D: Three.js low-poly boxes, orthographic 35°, walls cut low near camera"
+   }
+  ]
+ },
+ {
   "title": "Current direction (2026-12-16)",
   "items": [
    {

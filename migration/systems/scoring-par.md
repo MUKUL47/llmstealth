@@ -1,6 +1,6 @@
 # Scoring and par
 
-Source: `content/design/SCORING.md`, `content/design/scoring.json`, `game/packages/missions/src/scoring.ts`. Owner answers: DESIGN.md 2026-12-16 (kills cost only the ghost and non-lethal bonuses; fees count for score only, no shop).
+Source: `content/design/SCORING.md`, `content/design/scoring.json`, `game/packages/missions/src/scoring.ts`. Owner answers: DESIGN.md 2026-12-16 (kills cost only the ghost and non-lethal bonuses; fees count for score only, no shop); 2026-12-17 round 3 (levels: time row only on unspotted runs, par after the first clear; gameplay: notices, reflex takedowns). Money truth: `content/story/LEDGER.md`.
 
 ## Principles
 
@@ -10,16 +10,16 @@ Source: `content/design/SCORING.md`, `content/design/scoring.json`, `game/packag
 
 ## Counters
 
-spots (merged within 5 s), witnessed (civilian full meter, merged within 5 s), alarms, kills (player-caused deaths of guards, captains, operators, drones; not an objective target the level allows to eliminate), civilians harmed, civilians killed, bodies found (each body once), optional done / total, time.
+spots (merged within 5 s), witnessed (civilian full meter, merged within 5 s), noticed (one per observer per 5 s; debrief only), reflex takedowns, alarms, kills (player-caused deaths of guards, captains, operators, drones; not an objective target the level allows to eliminate), civilians harmed, civilians killed, bodies found (each body once), optional done / total, time.
 
 ## Points
 
 | Row | Rule | Points |
 |---|---|---|
 | base | level completed | +1000 |
-| ghost | no spot, no alarm, no body found, no kills | +1000 |
+| ghost | no spot, no alarm, no body found, no kills, no reflex takedown | +1000 |
 | nonlethal | no kills | +800 |
-| time | full at or under par, falling linearly to 0 at 2x par | up to +800 |
+| time | only on runs with no spot: full at or under par, falling linearly to 0 at 2x par | up to +800 |
 | noalarm | no alarms | +600 |
 | optional | each optional done | +200 |
 | body found | each | -100 (max 3) |
@@ -32,11 +32,11 @@ Total floored at 0, times difficulty (Easy x0.8, Normal x1.0, Hard x1.25), round
 
 ## Par
 
-Par = median ghost bot win time x 1.2 (soak). Built levels: prologue 130 s, Open Plan 40 s, Dead Hours 50 s.
+Par = median ghost bot win time x 1.2 (soak). Built levels (soak 2026-12-17): prologue 130 s, Open Plan 35 s, Dead Hours 110 s (its ghost median rose from about 40 s to 90 s after the round 3 retune). Par is hidden in the debrief until the level has been cleared once ("/ par m:ss" after that). Why the time row needs an unspotted run: in round 3 a 15 s spotted sprint through Dead Hours maxed it.
 
 ## Contract fees (story layer)
 
-Each contract shows a fee and bonuses tied to the stars (prologue 2,000; c1-l1 3,000; c1-l2 4,200; c1-l3 5,500; c2-l1 6,500; c2-l2 7,800; c2-l3 9,500). Fees are for score and story only (no shop).
+Each contract shows a fee and bonuses tied to the stars (card fees: prologue 2,000; c1-l1 3,000; c1-l2 4,200; c1-l3 5,500; c2-l1 6,500; c2-l2 7,800; c2-l3 9,500). Fees are for score and story only (no shop). The fee plus every bonus (LEDGER.md "Paid max": 3,000; 5,000; 7,200; 9,500; 9,500; 12,100; 14,500) is always less than what the Office receives on the carbon (4,800; 9,600; 14,400; 19,200; 12,000; 14,000; 16,000); see story.md.
 
 ## 3D translation
 

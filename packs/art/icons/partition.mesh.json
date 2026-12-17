@@ -1,0 +1,51 @@
+{
+ "id": "partition.mesh",
+ "label": "Wire mesh partition",
+ "category": "prop",
+ "tags": [
+  "furniture",
+  "partition",
+  "mesh",
+  "low"
+ ],
+ "size": [
+  1.6,
+  0.18
+ ],
+ "body": {
+  "solid": true,
+  "blocksSight": false,
+  "box": [
+   1.52,
+   0.1
+  ]
+ },
+ "material": "metal",
+ "prims": [
+  {
+   "t": "rect",
+   "x": -0.8,
+   "y": -0.05,
+   "w": 1.6,
+   "h": 0.1,
+   "fill": "mat.metal.dark",
+   "stroke": "mat.metal",
+   "lw": "hair",
+   "a": 0.6
+  },
+  {
+   "t": "line",
+   "x1": -0.76,
+   "y1": 0,
+   "x2": 0.76,
+   "y2": 0,
+   "stroke": "mat.metal",
+   "lw": 0.08,
+   "a": 0.8,
+   "dash": [
+    0.015,
+    0.04
+   ]
+  }
+ ]
+}

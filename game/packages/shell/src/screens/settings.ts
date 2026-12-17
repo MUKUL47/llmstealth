@@ -72,6 +72,7 @@ function audioTab(ctx: Ctx, set: (fn: (s: Settings) => Settings) => void): HTMLE
     vol("sfx", "Sound effects", "Steps, doors, guards, gadgets"),
     toggle({ label: "Mute all", sub: "Silences the game, keeps the levels above", key: "a-mute", value: a.muted, onChange: (v) => set((s) => ({ ...s, audio: { ...s.audio, muted: v } })) }),
     toggle({ label: "Headphones (3D sound)", sub: "Hear above, below and behind; for headphones only", key: "a-phones", value: a.headphones, onChange: (v) => set((s) => ({ ...s, audio: { ...s.audio, headphones: v } })) }),
+    toggle({ label: "Approach cue", sub: "A soft rising note when an unseen guard closes in", key: "a-approach", value: a.approachCue, onChange: (v) => set((s) => ({ ...s, audio: { ...s.audio, approachCue: v } })) }),
   ];
 }
 

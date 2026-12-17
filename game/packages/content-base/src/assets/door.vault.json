@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "id": "door.vault",
+  "label": "Vault door",
+  "category": "structure",
+  "components": {
+    "solid": {
+      "blocks": "both",
+      "shape": "edge",
+      "w": 2
+    },
+    "interactable": {
+      "range": 384,
+      "actions": [
+        "open",
+        "close",
+        "peek"
+      ]
+    },
+    "lockable": {
+      "locked": true,
+      "hint": "Time lock"
+    }
+  },
+  "tags": [
+    "door",
+    "vault"
+  ],
+  "editor": {
+    "palette": {
+      "group": "Doors",
+      "order": 30,
+      "icon": "door.vault"
+    },
+    "footprint": {
+      "w": 2,
+      "h": 1
+    },
+    "rotatable": true,
+    "snap": "edge",
+    "placeable": true,
+    "params": [
+      {
+        "key": "lockable.locked",
+        "label": "Locked",
+        "type": "bool",
+        "default": true
+      },
+      {
+        "key": "lockable.key",
+        "label": "Key id",
+        "type": "string",
+        "default": ""
+      },
+      {
+        "key": "lockable.hint",
+        "label": "Hint text",
+        "type": "string",
+        "default": ""
+      },
+      {
+        "key": "solid.active",
+        "label": "Shut",
+        "type": "bool",
+        "default": true
+      },
+      {
+        "key": "solid.w",
+        "label": "Width (tiles)",
+        "type": "number",
+        "default": 2
+      }
+    ]
+  }
+}

@@ -27,6 +27,7 @@ import type { FloorTexture } from "./floor-texture.js";
 import { lightSeed, rgbOf, type LightFrame } from "./lightmap.js";
 import { coinGlint, darkStyleOf, drawBadge, drawInteractFx } from "./interactive.js";
 import { edgeSolidRect, floorOf, type FloorGeometry, type GeometryCache } from "./scene.js";
+import { clockFxTokens, drawClockLights, drawExhaust, drawHeavyDoor, isVehicle, vehiclePose } from "./clockfx.js";
 
 // What an overlay and every layer drawer get. ctx is already set to tile units (CSS px for screen layers).
 export interface Canvas2DApi {
@@ -127,17 +128,40 @@ function drawEdgeProp(api: Canvas2DApi, e: Readonly<EntityView>, edge: EdgeView,
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.fillStyle = tokenColor(art, body?.fill ?? "furniture.fill");
+  // Wire mesh (a cage wall): a see-through band with a cross-hatch, so it never reads as a solid partition.
+  const mesh = !!(e.sprite && art.entries.get(e.sprite)?.tags.includes("mesh"));
+  if (mesh) ctx.globalAlpha = alpha * 0.45;
   ctx.fillRect(x, y, w, h);
   ctx.strokeStyle = tokenColor(art, body?.stroke ?? "furniture.line");
   ctx.lineWidth = art.tokens.lines.hair ?? 0.02;
+  if (mesh) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y, w, h);
+    ctx.clip();
+    ctx.globalAlpha = alpha * 0.9;
+    ctx.beginPath();
+    const n = Math.max(w, h);
+    for (let k = -n; k < n * 2; k += 0.07) {
+      ctx.moveTo(x + k, y);
+      ctx.lineTo(x + k + n, y + n);
+      ctx.moveTo(x + k + n, y);
+      ctx.lineTo(x + k, y + n);
+    }
+    ctx.stroke();
+    ctx.restore();
+    ctx.globalAlpha = alpha;
+  }
   ctx.strokeRect(x, y, w, h);
   ctx.restore();
 }
 
-// Open is solid.active false; a locked door shows the pack's locked icon only while it is shut.
-export function doorLook(e: Readonly<EntityView>, art: ArtPack): { icon: string; state?: "open" } {
+// Open is solid.active false; a locked door shows the pack's locked icon only while it is shut, unless its own icon
+// has a "locked" look (the vault keeps its dial).
+export function doorLook(e: Readonly<EntityView>, art: ArtPack): { icon: string; state?: "open" | "locked" } {
   const D = art.tokens.structure.door;
   if (e.active === false) return { icon: e.sprite ?? D.icon, state: "open" };
+  if (e.locked && e.sprite && art.icons.get(e.sprite)?.states?.locked) return { icon: e.sprite, state: "locked" };
   return { icon: e.locked ? D.lockedIcon : (e.sprite ?? D.icon) };
 }
 
@@ -174,6 +198,10 @@ function doorFallback(api: Canvas2DApi, e: Readonly<EntityView>, edge: EdgeView,
 
 function drawDoor(api: Canvas2DApi, e: Readonly<EntityView>, edge: EdgeView, cache?: GeometryCache): void {
   const { ctx, art, frame } = api;
+  if (cache && drawHeavyDoor(api, e, cache.doors)) {
+    if (e.locked && e.active !== false) padlock(ctx, art, e.x, e.y);
+    return;
+  }
   // Gameplay flips at once; the leaf turns about the hinge over fx.door.swingS (ease out). Reduced motion: no swing.
   if (cache) {
     const swingS = (art.tokens.fx as { door?: { swingS: number } } | undefined)?.door?.swingS ?? 0.22;
@@ -292,6 +320,16 @@ function drawSprites({ api, sprites, cache }: LayerInput, layer: LayerId, alphaS
     const icon = e.sprite ? art.icons.get(e.sprite) : undefined;
     // A stair is a walk-through solid (inactive), which the host dims like a used device; the way out never dims.
     const alpha = (e.sprite?.startsWith("stairs") && !e.disabled ? 1 : (e.alpha ?? 1)) * alphaScale;
+    const CF = cache && icon && isVehicle(art, e.sprite) ? clockFxTokens(art) : undefined;
+    if (CF && cache && icon && art.drawer) {
+      const pose = vehiclePose(CF, cache.doors, e, api.frame.time, !!api.frame.reducedMotion);
+      if (!pose) continue;
+      const moved = { ...e, x: e.x + pose.dx, y: e.y + pose.dy };
+      if (layer === "props.under") sideFace(api, moved, pose.alpha * alphaScale);
+      art.drawer.drawIcon(ctx, icon, art, { x: moved.x, y: moved.y, rot: rad(e.rot), alpha: pose.alpha * alphaScale, ...variantOpts(e) });
+      drawExhaust(ctx, art, CF, icon, e, pose, api.frame.time, !!api.frame.reducedMotion);
+      continue;
+    }
     if (layer === "props.under" && heightClass(art, e.sprite) === "tall") sideFace(api, e, alpha);
     if (icon && art.drawer) {
       art.drawer.drawIcon(ctx, icon, art, { x: e.x, y: e.y, rot: rad(e.rot), alpha, ...variantOpts(e), ...(e.state ? { state: e.state } : {}) });
@@ -886,6 +924,7 @@ const LAYERS: Partial<Record<LayerId, LayerDraw>> = {
       }
     }
     if (light && AMB && !frame.reducedMotion) drawMotes(ctx, art, light.lights, t, AMB);
+    drawClockLights(api, onFloor, frame.view.clockLights);
     drawDoorLeaks(api, onFloor);
     drawDoorTorches(api, onFloor);
   },

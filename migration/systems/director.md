@@ -16,6 +16,7 @@ The director is not a per-NPC brain and never runs frame by frame. Perception, m
 4. **Backend picks one:** rules (fallback), mock, or an LLM (local only at runtime; the prototype used a small hosted model through a local server). Output: pick, one radio line, one-line reason.
 5. **Validator:** shape (action exists, role allows it, target exists); preconditions (reachable, object usable); dry run on a world copy, then invariants (the player can still reach the objective and an exit; pacing holds; at most about 3 permanent changes per mission). Two failures or a 5 s timeout (15 s on the slow path) = the rules pick.
 6. **Order runs:** posts last 60 s, holds 30 s, sweeps and searches until the room is covered, restores until fixed; 90 s cap. Only seeing the player or a new body interrupts, then the order resumes.
+7. **What overrides an order (critic round 3):** the exit post (lockdown, or a spotted player carrying the objective) and a heard run step on a hard floor both pull the guard off a director order.
 
 ## Order kinds
 
@@ -35,7 +36,7 @@ Every order has a player counter (lock door: keycard or vent; extra guard: distr
 
 ## Story use
 
-The director's first story job: one debrief line from the run's facts (authored fallback, validated, cached by level, seed and facts). Planned per mission: see `levels/campaign-plan.md` (writes a morning note, voices the operator over a PA, plans a VIP search, runs the final hunter).
+The director's first story job: one debrief line from the run's facts (authored fallback, validated, cached by level, seed and facts). Planned per mission: see `levels/campaign-plan.md` (writes a morning note, voices the operator over a PA, plans a VIP search, orders the c5-l3 cleanup crew's inspection from the real chapter-1 trace list, runs the final hunter). Story round 3 rules for the debrief: Lantern never states a finding; authored per-level remark tables win over the template; a template remark never shows on two debriefs running; a rewound or voided run never gets a "nobody saw you" line.
 
 ## Status
 

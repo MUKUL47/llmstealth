@@ -1,0 +1,38 @@
+{
+  "id": "civ-osgood",
+  "name": "Osgood",
+  "role": "civilian",
+  "traits": [
+    "punctual",
+    "smoker",
+    "incurious",
+    "witness"
+  ],
+  "bio": "Van driver. One cigarette a stop, wheels at ten past. Never asks what he carries.",
+  "levels": [
+    "c1-l3"
+  ],
+  "chatterPools": [],
+  "voice": {
+    "calm": [
+      "One cigarette a stop. Two, and the schedule goes.",
+      "Ten past four, wheels turning. Not eleven past.",
+      "Don't ask what's in the back. They pay for not asking.",
+      "Ramp. Gate. Ramp. Gate. Riveting.",
+      "Five past, I'm in the cab. The heater's my only friend.",
+      "Booked to the minute, this run. Somebody likes a schedule."
+    ],
+    "suspicious": [
+      "Somebody by the crates? Rats. Big rats.",
+      "Doors were shut. I shut them. Didn't I?"
+    ],
+    "alert": [
+      "Oi! Desk! There's somebody in my yard!",
+      "Not my van, not my problem. Desk!"
+    ]
+  },
+  "never": [
+    "sorry",
+    "please"
+  ]
+}

@@ -1,17 +1,19 @@
 # Characters
 
-Source: `content/story/characters/*.json`, `content/story/WORLD.md`, `content/story/missions/harbour-4.md`, `team/missions/CAMPAIGN-BIBLE.md` (casts for planned missions), `content/audio/SOUND.md` (voices). Rule: guard and NPC voices are wordless murmurs (no real speech, no TTS); words show in bubbles and captions (owner, 2026-12-17).
+Source: `content/story/characters/*.json` (round 3: each carries a "never" word list; Noor and Kestle gained calm lines), `content/story/LEDGER.md`, `content/story/WORLD.md`, `content/story/missions/harbour-4.md`, `team/missions/CAMPAIGN-BIBLE.md` (casts for planned missions), `content/audio/SOUND.md` (voices). Rule: guard and NPC voices are wordless murmurs (no real speech, no TTS); words show in bubbles and captions (owner, 2026-12-17).
 
 ## Story cast (no body in the game)
 
 | Who | Role | Notes |
 |---|---|---|
 | Tally | the player, operative of the Halyard Office, callsign only | ex-auditor, patient, dry, counts exits before coffee. No voice, no face on screen; one dry line per card at most; pencil notes in a hand font. |
-| Lantern | contract officer, the only voice of the agency | calm, evasive, never lies, omits. Speaks in cards and 3-5 radio lines per level (text). Never an entity on a map. |
+| Lantern | contract officer, the only voice of the agency | calm, evasive, never lies, omits. Speaks in cards and 3-5 radio lines per level (text); in the prologue also the tip radio cards. Never states a finding in a debrief (round 3). Never an entity on a map. |
 | Gil Haskett | Tidewell facilities manager | absent; his stub book is the prologue's item |
 | Ansel Veyne | Tidewell compliance chief | target of chapter 4; tired, polite, signs under duress |
 | Odile Fenn | designer of the grid machine | held at the relay station; escorted in chapter 5; dry, analytical, slow |
 | R. Penhale | records holder, floor 4 | absent; the c1-l1 end card is his desk at 08:00 |
+| "A. Corran, Grid Planning" | the chapter-2 approver | a bare desk with a plastic plant (c2-l2), then a tone on a line (c2-l3): the machine's account SVC-07 |
+| The other Office operative | a second Halyard Office operative | never met; seeded by traces from Open Plan on; becomes Last Signal's hunter |
 
 ## Characters on maps (built)
 
@@ -43,6 +45,7 @@ Each named character has calm, suspicious and alert lines (up to 70 characters),
 | Merrin | operator, switchboard (2-minute check-ins; the player impersonates him) | c2-l3 | anxious, by-the-book, chatty | +6 |
 | Skiff | drone, roof survey (blind on one side) | c2-l3 | patient, quiet | no voice |
 | clerks x6 | civilians, HR office | c2-l2 | | generic profiles |
+| Oduya | civilian, night clerk, floor 3 (logged alone on shift; the c2-l1 uncounted line, LEDGER.md) | c2-l1 | | |
 
 ## Planned (chapters 3-5, from the campaign bible)
 
@@ -64,9 +67,12 @@ Each named character has calm, suspicious and alert lines (up to 70 characters),
 | guard knots (bickering pairs), fence captain | c5-l1 | |
 | 2 hunting drones | c5-l1, c5-l3 | searchlights |
 | cell guards x2, locker clerk, ring patroller | c5-l2 | strict count |
-| Fenn | c5-l2, c5-l3 | escort; cannot run more than 3 s |
-| the hunter | c5-l3 | the Office's own operative; silent, patient, tracks by noise |
-| reinforcement squads | c5-l3 | waves at 20 s and 40 s |
+| Fenn | c5-l2, c5-l4 (radio in c5-l3) | escort; cannot run more than 3 s |
+| the Office's cleanup crew (6, in 3 pairs, polite, working from a handwritten list of your traces) | c5-l3 Day Rate | a crew lead reads your old traces into a recorder |
+| Kestle on the day desk | c5-l3 | blamed for chapter 1; the uncounted line |
+| day staff (8, small groups, report) | c5-l3 | lunch-hour crowd |
+| the hunter | c5-l4 | the other Office operative; silent, patient, tracks by noise and last-seen |
+| reinforcement squads | c5-l4 | waves at 20 s and 40 s |
 
 ## Roles in the engine
 
@@ -74,4 +80,4 @@ player, guard, captain, civilian, vip, operator, drone (Lantern is never an enti
 
 ## 3D notes
 
-In 2D every person is a disc with a head. In 3D each needs a body, outfit and face. Named characters only need to be distinguishable at a glance and by silhouette (Kestle's stillness, Brannock's pace, Pike's jitter), so a shared rig with outfit, head and colour variants covers most of them. See asset-inventory.md for counts and tiers.
+In 2D every person is a top-down figure about half a tile across (art round 3): dark fill, bright role rim, one silhouette per role (the player's hooded teardrop head, the guard's cap brim and torch, the civilian's shoulder strap and bag). These role silhouettes are worth keeping in 3D: hood, peaked cap with torch, bag. In 3D each needs a body, outfit and face. Named characters only need to be distinguishable at a glance and by silhouette (Kestle's stillness, Brannock's pace, Pike's jitter), so a shared rig with outfit, head and colour variants covers most of them. See asset-inventory.md for counts and tiers.

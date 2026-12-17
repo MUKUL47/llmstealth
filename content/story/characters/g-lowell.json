@@ -7,7 +7,7 @@
     "new",
     "afraid-of-dark"
   ],
-  "bio": "Desk duty at the vault door. Hates it when lights go out.",
+  "bio": "New. Desk first, then a chair by the vault. Hates it when lights go out.",
   "levels": [
     "c1-l3"
   ],
@@ -18,7 +18,9 @@
     "calm": [
       "Lights on. Lights stay on. That's my whole plan.",
       "The vault hums. I hum back. We get along.",
-      "Twenty past three. Forty minutes of desk to go."
+      "Four o'clock the vault opens. I hope it opens quietly.",
+      "Chair by the vault. Me and the dial. Good company.",
+      "The dial moves when I'm not looking. I'm always looking."
     ],
     "suspicious": [
       "Did the stacks go dark? Tell me they didn't.",

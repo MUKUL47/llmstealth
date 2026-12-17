@@ -1,12 +1,12 @@
 # c1-l1 Open Plan (HO-0101)
 
-Source: map `game/maps/c1-l1.json` (generator `game/tools/maps/c1-l1-gen.mjs`), sidecar `game/tools/maps/c1-l1.design.json`, story `content/story/levels/c1-l1.json`, campaign bible (rework approved).
+Source: map `game/maps/c1-l1.json` (generator `game/tools/maps/c1-l1-gen.mjs`), sidecar `game/tools/maps/c1-l1.design.json`, story `content/story/levels/c1-l1.json`, campaign bible (rework approved; round 3 order and lighting), `content/story/LEDGER.md`.
 
 Coordinates: metres from the north-west corner, x east, y south.
 
 ## Summary
 
-Harbour Street, floor 4, the open-plan wing, the night after the prologue. No guards: one cleaner (Mags) who only reports, to teach vision cones and witnesses. Take the data drive from records and leave. 28 x 18 m, one floor, L-shaped open plan wrapped around a glass manager's office. A breather level.
+Harbour Street, floor 4, the open-plan wing, the evening after the prologue: late evening during the cleaner's shift since round 3 (owner, so the first three missions are not all night-indoor). Second in the campaign order (Prologue, Open Plan, Dead Hours). No guards: one cleaner (Mags) who only reports, to teach vision cones and witnesses. Take the data drive from records and leave. 28 x 18 m, one floor, L-shaped open plan wrapped around a glass manager's office. A breather level.
 
 Approved rework (not built yet): the objective becomes "copy the drive at the manager's terminal and put it back in the records drawer", with a "left as found" star scored by a trace ledger (doors, lights, moved items checked by the morning shift) and an end card "Penhale, 08:00" listing every trace.
 
@@ -33,14 +33,15 @@ Lobby-office door; washroom door; manager door; kitchen door (open); meeting doo
 
 | Who | Route | Notes |
 |---|---|---|
-| Mags (cleaner, civilian, curiosity 20) | loop: (8,4) 5 s, (17,6) 5 s, (17,9), (10,9) 4 s, (8,7) | Pauses facing the desks, the manager glass and the meeting door. Harmless: no guard to report to. Hums to the hoover. |
+| Mags (cleaner, civilian, curiosity 20) | loop over the open plan and the corridor; round 3 makes it cross the golden path: a 5 s stop by the keycard desk at (5,4) facing it, then down the corridor past the records door with a 4 s stop facing it | Pauses facing the desks, the manager glass and the meeting door. Harmless: no guard to report to. Hums to the hoover. The scripted routes wait in the lobby until she is down the corridor. |
 
 ## Objective, items, exits
 
 - Objective: data drive in records. Optional: 3 data chips (manager's office, meeting room, a washroom stall).
 - Keycard: on the desk by the printer at (2,1); the reception note says who holds it.
 - Exits: main stair in the lobby (0,10) and fire stair (25,7); the fire stair also reaches records directly.
-- Pickups: 1 coin, 1 can. Hiding cabinets 2. Notes 7. Switches 3 (manager, meeting, records). Lamps 16.
+- Pickups: 1 coin, 1 can. Hiding cabinets 2. Notes 7. Switches 3 (manager, meeting, records). Lamps 16, warm office light; manager and meeting lamps on in the late evening, records and supply stay dark.
+- Planned: windows on the outer north wall of the open plan and kitchen (needs an exterior glass edge kind; open art request).
 - Props: desks 11, chairs 17, partitions 5, shelves 9, sofas 2, tables 3, plants 6, bins 3, cooler 1, printer 1, crate 1.
 
 ## Routes
@@ -54,11 +55,11 @@ Lobby-office door; washroom door; manager door; kitchen door (open); meeting doo
 
 ## Soak and par
 
-40 runs, Normal: 100% for every bot style (no guards: intended as a breather). Ghost median 32.7 s, par 40 s.
+40 runs, Normal: 100% for every bot style (no guards: a breather). Ghost median 26.15 s, par 35 s. Since round 3 the stake is the "unseen" star: "the cleaner never saw you" holds for ghost 20/20, normal 13/20, reckless 1/20 (reckless was 20/20). Band test: ghost and normal 80-100%, reckless exempt. The bible's band (90-100 / 70-90 / reckless under 30) is not met for reckless (100%).
 
 ## Stars and fee
 
-Finish; unseen ("the cleaner never saw you"); all optional (3 chips). Fee 3,000.
+Finish; unseen ("the cleaner never saw you"); all optional (3 chips). Fee 3,000 (paid max 5,000; the Office receives 9,600, LEDGER.md). The 3 chips are a torn slip (FROM ...0417, TO Tern Works, 9,600) taped whole after the third. Uncounted line: Mags, rota signed, floor 4 done by ten. First trace of the other Office operative: the chips taped "NOT ours" (someone was on this floor first). Lantern's prologue tip cards end here with one sign-off card.
 
 ## 3D notes
 

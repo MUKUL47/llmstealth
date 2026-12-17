@@ -60,6 +60,19 @@ export interface EntityView {
   wake?: number;
   // A takedown under way (render only): the player holds `target`, u 0..1 of the hold.
   hold?: { target: EntityId; u: number };
+  // A facility clock step will change this entity (the vault's time lock): the share of the step's warning lead still
+  // left, 1 at the warning, 0 as it fires. Absent outside a warning.
+  countdown?: number;
+}
+
+// A light change the facility clock only announces on clock_step (E1): light_pulse flares the lamps ("pulse"),
+// light_ramp and a step's `lights` strike them on like fluorescent tubes ("strike"). Seconds since the step, and the
+// ramp's own length (0 for a pulse).
+export interface ClockLightView {
+  kind: "pulse" | "strike";
+  lights: readonly EntityId[];
+  age: number;
+  seconds: number;
 }
 
 // A thrown item in flight (distractions Projectile): from x0, y0 to x1, y1 in tiles, u 0..1 of its flight.
@@ -119,6 +132,8 @@ export interface WorldView {
   // Torches of guards the player cannot see (tiles, degrees): never drawn themselves, only as light moving in the gap
   // under a closed door between them and the player.
   readonly torches?: readonly { x: number; y: number; rot: number; floor: number }[];
+  // Clock-driven light beats still playing.
+  readonly clockLights?: readonly ClockLightView[];
 }
 
 // A module's extra drawing (cones, noise rings, debug paths) in one of the art pack's layers. Api is renderer-specific:

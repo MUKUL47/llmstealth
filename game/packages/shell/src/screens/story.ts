@@ -186,8 +186,12 @@ export function debriefScreen(ctx: Ctx): HTMLElement {
     h(
       "div",
       { class: "dstats" },
-      h("span", {}, icon("clock"), formatTime(v.timeS)),
+      h("span", {}, icon("clock"), formatTime(v.timeS), v.parS !== null ? h("span", { class: "dim" }, ` / par ${formatTime(v.parS)}`) : null),
       h("span", {}, icon("eye"), `Spotted ${v.spots}`),
+      v.noticed !== null ? h("span", {}, icon("info"), `Noticed ${v.noticed}`) : null,
+      v.neverNoticed ? h("span", { class: "badge ok" }, icon("check"), "Never noticed") : null,
+      // The generic chip above already says it when the level's own badge is the same one.
+      v.badges.filter((b) => !(v.neverNoticed && b.id === "never-noticed")).map((b) => h("span", { class: "badge ok", title: b.text }, icon("check"), b.name)),
       h("span", {}, icon("restart"), v.rewinds === null ? "Rewind off" : `Rewinds ${v.rewinds}`),
     ),
     h(
@@ -287,7 +291,7 @@ export function caughtScreen(ctx: Ctx): HTMLElement {
       h(
         "div",
         { class: "caught-acts" },
-        c.canRewind ? button({ label: "Rewind", sub: c.rewindLabel ?? "Back 10 s", ico: "back", primary: true, autofocus: true, key: "rewind", onClick: () => ctx.emit("rewind", { levelId: c.levelId }) }) : null,
+        c.canRewind ? button({ label: "Rewind", sub: c.rewindLabel ?? "Back to the last quiet moment", ico: "back", primary: true, autofocus: true, key: "rewind", onClick: () => ctx.emit("rewind", { levelId: c.levelId }) }) : null,
         button({ label: "Restart", sub: "From the start", ico: "restart", primary: !c.canRewind, autofocus: !c.canRewind, key: "restart", onClick: () => ctx.emit("restart", { levelId: c.levelId }) }),
         button({ label: "Level select", ico: "map", key: "levels", onClick: () => ctx.emit("quit", { levelId: c.levelId, to: "levels" }) }),
       ),

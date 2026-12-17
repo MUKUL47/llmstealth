@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "console.override",
+  "label": "Override console",
+  "category": "device",
+  "extends": "furniture.base",
+  "components": {
+    "furniture": {
+      "height": 1.0,
+      "tags": [
+        "terminal"
+      ]
+    },
+    "solid": {
+      "blocks": "move",
+      "shape": "tiles",
+      "w": 1,
+      "h": 1
+    },
+    "interactable": {
+      "range": 320,
+      "actions": [
+        "use"
+      ]
+    },
+    "light": {
+      "radius": 333,
+      "color": "light.server",
+      "intensity": 40,
+      "flicker": "screen"
+    }
+  },
+  "editor": {
+    "palette": {
+      "group": "Devices",
+      "order": 30,
+      "icon": "console.override"
+    },
+    "footprint": {
+      "w": 1,
+      "h": 1
+    },
+    "rotatable": true,
+    "snap": "tile",
+    "placeable": true
+  }
+}

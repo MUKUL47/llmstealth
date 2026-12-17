@@ -186,5 +186,27 @@
       },
       "text": "Marrow will call it a quiet night. He'll be right."
     }
+  ],
+  "badges": [
+    {
+      "id": "lights-out",
+      "name": "Lights out",
+      "text": "Used the breaker B3 window: the hall went dark and Pike went to electrical.",
+      "used": [
+        "breaker-ups:cut"
+      ]
+    },
+    {
+      "id": "never-noticed",
+      "name": "Never noticed",
+      "text": "Nobody noticed you, not once.",
+      "when": [
+        {
+          "stat": "noticed",
+          "op": "==",
+          "value": 0
+        }
+      ]
+    }
   ]
 }

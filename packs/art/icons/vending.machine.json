@@ -1,0 +1,393 @@
+{
+ "id": "vending.machine",
+ "label": "Vending machine (glows)",
+ "category": "prop",
+ "tags": [
+  "furniture",
+  "vending",
+  "blocks-sight"
+ ],
+ "size": [
+  1,
+  0.9
+ ],
+ "body": {
+  "solid": true,
+  "blocksSight": true,
+  "box": [
+   0.92,
+   0.82
+  ]
+ },
+ "material": "plastic",
+ "prims": [
+  {
+   "t": "rect",
+   "x": -0.5,
+   "y": -0.45,
+   "w": 1,
+   "h": 0.9,
+   "r": 0.04,
+   "fill": "mat.plastic.graphite",
+   "stroke": "mat.plastic.graphite.edge",
+   "lw": "thin"
+  },
+  {
+   "t": "rect",
+   "x": -0.42,
+   "y": -0.37,
+   "w": 0.64,
+   "h": 0.74,
+   "r": 0.02,
+   "fill": "mat.plastic.graphite.dark",
+   "stroke": "mat.plastic.graphite.edge",
+   "lw": "hair",
+   "a": 0.6
+  },
+  {
+   "t": "line",
+   "x1": -0.34,
+   "y1": -0.2,
+   "x2": 0.14,
+   "y2": -0.2,
+   "stroke": "mat.plastic.graphite.edge",
+   "lw": "thin",
+   "a": 0.7
+  },
+  {
+   "t": "line",
+   "x1": -0.34,
+   "y1": -0.08,
+   "x2": 0.14,
+   "y2": -0.08,
+   "stroke": "mat.plastic.graphite.edge",
+   "lw": "thin",
+   "a": 0.7
+  },
+  {
+   "t": "line",
+   "x1": -0.34,
+   "y1": 0.04,
+   "x2": 0.14,
+   "y2": 0.04,
+   "stroke": "mat.plastic.graphite.edge",
+   "lw": "thin",
+   "a": 0.7
+  },
+  {
+   "t": "rect",
+   "x": 0.3,
+   "y": -0.41,
+   "w": 0.16,
+   "h": 0.6,
+   "r": 0.02,
+   "fill": "light.vending",
+   "a": 0.9
+  },
+  {
+   "t": "rect",
+   "x": 0.3,
+   "y": 0.23,
+   "w": 0.16,
+   "h": 0.18,
+   "r": 0.02,
+   "fill": "mat.plastic.dark",
+   "stroke": "mat.plastic.graphite.edge",
+   "lw": "hair"
+  },
+  {
+   "t": "line",
+   "x1": 0.38,
+   "y1": 0.27,
+   "x2": 0.38,
+   "y2": 0.35,
+   "stroke": "mat.metal.edge",
+   "lw": "thin"
+  }
+ ],
+ "variants": [
+  {
+   "name": "beige",
+   "prims": [
+    {
+     "t": "rect",
+     "x": -0.5,
+     "y": -0.45,
+     "w": 1,
+     "h": 0.9,
+     "r": 0.04,
+     "fill": "mat.plastic.beige",
+     "stroke": "mat.plastic.beige.edge",
+     "lw": "thin"
+    },
+    {
+     "t": "rect",
+     "x": -0.42,
+     "y": -0.37,
+     "w": 0.64,
+     "h": 0.74,
+     "r": 0.02,
+     "fill": "mat.plastic.beige.dark",
+     "stroke": "mat.plastic.beige.edge",
+     "lw": "hair",
+     "a": 0.6
+    },
+    {
+     "t": "line",
+     "x1": -0.34,
+     "y1": -0.2,
+     "x2": 0.14,
+     "y2": -0.2,
+     "stroke": "mat.plastic.beige.edge",
+     "lw": "thin",
+     "a": 0.7
+    },
+    {
+     "t": "line",
+     "x1": -0.34,
+     "y1": -0.08,
+     "x2": 0.14,
+     "y2": -0.08,
+     "stroke": "mat.plastic.beige.edge",
+     "lw": "thin",
+     "a": 0.7
+    },
+    {
+     "t": "line",
+     "x1": -0.34,
+     "y1": 0.04,
+     "x2": 0.14,
+     "y2": 0.04,
+     "stroke": "mat.plastic.beige.edge",
+     "lw": "thin",
+     "a": 0.7
+    },
+    {
+     "t": "rect",
+     "x": 0.3,
+     "y": -0.41,
+     "w": 0.16,
+     "h": 0.6,
+     "r": 0.02,
+     "fill": "light.vending",
+     "a": 0.9
+    },
+    {
+     "t": "rect",
+     "x": 0.3,
+     "y": 0.23,
+     "w": 0.16,
+     "h": 0.18,
+     "r": 0.02,
+     "fill": "mat.plastic.dark",
+     "stroke": "mat.plastic.beige.edge",
+     "lw": "hair"
+    },
+    {
+     "t": "line",
+     "x1": 0.38,
+     "y1": 0.27,
+     "x2": 0.38,
+     "y2": 0.35,
+     "stroke": "mat.metal.edge",
+     "lw": "thin"
+    }
+   ]
+  },
+  {
+   "name": "white, out-of-order card",
+   "prims": [
+    {
+     "t": "rect",
+     "x": -0.5,
+     "y": -0.45,
+     "w": 1,
+     "h": 0.9,
+     "r": 0.04,
+     "fill": "mat.plastic.white",
+     "stroke": "mat.plastic.white.edge",
+     "lw": "thin"
+    },
+    {
+     "t": "rect",
+     "x": -0.42,
+     "y": -0.37,
+     "w": 0.64,
+     "h": 0.74,
+     "r": 0.02,
+     "fill": "mat.plastic.white.dark",
+     "stroke": "mat.plastic.white.edge",
+     "lw": "hair",
+     "a": 0.6
+    },
+    {
+     "t": "line",
+     "x1": -0.34,
+     "y1": -0.2,
+     "x2": 0.14,
+     "y2": -0.2,
+     "stroke": "mat.plastic.white.edge",
+     "lw": "thin",
+     "a": 0.7
+    },
+    {
+     "t": "line",
+     "x1": -0.34,
+     "y1": -0.08,
+     "x2": 0.14,
+     "y2": -0.08,
+     "stroke": "mat.plastic.white.edge",
+     "lw": "thin",
+     "a": 0.7
+    },
+    {
+     "t": "line",
+     "x1": -0.34,
+     "y1": 0.04,
+     "x2": 0.14,
+     "y2": 0.04,
+     "stroke": "mat.plastic.white.edge",
+     "lw": "thin",
+     "a": 0.7
+    },
+    {
+     "t": "rect",
+     "x": 0.3,
+     "y": -0.41,
+     "w": 0.16,
+     "h": 0.6,
+     "r": 0.02,
+     "fill": "light.vending",
+     "a": 0.9
+    },
+    {
+     "t": "rect",
+     "x": 0.3,
+     "y": 0.23,
+     "w": 0.16,
+     "h": 0.18,
+     "r": 0.02,
+     "fill": "mat.plastic.dark",
+     "stroke": "mat.plastic.white.edge",
+     "lw": "hair"
+    },
+    {
+     "t": "line",
+     "x1": 0.38,
+     "y1": 0.27,
+     "x2": 0.38,
+     "y2": 0.35,
+     "stroke": "mat.metal.edge",
+     "lw": "thin"
+    },
+    {
+     "t": "rect",
+     "x": -0.12,
+     "y": -0.1,
+     "w": 0.22,
+     "h": 0.16,
+     "fill": "mat.paper",
+     "a": 0.9
+    }
+   ]
+  },
+  {
+   "name": "graphite, dented",
+   "prims": [
+    {
+     "t": "rect",
+     "x": -0.5,
+     "y": -0.45,
+     "w": 1,
+     "h": 0.9,
+     "r": 0.04,
+     "fill": "mat.plastic.graphite",
+     "stroke": "mat.plastic.graphite.edge",
+     "lw": "thin"
+    },
+    {
+     "t": "rect",
+     "x": -0.42,
+     "y": -0.37,
+     "w": 0.64,
+     "h": 0.74,
+     "r": 0.02,
+     "fill": "mat.plastic.graphite.dark",
+     "stroke": "mat.plastic.graphite.edge",
+     "lw": "hair",
+     "a": 0.6
+    },
+    {
+     "t": "line",
+     "x1": -0.34,
+     "y1": -0.2,
+     "x2": 0.14,
+     "y2": -0.2,
+     "stroke": "mat.plastic.graphite.edge",
+     "lw": "thin",
+     "a": 0.7
+    },
+    {
+     "t": "line",
+     "x1": -0.34,
+     "y1": -0.08,
+     "x2": 0.14,
+     "y2": -0.08,
+     "stroke": "mat.plastic.graphite.edge",
+     "lw": "thin",
+     "a": 0.7
+    },
+    {
+     "t": "line",
+     "x1": -0.34,
+     "y1": 0.04,
+     "x2": 0.14,
+     "y2": 0.04,
+     "stroke": "mat.plastic.graphite.edge",
+     "lw": "thin",
+     "a": 0.7
+    },
+    {
+     "t": "rect",
+     "x": 0.3,
+     "y": -0.41,
+     "w": 0.16,
+     "h": 0.6,
+     "r": 0.02,
+     "fill": "light.vending",
+     "a": 0.9
+    },
+    {
+     "t": "rect",
+     "x": 0.3,
+     "y": 0.23,
+     "w": 0.16,
+     "h": 0.18,
+     "r": 0.02,
+     "fill": "mat.plastic.dark",
+     "stroke": "mat.plastic.graphite.edge",
+     "lw": "hair"
+    },
+    {
+     "t": "line",
+     "x1": 0.38,
+     "y1": 0.27,
+     "x2": 0.38,
+     "y2": 0.35,
+     "stroke": "mat.metal.edge",
+     "lw": "thin"
+    },
+    {
+     "t": "arc",
+     "x": -0.05,
+     "y": 0.3,
+     "r": 0.12,
+     "a0": 200,
+     "a1": 340,
+     "stroke": "mat.plastic.graphite.edge",
+     "lw": "thin"
+    }
+   ]
+  }
+ ]
+}

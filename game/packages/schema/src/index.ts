@@ -15,3 +15,4 @@ export * from "./hash.js";
 export * from "./recording.js";
 export * from "./save.js";
 export * from "./assets.js";
+export * from "./clock.js";

@@ -9,7 +9,9 @@ export interface ObjectiveDef {
   requires: string[];
   // steal: item; reach: zone; escape: target (exit entity name) and/or zone; interact: target, zone.
   // count (steal): how many matching pickups complete it; default 1.
-  params: { item?: string; zone?: string; target?: string; count?: number };
+  // targets (escape): any of these exits completes it; the first is the planned one, so leaving by another is a fallback
+  // the debrief can name (c1-l3: the van, or the yard gate once it has gone).
+  params: { item?: string; zone?: string; target?: string; targets?: string[]; count?: number };
 }
 
 export interface StarDef {
@@ -71,6 +73,12 @@ export function parseMission(raw: unknown, starKinds: readonly string[]): ParseR
         if (params[k] === undefined) continue;
         if (typeof params[k] !== "string" || params[k] === "") err(`${p}.params.${k}`, "must be a non-empty string");
         else out[k] = params[k];
+      }
+      if (params.targets !== undefined) {
+        if (type !== "escape") err(`${p}.params.targets`, "only escape objectives take targets");
+        else if (!Array.isArray(params.targets) || params.targets.length === 0 || params.targets.some((t) => typeof t !== "string" || t === "")) err(`${p}.params.targets`, "must be a non-empty array of exit names");
+        else if (out.target !== undefined) err(`${p}.params.targets`, "give target or targets, not both");
+        else out.targets = [...(params.targets as string[])];
       }
       for (const k of NEEDS[type]) if (out[k] === undefined) err(`${p}.params.${k}`, `required for ${type}`);
       if (params.count !== undefined) {

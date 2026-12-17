@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "shutter.roll",
+  "label": "Roll shutter",
+  "category": "structure",
+  "components": {
+    "solid": {
+      "blocks": "both",
+      "shape": "edge",
+      "w": 4
+    },
+    "interactable": {
+      "range": 384,
+      "actions": [
+        "open",
+        "close",
+        "peek"
+      ]
+    },
+    "lockable": {}
+  },
+  "tags": [
+    "door",
+    "shutter"
+  ],
+  "editor": {
+    "palette": {
+      "group": "Doors",
+      "order": 40,
+      "icon": "shutter.roll"
+    },
+    "footprint": {
+      "w": 4,
+      "h": 1
+    },
+    "rotatable": true,
+    "snap": "edge",
+    "placeable": true,
+    "params": [
+      {
+        "key": "lockable.locked",
+        "label": "Locked",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "key": "lockable.key",
+        "label": "Key id",
+        "type": "string",
+        "default": ""
+      },
+      {
+        "key": "lockable.hint",
+        "label": "Hint text",
+        "type": "string",
+        "default": ""
+      },
+      {
+        "key": "solid.active",
+        "label": "Shut",
+        "type": "bool",
+        "default": true
+      },
+      {
+        "key": "solid.w",
+        "label": "Width (tiles)",
+        "type": "number",
+        "default": 4
+      }
+    ]
+  }
+}

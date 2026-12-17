@@ -1,6 +1,6 @@
 import { UNITS_PER_TILE, floorDiv, type EntityId } from "@llmstealth/core";
 import { Role, Routine, lookupOf } from "@llmstealth/gameplay-base";
-import { Bot, EV, type BotCounters, type BotSession } from "./bot.js";
+import { Bot, EV, type BotCounters, type BotOptions, type BotSession } from "./bot.js";
 import { unitsOf } from "./grid.js";
 import type { BotStyle } from "./style.js";
 
@@ -40,11 +40,14 @@ export interface RunOptions {
   size: { w: number; h: number };
   objective?: string;
   maxTicks: number;
+  waitForLocks?: boolean;
+  lockSettleTicks?: number;
+  avoid?: BotOptions["avoid"];
 }
 
 // Plays one session to the end. The bot only sees what a player could; the runner reads everything for the report.
 export function runBot(s: BotSession, o: RunOptions): RunResult {
-  const bot = new Bot(s, { style: o.style, seed: o.seed, size: o.size, objective: o.objective });
+  const bot = new Bot(s, { style: o.style, seed: o.seed, size: o.size, objective: o.objective, waitForLocks: o.waitForLocks, lockSettleTicks: o.lockSettleTicks, avoid: o.avoid });
   const w = s.world;
   const look = lookupOf(w);
   const detType = w.componentType("detection");

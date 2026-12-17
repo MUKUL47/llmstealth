@@ -26,7 +26,8 @@ Every distraction emits, at the same point and tick, a `noise` (for hearing) and
 - A distraction sends exactly 1 investigator (plus a holder for the "distraction" category); ambient and tamper send 1, no holder.
 - Coin and can stimuli expire after 30 s, the bottle's after 60 s. Devices and lights last while on or out. Tamper is suspicious only within 60 s.
 - A coin never starts a full search.
-- Power cut: the fixer resets at the fuse box after 25 s; only a guard within 3 m of the lit area's middle answers in Dead Hours.
+- Power cut: the fixer resets at the fuse box after 25 s; in Dead Hours only a guard within 3 m of the hall's middle answers the fuse box (Marrow at his log pause). A breaker can name its own fixer instead (B3: Pike), who walks to `checkFirst` first and works the box within 2 m (levels round 3).
+- Post guards on a leash (levels round 3; Kestle 3 m) only leave for a device, a light lure or a fix errand; a coin or a glimpse makes them stare from the post.
 - Switching lights on and restoring power are never distractions. Only the player's switching counts.
 
 ## Devices
@@ -50,7 +51,11 @@ Same actor and same kind within 60 s: each repeat loses 25% priority (20, 15, 10
 
 ## Opportunities (critic round 2)
 
-Light Hitman-style opportunities: one discoverable note per level that reveals a timing or a trick (Dead Hours: breaker B3 darkens the hall for 30 s and the answering guard checks the wrong box first).
+Light Hitman-style opportunities: one discoverable note per level that reveals a timing or a trick (Dead Hours: breaker B3 darkens the hall and UPS room for 30 s and Pike, its fixer, checks the electrical box first). Round 3 adds that an opportunity note pins its device (decided; not found in code at this sync).
+
+## Planned: masks (bible round 3)
+
+Wind, rain, plant noise, fireworks, steam and smoke are one system: a volume that hides sound, sight or both, for both sides, static or switched by the facility clock (E17, first in c3-l3; smoke is the carried mask). The noise maker (c3-l2) is a placed, timed lure.
 
 ## 3D translation
 

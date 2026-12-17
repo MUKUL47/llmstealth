@@ -1,6 +1,6 @@
 # Prologue: Carbon Copy (HO-0100)
 
-Source: map `game/maps/harbour-4b.json`, sidecar `game/tools/maps/harbour-4b.design.json`, mission `content/story/missions/harbour-4.json` and `.md`. Plays under the level id `harbour-4`; the older layout is the extra `harbour-4-classic` (see extras.md).
+Source: map `game/maps/harbour-4b.json`, sidecar `game/tools/maps/harbour-4b.design.json` (incl. `props`, `band`, round 3 `changes`), mission `content/story/missions/harbour-4.json` and `.md`; DESIGN.md "Levels round 3", "Round 3 UX", "Round 3 story". Plays under the level id `harbour-4`; the older layout is the extra `harbour-4-classic` (see extras.md).
 
 Coordinates: metres from the map's north-west corner, x east, y south. Facing: 0 east, 90 south, 180 west, 270 north.
 
@@ -27,7 +27,7 @@ Tally's first contract, "an interview". Harbour Street (Tidewell facilities), fl
 |---|---|---|
 | west open-plan door (3,9) | open plan / corridor | shut (teaches peek: the corridor guard turns right behind it) |
 | east open-plan door (10,9) | open plan / corridor | open |
-| side door (14,2) | open plan / manager | shut; Kestle stands in it |
+| side door (14,2) | open plan / manager | locked, no key, cannot be forced ("Side door (sticks)"); opens only when Kestle props it on his relight walk |
 | manager door (16,6) | hall / manager | locked, manager's keycard |
 | server door (19,7) | hall / server | open |
 | break door (4,11) | corridor / break room | open |
@@ -36,13 +36,13 @@ Tally's first contract, "an interview". Harbour Street (Tidewell facilities), fl
 | break-storage (9,14) | break room / storage | shut |
 | storage-stair (15,13) | storage / fire stair | shut |
 
-The corridor opens straight into the hall.
+The corridor opens straight into the hall. Since round 3 the lane's east wall (x 14, y 0-1) is glass onto the manager's office, so the player sees Kestle and the book before committing.
 
 ## Cast and routes
 
 | Who | Role | Route and timing | Covers | Counters |
 |---|---|---|---|---|
-| Kestle | veteran guard, still | holds the side door at (13,2) facing west 8 s, steps to (12,5) 1.5 s; walks to relight the open plan | side door, north lane east end, aisle | the corridor light switch (his relight walk), a coin, the dark lane |
+| Kestle | veteran guard, still, on a 3 m leash | holds the side door at (13,2) facing west 8 s, steps to (12,5) 1.5 s (a bin used to block that tile; moved to (12,8) in round 3); a glimpse or a coin makes him stare, not walk; only the open-plan lights lure takes him off post, and he props the side door on his way | side door, north lane east end, aisle | the corridor light switch (his relight walk), the dark lane, the lane glass |
 | Brannock | methodical patroller | loop: (2,10) 1.2 s facing west, (16,9) 1.0 s facing north, (16,9) 2.0 s facing east; about 21 s | corridor, hall in front of the manager door | peek at the west door, storage pocket, hall cabinet, dark office, door peek before leaving, stair cabinet |
 | Noor | civilian, IT, headphones | sits at (7,12) facing east at her laptop | break room (witness) | she faces her laptop; other route |
 
@@ -53,6 +53,7 @@ The corridor opens straight into the hall.
 - Objective: stub book on the manager's desk (about (20,2)).
 - Optional: read the backup log on the server terminal (20,10).
 - Exit: fire stair (20,12). One exit.
+- Coin: one on the storage floor at (10,14) (round 3): thrown into the break room it makes Noor look up and Brannock detour.
 - Hiding cabinets: 5 (spawn lane west end, pod gap (8,3), hall, storage area, stair (16,14)).
 - Notes: 6 (sticky on the keycard, whiteboard, phone slip, crate label, stair sign, side-door note).
 - Lights: 13 lamps (open plan 4 on the corridor switch at (5,9), manager 2 off with an inside switch, corridor 2, hall 1, break 1, storage 1 dying, stair 1, exit sign 1).
@@ -63,18 +64,24 @@ The corridor opens straight into the hall.
 | Route | Kind | Path |
 |---|---|---|
 | Peek and corridor | quiet | North lane crouched to the keycard, back to the shut west door, peek at Brannock, slip in behind him, wait in dark storage while he walks back, manager door with the card, book, wait in the dark office, fire stair. About 77 s. |
-| Lights and side door | clever | Peek, step out behind Brannock and flip the open-plan switch, back in and shut the door; Kestle (often Brannock too) goes to relight. Lane to the card, side door while Kestle is out, book, peek the manager door, leave when Brannock is at the west end. About 48 to 54 s. |
+| Lights and side door | clever | Peek, step out behind Brannock and flip the open-plan switch, back in and shut the door; Kestle (often Brannock too) goes to relight and props the side door. Lane to the card, through the propped side door while Kestle is out, book, peek the manager door, leave when Brannock is at the west end. About 48 to 54 s. |
 | South loop | alternate | Break room past Noor (crouch along the south wall), break-storage and storage-stair doors into the hall from the stair side. |
 
 Both scripted routes pass the route-slack test (17/20 seeds at +-0.5 s).
 
 ## Soak and par
 
-Latest soak (40 runs, Normal): ghost bot 52.5%, normal 10%, reckless 0%. The owner cleared it 3/3 stars in 1:40 with no spots; the bots are the problem (they don't peek, switch or throw well), so the level stays. Par 130 s.
+Sidecar soak (40 runs, Normal): ghost 52.5%, normal 10%, reckless 0%; DESIGN.md's round 3 entry reports 67.5 / 7.5 / 0 after the fixes (the sidecar was not re-written; see the disagreement note in README). Critic round 3 measured 47.5 / 82.5 / 0 before the fixes (normal walked through the then-open side door). Band test: ghost 30-90%, reckless 0-40%, normal exempt: the lesson can't be skipped, and the normal bot can't use the lights lure the side door now needs. The owner cleared it 3/3 stars in 1:40 with no spots; the level stays (owner keeper). Par 130 s.
+
+## Teaching (UX and story round 3)
+
+- The first launch goes straight into this dossier (cold open); the menu appears after the prologue.
+- No always-on keys list: 4 basics at the start, the rest as first-time tips and in the pause Controls tab.
+- Lantern gives the tips as in-story radio cards: one card per verb, first time only, at most one every 20 s, never in a chase, only when calm, in Lantern's own strip; the cards teach verbs, never answers, and end with one sign-off card in Open Plan.
 
 ## Stars and fee
 
-Finish; ghost; all optional (read the backup log). Fee 2,000, ghost bonus 600, optional bonus 400.
+Finish; ghost; all optional (read the backup log). Fee 2,000, ghost bonus 600, optional bonus 400 (paid max 3,000; the Office receives 4,800, LEDGER.md). Uncounted line on the receipt: Noor, backup signed off, floor 4 left out.
 
 ## 3D notes
 

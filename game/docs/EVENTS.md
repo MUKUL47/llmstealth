@@ -41,6 +41,7 @@ enum, entities, strings; `?` marks an optional field.
 | `mission_failed` | 1 | `mission`: string, `reason`: caught, `tick`: int (sim tick) | missions.basic | none yet | The run failed. |
 | `mission_started` | 1 | `mission`: string, `tick`: int (sim tick) | missions.basic | none yet | Briefing over, the run clock starts. |
 | `mission_won` | 1 | `mission`: string, `tick`: int (sim tick), `starIds`: strings | missions.basic | none yet | Every required objective done. |
+| `objective_blocked` | 1 | `id`: string, `missing`: strings (objective ids still to do), `tick`: int (sim tick) | missions.basic | none yet | An exit was used before the objectives it requires; the HUD says what is missing. |
 | `objective_done` | 1 | `id`: string, `type`: string, `optional`: bool, `tick`: int (sim tick) | missions.basic | none yet | An objective completed. |
 
 ## npc
@@ -59,10 +60,10 @@ enum, entities, strings; `?` marks an optional field.
 | `exit_post` | 1 | `npc`: entity, `x`: int (units), `y`: int (units), `tick`: int (sim tick) | npc.guards | none yet | A guard was sent to hold the exit nearest the player (x, y is his post). |
 | `guard_missing` | 1 | `npc`: entity, `missing`: entity, `x`: int, `y`: int, `tick`: int (sim tick) | npc.guards | director.core, rules.facility | A guard noticed a partner missing past the expected time; x, y is the partner's last route point. |
 | `item_pocketed` | 1 | `npc`: entity, `entity`: entity, `item`: string, `tick`: int | distractions.basic | none yet | An NPC picked up a landed throwable. |
-| `noticed` | 1 | `npc`: entity, `target`: entity, `count`: int (notices so far, this one included), `tick`: int (sim tick) | npc.guards | none yet | A guard, captain or camera noticed the player (one per observer per 100 ticks); count is the run total. |
+| `noticed` | 1 | `npc`: entity, `target`: entity, `count`: int (notices so far, this one included), `tick`: int (sim tick) | npc.guards | missions.basic | A guard, captain or camera noticed the player (one per observer per 100 ticks); count is the run total. |
 | `npc_use` | 1 | `npc`: entity, `target`: entity, `verb`: string, `tick`: int (sim tick) | npc.guards | distractions.basic, rules.world | An NPC uses a target as if interacting (relight a switch, close a door). |
 | `radio_call` | 1 | `npc`: entity, `x`: int (units), `y`: int (units), `to`: entities, `tick`: int (sim tick) | npc.guards | none yet | A guard radios others to a point. |
-| `radio_check` | 1 | `npc`: entity, `x`: int (units), `y`: int (units), `missed?`: bool (the guard is down: his radio calls unanswered at the body), `tick`: int (sim tick) | npc.guards | none yet | Control called a guard in the roll call: he answered (radio blip at his position), or with missed he is down (unanswered radio at the body). |
+| `radio_check` | 1 | `npc`: entity, `x`: int (units), `y`: int (units), `missed?`: bool (the guard is down: his radio calls unanswered at the body), `tick`: int (sim tick) | npc.guards | missions.basic | Control called a guard in the roll call: he answered (radio blip at his position), or with missed he is down (unanswered radio at the body). |
 | `report` | 1 | `npc`: entity, `to`: entity, `x`: int (units), `y`: int (units), `tick`: int (sim tick) | npc.guards | npc.guards | A civilian reports to a guard, who investigates x, y. |
 | `state` | 1 | `npc`: entity, `from`: string, `to`: string, `tick`: int (sim tick) | npc.guards | none yet | An NPC changed behaviour state (guard, civilian or drone states). |
 
@@ -71,6 +72,8 @@ enum, entities, strings; `?` marks an optional field.
 | Event | v | Payload | Producers | Consumers | Description |
 |---|---|---|---|---|---|
 | `alarm_level` | 1 | `level`: calm / alert / lockdown, `prev`: calm / alert / lockdown, `cause`: string (panel, spots, npc, timer), `actor`: entity (0 for spots and timers), `tick`: int (sim tick) | rules.facility, rules.world | npc.guards | Every change of the facility alarm level; scoring, music and drones follow this one. |
+| `clock_step` | 1 | `clock`: string (the level id), `step`: string (step id), `tick`: int (sim tick), `label?`: string (strings key; absent for a hidden step), `skipped?`: bool (the step's main consequence was already in place (a vault opened early)), `exchange?`: string (chatter exchange id to play), `cue?`: string (audio cue id) | host: level clock (headless wireLevel) | missions.basic | A facility clock step fired (E1): at its facility time or after its trigger. Audio and the HUD key on step. |
+| `clock_warn` | 1 | `clock`: string (the level id), `step`: string (step id), `tick`: int (sim tick), `inTicks`: int, `label?`: string (strings key) | host: level clock (headless wireLevel) | none yet | A facility clock step fires in inTicks (its warnAt, warnSeconds or the HUD's default lead for a labelled step). |
 | `code_learned` | 1 | `actor`: entity, `source`: entity, `code`: string, `tick`: int (sim tick) | rules.world | none yet | An actor read or picked up a note with a door code. |
 | `device_armed` | 1 | `device`: entity, `kind`: string (device kind), `actor`: entity (0 = the world (timer, power)), `tick`: int | distractions.basic | none yet | A device was set to go off after its delay. |
 | `device_refused` | 1 | `device`: entity, `kind`: string (device kind), `actor`: entity (0 = the world (timer, power)), `tick`: int, `reason`: no_power / busy / cooldown / unknown_kind | distractions.basic | none yet | A device could not be triggered. |

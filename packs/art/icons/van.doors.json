@@ -1,0 +1,84 @@
+{
+ "id": "van.doors",
+ "label": "Van rear doors (exit)",
+ "category": "structure",
+ "tags": [
+  "exit",
+  "vehicle",
+  "interactive"
+ ],
+ "size": [
+  1,
+  3
+ ],
+ "prims": [
+  {
+   "t": "rect",
+   "x": 0.3,
+   "y": -1.0,
+   "w": 0.2,
+   "h": 2.0,
+   "fill": "mass",
+   "a": 0.8
+  },
+  {
+   "t": "line",
+   "x1": 0.48,
+   "y1": -1.05,
+   "x2": -0.02,
+   "y2": -1.32,
+   "stroke": "mat.metal.putty",
+   "lw": "thick",
+   "glow": "interactive"
+  },
+  {
+   "t": "line",
+   "x1": 0.48,
+   "y1": 1.05,
+   "x2": -0.02,
+   "y2": 1.32,
+   "stroke": "mat.metal.putty",
+   "lw": "thick",
+   "glow": "interactive"
+  },
+  {
+   "t": "rect",
+   "x": 0.05,
+   "y": -0.55,
+   "w": 0.4,
+   "h": 1.1,
+   "r": 0.03,
+   "fill": "mat.metal.dark",
+   "stroke": "exit",
+   "lw": "thin",
+   "a": 0.9
+  },
+  {
+   "t": "line",
+   "x1": 0.12,
+   "y1": -0.3,
+   "x2": 0.38,
+   "y2": -0.3,
+   "stroke": "mat.metal.edge",
+   "lw": "hair"
+  },
+  {
+   "t": "line",
+   "x1": 0.12,
+   "y1": 0,
+   "x2": 0.38,
+   "y2": 0,
+   "stroke": "mat.metal.edge",
+   "lw": "hair"
+  },
+  {
+   "t": "line",
+   "x1": 0.12,
+   "y1": 0.3,
+   "x2": 0.38,
+   "y2": 0.3,
+   "stroke": "mat.metal.edge",
+   "lw": "hair"
+  }
+ ]
+}

@@ -1,14 +1,17 @@
-import { startDemo, DEMO_VERB_TICKS, RunRewind, type Demo, type DemoData } from "@llmstealth/headless/demo";
+import { startDemo, DEMO_VERB_TICKS, REWIND_CHARGES_NORMAL, RunRewind, type Demo, type DemoData } from "@llmstealth/headless/demo";
 import { mergeLevel, wireLevel, type LevelDef, type LevelSources } from "@llmstealth/headless/level";
 import { chatterClock, mapExits, mountShell, storyCatalog, storyChatter, storyDocument, storyLevel, storyRadio, guardState, type Catalog, type CaughtCause, type Difficulty, type MapPin, type PauseInfo, type Settings, type StoryLevel } from "@llmstealth/shell";
-import { ledgerColumn, lanternCards, overheardCaption } from "@llmstealth/shell";
+import { leadBook, ledgerColumn, lanternCards, overheardCaption, rewindLabel, type Lead } from "@llmstealth/shell";
+import { evaluateBadges, parShown, type BadgeDef } from "@llmstealth/missions";
+import { clockStrip, clockStripHtml } from "@llmstealth/shell";
+import { ClockLights, DepartedVehicles, clockCountdowns } from "./clock-fx.js";
 import { PromptLatch, alarmFull, alarmStrip, assistDetection, coldOpen, isAssisted, peekMatchesCard, textBudget, tipAllowed, type AlarmStripView } from "@llmstealth/shell";
 import { attachEventChecks } from "@llmstealth/plugins";
 import { ACTIONS, BrowserInput, CLIENT_BINDINGS, DEFAULT_BINDINGS, controlRows, glyphId, moveIntent, steerIntent, type MovePayload } from "@llmstealth/input";
 import { ActorAction, CANCEL_COMMAND, DEFAULT_ACTIONS_CONFIG, FORCE_ACTION, INTERACT_ACTION, PEEK_ACTION, Stance, centreOf, degToVec, doorUse, inReach, peekSide, peekTarget } from "@llmstealth/actions";
-import { AMBUSH_VERB, Body, Carrying, combatOptions, mergeCombatConfig, takedownTicks, type CombatOption } from "@llmstealth/combat";
+import { AMBUSH_VERB, REFLEX_VERB, Body, Carrying, combatOptions, mergeCombatConfig, takedownTicks, type CombatOption } from "@llmstealth/combat";
 import { Health, Interactable, Inventory, Pickup, Role, Solid, Transform, lookupOf } from "@llmstealth/gameplay-base";
-import { Alarm, Hidden } from "@llmstealth/world-rules";
+import { Alarm, Hidden, clockRunOf, clockStateOf, clockUpcoming, facilitySeconds } from "@llmstealth/world-rules";
 import { Projectile } from "@llmstealth/distractions";
 import { FixedStepper, LightFieldCache, PlayerView, applyPlayerView, degOf, detectView, entityView, isCharacter, peekViewOf, stickDeg, turnToward, viewInfoOf, type ViewInfo } from "@llmstealth/client";
 import { CameraRig, Canvas2DRenderer, cameraTransform, interactClass, keepInSafe, withPalette, worldToScreen, zoomForViewport, type Canvas2DOverlay, type EntityView, type MissionView, type ThrowView } from "@llmstealth/render-canvas2d";
@@ -78,6 +81,12 @@ const LEVEL_SOURCES: Record<string, () => LevelSources> = {
   "harbour-4b": () => ({ id: "harbour-4", map: JSON.parse(harbourBJson), mission: JSON.parse(missionJson), design: JSON.parse(harbourBDesign) }),
 };
 
+// c1-l3 Records Vault is still being built: its map and sidecar are globbed, so the page builds before they land.
+const c1l3Raw = import.meta.glob(["../../../maps/c1-l3.json", "../../../tools/maps/c1-l3.design.json"], { eager: true, query: "?raw", import: "default" }) as Record<string, string>;
+const c1l3Map = c1l3Raw["../../../maps/c1-l3.json"];
+const c1l3Design = c1l3Raw["../../../tools/maps/c1-l3.design.json"];
+if (c1l3Map && c1l3Design && storyLevelFile("c1-l3")) LEVEL_SOURCES["c1-l3"] = () => ({ id: "c1-l3", map: JSON.parse(c1l3Map), story: storyLevelFile("c1-l3"), design: JSON.parse(c1l3Design) });
+
 // The level the demo may jump to straight after the prologue (it opens with Open Plan); the story path stays in order.
 const DEMO_JUMP = "c1-l2";
 // The angled-walls test room has no story; a walk to the rotunda and out gives it an end.
@@ -136,6 +145,7 @@ const chat = storyChatter({ levels: ["harbour-4", "c1-l1", "c1-l2"].map(storyOf)
 const designNotes: Record<string, Record<string, string> | undefined> = {
   "c1-l1": (JSON.parse(c1l1Design) as { notes?: Record<string, string> }).notes,
   "c1-l2": (JSON.parse(c1l2Design) as { notes?: Record<string, string> }).notes,
+  ...(c1l3Design ? { "c1-l3": (JSON.parse(c1l3Design) as { notes?: Record<string, string> }).notes } : {}),
 };
 
 let level: LevelDef;
@@ -148,7 +158,7 @@ const text = (key: string): string => {
 const verbRows = (JSON.parse(verbsJson) as { verbs: Array<{ id: string; label: string; hold: boolean }> }).verbs;
 const VERB_LABEL: Record<string, string> = Object.fromEntries(verbRows.map((v) => [v.id, v.label]));
 // One verb for picking up a body and moving it (critic round 2 U22); exits say what they do (U19).
-Object.assign(VERB_LABEL, { ambush_subdue: "Strike from cover", ambush_kill: "Kill from cover", force: "Force open", jam: "Jam", drop: "Put down", hide_body: "Hide body", pick_up: "Take", use: "Use", drag: "Carry", leave: "Leave" });
+Object.assign(VERB_LABEL, { ambush_subdue: "Strike from cover", ambush_kill: "Kill from cover", reflex_subdue: "Strike now (costs the ghost star)", reflex_kill: "Kill now (costs the ghost star)", force: "Force open", jam: "Jam", drop: "Put down", hide_body: "Hide body", pick_up: "Take", use: "Use", drag: "Carry", leave: "Leave" });
 const label = (verb: string) => VERB_LABEL[verb] ?? verb.charAt(0).toUpperCase() + verb.slice(1).replace(/_/g, " ");
 // Verbs whose key must stay down until they finish (release cancels): the take-downs.
 const HOLD = new Set(["subdue", "kill", "force", "peek"]);
@@ -162,6 +172,9 @@ let demo: Demo | undefined;
 let active = false;
 let infos = new Map<EntityId, ViewInfo>();
 let spawned = new Set<EntityId>();
+// Clock-driven light beats and vans that drove off (c1-l3), for the renderer.
+const clockLights = new ClockLights();
+const departed = new DepartedVehicles();
 let seen = 0;
 let checksSeen = 0;
 let checks: ReturnType<typeof attachEventChecks> | undefined;
@@ -203,8 +216,11 @@ function boot(levelId: string): void {
     if (wired.length > 0) return fail(wired);
     return r.demo;
   };
-  rewinder = difficulty === "hard" ? undefined : new RunRewind(start);
+  // Easy rewinds without limit, normal has 3 charges per run (GI-14), hard none.
+  rewinder = difficulty === "hard" ? undefined : new RunRewind(start, { charges: difficulty === "easy" ? Infinity : REWIND_CHARGES_NORMAL });
   level = m.level;
+  leads = leadBook(docs, storyId(level.id));
+  renderLeads();
   demo = rewinder ? rewinder.current : start();
   // With the map, a guard in the player's own room is always shown (same-room rule).
   pv.map = demo!.session.map;
@@ -220,6 +236,8 @@ function boot(levelId: string): void {
     infos.set(e, viewInfoOf(s.registry.get(asset), (id) => art.icons.has(id)));
   }
   seen = 0;
+  clockLights.reset();
+  departed.reset();
   crouchOn = false;
   sneakOn = false;
   displayNames.clear();
@@ -261,6 +279,8 @@ function attachRun(): void {
   nearMiss = { peak: 0, spotted: false };
   latch.reset();
   lkp = undefined;
+  suspects.clear();
+  lastSpotTick.clear();
   alarmTrack = undefined;
   replay = [];
   replayFrom = 0;
@@ -290,9 +310,9 @@ function attachRun(): void {
 }
 
 function rewind(): void {
-  if (!rewinder || ended !== "caught" || caughtTick < 0) return;
-  // A catch in the first 10 s rewinds to the very start; saying "10 s" there was wrong (critic round 2 U27).
-  ($("rewind").firstElementChild as HTMLElement).textContent = caughtTick < 200 ? "\u25C0\u25C0 Back to the start" : "\u25C0\u25C0 Rewound 10 s";
+  if (!rewinder?.canRewind || ended !== "caught" || caughtTick < 0) return;
+  const to = rewinder.targetFor(caughtTick);
+  ($("rewind").firstElementChild as HTMLElement).textContent = to <= 0 ? "\u25C0\u25C0 Back to the start" : `\u25C0\u25C0 Back ${Math.max(1, Math.round((caughtTick - to) / 20))} s`;
   demo = rewinder.rewindFromCaught(caughtTick);
   // The replay's events were already shown once; only new ones from here on drive the HUD.
   seen = demo.session.events.length;
@@ -328,7 +348,8 @@ function teardown(): void {
   infos = new Map();
   spawned = new Set();
   captionUntil = 0;
-  for (const id of ["caught", "won", "caption", "toast", "prompt", "alarm", "pin-arrow", "tip", "room", "carry", "spot-ring", "replay-tag"]) $(id).style.display = "none";
+  for (const id of ["caught", "won", "caption", "toast", "prompt", "alarm", "pin-arrow", "tip", "room", "carry", "spot-ring", "replay-tag", "clock-strip"]) $(id).style.display = "none";
+  clockShown = "";
   carryShown = false;
   tipUntil = 0;
   spottedAt = 0;
@@ -433,6 +454,7 @@ function startSound(bus: EventBus): GameAudio {
       zoneKindAt: (p) => (demo ? zoneRowAt(p)?.kind : undefined),
       zoneIdAt: (p) => (demo ? zoneRowAt(p)?.id : undefined),
       assetOf: (e) => demo?.session.assetOf(e),
+      entityNamed: (n) => demo?.session.byName(n),
       npcs: () => (demo ? world().query(Role).filter((e) => e !== player()) : []),
       // Walls muffle by the sim's own hearing rule, so what sounds behind a wall is what a guard would hear through it.
       soundCost: (a, b) => (demo ? soundCost(H, occupancyOf(world()), openDoorEdges(), floorOf(), Math.round(a.x), Math.round(a.y), Math.round(b.x), Math.round(b.y), 4096) : 0),
@@ -691,8 +713,9 @@ function showCaught(): void {
     room: room?.name ?? room?.id ?? null,
     light: lastBand ?? null,
     seconds: sight !== undefined ? (caughtTick - sight) / 20 : null,
-    canRewind: !!rewinder,
-    rewindLabel: caughtTick < 200 ? "Back to the start" : "Back 10 s",
+    canRewind: !!rewinder?.canRewind,
+    ...(rewinder?.canRewind ? { rewindLabel: rewindLabel(caughtTick, rewinder.targetFor(caughtTick), rewinder.left - 1) } : {}),
+    chaseSeconds: by !== undefined && lastSpotTick.has(by) ? (caughtTick - lastSpotTick.get(by)!) / 20 : null,
     quote: by !== undefined ? (chatLine(by, "alert") ?? null) : null,
   });
   noteFail();
@@ -785,7 +808,7 @@ function interactChoices(target: EntityId): Choice[] {
 
 function combatChoice(o: CombatOption): Choice {
   if (o.verb === "hide" || o.verb === "drop") return { verb: o.verb === "hide" ? "hide_body" : "drop", type: "drop", payload: {}, enabled: true };
-  return { verb: o.verb, type: o.verb, payload: { target: o.target }, enabled: true, ...(o.ambush ? { shown: `ambush_${o.verb}` } : {}) };
+  return { verb: o.verb, type: o.verb, payload: { target: o.target }, enabled: true, ...(o.reflex ? { shown: `reflex_${o.verb}` } : o.ambush ? { shown: `ambush_${o.verb}` } : {}) };
 }
 
 // F31: walking past a guard and a note flipped the use key between them every frame. A valid take-down locks the
@@ -874,7 +897,7 @@ function takedownHold(w: ReturnType<typeof world>): { hold?: { target: EntityId;
 
 function ticksOf(action: string, verb: string): number {
   if (action === INTERACT_ACTION) return DEMO_VERB_TICKS[verb] ?? DEFAULT_ACTIONS_CONFIG.interact.ticks[verb] ?? DEFAULT_ACTIONS_CONFIG.interact.defaultTicks;
-  if (action === "subdue" || action === "kill") return takedownTicks(action, verb === AMBUSH_VERB, combatCfg);
+  if (action === "subdue" || action === "kill") return takedownTicks(action, verb === AMBUSH_VERB || verb === REFLEX_VERB, combatCfg);
   if (action === FORCE_ACTION) return DEFAULT_ACTIONS_CONFIG.force.ticks;
   if (action === "drag") return combatCfg.drag.pickupTicks;
   if (action === "drop") return verb === "hide" ? combatCfg.drag.hideTicks : combatCfg.drag.dropTicks;
@@ -1081,6 +1104,7 @@ const moving0 = (mv: MovePayload) => mv.ix !== 0 || mv.iy !== 0;
 function onEvent(e: GameEvent): void {
   const s = demo!.session;
   captionFor(e);
+  clockLights.onEvent(s.world, e, (performance.now() - t0) / 1000);
   const pl = e.payload as Record<string, unknown>;
   switch (e.type) {
     case "sight":
@@ -1116,8 +1140,23 @@ function onEvent(e: GameEvent): void {
       break;
     // Where a guard believes the player is (senses, gameplay round 3): the last-seen mark sits there (UI-8).
     case "suspect":
-      if (pl.target === s.player) lkp = fromUnits(pl) ?? lkp;
+      if (pl.target === s.player && typeof pl.observer === "number") {
+        const at = fromUnits(pl);
+        if (at) suspects.set(pl.observer as EntityId, at);
+        lkp = at ?? lkp;
+      }
       break;
+    // Arrives without a suspect too (gameplay round 3); only a guard that had one can drop the mark.
+    case "suspect_clear":
+      if (pl.target === s.player && typeof pl.observer === "number" && suspects.delete(pl.observer as EntityId)) {
+        lkp = [...suspects.values()].pop();
+      }
+      break;
+    case "objective_blocked": {
+      const missing = Array.isArray(pl.missing) ? pl.missing.map(String) : [];
+      if (missing.length) toast(`Not yet: ${objectiveText(missing[0]!)}`);
+      break;
+    }
     case "peek":
       if (pl.actor === s.player) lastPeek = pl as unknown as typeof lastPeek;
       break;
@@ -1126,6 +1165,7 @@ function onEvent(e: GameEvent): void {
       if (pl.target === s.player) spottedAt = performance.now();
       if (pl.target === s.player) hideTip();
       if (pl.target === s.player && typeof pl.observer === "number") caughtWhy.spotBy.add(pl.observer as EntityId);
+      if (pl.target === s.player && typeof pl.observer === "number") lastSpotTick.set(pl.observer as EntityId, e.tick);
       break;
     case "objective_done":
       toast(`Done: ${objectiveText(String(pl.id))}`);
@@ -1296,7 +1336,9 @@ function chatLine(npc: EntityId, state: string): string | undefined {
   const t = world().get(npc, Transform);
   if (!n || !t) return undefined;
   const room = zoneRowAt({ x: t.x * UNITS, y: t.y * UNITS });
-  const l = chat.line({ levelId: storyId(level.id), npc: n, state, ...(room ? { location: room.name ?? room.id, room: room.name ?? room.id } : {}) });
+  // Calm chatter never repeats within 5 min, across retries too (audio S3-21); reaction barks may.
+  const at = guardState(state) === "calm" ? { at: performance.now() / 1000 } : {};
+  const l = chat.line({ levelId: storyId(level.id), npc: n, state, ...at, ...(room ? { location: room.name ?? room.id, room: room.name ?? room.id } : {}) });
   return l ? `${l.speaker}: ${l.text}` : undefined;
 }
 // Characters the player has had in view this level: an unseen voice is named only once its owner was seen.
@@ -1520,6 +1562,25 @@ const distTo = (p: Site) => {
 };
 const nearest = (sites: Site[]) => sites.reduce<Site | undefined>((a, b) => (!a || distTo(b) < distTo(a) ? b : a), undefined);
 
+// Opportunity notes read this run (documents.json `lead`): a line on the Tab view, a pin on the device they name.
+let leads = leadBook(null, "");
+function leadSites(): Site[] {
+  return leads.list().flatMap((l) => {
+    const e = l.pin ? demo!.session.byName(l.pin.entity) : undefined;
+    const site = e !== undefined && world().isAlive(e) ? siteOf(e, l.pin!.label) : undefined;
+    return site ? [{ ...site, name: l.pin!.label }] : [];
+  });
+}
+function renderLeads(): void {
+  const list: Lead[] = leads.list();
+  const el = $("leads");
+  el.classList.toggle("has", list.length > 0);
+  el.replaceChildren(
+    Object.assign(document.createElement("div"), { className: "t", textContent: "Leads" }),
+    ...list.map((l) => Object.assign(document.createElement("div"), { className: "o", textContent: l.text })),
+  );
+}
+
 // Pins drawn this frame: the current objective's sites, or with Tab held every open objective and every exit.
 let pinsNow: Array<Site & { main: boolean }> = [];
 // The same targets for the renderer's interactive classes (only the current step glows) and the prompt card.
@@ -1539,6 +1600,7 @@ function updatePins(): void {
   if (lockedHit && !hasAnyKey()) for (const k of keycardSites()) pinsNow.push({ ...k, main: false });
   for (const o of demo!.mission.run.mission.objectives) if (o !== cur && !done.has(o.id)) for (const p of sitesOf(o)) pinsNow.push({ ...p, main: false });
   for (const p of exitSites()) if (!pinsNow.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < 0.5)) pinsNow.push({ ...p, main: false });
+  for (const p of leadSites()) pinsNow.push({ ...p, main: false });
 }
 
 const pinOverlay: Canvas2DOverlay = {
@@ -1726,6 +1788,7 @@ function mapMarksNow(): { you?: { x: number; y: number; rot: number }; pins: Map
     pins.push({ x: p.x, y: p.y, kind: cur?.type === "escape" && lock !== "locked" ? "main" : "exit", label: p.name, ...(lock ? { lock } : {}) });
   }
   if (lockedHit && !hasAnyKey()) for (const k of keycardSites()) pins.push({ x: k.x, y: k.y, kind: "key", label: "Keycard" });
+  for (const p of leadSites()) pins.push({ x: p.x, y: p.y, kind: "lead", label: p.name });
   return { ...(t ? { you: { x: t.x, y: t.y, rot: t.rot } } : {}), pins };
 }
 
@@ -1827,6 +1890,7 @@ function showDocument(ids: string[]): void {
   for (const id of ids) {
     const d = storyDocument({ docs, story, ...(storyId(level.id) === "harbour-4" ? { mission: JSON.parse(missionJson) } : {}), strings, id, ...(designNotes[storyId(level.id)]?.[id] ? { text: designNotes[storyId(level.id)]![id] } : {}) });
     if (!d) continue;
+    if (leads.read(id)) renderLeads();
     stopMoving();
     // Only papers that carry the story set off Lantern's line; a sign or a whiteboard does not (W3-17).
     void shell.readDocument(d).then(() => d.story && sayRadio(radio?.line("firstRead") ?? null));
@@ -1847,7 +1911,10 @@ function showDebrief(): void {
   const voided = r.stars.some((x) => x.met && ghostLost(x.kind)) ? ["ghost"] : [];
   const rewinds = difficulty === "hard" ? null : (rewinder?.rewinds ?? 0);
   if (story) {
-    shell.debrief({ levelId: level.id, story, result: r, voided, rewinds, witness: witness !== null, remark: remarkFor(story, r, rewinds), column: ledgerColumn(storyOrder(), storyOf, storyId(level.id)), assisted: assistUsed || isAssisted(shell.settings.assist) });
+    // Read before debrief() records this run: par stays hidden until a run after the first clear (LI-14).
+    const par = level.parTimeSeconds !== null && parShown(baseData.scoring, shell.save.progress[level.id]?.cleared === true) ? level.parTimeSeconds : null;
+    const badges = evaluateBadges(baseData.scoring, story.badges as unknown as BadgeDef[], r.stats, r.used);
+    shell.debrief({ levelId: level.id, story, result: r, voided, badges, rewinds, parSeconds: par, witness: witness !== null, remark: remarkFor(story, r, rewinds), column: ledgerColumn(storyOrder(), storyOf, storyId(level.id)), assisted: assistUsed || isAssisted(shell.settings.assist) });
     return;
   }
   // A test room without story data still records the finish.
@@ -1939,13 +2006,14 @@ function renderPrompt(p: Prompt | undefined, playerAt?: { x: number; y: number }
   const cls = interactClass(art, sprite ? art.entries.get(sprite) : undefined, p.target, missionView);
   const nameCol = cls ? art.tokens.colors[cls.color] : undefined;
   el.innerHTML = `<div class="name"${nameCol ? ` style="color:${nameCol}"` : ""}>${esc(p.name)}</div>${row(glyph("primary"), p.primary, !!busy && busy.current !== PEEK_ACTION)}${peekRow}${row(glyph("secondary"), p.secondary)}${bar}`;
-  // The card sits above its target; when that puts it over the player (a switch on the wall above him), it goes
-  // below the target instead (art critic round 3).
-  const h = el.offsetHeight || 60;
-  const under = !!playerAt && Math.abs(playerAt.x - at.x) < el.offsetWidth / 2 + 24 && playerAt.y < at.y + 24 && playerAt.y > at.y - h - 24;
+  // The card sits on the far side of the target from the player, so it covers neither (art critic round 3 A3-8):
+  // above unless the player stands above the target, then as far below it as it sat above.
+  const tile = rig.camera?.zoom ?? 64;
+  const centreY = at.y + 0.6 * tile;
+  const under = !!playerAt && Math.abs(playerAt.x - at.x) < el.offsetWidth / 2 + 24 && playerAt.y < centreY;
   el.classList.toggle("below", under);
   el.style.left = `${at.x}px`;
-  el.style.top = `${under ? at.y + 0.9 * (rig.camera?.zoom ?? 64) : at.y}px`;
+  el.style.top = `${under ? centreY + 0.6 * tile : at.y}px`;
   el.style.display = "block";
 }
 
@@ -1955,11 +2023,24 @@ interface Bubble {
   npc: EntityId;
   el: HTMLDivElement;
   until: number;
+  // What was set, kept because innerHTML comes back re-serialised.
+  html?: string;
 }
 const BUBBLE_MS = 2600;
 const BUBBLE_FADE_MS = 400;
 let bubbles: Bubble[] = [];
 function bubble(npc: EntityId, text: string, kind: "think" | "say"): void {
+  // The bubble sits over the speaker, so his name is said once, in the caption line, not again here (U30).
+  // With bark subtitles on the words are in the caption line, so the bubble is only a speech mark (U3-13).
+  const html = `<span class="arrow"></span>${subtitles ? (kind === "think" ? "?" : "\u2026") : esc(text.replace(/^[^:\n]{1,32}: /, ""))}`;
+  // Two guards on one spot saying the same thing get one bubble, not two stacked copies (A3-16).
+  const now = performance.now();
+  const at = world().get(npc, Transform);
+  const twin = at && bubbles.find((x) => x.npc !== npc && x.until > now && x.el.className === `bubble ${kind}` && x.html === html && withinTiles(x.npc, at, 1));
+  if (twin) {
+    twin.until = now + BUBBLE_MS;
+    return;
+  }
   let b = bubbles.find((x) => x.npc === npc);
   if (!b) {
     const el = document.createElement("div");
@@ -1968,10 +2049,12 @@ function bubble(npc: EntityId, text: string, kind: "think" | "say"): void {
     bubbles.push(b);
   }
   b.el.className = `bubble ${kind}`;
-  // The bubble sits over the speaker, so his name is said once, in the caption line, not again here (U30).
-  // With bark subtitles on the words are in the caption line, so the bubble is only a speech mark (U3-13).
-  b.el.innerHTML = `<span class="arrow"></span>${subtitles ? (kind === "think" ? "?" : "\u2026") : esc(text.replace(/^[^:\n]{1,32}: /, ""))}`;
-  b.until = performance.now() + BUBBLE_MS;
+  b.el.innerHTML = b.html = html;
+  b.until = now + BUBBLE_MS;
+}
+function withinTiles(e: EntityId, at: { x: number; y: number }, tiles: number): boolean {
+  const t = world().get(e, Transform);
+  return !!t && Math.hypot(t.x - at.x, t.y - at.y) <= tiles;
 }
 function clearBubbles(): void {
   for (const b of bubbles) b.el.remove();
@@ -2177,6 +2260,10 @@ let alarmShown = "";
 let alarmNow: AlarmStripView = alarmStrip(undefined, 0);
 // Where the hunters last had the player in sight; drawn while they hunt and the player is out of their view.
 let lkp: { x: number; y: number } | undefined;
+// Each guard's own guess from `suspect`, so one guard's suspect_clear keeps another's mark.
+const suspects = new Map<EntityId, { x: number; y: number }>();
+// Per guard, the tick of his latest spot on the player: the caught card's chase length (G3-13).
+const lastSpotTick = new Map<EntityId, number>();
 const HUNT = new Set(["chase", "search", "investigate"]);
 function updateAlarm(): void {
   const w = world();
@@ -2200,6 +2287,26 @@ function updateAlarm(): void {
   calmNow = top <= 1 && alarmNow.tier === "calm" && !hunted;
 }
 let showLkp = false;
+// The facility clock strip (E1): only on levels whose sidecar has a clock block.
+let clockShown = "";
+function renderClockStrip(): void {
+  const w = world();
+  const run = clockRunOf(w);
+  const st = run && clockStateOf(w);
+  const el = $("clock-strip");
+  if (!run || !st) {
+    if (clockShown !== "") el.style.display = "none";
+    clockShown = "";
+    return;
+  }
+  const upcoming = clockUpcoming(run, st, w.tick, run.show).map((u) => ({ step: u.step, label: u.label, at: facilitySeconds(run, u.tick), warn: u.warn }));
+  const html = clockStripHtml(clockStrip({ now: facilitySeconds(run, w.tick), upcoming }, text));
+  if (html === clockShown) return;
+  clockShown = html;
+  el.innerHTML = html;
+  el.classList.toggle("warn", upcoming.some((u) => u.warn));
+  el.style.display = "flex";
+}
 function renderAlarm(): void {
   const v = alarmNow;
   const key = `${v.tier}|${v.clock}|${v.note}|${Math.round(v.frac * 50)}`;
@@ -2214,7 +2321,8 @@ const lkpOverlay: Canvas2DOverlay = {
   id: "demo.lkp",
   layer: "labels",
   draw({ ctx, px }) {
-    if (!showLkp || !lkp || ended) return;
+    // Hard is dark (owner): no last-seen mark, like the ghosts and rings.
+    if (!showLkp || !lkp || ended || difficulty === "hard") return;
     const r = 0.36;
     ctx.save();
     ctx.globalAlpha = 0.85;
@@ -2250,7 +2358,7 @@ function renderRoomTag(now: number, allowed = true): void {
     if (z && !first) {
       $("room").textContent = z.name ?? z.id;
       $("room").style.display = "block";
-      roomTagUntil = now + 1800;
+      roomTagUntil = now + 1500;
     }
   }
   if (roomTagUntil && now > roomTagUntil) {
@@ -2259,6 +2367,11 @@ function renderRoomTag(now: number, allowed = true): void {
   }
   // Over the text budget the tag is the first thing to give way.
   $("room").style.visibility = allowed ? "" : "hidden";
+  // One top-centre lane: a two-line caption would run into the chip at 1280 px, so the chip queues under it (A3-15).
+  if (roomTagUntil) {
+    const cap = $("caption");
+    $("room").style.top = cap.style.display === "block" ? `${Math.round(cap.getBoundingClientRect().bottom + 6)}px` : "";
+  }
 }
 
 // One ring around the player and one edge pulse when spotted; nothing under reduced motion (QA P3).
@@ -2351,7 +2464,7 @@ function setGameSpeed(v: number): void {
 // ---------- photo mode (owner, art critic round 3 Q4) ----------
 // F2 freezes the run, hides every HUD box and frees the camera: WASD or the arrows pan, the wheel zooms. F2 again
 // returns to play exactly where it stopped.
-const PHOTO_KEY = "F2";
+const PHOTO_KEY = CLIENT_BINDINGS.photo.keys[0] ?? "F2";
 const PHOTO_PAN: Record<string, [number, number]> = { KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
 const PHOTO_TILES_S = 8;
 let photo: { x: number; y: number; zoom: number; wasPaused: boolean } | undefined;
@@ -2385,7 +2498,8 @@ function photoCamera(dt: number, vp: { w: number; h: number }): { x: number; y: 
 
 // One staged hero scene per chapter (packs/art/feel/hero.json): ?hero=<id> runs its steps once the briefing closes, then
 // opens photo mode on its camera.
-type HeroStep = { place: [number, number] } | { use: string } | { crouch: boolean } | { face: [number, number] } | { wait: number };
+// until: run the sim to that tick (a clock level's moment, e.g. tick 4000 = 04:00 in Records Vault).
+type HeroStep = { place: [number, number] } | { use: string } | { crouch: boolean } | { face: [number, number] } | { wait: number } | { until: number };
 interface HeroScene {
   level: string;
   steps: HeroStep[];
@@ -2402,6 +2516,7 @@ function stageHero(id: string, scene?: HeroScene): boolean {
     else if ("use" in st) runScript(demo.session, [{ use: st.use }]);
     else if ("face" in st) runScript(demo.session, [{ face: st.face }]);
     else if ("wait" in st) runScript(demo.session, [{ wait: st.wait, ...(crouch ? { mode: "crouch" as const } : {}) }]);
+    else if ("until" in st && st.until > w.tick) runScript(demo.session, [{ wait: st.until - w.tick, ...(crouch ? { mode: "crouch" as const } : {}) }]);
     else if ("crouch" in st) {
       crouch = st.crouch;
       const s = w.get(player(), Stance);
@@ -2532,12 +2647,15 @@ function frame(now: number): void {
   const full = new Set(detect.observers.filter((o) => o.meter >= 1).map((o) => o.id));
   const half = new Set(detect.observers.filter((o) => o.meter >= 0.34 && o.meter < 1).map((o) => o.id));
   const entities: EntityView[] = [];
+  const countdowns = clockCountdowns(w);
   for (const e of spawned) {
     if (!w.isAlive(e)) continue;
     if (w.has(e, Hidden) || w.get(e, Body)?.hidden) continue;
     const v = entityView(w, e, infos.get(e));
     if (!v) continue;
     if (v.active === false && !v.edge && !w.has(e, Role)) v.alpha = 0.45;
+    const cd = countdowns.get(e);
+    if (cd !== undefined) v.countdown = cd;
     const dx = stackDx.get(e);
     if (dx) v.x += dx;
     if (w.has(e, Role)) {
@@ -2565,6 +2683,7 @@ function frame(now: number): void {
     const p = lerp(s.player, ptc.x, ptc.y);
     if (v) v.carrier = { x: p.x, y: p.y, rot: lerpRot(s.player, ptc.rot) };
   }
+  entities.push(...departed.update(entities, (v) => !!v.sprite && !!art.entries.get(v.sprite)?.tags.includes("vehicle") && art.entries.get(v.sprite)?.category === "prop", (now - t0) / 1000));
   const flying = throwViews(w, floor);
   entities.push(...flying.coins);
   const pt = w.get(s.player, Transform);
@@ -2642,7 +2761,7 @@ function frame(now: number): void {
     });
   } else {
     renderer.draw({
-      view: { tick: w.tick, map: s.map, floor, entities: seen.entities, detect: shell.isOpen && seen.detect ? withoutHud(seen.detect) : seen.detect, ghosts, heard, peek: peeks, mission: missionView, throws: flying.throws, torches },
+      view: { tick: w.tick, map: s.map, floor, entities: seen.entities, detect: (shell.isOpen || tabHeld) && seen.detect ? withoutHud(seen.detect) : seen.detect, ghosts, heard, peek: peeks, mission: missionView, throws: flying.throws, torches, clockLights: clockLights.views((now - t0) / 1000) },
       camera,
       alpha,
       time: (now - t0) / 1000,
@@ -2654,10 +2773,13 @@ function frame(now: number): void {
     });
   }
   $("replay-tag").style.display = rp ? "block" : "none";
+  // The replay tag takes the top centre; the clock strip comes back with the run.
+  $("clock-strip").style.visibility = rp ? "hidden" : "";
   // Guards checking a noise raise no meter, so the count comes from their behaviour state (critic round 2 U11); it
   // lives in the alarm strip now, with the tier, its clock and who is after you.
   updateAlarm();
   renderAlarm();
+  renderClockStrip();
   renderPinArrow();
   const promptNow = shell.isOpen ? undefined : currentPrompt();
   const playerAt = pt ? worldToScreen(camera, vpReal, lerp(s.player, pt.x, pt.y)) : undefined;
@@ -2670,6 +2792,8 @@ function frame(now: number): void {
     ["objective", true],
     ["prompt", !!promptNow],
     ["alarm", alarmNow.tier !== "calm" || !!alarmNow.note],
+    // The facility clock is the lesson on a clock level, so it outranks captions and tips.
+    ["clock", clockShown !== ""],
     ["caption", shown("caption")],
     ["float", floatUp],
     ["tip", !!tipUntil],
@@ -2705,7 +2829,7 @@ const shell = mountShell(document.body, {
 });
 
 function applySettings(st: Settings): void {
-  audioSettings = { master: st.audio.master, music: st.audio.music, sfx: st.audio.sfx, muted: st.audio.muted, headphones: st.audio.headphones };
+  audioSettings = { master: st.audio.master, music: st.audio.music, sfx: st.audio.sfx, muted: st.audio.muted, headphones: st.audio.headphones, approachCue: st.audio.approachCue };
   sound?.settings(audioSettings);
   menuAudio?.settings(audioSettings);
   muted = st.audio.muted;

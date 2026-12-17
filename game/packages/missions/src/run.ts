@@ -7,6 +7,7 @@ export const MISSION_EVENTS = {
   objectiveDone: "objective_done",
   won: "mission_won",
   failed: "mission_failed",
+  blocked: "objective_blocked",
 } as const;
 
 // Consumed by name only, so this package never imports the emitting packages.
@@ -25,6 +26,9 @@ export const MISSION_LISTENS = {
   takedown: "takedown",
   bodyFound: "body_found",
   caught: "caught",
+  noticed: "noticed",
+  radioCheck: "radio_check",
+  clockStep: "clock_step",
 } as const;
 
 export type MissionPhase = "briefing" | "playing" | "won" | "failed";
@@ -40,6 +44,12 @@ export interface MissionWonEvent {
   mission: string;
   tick: number;
   starIds: string[];
+}
+// An exit reached before the objectives it requires (G14), so the HUD can say what is still missing.
+export interface ObjectiveBlockedEvent {
+  id: string;
+  missing: string[];
+  tick: number;
 }
 export interface MissionFailedEvent {
   mission: string;
@@ -103,6 +113,25 @@ export interface MissionResult {
   score: Score;
   pay: { fee: number; bonuses: PayLine[]; total: number } | null;
   receipt: { variant: ReceiptVariant; key: string | null } | null;
+  // Won-run badges beside the stars ("never-noticed").
+  badges: string[];
+  // What the player used, as map names and name:verb, for the level's own badges (evaluateBadges).
+  used: string[];
+  facts: RunFacts;
+}
+
+// Run facts for badges and debrief lines. The same numbers are in stats under flat keys (rollCallsMissed,
+// objectiveTick.<id>, openedEarly, missedVan) so badge conditions can test them.
+export interface RunFacts {
+  // Roll calls a downed guard failed to answer (radio_check missed).
+  rollCallsMissed: number;
+  // World tick each done objective completed on.
+  objectiveTick: Record<string, number>;
+  // The vault was opened from the override console: the clock's `override` step fired before (or without) its `lock`.
+  openedEarly: boolean;
+  // Left by an escape target other than the first listed (c1-l3: the gate after the van left).
+  missedVan: boolean;
+  exitUsed: string | null;
 }
 
 export interface Emit {
@@ -138,6 +167,12 @@ export class MissionRun {
   private bodies = new Set<string>();
   private tdLethal = 0;
   private tdNonLethal = 0;
+  private noticed = 0;
+  private reflex = 0;
+  private used = new Set<string>();
+  private missedCalls = 0;
+  private clockFired = new Map<string, number>();
+  private exitUsed: string | null = null;
 
   constructor(
     readonly mission: MissionDef,
@@ -172,10 +207,22 @@ export class MissionRun {
         if (this.mine(field(e, "actor"))) this.tryComplete("reach", e, out, (o) => o.params.zone === field(e, "zone"));
         break;
       case L.exitReached:
-        if (this.mine(field(e, "actor"))) this.tryComplete("escape", e, out, (o) => this.isTarget(o, field(e, "exit"), true) && this.inZone(o, field(e, "exit")));
+        if (this.mine(field(e, "actor"))) {
+          this.exitUsed = this.nameOfField(field(e, "exit"));
+          this.tryComplete("escape", e, out, (o) => this.isTarget(o, field(e, "exit"), true) && this.inZone(o, field(e, "exit")));
+        }
         break;
+      case L.radioCheck:
+        if (field(e, "missed") === true) this.missedCalls++;
+        break;
+      case L.clockStep: {
+        const step = field(e, "step");
+        if (typeof step === "string" && field(e, "skipped") !== true && !this.clockFired.has(step)) this.clockFired.set(step, e.tick);
+        break;
+      }
       case L.interact:
       case L.read:
+        if (this.mine(field(e, "actor"))) this.noteUse(field(e, "target"), field(e, "verb"));
         if (this.mine(field(e, "actor"))) this.tryComplete("interact", e, out, (o) => this.isTarget(o, field(e, "target"), false));
         break;
       case L.spot:
@@ -198,11 +245,15 @@ export class MissionRun {
       // A takedown is followed by kill or knocked_out for the same victim; the sets in harm() keep it counted once.
       case L.takedown: {
         const lethal = field(e, "kind") === "kill";
+        if (field(e, "reflex") === true && this.mine(field(e, "actor"))) this.reflex++;
         if (lethal) this.tdLethal++;
         else this.tdNonLethal++;
         this.harm(e, lethal);
         break;
       }
+      case L.noticed:
+        if (this.mine(field(e, "target"))) this.noticed++;
+        break;
       case L.bodyFound:
         this.bodies.add(this.key(e, "body", "target", "victim"));
         break;
@@ -218,10 +269,28 @@ export class MissionRun {
     return out;
   }
 
+  facts(): RunFacts {
+    const override = this.clockFired.get("override");
+    const lock = this.clockFired.get("lock");
+    const esc = this.mission.objectives.find((o) => o.type === "escape" && this.done.has(o.id) && o.params.targets !== undefined);
+    return {
+      rollCallsMissed: this.missedCalls,
+      objectiveTick: Object.fromEntries(this.done),
+      openedEarly: override !== undefined && (lock === undefined || override < lock),
+      missedVan: !!esc && this.exitUsed !== null && this.exitUsed !== esc.params.targets![0],
+      exitUsed: this.exitUsed,
+    };
+  }
+
   stats(): RunStats {
     const opt = this.mission.objectives.filter((o) => o.optional);
     const end = this.endTick ?? this.startTick ?? 0;
+    const f = this.facts();
     return {
+      rollCallsMissed: f.rollCallsMissed,
+      openedEarly: f.openedEarly ? 1 : 0,
+      missedVan: f.missedVan ? 1 : 0,
+      ...Object.fromEntries(Object.entries(f.objectiveTick).map(([k, v]) => [`objectiveTick.${k}`, v])),
       completed: this.phaseNow === "won" ? 1 : 0,
       ticks: this.startTick === null ? 0 : end - this.startTick,
       spots: this.spots,
@@ -233,6 +302,8 @@ export class MissionRun {
       bodiesFound: this.bodies.size,
       optionalDone: opt.filter((o) => this.done.has(o.id)).length,
       optionalTotal: opt.length,
+      noticed: this.noticed,
+      reflexTakedowns: this.reflex,
     };
   }
 
@@ -270,18 +341,33 @@ export class MissionRun {
       score: scoreRun(scoring, s, difficulty, this.opts.parTimeSeconds ?? null),
       pay,
       receipt,
+      badges: won && s.noticed === 0 ? ["never-noticed"] : [],
+      used: [...this.used],
+      facts: this.facts(),
     };
+  }
+
+  private noteUse(target: unknown, verb: unknown): void {
+    const name = typeof target === "string" ? target : typeof target === "number" ? this.opts.nameOf?.(target) : undefined;
+    if (!name) return;
+    this.used.add(name);
+    if (typeof verb === "string") this.used.add(`${name}:${verb}`);
   }
 
   private mine(actor: unknown): boolean {
     return !this.opts.isPlayer || (typeof actor === "number" && this.opts.isPlayer(actor));
   }
 
+  private nameOfField(v: unknown): string | null {
+    return typeof v === "string" ? v : typeof v === "number" ? (this.opts.nameOf?.(v) ?? null) : null;
+  }
+
   // Payloads may carry the map name directly (string) or an entity id the host resolves.
   private isTarget(o: ObjectiveDef, v: unknown, anyIfUnset: boolean): boolean {
-    if (o.params.target === undefined) return anyIfUnset;
-    if (typeof v === "string") return v === o.params.target;
-    return typeof v === "number" && this.opts.nameOf?.(v) === o.params.target;
+    const want = o.params.targets ?? (o.params.target !== undefined ? [o.params.target] : undefined);
+    if (want === undefined) return anyIfUnset;
+    const name = this.nameOfField(v);
+    return name !== null && want.includes(name);
   }
 
   private inZone(o: ObjectiveDef, v: unknown): boolean {
@@ -319,7 +405,11 @@ export class MissionRun {
   private tryComplete(type: ObjectiveType, e: GameEvent, out: Emit[], match: (o: ObjectiveDef) => boolean): void {
     for (const o of this.mission.objectives) {
       if (o.type !== type || this.done.has(o.id) || !match(o)) continue;
-      if (o.requires.some((r) => !this.done.has(r))) continue;
+      const missing = o.requires.filter((r) => !this.done.has(r));
+      if (missing.length > 0) {
+        if (type === "escape") out.push({ type: MISSION_EVENTS.blocked, payload: { id: o.id, missing, tick: e.tick } satisfies ObjectiveBlockedEvent });
+        continue;
+      }
       if (o.params.count !== undefined) {
         const got = (this.progress.get(o.id) ?? 0) + 1;
         this.progress.set(o.id, got);

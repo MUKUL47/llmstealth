@@ -1,0 +1,329 @@
+{
+ "id": "locker.row",
+ "label": "Staff locker",
+ "category": "prop",
+ "tags": [
+  "furniture",
+  "locker",
+  "blocks-sight"
+ ],
+ "size": [
+  1,
+  1
+ ],
+ "body": {
+  "solid": true,
+  "blocksSight": true,
+  "box": [
+   0.92,
+   0.92
+  ]
+ },
+ "material": "metal",
+ "prims": [
+  {
+   "t": "rect",
+   "x": -0.46,
+   "y": -0.46,
+   "w": 0.92,
+   "h": 0.92,
+   "r": 0.03,
+   "fill": "mat.metal",
+   "stroke": "mat.metal.edge",
+   "lw": "thin"
+  },
+  {
+   "t": "rect",
+   "x": 0.28,
+   "y": -0.44,
+   "w": 0.16,
+   "h": 0.88,
+   "fill": "mat.metal.dark",
+   "stroke": "mat.metal.edge",
+   "lw": "hair"
+  },
+  {
+   "t": "line",
+   "x1": -0.3,
+   "y1": -0.2,
+   "x2": 0.1,
+   "y2": -0.2,
+   "stroke": "mat.metal.edge",
+   "lw": "thin",
+   "a": 0.8
+  },
+  {
+   "t": "line",
+   "x1": -0.3,
+   "y1": -0.08,
+   "x2": 0.1,
+   "y2": -0.08,
+   "stroke": "mat.metal.edge",
+   "lw": "thin",
+   "a": 0.8
+  },
+  {
+   "t": "line",
+   "x1": -0.3,
+   "y1": 0.04,
+   "x2": 0.1,
+   "y2": 0.04,
+   "stroke": "mat.metal.edge",
+   "lw": "thin",
+   "a": 0.8
+  },
+  {
+   "t": "rect",
+   "x": 0.33,
+   "y": -0.08,
+   "w": 0.06,
+   "h": 0.16,
+   "fill": "mat.paper",
+   "a": 0.8
+  },
+  {
+   "t": "circle",
+   "x": 0.36,
+   "y": 0.22,
+   "r": 0.025,
+   "fill": "mat.metal.edge"
+  }
+ ],
+ "variants": [
+  {
+   "name": "graphite",
+   "prims": [
+    {
+     "t": "rect",
+     "x": -0.46,
+     "y": -0.46,
+     "w": 0.92,
+     "h": 0.92,
+     "r": 0.03,
+     "fill": "mat.metal.graphite",
+     "stroke": "mat.metal.graphite.edge",
+     "lw": "thin"
+    },
+    {
+     "t": "rect",
+     "x": 0.28,
+     "y": -0.44,
+     "w": 0.16,
+     "h": 0.88,
+     "fill": "mat.metal.graphite.dark",
+     "stroke": "mat.metal.graphite.edge",
+     "lw": "hair"
+    },
+    {
+     "t": "line",
+     "x1": -0.3,
+     "y1": -0.2,
+     "x2": 0.1,
+     "y2": -0.2,
+     "stroke": "mat.metal.graphite.edge",
+     "lw": "thin",
+     "a": 0.8
+    },
+    {
+     "t": "line",
+     "x1": -0.3,
+     "y1": -0.08,
+     "x2": 0.1,
+     "y2": -0.08,
+     "stroke": "mat.metal.graphite.edge",
+     "lw": "thin",
+     "a": 0.8
+    },
+    {
+     "t": "line",
+     "x1": -0.3,
+     "y1": 0.04,
+     "x2": 0.1,
+     "y2": 0.04,
+     "stroke": "mat.metal.graphite.edge",
+     "lw": "thin",
+     "a": 0.8
+    },
+    {
+     "t": "rect",
+     "x": 0.33,
+     "y": -0.08,
+     "w": 0.06,
+     "h": 0.16,
+     "fill": "mat.paper",
+     "a": 0.8
+    },
+    {
+     "t": "circle",
+     "x": 0.36,
+     "y": 0.22,
+     "r": 0.025,
+     "fill": "mat.metal.graphite.edge"
+    }
+   ]
+  },
+  {
+   "name": "olive, padlock",
+   "prims": [
+    {
+     "t": "rect",
+     "x": -0.46,
+     "y": -0.46,
+     "w": 0.92,
+     "h": 0.92,
+     "r": 0.03,
+     "fill": "mat.metal.olive",
+     "stroke": "mat.metal.olive.edge",
+     "lw": "thin"
+    },
+    {
+     "t": "rect",
+     "x": 0.28,
+     "y": -0.44,
+     "w": 0.16,
+     "h": 0.88,
+     "fill": "mat.metal.olive.dark",
+     "stroke": "mat.metal.olive.edge",
+     "lw": "hair"
+    },
+    {
+     "t": "line",
+     "x1": -0.3,
+     "y1": -0.2,
+     "x2": 0.1,
+     "y2": -0.2,
+     "stroke": "mat.metal.olive.edge",
+     "lw": "thin",
+     "a": 0.8
+    },
+    {
+     "t": "line",
+     "x1": -0.3,
+     "y1": -0.08,
+     "x2": 0.1,
+     "y2": -0.08,
+     "stroke": "mat.metal.olive.edge",
+     "lw": "thin",
+     "a": 0.8
+    },
+    {
+     "t": "line",
+     "x1": -0.3,
+     "y1": 0.04,
+     "x2": 0.1,
+     "y2": 0.04,
+     "stroke": "mat.metal.olive.edge",
+     "lw": "thin",
+     "a": 0.8
+    },
+    {
+     "t": "rect",
+     "x": 0.33,
+     "y": -0.08,
+     "w": 0.06,
+     "h": 0.16,
+     "fill": "mat.paper",
+     "a": 0.8
+    },
+    {
+     "t": "circle",
+     "x": 0.36,
+     "y": 0.22,
+     "r": 0.025,
+     "fill": "mat.metal.olive.edge"
+    },
+    {
+     "t": "rect",
+     "x": 0.38,
+     "y": 0.12,
+     "w": 0.06,
+     "h": 0.08,
+     "fill": "mat.metal.olive.dark",
+     "stroke": "mat.metal.olive.edge",
+     "lw": "hair"
+    }
+   ]
+  },
+  {
+   "name": "putty, sticker",
+   "prims": [
+    {
+     "t": "rect",
+     "x": -0.46,
+     "y": -0.46,
+     "w": 0.92,
+     "h": 0.92,
+     "r": 0.03,
+     "fill": "mat.metal.putty",
+     "stroke": "mat.metal.putty.edge",
+     "lw": "thin"
+    },
+    {
+     "t": "rect",
+     "x": 0.28,
+     "y": -0.44,
+     "w": 0.16,
+     "h": 0.88,
+     "fill": "mat.metal.putty.dark",
+     "stroke": "mat.metal.putty.edge",
+     "lw": "hair"
+    },
+    {
+     "t": "line",
+     "x1": -0.3,
+     "y1": -0.2,
+     "x2": 0.1,
+     "y2": -0.2,
+     "stroke": "mat.metal.putty.edge",
+     "lw": "thin",
+     "a": 0.8
+    },
+    {
+     "t": "line",
+     "x1": -0.3,
+     "y1": -0.08,
+     "x2": 0.1,
+     "y2": -0.08,
+     "stroke": "mat.metal.putty.edge",
+     "lw": "thin",
+     "a": 0.8
+    },
+    {
+     "t": "line",
+     "x1": -0.3,
+     "y1": 0.04,
+     "x2": 0.1,
+     "y2": 0.04,
+     "stroke": "mat.metal.putty.edge",
+     "lw": "thin",
+     "a": 0.8
+    },
+    {
+     "t": "rect",
+     "x": 0.33,
+     "y": -0.08,
+     "w": 0.06,
+     "h": 0.16,
+     "fill": "mat.paper",
+     "a": 0.8
+    },
+    {
+     "t": "circle",
+     "x": 0.36,
+     "y": 0.22,
+     "r": 0.025,
+     "fill": "mat.metal.putty.edge"
+    },
+    {
+     "t": "rect",
+     "x": -0.2,
+     "y": 0.18,
+     "w": 0.18,
+     "h": 0.12,
+     "fill": "mat.fabric.rust",
+     "a": 0.8
+    }
+   ]
+  }
+ ]
+}

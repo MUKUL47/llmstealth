@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "dock.plate",
+  "label": "Loading dock plate",
+  "category": "prop",
+  "components": {},
+  "tags": [
+    "dock"
+  ],
+  "editor": {
+    "palette": {
+      "group": "Structure",
+      "order": 40,
+      "icon": "dock.plate"
+    },
+    "footprint": {
+      "w": 4,
+      "h": 1
+    },
+    "rotatable": true,
+    "snap": "tile",
+    "placeable": true
+  }
+}

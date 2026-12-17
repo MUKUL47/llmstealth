@@ -18,7 +18,9 @@ import { PROLOGUE_MAP_URL, PROLOGUE_WALKTHROUGH } from "../src/walkthrough.ts";
 // Re-pinned 2026-12-17 (levels, critic round 2 Q1): the prologue is now maps/harbour-4b.json with its own walkthrough
 // (PROLOGUE_WALKTHROUGH, the peek route); the old harbour-4 map is an extra.
 // Re-pinned 2026-12-17 (actions, critic round 2 G2/G6): sneak 30, item and switch reach 320, aim-line targeting.
-const GOLDEN_PLAY = "ad92a6eda9f39838";
+// Re-pinned 2026-12-17 (levels, critic round 3): side door locked, bin off Kestle's step, peek wait 112, chase closes on a
+// player pressed against a desk, restore orders work the box.
+const GOLDEN_PLAY = "b2c9d0e5324d6ff2";
 
 const rawMap = () => JSON.parse(readFileSync(PROLOGUE_MAP_URL, "utf8"));
 const data = loadDemoData();
@@ -56,11 +58,13 @@ describe("the prologue (harbour-4b) on the play profile, driven by commands", ()
     const tick = expect.any(Number);
     const westDoor = id("door-open-plan-w")!;
     const patrol = id("guard-patrol")!;
-    expect(worldEvents(s)).toEqual([
+    // The corridor guard shuts the door the player left open behind him (guard memory: he turns wary); when depends
+    // on the peek wait, so it is checked apart from the player's own sequence.
+    const all = worldEvents(s);
+    expect(all).toContainEqual(["door_closed", { door: westDoor, actor: patrol, tick }]);
+    expect(all.filter(([, p]) => (p as { actor?: number }).actor !== patrol)).toEqual([
       ["item_picked", { actor, pickup: expect.any(Number), item: "key.manager", kind: "key", tick }],
       ["door_opened", { door: westDoor, actor, tick }],
-      // The corridor guard shuts the door the player left open behind him (guard memory: he turns wary).
-      ["door_closed", { door: westDoor, actor: patrol, tick }],
       ["door_unlocked", { door, actor, tick }],
       ["door_opened", { door, actor, tick }],
       ["door_closed", { door, actor, tick }],
@@ -89,8 +93,8 @@ describe("the prologue (harbour-4b) on the play profile, driven by commands", ()
       ["state", "investigate"],
       ["npc_use", "pickup"],
       ["state", "return"],
-      ["state", "patrol"],
       ["item_pocketed", ""],
+      ["state", "patrol"],
     ]);
     expect(s.events.find((e) => e.type === "npc_use")!.payload).toMatchObject({ npc: guard });
   });

@@ -1,5 +1,5 @@
 {
-  "_about": "Paper kind, rows and clue for readable things, keyed by level id then the id the game uses (item, prop, objective or map entity). Words stay in the level or mission file; text here only when they live nowhere else. note: itemNotes key. clue: the part that gets the marker swipe. text overrides the host's note text (map design notes). aside: Tally's own note beside the printed paper (an itemNotes key, a strings path or literal), asideClue its marker. mark: row index that gets the marker. intel: the field intel id this read unlocks.",
+  "_about": "Paper kind, rows and clue for readable things, keyed by level id then the id the game uses (item, prop, objective or map entity). Words stay in the level or mission file; text here only when they live nowhere else. note: itemNotes key. clue: the part that gets the marker swipe. text overrides the host's note text (map design notes). aside: Tally's own note beside the printed paper (an itemNotes key, a strings path or literal), asideClue its marker. mark: row index that gets the marker. intel: the field intel id this read unlocks. lead: an opportunity note's one short line for the Tab leads list; pin is the map entity it names (pinned on the pause and Tab maps once read), pinLabel its map label.",
   "harbour-4": {
     "stub-book": {
       "kind": "stubs",
@@ -87,7 +87,12 @@
       "kind": "sticky",
       "label": "Note on the kettle",
       "text": "KESTLE: kettle on, then back to the door. Four minutes, not ten. The side door does not guard itself. - Facilities",
-      "clue": "Four minutes, not ten."
+      "clue": "Four minutes, not ten.",
+      "lead": {
+        "text": "Kestle leaves the side door for the kettle about every 90 s.",
+        "pin": "door-manager-side",
+        "pinLabel": "Side door"
+      }
     }
   },
   "c1-l1": {
@@ -174,7 +179,12 @@
       "kind": "sign",
       "label": "Supply closet door",
       "text": "DOOR STICKS. Lift the handle and lean. Do NOT ring maintenance again. Records is through the back.",
-      "clue": "Lift the handle and lean."
+      "clue": "Lift the handle and lean.",
+      "lead": {
+        "text": "The records door sticks: lift the handle and lean to force it.",
+        "pin": "door-supply-records",
+        "pinLabel": "Records door"
+      }
     }
   },
   "c1-l2": {
@@ -239,19 +249,84 @@
       "label": "Fuse box",
       "clue": "Naturally."
     },
+    "breaker-ups": {
+      "kind": "label",
+      "label": "Breaker B3"
+    },
     "note-breaker": {
       "kind": "sticky",
       "label": "Tape on the breaker",
       "text": "B3 trips the server hall too, not just UPS. Pike checks electrical first, every time. - Ops",
-      "clue": "Pike checks electrical first, every time."
+      "clue": "Pike checks electrical first, every time.",
+      "lead": {
+        "text": "Breaker B3 blacks out the hall for 30 s; Pike checks electrical first.",
+        "pin": "breaker-ups",
+        "pinLabel": "Breaker B3"
+      }
     }
   },
   "c1-l3": {
     "note-vending": {
       "kind": "sticky",
       "label": "Note on the vending machine",
-      "text": "Machine 2 eats coins. Teague stands here a full minute before he gives up. Every night.",
-      "clue": "a full minute"
+      "text": "Machine 2 eats coins. Teague stands here a full minute before he gives up. Every night, until the shift change.",
+      "clue": "a full minute",
+      "lead": {
+        "text": "Before 03:55, Teague gives machine 2 a full minute.",
+        "pin": "vending-2",
+        "pinLabel": "Machine 2"
+      }
+    },
+    "note-breaker": {
+      "kind": "sticky",
+      "label": "Tape on the breaker",
+      "text": "STACKS: cross-aisle, corridor and anteroom lamps. If it trips before 03:55 the desk fixes it (take the torch, Lowell). After, the rover. - S.",
+      "clue": "before 03:55 the desk fixes it",
+      "lead": {
+        "text": "The stacks breaker darkens the vault side. Lowell fixes it before 03:55.",
+        "pin": "breaker-stacks",
+        "pinLabel": "Stacks breaker"
+      }
+    },
+    "time-lock": {
+      "kind": "sign",
+      "label": "Notice on the vault door",
+      "note": "time-lock",
+      "clue": "Sable signs for it."
+    },
+    "roll-call": {
+      "kind": "stubs",
+      "label": "Sable's clipboard",
+      "title": "Count · night · every 3 min",
+      "rows": [
+        [
+          "03:51:30",
+          "Sable ✓",
+          "Teague ✓",
+          "Lowell ✓"
+        ],
+        [
+          "03:54:30",
+          "Sable",
+          "Teague",
+          "Lowell"
+        ],
+        [
+          "03:57:30",
+          "Sable",
+          "Teague",
+          "Lowell"
+        ],
+        [
+          "04:00:30",
+          "Sable",
+          "Teague",
+          "Lowell"
+        ]
+      ],
+      "note": "roll-call",
+      "clue": "every three minutes",
+      "foot": "Missed answer: search, then drop the dock shutter. - S."
     },
     "ledger": {
       "kind": "stubs",

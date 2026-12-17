@@ -33,13 +33,18 @@ Source: DESIGN.md (dates in brackets point to its entries). Only decisions that 
 | Tall props block sight; low props block a crouched player from ground observers only; overhead observers ignore low props | 2026-12-16 | Real 3D geometry will not match the tag rule; keep the tag rule (see 2d-to-3d.md) |
 | Crouch in; crouch is the slow silent gait; sneak is a fast quiet upright gait | 2026-12-16, 2026-12-17 | Animations for both |
 | Freezing in a lit cone is risky (3 s at 3 m) | 2026-12-16 | Same |
-| Caught by touch only; escape window; 0.4 s reaction beat | 2026-12-17 | A grab animation; the beat is a readable pose |
-| Takedown grab, 3 modes (behind, hiding spot, doorway) | 2026-12-17 | Three paired animation sets |
-| Rewind 10 s on Easy and Normal | 2026-12-17 | Deterministic replay or snapshots |
+| Caught by touch only; escape window; 0.4 s reaction beat, no catch inside it (round 3) | 2026-12-17 | A grab animation; the beat is a readable pose |
+| Takedown grab, 4 modes (behind, hiding spot, doorway, reflex in the reaction beat at the cost of the ghost star and half an alarm step); takedowns, drag and hide-body need a clear line (round 3) | 2026-12-17 | Four paired animation sets; a line check by raycast |
+| Rewind to the last calm moment (2 s before the incident), 3 charges on Normal, unlimited on Easy, none on Hard; the caught card replays the catch (round 3) | 2026-12-17 | Deterministic replay or snapshots; a replay camera |
+| Checkpoints at Safe rooms for missions over 6 minutes, none on Hard (round 3) | 2026-12-17 | 3D levels run longer, so more missions get them |
+| Celeste-style assists (detection 50-150%, game speed 70-100%, rewinds keep stars) with an "assisted" stamp (round 3) | 2026-12-17 | Same; 3D may add aim assists |
+| Gaits sneak 30 / walk 36 / run 44 (units per tick); each gait has one job; runs on hard floors always draw a guard (round 3) | 2026-12-17 | Keep the ratios when scaling speeds |
+| Notices count (half an alarm step per two), the ghost star stays on spots; an always-visible alarm strip; the exit post overrides director orders (round 3) | 2026-12-17 | HUD strip and markers in either view |
+| Post guards on a leash; door props; breaker fixers; night-locked doors so the way in is never the way out (levels round 3) | 2026-12-17 | Route and level data carry over |
 | Floor noise by surface | 2026-12-17 | Material per floor mesh |
 | Guard memory makes guards wary for the mission | 2026-12-17 | Same |
 | Door peek, 2 s | 2026-12-17 | Physical peek in 3D |
-| Information model option B: characters hidden behind walls, map always known, sound always passes | 2026-12-17 | Natural occlusion in 3D; keep the map screen and sound pulses |
+| Information model option B: characters hidden behind walls, map always known, sound always passes; round 3 adds hidden-guard tracks (footprints, aging ghosts, torchlight under doors), a listen stance, captions for overheard speech; hard removes rings and ghosts | 2026-12-17 | Natural occlusion in 3D; footprints through walls need an assist decision (2d-to-3d.md) |
 | Distractions are a core system with one event shape | 2026-12-16 | Same |
 | Alarm tiers calm, alert, lockdown | 2026-12-17 | Lockdown doors and alarm lights as assets |
 | Player run speed equals guard chase speed | 2026-12-17 | Keep the ratio when scaling speeds |
@@ -61,6 +66,9 @@ Source: DESIGN.md (dates in brackets point to its entries). Only decisions that 
 | Sound is a core pillar; every mechanic ships with a sound and a visual cue | 2026-12-17 | Audio budget |
 | Voices are wordless murmurs; no TTS, no real speech | 2026-12-17 | No voice acting budget |
 | Colour-blind palette (Okabe-Ito) | 2026-12-17 | Same |
+| Figures about half a tile with role silhouettes (hood, cap brim, bag), a real crouch, guards carry a torch (visual only) (art round 3) | 2026-12-17 | Keep the silhouettes as the 3D role rule; decide if the torch lights the player |
+| Photo mode and one staged hero scene per chapter before any store work (art round 3) | 2026-12-17 | Hero scenes become the 3D key-art targets |
+| Spotted always plays one never-gated cue; small-speaker rule; +12 dB behind a limiter; per-level motifs; call-and-answer radio (audio round 3) | 2026-12-17 | Same in 3D |
 
 ## Story and levels
 
@@ -68,6 +76,9 @@ Source: DESIGN.md (dates in brackets point to its entries). Only decisions that 
 |---|---|---|
 | Title Ghost Ledger, Tidewell Group, Halyard Office; locked story and motif | 2026-12-16 | None |
 | Every mission unique; mission director with a uniqueness matrix; 10 bible recommendations approved | 2026-12-17 | Each mission needs its own environment kit pieces (costly in 3D) |
+| Round 3 plan: 17 missions (plan-only c5-l3 Day Rate revisits Harbour Street by day; Last Signal is c5-l4); one new system per mission, each reused twice; stun and masks merged; door camera, radio jammer, melee cut; one facility clock; engine needs 48 to 33; campaign order Prologue, Open Plan, Dead Hours; Open Plan late evening | 2026-12-17 | Fewer tool animation sets; one revisit kit (daylight) instead of a new XL map |
+| LEDGER.md is the truth for money; Lantern never states a finding; every receipt has an uncounted line; a second Office operative becomes the hunter (story round 3) | 2026-12-17 | None (data and text) |
+| No separate critic round 4; the Records Vault build gets its own 6-critic loop | 2026-12-17 | None |
 | Level design method (golden path, alternates, rhythm, one threat at a time, solver and bots, 60-85% careful bot wins) | 2026-12-17 | Bots and solver need the deterministic sim; navmesh bots in 3D |
 | Keep the game original (no names, looks, levels or assets from other games) | 2026-12-14 | Use CC0 or original assets only |
 | Before selling: check NPC memory against the "Nemesis system" patent | 2026-12-14 | Legal step for any release |

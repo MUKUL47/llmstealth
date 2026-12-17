@@ -213,6 +213,12 @@
       "file": "characters/civ-noor.json"
     },
     {
+      "id": "civ-osgood",
+      "name": "Osgood",
+      "role": "civilian",
+      "file": "characters/civ-osgood.json"
+    },
+    {
       "id": "civ-quill",
       "name": "Dena Quill",
       "role": "civilian",
@@ -311,7 +317,7 @@
     },
     {
       "id": "ch1-server-vault",
-      "lines": 21,
+      "lines": 22,
       "file": "chatter/ch1-server-vault.json"
     },
     {

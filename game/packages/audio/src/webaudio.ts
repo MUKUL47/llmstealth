@@ -74,12 +74,15 @@ export function nearestInRects(rects: { x: number; y: number; w: number; h: numb
 
 // Ambience instances for this map: globals once, zone beds when a zone of that kind exists, and one loop per lamp
 // or NPC that matches a template. Hosts that cannot list map sources keep the fixed point emitters.
-export function ambienceInstances(data: SoundsData, listener: Pick<AudioListener, "ambientSources" | "zones">): { id: string; def: AmbienceDef; source?: string }[] {
+export function ambienceInstances(data: SoundsData, listener: Pick<AudioListener, "ambientSources" | "zones" | "levelId">): { id: string; def: AmbienceDef; source?: string }[] {
   const out: { id: string; def: AmbienceDef; source?: string }[] = [];
   const sources = listener.ambientSources ? [...listener.ambientSources()] : undefined;
   const zones = listener.zones?.();
+  const level = listener.levelId?.();
+  const off = (level && data.levels?.[level]?.ambienceOff) || [];
   for (const [id, def] of Object.entries(data.ambience)) {
-    if (typeof def === "string") continue;
+    if (typeof def === "string" || off.includes(id)) continue;
+    if (def.levels && !(level && def.levels.includes(level))) continue;
     const e = def.emitter;
     if (e.kind === "global") out.push({ id, def });
     else if (e.kind === "zone") {
@@ -328,6 +331,7 @@ export class WebAudioBackend implements AudioBackend {
       if (r.words) Object.assign(o, { words: r.words, maxSec: r.maxSec });
       if (r.formant) o.formant = r.formant;
       if (r.rate) o.rate = r.rate;
+      if (r.breath) o.breath = r.breath;
       len = this.synth.playRecipe(vg, r.sound, r.def, o);
     }
     this.voices.set(r.voice, vg);

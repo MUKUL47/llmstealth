@@ -15,7 +15,7 @@ import { closeDoor, doorBlocker } from "./doors.js";
 
 // ---- power
 
-function setCircuit(c: RulesCtx, circuit: string, powered: boolean): void {
+export function setCircuit(c: RulesCtx, circuit: string, powered: boolean): void {
   const w = c.world;
   for (const f of w.query(Fuse as ComponentType<unknown>)) {
     const fuse = w.get(f, Fuse)!;

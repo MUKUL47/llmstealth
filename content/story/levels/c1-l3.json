@@ -5,13 +5,13 @@
   "location": "Harbour Street basement and loading dock",
   "briefing": [
     "The vault runs on a time lock. It opens at four.",
-    "The shift changes just before. Routes change with it.",
+    "The shift changes at five to. Routes change with it.",
     "The van leaves at ten past. Be in it, or walk.",
     "Count the exits."
   ],
   "objectivesText": {
     "take-ledger": "Take the ledger from the vault",
-    "escape": "Be back in the delivery van before 04:10"
+    "escape": "Leave: the van before 04:10, or the gate after"
   },
   "optionalText": {
     "find-memo": "Find the memo in the supervisor's cage"
@@ -45,7 +45,8 @@
     "tally",
     "g-sable",
     "g-teague",
-    "g-lowell"
+    "g-lowell",
+    "civ-osgood"
   ],
   "chatterPools": [
     "ch1-night-guards",
@@ -55,14 +56,14 @@
     "ledger": "Two columns of numbers. One of them is not meant to exist.",
     "memo": "'Move the Tern Works payments before the audit.' Underlined twice.",
     "time-lock": "Opens 04:00. Override at the security desk. Sable signs for it.",
-    "roll-call": "Sable's clipboard. Three names, a tick every minute.",
+    "roll-call": "Sable's clipboard. Three names, a tick every three minutes.",
     "haskett-locker": "Locker 14, G. HASKETT. Emptied. Taped: leave indefinite."
   },
   "debrief": [
     "In the van by ten past. Sable's count came out even.",
     "I haven't opened the ledger. You may have."
   ],
-  "notes": "Mission bible c1-l3 (approved 2026-12-17): basement stacks, time-locked vault and a loading dock yard before dawn. Mission clock: shift change 03:55 swaps the patrols, the time lock opens 04:00 (security-desk console overrides it early), the van leaves 04:10. Teaches take-down, carry and hide body; Sable's roll call every 60 s names a missing guard. No uniform (disguises start in chapter 2). Sable supervisor with the roll call, Teague rover at the vending machines, Lowell on the desk, afraid of the dark (the stacks breaker pulls him). Van driver is a civilian witness (name: narrative lead).",
+  "notes": "Build-ready concept: team/missions/c1-l3-records-vault.md. Facility clock 03:50-04:10 at 3x (1 facility minute = 20 s): roll call every 3 facility minutes from 03:51:30, shift change 03:55 (handover), Sable at the vault 03:59:30, lock opens 04:00 (override console opens it early), Lowell sent to the desk 04:00:15, driver Osgood into the cab 04:05, van leaves 04:10 then the gate opens. Golden path needs no takedown; the takedown is the loud route, priced by the roll call. Cued exchanges in ch1-server-vault (cue = clock step exchange id).",
   "contract": {
     "ref": "HO-0103",
     "type": "retrieve",
@@ -73,7 +74,7 @@
     "summary": "Take the ledger from the basement vault.",
     "dossier": [
       "Basement records. A time-locked vault, three guards.",
-      "Sable runs a roll call. Teague roams. Lowell sits the desk.",
+      "Sable runs the count. Teague roams. Lowell is new.",
       "In and out by the delivery van. It keeps its schedule."
     ],
     "pay": {
@@ -98,6 +99,11 @@
         "text": "The client booked the van. Oddly specific about the dock. Noted."
       },
       {
+        "id": "count",
+        "source": "handler",
+        "text": "Sable calls the count every three minutes. A missing answer is noticed."
+      },
+      {
         "id": "audit-memo",
         "source": "field",
         "text": "A memo may name who moves the money.",
@@ -116,19 +122,33 @@
       "Sable called a name tonight. Nobody answered.",
       "I haven't opened the ledger. You may have."
     ],
+    "witness": [
+      "The driver saw something. He's paid not to ask.",
+      "I haven't opened the ledger. You may have."
+    ],
     "spotted": [
       "Lowell will say he saw someone. Nobody will listen.",
+      "I haven't opened the ledger. You may have."
+    ],
+    "rewound": [
+      "The clock ran twice for you. Sable only counted once.",
       "I haven't opened the ledger. You may have."
     ]
   },
   "uncounted": "G. Haskett · locker cleared, leave indefinite",
-  "remark": "Sable's roll call came out even. Every minute.",
+  "remark": "Sable's count came out even. Every three minutes.",
   "remarks": [
     {
       "when": {
         "style": "lethal"
       },
       "text": "Sable called a name tonight. Nobody answered."
+    },
+    {
+      "when": {
+        "witness": "Osgood"
+      },
+      "text": "Osgood saw a shape by the crates. He won't ask."
     },
     {
       "when": {
@@ -147,6 +167,110 @@
         "spottedBy": "Sable"
       },
       "text": "Sable wrote you down. Sable writes everything down."
+    },
+    {
+      "when": {
+        "rewound": true
+      },
+      "text": "Twice through four o'clock. The lock didn't mind."
+    },
+    {
+      "when": {
+        "allOptional": true
+      },
+      "text": "The memo too. Sable will notice the gap on his desk."
+    },
+    {
+      "when": {
+        "style": "ghost"
+      },
+      "text": "Sable's sheet says a quiet night. Every line ticked."
+    }
+  ],
+  "cast": {
+    "guard-sable": "g-sable",
+    "guard-teague": "g-teague",
+    "guard-lowell": "g-lowell",
+    "civ-driver": "civ-osgood"
+  },
+  "itemNames": {
+    "ledger": "the ledger",
+    "memo": "the memo",
+    "console-vault": "the override console",
+    "breaker-stacks": "the stacks breaker",
+    "haskett-locker": "locker 14",
+    "vending-2": "vending machine 2"
+  },
+  "exitNames": {
+    "exit-van": "The van",
+    "exit-gate": "Yard gate"
+  },
+  "exitsLine": "Van till 04:10. Gate after.",
+  "radio": [
+    {
+      "on": "firstRead",
+      "text": "Read what you came for. Read it twice. Then keep moving."
+    },
+    {
+      "on": "near",
+      "target": "console-vault",
+      "text": "Override console. Early isn't on Sable's sheet. Decide."
+    },
+    {
+      "on": "near",
+      "target": "breaker-stacks",
+      "text": "Dark stacks pull somebody to the breaker. Check the clock first."
+    },
+    {
+      "on": "idle",
+      "text": "Watch the strip. The clock moves them. Move with it."
+    },
+    {
+      "on": "failTwice",
+      "text": "Twice now. Wait for four. Let the lock do the work."
+    }
+  ],
+  "badges": [
+    {
+      "id": "never-noticed",
+      "name": "Never noticed",
+      "text": "Nobody noticed you, not once.",
+      "when": [
+        {
+          "stat": "noticed",
+          "op": "==",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "on-the-count",
+      "name": "On the count",
+      "text": "Every roll call answered. Sable's sheet stayed even.",
+      "when": [
+        {
+          "stat": "rollCallsMissed",
+          "op": "==",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "before-four",
+      "name": "Before four",
+      "text": "The ledger left the vault before the lock opened.",
+      "when": [
+        {
+          "stat": "objectiveTick.take-ledger",
+          "op": ">",
+          "value": 0
+        },
+        {
+          "stat": "objectiveTick.take-ledger",
+          "op": "<",
+          "value": 4000
+        }
+      ]
     }
   ]
 }

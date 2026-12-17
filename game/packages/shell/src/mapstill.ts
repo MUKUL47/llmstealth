@@ -22,7 +22,8 @@ export interface MapPoint {
 export interface MapPin {
   x: number;
   y: number;
-  kind: "main" | "opt" | "exit" | "key";
+  // lead: the device or spot an opportunity note names, pinned once the note is read.
+  kind: "main" | "opt" | "exit" | "key" | "lead";
   label?: string;
   // An exit that is locked, or locks once an objective is done (U3-4): drawn with a padlock and this note.
   lock?: "locked" | "later";
@@ -164,7 +165,7 @@ export function mapStill(map: unknown, o: MapStillOptions = {}): string {
   return s + "</svg>";
 }
 
-const PIN_COL: Record<MapPin["kind"], string> = { main: "#ffd166", opt: "#c9b27a", exit: "#9db35c", key: "#6cc3e0" };
+const PIN_COL: Record<MapPin["kind"], string> = { main: "#ffd166", opt: "#c9b27a", exit: "#9db35c", key: "#6cc3e0", lead: "#d79bf0" };
 
 // Label boxes in tile units: kept inside the map and off each other, so no name clips or lands on another (U3-6).
 export function placeLabels(items: { x: number; y: number; text: string }[], fs: number, w: number, h: number): { x: number; y: number }[] {
@@ -207,10 +208,9 @@ function marksSvg(m: MapMarks, fs: number, w: number, h: number): string {
   if (m.you) {
     const { x, y } = m.you;
     const a = ((m.you.rot ?? 0) * Math.PI) / 180;
-    const hx = x + Math.cos(a) * r * 2.2, hy = y + Math.sin(a) * r * 2.2;
-    s += `<g class="you"><circle cx="${x}" cy="${y}" r="${r * 2.4}" fill="none" stroke="#6fcf7a" stroke-width="${r * 0.3}" opacity=".6"/>` +
-      `<line x1="${x}" y1="${y}" x2="${hx}" y2="${hy}" stroke="#6fcf7a" stroke-width="${r * 0.45}" stroke-linecap="round"/>` +
-      `<circle cx="${x}" cy="${y}" r="${r * 1.1}" fill="#6fcf7a" stroke="#0b0e14" stroke-width="${r * 0.3}"/>` +
+    // A plain heading arrow: the old ring with a line read as a media play button (art critic round 3 A3-14).
+    const pt = (d: number, ang: number) => `${(x + Math.cos(a + ang) * d).toFixed(2)} ${(y + Math.sin(a + ang) * d).toFixed(2)}`;
+    s += `<g class="you"><path d="M${pt(r * 2.2, 0)}L${pt(r * 1.6, 2.5)}L${pt(r * 0.6, Math.PI)}L${pt(r * 1.6, -2.5)}Z" fill="#6fcf7a" stroke="#0b0e14" stroke-width="${r * 0.3}" stroke-linejoin="round"/>` +
       `<text x="${x}" y="${y - r * 3}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="#6fcf7a" stroke="#0b0e14" stroke-width="${fs * 0.22}" paint-order="stroke" font-family="Inter, Segoe UI, DejaVu Sans, sans-serif">${esc(m.youLabel ?? "YOU")}</text></g>`;
   }
   return s;

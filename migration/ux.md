@@ -1,20 +1,21 @@
 # UX: screens, flows, HUD, prompts, settings, accessibility, bindings
 
-Source: `packs/ui/UI.md`, `packs/ui/PROMPTS.md`, `packs/ui/data/` (verbs.json, hud.json, strings.en.json), `game/packages/shell/src/` (screens, save.ts), `game/packages/input/src/bindings.ts`, `team/qa/ACCESSIBILITY.md`. Rulings: DESIGN.md 2026-12-17 (UX round 2, integration round 2, information model).
+Source: `packs/ui/UI.md`, `packs/ui/PROMPTS.md`, `packs/ui/data/` (verbs.json, hud.json, strings.en.json), `game/packages/shell/src/` (screens, save.ts), `game/packages/input/src/bindings.ts`, `team/qa/ACCESSIBILITY.md`. Rulings: DESIGN.md 2026-12-17 (UX rounds 2 and 3, integration rounds 2 and 3, information model, art round 3 for Tab and photo mode).
 
 ## Screens
 
 | Screen | What it does |
 |---|---|
+| Cold open (round 3) | The first launch skips the menu and goes straight into the prologue dossier; the title menu appears after the prologue (save field introSeen) |
 | Title | Continue, New contract, Levels, Settings, Credits; map backdrop |
 | Setup (one time) | On the first New contract: pick difficulty and Show all guards |
 | Levels | Chapters with 3 levels each, stars, lock state; prologue first |
 | Briefing | Paused pre-mission screen over the dimmed map: dossier card (ref, client, summary, dossier lines, fee and bonuses), Lantern's lines, objectives, a map still with the exits counted on "Count the exits". Space begins. |
 | HUD | In play (below) |
-| Pause | Tabs: Map (briefing map with a you-are-here mark, pins, exits), Briefing, Controls, Intel; resume, restart, settings, quit. Muffles the mix. |
+| Pause | Tabs: Map (briefing map with a you-are-here heading arrow, pins, exits; the only map panel since round 3), Briefing, Controls (the full keys list), Tips, Intel; resume, restart, settings, quit. Muffles the mix. |
 | Document | Reader for story documents (paper style, clue row marked, Tally's aside); pauses. Minor pickups show a self-closing side card instead. |
-| Caught | Who caught you and how ("Kestle saw you in the lit open plan (0.9 s)"), one tip; Rewind 10 s (Backspace) or Restart (Enter) |
-| Debrief | Lantern's debrief lines, the receipt with the carbon the player turns over, the play-style line, stars as yes/no rows, score rows, time vs par, next contract |
+| Caught | First replays the catch (frames recorded as drawn, round 3), then who caught you and how ("Kestle saw you in the lit open plan (0.9 s)"; after a chase over 2 s: "He never lost sight of you."), one tip; Rewind "Back to the last quiet moment (N s ago, M left)" (Backspace) or Restart (Enter) |
+| Debrief | Lantern's debrief lines, the receipt with the carbon the player turns over (pencil column of earlier amounts, the uncounted line, an "assisted" stamp if any assist was on), the play-style line, stars as yes/no rows, "Noticed N" and a "Never noticed" chip, score rows, time vs par (par shown only once the level was cleared before), next contract |
 | Settings | Game, Audio, Controls, Accessibility, Display, Save data |
 | Credits | Static |
 | Planned | Loadout (gadget slots), map editor (parked) |
@@ -32,13 +33,19 @@ Flow: Title, Setup (first time), Briefing, play, then Caught (rewind or restart)
 | Prompt card | next to the faced target | name in class colour, state word, keycap glyph, verb, HOLD tag or time, a hold ring filling over the verb's time; greyed rows with a lock and reason; corner brackets on the target |
 | Captions | top centre | sound captions with direction (on by default); bark subtitles (off) |
 | Toasts | top right | pickups, objective done |
-| Keys strip | bottom right | full for 30 s, then shrinks to "F1 controls" |
-| First-time tips | near the action | one line per action the first time (peek, sneak, crouch, takedown, throw, hide), stored once per save |
+| Keys | bottom right | round 3: no always-on keys list; 4 basics at the start, the rest via tips and the pause Controls tab |
+| First-time tips | near the action, dodging the player's screen position | one line per action the first time (peek, sneak, crouch, takedown, throw, hide), stored once per save; shown only when calm (nobody above curious, no alarm, no overlay, Tab not held, the player moved in the last 2 s); a Tips page in pause |
 | Speech bubbles | over the speaker | thoughts dashed italic, speech solid |
 | Off-screen meters | screen edge | fullest 4 observers |
-| Timer, alarm tier | HUD | |
+| Alarm strip (round 3) | HUD, always visible | tier word, countdown with a draining bar, and the next thing to do ("Marrow is after you: break his line of sight", "Doors locked, exits watched", "N guards searching") |
+| LAST SEEN mark | in world | where a guard who lost track thinks you are (`suspect`); not on hard |
+| Lantern strip | own strip | prologue radio cards (tips as story) |
+| Toast "Not yet: <objective>" | top right | an exit used too early (`objective_blocked`) |
+| Room chip | | 1.5 s on entering a room, queued under a shown caption |
 
-Style: paper-and-ink panels (the briefing's dossier look); high contrast mode uses solid black panels. HUD safe area: the camera can pull map edges past HUD bands.
+Style: paper-and-ink panels (the briefing's dossier look); high contrast mode uses solid black panels. HUD safe area: the camera can pull map edges past HUD bands. At most 4 text items on screen at once, in priority order (round 3). The prompt card sits on the far side of the target from the player; identical bubbles within 1 m merge.
+
+Tab (round 3): a full-screen zoomed-out level with in-world labels and pins and nothing over it; every DOM panel and the canvas cards hide. Photo mode (F2): freezes the run, hides HUD and arcs, WASD pans, the wheel zooms.
 
 ## Prompts and verbs
 
@@ -58,8 +65,9 @@ Primary verb on interact (E, pad bottom), secondary on R (pad right/left), kill 
 | Gadget / throw | F (or G) | top face |
 | Kill (hold), secondary verb, peek | R | left face |
 | Map / overview | Tab | select (left menu) |
+| Photo mode | F2 | |
 | Pause | Esc or P | start (right menu) |
-| Rewind (caught card) | Backspace | left bumper |
+| Rewind (caught card) | Backspace | right face (UX round 3) |
 | Restart | Enter | left trigger |
 | Cancel | Q | right face |
 | Controls help | F1 | |
@@ -71,8 +79,8 @@ Keys bind by physical position (works on AZERTY and Dvorak). One input maps to o
 
 | Tab | Options |
 |---|---|
-| Game | difficulty (Easy, Normal, Hard with one-line explanations) |
-| Audio | master, music, sfx volumes; mute all; headphones (3D sound) |
+| Game | difficulty (Easy, Normal, Hard with one-line explanations); Assist group: detection speed 50-150%, game speed 70-100%, rewinds keep stars (each stamps the receipt "assisted") |
+| Audio | master, music, sfx volumes; mute all; headphones (3D sound); approach cue (off by default) |
 | Controls | rebind keys and pad |
 | Accessibility | text size (normal, large, larger); sound captions; bark subtitles; high-contrast HUD; detection colours (standard, colour-blind safe); show all guards; reduced motion (no sweeps, pulses or shake); crouch, run, sneak each hold or toggle |
 | Display | fullscreen; UI scale 85-130% |
@@ -90,6 +98,10 @@ Text at least 14 px; HUD text contrast at least 4.5:1; state never by colour alo
 | Prompt card beside the object | World-space prompt anchored to the object (third person) or near the crosshair (first person). |
 | Corner brackets on the target | Outline highlight on the faced object. |
 | Briefing map still with counted exits | Same 2D map still (keep), or a 3D flyover of the building with exits marked. |
+| Alarm strip with countdown and next action | Same HUD element in either view. |
+| Caught replay of drawn frames | A short replay camera of the last seconds (record transforms). |
+| Tab as a full-screen zoomed-out level | Map screen; the in-world labels become map labels. |
+| Photo mode | Free camera with HUD hidden; standard in 3D games. |
 | Speech bubbles over heads | Third person: keep. First person: subtitles with speaker name and direction. |
 | Walk to cursor | Third person only, optional. |
 | Off-screen meters at the edge | Around the crosshair (first person) or screen edge (third person). |

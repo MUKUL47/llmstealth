@@ -1,6 +1,6 @@
 {
  "id": "ch1-server-vault",
- "description": "Chatter for the server hall, records wing and vault in chapter 1.",
+ "description": "Chatter for the server hall, records wing and vault in chapter 1. Exchanges with a cue play only when the host cues them (a clock step's exchange id, or the roll-call answers), never on a chance meeting.",
  "lang": "en",
  "lines": [
   {
@@ -266,36 +266,26 @@
     ]
    },
    "weight": 1
+  },
+  {
+   "id": "calm-09",
+   "text": "Every three minutes, the radio. You learn to nap between.",
+   "when": {
+    "state": [
+     "calm"
+    ],
+    "location": [
+     "vault",
+     "records"
+    ]
+   },
+   "weight": 1
   }
  ],
  "exchanges": [
   {
-   "id": "roll-call",
-   "between": [
-    "g-sable",
-    "g-lowell"
-   ],
-   "lines": [
-    {
-     "by": "g-sable",
-     "text": "Lowell. Roll call."
-    },
-    {
-     "by": "g-lowell",
-     "text": "Here. Desk. Lights on. Please keep them on."
-    },
-    {
-     "by": "g-sable",
-     "text": "Teague?"
-    },
-    {
-     "by": "g-lowell",
-     "text": "Vending machine two. It ate his coin again."
-    }
-   ]
-  },
-  {
    "id": "handover",
+   "cue": "handover",
    "between": [
     "g-teague",
     "g-sable"
@@ -303,19 +293,217 @@
    "lines": [
     {
      "by": "g-teague",
-     "text": "Shift change at five to. Do I walk the stacks?"
+     "text": "Five to four. Shift change. Machine two still has my coin."
     },
     {
      "by": "g-sable",
-     "text": "You walk the stacks. Lowell stays by the vault."
+     "text": "Leave the coin. You sweep the stacks now. No stops."
     },
     {
      "by": "g-teague",
-     "text": "And the dock?"
+     "text": "And Lowell?"
     },
     {
      "by": "g-sable",
-     "text": "Nobody watches the dock. The van keeps its own time."
+     "text": "Lowell sits by the vault. Nobody watches the dock."
+    }
+   ]
+  },
+  {
+   "id": "roll-call-lowell",
+   "cue": "roll-call",
+   "between": [
+    "g-sable",
+    "g-lowell"
+   ],
+   "lines": [
+    {
+     "by": "g-sable",
+     "text": "Count. Lowell?"
+    },
+    {
+     "by": "g-lowell",
+     "text": "Here. Lights on. Please keep them on."
+    },
+    {
+     "by": "g-sable",
+     "text": "Noted. Three minutes. Stay in the light."
+    }
+   ]
+  },
+  {
+   "id": "roll-call-teague",
+   "cue": "roll-call",
+   "between": [
+    "g-sable",
+    "g-teague"
+   ],
+   "lines": [
+    {
+     "by": "g-sable",
+     "text": "Count. Teague?"
+    },
+    {
+     "by": "g-teague",
+     "text": "Here. Mouth full, but here."
+    },
+    {
+     "by": "g-sable",
+     "text": "Noted. Swallow before the next one."
+    }
+   ]
+  },
+  {
+   "id": "roll-call-sable",
+   "cue": "roll-call",
+   "between": [
+    "g-sable",
+    "g-lowell"
+   ],
+   "lines": [
+    {
+     "by": "g-lowell",
+     "text": "Control's calling you, Sable."
+    },
+    {
+     "by": "g-sable",
+     "text": "Sable, here. Count is even. Write it down."
+    },
+    {
+     "by": "g-lowell",
+     "text": "I don't have a pen. I'll remember it."
+    }
+   ]
+  },
+  {
+   "id": "missed-teague",
+   "cue": "missed-teague",
+   "between": [
+    "g-sable",
+    "g-lowell"
+   ],
+   "lines": [
+    {
+     "by": "g-sable",
+     "text": "Count. Teague? Teague."
+    },
+    {
+     "by": "g-lowell",
+     "text": "Nothing. Is nothing bad? Nothing sounds bad."
+    },
+    {
+     "by": "g-sable",
+     "text": "Nothing isn't on my sheet. Drop the dock shutter."
+    }
+   ]
+  },
+  {
+   "id": "missed-lowell",
+   "cue": "missed-lowell",
+   "between": [
+    "g-sable",
+    "g-teague"
+   ],
+   "lines": [
+    {
+     "by": "g-sable",
+     "text": "Count. Lowell? Lowell, answer."
+    },
+    {
+     "by": "g-teague",
+     "text": "He'll be by the vault. Sulking at the dial."
+    },
+    {
+     "by": "g-sable",
+     "text": "Then he answers. Go and look. Shutter down."
+    }
+   ]
+  },
+  {
+   "id": "missed-sable",
+   "cue": "missed-sable",
+   "between": [
+    "g-teague",
+    "g-lowell"
+   ],
+   "lines": [
+    {
+     "by": "g-teague",
+     "text": "Sable? Count's late. Sable's never late."
+    },
+    {
+     "by": "g-lowell",
+     "text": "He's never anything. That's the point of him."
+    },
+    {
+     "by": "g-teague",
+     "text": "Right. Somebody tell control. Dock shut."
+    }
+   ]
+  },
+  {
+   "id": "vault-watch",
+   "cue": "vault-watch",
+   "between": [
+    "g-sable",
+    "g-lowell"
+   ],
+   "lines": [
+    {
+     "by": "g-sable",
+     "text": "Thirty seconds. Hands off the dial, Lowell."
+    },
+    {
+     "by": "g-lowell",
+     "text": "I wasn't touching it. I was looking at it."
+    },
+    {
+     "by": "g-sable",
+     "text": "Look at your watch instead. Four. Write it down."
+    }
+   ]
+  },
+  {
+   "id": "lowell-desk",
+   "cue": "lowell-desk",
+   "between": [
+    "g-sable",
+    "g-lowell"
+   ],
+   "lines": [
+    {
+     "by": "g-sable",
+     "text": "Lowell, desk. I sign for this alone."
+    },
+    {
+     "by": "g-lowell",
+     "text": "The desk has a lamp. Going."
+    },
+    {
+     "by": "g-sable",
+     "text": "Next count, you answer from the desk."
+    }
+   ]
+  },
+  {
+   "id": "driver-cab",
+   "cue": "driver-cab",
+   "between": [
+    "civ-osgood",
+    "g-sable"
+   ],
+   "lines": [
+    {
+     "by": "civ-osgood",
+     "text": "Dock to desk. Five past. I'm in the cab."
+    },
+    {
+     "by": "g-sable",
+     "text": "Noted. Ten past, you go. Not a minute after."
+    },
+    {
+     "by": "civ-osgood",
+     "text": "Ten past, I go. Full or empty."
     }
    ]
   },

@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "vehicle.van",
+  "label": "Van",
+  "category": "prop",
+  "extends": "furniture.base",
+  "components": {
+    "furniture": {
+      "height": 2.2,
+      "tags": [
+        "vehicle"
+      ]
+    },
+    "solid": {
+      "blocks": "both",
+      "shape": "tiles",
+      "w": 4,
+      "h": 3
+    },
+    "interactable": {
+      "range": 384,
+      "actions": [
+        "hide"
+      ]
+    },
+    "container": {
+      "capacity": 1
+    }
+  },
+  "editor": {
+    "palette": {
+      "group": "Props",
+      "order": 60,
+      "icon": "vehicle.van"
+    },
+    "footprint": {
+      "w": 4,
+      "h": 3
+    },
+    "rotatable": true,
+    "snap": "tile",
+    "placeable": true,
+    "params": [
+      {
+        "key": "solid.active",
+        "label": "Blocks movement",
+        "type": "bool",
+        "default": true
+      },
+      {
+        "key": "container.hidesBody",
+        "label": "Hides a body",
+        "type": "bool",
+        "default": false
+      }
+    ]
+  }
+}

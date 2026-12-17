@@ -30,11 +30,11 @@ Stylised low-poly (cheapest; CC0 kits exist; closest to the flat plan's clarity)
 
 ## 5. Scope for a first 3D release?
 
-All 16 missions need about 21 environment kits and 65 character assets (asset-inventory.md). A first 3D slice could be the prologue plus chapter 1 (one office building, 6 kits, 12 characters) or chapters 1-2 (one building, about 7 kits, about 27 characters). Chapters 3-5 add crowds, outdoor weather and towers.
+All 17 missions need about 22 environment kits and 72 character assets (asset-inventory.md). A first 3D slice could be the prologue plus chapter 1 (one office building, 6 kits, 12 characters) or chapters 1-2 (one building, about 7 kits, about 27 characters). Chapters 3-5 add crowds, outdoor weather and towers.
 
 ## 6. World scale and speeds
 
-1 tile = 1 m makes walk 2.4 m/s (brisk) and rooms small for 3D cameras. Scale the world (1.2-1.3 m per tile) or slow all speeds by one factor, keeping ratios. Third-person cameras also need wider corridors than the 2 m standard.
+1 tile = 1 m makes walk 2.8 m/s (brisk) and rooms small for 3D cameras. Scale the world (1.2-1.3 m per tile) or slow all speeds by one factor, keeping ratios. Third-person cameras also need wider corridors than the 2 m standard.
 
 ## 7. How much information does the player get?
 
@@ -58,7 +58,7 @@ Analog, camera-relative movement and free aim need the sim to take a heading and
 
 ## 12. Audio realism
 
-Keep the 96 synthesised sounds (free, consistent with 2D) or record foley (realistic, budget a sound designer). Wordless murmurs stay or real voice acting enters the budget.
+Keep the 101 synthesised sounds (free, consistent with 2D) or record foley (realistic, budget a sound designer). Wordless murmurs stay or real voice acting enters the budget.
 
 ## 13. The LLM director in 3D
 
@@ -68,6 +68,10 @@ Unchanged in design; the open point is performance: a local model running beside
 
 Browser (free, wide reach, limits on asset size and GPU), desktop store (paid, larger assets), console (gamepad-first, certification). Affects texture budgets and the engine choice.
 
-## 15. Legal
+## 15. Hidden-guard tracks and the guard torch (new after art round 3)
+
+The 2D game now shows unseen guards through footprints, an aging last-seen ghost and torchlight under doors. In 3D the torchlight is physical, but footprints through walls are not. Options: drop the footprints (sound and the map carry it), keep them as an "instinct"-style assist, or keep them only on the hard-off list like noise rings. Related: does the guard's torch light the player (part of the gameplay light grid, a moving lamp) or stay cosmetic? Cosmetic is fairer and cheaper; gameplay is more readable in 3D.
+
+## 16. Legal
 
 Before selling: check guard memory against the "Nemesis system" patent; keep every asset CC0 or original; no look-alikes of named stealth games.

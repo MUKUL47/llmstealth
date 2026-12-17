@@ -1,6 +1,6 @@
 # Audio
 
-Source: `content/audio/SOUND.md`, `content/audio/sounds.json` (96 sounds, 7 ambience beds, 4 music tracks, 62 event rules), `packs/audio/SOUNDS.md`, `packs/audio/manifest.json`, `game/packages/audio/src/`. Owner: sound is a core pillar; every new mechanic ships with its sound and a visual cue (2026-12-17). Voices stay wordless murmurs (2026-12-17).
+Source: `content/audio/SOUND.md`, `content/audio/sounds.json` (101 sounds, 11 ambience beds, 4 music tracks, 62 event rules), `packs/audio/SOUNDS.md`, `packs/audio/manifest.json`, `game/packages/audio/src/`. Owner: sound is a core pillar; every new mechanic ships with its sound and a visual cue (2026-12-17). Voices stay wordless murmurs (2026-12-17). Round 3 audio rulings (DESIGN.md "Round 3 audio", "Audio round 3"; the owner judges by ear later).
 
 ## How it works
 
@@ -20,10 +20,11 @@ Everything is synthesised (oscillators, noise, filters, envelopes, delays); no s
 | Bodies and combat | takedown.subdue (1.5 s struggle, slump), takedown.kill, body.lift, body.drop, body.stow, npc.groan (wake), shot.fire, shot.hit | combat events |
 | Terminal and paper | terminal.read, paper.open | read |
 | Exit | exit.release (push bar, door swing, stair air, 3 s echo), exit.denied | exit events |
-| Radio | radio.call, radio.checkin (handset band), radio.unanswered | radio_call, radio_check, guard_missing |
+| Radio | radio.call, radio.call.control, radio.checkin (.b, .c), radio.unanswered, radio.report.missing | radio_call, radio_check (call and answer: control calls, the guard answers 1.15 s later in his own voice; with missed, his radio calls twice at the body, unanswered), guard_missing |
 | Alarm | alarm.up, alarm.down, alarm.siren, lockdown.slam, lockdown.release | alarm_level, lockdown |
 | Camera | camera.beep | camera_call |
-| Stingers | sting.curious, sting.suspicious, sting.alerting, sting.spotted, sting.caught, sting.lost, sting.witness, sting.body, sting.relief | detection stages, lost_sight, witness, body_found, near_miss |
+| Stingers | sting.curious, sting.suspicious, sting.alerting, sting.spotted, sting.caught, sting.lost, sting.witness, sting.body, sting.relief | detection stages (a ladder: each step up cuts the lower one; `spotted` is one signature cue, never gated), lost_sight (a neutral tick), witness, body_found; relief only when every guard is calm again |
+| Cues | cue.approach (optional: two soft rising notes as an unseen guard closes in; off by default) | |
 | Heartbeat | heart.beat (70 to 120 bpm as a guard closes from 2 m to 0.5 m) | player hidden, guard within 2 m |
 | Mission | mission.start, objective.done, mission.won, mission.failed, drone.caught | mission events, caught |
 | Idle NPC | idle.sniff, idle.cough, idle.keys, idle.radio (guards); idle.chair, idle.keyboard, idle.mug (civilians) | standing NPC every 5-12 s, 10 dB under a step |
@@ -37,7 +38,7 @@ Murmur voice: buzz plus breath through two vowel formants, one syllable per word
 |---|---|
 | bark.calm | idle chatter line |
 | bark.curious, bark.investigate, bark.search, bark.chase, bark.standdown (sigh) | guard state changes |
-| bark.startle ("huh!") | calm guard jumps to alerting or spotted (with the stinger) |
+| bark.startle ("huh!") | guard who was unaware or curious within 1.5 s jumps to alerting or spotted (with the stinger) |
 | bark.losttrack | lost_track |
 | bark.grunt | hide_seen, cabinet yank |
 | bark.door | door noticed |
@@ -45,7 +46,7 @@ Murmur voice: buzz plus breath through two vowel formants, one syllable per word
 | bark.alarm | alarm raised |
 | bark.flee | civilian flees |
 
-No guard barks twice within 1 s. Alarm tiers raise pitch and rate (alert +1.5 semitones x1.15; lockdown +3 x1.3). Named characters have their own voice (Marrow -6, Kestle -5, Teague -6, Pike +5, Lowell +4, Merrin +6, Noor +7, Mags +6, Bell +4, Quill +8), at least 4 semitones apart within a level; generic NPCs use 5 profiles.
+No guard barks twice within 1 s. Barks have priorities (caught 4, reactions 3, check-in and state 2, chatter 1): a higher bark cuts a lower one. Thought barks (curious, investigate, stand-down) are closed-mouth hums, not fitted to words. The cabinet lightly muffles guard voices (voice bus lowpass 1.8 kHz while hidden). Alarm tiers raise pitch and rate (alert +1.5 semitones x1.15; lockdown +3 x1.3). Named characters have their own voice (Marrow -6, Kestle -5, Teague -6, Pike +5, Lowell +4, Merrin +6, Noor +7, Mags +6, Bell +4, Quill +8), at least 4 semitones apart within a level; generic NPCs use 5 profiles.
 
 ## Ambience
 
@@ -56,6 +57,7 @@ No guard barks twice within 1 s. Alarm tiers raise pitch and rate (alert +1.5 se
 | amb.server | server zones, a semitone above the office tube (rooms tell apart by ear) |
 | amb.stair | stairwell draught and shaft resonances |
 | amb.headphones | follows Noor |
+| amb.lounge, amb.restroom, amb.lobby, amb.storage (round 3) | per zone kind: fridge cycle, cistern hiss, bright tall air, transformer whine; zone ambience panned to its emitter |
 
 Rooms have generated reverb by zone kind (office 0.25 s to stairwell 1.8 s).
 
@@ -68,25 +70,32 @@ Rooms have generated reverb by zone kind (office 0.25 s to stairwell 1.8 s).
 | chapter1.dead-hours | C phrygian, hollow FM lead | c1-l2 |
 | menu.night | | menus |
 
-Tension-layered: night pad (always), glass bell (calm only), turn drone (curious 0.2), clock tick (suspicious 0.42), heartbeat pulse (alerting 0.66), bass and hit (spotted 0.9). Tension rises 0.7/s, falls 0.06/s. Below tension 0.15 the music plays 3-5 bar phrases with 20-40 s silences.
+Tension-layered: night pad (always), glass bell (calm only), turn drone (curious 0.2), a per-level motif grown from the level's room tone (0.25-0.4; round 3: the prologue's flickering tube, Open Plan's printer shuttle, Dead Hours' server fans), heartbeat pulse with a mid tick (alerting 0.66), bass and hit with a per-level timbre (spotted 0.9). From tension 0.3 to 0.66 the music rises up to +6 dB and the ambience dips up to -6 dB. Tension rises 0.7/s, falls 0.06/s. Below tension 0.15 the music plays 3-5 bar phrases with 20-40 s silences.
 
 ## Mix
 
-Buses (dB): ambience -14, music -16, foley -6, sfx -6, stinger -10, ui -10, voice -1, player's own steps (self) -12; soft master compressor.
+Buses (dB): ambience -14, music -16, foley -6, sfx -6, stinger -10, ui -10, voice -1, player's own steps (self) -12; master +12 dB makeup into a limiter (-3 dB threshold, ratio 20), about 12 dB louder overall since round 3.
 
-Stinger rules: only the highest stage plays; at least 1.5 s between stingers; same stage not within 6 s; under 0.7 s; tonal energy 500 Hz to 2.6 kHz; duck music only (-5 dB); panned to the observer. Caught: music fades 1.5 s, ambience -10 dB, caught drone in. A guard step within 6 m dips ambience 3 dB. Pause muffles the mix (600 Hz, -8 dB). Hidden in a container: lowpass 900 Hz.
+Small-speaker rule (round 3, tested): every recipe keeps at least 30% of its energy above 250 Hz, so heart, relief, takedowns, body drops, doors and steps carry on laptop speakers.
+
+Listen stance (round 3): hold still 1 s and the ambience dips 6 dB, the music 3 dB, and guard steps, idles and barks rise 6 dB. Audio only, no x-ray; not while hidden or caught.
+
+Stinger rules: only the highest stage plays; each step up cuts the lower one; the 1.5 s gap only holds back a repeat or a step down; same stage not within 6 s; `spotted` never gated; under 0.7 s; tonal energy 400 Hz to 2.6 kHz; duck music only (-5 dB); panned to the observer. Caught: music fades 1.5 s, ambience -10 dB, caught drone in. A guard step within 6 m dips ambience 3 dB. Pause muffles the mix (600 Hz, -8 dB). Hidden in a container: lowpass 900 Hz.
 
 ## Spatial and occlusion
 
 - Reference distance 1.5 m, inverse rolloff, silent past 14 m, full pan at 8 m off-centre. Guard steps heard out to 9 m.
-- Occlusion from the sim's own hearing damping: open door no filter; closed door lowpass 1.5 kHz; wall 800 Hz; two walls 350 Hz; -6 dB per wall's worth.
-- Below the player on screen: -3 dB shelf above 4 kHz. Headphones setting: HRTF panning.
+- Occlusion from the sim's own hearing damping: open door no filter; closed door lowpass 2 kHz; wall 1.2 kHz; two walls 500 Hz; -6 dB per wall's worth. A walled guard step keeps a 200-600 Hz thud and dips the bed 6 dB within 6 m. Room reverb is sent after distance, wall filter and pan, so a far or walled sound's reverb is as far and muffled.
+- Sound captions only for sounds that reach the player at gain 0.05 or more.
+- Below the player on screen: up to -6 dB above 2.5 kHz. Headphones setting: HRTF panning.
 - Sound captions for non-speech sounds with a direction, on by default; bark subtitles off by default.
 
 ## 3D translation
 
 - The 2D game already does positional audio with occlusion from gameplay data; it maps directly to 3D (HRTF and real elevation become the default, not a setting).
 - "Below on screen = muffled highs" is a 2D hack; drop it in 3D.
-- Synthesised sounds may feel thin against detailed 3D visuals; budget for a sample pass (foley library) or a sound designer to rebuild the 96 recipes (see asset-inventory.md).
+- Synthesised sounds may feel thin against detailed 3D visuals; budget for a sample pass (foley library) or a sound designer to rebuild the 101 recipes (see asset-inventory.md).
+- The listen stance, call-and-answer radio and per-level motifs carry over unchanged; the approach cue matters more in first person.
+- Deferred in 2D and natural in 3D: sound round corners through open doors (portal propagation), per-guard boot kits, per-door voices, HRTF on loops.
 - Stingers panned to the observer become 3D-positioned stingers, which first person needs badly (eyes behind you).
 - Reverb by zone kind becomes reverb zones or acoustic probes.

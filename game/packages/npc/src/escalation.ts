@@ -199,9 +199,12 @@ const ROLL_DONE = 1 << 30;
 export function radioChecks(c: Ctx, guards: readonly EntityId[]): void {
   const { world } = c;
   const ci = c.spec.checkIn;
-  if (ci.everyTicks <= 0 || guards.length === 0) return;
+  if (guards.length === 0) return;
+  // A facility clock that runs roll calls owns their timing (startRollCall); only its calls are scheduled then.
+  const auto = ci.everyTicks > 0 && !c.env.clockRollCalls;
   const brains = guards.map((g) => world.get(g, Brain)!);
   if (brains.every((b) => b.checkAt === 0 || b.checkAt === ROLL_DONE)) {
+    if (!auto) return;
     const base = c.tick + interval(c);
     brains.forEach((b, i) => (b.checkAt = base + i * ESCALATION_SPEC.rollCallStaggerTicks));
     return;
@@ -314,4 +317,15 @@ function slamDoor(c: Ctx, guards: readonly EntityId[], p: { door: EntityId; acto
 export function isPostGuard(c: Ctx, g: EntityId): boolean {
   const id = c.world.get(g, Routine)?.route;
   return (id ? (c.env.routes.get(id)?.leash ?? 0) : 0) > 0;
+}
+
+// The facility clock's roll call: control calls every guard now, rollCallStaggerTicks apart in the brain system's
+// guard order. A guard still inside a missed call's grace keeps it.
+export function startRollCall(world: World, tick: number): void {
+  let i = 0;
+  for (const g of world.query(Role, Transform)) {
+    const b = world.get(g, Brain);
+    if (!b || b.missed) continue;
+    b.checkAt = tick + i++ * ESCALATION_SPEC.rollCallStaggerTicks;
+  }
 }

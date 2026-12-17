@@ -1,7 +1,8 @@
-import { tileToUnits, type EntityId, type EventBus, type Scheduler, type World } from "@llmstealth/core";
-import { Interactable, Light, Lockable, Transform } from "@llmstealth/gameplay-base";
-import { Circuit, Fuse } from "@llmstealth/world-rules";
-import { Brain, npcOrderPort } from "@llmstealth/npc";
+import { applyDiff, tileToUnits, type EntityId, type EventBus, type Scheduler, type World } from "@llmstealth/core";
+import { Interactable, Light, Lockable, Routine, Transform } from "@llmstealth/gameplay-base";
+import { Circuit, Fuse, wireClock, type ClockFx, type ClockRun, type ClockRunStep } from "@llmstealth/world-rules";
+import { Brain, expectState, npcOrderPort, setClockRollCalls, startRollCall, swapRoute } from "@llmstealth/npc";
+import { validateClock, type AssetRegistry, type ClockConsequence, type ClockDef } from "@llmstealth/schema";
 import { UseHold } from "@llmstealth/actions";
 
 // One playable level from its data files. Browser-safe: callers hand in parsed JSON (Node reads it with loadLevel,
@@ -32,6 +33,18 @@ export interface FuseBoxDef {
   checkFirst: string;
   // The guard whose job the fix is (fuse.fixer); empty: the nearest guard who hears it.
   fixer: string;
+  // Clock route set -> fixer: when a clock step swaps every guard to that set, the job passes to this guard (c1-l3:
+  // Lowell fixes the stacks breaker before the 03:55 shift change, Teague after).
+  fixerBySet: Record<string, string>;
+}
+
+// A guard who will not sit in the dark (c1-l3 Lowell): while he is on `route` and `light` is off he walks `to`
+// instead, and goes back once the light is on again.
+export interface DarkRetreat {
+  guard: string;
+  light: string;
+  route: string;
+  to: string;
 }
 
 // A guard who props a stuck door open when he leaves his post for a fix (prologue: Kestle and the side door): once he
@@ -68,8 +81,11 @@ export interface LevelDef {
   fuseBoxes: FuseBoxDef[];
   onObjective: ObjectiveHook[];
   props: DoorProp[];
+  darkRetreat?: DarkRetreat[];
   // Targets whose use is a hold (actions use_hold), e.g. a key objective you unlatch.
   holds?: Array<{ entity: string; ticks: number }>;
+  // The facility clock (E1), from the sidecar's `clock` block.
+  clock?: ClockDef;
 }
 
 export type LevelResult = { ok: true; level: LevelDef } | { ok: false; errors: string[] };
@@ -82,6 +98,10 @@ const fill = (text: string, params: unknown) =>
   text.replace(/\{(\w+)\}/g, (m, k: string) => (isObj(params) && params[k] !== undefined ? String(params[k]) : m));
 
 export function mergeLevel(src: LevelSources): LevelResult {
+  if (isObj(src.design) && src.design.clock !== undefined) {
+    const c = validateClock(src.design.clock);
+    if (!c.ok) return { ok: false, errors: c.errors.map((e) => `level ${src.id}: ${e}`) };
+  }
   if (isObj(src.mission)) {
     const m = src.mission;
     return {
@@ -143,8 +163,10 @@ export function mergeLevel(src: LevelSources): LevelResult {
   };
 }
 
-function wiringOf(design: Obj): Pick<LevelDef, "circuits" | "fuseBoxes" | "onObjective" | "props" | "holds"> {
+function wiringOf(design: Obj): Pick<LevelDef, "circuits" | "fuseBoxes" | "onObjective" | "props" | "holds" | "clock" | "darkRetreat"> {
+  const clock = design.clock === undefined ? undefined : validateClock(design.clock);
   return {
+    ...(clock?.ok ? { clock: clock.clock } : {}),
     holds: (Array.isArray(design.holds) ? design.holds : []).filter(isObj).map((h) => ({ entity: str(h.entity), ticks: Number(h.ticks ?? 30) })),
     circuits: (Array.isArray(design.circuits) ? design.circuits : []).filter(isObj).map((c) => ({ id: str(c.id), members: strs(c.members) })),
     fuseBoxes: (Array.isArray(design.fuseBoxes) ? design.fuseBoxes : [])
@@ -157,7 +179,9 @@ function wiringOf(design: Obj): Pick<LevelDef, "circuits" | "fuseBoxes" | "onObj
         autoRestoreTicks: Number.isInteger(f.autoRestoreTicks) && (f.autoRestoreTicks as number) > 0 ? (f.autoRestoreTicks as number) : 0,
         checkFirst: str(f.checkFirst),
         fixer: str(f.fixer),
+        fixerBySet: isObj(f.fixerBySet) ? Object.fromEntries(Object.entries(f.fixerBySet).filter((e): e is [string, string] => typeof e[1] === "string")) : {},
       })),
+    darkRetreat: (Array.isArray(design.darkRetreat) ? design.darkRetreat : []).filter(isObj).map((d) => ({ guard: str(d.guard), light: str(d.light), route: str(d.route), to: str(d.to) })),
     onObjective: parseHooks(design.onObjective),
     props: (Array.isArray(design.props) ? design.props : []).filter(isObj).map((p) => ({ guard: str(p.guard), door: str(p.door), tiles: Number(p.tiles ?? 3) })),
   };
@@ -178,10 +202,11 @@ function parseHooks(raw: unknown): ObjectiveHook[] {
 
 // Adds what the map format cannot carry yet: circuit membership and fuse boxes (a stand-in prop gets the fuse). Call
 // after the session spawned and before the first step. Returns errors for names the map does not have.
-export function wireLevel(session: { world: World; byName(name: string): EntityId | undefined; sched?: Scheduler }, level: LevelDef): string[] {
+export function wireLevel(session: WireSession, level: LevelDef): string[] {
   const w = session.world;
   const errors: string[] = [];
   errors.push(...wireHooks(session, level));
+  errors.push(...wireClockLevel(session, level));
   errors.push(...wireProps(session, level));
   for (const h of level.holds ?? []) {
     const e = session.byName(h.entity);
@@ -216,15 +241,125 @@ export function wireLevel(session: { world: World; byName(name: string): EntityI
     const it = w.get(e, Interactable);
     if (it) it.actions = [...f.interactable];
     else w.add(e, Interactable, { actions: [...f.interactable] });
+    errors.push(...wireFixerSets(session, level, e, f));
   }
+  errors.push(...wireDarkRetreat(session, level));
   return errors;
+}
+
+function wireFixerSets(session: WireSession, level: LevelDef, box: EntityId, f: FuseBoxDef): string[] {
+  const sets = Object.entries(f.fixerBySet ?? {});
+  if (sets.length === 0) return [];
+  const errors: string[] = [];
+  const who = new Map<string, EntityId>();
+  for (const [set, name] of sets) {
+    const g = session.byName(name);
+    if (g === undefined) errors.push(`level ${level.id}: fuse box ${f.standIn} fixerBySet names unknown entity ${name}`);
+    else who.set(set, g);
+  }
+  // Only whole-set swaps hand the job over; a swap of named guards (Lowell to the desk at 04:00:15) does not.
+  const setOfStep = new Map((level.clock?.steps ?? []).filter((st) => st.do === "swap_routes" && st.guards === undefined && st.set !== undefined).map((st) => [st.id, st.set!]));
+  if (!session.sched || errors.length > 0) return errors;
+  const w = session.world;
+  session.sched.bus.on("clock_step", (e) => {
+    const set = setOfStep.get((e.payload as { step?: string }).step ?? "");
+    const g = set === undefined ? undefined : who.get(set);
+    const fuse = g === undefined ? undefined : w.get(box, Fuse);
+    if (fuse) fuse.fixer = g;
+  });
+  return errors;
+}
+
+function wireDarkRetreat(session: WireSession, level: LevelDef): string[] {
+  const list = level.darkRetreat ?? [];
+  if (list.length === 0) return [];
+  const errors: string[] = [];
+  for (const d of list) for (const n of [d.guard, d.light]) if (session.byName(n) === undefined) errors.push(`level ${level.id}: darkRetreat names unknown entity ${n}`);
+  if (!session.sched) return [...errors, `level ${level.id}: darkRetreat needs the session scheduler`];
+  if (errors.length > 0) return errors;
+  const live = list.map((d) => ({ ...d, g: session.byName(d.guard)!, l: session.byName(d.light)!, away: false }));
+  session.sched.addSystem({
+    id: `level.dark.${level.id}`,
+    phase: "react",
+    run: (ctx) => {
+      const w = ctx.world;
+      for (const d of live) {
+        const r = w.isAlive(d.g) ? w.get(d.g, Routine) : undefined;
+        const on = w.isAlive(d.l) ? (w.get(d.l, Light)?.on ?? true) : true;
+        if (!r) continue;
+        if (!d.away && !on && r.route === d.route) d.away = swapRoute(w, d.g, d.to);
+        else if (d.away && (r.route !== d.to || on)) {
+          // A clock swap that moved him elsewhere meanwhile wins; only his own retreat is undone.
+          if (r.route === d.to) swapRoute(w, d.g, d.route);
+          d.away = false;
+        }
+      }
+    },
+  });
+  return [];
 }
 
 const TICK_RATE = 20;
 const HEADINGS: Record<number, { x: number; y: number }> = { 0: { x: 1, y: 0 }, 90: { x: 0, y: 1 }, 180: { x: -1, y: 0 }, 270: { x: 0, y: -1 } };
 
+type WireSession = { world: World; byName(name: string): EntityId | undefined; sched?: Scheduler; registry?: AssetRegistry };
+
+interface QueuedPost {
+  guard: EntityId;
+  x: number;
+  y: number;
+  face: { x: number; y: number };
+  seconds: number;
+  until: number;
+  hurry: boolean;
+}
+
+// Guard posts from onObjective hooks and clock steps share one queue and one system per level.
+const postQueues = new WeakMap<Scheduler, QueuedPost[]>();
+
+function postQueue(sched: Scheduler, levelId: string): QueuedPost[] {
+  const hit = postQueues.get(sched);
+  if (hit) return hit;
+  // Release ticks of posted guards; a tiny system lets them go back to their routes.
+  const releases: Array<{ guard: EntityId; at: number }> = [];
+  // A post waits while its guard finishes what he is doing (closing a door, a glance) and lapses with its hold time.
+  const queued: QueuedPost[] = [];
+  postQueues.set(sched, queued);
+  sched.addSystem({
+    id: `level.hooks.${levelId}`,
+    phase: "react",
+    run: (ctx) => {
+      for (let i = queued.length - 1; i >= 0; i--) {
+        const q = queued[i]!;
+        // A radio call outranks a door check or a look round, not a chase or a lure he is answering.
+        const st = ctx.world.isAlive(q.guard) ? ctx.world.get(q.guard, Brain)?.state : undefined;
+        if (ctx.tick >= q.until) queued.splice(i, 1);
+        else if ((st === "patrol" || st === "return" || st === "search" || st === "curious") && npcOrderPort.assign(ctx.world, q.guard, { kind: "post", x: q.x, y: q.y, face: q.face, hurry: q.hurry }, ctx.tick)) {
+          releases.push({ guard: q.guard, at: ctx.tick + q.seconds * TICK_RATE });
+          queued.splice(i, 1);
+        }
+      }
+      for (let i = releases.length - 1; i >= 0; i--) {
+        if (ctx.tick < releases[i]!.at) continue;
+        npcOrderPort.release(ctx.world, releases[i]!.guard);
+        releases.splice(i, 1);
+      }
+    },
+  });
+  return queued;
+}
+
+function queuePost(world: World, queue: QueuedPost[], guard: EntityId, spot: PostSpot, options: readonly PostSpot[], seconds: number, hurry: boolean, tick: number, stream: string): void {
+  const pick = options.length > 0 ? options[world.rng.stream(stream).int(options.length)]! : spot;
+  const x = tileToUnits(pick.at.x + 0.5);
+  const y = tileToUnits(pick.at.y + 0.5);
+  const d = HEADINGS[pick.face] ?? HEADINGS[0]!;
+  queue.push({ guard, x, y, face: { x: x + d.x * 256, y: y + d.y * 256 }, seconds, until: tick + seconds * TICK_RATE, hurry });
+}
+
 // Hooks listen to missions' objective_done, so they only run where missions.basic is installed (the demo, soaks).
-function wireHooks(session: { world: World; byName(name: string): EntityId | undefined; sched?: Scheduler }, level: LevelDef): string[] {
+// The old onObjective key stays as it is; a clock step `on: {event: "objective_done"}` does the same.
+function wireHooks(session: WireSession, level: LevelDef): string[] {
   const hooks = level.onObjective ?? [];
   if (hooks.length === 0) return [];
   const errors: string[] = [];
@@ -236,10 +371,8 @@ function wireHooks(session: { world: World; byName(name: string): EntityId | und
   if (errors.length > 0) return errors;
   const w = session.world;
   const bus: EventBus = session.sched.bus;
-  // Release ticks of posted guards; a tiny system lets them go back to their routes.
-  const releases: Array<{ guard: EntityId; at: number }> = [];
-  // A post waits while its guard finishes what he is doing (closing a door, a glance) and lapses with its hold time.
-  const queued: Array<{ guard: EntityId; x: number; y: number; face: { x: number; y: number }; seconds: number; until: number; hurry: boolean }> = [];
+  const sched = session.sched;
+  let queue: QueuedPost[] | undefined;
   bus.on("objective_done", (e) => {
     const id = (e.payload as { id?: string }).id;
     for (const h of hooks) {
@@ -247,45 +380,150 @@ function wireHooks(session: { world: World; byName(name: string): EntityId | und
       if (h.do === "disable") {
         const it = w.get(session.byName(h.target)!, Interactable);
         if (it) it.enabled = false;
-      } else {
-        const g = session.byName(h.guard)!;
-        const spot = h.options.length > 0 ? h.options[w.rng.stream("level.hooks").int(h.options.length)]! : h;
-        const x = tileToUnits(spot.at.x + 0.5);
-        const y = tileToUnits(spot.at.y + 0.5);
-        const d = HEADINGS[spot.face] ?? HEADINGS[0]!;
-        queued.push({ guard: g, x, y, face: { x: x + d.x * 256, y: y + d.y * 256 }, seconds: h.seconds, until: e.tick + h.seconds * TICK_RATE, hurry: h.hurry });
-      }
+      } else queuePost(w, queue!, session.byName(h.guard)!, h, h.options, h.seconds, h.hurry, e.tick, "level.hooks");
     }
   });
-  if (hooks.some((h) => h.do === "guard_post")) {
-    session.sched.addSystem({
-      id: `level.hooks.${level.id}`,
-      phase: "react",
-      run: (ctx) => {
-        for (let i = queued.length - 1; i >= 0; i--) {
-          const q = queued[i]!;
-          // A radio call outranks a door check or a look round, not a chase or a lure he is answering.
-          const st = ctx.world.isAlive(q.guard) ? ctx.world.get(q.guard, Brain)?.state : undefined;
-          if (ctx.tick >= q.until) queued.splice(i, 1);
-          else if ((st === "patrol" || st === "return" || st === "search" || st === "curious") && npcOrderPort.assign(ctx.world, q.guard, { kind: "post", x: q.x, y: q.y, face: q.face, hurry: q.hurry }, ctx.tick)) {
-            releases.push({ guard: q.guard, at: ctx.tick + q.seconds * TICK_RATE });
-            queued.splice(i, 1);
-          }
-        }
-        for (let i = releases.length - 1; i >= 0; i--) {
-          if (ctx.tick < releases[i]!.at) continue;
-          npcOrderPort.release(ctx.world, releases[i]!.guard);
-          releases.splice(i, 1);
-        }
-      },
-    });
-  }
+  if (hooks.some((h) => h.do === "guard_post")) queue = postQueue(sched, level.id);
   return errors;
+}
+
+// ---- facility clock (E1)
+
+// Payload fields of the trigger events that hold entities; a filter names the entity and is matched by id.
+const ENTITY_FIELDS = new Set(["npc", "missing", "body", "box", "actor", "target", "camera"]);
+
+interface PostHost {
+  guard: EntityId;
+  spot: PostSpot;
+  options: PostSpot[];
+  seconds: number;
+  hurry: boolean;
+}
+interface SpawnHost {
+  asset: string;
+  x: number;
+  y: number;
+  floor: number;
+  face: number;
+  route: string;
+}
+
+function wireClockLevel(session: WireSession, level: LevelDef): string[] {
+  const def = level.clock;
+  if (!def) return [];
+  if (!session.sched) return [`level ${level.id}: the clock needs the session scheduler`];
+  const sched = session.sched;
+  const w = session.world;
+  const errors: string[] = [];
+  const err = (m: string) => errors.push(`level ${level.id}: clock ${m}`);
+  const tickOf = (facilitySeconds: number) => Math.trunc((facilitySeconds * def.ticksPerMinute) / 60);
+  const entity = (name: string, where: string): EntityId => {
+    const e = session.byName(name);
+    if (e === undefined) err(`${where} names unknown entity ${name}`);
+    return e ?? 0;
+  };
+  const routes = new Set(((level.map as { routes?: Array<{ id: string }> })?.routes ?? []).map((r) => r.id));
+  let posts = false;
+  const fxOf = (c: ClockConsequence, where: string): ClockFx => {
+    const fx: ClockFx = { do: c.do, target: 0, open: c.open === true, restore: c.restore === true, circuit: c.circuit ?? "", to: c.to ?? 0, ticks: (c.seconds ?? 0) * TICK_RATE, lights: c.lights ?? "", cue: c.cue ?? "" };
+    if (c.target !== undefined) fx.target = entity(c.target, where);
+    if (c.do === "swap_routes") {
+      const set = def.routeSets[c.set ?? ""] ?? {};
+      const names = c.guards ?? Object.keys(set).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+      const pairs: Array<[EntityId, string]> = [];
+      for (const n of names) {
+        const route = set[n];
+        if (route === undefined) err(`${where} guard ${n} has no route in set ${c.set}`);
+        else if (routes.size > 0 && !routes.has(route)) err(`${where} route ${route} is not in the map`);
+        else pairs.push([entity(n, where), route]);
+      }
+      fx.host = pairs;
+    } else if (c.do === "guard_post") {
+      posts = true;
+      const at = (sp: { x: number; y: number; face: number }): PostSpot => ({ at: { x: sp.x, y: sp.y }, face: sp.face });
+      fx.host = { guard: entity(c.guard!, where), spot: at(c.spot!), options: (c.options ?? []).map(at), seconds: c.seconds ?? 30, hurry: c.hurry === true } satisfies PostHost;
+    } else if (c.do === "spawn") {
+      if (!session.registry?.get(c.asset!)) err(`${where} spawns unknown asset ${c.asset}`);
+      if (c.route !== undefined && routes.size > 0 && !routes.has(c.route)) err(`${where} route ${c.route} is not in the map`);
+      fx.host = { asset: c.asset!, x: c.spot!.x, y: c.spot!.y, floor: c.floor ?? 0, face: c.spot!.face, route: c.route ?? "" } satisfies SpawnHost;
+    }
+    return fx;
+  };
+  const steps: ClockRunStep[] = def.steps.map((s) => {
+    const where = `step ${s.id}`;
+    const fx = [s, ...s.then].map((c) => fxOf(c, where));
+    const match: Record<string, string | number | boolean> = {};
+    for (const [k, v] of Object.entries(s.on?.match ?? {})) match[k] = ENTITY_FIELDS.has(k) && typeof v === "string" ? entity(v, `${where} on.${k}`) : v;
+    const at = s.at === undefined ? -1 : tickOf(s.at - def.start);
+    let warnLead = -1;
+    if (s.warnAt !== undefined && s.at !== undefined) warnLead = tickOf(s.at - def.start) - tickOf(s.warnAt - def.start);
+    else if (s.warnSeconds !== undefined) warnLead = s.warnSeconds * TICK_RATE;
+    else if (s.label !== undefined) warnLead = def.hud.warnSeconds * TICK_RATE;
+    return {
+      id: s.id,
+      label: s.label ?? "",
+      at,
+      every: tickOf(s.every),
+      until: s.at === undefined ? -1 : tickOf(s.until - def.start),
+      ...(s.on ? { on: { event: s.on.event, match, ...(s.on.minTier ? { minTier: s.on.minTier } : {}) } } : {}),
+      delay: tickOf(s.delay),
+      once: s.once,
+      fx,
+      warnLead,
+      exchange: s.exchange?.id ?? "",
+    };
+  });
+  if (errors.length > 0) return errors;
+  const queue = posts ? postQueue(sched, level.id) : undefined;
+  if (def.steps.some((s) => [s, ...s.then].some((c) => c.do === "roll_call"))) setClockRollCalls(w, true);
+  const registry = session.registry;
+  const run: ClockRun = {
+    id: level.id,
+    start: def.start,
+    ticksPerMinute: def.ticksPerMinute,
+    show: def.hud.show,
+    steps,
+    ports: {
+      expect: expectState,
+      npc: (world, fx, tick) => {
+        if (fx.do === "roll_call") {
+          startRollCall(world, tick);
+          return true;
+        }
+        if (fx.do === "swap_routes") return (fx.host as Array<[EntityId, string]>).map(([g, r]) => swapRoute(world, g, r)).some(Boolean);
+        if (fx.do === "guard_post") {
+          const p = fx.host as PostHost;
+          queuePost(world, queue!, p.guard, p.spot, p.options, p.seconds, p.hurry, tick, "level.clock");
+          return true;
+        }
+        if (fx.do === "spawn" && registry) return spawnNpc(world, registry, fx.host as SpawnHost);
+        return false;
+      },
+    },
+  };
+  wireClock(w, sched, run);
+  return [];
+}
+
+// A wave NPC from its asset, on a tile centre like the map's characters; the npc systems attach its brain.
+function spawnNpc(world: World, registry: AssetRegistry, h: SpawnHost): boolean {
+  const asset = registry.get(h.asset);
+  if (!asset) return false;
+  const e = world.create();
+  for (const [cid, diff] of Object.entries(asset.components).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))) {
+    const type = world.componentType(cid);
+    if (!type) continue;
+    const r = applyDiff(type, diff);
+    if (r.ok) world.add(e, type, r.value as Partial<unknown>);
+  }
+  world.add(e, Transform, { x: h.x + 0.5, y: h.y + 0.5, floor: h.floor, rot: h.face });
+  if (h.route !== "") world.add(e, Routine, { route: h.route });
+  return true;
 }
 
 const DOOR_REQUEST = "door_request";
 
-function wireProps(session: { world: World; byName(name: string): EntityId | undefined; sched?: Scheduler }, level: LevelDef): string[] {
+function wireProps(session: WireSession, level: LevelDef): string[] {
   const props = level.props ?? [];
   if (props.length === 0) return [];
   const errors: string[] = [];

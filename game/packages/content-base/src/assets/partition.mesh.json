@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "partition.mesh",
+  "label": "Wire mesh partition",
+  "category": "prop",
+  "extends": "furniture.base",
+  "components": {
+    "furniture": {
+      "height": 2.2,
+      "tags": [
+        "partition"
+      ]
+    },
+    "solid": {
+      "blocks": "move",
+      "shape": "edge",
+      "w": 2
+    }
+  },
+  "editor": {
+    "palette": {
+      "group": "Furniture",
+      "order": 51,
+      "icon": "partition.mesh"
+    },
+    "footprint": {
+      "w": 2,
+      "h": 1
+    },
+    "rotatable": true,
+    "snap": "edge",
+    "placeable": true
+  }
+}

@@ -1,0 +1,248 @@
+{
+ "id": "dock.plate",
+ "label": "Loading dock plate",
+ "category": "prop",
+ "tags": [
+  "furniture",
+  "dock",
+  "flat"
+ ],
+ "size": [
+  4,
+  1
+ ],
+ "body": {
+  "solid": false,
+  "blocksSight": false
+ },
+ "material": "metal",
+ "prims": [
+  {
+   "t": "rect",
+   "x": -2,
+   "y": -0.5,
+   "w": 4,
+   "h": 1,
+   "r": 0.02,
+   "fill": "mat.metal.olive",
+   "stroke": "mat.metal.olive.edge",
+   "lw": "thin"
+  },
+  {
+   "t": "line",
+   "x1": -1.85,
+   "y1": -0.3,
+   "x2": -1.65,
+   "y2": 0.2,
+   "stroke": "mat.metal.olive.dark",
+   "lw": "thin",
+   "a": 0.6
+  },
+  {
+   "t": "line",
+   "x1": -1.45,
+   "y1": -0.3,
+   "x2": -1.25,
+   "y2": 0.2,
+   "stroke": "mat.metal.olive.dark",
+   "lw": "thin",
+   "a": 0.6
+  },
+  {
+   "t": "line",
+   "x1": -1.05,
+   "y1": -0.3,
+   "x2": -0.85,
+   "y2": 0.2,
+   "stroke": "mat.metal.olive.dark",
+   "lw": "thin",
+   "a": 0.6
+  },
+  {
+   "t": "line",
+   "x1": -0.65,
+   "y1": -0.3,
+   "x2": -0.45,
+   "y2": 0.2,
+   "stroke": "mat.metal.olive.dark",
+   "lw": "thin",
+   "a": 0.6
+  },
+  {
+   "t": "line",
+   "x1": -0.25,
+   "y1": -0.3,
+   "x2": -0.05,
+   "y2": 0.2,
+   "stroke": "mat.metal.olive.dark",
+   "lw": "thin",
+   "a": 0.6
+  },
+  {
+   "t": "line",
+   "x1": 0.15,
+   "y1": -0.3,
+   "x2": 0.35,
+   "y2": 0.2,
+   "stroke": "mat.metal.olive.dark",
+   "lw": "thin",
+   "a": 0.6
+  },
+  {
+   "t": "line",
+   "x1": 0.55,
+   "y1": -0.3,
+   "x2": 0.75,
+   "y2": 0.2,
+   "stroke": "mat.metal.olive.dark",
+   "lw": "thin",
+   "a": 0.6
+  },
+  {
+   "t": "line",
+   "x1": 0.95,
+   "y1": -0.3,
+   "x2": 1.15,
+   "y2": 0.2,
+   "stroke": "mat.metal.olive.dark",
+   "lw": "thin",
+   "a": 0.6
+  },
+  {
+   "t": "line",
+   "x1": 1.35,
+   "y1": -0.3,
+   "x2": 1.55,
+   "y2": 0.2,
+   "stroke": "mat.metal.olive.dark",
+   "lw": "thin",
+   "a": 0.6
+  },
+  {
+   "t": "line",
+   "x1": 1.75,
+   "y1": -0.3,
+   "x2": 1.95,
+   "y2": 0.2,
+   "stroke": "mat.metal.olive.dark",
+   "lw": "thin",
+   "a": 0.6
+  },
+  {
+   "t": "rect",
+   "x": -2,
+   "y": 0.36,
+   "w": 4,
+   "h": 0.14,
+   "fill": "mat.metal.dark"
+  },
+  {
+   "t": "rect",
+   "x": -1.98,
+   "y": 0.38,
+   "w": 0.2,
+   "h": 0.1,
+   "fill": "mat.cardboard",
+   "a": 0.9
+  },
+  {
+   "t": "rect",
+   "x": -1.58,
+   "y": 0.38,
+   "w": 0.2,
+   "h": 0.1,
+   "fill": "mat.cardboard",
+   "a": 0.9
+  },
+  {
+   "t": "rect",
+   "x": -1.18,
+   "y": 0.38,
+   "w": 0.2,
+   "h": 0.1,
+   "fill": "mat.cardboard",
+   "a": 0.9
+  },
+  {
+   "t": "rect",
+   "x": -0.78,
+   "y": 0.38,
+   "w": 0.2,
+   "h": 0.1,
+   "fill": "mat.cardboard",
+   "a": 0.9
+  },
+  {
+   "t": "rect",
+   "x": -0.38,
+   "y": 0.38,
+   "w": 0.2,
+   "h": 0.1,
+   "fill": "mat.cardboard",
+   "a": 0.9
+  },
+  {
+   "t": "rect",
+   "x": 0.02,
+   "y": 0.38,
+   "w": 0.2,
+   "h": 0.1,
+   "fill": "mat.cardboard",
+   "a": 0.9
+  },
+  {
+   "t": "rect",
+   "x": 0.42,
+   "y": 0.38,
+   "w": 0.2,
+   "h": 0.1,
+   "fill": "mat.cardboard",
+   "a": 0.9
+  },
+  {
+   "t": "rect",
+   "x": 0.82,
+   "y": 0.38,
+   "w": 0.2,
+   "h": 0.1,
+   "fill": "mat.cardboard",
+   "a": 0.9
+  },
+  {
+   "t": "rect",
+   "x": 1.22,
+   "y": 0.38,
+   "w": 0.2,
+   "h": 0.1,
+   "fill": "mat.cardboard",
+   "a": 0.9
+  },
+  {
+   "t": "rect",
+   "x": 1.62,
+   "y": 0.38,
+   "w": 0.2,
+   "h": 0.1,
+   "fill": "mat.cardboard",
+   "a": 0.9
+  },
+  {
+   "t": "rect",
+   "x": -1.85,
+   "y": -0.5,
+   "w": 0.3,
+   "h": 0.14,
+   "r": 0.03,
+   "fill": "mass"
+  },
+  {
+   "t": "rect",
+   "x": 1.55,
+   "y": -0.5,
+   "w": 0.3,
+   "h": 0.14,
+   "r": 0.03,
+   "fill": "mass"
+  }
+ ]
+}

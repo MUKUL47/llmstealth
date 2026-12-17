@@ -111,6 +111,8 @@ export const CSS = `
 .gl-shell .goals li.on { color: var(--c-text); }
 .gl-shell .goals .icon { width: 1.1em; height: 1.1em; }
 .gl-shell .goals li.on .icon { color: var(--c-star); fill: var(--c-star); }
+.gl-shell .goals.badges { margin-top: var(--sp-1); }
+.gl-shell .goals.badges li.on .icon { color: var(--c-ok); fill: none; }
 .gl-shell .card-foot { display: flex; justify-content: space-between; align-items: center; margin-top: auto; font: var(--fw-bold) var(--fs-sm) var(--font-mono); color: var(--c-text-dim); }
 .gl-shell .card-foot span { display: inline-flex; gap: var(--sp-1); align-items: center; }
 .gl-shell .card[data-lock="locked"], .gl-shell .card[data-lock="unavailable"] { border-style: dashed; background: transparent; cursor: not-allowed; }

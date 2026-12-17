@@ -7,7 +7,7 @@
     "careful",
     "senior"
   ],
-  "bio": "Night supervisor. Radios a roll call every minute. Writes everything down.",
+  "bio": "Night supervisor. Runs the count every three minutes. Writes everything down.",
   "levels": [
     "c1-l3"
   ],
@@ -16,17 +16,26 @@
   ],
   "voice": {
     "calm": [
-      "Roll call. Every minute. The minute doesn't care if you're tired.",
+      "Count every three minutes. The clock doesn't care you're tired.",
       "Write it down, then it happened. Not before.",
-      "Four o'clock the lock opens. Four-ten the van goes. In that order."
+      "Four, the lock opens. Ten past, the van goes. In that order.",
+      "Three fifty-nine. One more minute of being a door.",
+      "Watch says the count's due. The watch is never wrong.",
+      "Two minutes to the count. Time to look busy, Teague."
     ],
     "suspicious": [
       "That's not on my sheet. Everything is on my sheet.",
-      "Lowell, Teague, answer in order."
+      "Lowell, Teague, answer in order.",
+      "Open before four? Then somebody opened it."
     ],
     "alert": [
       "Somebody's not on the count. Lock the dock.",
       "Stand where I can write you down."
     ]
-  }
+  },
+  "never": [
+    "probably",
+    "maybe",
+    "whatever"
+  ]
 }

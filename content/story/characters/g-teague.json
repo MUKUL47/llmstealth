@@ -7,7 +7,7 @@
     "curious",
     "snacker"
   ],
-  "bio": "Patrols slowly. Stops at every vending machine.",
+  "bio": "Rover. Walks the stacks slowly. Gives machine two a full minute before he gives up.",
   "levels": [
     "c1-l3"
   ],
@@ -19,11 +19,14 @@
     "calm": [
       "Machine two owes me four coins and an apology.",
       "Slow is thorough. Ask anyone. Ask Sable.",
-      "Crisps or the wafer. Biggest decision of the night."
+      "Crisps or the wafer. Biggest decision of the night.",
+      "No stops, he says. Every aisle. They're all the same aisle.",
+      "A full minute, then it gives the coin back. It never does."
     ],
     "suspicious": [
       "Was that the machine? That wasn't the machine.",
-      "Hello? I've got a torch and a wafer."
+      "Hello? I've got a torch and a wafer.",
+      "Is that my coin? That sounded like my coin."
     ],
     "alert": [
       "Sable! Somebody in the stacks!",

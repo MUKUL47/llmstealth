@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { caughtView, chatterClock, ledgerColumn, overheardCaption, debriefView, defaultSave, levelStates, mapExits, nextAfter, nextLevel, recordRun, storyCatalog, storyChatter, storyDocument, storyLevel, storyRadio } from "../src/index.ts";
+import { caughtView, leadBook, rewindLabel, chatterClock, ledgerColumn, overheardCaption, debriefView, defaultSave, levelStates, mapExits, nextAfter, nextLevel, recordRun, storyCatalog, storyChatter, storyDocument, storyLevel, storyRadio } from "../src/index.ts";
 
 const STORY = fileURLToPath(new URL("../../../../content/story/", import.meta.url));
 const MAPS = fileURLToPath(new URL("../../../maps/", import.meta.url));
@@ -47,6 +47,13 @@ describe("debrief", () => {
     expect(v.earned).toEqual([true, true, true]);
     expect(v.style).toBe("ghost");
     expect(v.timeS).toBe(120);
+  });
+
+  it("shows notices, the never-noticed badge and par only when given (G3-3, LI-14)", () => {
+    const v = debriefView({ levelId: "harbour-4", story: h4, result: { ...all, stats: { ...all.stats, noticed: 0 }, badges: ["never-noticed"] }, parSeconds: 130 });
+    expect([v.noticed, v.neverNoticed, v.parS]).toEqual([0, true, 130]);
+    const w = debriefView({ levelId: "harbour-4", story: h4, result: { ...all, stats: { ...all.stats, noticed: 3 } } });
+    expect([w.noticed, w.neverNoticed, w.parS]).toEqual([3, false, null]);
   });
 
   it("a star lost to a rewind drops its bonus line", () => {
@@ -172,6 +179,19 @@ describe("chatter", () => {
     expect(chat.line({ levelId: "harbour-4", npc: "civ-break", state: "calm" })).not.toBeNull();
   });
 
+  it("never repeats a line within 5 minutes, even once the pool is used up (audio S3-21)", () => {
+    const c = storyChatter({ levels: [h4], characters, pools, seed: 3 });
+    const heard: { id: string; at: number }[] = [];
+    // One calm line every 10 s for 20 minutes.
+    for (let at = 0; at < 1200; at += 10) {
+      const l = c.line({ levelId: "harbour-4", npc: "civ-break", state: "calm", at });
+      if (l) heard.push({ id: l.lineId, at });
+    }
+    for (const [i, a] of heard.entries()) for (const b of heard.slice(i + 1)) if (a.id === b.id) expect(b.at - a.at).toBeGreaterThanOrEqual(300);
+    // Noor's deeper pool keeps her talking most of the time.
+    expect(heard.length).toBeGreaterThan(30);
+  });
+
   it("maps game states onto calm, suspicious and alert", () => {
     const l = chat.line({ levelId: "c1-l2", npc: "guard-marrow", state: "hunting" });
     expect(l?.speaker).toBe("Marrow");
@@ -216,6 +236,15 @@ describe("overheard exchanges and the radio", () => {
     expect(chat.exchange("c1-l1", "cleaner", "cleaner")).toBeNull();
   });
 
+  it("cued exchanges play only on their cue, and a roll-call answer comes from the guard called", () => {
+    const l3 = storyLevel({ level: levels["c1-l3"], strings });
+    const c = storyChatter({ levels: [l3], characters, pools, seed: 3 });
+    for (let i = 0; i < 8; i++) expect(c.exchange("c1-l3", "guard-sable", "guard-lowell")?.id ?? "").not.toMatch(/lowell-desk|vault-watch|roll-call/);
+    expect(c.cued("c1-l3", "lowell-desk")?.lines[0]?.text).toMatch(/Lowell, desk/);
+    expect(c.cued("c1-l3", "roll-call", "guard-teague")?.lines.some((l) => l.speaker === "Teague")).toBe(true);
+    expect(c.cued("c1-l3", "driver-cab", "civ-driver")?.lines[0]?.speaker).toBe("Osgood");
+  });
+
   it("each radio trigger speaks once", () => {
     const r = storyRadio(h4);
     expect(r.line("near", "door-stair")).toBe("Stair door. Read the sign, then ignore it.");
@@ -228,6 +257,21 @@ describe("caught and exits", () => {
   it("says who and how", () => {
     expect(caughtView({ levelId: "x", catcher: "Kestle", cause: "seen", room: "Corridor", light: "lit", seconds: 1.5, canRewind: true }).line).toBe("Kestle saw you in the lit corridor. You were in view for 1.5 s.");
     expect(caughtView({ levelId: "x", catcher: null, cause: "touch", canRewind: false }).line).toBe("A guard walked straight into you.");
+  });
+
+  it("a chase over 2 s says he never lost sight, with the line-of-sight tip (G3-13)", () => {
+    const base = { levelId: "x", catcher: "Kestle", cause: "seen" as const, room: "Corridor", light: "lit" as const, canRewind: true };
+    const v = caughtView({ ...base, chaseSeconds: 4.5 });
+    expect(v.line).toBe("Kestle saw you in the lit corridor. He never lost sight of you.");
+    expect(v.tip).toBe("Break line of sight: a door, a corner, a hiding spot.");
+    expect(caughtView({ ...base, chaseSeconds: 1.5 }).line).not.toMatch(/never lost sight/);
+    expect(caughtView({ ...base, cause: "heard", chaseSeconds: 9 }).line).not.toMatch(/never lost sight/);
+  });
+
+  it("the rewind button names the calm moment and the charges left (GI-14)", () => {
+    expect(rewindLabel(900, 660, 2)).toBe("Back to the last quiet moment (12 s ago, 2 left)");
+    expect(rewindLabel(900, 660, Infinity)).toBe("Back to the last quiet moment (12 s ago)");
+    expect(rewindLabel(150, 0, 0)).toBe("Back to the start (0 left)");
   });
 
   it("counts the stairs of a map as exits", () => {
@@ -274,5 +318,42 @@ describe("story round 3", () => {
     expect(storyDocument({ docs, story: h4, mission, strings, id: "note-whiteboard" })?.story).toBe(false);
     expect(storyDocument({ docs, story: h4, mission, strings, id: "stub-book" })?.story).toBe(true);
     expect(caughtView({ levelId: "harbour-4", catcher: "Kestle", cause: "seen", canRewind: true }).margin).toBe("Noted.");
+  });
+});
+
+describe("leads and level badges", () => {
+  it("reading an opportunity note pins the device it names, once", () => {
+    const book = leadBook(docs, "c1-l2");
+    expect(book.read("note-rota")).toBeNull();
+    const lead = book.read("note-breaker");
+    expect(lead?.pin).toEqual({ entity: "breaker-ups", label: "Breaker B3" });
+    expect(lead?.text.length).toBeGreaterThan(0);
+    expect(book.read("note-breaker")).toBeNull();
+    expect(book.list().map((l) => l.id)).toEqual(["note-breaker"]);
+    expect(leadBook(docs, "c1-l1").read("note-supply-door")?.pin?.entity).toBe("door-supply-records");
+    expect(leadBook(docs, "harbour-4").read("note-kettle")?.pin?.entity).toBe("door-manager-side");
+  });
+
+  it("every lead pin names an entity on its level's map", () => {
+    const maps: Record<string, string> = { "harbour-4": "harbour-4.json", "c1-l1": "c1-l1.json", "c1-l2": "c1-l2.json" };
+    for (const [lv, file] of Object.entries(maps)) {
+      const ids = new Set(JSON.stringify(read(MAPS + file)).match(/"id":\s*"[^"]+"/g)!.map((m) => m.split('"')[3]));
+      for (const [id, d] of Object.entries((docs as Record<string, Record<string, { lead?: { pin?: string } }>>)[lv]!)) if (d.lead?.pin) expect(ids.has(d.lead.pin), `${lv}.${id}`).toBe(true);
+    }
+  });
+
+  it("each built level names 2-3 badges; the debrief shows the earned ones and the save keeps them", () => {
+    for (const st of [h4, l1, l2]) expect(st.badges.length, st.id).toBeGreaterThanOrEqual(2);
+    for (const st of [h4, l1, l2]) expect(st.badges.length, st.id).toBeLessThanOrEqual(3);
+    const result = { objectives: [], stars: [{ kind: "finish", met: true }], stats: { ticks: 2000, spots: 0, noticed: 0 }, badges: ["never-noticed"] };
+    const v = debriefView({ levelId: "c1-l2", story: l2, result, badges: ["lights-out", "never-noticed"] });
+    expect(v.badges.map((b) => b.name)).toEqual(["Lights out", "Never noticed"]);
+    expect(v.neverNoticed).toBe(true);
+    let save = recordRun(defaultSave(), { levelId: "c1-l2", stars: [true, false, false], timeS: 90, badges: ["lights-out"] });
+    save = recordRun(save, { levelId: "c1-l2", stars: [false, false, false], timeS: 10, badges: ["never-noticed"] });
+    expect(save.progress["c1-l2"]!.badges).toEqual(["lights-out"]);
+    const cat = storyCatalog({ manifest, levels, missions: { "harbour-4": mission }, strings });
+    const lv = cat.chapters.flatMap((c) => c.levels).find((l) => l.id === "c1-l2")!;
+    expect(lv.badges.map((b) => b.id)).toEqual(["lights-out", "never-noticed"]);
   });
 });

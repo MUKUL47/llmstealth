@@ -6,4 +6,5 @@ export const HOST_EVENTS: EventDecl[] = [
   { name: "counter_hit", version: 1, category: "debug", description: "Determinism fixture: the headless counter rolled a multiple of 100.", payload: { id: ent(), last: int() } },
 ];
 
-export const HOST_PRODUCERS: Record<string, string[]> = { counter_hit: ["host: headless simulate"] };
+const CLOCK = ["host: level clock (headless wireLevel)"];
+export const HOST_PRODUCERS: Record<string, string[]> = { counter_hit: ["host: headless simulate"], clock_step: CLOCK, clock_warn: CLOCK };

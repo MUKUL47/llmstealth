@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "id": "gate.chain",
+  "label": "Chain-link gate",
+  "category": "structure",
+  "components": {
+    "solid": {
+      "blocks": "move",
+      "shape": "edge",
+      "w": 3
+    },
+    "interactable": {
+      "range": 384,
+      "actions": [
+        "open",
+        "close"
+      ]
+    },
+    "lockable": {}
+  },
+  "tags": [
+    "door",
+    "gate"
+  ],
+  "editor": {
+    "palette": {
+      "group": "Doors",
+      "order": 50,
+      "icon": "gate.chain"
+    },
+    "footprint": {
+      "w": 3,
+      "h": 1
+    },
+    "rotatable": true,
+    "snap": "edge",
+    "placeable": true,
+    "params": [
+      {
+        "key": "lockable.locked",
+        "label": "Locked",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "key": "lockable.key",
+        "label": "Key id",
+        "type": "string",
+        "default": ""
+      },
+      {
+        "key": "lockable.hint",
+        "label": "Hint text",
+        "type": "string",
+        "default": ""
+      },
+      {
+        "key": "solid.active",
+        "label": "Shut",
+        "type": "bool",
+        "default": true
+      },
+      {
+        "key": "solid.w",
+        "label": "Width (tiles)",
+        "type": "number",
+        "default": 3
+      }
+    ]
+  }
+}

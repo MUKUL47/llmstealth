@@ -20,6 +20,15 @@ export interface BotOptions {
   size: { w: number; h: number };
   // Map entity id of an item to take before the exit.
   objective?: string;
+  // A level whose objective sits behind a door that opens on its own (a clock's time lock): with no way to it, hide
+  // in the hiding place nearest it and try again, instead of giving up.
+  waitForLocks?: boolean;
+  // Ticks to stay hidden after such a door opens: a player who read the clock knows who is still at the door. Each
+  // run waits between this and twice this (seeded), so the runs do not all leave on the same tick.
+  lockSettleTicks?: number;
+  // Tile rects a scouting player knows are watched (a post guard's desk), with an extra path cost; each style pays it
+  // in proportion to how much it avoids guard cones (reckless not at all).
+  avoid?: Array<{ rect: [number, number, number, number]; cost: number }>;
 }
 
 // Event and component ids owned by other packages, matched by string so bots depends on none of them.
@@ -65,7 +74,7 @@ type Goal = { target: EntityId; name: string; verb: string; kind: "objective" | 
 
 type Mode =
   | { kind: "path" }
-  | { kind: "retreat"; to: Tile; since: number; cab?: EntityId }
+  | { kind: "retreat"; to: Tile; since: number; cab?: EntityId; wait?: boolean }
   | { kind: "use"; target: EntityId; verb: string; phase: "face" | "go" | "busy"; from: number; waited: number; purpose: "goal" | "hide" | "unhide" }
   | { kind: "hidden"; cab: EntityId; since: number; calm: number }
   | { kind: "door"; door: EntityId; phase: "face" | "go" | "busy"; from: number; waited: number }
@@ -142,6 +151,9 @@ export class Bot {
   private meterNow = 0;
   private meterPrev = 0;
   private lightEvents = 0;
+  private lockOpenedAt = -1;
+  private avoidCost: Uint16Array | undefined;
+  private settleTicks = 0;
   private dropped = new Set<EntityId>();
   // Lures lying on the map at the start; a thrown one lands near a guard and is not worth fetching.
   private readonly lures = new Set<EntityId>();
@@ -164,6 +176,7 @@ export class Bot {
     this.heat = new Uint16Array(o.size.w * o.size.h);
     this.burnt = new Int32Array(o.size.w * o.size.h);
     this.patience = o.style.maxWaitTicks + this.rng.int(o.style.maxWaitTicks + 1);
+    if (o.lockSettleTicks) this.settleTicks = o.lockSettleTicks + this.rng.int(o.lockSettleTicks + 1);
     for (const e of s.world.query(Pickup, Transform)) if (THROWN.includes(s.world.get(e, Pickup)!.item)) this.lures.add(e);
     this.planGoals();
   }
@@ -284,7 +297,12 @@ export class Bot {
     this.meterNow = meter;
     if (meter > this.maxSeenMeter) this.maxSeenMeter = meter;
     let lights = 0;
-    for (let i = this.lightEvents; i < this.s.events.length; i++) if (this.s.events[i]!.type === EV.lights) lights++;
+    for (let i = this.lightEvents; i < this.s.events.length; i++) {
+      const e = this.s.events[i]!;
+      if (e.type === EV.lights) lights++;
+      // Actor 0 is no one: a door the level opened by itself (a clock step).
+      else if (e.type === EV.doorOpened && (e.payload as { actor?: number }).actor === 0 && this.lockOpenedAt < 0) this.lockOpenedAt = e.tick;
+    }
     this.lightEvents = this.s.events.length;
     if (lights > 0) this.grid.refreshLight();
   }
@@ -381,7 +399,8 @@ export class Bot {
       const i = floorDiv(g.y, UNITS_PER_TILE) * w + floorDiv(g.x, UNITS_PER_TILE);
       watched[i] = watched[i]! | 2;
     }
-    return (x, y) => this.noise[y * w + x]! + this.heat[y * w + x]! + (watched[y * w + x]! & 2 ? BODY_COST : 0) + truncDiv(st.lightCost * this.grid.lightAt(x, y), 1000) + (watched[y * w + x]! & 1 ? st.coneCost : 0);
+    const avoid = this.avoidCost ??= this.avoidGrid();
+    return (x, y) => avoid[y * w + x]! + this.noise[y * w + x]! + this.heat[y * w + x]! + (watched[y * w + x]! & 2 ? BODY_COST : 0) + truncDiv(st.lightCost * this.grid.lightAt(x, y), 1000) + (watched[y * w + x]! & 1 ? st.coneCost : 0);
   }
 
   private replan(): void {
@@ -428,8 +447,47 @@ export class Bot {
       return this.replan();
     }
     const path = direct?.path;
+    if (goal.kind === "objective" && this.o.waitForLocks && (!path || this.settling())) return this.waitNear(goal.target, from, keys, cost);
     if (!path) return this.dropGoal("no_path");
     this.path = path;
+    this.idx = 0;
+  }
+
+  private avoidGrid(): Uint16Array {
+    const g = new Uint16Array(this.grid.w * this.grid.h);
+    for (const a of this.o.avoid ?? []) {
+      const c = Math.min(65535, truncDiv(a.cost * this.o.style.coneCost, 400));
+      const [x0, y0, x1, y1] = a.rect;
+      for (let y = Math.max(0, y0); y <= Math.min(this.grid.h - 1, y1); y++) for (let x = Math.max(0, x0); x <= Math.min(this.grid.w - 1, x1); x++) g[y * this.grid.w + x] = c;
+    }
+    return g;
+  }
+
+  private settling(): boolean {
+    return this.o.waitForLocks === true && this.lockOpenedAt >= 0 && this.s.world.tick < this.lockOpenedAt + this.settleTicks;
+  }
+
+  private waitNear(target: EntityId, from: Tile, keys: readonly string[], tileCost: (x: number, y: number) => number): void {
+    const c = this.centre(target)!;
+    const d2 = (e: EntityId) => {
+      const k = this.centre(e)!;
+      return (k.x - c.x) * (k.x - c.x) + (k.y - c.y) * (k.y - c.y);
+    };
+    for (const cab of this.hidingSpots().sort((a, b) => d2(a) - d2(b) || a - b)) {
+      if (this.inReach(cab, centreUnits(from.x), centreUnits(from.y), -USE_MARGIN)) {
+        this.mode = { kind: "use", target: cab, verb: "hide", phase: "face", from: this.s.events.length, waited: 0, purpose: "hide" };
+        return;
+      }
+      const k = this.centre(cab)!;
+      const r = findRoute(this.grid, { from, isGoal: (x, y) => this.inReach(cab, centreUnits(x), centreUnits(y), -USE_MARGIN), towards: { x: floorDiv(k.x, UNITS_PER_TILE), y: floorDiv(k.y, UNITS_PER_TILE) }, keys, tileCost });
+      if (!r) continue;
+      this.path = r.path;
+      this.idx = 0;
+      this.mode = { kind: "retreat", to: r.path[r.path.length - 1] ?? from, since: this.s.world.tick, cab, wait: true };
+      return;
+    }
+    // Nowhere to hide: stand still and plan again later.
+    this.path = [];
     this.idx = 0;
   }
 
@@ -537,6 +595,12 @@ export class Bot {
     const me = this.me();
     const at = me.tx === this.mode.to.x && me.ty === this.mode.to.y;
     const held = this.s.world.tick - this.mode.since;
+    // Arriving counts from the tile edge; a waiting bot walks on to the centre so the cabinet is in reach.
+    if (at && this.mode.cab !== undefined && this.mode.wait) {
+      const dx = centreUnits(this.mode.to.x) - me.x;
+      const dy = centreUnits(this.mode.to.y) - me.y;
+      if (dx * dx + dy * dy > 24 * 24) return this.moveTo(me, this.mode.to, this.o.style.retreatGait);
+    }
     if (at && this.mode.cab !== undefined) {
       this.mode = { kind: "use", target: this.mode.cab, verb: "hide", phase: "face", from: this.s.events.length, waited: 0, purpose: "hide" };
       return this.interacting();
@@ -838,7 +902,7 @@ export class Bot {
     }
     m.calm = this.known(2).length === 0 && this.meterNow === 0 ? m.calm + 1 : 0;
     const held = this.s.world.tick - m.since;
-    if ((m.calm >= HIDE_CALM && held >= HIDE_MIN) || held >= HIDE_MAX) {
+    if (((m.calm >= HIDE_CALM && held >= HIDE_MIN) || held >= HIDE_MAX) && !this.settling()) {
       this.mode = { kind: "use", target: m.cab, verb: "hide", phase: "go", from: this.s.events.length, waited: 0, purpose: "unhide" };
       return this.interacting();
     }

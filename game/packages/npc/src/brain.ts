@@ -211,6 +211,8 @@ export interface NpcEnv {
   stimuli?: Readonly<Record<string, NpcStimulusDef>>;
   // Inventory items that make a spotted player "carrying the objective" (a guard then heads for the exit).
   objectiveItems: readonly string[];
+  // A facility clock runs the roll calls (schedule.ts setClockRollCalls).
+  clockRollCalls?: boolean;
 }
 
 const envs = new WeakMap<World, NpcEnv>();

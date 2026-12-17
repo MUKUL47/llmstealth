@@ -74,6 +74,11 @@ export function loadStatic(id: string) {
     }
     if (!sol || sol.blocks === "sight" || sol.shape === "circle") return;
     const t = w.get(eid, Transform)!;
+    // Wider openable edges (vault door, shutter, gate) count as doors on every unit they cover.
+    if (sol.shape === "edge" && w.has(eid, Lockable) && ent.id) {
+      for (const [ax, x, y] of solidEdges(t, { ...sol, active: true })) doorUnits.set(`${ax}${x},${y}`, ent.id);
+      return;
+    }
     for (const [tx, ty] of solidCells(t, sol)) solid.add(key(tx, ty));
     for (const [ax, x, y] of solidEdges(t, sol)) walls.add(`${ax}${x},${y}`);
   });

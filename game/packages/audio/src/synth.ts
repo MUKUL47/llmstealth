@@ -43,6 +43,7 @@ export interface RecipeOpts {
   maxSec?: number;
   formant?: number;
   rate?: number;
+  breath?: number;
   // Reverb send target for this play (a room's convolver); falls back to the shared echo.
   echoDest?: AudioNode;
 }
@@ -57,6 +58,7 @@ interface LayerOpts {
   maxSec?: number | undefined;
   formant?: number | undefined;
   rate?: number | undefined;
+  breath?: number | undefined;
 }
 
 export class Synth {
@@ -127,7 +129,7 @@ export class Synth {
     const rate = o.rate ?? 1;
     const f0 = resolve(l.pitch ?? 120, rng) * o.pitchMul;
     const contour = resolve(l.contour ?? 1, rng);
-    const breath = Math.min(1, Math.max(0, resolve(l.breath ?? 0.3, rng)));
+    const breath = Math.min(1, Math.max(0, resolve(l.breath ?? 0.3, rng) + (o.breath ?? 0)));
     const peak = Math.max(0.0001, resolve(l.gain ?? 0.1, rng) * o.gain);
     const vowels = (l.vowels as [number, number][] | undefined) ?? VOWELS;
     const post = ctx.createBiquadFilter();
@@ -306,6 +308,7 @@ export class Synth {
       maxSec: opts.maxSec,
       formant: opts.formant,
       rate: opts.rate,
+      breath: opts.breath,
     };
     let dest: AudioNode = out;
     const temp: AudioNode[] = [];

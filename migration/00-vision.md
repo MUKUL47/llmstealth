@@ -25,7 +25,7 @@ The careful professional who reads the building like a ledger: watches the patro
 
 ## Scope (version 1 brief)
 
-5 chapters x 3 levels plus a prologue (16 missions, about 1-2 hours originally; the mission plan is now richer). Keyboard and mouse plus gamepad. Easy, Normal, Hard. Stars per level, gadgets unlocked per chapter. No voice (wordless murmurs, text in bubbles and captions). Free in the browser was the brief; a paid release has been considered and stays possible. The LLM runs locally only, never in the cloud.
+A prologue plus 5 chapters: 3 levels each, and 4 in chapter 5 since the round 3 plan added the Harbour Street revisit (17 missions; about 1-2 hours originally, the plan is now richer). Keyboard and mouse plus gamepad. Easy, Normal, Hard. Stars per level, gadgets unlocked per chapter. No voice (wordless murmurs, text in bubbles and captions). Free in the browser was the brief; a paid release has been considered and stays possible. The LLM runs locally only, never in the cloud.
 
 ## What must survive the move to 3D
 

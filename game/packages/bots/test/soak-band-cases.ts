@@ -22,7 +22,7 @@ if (!data.ok) throw new Error(data.errors.join("\n"));
 
 export function winRate(c: BandCase, style: (typeof STYLE_IDS)[number], seeds = SEEDS): number {
   const raw = json(`../../../maps/${c.map}.json`);
-  const design = json(`../../../tools/maps/${c.map}.design.json`) as { objective: { entity: string } };
+  const design = json(`../../../tools/maps/${c.map}.design.json`) as { objective: { entity: string }; clock?: unknown; bot?: { lockSettleTicks?: number; avoid?: Array<{ rect: [number, number, number, number]; cost: number }> } };
   const lv = loadLevel(c.story, c.map);
   if (!lv.ok) throw new Error(lv.errors.join("\n"));
   let wins = 0;
@@ -31,7 +31,7 @@ export function winRate(c: BandCase, style: (typeof STYLE_IDS)[number], seeds = 
     if (!r.ok) throw new Error(r.errors.join("\n"));
     const errs = wireLevel(r.demo.session, { ...lv.level, map: raw });
     if (errs.length) throw new Error(errs.join("\n"));
-    const res = runBot(r.demo.session, { map: c.map, style: STYLES[style]!, seed, size: raw.size, objective: design.objective.entity, maxTicks: 8000 });
+    const res = runBot(r.demo.session, { map: c.map, style: STYLES[style]!, seed, size: raw.size, objective: design.objective.entity, maxTicks: 8000, waitForLocks: design.clock !== undefined, lockSettleTicks: design.bot?.lockSettleTicks, avoid: design.bot?.avoid });
     if (res.outcome === "win") wins++;
   }
   return (100 * wins) / seeds;

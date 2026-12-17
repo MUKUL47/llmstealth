@@ -225,7 +225,8 @@ export interface ScriptLimits {
   useTicks: number;
 }
 
-export const DEFAULT_LIMITS: ScriptLimits = { stuckTicks: 40, useTicks: 60 };
+// useTicks covers the longest hold a level sets (the c1-l3 vault console, 80 ticks).
+export const DEFAULT_LIMITS: ScriptLimits = { stuckTicks: 40, useTicks: 100 };
 
 export type ScriptResult = { ok: true; ticks: number } | { ok: false; step: number; error: string; caught?: boolean };
 

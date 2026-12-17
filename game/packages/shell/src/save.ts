@@ -12,6 +12,8 @@ export interface AudioSettings {
   muted: boolean;
   // HRTF panning in the sound engine; it only helps on headphones.
   headphones: boolean;
+  // A soft rising cue when an unseen guard closes in; off by default because it may tell too much (audio round 3).
+  approachCue: boolean;
 }
 
 export type HoldMode = "hold" | "toggle";
@@ -59,6 +61,8 @@ export interface LevelProgress {
   stars: [boolean, boolean, boolean];
   bestTimeS: number | null;
   gadgets: string[];
+  // Level badge ids ever earned; absent until the first one.
+  badges?: string[];
 }
 
 export interface Checkpoint {
@@ -90,7 +94,7 @@ export function defaultSettings(): Settings {
   return {
     game: { difficulty: "normal" },
     assist: defaultAssists(),
-    audio: { master: 0.8, music: 0.7, sfx: 0.9, muted: false, headphones: false },
+    audio: { master: 0.8, music: 0.7, sfx: 0.9, muted: false, headphones: false, approachCue: false },
     access: {
       reducedMotion: false,
       textScale: 1,
@@ -149,6 +153,7 @@ export function sanitizeSettings(raw: unknown): Settings {
       sfx: num(a.sfx, d.audio.sfx, 0, 1),
       muted: bool(a.muted, d.audio.muted),
       headphones: bool(a.headphones, d.audio.headphones),
+      approachCue: bool(a.approachCue, d.audio.approachCue),
     },
     access: {
       reducedMotion: bool(x.reducedMotion, d.access.reducedMotion),
@@ -180,6 +185,7 @@ function sanitizeProgress(raw: unknown): LevelProgress {
     stars: [cleared, stars[1], stars[2]],
     bestTimeS: typeof t === "number" && Number.isFinite(t) && t > 0 ? t : null,
     gadgets: Array.isArray(r.gadgets) ? [...new Set(r.gadgets.filter((g): g is string => typeof g === "string"))] : [],
+    ...(Array.isArray(r.badges) && r.badges.length > 0 ? { badges: [...new Set(r.badges.filter((g): g is string => typeof g === "string"))] } : {}),
   };
 }
 
@@ -318,6 +324,7 @@ export interface RunResult {
   stars: [boolean, boolean, boolean];
   timeS: number;
   gadgets?: string[];
+  badges?: string[];
 }
 
 // Stars and gadgets only accumulate; a worse run never takes anything away.
@@ -330,6 +337,8 @@ export function recordRun(s: SaveData, run: RunResult): SaveData {
     bestTimeS: run.stars[0] ? (old.bestTimeS === null ? run.timeS : Math.min(old.bestTimeS, run.timeS)) : old.bestTimeS,
     gadgets: [...new Set([...old.gadgets, ...(run.stars[0] ? (run.gadgets ?? []) : [])])],
   };
+  const badges = [...new Set([...(old.badges ?? []), ...(run.stars[0] ? (run.badges ?? []) : [])])];
+  if (badges.length > 0) next.badges = badges;
   const checkpoint = s.checkpoint?.levelId === run.levelId ? null : s.checkpoint;
   return { ...s, progress: { ...s.progress, [run.levelId]: next }, lastLevel: run.levelId, checkpoint };
 }

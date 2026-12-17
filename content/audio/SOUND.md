@@ -248,3 +248,34 @@ Named voices (`characterVoices`, by story character id through the listener's `c
 - **Preview (S3-17).** `preview.html` has a "Scenes: the game's own engine" panel running the bundled game engine (`node embed.mjs` after `tsc -b`): a guard past in the room and behind a wall, idle guards, doors and the peek, fitted speech and thought hums per character voice, the detection ladder to a catch, the cabinet with a guard closing in, the listen stance, the radio cycle, the approach cue, and each level's score with a tension slider. The older panels keep the page's own port, now with the same master makeup and limiter.
 
 Deferred as proposals (size M or L): sound round corners through open doors (SI-2), a faint ripple at the wall for walled steps (SI-3, UX/art), per-guard boot kits (SI-1), per-door voices (S3-26), a prosody bank and idle humming (SI-9), the cabinet's close layer bypassing the muffle (SI-13), directional captions (SI-14), HRTF on loops (S3-15 rest), a "low" quality mode with mono reverbs and 16 voices (S3-23, SI-20), office-world UI cues (SI-18; the +12 dB master already lifts them to about -30 dBFS).
+
+## c1-l3 Records Vault (2026-12-17)
+
+The facility clock moves the people, so the clock is heard. Audio keys on the step ids of the level's `clock` block (mission spec 3b; agreed in team/inbox/levels.md). Clock events carry no position, so rules name a map entity with `atName` (the host's `entityNamed`, session.byName); a missing name plays flat.
+
+| Event (match) | Sound | Where | Caption |
+|---|---|---|---|
+| `clock_warn` step=roll, shift, dock (any labelled step) | `clock.warn`: two soft ticks, ui bus | flat | none (the HUD strip pulses) |
+| `clock_warn` step=lock | `vault.dial`: clockwork whirr and ticks, + `clock.warn` | door-vault | [the time-lock dial whirrs] |
+| `clock_warn` step=van (04:09:30) | `van.start` (starter, the diesel catches), loop `van.idle` (key `van`), + `clock.warn` | exit-van | [the van engine turns over], [a van idles outside] |
+| `clock_step` step=roll | `radio.rollcall`: base-station two-tone and static; each guard's call and answer follow as `radio_check` (unchanged) | guard-sable | [radio: roll call] |
+| `clock_step` step=shift (03:55) | `clock.shift`: shift buzzer, a fire door bangs, boots up the stair | flat (basement-wide) | [shift buzzer; a door bangs, boots on the stair] |
+| `clock_step` step=lock (04:00) | `vault.timelock` (ratchet, three bolts, steel ring) at the door + `vault.timelock.far` (dull knocks, flat) | door-vault + map-wide | [the vault lock clunks open] |
+| `clock_step` step=lock, skipped (vault opened early) | `vault.timelock` at half gain | door-vault | none |
+| `clock_step` step=override (the desk console, E5) | `vault.timelock` (the bolts draw early; no map-wide knock) | door-vault | none |
+| `clock_step` step=cab (04:05) | `van.cab`: cab door slam | civ-driver | [a cab door slams] |
+| `clock_step` step=van (04:10) | stop `van`, `van.pullaway` (rear doors, revs, gone), `gate.chain` 2.5 s later | exit-van, exit-gate | [the van pulls away], [the gate chain rattles loose] |
+| `clock_step` step=dock | `dock.shutter`: motor whine, slats, slam | door-ramp-shutter | [the dock shutter rattles down and slams] |
+| `clock_step` with `cue` | the sound of that id, when it exists (`playField`) | flat | its own |
+
+Hidden steps (`sable-watch`, `sable-sign`, `lowell-desk`, `sable-missing`) make no sound of their own: their footsteps, barks and alarm already do. The vault lights coming on are `lights_switched`, the breaker is the fuse box cue.
+
+**Room tone.** `levels.c1-l3.ambienceOff` drops `amb.air`; ambience entries may carry `levels` (only on those level ids). Beds: `amb.basement` (global on c1-l3: an air handler a floor away, a ducted breath, a rattling vane), `amb.stacks` (zone kind `stacks`: fluorescent runs at 120 Hz, a whole step above the office tubes' 100 Hz, dry paper air), `amb.vault` (zone kind `vault`: near silence, the time-lock movement ticking once a second), `amb.yard` (zone kind `yard`: wind under the canopy, far traffic, a loose sheet ticking). Rooms and surfaces: stacks tile 0.5 s, vault concrete 1.1 s, yard concrete 0.15 s, vehicle (the van the player starts in) raised 0.1 s.
+
+**Score `chapter1.records-vault`.** E harmonic minor, 80-120 bpm (a narrow band: a clock does not race). Its motif is a pitched tick-tock escapement on root and fifth that ends on the raised seventh; the calm layer is an unpitched clock tick on the beat in place of the bell; the pad is root and minor third on a lowpassed square (the stacks' tubes), no fifth; the turn drone is a resonant square. Dead Hours was parted from the prologue in the same round (the critic heard them as one piece): 60-112 bpm, a hollow FM pad on root and minor third, an inharmonic two-note bell, a bandpassed square drone and a lopsided pulse.
+
+**Voices.** Sable -2 (clipped, rate 1.08), Teague -6 (slow, a little breathy), Lowell +4 (quick), Osgood the driver -10, formant 0.84, rate 0.82 and a rasp: `characterVoices` entries take `breath`, added to every murmur's breath share.
+
+**Small speakers.** The test now also renders the c1-l3 beds and the van idle loop (continuous voices) against the 30 % above 250 Hz rule.
+
+**Preview.** Scenes: "c1-l3 clock: 03:50 to 04:10 (x30)" plays the clock in 40 s from the stacks: six roll calls, the shift, the dial and the lock, Teague taken down (his radio unanswered, Sable's report, the shutter), the cab, the van starting, idling and leaving, the gate.

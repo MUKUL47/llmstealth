@@ -28,7 +28,7 @@ Payload conventions here: positions `x, y` are in engine units in the 2D build (
 | `kill` | actor, target, source, x, y, role | A character was killed (by anyone). |
 | `knocked_out` | actor, target, source, x, y, role | A character was knocked out (by anyone). |
 | `shot` | actor, target, hit, lethal, weapon | A shot was fired. |
-| `takedown` | actor, target, kind, x, y, role | A takedown finished. |
+| `takedown` | actor, target, kind, x, y, role, reflex? | A takedown finished; reflex = landed in the guard's reaction beat (costs the ghost star and half an alarm step). |
 | `woke` | target | A knocked-out character woke up. |
 
 ## debug
@@ -44,6 +44,7 @@ Payload conventions here: positions `x, y` are in engine units in the 2D build (
 | `mission_failed` | mission, reason | The run failed. |
 | `mission_started` | mission | Briefing over, the run clock starts. |
 | `mission_won` | mission, starIds | Every required objective done. |
+| `objective_blocked` | id, missing, tick | An exit was used before the objectives its escape requires (escape objectives only); the HUD says what is missing. |
 | `objective_done` | id, type, optional | An objective completed. |
 
 ## npc
@@ -56,13 +57,16 @@ Payload conventions here: positions `x, y` are in engine units in the 2D build (
 | `caught` | npc, target | A guard caught its target; ends the run for the player. |
 | `director_decision` | request, trigger, cause, kind, backend, guards, radio, reason, rejected | The director gave an order (from its backend, or the fallback). Only ever applied from a director.decide command or a timeout. |
 | `director_skipped` | trigger, cause, why | A trigger got no call: duplicate cause, queue full, stale, resolved, or the mission is over. |
+| `alarm_nudge` | cause (notices or reflex), actor, tick | Half an alarm step: every second notice, or a takedown in a guard's reaction beat. |
 | `door_noticed` | npc, door | A guard on its route noticed a door left open that should be closed. |
+| `exit_post` | npc, x, y, tick | A guard was sent to hold the exit nearest the player (x, y is his post); overrides director orders. |
 | `door_request` | npc, door | An NPC asks to pass a closed door; world rules open it if allowed. |
 | `guard_missing` | npc, missing, x, y | A guard noticed a partner missing past the expected time; x, y is the partner's last route point. |
 | `item_pocketed` | npc, entity, item | An NPC picked up a landed throwable. |
+| `noticed` | npc, target, count, tick | A guard, captain or camera noticed the player (one per observer per 5 s); count is the run total (debrief "Noticed N", never-noticed badge). |
 | `npc_use` | npc, target, verb | An NPC uses a target as if interacting (relight a switch, close a door). |
 | `radio_call` | npc, x, y, to | A guard radios others to a point. |
-| `radio_check` | npc, x, y | A guard answered his routine radio check-in (audio: the radio blip at his position). |
+| `radio_check` | npc, x, y, missed?, tick | Control called a guard in the roll call: he answered (radio at his position), or with missed he is down (unanswered radio at the body). |
 | `report` | npc, to, x, y | A civilian reports to a guard, who investigates x, y. |
 | `state` | npc, from, to | An NPC changed behaviour state (guard, civilian or drone states). |
 
@@ -114,6 +118,8 @@ Payload conventions here: positions `x, y` are in engine units in the 2D build (
 | `sight` | observer, target | First tick an observer's meter fills after being empty. |
 | `spot` | observer, target, x, y | Meter full on a spot-kind observer, target not disguised. |
 | `stage` | observer, target, from, to | An observer's meter moved into another detection stage, up or down (audio's alerting stinger). |
+| `suspect` | observer, target, x, y, tick | Where this observer thinks the target is after losing track (the HUD's LAST SEEN mark). |
+| `suspect_clear` | observer, target, tick | The observer saw the target again or its meter emptied: drop its LAST SEEN mark. |
 | `witness` | observer, target, x, y | Meter full on a civilian observer. |
 
 ## stimulus
@@ -130,4 +136,4 @@ Payload conventions here: positions `x, y` are in engine units in the 2D build (
 | chatter | speaker, line | The client picked an idle chatter line; audio plays a calm murmur, the bubble shows the text. |
 | near_miss | observer | The client saw a meter drain from above 80% without a spot; audio plays a relief cue. |
 
-Total: 74 declared sim events (2 of them, `feed_looped` and `feed_restored`, have no producer yet; `disguise_suspected` is planned).
+Total: 80 declared sim events, 6 more than the last sync (`alarm_nudge`, `exit_post`, `noticed`, `objective_blocked`, `suspect`, `suspect_clear`, from the critic round 3 fixes); 2 (`feed_looped`, `feed_restored`) have no producer yet; `disguise_suspected` is planned.

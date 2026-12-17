@@ -71,6 +71,20 @@
       #alarm.tier-calm { color:var(--ink-dim); opacity:.8; }
       #alarm.tier-alert { color:var(--ink-accent); border-left:4px solid var(--ink-accent); }
       #alarm.tier-lockdown { color:var(--ink-alert); border-left:4px solid var(--ink-alert); }
+      /* Facility clock (E1, c1-l3): a time-card strip. The punched time on an ink stamp, then the next steps as small
+         caps labels with their times; a step inside its warning gets an accent underline and its time pulses. One text
+         group in the HUD budget, at most time + 3 steps. */
+      #clock-strip { left:50%; top:var(--m); transform:translateX(-50%); display:none; align-items:stretch; padding:0; overflow:hidden; white-space:nowrap; font:600 .75rem var(--font-type); }
+      #clock-strip .now { display:flex; align-items:center; padding:.2rem .6rem; background:var(--ink); color:var(--paper); font:700 1.1rem var(--font-type); letter-spacing:.08em; }
+      #clock-strip.warn .now { background:var(--ink-accent); }
+      #clock-strip .step { display:flex; align-items:baseline; gap:.4em; padding:.3rem .65rem; color:var(--ink-dim); text-transform:uppercase; letter-spacing:.09em; }
+      #clock-strip .step b { color:var(--ink); font-size:1.15em; letter-spacing:.03em; }
+      #clock-strip .sep { display:block; width:1px; margin:.35rem 0; background:var(--paper-edge); font-size:0; color:transparent; }
+      #clock-strip .now + .sep { display:none; }
+      #clock-strip .step.warn { color:var(--ink-accent); box-shadow:inset 0 -3px 0 var(--ink-accent); }
+      #clock-strip .step.warn b { color:var(--ink-accent); animation:clock-pulse .5s ease-in-out infinite alternate; }
+      @keyframes clock-pulse { from { opacity:1; } to { opacity:.35; } }
+      @media (prefers-reduced-motion: reduce) { #clock-strip .step.warn b { animation:none; } }
       #replay-tag { position:fixed; left:50%; top:var(--m); transform:translateX(-50%); display:none; font:700 .9rem var(--font-type); letter-spacing:.12em; text-transform:uppercase; color:var(--ink); background:var(--paper); border:1px solid var(--paper-edge); border-radius:3px; padding:.2rem .7rem; z-index:5; pointer-events:none; }
       #prompt.below { transform:translate(-50%, 0); }
       #carry { left:var(--m); bottom:calc(var(--m) + 7.8rem); display:none; font:700 1rem var(--font-type); text-transform:uppercase; letter-spacing:.06em; }
@@ -109,6 +123,11 @@
       /* Photo mode (art critic round 3 A3-21): the world alone, every HUD box hidden. */
       body.photo > *:not(#stage) { visibility:hidden !important; }
       body.tab-view > .panel, body.tab-view #prompt, body.tab-view #pin-arrow, body.tab-view #bubbles, body.tab-view .gl-float { visibility:hidden; }
+      /* The one box on the Tab view: opportunity notes read so far, one line each (round-3 leads list). */
+      #leads { left:var(--m); top:var(--m); display:none; max-width:min(24rem, calc(100vw - 2 * var(--m))); }
+      #leads .t { font:700 1rem var(--font-type); letter-spacing:.06em; text-transform:uppercase; border-bottom:2px solid var(--ink); padding-bottom:2px; margin-bottom:3px; }
+      #leads .o { margin-top:2px; }
+      body.tab-view:not(.photo) #leads.has { display:block; visibility:visible; }
       body.in-level .gl-shell .toast { top:var(--m); bottom:auto; right:var(--m); max-width:min(14rem, calc(100vw - 2 * var(--m))); color:var(--ink); background:var(--paper); border-color:var(--paper-edge); border-radius:3px; }
       body.in-level .gl-shell .toast .icon, body.in-level .gl-shell .toast-body small { color:var(--ink-accent); }
       #caption .dir { display:inline-block; width:1.2em; color:var(--ink-accent); font-weight:700; }
@@ -157,16 +176,18 @@
     <div id="prompt"></div>
     <div id="toast" class="panel"></div>
     <div id="alarm" class="panel" role="status"></div>
+    <div id="clock-strip" class="panel" role="timer"></div>
     <div id="bubbles" aria-hidden="true"></div>
-    <div id="rewind"><div class="tag">&#9664;&#9664; Rewound 10 s</div></div>
+    <div id="rewind"><div class="tag">&#9664;&#9664; Rewound</div></div>
     <div id="caption" class="panel" role="status" aria-live="polite"></div>
     <div id="pin-arrow" aria-hidden="true"><div class="a"><svg viewBox="0 0 24 24"><path d="M5 4L21 12L5 20L9 12Z" fill="currentColor" stroke="#0b0e14" stroke-width="1.5" stroke-linejoin="round"/></svg></div><div class="d"></div></div>
     <div id="tip" class="panel" role="status" aria-live="polite"></div>
     <div id="room" class="panel" aria-hidden="true"></div>
+    <div id="leads" class="panel" aria-live="polite"></div>
     <div id="carry" class="panel" role="status">Carrying a body</div>
     <div id="spot-ring" aria-hidden="true"></div>
     <div id="replay-tag" aria-hidden="true">Replay &middot; &frac12; speed</div>
-    <div id="caught" class="screen"><div class="card"><h1>Caught</h1><p>A guard got hold of you.</p><p class="hint"><span id="rewind-hint">Press <span id="rewind-key"><b>Backspace</b></span> to rewind 10 s. </span>Press <span id="again-caught"><b>Enter</b></span> to try again, <b>L</b> for level select.</p><div class="actions"><button type="button" data-act="rewind" id="rewind-btn">Rewind 10 s</button><button type="button" data-act="again">Try again</button><button type="button" data-act="levels">Level select</button></div></div></div>
+    <div id="caught" class="screen"><div class="card"><h1>Caught</h1><p>A guard got hold of you.</p><p class="hint"><span id="rewind-hint">Press <span id="rewind-key"><b>Backspace</b></span> to rewind. </span>Press <span id="again-caught"><b>Enter</b></span> to try again, <b>L</b> for level select.</p><div class="actions"><button type="button" data-act="rewind" id="rewind-btn">Rewind</button><button type="button" data-act="again">Try again</button><button type="button" data-act="levels">Level select</button></div></div></div>
     <div id="won" class="screen"><div class="card" id="results"></div></div>
     <div id="fatal"></div>
     <script type="module" src="/src/demo.ts"></script>

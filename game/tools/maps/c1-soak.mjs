@@ -35,7 +35,7 @@ for (const style of ["ghost", "normal", "reckless"]) {
     if (!r.ok) throw new Error(r.errors.join("\n"));
     const errs = wireLevel(r.demo.session, { ...lv.level, map: raw });
     if (errs.length) throw new Error(errs.join("\n"));
-    const res = runBot(r.demo.session, { map, style: STYLES[style], seed: 1 + i, size: raw.size, objective, maxTicks: 8000 });
+    const res = runBot(r.demo.session, { map, style: STYLES[style], seed: 1 + i, size: raw.size, objective, maxTicks: 8000, waitForLocks: sidecar.clock !== undefined, lockSettleTicks: sidecar.bot?.lockSettleTicks, avoid: sidecar.bot?.avoid });
     results.push(res);
     process.stderr.write(`${style} seed=${1 + i} ${res.outcome} ticks=${res.ticks} spots=${res.spots}${res.caughtBy ? ` by ${res.caughtBy} at ${res.catchTile}` : ""} [${res.bot.status}]\n`);
   }

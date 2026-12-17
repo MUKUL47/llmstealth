@@ -1,10 +1,10 @@
 # Power, lights and breakers
 
-Source: `game/packages/senses/src/light.ts`, `game/packages/world-rules/src/facility.ts` (circuits, fuses), `packs/art/STYLE.md` (Light, Shadows), `packs/art/tokens.json` `light`. Owner rules: DESIGN.md 2026-12-16 (feel target: light changes how far guards see), 2026-12-17 (power cut, shadows, art round 2).
+Source: `game/packages/senses/src/light.ts`, `game/packages/world-rules/src/facility.ts` (circuits, fuses), `packs/art/STYLE.md` (Light, Shadows), `packs/art/tokens.json` `light`. Owner rules: DESIGN.md 2026-12-16 (feel target: light changes how far guards see), 2026-12-17 (power cut, shadows, art rounds 2 and 3, levels round 3: breaker fixer).
 
 ## Gameplay light
 
-- Each lamp has a position, radius, intensity (0..100%), colour, group, on/off and an optional flicker preset. Typical ceiling lamp radius 2.6 to 3.8 m.
+- Each lamp has a position, radius, intensity (0..100%), colour, group, on/off and an optional flicker preset. Typical ceiling lamp radius 2.6 to 3.8 m. Office lamps are warm white (art round 3).
 - Light at a point = sum of lamps that reach it with a clear line (walls, blocks, closed doors, open leaves and tall solids stop light; low furniture does not), with a falloff of 1.0 at the lamp, 0.5 at 45% of the radius, 0 at the radius.
 - Bands: DARK below 0.15 (you are hidden from range), DIM below 0.4, LIT. Shown on the HUD light meter.
 - Light changes sight range: range x (0.3 + 0.7 x light), and fill speed (x0.25 in the dark to x1.0 lit).
@@ -17,7 +17,8 @@ Source: `game/packages/senses/src/light.ts`, `game/packages/world-rules/src/faci
 
 - A light switch toggles one light group (`lights_switched`). Switching off is a distraction (lights_off): the nearest guard who sees the group dark comes to relight it, and remembers it (wary).
 - A circuit groups lamps and powered devices. A fuse box cuts or restores one or more circuits (`power_cut`, `power_restored`); powered devices on it stop.
-- A breaker can auto-restore after a set time (Dead Hours breaker B3: 30 s) and can point the answering guard at another box first (`checkFirst`).
+- A breaker can auto-restore after a set time (Dead Hours breaker B3: 30 s), can cover more than one circuit (B3: the UPS room and the server wing), and can point the answering guard at another box first (`checkFirst`).
+- A box can name its fixer (the rota's man, Dead Hours: Pike): only he answers, wherever he is; he walks to the `checkFirst` box, then the real one, and works it within 2 m (levels round 3).
 - A guard fixes power at the box; the reset takes 25 s after the cut (`power_cut` reset time) so the window is about half a patrol cycle.
 - Dead Hours' target rack has a violet status light off the fuse circuit, so the objective stays visible in a power cut.
 
@@ -41,3 +42,5 @@ The "night" style: dark areas are about a third of lit brightness, with a cool a
 | Lamp icons are editor-only | 3D needs visible light fixtures: ceiling panels, tubes, desk lamps, emergency and exit lights. |
 | Switch / fuse box icons | Wall switch plates, fuse box with a door and breakers, an animated lever. |
 | Power-cut "room goes dark" beat | Lights fade with a flicker and a sound; emergency lights may come on (design call). |
+| Guard torch (art round 3: drawn at the cone's root, visual only) | A real spotlight on the guard; it lights the player in 3D, so either keep it cosmetic against the gameplay grid or make it part of the grid (a moving lamp). Torchlight under a closed door is natural in 3D with a door gap. |
+| Late-evening Open Plan, planned daylight in c5-l3 (windows as light sources, blinds as switches, bible E47) | Window light as a gameplay lamp with a blinds state; in 3D, real sun through windows driven by the same data. |

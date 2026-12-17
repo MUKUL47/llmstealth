@@ -1,5 +1,5 @@
 import type { EventDecl } from "@llmstealth/core";
-import { bool, ent, ents, oneOf, str, int, tick } from "./fields.js";
+import { bool, ent, ents, oneOf, opt, str, int, tick } from "./fields.js";
 
 const door = { door: ent(), actor: ent("0 = the world (lockdown)"), tick };
 const LEVELS = ["calm", "alert", "lockdown"] as const;
@@ -33,4 +33,26 @@ export const WORLD_RULES_EVENTS: EventDecl[] = [
   { name: "code_learned", version: 1, category: "rule", description: "An actor read or picked up a note with a door code.", payload: { actor: ent(), source: ent(), code: str(), tick } },
   { name: "read", version: 1, category: "rule", description: "An actor finished reading a note or terminal (an interact with the verb read); interact objectives complete on it.", payload: { actor: ent(), target: ent(), tick } },
   { name: "zone_entered", version: 1, category: "rule", description: "A mover's map zone changed to this one; reach objectives complete on it.", payload: { actor: ent(), zone: str(), tick } },
+  {
+    name: "clock_step",
+    version: 1,
+    category: "rule",
+    description: "A facility clock step fired (E1): at its facility time or after its trigger. Audio and the HUD key on step.",
+    payload: {
+      clock: str("the level id"),
+      step: str("step id"),
+      tick,
+      label: opt(str("strings key; absent for a hidden step")),
+      skipped: opt(bool("the step's main consequence was already in place (a vault opened early)")),
+      exchange: opt(str("chatter exchange id to play")),
+      cue: opt(str("audio cue id")),
+    },
+  },
+  {
+    name: "clock_warn",
+    version: 1,
+    category: "rule",
+    description: "A facility clock step fires in inTicks (its warnAt, warnSeconds or the HUD's default lead for a labelled step).",
+    payload: { clock: str("the level id"), step: str("step id"), tick, inTicks: int(), label: opt(str("strings key")) },
+  },
 ];

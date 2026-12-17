@@ -469,7 +469,7 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): ShellHandle {
     debrief: (run) => {
       const view = debriefView(run);
       if (run.record !== false) {
-        save = recordRun(save, { levelId: run.levelId, stars: view.earned, timeS: view.timeS });
+        save = recordRun(save, { levelId: run.levelId, stars: view.earned, timeS: view.timeS, badges: view.badges.map((b) => b.id) });
         persist();
       }
       const next = nextAfter(catalog, save, run.levelId);

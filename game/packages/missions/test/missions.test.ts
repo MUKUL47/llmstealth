@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { PluginManager, Scheduler, World, type GameEvent, type System } from "@llmstealth/core";
-import { MissionRun, createMissionsPlugin, parShown, parseMission, scoreRun, testConds, type MissionOptions, type ScoringConfig } from "../src/index.ts";
+import { MissionRun, createMissionsPlugin, evaluateBadges, parShown, parseMission, scoreRun, testConds, type MissionOptions, type ScoringConfig } from "../src/index.ts";
 
 const read = (p: string) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8"));
 const harbour = read("../../../../content/story/missions/harbour-4.json");
@@ -84,6 +84,52 @@ describe("scripted runs", () => {
     expect(result.phase).toBe("playing");
     expect(result.objectives.every((o) => !o.done)).toBe(true);
     expect(play([escape(500), steal, escape(900)]).result.phase).toBe("won");
+  });
+
+  it("an exit used before its requirements says what is missing (G14)", () => {
+    const { emitted } = play([escape(500)]);
+    expect(emitted.filter((e) => e.type === "objective_blocked").map((e) => e.payload)).toEqual([{ id: "escape", missing: ["take-stub-book"], tick: 500 }]);
+    expect(play([steal, escape()]).emitted.some((e) => e.type === "objective_blocked")).toBe(false);
+  });
+
+  it("counts notices on the player and badges a won run nobody noticed (G3-3)", () => {
+    const notice = (t: number, target = PLAYER): Step => [t, "noticed", { npc: 20, target, count: 1, tick: t }];
+    const seen = play([steal, notice(150), notice(400), notice(500, 2), escape()]).result;
+    expect(seen.stats.noticed).toBe(2);
+    expect(seen.badges).toEqual([]);
+    // A notice is not a spot: the ghost star stays.
+    expect(seen.stars.find((s) => s.kind === "ghost")!.met).toBe(true);
+    expect(play([steal, escape()]).result.badges).toEqual(["never-noticed"]);
+    expect(play([steal]).result.badges).toEqual([]);
+  });
+
+  it("level badges: conditions on stats and on what the player used, won runs only", () => {
+    const cut: Step = [150, "interact", { actor: PLAYER, target: 70, verb: "cut" }];
+    const notice: Step = [160, "noticed", { npc: 20, target: PLAYER, count: 1, tick: 160 }];
+    const defs = [
+      { id: "lights-out", used: ["desk-note:cut"] },
+      { id: "never-noticed", when: [{ stat: "noticed", op: "==" as const, value: 0 }] },
+    ];
+    const used = play([steal, cut, escape()]).result;
+    expect(used.used).toEqual(expect.arrayContaining(["desk-note", "desk-note:cut"]));
+    expect(evaluateBadges(scoring, defs, used.stats, used.used)).toEqual(["lights-out", "never-noticed"]);
+    const seen = play([steal, notice, escape()]).result;
+    expect(evaluateBadges(scoring, defs, seen.stats, seen.used)).toEqual([]);
+    // Someone else working the box does not count, and an unfinished run earns nothing.
+    const other = play([steal, [150, "interact", { actor: 2, target: 70, verb: "cut" }], escape()]).result;
+    expect(evaluateBadges(scoring, defs, other.stats, other.used)).toEqual(["never-noticed"]);
+    const lost = play([steal, cut]).result;
+    expect(evaluateBadges(scoring, defs, lost.stats, lost.used)).toEqual([]);
+  });
+
+  it("a reflex take-down costs the ghost star; an ordinary one does not (GI-2)", () => {
+    const td = (reflex: boolean): Step => [150, "takedown", { actor: PLAYER, target: 20, kind: "subdue", ...(reflex ? { reflex: true } : {}) }];
+    const plain = play([steal, td(false), escape()]).result;
+    expect(plain.stars.find((s) => s.kind === "ghost")!.met).toBe(true);
+    const quick = play([steal, td(true), escape()]).result;
+    expect(quick.stats.reflexTakedowns).toBe(1);
+    expect(quick.stars.find((s) => s.kind === "ghost")!.met).toBe(false);
+    expect(quick.receipt?.variant).toBe("nonLethal");
   });
 
   it("another actor's events do not count", () => {
@@ -279,5 +325,55 @@ describe("counted steal objectives", () => {
     const bad = parseMission({ id: "m", objectives: [{ id: "a", type: "reach", params: { zone: "z", count: 2 } }, { id: "b", type: "steal", params: { item: "x", count: 0 } }] }, []);
     expect(bad.ok).toBe(false);
     if (!bad.ok) expect(bad.errors.join("\n")).toMatch(/only steal objectives count[\s\S]*positive integer/);
+  });
+});
+
+describe("escape by either exit (c1-l3 van or gate) and run facts", () => {
+  const NAMED: Record<number, string> = { 80: "exit-van", 81: "exit-gate", 82: "exit-other" };
+  const vault = {
+    id: "vault",
+    objectives: [
+      { id: "take-ledger", type: "steal", params: { item: "ledger" } },
+      { id: "escape", type: "escape", params: { targets: ["exit-van", "exit-gate"] }, requires: ["take-ledger"] },
+    ],
+  };
+  const run = (steps: Step[]) => {
+    const parsed = parseMission(vault, Object.keys(scoring.stars.kinds));
+    if (!parsed.ok) throw new Error(parsed.errors.join("\n"));
+    const r = new MissionRun(parsed.mission, opts({ nameOf: (e) => NAMED[e] }));
+    r.begin(0);
+    steps.forEach((s, i) => r.handle(ev(s, i)));
+    return r.result();
+  };
+  const take = (t: number): Step => [t, "item_picked", { actor: PLAYER, pickup: 9, item: "ledger", kind: "document" }];
+  const out = (t: number, exit: number): Step => [t, "exit_reached", { actor: PLAYER, exit }];
+  const clock = (t: number, step: string, skipped?: boolean): Step => [t, "clock_step", { clock: "c1-l3", step, tick: t, ...(skipped ? { skipped } : {}) }];
+
+  it("wins by the van or by the gate, never by another exit; the gate is a clear with no star lost", () => {
+    const van = run([take(4500), out(6000, 80)]);
+    expect(van.phase).toBe("won");
+    expect(van.facts).toMatchObject({ missedVan: false, exitUsed: "exit-van", objectiveTick: { "take-ledger": 4500, escape: 6000 } });
+    const gate = run([take(4500), out(8100, 81)]);
+    expect(gate.phase).toBe("won");
+    expect(gate.facts.missedVan).toBe(true);
+    expect(gate.stars.map((s) => s.met)).toEqual(van.stars.map((s) => s.met));
+    expect(run([take(4500), out(6000, 82)]).phase).toBe("playing");
+  });
+
+  it("counts missed roll calls and the console opening the vault early, as stats badges can test", () => {
+    const r = run([clock(600, "roll"), [700, "radio_check", { npc: 3, missed: true }], [710, "radio_check", { npc: 4 }], clock(3000, "override"), take(3200), clock(4000, "lock", true), out(4300, 80)]);
+    expect(r.facts).toMatchObject({ rollCallsMissed: 1, openedEarly: true });
+    expect(r.stats).toMatchObject({ rollCallsMissed: 1, openedEarly: 1, missedVan: 0, "objectiveTick.take-ledger": 3200 });
+    const defs = [{ id: "before-four", when: [{ stat: "objectiveTick.take-ledger", op: ">" as const, value: 0 }, { stat: "objectiveTick.take-ledger", op: "<" as const, value: 4000 }] }, { id: "on-the-count", when: [{ stat: "rollCallsMissed", op: "==" as const, value: 0 }] }];
+    expect(evaluateBadges(scoring, defs, r.stats, r.used)).toEqual(["before-four"]);
+    const late = run([clock(4000, "lock"), take(4500), out(6000, 80)]);
+    expect(late.facts.openedEarly).toBe(false);
+    expect(evaluateBadges(scoring, defs, late.stats, late.used)).toEqual(["on-the-count"]);
+  });
+
+  it("rejects targets on a non-escape objective and target with targets", () => {
+    const bad = parseMission({ id: "m", objectives: [{ id: "a", type: "reach", params: { zone: "z", targets: ["x"] } }, { id: "b", type: "escape", params: { target: "x", targets: ["y"] } }] }, []);
+    expect(bad.ok).toBe(false);
+    if (!bad.ok) expect(bad.errors.join("\n")).toMatch(/only escape objectives take targets[\s\S]*not both/);
   });
 });

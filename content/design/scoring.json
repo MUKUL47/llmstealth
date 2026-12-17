@@ -12,7 +12,9 @@
     "civiliansKilled": "count of civilians killed by the player (also counted in civiliansHarmed)",
     "bodiesFound": "count of body_found events (a knocked-out or dead body found by an NPC; each body once)",
     "optionalDone": "optional objectives completed",
-    "optionalTotal": "optional objectives in the level"
+    "optionalTotal": "optional objectives in the level",
+    "noticed": "count of noticed events on the player (npc escalation: one per observer per 100 ticks); the debrief's Noticed N and the never-noticed badge",
+    "reflexTakedowns": "count of player take-downs landed in a guard's reaction beat (takedown reflex: true); each costs the ghost star"
   },
   "rules": [
     { "id": "base", "kind": "flat", "when": [{ "stat": "completed", "op": "==", "value": 1 }], "points": 1000 },
@@ -48,7 +50,8 @@
           { "stat": "spots", "op": "==", "value": 0 },
           { "stat": "alarms", "op": "==", "value": 0 },
           { "stat": "bodiesFound", "op": "==", "value": 0 },
-          { "stat": "kills", "op": "==", "value": 0 }
+          { "stat": "kills", "op": "==", "value": 0 },
+          { "stat": "reflexTakedowns", "op": "==", "value": 0 }
         ]
       },
       "nonLethal": { "when": [{ "stat": "completed", "op": "==", "value": 1 }, { "stat": "kills", "op": "==", "value": 0 }] },
@@ -89,7 +92,9 @@
         "civiliansKilled": 0,
         "bodiesFound": 0,
         "optionalDone": 2,
-        "optionalTotal": 2
+        "optionalTotal": 2,
+        "noticed": 0,
+        "reflexTakedowns": 0
       },
       "expect": {
         "rows": { "base": 1000, "ghost": 1000, "nonlethal": 800, "time": 800, "noalarm": 600, "optional": 400 },
@@ -114,7 +119,9 @@
         "civiliansKilled": 0,
         "bodiesFound": 1,
         "optionalDone": 1,
-        "optionalTotal": 2
+        "optionalTotal": 2,
+        "noticed": 0,
+        "reflexTakedowns": 0
       },
       "expect": {
         "rows": { "base": 1000, "nonlethal": 800, "optional": 200, "pen_body": -100, "pen_spot": -150, "pen_alarm": -150, "pen_civilian": -300 },
@@ -139,7 +146,9 @@
         "civiliansKilled": 0,
         "bodiesFound": 1,
         "optionalDone": 0,
-        "optionalTotal": 2
+        "optionalTotal": 2,
+        "noticed": 0,
+        "reflexTakedowns": 0
       },
       "expect": {
         "rows": { "base": 1000, "noalarm": 600, "pen_body": -100, "pen_spot": -50 },

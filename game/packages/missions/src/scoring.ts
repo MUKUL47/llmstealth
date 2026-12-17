@@ -14,6 +14,15 @@ export interface RunStats {
   bodiesFound: number;
   optionalDone: number;
   optionalTotal: number;
+  noticed: number;
+  // Take-downs landed in a guard's reaction beat; scoring.json's ghost conditions need it at 0.
+  reflexTakedowns: number;
+  rollCallsMissed: number;
+  // 0/1 flags from MissionRun.facts().
+  openedEarly: number;
+  missedVan: number;
+  // The tick each done objective completed on, e.g. "objectiveTick.take-ledger".
+  [objectiveTick: `objectiveTick.${string}`]: number;
 }
 
 export type StatId = keyof RunStats;
@@ -113,4 +122,18 @@ export function evaluateStars(cfg: ScoringConfig, stars: readonly StarDef[], s: 
 // Par is shown only once the level has been cleared, so a first run is about learning the level (critic round 3 LI-14).
 export function parShown(cfg: Pick<ScoringConfig, "par">, clearedBefore: boolean): boolean {
   return !cfg.par?.showAfterFirstClear || clearedBefore;
+}
+
+// A level's own badge (story file `badges`): every `when` holds and every `used` entry was used by the player, as a
+// map name ("breaker-ups") or name and verb ("breaker-ups:cut"). Only a won run earns badges.
+export interface BadgeDef {
+  id: string;
+  when?: Cond[];
+  used?: string[];
+}
+
+export function evaluateBadges(cfg: ScoringConfig, defs: readonly BadgeDef[], s: RunStats, used: readonly string[]): string[] {
+  if (!s.completed) return [];
+  const u = new Set(used);
+  return defs.filter((b) => testConds(cfg, b.when ?? [], s) && (b.used ?? []).every((x) => u.has(x))).map((b) => b.id);
 }

@@ -34,6 +34,7 @@ export interface PlayRequest {
   maxSec?: number;
   formant?: number;
   rate?: number;
+  breath?: number;
 }
 
 // The owner heard every stairwell step twice: a step through the echo bus repeats as a second step, so a step's
@@ -234,8 +235,12 @@ export class AudioDirector {
     for (const d of this.data.rules.duck) if (d.on === e.type && matches(d.when, p, ctx)) this.backend.duck(d.bus, d.db, d.sec);
     if (e.type === "alarm_level" && typeof p.level === "string") this.alarm = p.level;
 
-    const rule = pickRule(this.data.events[e.type], p, ctx);
+    let rule = pickRule(this.data.events[e.type], p, ctx);
     if (!rule) return "no-rule";
+    if (rule.playField) {
+      const id = p[rule.playField];
+      rule = typeof id === "string" && this.data.sounds[id] ? { ...rule, play: id } : { ...rule, play: undefined };
+    }
 
     if (rule.mix) this.backend.setHidden(rule.mix === "hidden.on");
     if (rule.stop) {
@@ -297,6 +302,10 @@ export class AudioDirector {
 
   private positionFor(rule: Rule, p: Record<string, unknown>): Point | undefined {
     if (rule.at === "none") return undefined;
+    if (rule.atName) {
+      const ent = this.listener.entityNamed?.(rule.atName);
+      return ent === undefined ? undefined : this.listener.positionOf?.(ent);
+    }
     if (rule.at && rule.at !== "xy") {
       const ent = p[rule.at];
       const pos = typeof ent === "number" ? this.listener.positionOf?.(ent) : undefined;
@@ -470,6 +479,7 @@ export class AudioDirector {
       const v = this.voiceOf(barker);
       const tier = this.data.barkTiers?.[this.alarm];
       Object.assign(req, { pitchSemis: v.semis + (tier?.semis ?? 0), formant: v.formant * (tier?.formant ?? 1), rate: v.rate * (tier?.rate ?? 1) });
+      if (v.breath) req.breath = v.breath;
       req.gain *= tier?.gain ?? 1;
     }
     if (words && fit) Object.assign(req, { words, maxSec: fit.maxSec });
@@ -818,7 +828,7 @@ export class AudioDirector {
     if (!def) return;
     const key = resolveKey(rule.key ?? rule.at ?? rule.loop!, p);
     if (this.loops.has(key)) return;
-    const ent = rule.at && rule.at !== "none" ? p[rule.at] : undefined;
+    const ent = rule.atName ? this.listener.entityNamed?.(rule.atName) : rule.at && rule.at !== "none" ? p[rule.at] : undefined;
     const st: LoopState = { sound: rule.loop!, muffled: p.muffled === true };
     if (typeof ent === "number") st.entity = ent;
     else if (rule.at !== "none") {

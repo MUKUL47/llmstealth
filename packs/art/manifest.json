@@ -175,6 +175,33 @@
       "file": "icons/coin.basic.json"
     },
     {
+      "id": "console.override",
+      "label": "Vault override console",
+      "category": "device",
+      "tags": [
+        "device",
+        "tech",
+        "interactive",
+        "hackable",
+        "override",
+        "low"
+      ],
+      "size": [
+        1,
+        0.7
+      ],
+      "material": "metal",
+      "body": {
+        "solid": true,
+        "blocksSight": false,
+        "box": [
+          0.92,
+          0.62
+        ]
+      },
+      "file": "icons/console.override.json"
+    },
+    {
       "id": "cooler.water",
       "label": "Water cooler",
       "category": "prop",
@@ -280,6 +307,51 @@
       "file": "icons/desk.monitor.json"
     },
     {
+      "id": "desk.security",
+      "label": "Security desk (counter)",
+      "category": "prop",
+      "tags": [
+        "furniture",
+        "desk",
+        "security",
+        "low"
+      ],
+      "size": [
+        3,
+        1
+      ],
+      "material": "wood",
+      "body": {
+        "solid": true,
+        "blocksSight": false,
+        "box": [
+          2.92,
+          0.92
+        ]
+      },
+      "file": "icons/desk.security.json"
+    },
+    {
+      "id": "dock.plate",
+      "label": "Loading dock plate",
+      "category": "prop",
+      "tags": [
+        "furniture",
+        "dock",
+        "flat"
+      ],
+      "size": [
+        4,
+        1
+      ],
+      "material": "metal",
+      "body": {
+        "solid": false,
+        "blocksSight": false
+      },
+      "file": "icons/dock.plate.json"
+    },
+    {
       "id": "document.basic",
       "label": "Document (cheque stub book)",
       "category": "item",
@@ -330,6 +402,22 @@
       "file": "icons/door.locked.json"
     },
     {
+      "id": "door.vault",
+      "label": "Vault door (time lock)",
+      "category": "structure",
+      "tags": [
+        "door",
+        "vault",
+        "dial",
+        "interactive"
+      ],
+      "size": [
+        2,
+        0.6
+      ],
+      "file": "icons/door.vault.json"
+    },
+    {
       "id": "drone.basic",
       "label": "Drone",
       "category": "character",
@@ -365,6 +453,21 @@
         "blocksSight": false
       },
       "file": "icons/fuse.box.json"
+    },
+    {
+      "id": "gate.chain",
+      "label": "Chain-link gate",
+      "category": "structure",
+      "tags": [
+        "door",
+        "gate",
+        "interactive"
+      ],
+      "size": [
+        3,
+        0.8
+      ],
+      "file": "icons/gate.chain.json"
     },
     {
       "id": "guard.basic",
@@ -480,6 +583,84 @@
       "file": "icons/light.switch.json"
     },
     {
+      "id": "locker.hide",
+      "label": "Staff locker (hide spot)",
+      "category": "prop",
+      "tags": [
+        "hide",
+        "furniture",
+        "locker",
+        "interactive",
+        "blocks-sight"
+      ],
+      "size": [
+        1,
+        1
+      ],
+      "material": "metal",
+      "body": {
+        "solid": true,
+        "blocksSight": true,
+        "box": [
+          0.92,
+          0.92
+        ]
+      },
+      "file": "icons/locker.hide.json"
+    },
+    {
+      "id": "locker.row",
+      "label": "Staff locker",
+      "category": "prop",
+      "tags": [
+        "furniture",
+        "locker",
+        "blocks-sight"
+      ],
+      "size": [
+        1,
+        1
+      ],
+      "material": "metal",
+      "body": {
+        "solid": true,
+        "blocksSight": true,
+        "box": [
+          0.92,
+          0.92
+        ]
+      },
+      "variants": 4,
+      "file": "icons/locker.row.json"
+    },
+    {
+      "id": "locker.taped",
+      "label": "Taped locker (14, readable)",
+      "category": "prop",
+      "tags": [
+        "furniture",
+        "locker",
+        "readable",
+        "note",
+        "interactive",
+        "blocks-sight"
+      ],
+      "size": [
+        1,
+        1
+      ],
+      "material": "metal",
+      "body": {
+        "solid": true,
+        "blocksSight": true,
+        "box": [
+          0.92,
+          0.92
+        ]
+      },
+      "file": "icons/locker.taped.json"
+    },
+    {
       "id": "note.readable",
       "label": "Readable note (sticky note)",
       "category": "item",
@@ -499,6 +680,31 @@
         "blocksSight": false
       },
       "file": "icons/note.readable.json"
+    },
+    {
+      "id": "partition.mesh",
+      "label": "Wire mesh partition",
+      "category": "prop",
+      "tags": [
+        "furniture",
+        "partition",
+        "mesh",
+        "low"
+      ],
+      "size": [
+        1.6,
+        0.18
+      ],
+      "material": "metal",
+      "body": {
+        "solid": true,
+        "blocksSight": false,
+        "box": [
+          1.52,
+          0.1
+        ]
+      },
+      "file": "icons/partition.mesh.json"
     },
     {
       "id": "partition.panel",
@@ -707,6 +913,47 @@
       "file": "icons/shelf.basic.json"
     },
     {
+      "id": "shelf.tall",
+      "label": "Records stack (tall shelf)",
+      "category": "prop",
+      "tags": [
+        "furniture",
+        "shelf",
+        "records",
+        "blocks-sight"
+      ],
+      "size": [
+        3,
+        1
+      ],
+      "material": "metal",
+      "body": {
+        "solid": true,
+        "blocksSight": true,
+        "box": [
+          2.92,
+          0.92
+        ]
+      },
+      "variants": 4,
+      "file": "icons/shelf.tall.json"
+    },
+    {
+      "id": "shutter.roll",
+      "label": "Roll shutter",
+      "category": "structure",
+      "tags": [
+        "door",
+        "shutter",
+        "interactive"
+      ],
+      "size": [
+        4,
+        0.5
+      ],
+      "file": "icons/shutter.roll.json"
+    },
+    {
       "id": "sofa.basic",
       "label": "Sofa",
       "category": "prop",
@@ -798,6 +1045,71 @@
       },
       "variants": 4,
       "file": "icons/terminal.basic.json"
+    },
+    {
+      "id": "van.doors",
+      "label": "Van rear doors (exit)",
+      "category": "structure",
+      "tags": [
+        "exit",
+        "vehicle",
+        "interactive"
+      ],
+      "size": [
+        1,
+        3
+      ],
+      "file": "icons/van.doors.json"
+    },
+    {
+      "id": "vehicle.van",
+      "label": "Van (rear doors, hide, exit)",
+      "category": "prop",
+      "tags": [
+        "vehicle",
+        "hide",
+        "exit",
+        "blocks-sight"
+      ],
+      "size": [
+        4,
+        3
+      ],
+      "material": "metal",
+      "body": {
+        "solid": true,
+        "blocksSight": true,
+        "box": [
+          3.92,
+          2.92
+        ]
+      },
+      "file": "icons/vehicle.van.json"
+    },
+    {
+      "id": "vending.machine",
+      "label": "Vending machine (glows)",
+      "category": "prop",
+      "tags": [
+        "furniture",
+        "vending",
+        "blocks-sight"
+      ],
+      "size": [
+        1,
+        0.9
+      ],
+      "material": "plastic",
+      "body": {
+        "solid": true,
+        "blocksSight": true,
+        "box": [
+          0.92,
+          0.82
+        ]
+      },
+      "variants": 4,
+      "file": "icons/vending.machine.json"
     },
     {
       "id": "vent.floor",

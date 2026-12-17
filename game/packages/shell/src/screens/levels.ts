@@ -30,6 +30,15 @@ function levelCard(ctx: Ctx, st: LevelState, n: number): HTMLElement {
           }),
         )
       : null;
+  const got = new Set(p?.badges ?? []);
+  const badges =
+    lock === "open" && level.badges.length > 0
+      ? h(
+          "ul",
+          { class: "goals badges", "aria-label": "Badges" },
+          level.badges.map((b) => h("li", { class: got.has(b.id) ? "on" : "" }, icon("check"), h("span", {}, b.name), h("span", { class: "sr" }, got.has(b.id) ? "earned" : "not earned"))),
+        )
+      : null;
   const card = h(
     "button",
     {
@@ -44,6 +53,7 @@ function levelCard(ctx: Ctx, st: LevelState, n: number): HTMLElement {
     h("h3", {}, level.title),
     h("span", { class: "loc" }, why),
     goals,
+    badges,
     h(
       "span",
       { class: "card-foot" },

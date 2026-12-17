@@ -16,7 +16,9 @@ import {
   recipeLength,
   spatialize,
   type AudioBackend,
+  type AmbienceDef,
   type AudioListener,
+  type Layer,
   type PlayRequest,
   type SoundsData,
 } from "../src/index.ts";
@@ -897,5 +899,134 @@ describe("fix round 3", () => {
     expect(data.rules.hidden.buses).not.toContain("voice");
     expect(Number(data.buses.master)).toBe(12);
     expect(data.limiter!.thresholdDb).toBeLessThan(0);
+  });
+});
+
+describe("c1-l3 Records Vault: the facility clock", () => {
+  // Map entities the clock's sounds are placed at; the vault west of the player, the van and gate out east.
+  const named: Record<string, number> = { "door-vault": 20, "exit-van": 21, "exit-gate": 22, "door-ramp-shutter": 23, "civ-driver": 24, "guard-sable": 7 };
+  const spots: Record<number, { x: number; y: number }> = { 20: { x: -5 * T, y: 0 }, 21: { x: 10 * T, y: 0 }, 22: { x: 12 * T, y: 2 * T }, 23: { x: 9 * T, y: -2 * T }, 24: { x: 10 * T, y: 1 * T }, 7: { x: 4 * T, y: 0 } };
+  const clockRig = () => rig({ entityNamed: (n) => named[n], positionOf: (e) => spots[e] });
+  const step = (step: string, extra: Record<string, unknown> = {}) => ({ type: "clock_step", payload: { clock: "c1-l3", step, tick: 0, label: `clock.${step}`, ...extra } });
+  const warn = (step: string) => ({ type: "clock_warn", payload: { clock: "c1-l3", step, tick: 0, inTicks: 200 } });
+
+  it("each step id plays its cue, placed at its map entity, with a caption", () => {
+    const want: Record<string, string> = { lock: "vault.timelock", override: "vault.timelock", shift: "clock.shift", roll: "radio.rollcall", cab: "van.cab", van: "van.pullaway", dock: "dock.shutter" };
+    for (const [id, sound] of Object.entries(want)) {
+      const { be, dir } = clockRig();
+      const caps: string[] = [];
+      dir.onCaption = (c) => caps.push(c.text);
+      dir.handle(step(id));
+      const p = be.plays.find((x) => x.sound === sound);
+      expect(p, id).toBeDefined();
+      if (id !== "shift") expect(p!.pan, id).not.toBe(0);
+      if (id !== "override") expect(caps.length, id).toBeGreaterThan(0);
+    }
+  });
+
+  it("the vault clunk is heard map-wide; an early-opened vault only gives a quieter clunk", () => {
+    const { be, dir, advance } = clockRig();
+    dir.handle(step("lock"));
+    expect(be.plays.map((p) => p.sound).sort()).toEqual(["vault.timelock", "vault.timelock.far"]);
+    expect(be.plays.find((p) => p.sound === "vault.timelock.far")!.pan).toBe(0);
+    const full = be.plays.find((p) => p.sound === "vault.timelock")!.gain;
+    advance(10);
+    be.plays.length = 0;
+    dir.handle(step("lock", { skipped: true }));
+    expect(be.plays.map((p) => p.sound)).toEqual(["vault.timelock"]);
+    expect(be.plays[0]!.gain).toBeCloseTo(full * 0.5, 5);
+  });
+
+  it("the van: starts and idles on its warning, stops idling and pulls away at 04:10, then the gate chain", () => {
+    const { be, dir } = clockRig();
+    dir.handle(warn("van"));
+    expect(be.plays.map((p) => p.sound).sort()).toEqual(["clock.warn", "van.start"]);
+    expect(be.loops).toEqual(["van=van.idle"]);
+    be.plays.length = 0;
+    dir.handle(step("van"));
+    expect(be.stopped).toEqual(["van"]);
+    expect(be.plays.map((p) => p.sound).sort()).toEqual(["gate.chain", "van.pullaway"]);
+    expect(be.plays.find((p) => p.sound === "gate.chain")!.delay).toBeGreaterThan(1);
+  });
+
+  it("warnings: the dial whirrs before the lock; any other labelled step gets the quiet HUD tick", () => {
+    const { be, dir, advance } = clockRig();
+    dir.handle(warn("lock"));
+    expect(be.plays.map((p) => p.sound).sort()).toEqual(["clock.warn", "vault.dial"]);
+    for (const id of ["roll", "shift", "dock"]) {
+      advance(2);
+      be.plays.length = 0;
+      dir.handle(warn(id));
+      expect(be.plays.map((p) => p.sound), id).toEqual(["clock.warn"]);
+      expect(be.plays[0]!.pan).toBe(0);
+    }
+  });
+
+  it("hidden steps are silent; a step's own cue plays when it names a sound; a missing entity falls back to a flat cue", () => {
+    const { be, dir } = clockRig();
+    for (const id of ["sable-watch", "sable-sign", "lowell-desk", "sable-missing"]) expect(dir.handle(step(id)), id).toBe("silent");
+    dir.handle(step("custom", { cue: "clock.shift" }));
+    expect(be.plays.map((p) => p.sound)).toEqual(["clock.shift"]);
+    expect(dir.handle(step("custom2", { cue: "no.such.sound" }))).toBe("silent");
+    const flat = rig({ entityNamed: () => undefined });
+    flat.dir.handle(step("dock"));
+    expect(flat.be.plays[0]).toMatchObject({ sound: "dock.shutter", pan: 0 });
+  });
+
+  it("the roll call still runs the radio call-and-answer per guard", () => {
+    const { be, dir } = clockRig();
+    dir.handle(step("roll"));
+    dir.handle({ type: "radio_check", payload: { npc: 7, x: 4 * T, y: 0 } });
+    expect(be.plays.map((p) => p.sound)).toEqual(expect.arrayContaining(["radio.rollcall", "radio.call.control"]));
+    expect(be.plays.some((p) => p.sound.startsWith("radio.checkin"))).toBe(true);
+  });
+
+  it("a basement bed instead of the office air, room tones by zone kind, only on c1-l3", () => {
+    const zones = ["stacks", "vault", "yard"].map((k) => ({ id: k, kind: k, rects: [{ x: 0, y: 0, w: 2, h: 2 }] }));
+    const vault = ambienceInstances(data, { zones: () => zones, levelId: () => "c1-l3" }).map((i) => i.id);
+    expect(vault).toEqual(expect.arrayContaining(["amb.basement", "amb.stacks", "amb.vault", "amb.yard"]));
+    expect(vault).not.toContain("amb.air");
+    const office = ambienceInstances(data, { zones: () => zones, levelId: () => "c1-l2" }).map((i) => i.id);
+    expect(office).toContain("amb.air");
+    expect(office.some((i) => ["amb.basement", "amb.stacks", "amb.vault", "amb.yard"].includes(i))).toBe(false);
+    for (const k of ["stacks", "vault", "yard", "vehicle"]) {
+      expect(data.rooms[k], k).toBeDefined();
+      expect(data.footsteps.surfaceByKind![k], k).toBeDefined();
+    }
+  });
+
+  it("small-speaker rule for continuous loops: the c1-l3 beds and the van idle keep 30 % above 250 Hz", () => {
+    const held = { a: 0.01, d: 0.01, s: 1, hold: 2, r: 0.01 };
+    const loops: [string, Layer[]][] = [
+      ...["amb.basement", "amb.stacks", "amb.vault", "amb.yard"].map((id) => [id, (data.ambience[id] as AmbienceDef).voices] as [string, Layer[]]),
+      ["van.idle", data.sounds["van.idle"]!.voices!],
+    ];
+    const low: string[] = [];
+    for (const [id, voices] of loops) {
+      const share = shareAbove(render({ seed: 1, layers: voices.map((v) => ({ ...v, env: held })) }, { sec: 2.2 }));
+      if (share < 0.3) low.push(`${id} ${(share * 100).toFixed(0)}%`);
+    }
+    expect(low).toEqual([]);
+  });
+
+  it("its own motif and score; the prologue and Dead Hours no longer share pad, bell, drone, tempo or pulse", () => {
+    expect(data.levels!["c1-l3"]!.music).toBe("chapter1.records-vault");
+    const ids = ["prologue.harbour4", "chapter1.open-plan", "chapter1.dead-hours", "chapter1.records-vault"];
+    const layer = (t: string, id: string) => JSON.stringify(data.music[t]!.layers.find((l) => l.id === id));
+    expect(new Set(ids.map((t) => layer(t, "motif"))).size).toBe(4);
+    for (const id of ["night", "glass", "turn", "pulse"]) {
+      expect(layer("chapter1.dead-hours", id), id).not.toEqual(layer("prologue.harbour4", id));
+      expect(layer("chapter1.records-vault", id), id).not.toEqual(layer("prologue.harbour4", id));
+    }
+    expect(data.music["chapter1.dead-hours"]!.bpm).not.toEqual(data.music["prologue.harbour4"]!.bpm);
+    expect(data.music["chapter1.records-vault"]!.bpm).not.toEqual(data.music["prologue.harbour4"]!.bpm);
+  });
+
+  it("the driver's voice is low, slow and rasped, and reaches the murmur", () => {
+    const { be, dir } = rig({ npcs: () => [24], characterOf: (e) => (e === 24 ? "civ-osgood" : undefined), positionOf: () => ({ x: 2 * T, y: 0 }) });
+    dir.handle({ type: "state", payload: { npc: 24, from: "patrol", to: "curious" } });
+    const V = data.characterVoices!["civ-osgood"]!;
+    expect(be.plays[0]).toMatchObject({ pitchSemis: V.semis, rate: V.rate, breath: V.breath });
+    expect(V.semis).toBeLessThanOrEqual(-8);
   });
 });

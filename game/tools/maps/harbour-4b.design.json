@@ -562,12 +562,12 @@
   {
    "beat": "side door",
    "where": "door-manager-side",
-   "how": "stuck: forcing it scrapes (5 tiles), so it opens only when Kestle props it on his way to relight the open plan. The lane glass shows him leave and the door stay propped. Note line: 'Side door sticks. Kestle props it open and sits in it.'"
+   "how": "locked: it opens only when Kestle props it on his way to relight the open plan. The lane glass shows him leave and the door stay propped. Note line: 'Side door sticks. Kestle props it open and sits in it.'"
   }
  ],
  "notes": {
   "switch-open-plan": "on the corridor wall: one switch for the four open-plan lamps; the nearest guard who sees them dark comes to relight",
-  "door-manager-side": "sticks; Kestle props it open when he goes to relight the open plan. Forcing it scrapes (5 tiles).",
+  "door-manager-side": "locked; Kestle props it open when he goes to relight the open plan.",
   "coin-storage": "a coin on the storage floor: one throw into the break room makes Noor look up and Brannock detour"
  },
  "purposeById": {
@@ -584,7 +584,7 @@
    "route, teach: shut, guard behind it, the peek lesson"
   ],
   "door-manager-side": [
-   "route: stuck; propped open by Kestle when he leaves to relight (LI-2)"
+   "route: locked; propped open by Kestle when he leaves to relight (LI-2)"
   ],
   "cabinet-open-plan": [
    "hide: the lane's west end"
@@ -613,11 +613,11 @@
  "soak": {
   "date": "2026-12-17",
   "runs": 40,
-  "ghost": 52.5,
-  "normal": 10.0,
+  "ghost": 67.5,
+  "normal": 7.5,
   "reckless": 0.0,
   "before": "round-2 critic build: ghost 65.0, normal 20.0, reckless 0.0",
-  "note": "Mid-tuning (before the npc/actions/combat fix agents' 11:31 changes) this layout soaked ghost 62.5 / normal 45 / reckless 0. On the current engine the untouched HEAD map soaks ghost 60 / normal 0, so the normal drop is engine-side; re-soak once those fixes land. Bots never peek, flip switches or watch, so both scripted routes are invisible to them."
+  "note": "Latest run on the current engine with the side door locked. Bots never peek, flip switches or watch, so both scripted routes are invisible to them."
  },
  "changes": [
   "2026-12-17 critic round 2 L11: switch-open-plan moved from (0,6), one tile from the spawn, to the corridor wall (5,9). The relighting guard walks the aisle, the east door and the corridor, never the spawn pocket.",
@@ -626,7 +626,7 @@
   "2026-12-17 L6 (4b): Kestle's walk is the relight trip (aisle, east door, corridor) plus his step to (12,5); he holds the side door otherwise.",
   "2026-12-17 side door shut (was ajar): with walk-through chairs the lane made the side door a free walk-in for bots.",
   "2026-12-17 U34: chairs solid.active false.",
-  "2026-12-17 critic round 3: bin moved off Kestle's step tile (12,5) to (12,8) (L3-3: he never moved); Kestle's route has a 3-tile leash (LI-1: a glimpse or a coin makes him stare, only the lights lure moves him); the side door is stuck and Kestle props it when he leaves to relight (LI-2); the lane's east wall v14,0-1 is glass onto the manager office (LI-3); a coin in storage at (10,14) (LI-5)."
+  "2026-12-17 critic round 3: bin moved off Kestle's step tile (12,5) to (12,8) (L3-3: he never moved); Kestle's route has a 3-tile leash (LI-1: a glimpse or a coin makes him stare, only the lights lure moves him); the side door is locked and Kestle props it when he leaves to relight (LI-2); the lane's east wall v14,0-1 is glass onto the manager office (LI-3); a coin in storage at (10,14) (LI-5)."
  ],
  "par": {
   "seconds": 130,
@@ -637,7 +637,7 @@
    "guard": "guard-post",
    "door": "door-manager-side",
    "tiles": 3,
-   "note": "the side door sticks (lockable.stuck); Kestle props it open when he leaves to relight the open plan (critic round 3 LI-2), so the note, the system and the route agree. Forcing it otherwise is the 5-tile scrape he hears."
+   "note": "the side door is locked (lockable.locked, no key); Kestle props it open when he leaves to relight the open plan (critic round 3 LI-2), so the note, the system and the route agree. There is no other way through it."
   }
  ]
 }

@@ -1,6 +1,6 @@
 # 2D to 3D translation map
 
-Source: every file in migration/systems, art-direction.md, ux.md; DESIGN.md 3D and first-person tests (2026-12-14) and the first-person mockups (2026-12-15).
+Source: every file in migration/systems, art-direction.md, ux.md; DESIGN.md 3D and first-person tests (2026-12-14), the first-person mockups (2026-12-15), and the round 3 art, UX, gameplay and audio entries (2026-12-17).
 
 ## Translation of every 2D-specific choice
 
@@ -11,7 +11,13 @@ Source: every file in migration/systems, art-direction.md, ux.md; DESIGN.md 3D a
 | Vision cones drawn on the floor | Show where guards look | No cones; head direction, body language, optional flashlights, meter over the head; optional "show cones" decal assist |
 | Cones drawn only where the guard really sees (dark cut off) | Honest reach | Not needed if no cones; if the assist exists, keep the honest cut |
 | Guards hidden behind walls and doors (option B) | Take information away | Natural occlusion |
-| Last-seen ghost | Memory of a hidden guard | Faded silhouette or marker in place |
+| Last-seen ghost (round 3: keeps his last cone dashed, ages as it fades) | Memory of a hidden guard | Faded silhouette or marker in place |
+| Footprints of unseen guards (round 3: prints with heading, in the guard colour, through walls) | Track a guard the view hides, without showing him | No natural equivalent: a first- or third-person player can't see the floor behind a wall. Options: drop it (sound and the map carry it), or keep it as a stylised assist (faint prints visible through walls, like an "instinct" view), or real prints only on the player's side of the wall (wet floor, dust) as level dressing |
+| Torchlight moving under closed doors (round 3) | Hint a guard behind a door | Natural: the guard's real torch leaks through the door gap and under the door. Needs door gaps in the kit, a dynamic shadowed spotlight per guard, and enough darkness on the player's side to see it |
+| Guard torch drawn at the cone's root (visual only) | Show where the cone starts and where he looks | A real torch; decide whether its light counts in the gameplay light grid (it would light the player) |
+| Cone rim, dashed dark-range arc, wedge that fills with the meter | Read reach and danger at a glance | No cone by default; the meter over the head; the optional "show cones" decal keeps the same three parts |
+| LAST SEEN mark where a guard thinks the player is (`suspect`) | Show the chase's belief | World-space marker or ghost of the player (a genre standard) |
+| Figures about half a tile with role silhouettes (hood, cap brim, bag) | Read roles at 24 px | Rigged characters; keep the silhouettes as the role rule (hooded player, peaked cap and torch for guards, bag and strap for civilians) |
 | Footstep pulses through walls | Hear without seeing | 3D audio (HRTF) plus optional x-ray pulse |
 | Peek: 2 s reveal behind a closed door | Look before opening | Crack the door and look through the gap; or lean; or a keyhole/under-door view |
 | Noise rings at the hearing reach | Show what is heard | Optional ripple decal; HUD loudness meter; honest audio |
@@ -36,6 +42,11 @@ Source: every file in migration/systems, art-direction.md, ux.md; DESIGN.md 3D a
 | Stairs and lifts as portal icons; floors drawn one at a time | One floor visible at a time | Real stair flights, landings, lift cars; several floors visible at once |
 | Sound "below on screen" muffled highs | Fake elevation | Real elevation |
 | Room labels as floor stencils | Wayfinding | Signs on doors and walls |
+| Tab: a full-screen zoomed-out level with in-world labels (round 3) | Plan routes without a separate map | Map screen with the floor plan, labels and pins |
+| Photo mode (F2: freeze, hide HUD, pan and zoom over the top-down plan) | Store stills and hero scenes from the gameplay view | A free-fly photo camera; standard in 3D. The 2D photo mode is a top-down diagram, so its stills do not carry over as 3D key art |
+| Noise rings and last-seen ghosts removed on hard | Harder information | Same switch: no ripple decals or ghost markers on hard |
+| Listen stance (hold still 1 s: room dips, guards rise; audio only) | Reward stillness with information | Carries over unchanged; stronger in first person |
+| Glow as two translucent strokes (not a blur, for 1440p speed) | Canvas performance | Bloom on emissive materials |
 | Contact shadows non-directional | Ground things | Ambient occlusion |
 | 8-direction keyboard movement | Simple | Analog camera-relative movement (sim must accept heading plus speed) |
 | Walk to cursor | Top-down convenience | Drop (first person) or optional click-to-move (third person) |
@@ -44,7 +55,7 @@ Source: every file in migration/systems, art-direction.md, ux.md; DESIGN.md 3D a
 
 ## What gets easier in 3D
 
-- Hiding information: occlusion is free; peeking, listening at doors and leaning feel natural.
+- Hiding information: occlusion is free; peeking, listening at doors and leaning feel natural. Torchlight under a door, a 2D trick in round 3, is simply true in 3D.
 - Immersion and tension: darkness, sound, a guard walking past at eye level.
 - Vertical spaces: stairs, vents, balconies, rooftops (chapters 2, 5) read naturally.
 - Positional audio and elevation.
@@ -53,7 +64,7 @@ Source: every file in migration/systems, art-direction.md, ux.md; DESIGN.md 3D a
 
 ## What gets harder
 
-- Readability: the 2D game's biggest strength (see every rule at a glance) is gone; the player must learn guard routes by watching, listening and the map screen.
+- Readability: the 2D game's biggest strength (see every rule at a glance) is gone; the player must learn guard routes by watching, listening and the map screen. The round 3 hidden-guard tracks (footprints through walls) have no physical 3D equivalent and need an assist or a cut.
 - Fairness of detection: players can't see the cone; the meter, head direction and sound must carry it.
 - Darkness vs visibility: dark must hide the player from guards without blinding the player.
 - Cover by tags vs real geometry: rays will see over low props unless the rule stays tag-based.

@@ -1,0 +1,144 @@
+{
+ "id": "locker.taped",
+ "label": "Taped locker (14, readable)",
+ "category": "prop",
+ "tags": [
+  "furniture",
+  "locker",
+  "readable",
+  "note",
+  "interactive",
+  "blocks-sight"
+ ],
+ "size": [
+  1,
+  1
+ ],
+ "body": {
+  "solid": true,
+  "blocksSight": true,
+  "box": [
+   0.92,
+   0.92
+  ]
+ },
+ "material": "metal",
+ "prims": [
+  {
+   "t": "rect",
+   "x": -0.46,
+   "y": -0.46,
+   "w": 0.92,
+   "h": 0.92,
+   "r": 0.03,
+   "fill": "mat.metal.putty",
+   "stroke": "mat.metal.putty.edge",
+   "lw": "thin"
+  },
+  {
+   "t": "rect",
+   "x": 0.28,
+   "y": -0.44,
+   "w": 0.16,
+   "h": 0.88,
+   "fill": "mat.metal.putty.dark",
+   "stroke": "mat.metal.putty.edge",
+   "lw": "hair"
+  },
+  {
+   "t": "line",
+   "x1": -0.3,
+   "y1": -0.2,
+   "x2": 0.1,
+   "y2": -0.2,
+   "stroke": "mat.metal.putty.edge",
+   "lw": "thin",
+   "a": 0.8
+  },
+  {
+   "t": "line",
+   "x1": -0.3,
+   "y1": -0.08,
+   "x2": 0.1,
+   "y2": -0.08,
+   "stroke": "mat.metal.putty.edge",
+   "lw": "thin",
+   "a": 0.8
+  },
+  {
+   "t": "line",
+   "x1": -0.3,
+   "y1": 0.04,
+   "x2": 0.1,
+   "y2": 0.04,
+   "stroke": "mat.metal.putty.edge",
+   "lw": "thin",
+   "a": 0.8
+  },
+  {
+   "t": "rect",
+   "x": 0.33,
+   "y": -0.08,
+   "w": 0.06,
+   "h": 0.16,
+   "fill": "mat.paper",
+   "a": 0.8
+  },
+  {
+   "t": "circle",
+   "x": 0.36,
+   "y": 0.22,
+   "r": 0.025,
+   "fill": "mat.metal.putty.edge"
+  },
+  {
+   "t": "line",
+   "x1": -0.4,
+   "y1": -0.4,
+   "x2": 0.4,
+   "y2": 0.4,
+   "stroke": "mat.paper",
+   "lw": 0.09,
+   "a": 0.95
+  },
+  {
+   "t": "line",
+   "x1": -0.4,
+   "y1": 0.4,
+   "x2": 0.4,
+   "y2": -0.4,
+   "stroke": "mat.paper",
+   "lw": 0.09,
+   "a": 0.95
+  },
+  {
+   "t": "line",
+   "x1": 0.44,
+   "y1": -0.44,
+   "x2": 0.44,
+   "y2": 0.44,
+   "stroke": "mat.paper",
+   "lw": 0.06,
+   "a": 0.9
+  },
+  {
+   "t": "rect",
+   "x": -0.19,
+   "y": -0.14,
+   "w": 0.38,
+   "h": 0.28,
+   "r": 0.03,
+   "fill": "mat.metal.dark",
+   "stroke": "mat.paper",
+   "lw": "hair"
+  },
+  {
+   "t": "text",
+   "text": "14",
+   "x": 0,
+   "y": 0.005,
+   "size": 0.22,
+   "fill": "mat.paper"
+  }
+ ]
+}

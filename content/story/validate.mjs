@@ -208,6 +208,15 @@ for (const file of levelFiles) {
   }
   checkReactive(rel, l);
   if (l.ledger) checkLedger(rel, l.ledger);
+  // The HUD clock strip shows its step labels through strings, so a label missing here would show as a raw key.
+  const sidecar = path.join(root, '../../game/tools/maps', `${id}.design.json`);
+  if (fs.existsSync(sidecar)) {
+    let sc = null;
+    try { sc = JSON.parse(fs.readFileSync(sidecar, 'utf8')); } catch { warn(rel, 'design sidecar does not parse'); }
+    for (const st of sc?.clock?.steps || []) {
+      if (st.label !== undefined && typeof strPath(st.label) !== 'string') err(rel, `clock step "${st.id}": label "${st.label}" not in strings`);
+    }
+  }
   levels.push({
     id,
     chapter: l.chapter,
@@ -284,6 +293,7 @@ for (const file of poolFiles) {
     const w = `exchange "${x.id}"`;
     if (!idRe.test(x.id || '') || seen.has(x.id)) err(rel, `${w}: bad or duplicate id`);
     seen.add(x.id);
+    if (x.cue !== undefined && !idRe.test(x.cue)) err(rel, `${w}: cue must be an id`);
     const pair = x.between || [];
     if (pair.length !== 2 || pair[0] === pair[1]) err(rel, `${w}: between needs two different characters`);
     for (const c of pair) if (!charIds.has(c)) err(rel, `${w}: unknown character "${c}"`);

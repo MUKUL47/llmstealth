@@ -1,6 +1,6 @@
 # NPC brain (states, memory, search, reports, check-ins)
 
-Source: `game/packages/npc/src/` (spec.ts for every number, brain.ts, civilian.ts, reactions.ts, search.ts, escalation.ts, orders.ts, watch.ts, avoid.ts), `team/design/ai-spike/PROPOSAL.md`. Owner and critic rulings: DESIGN.md 2026-12-16 (AI spike) and 2026-12-17 (NPC round 1 and 2).
+Source: `game/packages/npc/src/` (spec.ts for every number, brain.ts, civilian.ts, reactions.ts, search.ts, escalation.ts, orders.ts, watch.ts, avoid.ts), `team/design/ai-spike/PROPOSAL.md`. Owner and critic rulings: DESIGN.md 2026-12-16 (AI spike) and 2026-12-17 (NPC round 1 and 2, gameplay and levels round 3).
 
 ## Approach
 
@@ -35,10 +35,18 @@ Senses events map to states: sight to curious, notice to investigate, spot to ch
 | Search | The last seen point first, then up to 5 points within 4 m: hiding spots and corners (tiles with walls or a container beside them), each with a look-around. Back to patrol after 20 s, staying wary. A guard opens a container only if he saw the hide (hide_seen) or a director "check" order says so. |
 | Doors | Guards don't open doors by default; a door on a patrol route must start open. A guard wanting to pass a closed door asks the world rules (door_request) and waits up to 2 s. |
 | Fixing things | A guard fixes a distraction only within 2 m of its source, after its reset time. After a fix he stays on route at least 1 s before anything else pulls him off. Fix errands never time out. |
+| Breaker fixer (levels round 3) | A fuse box or breaker can name its fixer (the rota's man): he answers the cut wherever he is and nobody else does. He walks (through doors) to the `checkFirst` box first if set, then to the real box, and works it only within 2 m, so a breaker's dark window is its full length. |
+| Leash (levels round 3) | Route data can give a post guard a leash in tiles (Kestle: 3). A glimpse, a coin or a noise makes him stare from his post, not walk; only a device, a light lure or a fix errand takes him past the leash. |
+| Props (levels round 3) | A sidecar can say a guard props a door when he leaves his post (Kestle props the stuck side door on his relight walk), so the note, the system and the route agree. |
+| Door slam (gameplay round 3) | A door the player shuts on a chaser within 2.5 m holds him 1 s, about the time senses needs to lose track. |
+| Hard-floor runs | A run step heard on tile, raised or metal floor always sends the guard to look and breaks any director order. |
+| Exit post | Lockdown, or a spotted player carrying the objective: the nearest free guard posts at the exit nearest the player; it overrides director orders. |
+| Notices | One `noticed` per observer per 5 s when its meter reaches suspicious on the player; every second one is half an alarm step. |
+| Level hooks | `onObjective` can post a guard for a time with a choice of spots picked per run (Dead Hours: Marrow holds one of 2 spots for 45 s, Pike runs to the service door for 40 s after the log). |
 | Coin | The guard looks around 3.5 s before pocketing, and only pockets within 1 m. |
 | World memory | A door left open, lights off, a missing or moved pickup (coin, can moved more than 1 m): the guard becomes wary for the rest of the mission; the first time per cause he also does one 8 s checking detour. |
 | Notice range | A guard on route notices a light group off or a door left open within 5 m with a clear line. |
-| Bodies | Seen in a plain cone: 6 m, 31 deg half-angle. A found body raises the alarm tier. |
+| Bodies | Seen in a plain cone: 6 m, 31 deg half-angle. A found body raises the alarm tier. Deferred (round 3 integration, M): the finder walks to the body, kneels and revives it early. |
 | Woken guards | Radio and search. KO lasts 90 s (dart 180 s) unless the body is hidden. |
 | Route variety | Each route pause varies by up to +-30% (seeded); each guard starts 0 to 2 s late. |
 | Avoidance | NPCs bend right around each other; after 0.5 s the lower rank gives way (becomes passable); after 2 s last-resort overlap. |
@@ -48,7 +56,7 @@ Senses events map to states: sight to curious, notice to investigate, spot to ch
 ## Radio
 
 - Radio calls reach 12 m in a straight line, through walls.
-- Check-ins: every guard answers the net every 35 s +- 5 s (seeded). A downed guard misses it; 5 s later the nearest partner reports `guard_missing` and searches the missing guard's last route point. Under alert or lockdown the interval halves.
+- Roll call (critic round 3, call and answer): one net-wide roll call every 45-90 s (seeded). Control calls each guard in turn, 2.5 s apart; each answers in his own voice (`radio_check`). A downed guard's turn emits `radio_check` with `missed` at his body (his radio calls, unanswered), so the missing answer is the clock on a body; 5 s later the nearest partner reports `guard_missing` and searches the missing guard's last route point. Under alert or lockdown the interval halves. (Before round 3: every guard checked in on his own 35 s timer.)
 - A spotted player carrying the objective: the nearest free guard posts at the exit nearest the player (one guard per exit).
 
 ## Civilians
@@ -77,7 +85,9 @@ Integers 0..100, default 50: vigilance (fill speed), curiosity, courage, discipl
 | Tile paths with disc fit and string-pulling | Navmesh with agent radius 0.3 m (player 0.35 m). Off-mesh links for doors, stairs, vents. |
 | Search spots = tiles next to walls or containers | Pre-baked search points on the navmesh (corners, behind cover, beside lockers), plus the same last-seen-first order. |
 | Head look controller | Head and spine IK on the rig; the vision frustum is parented to the head bone. |
-| Bubbles over heads for barks | World-space speech bubbles (third person) or subtitles with a direction (first person). |
+| Bubbles over heads for barks | World-space speech bubbles (third person) or subtitles with a direction (first person). Overheard speech from unseen guards is captioned by default, the speaker named only once seen (story round 3). |
+| Leash and props in route data | Same data on the 3D route; the prop needs a door-wedge animation. |
+| Door slam on a chaser | A door-hit stagger animation on the guard. |
 | Room graph | Same graph, built from rooms and portals in the level data. |
 | Same floor only | Multi-floor paths need floor links and per-floor search (planned c2-l1). |
 

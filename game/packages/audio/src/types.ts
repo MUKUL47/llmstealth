@@ -40,6 +40,11 @@ export interface Rule {
   play?: string;
   // Payload field naming the entity to place the sound at, "xy" for payload x,y, "none" for a flat 2D cue.
   at?: string;
+  // A map entity by name (clock steps carry no position): placed there through listener.entityNamed, flat when the
+  // map has no such entity.
+  atName?: string;
+  // Play the sound id held in this payload field (a clock step's `cue`), when that sound exists.
+  playField?: string;
   volume?: number;
   cooldown?: number;
   maxVoices?: number;
@@ -156,6 +161,8 @@ export interface AmbienceDef {
   emitter: AmbienceEmitter;
   roomGain?: Record<string, number>;
   follows?: string;
+  // Only on these level ids; without it, on every level.
+  levels?: string[];
   voices: Layer[];
 }
 
@@ -211,6 +218,8 @@ export interface VoiceProfile {
   // Formant (vowel) shift multiplier and syllable-rate multiplier.
   formant: number;
   rate: number;
+  // Added to every murmur's breath share: a rasp for a smoker or an old voice.
+  breath?: number;
 }
 
 // A bark's voice under a facility alarm tier: added semitones, multiplied rate, formant and gain.
@@ -262,6 +271,8 @@ export interface CrouchFoley {
 
 export interface LevelAudio {
   music?: string;
+  // Map-wide beds this level does without (a basement has no office air).
+  ambienceOff?: string[];
 }
 
 export interface SoundsData {
@@ -367,6 +378,8 @@ export interface AudioListener {
   // Story character id of a map NPC (g-kestle), for its voice profile.
   characterOf?(entity: number): string | undefined;
   assetOf?(entity: number): string | undefined;
+  // A map entity by its name (door-vault), for sounds of events that carry no entity.
+  entityNamed?(name: string): number | undefined;
   // Gates `follows` ambience loops by map entity name (a lamp's on state, a civilian present).
   isOn?(name: string): boolean;
   // Entities whose movement makes footsteps (guards, civilians). Without it the director only knows the NPCs

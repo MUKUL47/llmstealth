@@ -202,18 +202,11 @@
       "note": "lights off in the hall: Marrow walks to the switch inside the tape-library door"
     },
     {
-      "source": "printer-ops",
-      "for": "guard-marrow",
-      "opens": "door-tape-server",
-      "hide": "cabinet-ops",
-      "note": "jam it from the ops room, slip out by the glass; Marrow leaves the aisle for the ops room"
-    },
-    {
       "source": "printer-tech",
       "for": "guard-pike",
-      "opens": "door-server-e",
+      "opens": "door-tape-e",
       "hide": "cabinet-tech",
-      "note": "Pike stops at the tech door anyway; the jam holds him in the office"
+      "note": "Pike stops at the tech door anyway; the jam holds him in the office; door-server-e is night-locked (round 3), so the way on is the tape library's east door"
     },
     {
       "source": "switch-electrical",
@@ -225,10 +218,11 @@
     {
       "source": "fuse-box",
       "for": "guard-pike",
+      "answeredBy": "guard-marrow",
       "opens": "door-server-w",
       "hide": "cabinet-electrical",
       "group": false,
-      "note": "fuse cut darkens the server wing (sight 30%). Only a guard within 3 tiles of the hall's middle answers (Marrow at his log pause); he walks the long way round by the east door and the landing, so the west door is free. reset.ticks 500 (25 s) at the box."
+      "note": "fuse cut darkens the server wing (sight 30%). The box sits on Pike's west pause (for), but it has no fuse.fixer (only breaker-ups names Pike), so the guard within 3 tiles of the hall's middle answers (answeredBy: Marrow at his log pause); he walks the long way round by the east door and the landing, so the west door is free. reset.ticks 500 (25 s) at the box."
     }
   ],
   "keyHints": [],
@@ -247,7 +241,7 @@
       "entry": "door-tape-server",
       "needs": [],
       "lures": [],
-      "about": "behind the walls: wait at the landing for Pike to pass north, the south corridor, the open UPS room and the dark tape library, up into the hall's bottom row; watch Marrow through the rack gap (x 15) and go when he walks west past it; the log, out through the ops room and the north corridor to the service stairs",
+      "about": "behind the walls: wait at the landing for Pike to pass north, the south corridor, the open UPS room and the dark tape library, up into the hall's bottom row; watch Marrow through the rack gap (x 15) and go when he walks west past it; the log, a wait in the ops room cabinet for Marrow to go west, back down through the tape library and its east door, the east ring to the service stairs",
       "waypoints": [
         {
           "x": 3,
@@ -530,7 +524,7 @@
       "lures": [
         "fuse-box"
       ],
-      "about": "wait at the fuse box for Marrow's pause by the log, cut it; the hall goes dark and Marrow walks round by the east door and the landing to the box; in by the lit west junction, take the log, out through the ops room to the service stairs",
+      "about": "wait at the fuse box for Marrow's pause by the log, cut it; the hall goes dark and Marrow walks round by the east door and the landing to the box; in by the lit west junction, take the log, wait in the ops room cabinet, out by the tape library's east door and the east ring to the service stairs",
       "waypoints": [
         {
           "x": 3,
@@ -847,24 +841,32 @@
           "y": 4
         },
         {
-          "x": 21,
-          "y": 6
+          "x": 19,
+          "y": 10
         },
         {
-          "x": 21,
-          "y": 5
+          "x": 19,
+          "y": 11
         },
         {
-          "x": 21,
-          "y": 2
+          "x": 19,
+          "y": 12
         },
         {
-          "x": 21,
-          "y": 1
+          "x": 23,
+          "y": 13
+        },
+        {
+          "x": 24,
+          "y": 13
         },
         {
           "x": 25,
-          "y": 0
+          "y": 13
+        },
+        {
+          "x": 25,
+          "y": 1
         },
         {
           "x": 26,
@@ -875,7 +877,7 @@
           "y": 1
         }
       ],
-      "about": "the log, the ops room (door by the diagonal glass), the north corridor, the service stairs"
+      "about": "the log, down the hall into the tape library, its east door, the east ring north to the service stairs"
     },
     {
       "id": "escape-main",
@@ -919,23 +921,43 @@
       "about": "paper only: the landing stair is night-locked (owner Q3), so this escape never ends the mission; kept so the walk is checked"
     },
     {
-      "id": "escape-east",
+      "id": "escape-south",
       "kind": "escape",
       "to": "exit-service",
       "needs": [],
-      "about": "the log, the main aisle east under Marrow's east pause, the shut east door, the east ring north to the service stairs",
+      "about": "the log, the tape library, the UPS room, the south ring east and the east ring north to the service stairs",
       "waypoints": [
         {
           "x": 17,
           "y": 4
         },
         {
-          "x": 17,
-          "y": 6
+          "x": 19,
+          "y": 10
         },
         {
-          "x": 23,
-          "y": 8
+          "x": 19,
+          "y": 11
+        },
+        {
+          "x": 16,
+          "y": 13
+        },
+        {
+          "x": 8,
+          "y": 13
+        },
+        {
+          "x": 7,
+          "y": 13
+        },
+        {
+          "x": 7,
+          "y": 16
+        },
+        {
+          "x": 24,
+          "y": 16
         },
         {
           "x": 25,
@@ -1109,7 +1131,7 @@
       "exit (locks behind you): where you came in; the landing locks once the log is taken (onObjective), so the way out is the service stairs (owner Q3)"
     ],
     "exit-service": [
-      "exit: the only one, by the east ring after the log (the ops room's north door is night-locked)"
+      "exit: the only one, by the east ring after the log (the ops room's north door and the hall's east door are night-locked)"
     ],
     "guard-marrow": [
       "threat: calm veteran on the hall aisle, looks east then north into the ops glass"
@@ -1123,9 +1145,7 @@
     "access-log": [
       "objective"
     ],
-    "printer-ops": [
-      "lure: Marrow, from the ops room"
-    ],
+    "printer-ops": "Marrow's printer stand on every second lap (6 s, LI-7): the one long readable window of his rhythm. No longer a lure for him (he stands at it anyway).",
     "printer-tech": [
       "lure: Pike, at his tech-door pause"
     ],
@@ -1136,7 +1156,7 @@
       "lure, light: Pike's west pause"
     ],
     "door-server-e": [
-      "route: shut; the loud line, opened under Marrow's east pause"
+      "route: night-locked (round 3); the loud line's door, now closed to the player"
     ],
     "door-ups-tape": [
       "route: left open, the quiet line behind the hall"
@@ -1207,5 +1227,5 @@
       "h15,11 / h22,11: the tape library sees up the rack gap (x 15) and the east column (x 22)"
     ]
   },
-  "escapeNote": "critic round 3: the ops room's north door is night-locked, so the way out is the east door and the east ring, or the tape library and the south ring; the way in is never the way out."
+  "escapeNote": "critic round 3: the ops room's north door and the hall's east door are night-locked, so the way out is down through the tape library: its east door and the east ring, or the UPS room and the south ring; the way in is never the way out."
 }

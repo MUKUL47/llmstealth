@@ -207,5 +207,36 @@
       "drawer": "Drawer tidier than I left it. I don't tidy.",
       "none": "Nothing out of place. Which is odd, for this floor."
     }
-  }
+  },
+  "badges": [
+    {
+      "id": "never-noticed",
+      "name": "Never noticed",
+      "text": "Nobody noticed you, not once.",
+      "when": [
+        {
+          "stat": "noticed",
+          "op": "==",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "clean-hands",
+      "name": "Clean hands",
+      "text": "Nobody killed, no civilian hurt.",
+      "when": [
+        {
+          "stat": "kills",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "stat": "civiliansHarmed",
+          "op": "==",
+          "value": 0
+        }
+      ]
+    }
+  ]
 }

@@ -20,6 +20,7 @@ export * from "./stimulus.js";
 export * from "./orders.js";
 export * from "./footsteps.js";
 export * from "./escalation.js";
+export { expectState, setClockRollCalls, swapRoute } from "./schedule.js";
 export { checkContainer } from "./search.js";
 export { NpcMark } from "./common.js";
 

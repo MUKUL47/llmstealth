@@ -1,6 +1,6 @@
 # Art direction
 
-Source: `packs/art/STYLE.md`, `packs/art/tokens.json` (colours, light, cone, fx, motion, palettes), `packs/art/manifest.json` (39 icons), `packs/art/states.json`, `packs/art/feel/index.html` (approved feel target), `team/art/VISUAL-REFERENCES.md`. Owner looks: DESIGN.md 2026-12-16 (flat plan default, materials, variants, interactables stand out) and 2026-12-17 (art round 1 and 2, shadows). 3D look tests: `prototype/game3d/`, `prototype/game3d-fpv/`, `prototype/style-3d/`, `packs/art3d/` (look tests only; owner: no move to 3D yet).
+Source: `packs/art/STYLE.md`, `packs/art/tokens.json` (colours, light, cone, fx, motion, palettes), `packs/art/manifest.json` (39 icons), `packs/art/states.json`, `packs/art/feel/index.html` (approved feel target), `team/art/VISUAL-REFERENCES.md`. Owner looks: DESIGN.md 2026-12-16 (flat plan default, materials, variants, interactables stand out) and 2026-12-17 (art rounds 1, 2 and 3, shadows); `packs/art/STYLE.md` "Critic round 3"; `packs/art/feel/hero.json`. 3D look tests: `prototype/game3d/`, `prototype/game3d-fpv/`, `prototype/style-3d/`, `packs/art3d/` (look tests only; owner: no move to 3D yet).
 
 ## Look in one paragraph
 
@@ -47,28 +47,35 @@ Materials (dark, saturation at most 0.4): wood #4d3b2c (oak, walnut, ash), fabri
 
 ## Readability rules
 
-- Drawn size equals collision size: player 0.7 m across, NPCs 0.6 m, walls 0.125 m bands on grid lines, doors 0.875 m clear.
-- The player is slightly bigger than NPCs so it is found at a glance.
+- Characters since art round 3: bigger, bolder figures, about half a tile across, dark `char.fill` body with a bright role rim, one silhouette per role: hooded teardrop head (player), cap brim (guards and captain), shoulder strap and bag (civilians). Collision is unchanged (player 0.7 m, NPCs 0.6 m). Walls 0.125 m bands on grid lines, doors 0.875 m clear.
+- Crouch is a real smaller shape (0.59 of the standing area) and never reads brighter in the dark than standing.
+- KO and dead bodies use the same capsule language as the standing figure (rim on ink core, role hair, guard brim, a cross on the head).
+- Guards carry a visible torch at the cone's root (visual only).
 - Tall props (partition, shelf, rack, cabinet) block sight; low props (desk, table, chair, sofa, crate, plant, printer, cooler, terminal) block movement only; flat items block nothing. The art tags must agree with the collision data (validator).
 - Every object has a gameplay purpose (cover, hide, lure, light, key, info, block sight, route) or is clearly cosmetic.
 - Key interactables stand out from props at a glance; each shows an action prompt when near.
 - Rooms vary in shape: L, T, U, alcoves, stalls, corridors that widen and narrow, angled and round walls.
 - HUD text contrast at least 4.5:1.
 - Room names are floor stencils under props.
-- Characters are top-down figures with turning heads (head up to 70 deg from the body; the cone follows the head); hidden is grey-green or outline only; KO is a grey X, dead a red X.
+- Characters are top-down figures with turning heads (head up to 70 deg from the body; the cone follows the head); hidden is grey-green or outline only.
+- Exits are stairs glowing from under with two climbing chevrons; never dimmed as inactive. Locked doors carry a padlock.
+- Office lamps are warm white.
 - Walk cycles are driven by distance moved (no foot skating); a step shows as a scale pulse.
 
 ## Effects list (2D) and 3D equivalents
 
 | Effect | 2D | 3D equivalent |
 |---|---|---|
-| Vision cone | soft translucent fan clipped by walls, drawn under walls; full only where the guard really sees (dark stretches undrawn) | no cone by default; head direction, optional flashlight beam, optional floor decal assist |
+| Vision cone | translucent fan clipped by walls, drawn under walls; full only where the guard really sees; since round 3 a crisp rim, a dashed arc where the dark range ends, a wedge filling toward the player as the meter rises; civilians a faint lilac cone | no cone by default; head direction, the guard's torch beam, optional floor decal assist with the same rim, arc and wedge |
+| Guard torch | drawn at the cone's root, visual only | real spotlight on the guard (see power-lights.md for the gameplay question) |
+| Hidden-guard tracks | footprint pairs with heading in the guard colour; torchlight moving under closed doors; the guard never drawn | 2D-only (footprints) and natural (light under the door gap); see 2d-to-3d.md |
 | Detection arc and ? ! glyphs | ring over the head, stage pop (0.2 s) | world-space ring or bar over the head; screen-edge indicators |
-| Spotted | red flash 0.35 s, guard ring burst, edge vignette 2.5 s, shake | same as screen effects; a short camera nudge toward the guard |
+| Spotted | red flash 0.35 s on an edge-only vignette (centre 60% clear), guard ring burst, shake | same as screen effects; a short camera nudge toward the guard |
 | Caught | freeze 0.3 s, iris close 0.7 s, CAUGHT, hold 1.4 s | slow-mo freeze, guard's hand grab, fade to the caught card |
 | Noise rings | drawn at the hearing reach, clipped by walls | optional ground ripple; HUD noise meter |
 | Footstep pulse through walls | faint pulse at a heard guard | x-ray pulse or sound direction marker |
-| Last-seen ghost | faint marker fading 20 s | faded silhouette in place |
+| Last-seen ghost | faint marker keeping his last cone dashed, aging as it fades over 20 s; removed on hard | faded silhouette in place |
+| LAST SEEN mark (player) | where a guard thinks you are | world-space marker |
 | Light on / off | tube flicker steps over 0.34 s; switch off 0.2 s | real light flicker, emissive tube, sound |
 | Dark areas | "night" overlay, cool tint | real darkness with a minimum ambient |
 | Contact shadows | non-directional, weak | ambient occlusion, natural |
@@ -79,13 +86,20 @@ Materials (dark, saturation at most 0.4): wood #4d3b2c (oak, walnut, ash), fabri
 | Bottle shards | 9 thin lines, permanent | shard meshes and a decal |
 | Pickup | pop 0.3 s with 6 sparks | glint and a short pickup animation |
 | Unlock | cyan ring 0.45 s | reader LED turns green, door clack |
-| Takedown | lunge, squash, puff of 6 | paired animation, dust |
+| Takedown | four beats: grab, struggle, hit-stop, drop (round 3); puff of 6 | paired animation in the same beats, a short hit-stop, dust |
 | Run dust | small puffs | footstep dust or none |
 | Screen shake | spotted 0.05, shot 0.1 | camera shake (respect reduced motion) |
 | Peek | 3 m reveal area, tint 0.12, 2 s | look through the door gap |
 | Ambient motes | 5 drifting motes | dust particles in light beams |
 | Rewind | ui cue | desaturate and scrub effect |
-| Overview (Tab) | eases out to the whole level | map screen |
+| Overview (Tab) | eases out to a full-screen zoomed-out level with in-world labels, nothing over it | map screen |
+| Photo mode (F2) | freezes the run, hides HUD and arcs, pan and zoom | free camera, HUD off |
+| Glow | two wide translucent strokes of the same path, not a blur (blur made 1440p GPU-bound; now 51-60 fps) | bloom on emissives |
+| Exit | glow from under the stairs, two climbing chevrons | emissive exit sign and a light pool on the stairs |
+
+## Hero scenes (art round 3)
+
+One staged hero scene per chapter before any store work, in `packs/art/feel/hero.json` (opened with `?level=<id>&hero=<chapter>`; the run is staged by steps, then photo mode opens on a set camera). Chapter 1: Dead Hours, lights cut in the server hall, Marrow's torch on his way to the switch, the player crouched at the rack row. These are the natural first 3D key-art targets.
 
 ## 3D look tests already made
 

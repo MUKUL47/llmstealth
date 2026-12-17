@@ -359,5 +359,27 @@
       },
       "text": "harbour4.remarks.allOptional"
     }
+  ],
+  "badges": [
+    {
+      "id": "lights-out",
+      "name": "Lights out",
+      "text": "Flipped the open-plan lights so Kestle left the side door.",
+      "used": [
+        "switch-open-plan"
+      ]
+    },
+    {
+      "id": "never-noticed",
+      "name": "Never noticed",
+      "text": "Nobody noticed you, not once.",
+      "when": [
+        {
+          "stat": "noticed",
+          "op": "==",
+          "value": 0
+        }
+      ]
+    }
   ]
 }

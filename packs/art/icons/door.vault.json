@@ -1,0 +1,334 @@
+{
+ "id": "door.vault",
+ "label": "Vault door (time lock)",
+ "category": "structure",
+ "tags": [
+  "door",
+  "vault",
+  "dial",
+  "interactive"
+ ],
+ "size": [
+  2,
+  0.6
+ ],
+ "prims": [
+  {
+   "t": "rect",
+   "x": -1,
+   "y": -0.1,
+   "w": 2,
+   "h": 0.2,
+   "r": 0.03,
+   "fill": "mat.metal.graphite",
+   "stroke": "interactive.use",
+   "lw": "thin",
+   "glow": "interactive"
+  },
+  {
+   "t": "line",
+   "x1": -0.94,
+   "y1": 0,
+   "x2": 0.94,
+   "y2": 0,
+   "stroke": "mat.metal.graphite.edge",
+   "lw": "hair",
+   "a": 0.8
+  },
+  {
+   "t": "rect",
+   "x": -0.82,
+   "y": -0.05,
+   "w": 0.14,
+   "h": 0.1,
+   "fill": "mat.metal.edge"
+  },
+  {
+   "t": "rect",
+   "x": -0.42,
+   "y": -0.05,
+   "w": 0.14,
+   "h": 0.1,
+   "fill": "mat.metal.edge"
+  },
+  {
+   "t": "rect",
+   "x": 0.62,
+   "y": -0.05,
+   "w": 0.14,
+   "h": 0.1,
+   "fill": "mat.metal.edge"
+  },
+  {
+   "t": "circle",
+   "x": -0.98,
+   "y": 0.1,
+   "r": 0.045,
+   "fill": "mat.metal.dark"
+  },
+  {
+   "t": "circle",
+   "x": -0.32,
+   "y": 0.17,
+   "r": 0.11,
+   "stroke": "mat.metal.putty",
+   "lw": "thin"
+  },
+  {
+   "t": "line",
+   "x1": -0.43,
+   "y1": 0.17,
+   "x2": -0.21,
+   "y2": 0.17,
+   "stroke": "mat.metal.putty",
+   "lw": "thin"
+  },
+  {
+   "t": "line",
+   "x1": -0.32,
+   "y1": 0.06,
+   "x2": -0.32,
+   "y2": 0.28,
+   "stroke": "mat.metal.putty",
+   "lw": "thin"
+  },
+  {
+   "t": "circle",
+   "x": 0.3,
+   "y": 0.16,
+   "r": 0.13,
+   "fill": "mat.metal.putty",
+   "stroke": "mat.metal.edge",
+   "lw": "thin"
+  },
+  {
+   "t": "circle",
+   "x": 0.3,
+   "y": 0.16,
+   "r": 0.05,
+   "fill": "mat.metal.dark"
+  }
+ ],
+ "states": {
+  "locked": [
+   {
+    "t": "rect",
+    "x": -1,
+    "y": -0.1,
+    "w": 2,
+    "h": 0.2,
+    "r": 0.03,
+    "fill": "mat.metal.graphite",
+    "stroke": "interactive.locked",
+    "lw": "thin",
+    "glow": "interactive"
+   },
+   {
+    "t": "line",
+    "x1": -0.94,
+    "y1": 0,
+    "x2": 0.94,
+    "y2": 0,
+    "stroke": "mat.metal.graphite.edge",
+    "lw": "hair",
+    "a": 0.8
+   },
+   {
+    "t": "rect",
+    "x": -0.82,
+    "y": -0.05,
+    "w": 0.14,
+    "h": 0.1,
+    "fill": "mat.metal.edge"
+   },
+   {
+    "t": "rect",
+    "x": -0.42,
+    "y": -0.05,
+    "w": 0.14,
+    "h": 0.1,
+    "fill": "mat.metal.edge"
+   },
+   {
+    "t": "rect",
+    "x": 0.62,
+    "y": -0.05,
+    "w": 0.14,
+    "h": 0.1,
+    "fill": "mat.metal.edge"
+   },
+   {
+    "t": "circle",
+    "x": -0.98,
+    "y": 0.1,
+    "r": 0.045,
+    "fill": "mat.metal.dark"
+   },
+   {
+    "t": "circle",
+    "x": -0.32,
+    "y": 0.17,
+    "r": 0.11,
+    "stroke": "mat.metal.putty",
+    "lw": "thin"
+   },
+   {
+    "t": "line",
+    "x1": -0.43,
+    "y1": 0.17,
+    "x2": -0.21,
+    "y2": 0.17,
+    "stroke": "mat.metal.putty",
+    "lw": "thin"
+   },
+   {
+    "t": "line",
+    "x1": -0.32,
+    "y1": 0.06,
+    "x2": -0.32,
+    "y2": 0.28,
+    "stroke": "mat.metal.putty",
+    "lw": "thin"
+   },
+   {
+    "t": "circle",
+    "x": 0.3,
+    "y": 0.16,
+    "r": 0.13,
+    "fill": "mat.metal.putty",
+    "stroke": "mat.metal.edge",
+    "lw": "thin"
+   },
+   {
+    "t": "circle",
+    "x": 0.3,
+    "y": 0.16,
+    "r": 0.05,
+    "fill": "mat.metal.dark"
+   }
+  ],
+  "open": [
+   {
+    "t": "rect",
+    "x": -1.08,
+    "y": -0.14,
+    "w": 0.1,
+    "h": 0.28,
+    "fill": "mat.metal.dark",
+    "stroke": "mat.metal.edge",
+    "lw": "hair"
+   },
+   {
+    "t": "rect",
+    "x": 0.98,
+    "y": -0.14,
+    "w": 0.1,
+    "h": 0.28,
+    "fill": "mat.metal.dark",
+    "stroke": "mat.metal.edge",
+    "lw": "hair"
+   },
+   {
+    "t": "line",
+    "x1": -0.98,
+    "y1": 0,
+    "x2": 0.98,
+    "y2": 0,
+    "stroke": "mat.metal.edge",
+    "lw": "hair",
+    "a": 0.4,
+    "dash": [
+     0.06,
+     0.06
+    ]
+   },
+   {
+    "t": "rect",
+    "x": -1.1,
+    "y": -2.0,
+    "w": 0.2,
+    "h": 2.0,
+    "r": 0.03,
+    "fill": "mat.metal.graphite",
+    "stroke": "interactive.use",
+    "lw": "thin",
+    "glow": "interactive"
+   },
+   {
+    "t": "circle",
+    "x": -0.83,
+    "y": -1.3,
+    "r": 0.13,
+    "fill": "mat.metal.putty",
+    "stroke": "mat.metal.edge",
+    "lw": "thin"
+   },
+   {
+    "t": "circle",
+    "x": -0.83,
+    "y": -1.3,
+    "r": 0.05,
+    "fill": "mat.metal.dark"
+   },
+   {
+    "t": "circle",
+    "x": -0.83,
+    "y": -0.68,
+    "r": 0.11,
+    "stroke": "mat.metal.putty",
+    "lw": "thin"
+   },
+   {
+    "t": "arc",
+    "x": -1,
+    "y": 0,
+    "r": 2,
+    "a0": -90,
+    "a1": 0,
+    "stroke": "interactive.use",
+    "lw": "hair",
+    "a": 0.35,
+    "dash": [
+     0.06,
+     0.05
+    ]
+   }
+  ],
+  "frame": [
+   {
+    "t": "rect",
+    "x": -1.08,
+    "y": -0.14,
+    "w": 0.1,
+    "h": 0.28,
+    "fill": "mat.metal.dark",
+    "stroke": "mat.metal.edge",
+    "lw": "hair"
+   },
+   {
+    "t": "rect",
+    "x": 0.98,
+    "y": -0.14,
+    "w": 0.1,
+    "h": 0.28,
+    "fill": "mat.metal.dark",
+    "stroke": "mat.metal.edge",
+    "lw": "hair"
+   },
+   {
+    "t": "line",
+    "x1": -0.98,
+    "y1": 0,
+    "x2": 0.98,
+    "y2": 0,
+    "stroke": "mat.metal.edge",
+    "lw": "hair",
+    "a": 0.4,
+    "dash": [
+     0.06,
+     0.06
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "van.doors",
+  "label": "Van rear doors",
+  "category": "structure",
+  "components": {
+    "interactable": {
+      "range": 384,
+      "actions": [
+        "use"
+      ]
+    }
+  },
+  "tags": [
+    "exit",
+    "vehicle"
+  ],
+  "editor": {
+    "palette": {
+      "group": "Structure",
+      "order": 30,
+      "icon": "van.doors"
+    },
+    "footprint": {
+      "w": 1,
+      "h": 3
+    },
+    "rotatable": true,
+    "snap": "tile",
+    "placeable": true
+  }
+}

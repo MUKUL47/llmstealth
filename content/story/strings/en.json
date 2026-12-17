@@ -160,5 +160,13 @@
       "coin": "Sound moves people. Throw it where you want them.",
       "handoff": "You know the work. I'll stay off the line."
     }
+  },
+  "clock": {
+    "rollCall": "Roll call",
+    "shift": "Shift change",
+    "vault": "Vault opens",
+    "van": "Van leaves",
+    "gate": "Gate opens",
+    "dock": "Dock shutter"
   }
 }

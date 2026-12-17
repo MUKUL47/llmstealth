@@ -7,7 +7,7 @@ import { runScript, type PlayStep } from "../src/play.ts";
 import { Brain } from "@llmstealth/npc";
 import { loadLevel } from "../src/level-files.ts";
 import { wireLevel } from "../src/level.ts";
-import { designOf, loadStatic, missionOf, planSteps, rawMap, storyOf, type Plan } from "./c1-helpers.ts";
+import { designOf, loadStatic, missionOf, planSteps, rawMap, runRoute, storyOf, type Plan } from "./c1-helpers.ts";
 
 const ID = "c1-l2";
 const st = loadStatic(ID);
@@ -99,14 +99,15 @@ describe("maps/c1-l2.json (Dead Hours)", () => {
     expect(esc.params.target).toBe("exit-service");
   });
 
-  it("taking the log posts Marrow by row A for 30 s if he is on his round (onObjective guard_post), then frees him", () => {
+  it("taking the log posts Marrow by row A for the sidecar's seconds if he is on his round (onObjective guard_post), then frees him", () => {
+    const hook = (design.onObjective as Array<{ guard?: string; seconds?: number }>).find((h) => h.guard === "guard-marrow")!;
     const s = play().session;
     const marrow = s.byName("guard-marrow")!;
     s.sched.run(5);
     s.sched.bus.emit("objective_done", { id: "take-log", type: "steal", optional: false, tick: s.world.tick });
     s.sched.run(2);
     expect(s.world.get(marrow, Brain)!.order).toBe("post");
-    s.sched.run(30 * 20 + 5);
+    s.sched.run(hook.seconds! * 20 + 5);
     expect(s.world.get(marrow, Brain)!.order).toBe("");
   });
 
@@ -138,12 +139,13 @@ describe("maps/c1-l2.json (Dead Hours)", () => {
   it("a scripted run cuts the fuse, slips in while Marrow walks to the box, takes the log and leaves by the service stair unseen", () => {
     const demo = play();
     const s = demo.session;
-    const steps: PlayStep[] = planSteps(st, start, WALKTHROUGH);
-    const res = runScript(s, steps);
+    const steps = planSteps(st, start, WALKTHROUGH) as PlayStep[];
+    // The route waits on guards (watch steps), which only runRoute plays.
+    const res = runRoute(s, steps, (s2, st2) => runScript(s2, st2 as PlayStep[]), { Transform } as never);
     if (!res.ok) {
       const at = (e: number) => { const t = s.world.get(e, Transform)!; return `${t.x.toFixed(1)},${t.y.toFixed(1)}`; };
       const guards = s.world.query(Role).filter((e) => s.world.get(e, Role)!.kind === "guard").map((e) => `${s.nameOf(e)}@${at(e)}`);
-      throw new Error(`${JSON.stringify(res)} step ${JSON.stringify(steps[(res as { step: number }).step])} player@${at(s.player)} ${guards.join(" ")}`);
+      throw new Error(`${JSON.stringify(res)} step ${JSON.stringify(steps[(res as unknown as { step: number }).step])} player@${at(s.player)} ${guards.join(" ")}`);
     }
     const out = demo.mission.result();
     expect(out.phase).toBe("won");

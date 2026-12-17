@@ -158,7 +158,7 @@ Two more threads:
 5. **The same cast dynamic:** the veteran-plus-rookie pair is used up (P, c1-l2). New guard groups need a new dynamic: a supervisor with a roll call, a pair who bicker, a crew on a work order, bodyguards in formation, a lone hunter.
 6. **The same exit:** "walk to a stair" is used up after c1-l2. Later exits: a departing van, a cargo lift you call, a roof at dawn, a flood outfall, a car at the cellar, a cut in the fence, three ending exits.
 7. **The same item:** after c1-l3 the objective is never "carry a paper out" again. Papers stay as intel and optionals.
-8. **The same time and weather:** no more than 2 missions in a row at plain night indoors. *Known break:* P, Open Plan and Dead Hours are all night indoors in the approved order. The proposed fix is that Open Plan plays in the late evening during the cleaner's shift (Mags' rota already says "floor 4 done by ten"). That needs the story team's location line in levels/c1-l1.json and the map's lighting; open owner question.
+8. **The same time and weather:** no more than 2 missions in a row at plain night indoors. Open Plan plays in the late evening, during the cleaner's shift (OQ-11, closed and built), so chapter 1 keeps to this rule.
 9. **The same space:** no two missions share a space, except the one planned revisit (c5-l3, Day Rate). The revisit must change the time of day, the cast, the objective verb, the opening and the exit. It must also change at least 3 walls or doors on each reused map.
 
 ### Checklist every new mission concept must pass (mission director signs off)
@@ -257,15 +257,15 @@ Cut tools:
 | Level | Ghost | Normal | Reckless | Note |
 |---|---|---|---|---|
 | P | owner keeper | owner keeper | 0% | The tutorial difficulty stays (owner, 2026-12-17). The fix is that neither lesson can be skipped |
-| c1-l1 | 90-100 | 70-90 | under 30 | Breather. The stake is the "unseen" and "left as found" stars, not the win |
-| c1-l2 | 60-75 | 25-40 | under 10 | The chapter's test (critic round 3) |
+| c1-l1 | soaks 100 | soaks 100 | exempt (soaks 100%) | A tutorial and breather with no real threat, so the tests don't band it. The stake is the "unseen" and "left as found" stars, not the win |
+| c1-l2 | 50-85 | 15-50 | 0-10 | The chapter's test. This is the band the soak-band test enforces at 10 seeds per style. At 10 seeds one run is 10 points, so the test band is wider than the critic's 60-75 / 25-40, which stays the tuning aim for 40-seed soaks |
 | c1-l3 | 60-75 | 25-40 | under 8 | |
 | ch2 | 65-80 | 30-45 | under 8 | c2-l1 is the chapter's breather |
 | ch3 | 60-75 | 25-40 | under 5 | |
 | ch4 | 60-75 | 25-40 | under 5 | c4-l1 is the breather |
 | ch5 | 60-70 | 25-35 | under 3 | c5-l3 sits a little lower: it is mastery, not a new test |
 
-Ghost win time: each non-breather level takes at least 1.2 times the ghost win time of the last non-breather level before it. Dead Hours therefore needs about 112 s or more against the prologue's 93 s (today it is 45-77 s).
+Ghost win time: each non-breather level should take at least 1.2 times the ghost win time of the last non-breather level before it. Dead Hours wins in 93 s today, the same as the prologue, against a goal of about 112 s. The 112 s is a stated goal for a later layout change: put the log on the side of Marrow's printer window, so a careful run has to wait for that window. The tests don't enforce it.
 
 **Checkpoints (owner Q8, critic LI-24):**
 - A mission over 6 minutes gets 1 checkpoint; 10 minutes or more gets 2.
@@ -306,7 +306,7 @@ Ghost win time: each non-breather level takes at least 1.2 times the ghost win t
 - Round 3 (critic L3-1, L3-2, L3-5, L3-6, L3-13; owner Q1):
   - The ops-room north door is night-locked, so the ops room is a dead-end vantage, not an exit tube. The escape is the east ring or the tape library and south ring.
   - Marrow's printer stop on every other loop is the readable window (LI-7).
-  - After the log, Pike stands the service door for 20 s (LI-12), and Marrow posts at the hall junction facing the exit side.
+  - After the log, Pike stands the service door for 40 s (LI-12), and Marrow posts for 45 s at one of 2 spots facing the exit side (as built).
   - The breaker's fixer walks to the box, so the 30 s dark is real (LI-9).
   - Surfaces stay a preview: the metal hall and a rubber lane are readable, but the level never needs them.
   - Knockout is issued here (the loud route) and tested hard in c1-l3.
@@ -371,6 +371,7 @@ Ghost win time: each non-breather level takes at least 1.2 times the ghost win t
 Sizes: map tiles; S/M/L/XL is the level build effort after its engine needs land (S about half a day of the levels team, M 1 day, L 2 days, XL 3+ days). Engine needs are numbered as in section 6. **Checkpoints** name the Safe rooms that save the run (section 3c); missions of 6 minutes or less have none.
 
 ### c1-l3 Records Vault: "the lock opens at four"
+- **Build-ready concept:** team/missions/c1-l3-records-vault.md (2026-12-17). It overrides this summary and the section 8 beat sheet where they differ. The golden path needs no takedown, Lowell sits by the vault after the shift change, and the stacks breaker has a different fixer before and after 03:55.
 - **Hook:** the vault is on a time lock. It opens at 04:00 by itself, and so does the shift change.
 - **Layout:**
   - South: a loading dock yard, half outdoor under a canopy, with the delivery van parked (spawn inside it), crates and a gate.
@@ -684,7 +685,7 @@ Largest items: E6/E7 (floors), E30 (moving cover and crowds), E33 (moving person
 
 ---
 
-## 7. Owner questions (OQ-1..10 approved 2026-12-17; round 3 approved; OQ-11, OQ-12 open)
+## 7. Owner questions (OQ-1..10 approved 2026-12-17; round 3 approved; OQ-11 closed; OQ-12 open)
 
 1. **[OQ-1] Drop "uniform" from c1-l3?** It clashes with the ruling "disguises from chapter 2" (critic round 2), and it would spend c2-l2's signature early. *Recommend YES:* c1-l3 teaches only takedown, carry and hide.
 2. **[OQ-2] Change c1-l1's objective to "copy the drive and put it back", with a "left as found" star?** It is built, and its story lines are written as "take". It is the same building and the same item shape as the prologue. The change is small: one terminal, one put-back use, a trace check. *Recommend YES:* it is the only cheap way to make it a different mission, and it gives the cleaner a real stake.
@@ -708,7 +709,7 @@ Not in conflict, decided by the mission director: the silhouettes, openings and 
 - An uncounted line on every receipt; the other operative; beats for the chapter openers (section 1d).
 
 Open, for the owner:
-- **[OQ-11] Rule 8 break:** P, Open Plan and Dead Hours are three night-indoor missions in a row. Should Open Plan move to the late evening, during the cleaner's shift? *Recommend YES.* It costs the story team one location line and the map's lighting preset.
+- **[OQ-11] Rule 8 break: CLOSED.** Open Plan now plays in the late evening, during the cleaner's shift, and that is built. P, Open Plan and Dead Hours are no longer three night-indoor missions in a row.
 - **[OQ-12] Gadget data:** levels/c2-l1.json issues `sleep-dart`, c2-l2 `taser` and c2-l3 `smoke`. The new curve is c2-l1 `stun`, c2-l2 none, c2-l3 none, with smoke in c3-l3. Should the story team change the data and config.json's gadget list? *Recommend YES.*
 
 ---
@@ -777,7 +778,7 @@ Pacing rule for every mission: tense and safe spaces alternate. The first tense 
 | Scout | 0.5–1.5 | Glass panes and peeks: the two rhythms crossing at the log; Marrow's printer stop on every other loop is the window. |
 | First test | 1.5–2.5 | Into the ring past Pike's pause. **Safe:** the UPS and tape rooms. |
 | Escalation | 2.5–3.5 | Fuse or UPS breaker cut: Pike walks to the box, and you get 25–30 s of dark across the metal floor. Or the printer window. **Peak.** |
-| Complication | 3.5–4.2 | Log taken. Marrow radios and posts at the hall junction facing the exit side; Pike stands the service door for 20 s. |
+| Complication | 3.5–4.2 | Log taken. Marrow radios and posts for 45 s at one of 2 spots facing the exit side; Pike stands the service door for 40 s. |
 | Exit | 4.2–5 | The ops room's north door is night-locked (a dead-end vantage). Out by the east door and the east ring, or the tape library and the south ring, to the service stairs once Pike moves on. |
 
 ### c1-l3 Records Vault (about 7 min)

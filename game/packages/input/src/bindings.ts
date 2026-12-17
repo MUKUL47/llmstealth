@@ -94,7 +94,7 @@ export function glyphsFor(b: Bindings, action: ActionId, device: Device): string
 }
 
 // Controls the page handles itself and never sends to the sim: menus, help, the camera and the rewind.
-export type ClientControl = "cancel" | "steer" | "overview" | "help" | "mute" | "restart" | "rewind";
+export type ClientControl = "cancel" | "steer" | "overview" | "help" | "mute" | "restart" | "rewind" | "photo";
 
 export const CLIENT_BINDINGS: Record<ClientControl, { keys: string[]; pad: number[]; mouse?: number[] }> = {
   cancel: { keys: ["KeyQ"], pad: [1] },
@@ -109,6 +109,7 @@ export const CLIENT_BINDINGS: Record<ClientControl, { keys: string[]; pad: numbe
   // The right face button, the caught card's own Back (which rewinds there), so every screen names one button; the
   // left bumper was also crouch (critic round 3 U3-14). Cancel shares it, but rewind only exists once caught.
   rewind: { keys: ["Backspace"], pad: [1] },
+  photo: { keys: ["F2"], pad: [] },
 };
 
 // One row of the controls table. keys are KeyboardEvent codes or mouse.* glyph ids; pad holds glyph ids.
@@ -148,5 +149,6 @@ export function controlRows(b: Bindings = DEFAULT_BINDINGS, c: Record<ClientCont
     { id: "rewind", label: "Rewind when caught", keys: ck("rewind"), pad: cp("rewind") },
     { id: "help", label: "Show or hide the keys strip", keys: ck("help"), pad: [] },
     { id: "mute", label: "Mute", keys: ck("mute"), pad: [] },
+    { id: "photo", label: "Photo mode", keys: ck("photo"), pad: [] },
   ];
 }

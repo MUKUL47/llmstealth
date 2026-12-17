@@ -1,5 +1,5 @@
 {
-  "note": "One staged hero scene per chapter for store stills and trailers (art critic round 3 AI-18, owner Q4). Open the demo with ?level=<level>&hero=<id>: once the briefing closes the run is staged by these steps, then photo mode opens on the camera. Steps: place [x, y] (tiles), use <entity name>, crouch true|false, face [x, y], wait <ticks>.",
+  "note": "One staged hero scene per chapter for store stills and trailers (art critic round 3 AI-18, owner Q4). Open the demo with ?level=<level>&hero=<id>: once the briefing closes the run is staged by these steps, then photo mode opens on the camera. Steps: place [x, y] (tiles), use <entity name>, crouch true|false, face [x, y], wait <ticks>, until <tick> (run the sim to that tick: a clock level's moment).",
   "c1": {
     "level": "c1-l2",
     "title": "Dead Hours: lights cut in the server hall, Marrow's torch on his way to the switch, the player crouched at the rack row",
@@ -36,6 +36,44 @@
       "x": 19.2,
       "y": 8.6,
       "zoom": 1.3
+    }
+  },
+  "c1-l3": {
+    "level": "c1-l3",
+    "title": "Records Vault: 04:00, the time lock turns over with Sable at the dial, the vault lights striking on; the player crouched in the anteroom's dark corner",
+    "steps": [
+      {
+        "place": [
+          34.4,
+          1.6
+        ]
+      },
+      {
+        "until": 3990
+      },
+      {
+        "place": [
+          26.5,
+          3.5
+        ]
+      },
+      {
+        "crouch": true
+      },
+      {
+        "face": [
+          30,
+          5.5
+        ]
+      },
+      {
+        "until": 4004
+      }
+    ],
+    "camera": {
+      "x": 29.2,
+      "y": 5.2,
+      "zoom": 1.35
     }
   }
 }

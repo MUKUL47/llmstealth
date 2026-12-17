@@ -18,11 +18,19 @@
     "calm": [
       "Sit long enough and the building tells you everything.",
       "Two o'clock. The pipes knock on time.",
-      "Brannock's counting again. Lets me count him."
+      "Brannock's counting again. Lets me count him.",
+      "Same chair, same door, same clock. Suits me.",
+      "Lift hums when it's empty. Different hum when it's not.",
+      "Coffee's gone cold. Good. Hot coffee makes you comfortable.",
+      "Cleaner's early tonight. Or the clock's late.",
+      "Quiet floor is a floor that's paying attention.",
+      "Every light on this side has its own buzz. I know them all.",
+      "Brannock thinks I sleep up here. Let him."
     ],
     "suspicious": [
       "The building just told me something. Didn't like it.",
-      "Shadow moved. Shadows don't."
+      "Shadow moved. Shadows don't.",
+      "That door settled wrong. Doors don't settle wrong."
     ],
     "alert": [
       "I see you. Twenty years, I always see you.",

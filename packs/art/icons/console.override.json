@@ -1,0 +1,115 @@
+{
+ "id": "console.override",
+ "label": "Vault override console",
+ "category": "device",
+ "tags": [
+  "device",
+  "tech",
+  "interactive",
+  "hackable",
+  "override",
+  "low"
+ ],
+ "size": [
+  1,
+  0.7
+ ],
+ "body": {
+  "solid": true,
+  "blocksSight": false,
+  "box": [
+   0.92,
+   0.62
+  ]
+ },
+ "material": "metal",
+ "prims": [
+  {
+   "t": "rect",
+   "x": -0.5,
+   "y": -0.35,
+   "w": 1,
+   "h": 0.7,
+   "r": 0.05,
+   "fill": "mat.metal.graphite",
+   "stroke": "mat.metal.graphite.edge",
+   "lw": "thin"
+  },
+  {
+   "t": "rect",
+   "x": -0.4,
+   "y": -0.27,
+   "w": 0.5,
+   "h": 0.32,
+   "r": 0.02,
+   "fill": "device.screen",
+   "stroke": "interactive.tech",
+   "lw": "thin",
+   "glow": "interactive"
+  },
+  {
+   "t": "rect",
+   "x": -0.34,
+   "y": -0.2,
+   "w": 0.3,
+   "h": 0.035,
+   "fill": "light.server",
+   "a": 0.8
+  },
+  {
+   "t": "rect",
+   "x": -0.34,
+   "y": -0.12,
+   "w": 0.2,
+   "h": 0.035,
+   "fill": "light.server",
+   "a": 0.6
+  },
+  {
+   "t": "circle",
+   "x": 0.3,
+   "y": -0.12,
+   "r": 0.085,
+   "fill": "mat.metal.putty",
+   "stroke": "mat.metal.edge",
+   "lw": "hair"
+  },
+  {
+   "t": "line",
+   "x1": 0.3,
+   "y1": -0.12,
+   "x2": 0.36,
+   "y2": -0.18,
+   "stroke": "mat.metal.dark",
+   "lw": "thin"
+  },
+  {
+   "t": "circle",
+   "x": -0.15,
+   "y": 0.2,
+   "r": 0.08,
+   "fill": "interactive.tech",
+   "stroke": "mat.metal.edge",
+   "lw": "hair",
+   "glow": "interactive"
+  },
+  {
+   "t": "rect",
+   "x": 0.14,
+   "y": 0.13,
+   "w": 0.08,
+   "h": 0.13,
+   "r": 0.02,
+   "fill": "mat.metal.edge"
+  },
+  {
+   "t": "rect",
+   "x": 0.28,
+   "y": 0.13,
+   "w": 0.08,
+   "h": 0.13,
+   "r": 0.02,
+   "fill": "mat.metal.edge"
+  }
+ ]
+}

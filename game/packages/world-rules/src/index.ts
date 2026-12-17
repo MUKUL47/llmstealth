@@ -22,6 +22,7 @@ export * from "./ctx.js";
 export * from "./doors.js";
 export * from "./rules.js";
 export * from "./facility.js";
+export * from "./clock.js";
 
 export const WORLD_RULES_SYSTEM = "rules.world";
 export const FACILITY_SYSTEM = "rules.facility";
