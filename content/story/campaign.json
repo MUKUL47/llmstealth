@@ -1,4 +1,10 @@
 {
+  "prologue": {
+    "id": "harbour-4",
+    "chapter": "c0",
+    "title": "Prologue",
+    "mission": "missions/harbour-4.json"
+  },
   "chapters": [
     {
       "id": "c1",

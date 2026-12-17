@@ -180,6 +180,7 @@
         {"asset": "lamp.ceiling", "at": {"x": 12, "y": 7}, "rot": 0, "id": "lamp-server-2", "overrides": {"light.radius": 900, "light.color": "light.server", "light.intensity": 80, "light.group": "server"}},
         {"asset": "lamp.ceiling", "at": {"x": 19, "y": 7}, "rot": 0, "id": "lamp-server-3", "overrides": {"light.radius": 900, "light.color": "light.server", "light.intensity": 80, "light.group": "server"}},
         {"asset": "lamp.ceiling", "at": {"x": 21, "y": 4}, "rot": 0, "id": "lamp-ops", "overrides": {"light.radius": 820, "light.color": "light.office", "light.intensity": 90, "light.group": "ops"}},
+        {"asset": "lamp.ceiling", "at": {"x": 17, "y": 3}, "rot": 0, "id": "lamp-log-rack", "overrides": {"light.radius": 220, "light.color": "light.vault", "light.intensity": 40}},
         {"asset": "lamp.ceiling", "at": {"x": 11, "y": 13}, "rot": 0, "id": "lamp-ups", "overrides": {"light.radius": 560, "light.color": "light.storage", "light.intensity": 50, "light.group": "ups"}},
         {"asset": "lamp.ceiling", "at": {"x": 19, "y": 13}, "rot": 0, "id": "lamp-tape", "overrides": {"light.radius": 820, "light.color": "light.storage", "light.intensity": 70, "light.group": "tape"}},
         {"asset": "lamp.ceiling", "at": {"x": 27, "y": 1}, "rot": 0, "id": "lamp-service", "overrides": {"light.radius": 700, "light.color": "light.stairwell", "light.intensity": 80}},

@@ -98,7 +98,14 @@
     "receipt": {
       "ghost": "Nobody saw you. I will remember it for both of us.",
       "nonLethal": "Everyone on floor 4 went home. The file notes it.",
-      "lethal": "Your file opens longer than most."
+      "lethal": "Your file opens longer than most.",
+      "tally": "REMITTED {remitted}. PAID {paid}. THE GAP HAS NO LINE."
+    },
+    "radio": {
+      "stair": "Stair door. Read the sign, then ignore it."
     }
+  },
+  "drop": {
+    "c1": "A gym locker, number 101. The padlock was already open."
   }
 }

@@ -17,8 +17,8 @@ export const DEFAULT_BINDINGS: Bindings = {
     moveDown: ["KeyS", "ArrowDown"],
     moveLeft: ["KeyA", "ArrowLeft"],
     moveRight: ["KeyD", "ArrowRight"],
-    // Crouch took over the old sneak key (DETECTION.md, Stance); standing sneak stays bindable and on light stick tilt.
-    sneak: [],
+    // Sneak (26 u/t, quiet) is a fast upright gait for closing on a walking guard; crouch is the slow, silent one.
+    sneak: ["AltLeft"],
     crouch: ["KeyC"],
     run: ["ShiftLeft", "ShiftRight"],
     interact: ["KeyE"],

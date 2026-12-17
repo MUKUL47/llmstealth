@@ -7,6 +7,8 @@ export const SENSES_EVENTS = {
   lostSight: "lost_sight",
   witness: "witness",
   disguiseBlown: "disguise_blown",
+  lostTrack: "lost_track",
+  hideSeen: "hide_seen",
 } as const;
 
 // First tick with fill > 0 after the meter was empty.
@@ -40,6 +42,28 @@ export interface LostSightEvent {
   target: EntityId;
   lastX: number;
   lastY: number;
+  tick: number;
+}
+
+// A full (latched) meter went loseTrackTicks without sight: the observer stops hunting and searches the last seen point.
+export interface LostTrackEvent {
+  observer: EntityId;
+  target: EntityId;
+  x: number;
+  y: number;
+  tick: number;
+}
+
+// The target hid (container, hiding spot) on a tick right after this observer had it in sight. x/y is where it hid,
+// container is world-rules' hidden.container, 0 when unknown.
+export interface HideSeenEvent {
+  observer: EntityId;
+  target: EntityId;
+  container: EntityId;
+  x: number;
+  y: number;
+  // Meter when it hid, so a listener can tell a glimpse from a hunt.
+  meter: number;
   tick: number;
 }
 

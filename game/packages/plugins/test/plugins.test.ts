@@ -9,7 +9,7 @@ const config = { profiles: { default: ["base.core", "base.furniture", "base.soli
 describe("plugin registry and install lists", () => {
   it("keys every known plugin by its manifest id", () => {
     for (const [id, p] of Object.entries(KNOWN_PLUGINS)) expect(p.manifest.id).toBe(id);
-    expect(Object.keys(KNOWN_PLUGINS).sort()).toEqual(["base.actions", "base.actors", "base.core", "base.furniture", "base.lookup", "base.mover", "base.objects", "base.solid", "combat.basic", "content.base", "distractions.basic", "npc.guards", "rules.facility", "rules.world", "rules.zones"]);
+    expect(Object.keys(KNOWN_PLUGINS).sort()).toEqual(["base.actions", "base.actors", "base.core", "base.furniture", "base.lookup", "base.mover", "base.objects", "base.solid", "combat.basic", "content.base", "director.core", "distractions.basic", "npc.guards", "rules.facility", "rules.world", "rules.zones"]);
     // missions.basic needs mission data, so only the data-free ones plus the detection plugins resolve here.
     expect(Object.keys(knownPlugins({ detection })).sort()).toEqual(KNOWN_PLUGIN_IDS.filter((id) => id !== "missions.basic"));
   });
@@ -33,7 +33,7 @@ describe("plugin registry and install lists", () => {
     if (!r.ok) {
       expect(r.errors).toHaveLength(2);
       expect(r.errors[0]).toContain('unknown plugin id "nope.missing"');
-      expect(r.errors[0]).toContain("known ids: base.actions, base.actors, base.core, base.furniture, base.lookup, base.mover, base.objects, base.solid, combat.basic, content.base, distractions.basic, missions.basic, npc.guards, rules.facility, rules.world, rules.zones, senses.hearing, senses.vision");
+      expect(r.errors[0]).toContain("known ids: base.actions, base.actors, base.core, base.furniture, base.lookup, base.mover, base.objects, base.solid, combat.basic, content.base, director.core, distractions.basic, missions.basic, npc.guards, rules.facility, rules.world, rules.zones, senses.hearing, senses.vision");
     }
   });
 

@@ -34,7 +34,9 @@
     "name",
     "seconds",
     "count",
-    "agency"
+    "agency",
+    "remitted",
+    "paid"
   ],
   "placeholderSampleChars": 8,
   "guardStates": [

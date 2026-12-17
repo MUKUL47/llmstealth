@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import { EventBus } from "@llmstealth/core";
 import {
   AudioDirector,
+  FOOTSTEP_ECHO_MAX,
+  footstepEcho,
   VoiceGate,
   falloff,
   panFor,
@@ -245,6 +247,116 @@ describe("director", () => {
     dir.handle({ type: "hid", payload: { actor: PLAYER, container: 3 } });
     expect(be.ducks).toEqual(expect.arrayContaining(["ambience-6", "ambience-10", "music-6"]));
     expect(be.hidden).toEqual([true]);
+  });
+});
+
+describe("round 1 polish", () => {
+  const G = data.footsteps.guards!;
+  it("reset clears loops, voices, stage holds, caught, music and the gate", () => {
+    const { be, dir, played } = rig();
+    dir.handle({ type: "device_started", payload: { device: 7, kind: "printer", actor: 0 } });
+    dir.handle({ type: "spot", payload: { observer: 7, target: PLAYER } });
+    dir.handle({ type: "caught", payload: { npc: 7, target: PLAYER } });
+    dir.handle({ type: "mission_failed", payload: { reason: "caught" } });
+    dir.reset();
+    expect(be.stopped).toContain("device:7");
+    expect(be.stops.length).toBeGreaterThan(0);
+    expect(dir.activeLoops()).toEqual([]);
+    expect(dir.isCaught).toBe(false);
+    expect(dir.targetTension()).toBe(0);
+    expect(be.musicCmds.at(-1)).toBe("start");
+    // The gate forgot its cooldowns: the caught cue plays again at once in the new run.
+    expect(dir.handle({ type: "caught", payload: { npc: 7, target: PLAYER } })).toBe("played");
+    expect(played().filter((s) => s === "sting.caught").length).toBe(2);
+  });
+  it("one caught moment gives one cue", () => {
+    const { be, dir, played } = rig();
+    dir.handle({ type: "caught", payload: { npc: 7, target: PLAYER } });
+    expect(dir.handle({ type: "caught", payload: { npc: 8, target: PLAYER } })).toBe("silent");
+    expect(dir.handle({ type: "mission_failed", payload: { reason: "caught" } })).toBe("silent");
+    expect(played()).toEqual(["sting.caught"]);
+    expect(be.musicCmds).toEqual(["stop"]);
+  });
+  it("a footstep's echo send never goes over the cap", () => {
+    expect(footstepEcho(0.45, 0.25)).toBe(FOOTSTEP_ECHO_MAX);
+    expect(footstepEcho(0.02)).toBe(0.02);
+    const { be, dir, advance } = rig({ zoneKindAt: () => "stairwell" });
+    dir.handle({ type: "noise", payload: { source: "footstep.walk", x: 0, y: 0, actor: PLAYER } });
+    advance(1);
+    dir.npcMoved(7, { x: 2 * T, y: 0 });
+    advance(0.5);
+    dir.npcMoved(7, { x: 2 * T + 200, y: 0 });
+    expect(be.plays.length).toBe(2);
+    // The backend sends footstepEcho(surface, room) for a step; both halves together stay under the cap.
+    for (const p of be.plays) {
+      expect(p.echoSend).toBeLessThanOrEqual(FOOTSTEP_ECHO_MAX);
+      expect(footstepEcho(data.footsteps.surfaces[p.surface!]!.echoSend ?? 0, p.echoSend)).toBeLessThanOrEqual(FOOTSTEP_ECHO_MAX);
+    }
+  });
+  it("guard footsteps: one per stride, positioned, lower, gait by speed, silent past hearing reach", () => {
+    const pos: Record<number, { x: number; y: number }> = { 7: { x: 3 * T, y: 0 } };
+    const { be, dir, advance } = rig({ positionOf: (e) => pos[e], npcs: () => [7] });
+    dir.tick(0.05);
+    for (let i = 0; i < 20; i++) {
+      advance(0.05);
+      pos[7] = { x: pos[7]!.x + 20, y: 0 }; // 400 u/s: a patrol walk
+      dir.tick(0.05);
+    }
+    expect(be.plays.length).toBe(Math.floor(400 / data.footsteps.strideUnits!.walk!));
+    const step = be.plays[0]!;
+    expect(step.sound).toBe("foot.walk");
+    expect(step.pan).toBeGreaterThan(0);
+    expect(step.gain).toBeLessThan(G.gain);
+    expect(step.pitchSemis).toBe(G.pitchSemis);
+    advance(0.5);
+    expect(dir.npcMoved(7, { x: pos[7]!.x + 400, y: 0 })).toBe("played");
+    expect(be.plays.at(-1)!.sound).toBe("foot.run");
+    pos[7] = { x: (G.maxTiles + 1) * T, y: 0 };
+    advance(0.05);
+    dir.npcMoved(7, pos[7]); // a jump: no step
+    advance(0.5);
+    expect(dir.npcMoved(7, { x: pos[7].x + 300, y: 0 })).toBe("silent");
+  });
+  it("guard footsteps are limited per guard, never by another guard", () => {
+    const { dir, advance } = rig();
+    dir.handle({ type: "noise", payload: { source: "footstep.walk", x: T, y: 0, actor: 7 } });
+    dir.handle({ type: "noise", payload: { source: "footstep.walk", x: -T, y: 0, actor: 8 } });
+    advance(0.05);
+    expect(dir.handle({ type: "noise", payload: { source: "footstep.walk", x: T, y: 0, actor: 7 } })).toBe("cooldown");
+    expect(dir.handle({ type: "noise", payload: { source: "footstep.run", x: -T, y: 0, actor: 8 } })).toBe("cooldown");
+    advance(0.2);
+    expect(dir.handle({ type: "noise", payload: { source: "footstep.walk", x: T, y: 0, actor: 7 } })).toBe("played");
+  });
+  it("once the sim emits a guard's footsteps, movement no longer makes them (no double steps)", () => {
+    const { be, dir, advance } = rig();
+    dir.handle({ type: "noise", payload: { source: "footstep.walk", x: T, y: 0, actor: 7 } });
+    expect(be.plays[0]!.pitchSemis).toBe(G.pitchSemis);
+    for (let i = 0; i < 10; i++) {
+      advance(0.1);
+      expect(dir.npcMoved(7, { x: T + i * 60, y: 0 })).toBeUndefined();
+    }
+    expect(be.plays.length).toBe(1);
+  });
+  it("onCue: rings use the gameplay radius; player-only guard steps get none", () => {
+    const { dir, advance } = rig();
+    const cues: { sound: string; hearTiles: number; actor?: number; source: string }[] = [];
+    dir.onCue = (c) => cues.push(c);
+    dir.handle({ type: "landed", payload: { item: "coin", broke: false, x: 2 * T, y: 0, actor: PLAYER, radius: 4 * T } });
+    advance(1);
+    dir.handle({ type: "noise", payload: { source: "footstep.walk", x: T, y: 0, actor: 7, radius: 3 * T, audience: "player" } });
+    expect(cues[0]).toMatchObject({ sound: "coin.land", hearTiles: 4, actor: PLAYER, source: "landed" });
+    expect(cues[1]).toMatchObject({ hearTiles: 0, actor: 7, source: "footstep.walk" });
+  });
+  it("barks are wordless murmurs, pitched per guard, with honest captions", () => {
+    for (const id of ["bark.curious", "bark.investigate", "bark.search", "bark.chase"]) {
+      expect(data.sounds[id]!.layers![0]!.type, id).toBe("murmur");
+      expect(data.sounds[id]!.caption, id).toMatch(/^\[.*\]$/);
+    }
+    const { be, dir, advance } = rig();
+    dir.handle({ type: "state", payload: { npc: 7, from: "patrol", to: "curious" } });
+    advance(2);
+    dir.handle({ type: "state", payload: { npc: 7, from: "patrol", to: "curious" } });
+    expect(be.plays[0]!.pitchSemis).toBe(be.plays[1]!.pitchSemis);
   });
 });
 

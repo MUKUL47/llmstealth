@@ -42,7 +42,7 @@ export function titleScreen(ctx: Ctx): HTMLElement {
     }),
     button({
       label: canContinue ? "Play" : "New contract",
-      sub: next ? next.title : "Nothing to play yet",
+      sub: next ? (next.ref ? `${next.ref} · ${next.title}` : next.title) : "Nothing to play yet",
       ico: "forward",
       primary: !canContinue,
       disabled: !next,

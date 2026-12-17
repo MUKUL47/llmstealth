@@ -96,8 +96,11 @@ describe("meter rules", () => {
     for (let t = 0; t < g.loseTrackTicks - 1; t++) out.push(...advanceMeter(cfg, "guard", det, { inSight: false, fill: 0, disguisedNoFill: false }).events);
     expect(out).toEqual(["lost_sight"]);
     expect([det.meter, det.latched]).toEqual([M, true]);
-    advanceMeter(cfg, "guard", det, { inSight: false, fill: 0, disguisedNoFill: false });
+    expect(advanceMeter(cfg, "guard", det, { inSight: false, fill: 0, disguisedNoFill: false }).events).toEqual(["lost_track"]);
     expect([det.meter, det.latched, det.awareness]).toEqual([g.afterLoseTrack, false, "searching"]);
+    // The hold counts from when sight broke, so the drain starts holdTicks after that, not after losing track.
+    for (let t = g.loseTrackTicks; t < g.holdTicks; t++) advanceMeter(cfg, "guard", det, { inSight: false, fill: 0, disguisedNoFill: false });
+    expect(det.meter).toBe(g.afterLoseTrack);
     advanceMeter(cfg, "guard", det, { inSight: false, fill: 0, disguisedNoFill: false });
     expect(det.meter).toBe(g.afterLoseTrack - g.drainPerTick);
   });

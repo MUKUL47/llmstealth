@@ -5,6 +5,7 @@
   "campaignSlot": "prologue",
   "title": "harbour4.title",
   "location": "harbour4.location",
+  "parTimeSeconds": 150,
   "contract": {
     "ref": "HO-0100",
     "type": "retrieve",
@@ -254,5 +255,9 @@
     "levels": [
       "c1-l1"
     ]
+  },
+  "ledger": {
+    "remitted": 4800,
+    "tally": "harbour4.receipt.tally"
   }
 }

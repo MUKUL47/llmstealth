@@ -58,12 +58,14 @@ const add=[
  A("door.basic",26,24,180,"door-closet"),
  A("door.basic",27,31,90,"door-storage-alley"),
  A("door.basic",34,30,90,"door-alley-copy"),
+ // Quiet line behind the north corridor: meeting room 1 -> manager B -> east stair, out of guard-north's sweep.
+ A("door.basic",40,5,90,"door-manager-b-stair"),
  A("stairs.basic",1,1,0,"exit-west"),
  A("table",12,7),A("chair.basic",12,6,90),A("chair.basic",13,8,270),
  A("shelf.basic",21,0),A("plant.pot",22,9),A("shelf.basic",33,0,90),
  A("shelf.basic",0,16,90),A("desk.basic",2,14,90),A("shelf.basic",27,29),
  A("partition.panel",1,22,90),A("partition.panel",3,22,90),A("partition.panel",1,30,90),A("partition.panel",3,30,90),
- A("cabinet.hide",8,12,0,"cabinet-lobby"),A("cabinet.hide",39,29,90,"cabinet-copy"),A("cabinet.hide",26,22,0,"cabinet-closet"),A("cabinet.hide",15,29,0,"cabinet-pantry"),A("cabinet.hide",47,19,0,"cabinet-server-e"),
+ A("cabinet.hide",8,12,0,"cabinet-lobby"),A("cabinet.hide",39,29,90,"cabinet-copy"),A("cabinet.hide",26,22,0,"cabinet-closet"),A("cabinet.hide",15,29,0,"cabinet-pantry"),A("cabinet.hide",47,19,0,"cabinet-server-e"),A("cabinet.hide",46,12,0,"cabinet-stair-e"),
  A("light.switch",20,9,0,"switch-manager-a",{"switch.group":"manager-a"}),
  A("light.switch",28,9,0,"switch-meeting-1",{"switch.group":"meeting-1"}),
  A("light.switch",34,9,0,"switch-manager-b",{"switch.group":"manager-b"}),
@@ -77,7 +79,8 @@ const add=[
 ];
 const firstLamp=ents.findIndex(e=>e.asset==="lamp.ceiling"); ents.splice(firstLamp,0,...add);
 const wp=(x,y,pause,face)=>({floor:0,at:{x,y},...(pause?{pause,face}:{})});
-for(const r of src.routes) if(r.id==="r-north") r.waypoints[0]={floor:0,at:{x:24,y:11},pause:32,face:180};
+// A short look at the east stair end leaves the escape there a gap; the cabinet by the stair covers the wait.
+for(const r of src.routes) if(r.id==="r-north") r.waypoints=[{floor:0,at:{x:24,y:11},pause:32,face:180},{floor:0,at:{x:46,y:11},pause:8,face:0}];
 for(const r of src.routes) if(r.id==="r-ring") Object.assign(r,{mode:"pingpong",waypoints:[wp(11,17,40,90),wp(11,21),wp(37,21,24,90),wp(36,13,40,270)]});
 const extraRoutes=[
  {id:"r-exec",mode:"pingpong",waypoints:[wp(13,11,40,180),wp(16,11,80,90)]},

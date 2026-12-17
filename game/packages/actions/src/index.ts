@@ -3,6 +3,7 @@ import { ActionRegistry, runActions } from "./action.js";
 import { mergeConfig, type ActionsConfig, type DeepPartial } from "./config.js";
 import { interactAction, refreshPrompt } from "./interact.js";
 import { moveAction } from "./move.js";
+import { peekAction } from "./peek.js";
 import { Facing, faceAction } from "./face.js";
 import { ActorAction, Stance } from "./state.js";
 
@@ -10,6 +11,7 @@ export * from "./action.js";
 export * from "./config.js";
 export * from "./interact.js";
 export * from "./move.js";
+export * from "./peek.js";
 export * from "./face.js";
 export * from "./state.js";
 
@@ -20,7 +22,8 @@ export function checkConfig(c: ActionsConfig): string[] {
   for (const [mode, v] of Object.entries(c.move.speeds)) if (!isTicks(v, 0) || v > 4096) errors.push(`move.speeds.${mode}: must be an integer 0..4096`);
   if (!isTicks(c.interact.defaultTicks, 1)) errors.push("interact.defaultTicks: must be an integer >= 1");
   for (const [verb, v] of Object.entries(c.interact.ticks)) if (!isTicks(v, 1)) errors.push(`interact.ticks.${verb}: must be an integer >= 1`);
-  if (!isTicks(c.interact.facingCos + 1000, 0) || c.interact.facingCos > 1000) errors.push("interact.facingCos: must be an integer -1000..1000");
+  for (const k of ["facingCos", "wideCos"] as const) if (!isTicks(c.interact[k] + 1000, 0) || c.interact[k] > 1000) errors.push(`interact.${k}: must be an integer -1000..1000`);
+  if (!isTicks(c.peek.ticks, 1)) errors.push("peek.ticks: must be an integer >= 1");
   return errors;
 }
 
@@ -40,6 +43,7 @@ export function createActionsPlugin(over?: DeepPartial<ActionsConfig>): ActionsP
   registry.register(moveAction(config));
   registry.register(interactAction(config));
   registry.register(faceAction());
+  registry.register(peekAction(config));
   const plugin: Plugin = {
     manifest: {
       id: "base.actions",
@@ -58,7 +62,7 @@ export function createActionsPlugin(over?: DeepPartial<ActionsConfig>): ActionsP
         id: "actions.prompt",
         phase: "sense",
         run: (tick) => {
-          for (const e of tick.world.query(ActorAction)) refreshPrompt(tick.world, e, tick.world.get(e, ActorAction)!, config.interact.facingCos);
+          for (const e of tick.world.query(ActorAction)) refreshPrompt(tick.world, e, tick.world.get(e, ActorAction)!, config.interact.facingCos, config.interact.wideCos);
         },
       });
     },

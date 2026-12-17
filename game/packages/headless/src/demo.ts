@@ -2,8 +2,10 @@ import type { Plugin } from "@llmstealth/core";
 import { missionControllerOf, profileFromJson, type HostData } from "@llmstealth/plugins";
 import type { MissionsController, ScoringConfig } from "@llmstealth/missions";
 import type { DetectionConfig, Difficulty } from "@llmstealth/senses";
-import type { NpcStimulusDef } from "@llmstealth/npc";
+import type { NpcStimulusDef, RoutineJitterSpec } from "@llmstealth/npc";
 import { startPlay, type PlaySession } from "./play.js";
+// The web app imports only the demo subpath, so rewind rides along with it.
+export * from "./rewind.js";
 
 // The small playable demo: harbour-4 on the play profile with the prologue mission. Browser-safe: callers hand in
 // the parsed design files (Node reads them from disk, the web app imports them raw).
@@ -26,6 +28,7 @@ export interface DemoData {
   mission: unknown;
   difficulty?: Difficulty;
   parTimeSeconds?: number | null;
+  npcRoutine?: RoutineJitterSpec;
 }
 
 export interface Demo {
@@ -41,6 +44,7 @@ export function demoHostData(data: DemoData): HostData {
   return {
     detection: data.detection,
     actions: { interact: { ticks: DEMO_VERB_TICKS } },
+    ...(data.npcRoutine ? { npcRoutine: data.npcRoutine } : {}),
     mission: {
       raw: data.mission,
       options: {

@@ -61,7 +61,9 @@ describe("maps/harbour-4.json (feel target C04.F1 as an engine map)", () => {
     const lamps = s.entities.filter((e) => w.get(e, Light)?.group === group && ents[s.entities.indexOf(e)]!.asset === "lamp.ceiling");
     expect(lamps).toHaveLength(2);
     for (const e of lamps) expect(w.get(e, Light)!.on).toBe(false);
-    expect(w.get(byId("door-manager-side"), Solid)).toMatchObject({ active: true });
+    // F28: the side door starts ajar, the signalled risky way past the desk guard; F1/peek: the first door is shut.
+    expect(w.get(byId("door-manager-side"), Solid)).toMatchObject({ active: false });
+    expect(w.get(byId("door-open-plan-w"), Solid)).toMatchObject({ active: true });
     expect(w.get(byId("door-manager-side"), Lockable)!.locked).toBe(false);
   });
 

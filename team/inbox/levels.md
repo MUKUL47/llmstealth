@@ -1,6 +1,8 @@
 # Inbox: levels
 
 ## Open
+- [2026-12-17] c1-l2 now ghost 100% / normal 85% after the run retune (reckless 0%). Too easy for careful play; retune after the npc round lands.
+- [2026-12-17] NEXT: F13 harbour-full own slice once the engine settles (captain and civ-kitchen still never see the player; reckless 20%, target under 10%). Re-soak c1-l2 after the speed retune.
 - [2026-12-17] OWNER METHOD for all new levels (c1-l3, chapters 2-5): see DESIGN.md "Level design method": golden path, then alternate routes, then a rhythm of tense and safe spaces with vantage points, then guards one at a time, each crossing a path with a counter. After each guard run the solver and bot guardrail: at least 2 routes win with ±0.5 s timing slack. Stop at ghost 60-85%.
 - [2026-12-17] NEXT (after integrator patrol fix): re-soak harbour-full with no map changes; if ghost < 60%: shorten guard-north east pause or end route at (40,11), cabinet at (46,12), shorten quiet route through meeting room 1. Edit only via game/tools/maps/harbour-full-gen.mjs.
 - [2026-12-16] from mission study: harbour-full fails PATTERNS: only 1 exit (need >=2), no lure devices (printers/coolers are props), 3 light switches for 21 rooms, no fuse box, exec office single entry, keycard hint only on the card. Fix per team/design/mission-study/PATTERNS.md.

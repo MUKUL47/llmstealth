@@ -76,6 +76,7 @@
         {"asset": "player.spawn", "at": {"x": 3, "y": 9}, "rot": 0, "id": "player-start"},
         {"asset": "stairs.basic", "at": {"x": 0, "y": 10}, "rot": 0, "id": "exit-main"},
         {"asset": "stairs.basic", "at": {"x": 25, "y": 7}, "rot": 0, "id": "exit-fire"},
+        {"asset": "civilian.basic", "at": {"x": 8, "y": 4}, "rot": 270, "id": "cleaner", "overrides": {"routine.route": "r-cleaner", "traits.curiosity": 20}},
         {"asset": "door.basic", "at": {"x": 3, "y": 6}, "rot": 0, "id": "door-lobby-office"},
         {"asset": "door.basic", "at": {"x": 2, "y": 13}, "rot": 0, "id": "door-washroom"},
         {"asset": "door.basic", "at": {"x": 14, "y": 2}, "rot": 90, "id": "door-manager"},
@@ -173,9 +174,12 @@
         {"asset": "lamp.ceiling", "at": {"x": 23, "y": 15}, "rot": 0, "id": "lamp-records-2", "overrides": {"light.radius": 820, "light.color": "light.storage", "light.intensity": 90, "light.group": "records", "light.on": false}},
         {"asset": "lamp.ceiling", "at": {"x": 19, "y": 11}, "rot": 0, "id": "lamp-supply", "overrides": {"light.radius": 500, "light.color": "light.storage", "light.intensity": 60, "light.flicker": "dying"}},
         {"asset": "lamp.ceiling", "at": {"x": 24, "y": 10}, "rot": 0, "id": "lamp-stair", "overrides": {"light.radius": 870, "light.color": "light.stairwell", "light.intensity": 85}},
-        {"asset": "lamp.ceiling", "at": {"x": 25, "y": 6}, "rot": 0, "id": "lamp-exit", "overrides": {"light.radius": 358, "light.color": "exit", "light.intensity": 45}}
+        {"asset": "lamp.ceiling", "at": {"x": 25, "y": 6}, "rot": 0, "id": "lamp-exit", "overrides": {"light.radius": 358, "light.color": "exit", "light.intensity": 45}},
+        {"asset": "lamp.ceiling", "at": {"x": 1, "y": 9}, "rot": 0, "id": "lamp-exit-main", "overrides": {"light.radius": 358, "light.color": "exit", "light.intensity": 45}}
       ]
     }
   ],
-  "routes": []
+  "routes": [
+    {"id": "r-cleaner", "mode": "loop", "waypoints": [{"floor": 0, "at": {"x": 8, "y": 4}, "pause": 100, "face": 270}, {"floor": 0, "at": {"x": 17, "y": 6}, "pause": 100, "face": 0}, {"floor": 0, "at": {"x": 17, "y": 9}}, {"floor": 0, "at": {"x": 10, "y": 9}, "pause": 80, "face": 90}, {"floor": 0, "at": {"x": 8, "y": 7}}]}
+  ]
 }

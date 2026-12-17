@@ -445,6 +445,21 @@
       "file": "icons/lamp.ceiling.json"
     },
     {
+      "id": "lift.basic",
+      "label": "Lift (closed doors)",
+      "category": "structure",
+      "tags": [
+        "lift",
+        "floor-change"
+      ],
+      "size": [
+        2,
+        2
+      ],
+      "material": "metal",
+      "file": "icons/lift.basic.json"
+    },
+    {
       "id": "light.switch",
       "label": "Light switch",
       "category": "device",

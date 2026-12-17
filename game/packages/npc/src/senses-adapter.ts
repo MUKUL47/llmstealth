@@ -4,7 +4,7 @@ import { Detection, HEARING_EVENTS, Observer, SENSES_EVENTS, detectionOf, raiseM
 // The brain's glue to the senses package: which events it listens to, how it reads a meter and how it gives guards an
 // observer. Kept in one file so the brain never reaches into senses internals.
 
-export const BRAIN_LISTENS = [SENSES_EVENTS.sight, SENSES_EVENTS.notice, SENSES_EVENTS.spot, SENSES_EVENTS.lostSight, HEARING_EVENTS.heard] as const;
+export const BRAIN_LISTENS = [SENSES_EVENTS.sight, SENSES_EVENTS.notice, SENSES_EVENTS.spot, SENSES_EVENTS.lostSight, SENSES_EVENTS.lostTrack, SENSES_EVENTS.hideSeen, HEARING_EVENTS.heard] as const;
 
 export function readDetection(cfg: DetectionConfig | undefined, world: World, e: EntityId): DetectionState | undefined {
   return cfg && world.componentType(Observer.id) ? detectionOf(cfg, world, e) : undefined;

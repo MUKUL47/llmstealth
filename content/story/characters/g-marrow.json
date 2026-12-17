@@ -1,1 +1,32 @@
-{ "id": "g-marrow", "name": "Marrow", "role": "guard", "traits": ["veteran", "calm", "dry"], "bio": "Night guard for eleven years. Has seen everything twice.", "levels": ["c1-l2"], "chatterPools": ["ch1-night-guards"] }
+{
+  "id": "g-marrow",
+  "name": "Marrow",
+  "role": "guard",
+  "traits": [
+    "veteran",
+    "calm",
+    "dry"
+  ],
+  "bio": "Night guard for eleven years. Has seen everything twice.",
+  "levels": [
+    "c1-l2"
+  ],
+  "chatterPools": [
+    "ch1-night-guards"
+  ],
+  "voice": {
+    "calm": [
+      "Eleven years. The hum changes when it's going to rain.",
+      "Pike, walk. Don't jog. Jogging is how you find things.",
+      "Same racks, same lights. The violet one blinks out of time."
+    ],
+    "suspicious": [
+      "Pike, did you leave the cage open? No? Then nobody did.",
+      "I've seen that twice. Third time I write it down."
+    ],
+    "alert": [
+      "Off the floor. Hands where I can see them.",
+      "Pike, radio it in. Calmly, Pike."
+    ]
+  }
+}

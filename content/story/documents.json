@@ -1,0 +1,152 @@
+{
+  "_about": "Paper kind, rows and clue for readable things, keyed by level id then the id the game uses (item, prop, objective or map entity). Words stay in the level or mission file; text here only when they live nowhere else. note: itemNotes key. clue: the part that gets the marker swipe.",
+  "harbour-4": {
+    "stub-book": {
+      "kind": "stubs",
+      "label": "Item · stub book",
+      "title": "Cheque stubs · facilities, floor 4",
+      "rows": [
+        [
+          "447",
+          "Tern Works",
+          "4,800.00"
+        ],
+        [
+          "448",
+          "Tern Works",
+          "4,800.00"
+        ],
+        [
+          "449",
+          "Tern Works",
+          "4,800.00"
+        ],
+        [
+          "450",
+          "Tern Works",
+          "4,800.00"
+        ],
+        [
+          "451",
+          "blank",
+          "blank"
+        ]
+      ],
+      "foot": "signed: G. Haskett, on every stub, the blank one too",
+      "clue": "Every one 4,800.00.",
+      "laterClue": "signed and blank"
+    },
+    "key.manager": {
+      "kind": "card",
+      "label": "Item · keycard",
+      "clue": "Someone drew a moustache on him."
+    },
+    "note-keycard": {
+      "kind": "sticky",
+      "label": "Sticky note",
+      "clue": "Back in his drawer by 7"
+    },
+    "note-whiteboard": {
+      "kind": "whiteboard",
+      "label": "Whiteboard",
+      "clue": "413"
+    },
+    "note-phone": {
+      "kind": "slip",
+      "label": "Phone slip",
+      "title": "While you were out",
+      "clue": "Same amount."
+    },
+    "note-crate": {
+      "kind": "label",
+      "label": "Crate label",
+      "clue": "Invoiced as full."
+    },
+    "note-stair-sign": {
+      "kind": "sign",
+      "label": "Door sign",
+      "clue": "it isn't."
+    },
+    "read-backup-log": {
+      "kind": "terminal",
+      "label": "Server room terminal",
+      "title": "SRV-04 · NIGHTLY BACKUP",
+      "clue": "Approved: auto."
+    },
+    "terminal-server": {
+      "kind": "terminal",
+      "label": "Server room terminal",
+      "title": "SRV-04 · NIGHTLY BACKUP",
+      "text": "harbour4.terminal.backupLog",
+      "clue": "Approved: auto.",
+      "intel": "exclusion"
+    }
+  },
+  "c1-l1": {
+    "key.records": {
+      "kind": "card",
+      "label": "Item · keycard",
+      "note": "keycard",
+      "clue": "'R. Bell, Records'"
+    },
+    "data-drive": {
+      "kind": "label",
+      "label": "Item · data drive",
+      "clue": "Nobody labels a boring thing this carefully."
+    },
+    "chip": {
+      "kind": "paper",
+      "label": "Item · data chip",
+      "clue": "or on purpose"
+    },
+    "note-rota": {
+      "kind": "sticky",
+      "label": "Cleaning rota",
+      "clue": "Do not touch the records wing."
+    },
+    "note-meeting": {
+      "kind": "whiteboard",
+      "label": "Whiteboard",
+      "clue": "NOT on the share drive"
+    },
+    "note-fire-door": {
+      "kind": "sign",
+      "label": "Door sign",
+      "clue": "records card only"
+    },
+    "note-evac-plan": {
+      "kind": "sign",
+      "label": "Evacuation plan"
+    },
+    "note-reception": {
+      "kind": "paper",
+      "label": "Reception note"
+    }
+  },
+  "c1-l2": {
+    "access-log": {
+      "kind": "paper",
+      "label": "Item · access log",
+      "clue": "read who swiped"
+    },
+    "note-ops": {
+      "kind": "sticky",
+      "label": "Ops note",
+      "clue": "The rack with the violet status light."
+    },
+    "note-rota": {
+      "kind": "paper",
+      "label": "Night rota",
+      "clue": "Marrow - hall."
+    },
+    "note-landing": {
+      "kind": "sign",
+      "label": "Landing sign"
+    },
+    "fuse-box": {
+      "kind": "label",
+      "label": "Fuse box",
+      "clue": "Naturally."
+    }
+  }
+}

@@ -6,7 +6,7 @@
   html, body { margin: 0; height: 100%; background: #0b0e14; overflow: hidden; }
   canvas { display: block; }
   /* prompt card: same look as packs/ui/prompts (PROMPTS.md), trimmed to one primary row */
-  :root { --panel-2: #19202c; --line: #2c364a; --text: #e8ecf3; --text-dim: #a1adc2; --text-off: #8d98ab; --use: #d9b45f;
+  :root { --panel-2: #19202c; --line: #2c364a; --text: #e8ecf3; --text-dim: #a1adc2; --text-off: #8d98ab; --use: #fbf8f0;
     --font-ui: "Inter", "Segoe UI", system-ui, -apple-system, "DejaVu Sans", sans-serif; --font-mono: ui-monospace, "DejaVu Sans Mono", Consolas, monospace; }
   .ov { position: absolute; left: 0; top: 0; pointer-events: none; color: var(--text); font-family: var(--font-ui); }
   .card { font-size: 15px; line-height: 1.35; min-width: 10em; max-width: 19em; padding: 12px 14px 12px 12px; box-sizing: border-box;
@@ -570,6 +570,7 @@ const pw = (tab, x) => { // piecewise linear over [[x, permille]], clamped at bo
 const isGround = O => O.vantage ? O.vantage === 'ground' : !!O.lowCover;
 function setupObservers() {
   const U = DET.units.unitsPerTile;
+  guards.forEach((g, i) => { g.nid = 1000 + i; }); // numeric entity ids, as the audio package expects
   observers = guards.concat(camera ? [camera] : [], drone ? [drone] : []);
   for (const v of observers) {
     const O = DET.observers[v.kind]; if (!O) throw new Error(`detection.json has no observer kind "${v.kind}"`);
@@ -606,12 +607,26 @@ function exposure(v, sightSegs) {
   v.f = { fL, fD, fA, fM, fC };
   return Math.min(perTick, DET.units.meterMax / DET.minTicksToSpot) * DET.tickRate / DET.units.meterMax;
 }
+// ---------- run reset (owner 2026-12-17: after dying, the previous run's state stayed) ----------
+// A restart rebuilds the run from the pristine level data kept at load, so it equals a fresh load: doors, switches,
+// taken items, inventory, objective, bodies, decals, meters, guard routes and caches. Listeners, the frame loop and the
+// audio instance are created once per page and never again.
+let EXITS = [], applyScene = () => {}, SRC = null, MISSION_SRC = null, briefTimer = 0, caughtSent = false;
+function snapshotLevel() { SRC = structuredClone({ ROOMS, WALLS, WINDOWS, DOORS, PROPS, LIGHTS, GROUPS, guards, civs, camera, drone, START }); MISSION_SRC = MISSION && structuredClone(MISSION); }
 function restartMock() {
-  Object.assign(player, START, { speed: 0, strideAcc: 0 });
-  for (const v of observers) { v.det = 0; v.rate = 0; v.hold = 0; v.seen = false; v.sid = 'unaware'; v.popT = undefined; }
-  for (const g of movers()) if (g.route) { Object.assign(g, g.start); g.body = g.rot; initRoute(g); }
-  spotted = null; caught = null; cam.snap = true;
-  fx = []; throws = []; decals = []; devicesOn = []; props = props.filter(p => !p.thrown);
+  ({ ROOMS, WALLS, WINDOWS, DOORS, PROPS, LIGHTS, GROUPS, guards, civs, camera, drone, START } = structuredClone(SRC));
+  MISSION = MISSION_SRC && structuredClone(MISSION_SRC);
+  wallRects = []; wallSegs = []; winRects = []; props = []; monitors = []; observers = [];
+  rings.length = 0; captions = []; fx = []; decals = []; throws = []; bodies = []; devicesOn = []; inventory.clear();
+  caught = null; spotted = null; shake = null; act = null; caughtSent = false; now = 0; whereT = 0;
+  Object.assign(player, START, { speed: 0, strideAcc: 0, vx: 0, vy: 0, light: 0, drag: null, foot: undefined });
+  Object.assign(cam, { snap: true, tw: null, lx: 0, ly: 0 });
+  lightDirty = true; shadowBaked = false; shadowSig = ''; STENCILS = null; cardSig = ''; cardTarget = null;
+  toastT = 0; toastEl.classList.remove('on'); clearTimeout(briefTimer); document.getElementById('brief').classList.remove('on');
+  build(); setupObservers();
+  for (const g of movers()) if (g.route) { g.start = { x: g.x, y: g.y, rot: g.rot }; initRoute(g); }
+  applyScene();
+  resetAudioRun();
 }
 // hearing and distraction numbers (content/design); embedded copies only for the page served from packs/art
 const HEAR_FALLBACK = { strideUnits: 192, sources: { 'footstep.crouch': { radius: 0, level: 0 }, 'footstep.sneak': { radius: 128, level: 5 }, 'footstep.walk': { radius: 320, level: 10 },
@@ -622,17 +637,20 @@ const DIS_FALLBACK = { engine: { throw: { windupTicks: 6, landingInset: 32 },
   devices: { printer: { stimulus: 'printer_jam', delayTicks: 0, durationTicks: 600, pulseTicks: 20 }, phone: { stimulus: 'phone_ring', delayTicks: 40, durationTicks: 400, pulseTicks: 30 }, radio: { stimulus: 'radio_on', delayTicks: 0, durationTicks: 0, pulseTicks: 40 } } } };
 let HEAR = HEAR_FALLBACK, DIS = DIS_FALLBACK;
 // faint ring that grows to the sound's own reach (hearing.sources radius); a silent source (crouch) makes none
-function noiseAt(x, y, radiusUnits, level) { if (radiusUnits > 0) rings.push({ x, y, t: 0, r1: radiusUnits / 256, level }); }
+function noiseAt(x, y, radiusUnits, level) { if (radiusUnits > 0 && !AUDIO) rings.push({ x, y, t: 0, r1: radiusUnits / 256, level }); }
 function noiseSource(id, x, y) { const s = HEAR.sources[id]; if (s) noiseAt(x, y, s.radius, s.level); }
 function stimulusNoise(id, x, y) { const s = DIS.engine.stimuli[id]; if (s) noiseAt(x, y, s.soundRadius, s.loudness); }
 
 // ---------- sound: the game's own audio package (game/packages/audio dist, content/audio/sounds.json) ----------
 // The mock emits the engine's event names and payloads (positions in sim units, 256 per tile); the director picks the sound.
 // Only reachable when served from the project root; from packs/art alone the mock stays silent.
-let AUDIO = null, audioSink = null, MUTED = false;
+let AUDIO = null, SOUNDS = null, audioSink = null, MUTED = false, captions = [];
+// A restart keeps the one audio instance and clears what the last run left in it (loops, stage holds, caught music, voices).
+function resetAudioRun() { if (AUDIO) AUDIO.reset(); }
 const emit = (type, payload) => { if (audioSink) audioSink({ type, payload: payload || {} }); };
 const atU = (x, y, o) => Object.assign({ x: Math.round(x * 256), y: Math.round(y * 256) }, o);
 async function loadAudio() {
+  if (AUDIO) return; // exactly one instance per page: a second one would play every sound twice
   try {
     const [mod, data] = await Promise.all([import('../../../game/packages/audio/dist/index.js'),
       fetch('../../../content/audio/sounds.json').then(r => { if (!r.ok) throw new Error('sounds.json ' + r.status); return r.json(); })]);
@@ -642,10 +660,37 @@ async function loadAudio() {
       zoneKindAt: p => { const R = roomAt(p.x / 256, p.y / 256); return R && R.kind; },
       zoneIdAt: p => { const R = roomAt(p.x / 256, p.y / 256); return R && R.zone; },
       occluded: p => { const x = p.x / 256, y = p.y / 256; return Math.hypot(x - player.x, y - player.y) > 0.05 && !los(player.x, player.y, x, y, lightBlockers()); },
-      isOn: () => true
+      isOn: () => true,
+      positionOf: id => { const g = guards.find(q => q.nid === id); return g && { x: g.x * 256, y: g.y * 256 }; }
     };
-    AUDIO = mod.createAudio({ subscribe(fn) { audioSink = fn; return () => { audioSink = null; }; } }, data, listener, { settings: { muted: MUTED } });
+    SOUNDS = data.sounds;
+    AUDIO = mod.createAudio({ subscribe(fn) { audioSink = fn; return () => { audioSink = null; }; } }, data, listener, { settings: { muted: MUTED }, onCue });
   } catch (e) { console.warn('feel mock: no sound (' + e.message + ')'); }
+}
+
+// What the player hears draws as a ring (how far it carries, dashed when a wall muffles it), and a guard's bark shows its
+// caption above the guard. Stingers and UI cues are music, not sounds in the room, so they draw nothing.
+function onCue(c) {
+  if (c.category === 'stinger' || c.category === 'ui') return;
+  // a crouched step is silent for the guards (hearing table), so it shows no ring even though the player hears a soft step
+  if (c.sound === 'foot.sneak' && c.entity === undefined && player.crouch) return;
+  const max = SOUNDS && AUDIO ? AUDIO.director.data.rules.spatial.maxTiles : 12;
+  if (!(c.hearTiles > 0)) return;
+  rings.push({ x: c.x / 256, y: c.y / 256, t: 0, r1: c.hearTiles, level: clamp(c.hearTiles / max * 60, 0, 100), muffled: c.muffled });
+  const cap = SOUNDS && SOUNDS[c.sound] && SOUNDS[c.sound].caption;
+  if (cap && c.entity !== undefined) captions = captions.filter(q => q.id !== c.entity).concat({ id: c.entity, text: cap, t: 0 });
+}
+function drawCaptions() { // above the guard, clear of the detection ring and its glyph
+  const H = T.hud;
+  ctx.save(); ctx.font = T.font.replace('{size}', 0.26); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const q of captions) {
+    const g = guards.find(v => v.nid === q.id); if (!g) continue;
+    const a = clamp(Math.min(q.t / 0.15, (2.2 - q.t) / 0.4), 0, 1), w = ctx.measureText(q.text).width + 0.3, y = g.y - 1.05;
+    ctx.globalAlpha = a; ctx.fillStyle = hexA(C[H.panel], H.panelAlpha); ctx.strokeStyle = C[H.line]; ctx.lineWidth = 0.02;
+    ctx.beginPath(); ctx.roundRect(g.x - w / 2, y - 0.2, w, 0.4, 0.1); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = C[H.text]; ctx.fillText(q.text, g.x, y + 0.01);
+  }
+  ctx.restore();
 }
 
 // ---------- mission (?map=<level>: text from content/story/levels/<level>.json, steps from game/tools/maps/<level>.design.json) ----------
@@ -694,7 +739,7 @@ function showBriefing() {
   for (const line of MISSION.briefing) { const d = document.createElement('div'); d.className = 'bline'; d.textContent = line; el.appendChild(d); }
   const cur = currentStep(); if (cur) { const d = document.createElement('div'); d.className = 'bline goal'; d.textContent = 'Objective: ' + cur.text; el.appendChild(d); }
   el.classList.add('on');
-  setTimeout(() => el.classList.remove('on'), T.hud.objective.briefingS * 1000);
+  clearTimeout(briefTimer); briefTimer = setTimeout(() => el.classList.remove('on'), T.hud.objective.briefingS * 1000);
 }
 
 // ---------- input ----------
@@ -834,7 +879,7 @@ function renderPrompt(dt) {
   const sig = [t.key, o.state, lastDev, o.rows.map(r => r.verb + (r.label || '') + (r.off ? 'x' : '')).join()].join('|');
   if (sig !== cardSig) {
     cardSig = sig;
-    bodyEl.innerHTML = `<div class="name">${t.name}${o.state ? `<small>${o.state}</small>` : ''}</div>` + o.rows.map(r => {
+    bodyEl.innerHTML = `<div class="name" style="color:${t.kind === 'door' ? C[t.ref.locked && !t.ref.open ? 'interactive.locked' : 'interactive.use'] : C[(classOf(t.ref) || { color: 'interactive.use' }).color]}">${t.name}${o.state ? `<small>${o.state}</small>` : ''}</div>` + o.rows.map(r => {
       const v = verbData(r.verb), lbl = r.label || v.label;
       if (r.off) return `<div class="row off"><span class="gw">${LOCK_SVG}</span><span><span class="lbl">${lbl}</span><span class="sub">${r.reason}</span></span></div>`;
       const tag = v.hold ? 'Hold' : v.ticks >= 30 ? `${(v.ticks / 20).toFixed(1)} s` : '';
@@ -885,31 +930,62 @@ function drawBrackets() { // faced target: four corner brackets, shown and hidde
   ctx.stroke(); ctx.restore();
 }
 
-// ---------- interactables: one treatment layer props never use (tokens.interactive) ----------
-const tierOf = ic => T.interactive.tiers.find(r => r.tags.some(g => ic.tags.includes(g)));
-const toneOf = ic => { const I = T.interactive.tone, b = I.byTag.find(q => ic.tags.includes(q.tag)); return C[b ? b.color : I.default]; };
-function drawInteractFx(p) {
-  const I = T.interactive, ic = icons[p.id], R = tierOf(ic);
-  if (!INTERACT_FX || !R || I.skipTags.some(g => ic.tags.includes(g))) return;
-  const col = toneOf(ic), [w, h] = ic.size, r0 = Math.hypot(w, h) / 2, r = r0 + R.halo, ph = (ArtSymbol.hashId(p.uid) % 1000) / 1000;
-  // halo: drawn after the lightmap, so a usable thing still glows faintly in an unlit room
-  const br = REDUCED ? 0.5 : 0.5 + 0.5 * Math.sin(2 * PI * (now / I.breath.periodS + ph)), a = R.haloAlpha * (1 - I.breath.amp * br);
-  const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
-  g.addColorStop(0, hexA(col, a)); g.addColorStop(I.haloCore, hexA(col, a * 0.8)); g.addColorStop(1, hexA(col, 0));
-  // screen, not source-over: on a lit desk the halo still brightens, where a plain fill would only tint
-  ctx.save(); ctx.globalCompositeOperation = I.haloBlend; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 2 * PI); ctx.fill(); ctx.restore();
-  if (R.lift) { // dark soft plate under the icon: cuts it out of the desk clutter it lies on
+// ---------- interactables: one class per purpose, shape + hue (tokens.interactive.classes, critic F20) ----------
+// Mission classes come first: the current step's items are the one strong call; optional items and exits are quiet.
+function missionClass(p) {
+  if (EXITS.includes(p.uid)) { const cur = currentStep(); return cur && cur.type === 'escape' ? 'objective' : 'exit'; }
+  if (!MISSION) return null;
+  for (const st of MISSION.steps) if (!st.done && st.type === 'steal' && stepProps(st).includes(p)) return st.optional ? 'optional' : st === currentStep() ? 'objective' : null;
+  return null;
+}
+function classOf(p) {
+  const L = T.interactive.classes, ic = icons[p.id], m = missionClass(p);
+  if (m) return L.find(c => c.id === m);
+  return L.find(c => !c.dynamic && c.tags.some(g => ic.tags.includes(g))) || null;
+}
+const isInteract = p => icons[p.id].tags.includes(T.draw.overLightTag) || !!missionClass(p);
+let OVK = 0; // 0 at play zoom, 1 in the Z overview (eased with the zoom tween)
+function drawBadge(cls, x, y, a) { // upright on a dark disc, above-right of the item, so it never hides the item itself
+  const B = T.interactive.badge, col = C[cls.color], k = 1 + (T.scale.overview.badgeScale - 1) * OVK;
+  ctx.save(); ctx.translate(x + B.offset[0] * k, y + B.offset[1] * k); ctx.scale(k, k); ctx.globalAlpha = a;
+  ctx.fillStyle = hexA(C[B.plate], B.plateAlpha); ctx.beginPath(); ctx.arc(0, 0, B.r, 0, 2 * PI); ctx.fill();
+  ArtSymbol.drawIcon(ctx, { prims: JSON.parse(JSON.stringify(B.shapes[cls.badge]).split('"$c"').join(`"${cls.color}"`)) }, pack, { x: 0, y: 0, rot: 0 });
+  ctx.restore();
+}
+function drawInteract(p) {
+  const I = T.interactive, ic = icons[p.id], cls = classOf(p), E = cls && I.emphasis[cls.emphasis];
+  const k = 1 + (T.scale.overview.itemScale - 1) * OVK * (ic.category === 'item' ? 1 : 0);
+  if (!INTERACT_FX || !cls || I.skipTags.some(g => ic.tags.includes(g))) { icon(p.id, p.x, p.y, p.rot, { alpha: T.draw.overLightAlpha, entityId: p.uid }); return; }
+  const col = C[cls.color], [w, h] = ic.size, r0 = Math.hypot(w, h) / 2 * k, ph = (ArtSymbol.hashId(p.uid) % 1000) / 1000;
+  if (E.halo > 0) { // after the lightmap, so the current target still reads in an unlit room
+    const br = E.breath && !REDUCED ? 0.5 + 0.5 * Math.sin(2 * PI * (now / I.breath.periodS + ph)) : 0.5, a = E.haloAlpha * (1 - I.breath.amp * br), r = r0 + E.halo;
+    const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+    g.addColorStop(0, hexA(col, a)); g.addColorStop(I.haloCore, hexA(col, a * 0.8)); g.addColorStop(1, hexA(col, 0));
+    // screen, not source-over: on a lit desk the halo still brightens, where a plain fill would only tint
+    ctx.save(); ctx.globalCompositeOperation = I.haloBlend; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 2 * PI); ctx.fill(); ctx.restore();
+  }
+  if (E.lift) { // dark soft plate under the icon: cuts it out of the desk clutter it lies on
     const L = I.lift, px = Math.hypot(ctx.getTransform().a, ctx.getTransform().b);
-    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(k, k);
     ctx.fillStyle = hexA(C[L.color], L.alpha); ctx.shadowColor = C[L.color]; ctx.shadowBlur = L.blur * px;
     ctx.beginPath(); ctx.roundRect(-w / 2 - L.pad, -h / 2 - L.pad, w + 2 * L.pad, h + 2 * L.pad, 0.05); ctx.fill(); ctx.restore();
   }
-  if (R.ping && !REDUCED) { // one slow ripple per period, phase from the entity id so a room never pulses in sync
+  if (E.ping && !REDUCED) { // one slow ripple per period
     const u = ((now + ph * I.ping.periodS) % I.ping.periodS) / I.ping.durS;
     if (u < 1) {
       ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = T.lines[I.ping.line]; ctx.globalAlpha = I.ping.alpha * (1 - u);
       ctx.beginPath(); ctx.arc(p.x, p.y, r0 + 0.04 + I.ping.grow * (1 - (1 - u) * (1 - u)), 0, 2 * PI); ctx.stroke(); ctx.restore();
     }
+  }
+  ctx.save(); ctx.translate(p.x, p.y); ctx.scale(k, k);
+  icon(p.id, 0, 0, p.rot, { alpha: T.draw.overLightAlpha * (E.iconAlpha || 1), entityId: p.uid });
+  ctx.restore();
+  if (cls.badge && E.badgeAlpha > 0) drawBadge(cls, p.x + (r0 - 0.2) * 0.6, p.y - (r0 - 0.2) * 0.6, E.badgeAlpha);
+  // exits say so in words (the EXIT motif is counted, not guessed), unless an exit-sign lamp already says it
+  if (cls.label && !LIGHTS.some(L => L.c === T.emissive.exitSign.color && Math.hypot(L.x - p.x, L.y - p.y) < 2.5)) {
+    ctx.save(); ctx.font = T.font.replace('{size}', T.emissive.exitSign.size); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = hexA(C.bg, 0.8); const tw = ctx.measureText(cls.label).width + 0.16; ctx.fillRect(p.x - tw / 2, p.y - 0.17, tw, 0.34);
+    ctx.fillStyle = col; ctx.fillText(cls.label, p.x, p.y + 0.01); ctx.restore();
   }
 }
 
@@ -968,7 +1044,8 @@ function footstep(speed) {
 function nearestGuard() { let best = null, bd = Infinity; for (const g of guards) { const d = Math.hypot(g.x - player.x, g.y - player.y); if (d < bd) { bd = d; best = g; } } return best; }
 function startCaught(by) {
   if (!by || caught) return;
-  caught = { t: 0, by }; by.det = 1; spotted = null; emit('caught', atU(by.x, by.y));
+  caught = { t: 0, by }; by.det = 1; spotted = null;
+  if (!caughtSent) { caughtSent = true; emit('caught', atU(by.x, by.y)); }
 }
 // ---------- throws (content/design/distractions.json): wind-up, flight along the sight ray, landing ----------
 function throwItem(kind) {
@@ -1019,6 +1096,7 @@ function step(dt) {
   movePlayer(dt);
   player.light = lightAt(player.x, player.y);
   for (const g of movers()) stepGuard(g, dt);
+  if (AUDIO) for (const g of guards) AUDIO.npcMoved(g.nid, g.x * 256, g.y * 256); // guard boots, one per stride
   if (camera) camera.rot = camera.base + Math.sin(now * 0.55) * 0.75;
   for (const c of civs) { c.rot = c.base + (hash(Math.floor(now / 3.5) + c.seed) > 0.6 ? 1.6 : 0) + Math.sin(now * 0.9 + c.seed) * 0.08; c.body = c.base; animStep(c, 0, dt); }
   const segs = sightBlockers();
@@ -1029,15 +1107,19 @@ function step(dt) {
     else if (v.hold > 0) v.hold -= dt;
     else v.det = Math.max(0, v.det - v.O.drainPerTick * DET.tickRate / DET.units.meterMax * dt);
     const sid = stageOf(v.det);
+    // an alerted guard close enough to touch is a catch (DETECTION.md Caught rule); anything else is the spotted beat
+    const touch = v.det >= 1 && (v.kind === 'guard' || v.kind === 'captain') && Math.hypot(v.x - player.x, v.y - player.y) <= player.R + T.scale.npc.collisionRadius + T.fx.caught.touchPad;
     if (STAGE_RANK[sid] > STAGE_RANK[v.sid || 'unaware']) { // a stage up pops the ring once and plays its stinger
       v.popT = 0;
       const ev = { curious: ['sight'], suspicious: ['notice'], alerting: ['~stage', { to: 'alerting' }], spotted: ['spot'] }[sid];
-      if (ev) emit(ev[0], atU(v.x, v.y, ev[1]));
+      // a catch on the same frame plays only the caught cue, not the spotted stinger as well
+      if (ev && !touch) emit(ev[0], atU(v.x, v.y, ev[1]));
+      // the guard's own reaction: a bark per stage, as the npc brain's state changes would emit it
+      const to = { curious: 'curious', suspicious: 'investigate', alerting: 'search', spotted: 'chase' }[sid];
+      if (to && v.nid !== undefined && !touch) emit('state', { npc: v.nid, to });
     }
     v.sid = sid;
     if (v.det >= 1) {
-      // an alerted guard close enough to touch is a catch (DETECTION.md Caught rule); anything else is the spotted beat
-      const touch = (v.kind === 'guard' || v.kind === 'captain') && Math.hypot(v.x - player.x, v.y - player.y) <= player.R + T.scale.npc.collisionRadius + T.fx.caught.touchPad;
       if (touch) { startCaught(v); return; }
       spotted = { t: 0, by: v }; v.pulse = 0; shake = { t: 0, amp: T.fx.shake.spotted };
     }
@@ -1054,8 +1136,9 @@ function step(dt) {
   }
   devicesOn = devicesOn.filter(o => now < o.until);
   for (const e of fx) e.t += dt;
+  for (const q of captions) q.t += dt; captions = captions.filter(q => q.t < 2.2);
   whereT = Math.max(0, whereT - dt);
-  if (MISSION && MISSION.won && (MISSION.won.t += dt) > 4) location.reload(); // replay from the briefing
+  if (MISSION && MISSION.won && (MISSION.won.t += dt) > 4) { restartMock(); showBriefing(); } // replay from the briefing
   fx = fx.filter(e => e.t < fxLife(e));
   if (shake) shake.t += dt;
   stepAct(dt);
@@ -1064,25 +1147,53 @@ function fxLife(e) { const F = T.fx; return e.k === 'dust' ? T.motion.dust.life 
 
 // ---------- drawing ----------
 const patterns = {};
-function makePattern(kind) { // presets in tokens.floors; alphas are the texture contrast
+function makePattern(kind) { // presets in tokens.floors; alphas are the texture contrast (validator: under floors.maxAlpha)
   const F = T.floors[kind], TP = T.floors.texPxPerTile, P = TP * F.repeatTiles, c = document.createElement('canvas'); c.width = c.height = P;
-  const g = c.getContext('2d'), r = rnd(F.seed), between = ([a, b]) => a + r() * (b - a);
-  if (kind === 'carpet') {
-    for (let i = 0; i < F.specks; i++) { g.fillStyle = `rgba(255,255,255,${between(F.speckAlpha)})`; g.fillRect(r() * P | 0, r() * P | 0, 1 + (r() * F.speckMaxW | 0), 1); }
-    g.strokeStyle = `rgba(255,255,255,${F.weaveAlpha})`; for (let k = -P; k < P; k += F.weaveStepPx) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k + P, P); g.stroke(); }
-  } else if (kind === 'tile') {
-    g.strokeStyle = `rgba(255,255,255,${F.lineAlpha})`; g.lineWidth = F.lineWidthPx;
-    for (let n = 0; n < F.cellsPerTile; n++) { const k = n * P / F.cellsPerTile + F.lineWidthPx / 2; g.beginPath(); g.moveTo(k, 0); g.lineTo(k, P); g.moveTo(0, k); g.lineTo(P, k); g.stroke(); }
-  } else if (kind === 'raised') {
-    g.strokeStyle = `rgba(255,255,255,${F.lineAlpha})`; g.lineWidth = F.lineWidthPx; g.strokeRect(F.lineWidthPx / 2, F.lineWidthPx / 2, P - F.lineWidthPx, P - F.lineWidthPx);
-    const a = F.boltInsetPx, b = P - a - F.boltPx;
-    g.fillStyle = `rgba(255,255,255,${F.boltAlpha})`; for (const [x, y] of [[a, a], [b, a], [a, b], [b, b]]) g.fillRect(x, y, F.boltPx, F.boltPx);
-  } else {
-    for (let i = 0; i < F.blotches; i++) { const x = r() * P, y = r() * P, rr = between(F.blotchR), gr = g.createRadialGradient(x, y, 0, x, y, rr); gr.addColorStop(0, `rgba(255,255,255,${between(F.blotchAlpha)})`); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(x - rr, y - rr, 2 * rr, 2 * rr); }
-    for (let i = 0; i < F.pits; i++) { g.fillStyle = `rgba(0,0,0,${between(F.pitAlpha)})`; g.fillRect(r() * P | 0, r() * P | 0, 1, 1); }
-    g.strokeStyle = `rgba(255,255,255,${F.crackAlpha})`; g.beginPath(); g.moveTo(P * 0.1, P * 0.7); g.lineTo(P * 0.3, P * 0.62); g.lineTo(P * 0.36, P * 0.8); g.stroke();
+  const g = c.getContext('2d'), r = rnd(F.seed), between = ([a, b]) => a + r() * (b - a), W = a => `rgba(255,255,255,${a})`, K = a => `rgba(0,0,0,${a})`;
+  if (kind === 'carpet') { // tufted rows plus a fine diagonal weave and lint specks
+    for (let y = 0; y < P; y += F.rowEveryPx) { g.fillStyle = K(F.rowAlpha * (0.6 + 0.4 * r())); g.fillRect(0, y, P, 1); }
+    g.strokeStyle = W(F.weaveAlpha); for (let k = -P; k < P; k += F.weaveStepPx) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k + P, P); g.stroke(); }
+    for (let i = 0; i < F.specks; i++) { g.fillStyle = W(between(F.speckAlpha)); g.fillRect(r() * P | 0, r() * P | 0, 1 + (r() * F.speckMaxW | 0), 1); }
+  } else if (kind === 'tile') { // each cell a slightly different shade, grout lines, a faint lit top-left bevel
+    const n = F.cellsPerTile * F.repeatTiles, cs = P / n;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const v = (r() - 0.5) * 2 * F.cellShade; g.fillStyle = v > 0 ? W(v) : K(-v); g.fillRect(i * cs, j * cs, cs, cs); }
+    g.strokeStyle = W(F.bevelAlpha); g.lineWidth = 1;
+    for (let i = 0; i < n; i++) { const k = i * cs + F.lineWidthPx + 0.5; g.beginPath(); g.moveTo(k, 0); g.lineTo(k, P); g.moveTo(0, k); g.lineTo(P, k); g.stroke(); }
+    g.strokeStyle = K(F.lineAlpha * 1.4); g.lineWidth = F.lineWidthPx;
+    for (let i = 0; i < n; i++) { const k = i * cs + F.lineWidthPx / 2; g.beginPath(); g.moveTo(k, 0); g.lineTo(k, P); g.moveTo(0, k); g.lineTo(P, k); g.stroke(); }
+  } else if (kind === 'raised') { // 1-tile plates with corner bolts; every ventEvery-th plate is a perforated airflow panel
+    const n = F.repeatTiles, cs = P / n, a = F.boltInsetPx, sl = F.ventSlots;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      const x = i * cs, y = j * cs;
+      g.strokeStyle = W(F.lineAlpha); g.lineWidth = F.lineWidthPx; g.strokeRect(x + F.lineWidthPx / 2, y + F.lineWidthPx / 2, cs - F.lineWidthPx, cs - F.lineWidthPx);
+      g.fillStyle = W(F.boltAlpha); for (const [bx, by] of [[a, a], [cs - a - F.boltPx, a], [a, cs - a - F.boltPx], [cs - a - F.boltPx, cs - a - F.boltPx]]) g.fillRect(x + bx, y + by, F.boltPx, F.boltPx);
+      if ((i * 3 + j * 2) % F.ventEvery === 0) { g.fillStyle = K(F.ventAlpha * 2); for (let u = 1; u <= sl; u++) for (let v = 1; v <= sl; v++) g.fillRect(x + u * cs / (sl + 1) - 1.5, y + v * cs / (sl + 1) - 1.5, 3, 3); }
+    }
+  } else { // poured concrete: blotches, pits, hairline cracks and a saw-cut joint at the pattern edge
+    for (let i = 0; i < F.blotches; i++) { const x = r() * P, y = r() * P, rr = between(F.blotchR), gr = g.createRadialGradient(x, y, 0, x, y, rr); gr.addColorStop(0, W(between(F.blotchAlpha))); gr.addColorStop(1, W(0)); g.fillStyle = gr; g.fillRect(x - rr, y - rr, 2 * rr, 2 * rr); }
+    for (let i = 0; i < F.pits; i++) { g.fillStyle = K(between(F.pitAlpha)); g.fillRect(r() * P | 0, r() * P | 0, 1, 1); }
+    g.strokeStyle = W(F.crackAlpha); g.beginPath(); g.moveTo(P * 0.1, P * 0.7); g.lineTo(P * 0.3, P * 0.62); g.lineTo(P * 0.36, P * 0.8); g.moveTo(P * 0.6, P * 0.15); g.lineTo(P * 0.72, P * 0.3); g.lineTo(P * 0.7, P * 0.42); g.stroke();
+    g.strokeStyle = K(F.jointAlpha); g.lineWidth = 2; g.strokeRect(1, 1, P - 2, P - 2);
   }
   const pat = ctx.createPattern(c, 'repeat'); pat.setTransform(new DOMMatrix().scale(1 / TP)); return pat;
+}
+function drawWearTrim() { // F21: traffic wear at doorways and down corridors, a skirting trim along every wall face
+  const Wr = T.floors.wear, Tr = T.floors.trim, wc = C[Wr.color];
+  for (const d of DOORS) {
+    const g = doorGap(d), gr = ctx.createRadialGradient(g.x, g.y, 0, g.x, g.y, Wr.doorR);
+    gr.addColorStop(0, hexA(wc, Wr.alpha)); gr.addColorStop(1, hexA(wc, 0)); ctx.fillStyle = gr; ctx.fillRect(g.x - Wr.doorR, g.y - Wr.doorR, 2 * Wr.doorR, 2 * Wr.doorR);
+  }
+  for (const R of ROOMS) if (R.kind === 'corridor') {
+    const [x0, y0, x1, y1] = R.r, hz = x1 - x0 >= y1 - y0, m = hz ? (y0 + y1) / 2 : (x0 + x1) / 2, hw = (hz ? y1 - y0 : x1 - x0) * 0.3;
+    const gr = hz ? ctx.createLinearGradient(0, m - hw, 0, m + hw) : ctx.createLinearGradient(m - hw, 0, m + hw, 0);
+    gr.addColorStop(0, hexA(wc, 0)); gr.addColorStop(0.5, hexA(wc, Wr.pathAlpha)); gr.addColorStop(1, hexA(wc, 0)); ctx.fillStyle = gr; ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+  }
+  const k = Tr.width;
+  ctx.globalAlpha = Tr.alpha; ctx.fillStyle = C[Tr.color];
+  for (const r of wallRects) ctx.fillRect(r.x - k, r.y - k, r.w + 2 * k, r.h + 2 * k);
+  ctx.globalAlpha = Tr.lineAlpha; ctx.strokeStyle = C[Tr.lineColor]; ctx.lineWidth = T.lines[Tr.line];
+  for (const r of wallRects) ctx.strokeRect(r.x - k, r.y - k, r.w + 2 * k, r.h + 2 * k);
+  ctx.globalAlpha = 1;
 }
 function icon(id, x, y, rot, o) { ArtSymbol.drawIcon(ctx, icons[id], pack, Object.assign({ x, y, rot }, o || {})); }
 
@@ -1094,6 +1205,7 @@ function drawFloors() {
     if (!T.floors[fk]) continue;
     ctx.fillStyle = patterns[fk] || (patterns[fk] = makePattern(fk)); ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
   }
+  drawWearTrim();
 }
 function drawWalls() {
   // Windows first, so the wall run ends (grown by endExtend) sit over the window ends as jambs. Same band as a wall, glass tone.
@@ -1147,7 +1259,7 @@ function drawChar(a, iconId, o) {
     }
     ctx.globalAlpha = 1;
   }
-  const sc = P.s * (o.alert ? M.alert.scale : 1);
+  const sc = P.s * (o.alert ? M.alert.scale : 1) * (1 + (T.scale.overview.charScale - 1) * OVK); // F21: readable at overview
   ctx.rotate(body); ctx.scale(sc * (1 + P.stretch), sc * (1 - P.stretch * 0.6)); ctx.rotate(-body);
   ArtSymbol.drawIcon(ctx, ic, pack, { rot: a.rot, state: o.state, role: o.role, alpha: o.alpha });
   const S = M.shoulders, off = (o.alert ? M.alert.offsetDeg : o.drag ? M.drag.offsetDeg : S.offsetDeg) * PI / 180, span = S.spanDeg * PI / 360;
@@ -1197,7 +1309,7 @@ function drawFx(layer) { // ground: dust, puffs, device pulses; air: thrown item
       ctx.globalAlpha = U.flashAlpha * Math.max(0, 1 - u * 3); ctx.beginPath(); ctx.arc(e.x, e.y, 0.3, 0, 2 * PI); ctx.fill();
       ctx.globalAlpha = 1 - u; ctx.beginPath(); ctx.arc(e.x, e.y, 0.2 + U.grow * (REDUCED ? 0.5 : easeOut(u)), 0, 2 * PI); ctx.stroke();
     } else if (layer === 'air' && e.k === 'pop') { // taken: the item lifts, grows and fades; a ring and a few sparks in its tone
-      const P = F.pickup, u = e.t / P.s, ic = icons[e.id], col = toneOf(ic), r0 = Math.hypot(...ic.size) / 2;
+      const P = F.pickup, u = e.t / P.s, ic = icons[e.id], col = C[(classOf(e) || { color: 'interactive.use' }).color], r0 = Math.hypot(...ic.size) / 2;
       const gr = REDUCED ? 1 : 1 + P.grow * easeOut(u);
       ctx.globalAlpha = 1; ctx.save(); ctx.translate(e.x, e.y - (REDUCED ? 0 : 0.15 * easeOut(u))); ctx.scale(gr, gr);
       icon(e.id, 0, 0, e.rot, { alpha: 1 - u, entityId: e.uid }); ctx.restore();
@@ -1228,17 +1340,17 @@ function drawEmissive() {
   for (const m of monitors) {
     const p = m.p, f = E.monitorMin + (1 - E.monitorMin) * hash(Math.floor(now * E.monitorFlickerRate + m.seed));
     ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.globalAlpha = E.monitorAlpha * f;
-    ctx.fillStyle = C['interactive.tech'];
+    ctx.fillStyle = C[E.screen];
     if (p.id === 'terminal.basic') ctx.fillRect(-0.26, -0.2, 0.52, 0.26); else ctx.fillRect(-0.27, -0.4, 0.54, 0.04);
     ctx.restore();
   }
   for (const p of props) if (p.id === 'server.rack') for (let k = 0; k < 4; k++) {
-    const on = hash(Math.floor(now * (2 + k)) + p.x * 13 + p.y * 7 + k) > 0.35;
-    ctx.fillStyle = on ? C[E.ledOn] : C[E.ledOff]; ctx.globalAlpha = on ? E.ledOnAlpha : E.ledOffAlpha;
+    const tgt = missionClass(p) === 'objective', on = tgt || hash(Math.floor(now * (2 + k)) + p.x * 13 + p.y * 7 + k) > 0.35;
+    ctx.fillStyle = tgt ? C['interactive.objective'] : on ? C[E.ledOn] : C[E.ledOff]; // F24: the target rack has its own steady light ctx.globalAlpha = on ? E.ledOnAlpha : E.ledOffAlpha;
     ctx.beginPath(); ctx.arc(p.x + 0.245, p.y - 0.4 + k * 0.28, E.ledRadius, 0, 2 * PI); ctx.fill();
   }
   ctx.globalAlpha = 1;
-  ctx.fillStyle = C.exit; ctx.globalAlpha = 0.4 + 0.4 * (Math.sin(now * 2) > 0);
+  ctx.fillStyle = C['interactive.lure']; ctx.globalAlpha = 0.4 + 0.4 * (Math.sin(now * 2) > 0);
   for (const p of props) if (p.id === 'printer.basic') { // LED in icon space, so it turns with the printer
     const c = Math.cos(p.rot), sn = Math.sin(p.rot); ctx.beginPath(); ctx.arc(p.x + 0.26 * c + 0.14 * sn, p.y + 0.26 * sn - 0.14 * c, 0.035, 0, 2 * PI); ctx.fill();
   }
@@ -1282,6 +1394,17 @@ function coneLayer(list, segs) {
   const [vx, vy, vw, vh] = visPx(CP), d = coneBlurCv.getContext('2d');
   d.filter = 'none'; d.clearRect(vx, vy, vw, vh); d.filter = `blur(${K.blurPx}px)`; d.drawImage(coneCv, vx, vy, vw, vh, vx, vy, vw, vh); d.filter = 'none';
   ctx.save(); ctx.globalAlpha = T.light.cone; ctx.drawImage(coneBlurCv, vx, vy, vw, vh, vx / CP, vy / CP, vw / CP, vh / CP); ctx.restore();
+  // QA V5: an alert cone also gets a crisp outline and a faint static hatch, so it differs from a calm cone without hue
+  const A = K.alertCue;
+  for (const { v, color } of list) if (color === 'cone.alert') {
+    const pts = castPoly(v.x, v.y, v.range, v.rot - v.half, v.rot + v.half, 72, segs);
+    ctx.save(); ctx.beginPath(); ctx.moveTo(v.x, v.y); for (const [x, y] of pts) ctx.lineTo(x, y); ctx.closePath();
+    ctx.strokeStyle = C[color]; ctx.lineWidth = T.lines[A.edgeLine]; ctx.globalAlpha = A.edgeAlpha; ctx.lineJoin = 'round'; ctx.stroke(); ctx.clip();
+    ctx.globalAlpha = A.hatchAlpha; ctx.lineWidth = T.lines[A.hatchLine]; ctx.beginPath();
+    const R = v.range, ca = Math.cos(A.hatchAngleDeg * PI / 180), sa = Math.sin(A.hatchAngleDeg * PI / 180);
+    for (let k = -R * 1.5; k <= R * 1.5; k += A.hatchSpacing) { ctx.moveTo(v.x + k * ca - 2 * R * sa, v.y + k * sa + 2 * R * ca); ctx.lineTo(v.x + k * ca + 2 * R * sa, v.y + k * sa - 2 * R * ca); }
+    ctx.stroke(); ctx.restore();
+  }
 }
 function stateOf(v) { return v.det >= 1 ? 'alert' : 'idle'; } // the arc carries curious..alerting; only full shows the alert ring
 function stageLook(v) {
@@ -1365,6 +1488,8 @@ function view() {
   const tw = cam.tw, u = tw ? easeInOut(clamp((tw.t += dt) / K.zoomS, 0, 1)) : 1;
   const z = tw ? lerp(tw.z0, zT, u) : zT;
   view.z = z;
+  const zPlay = T.scale.tilePx * ZOOM, zFit = Math.min(VW / (MW + 1), VH / (MH + 1));
+  OVK = zPlay > zFit ? clamp((zPlay - z) / (zPlay - zFit), 0, 1) : 0;
   // look-ahead grows with speed (full at a run), so standing still re-centres on the player
   const sp = Math.hypot(player.vx, player.vy), la = REDUCED || FOCUS || overview || sp < 0.05 ? 0 : K.lookAheadTiles * clamp(sp / T.motion.gait.runTilesS, 0, 1) / sp;
   const lk = cam.snap ? 1 : expK(K.lookAheadRate, dt);
@@ -1405,7 +1530,7 @@ function draw() {
   renderLightmaps(now);
   drawDark('floor'); // a floor style (hatch) marks DARK floor, not the furniture standing on it
   if (SHADOWS) drawContactShadows(); // tokens.draw.order shadow.contact: on the floor, under every prop
-  for (const p of props) if (!late(p.id) && !p.taken) icon(p.id, p.x, p.y, p.rot, { entityId: p.uid });
+  for (const p of props) if (!isInteract(p) && !p.taken) icon(p.id, p.x, p.y, p.rot, { entityId: p.uid });
   drawDecals();
   const segs = sightBlockers();
   ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(blurCv, 0, 0, MW, MH);
@@ -1414,7 +1539,7 @@ function draw() {
   drawDark('props'); // shade, grain and fog sink the low props with the floor; walls and usable things draw after it
   drawEmissive();
   drawWalls(); drawDoors();
-  for (const p of props) if (late(p.id) && !p.taken) { drawInteractFx(p); icon(p.id, p.x, p.y, p.rot, { alpha: T.draw.overLightAlpha, entityId: p.uid }); }
+  for (const p of props) if (isInteract(p) && !p.taken) drawInteract(p);
   // off-screen observers draw no cone; overhead machines use the violet machine-vision cone
   const vw = VW / view.z / 2, vh = VH / view.z / 2, onScreen = v => Math.abs(v.x - cam.x) < vw + v.range && Math.abs(v.y - cam.y) < vh + v.range;
   coneLayer(observers.filter(onScreen).map(v => ({ v, color: v.det >= 1 ? 'cone.alert' : isGround(v.O) ? 'cone.guard' : 'cone.camera' })), segs);
@@ -1423,9 +1548,10 @@ function draw() {
   for (const r of rings) {
     const u = r.t / ringLife(r), rad = REDUCED ? r.r1 : NR.r0 + (r.r1 - NR.r0) * easeOut(u);
     ctx.globalAlpha = NR.alpha * pw(NR.alphaByLevel.map(([l, a]) => [l, a * 1000]), r.level) * (1 - u);
+    ctx.setLineDash(r.muffled ? [0.12, 0.1] : []);
     ctx.beginPath(); ctx.arc(r.x, r.y, Math.max(0.05, rad), 0, 2 * PI); ctx.stroke();
   }
-  ctx.globalAlpha = 1;
+  ctx.setLineDash([]); ctx.globalAlpha = 1;
   drawFx('ground');
   for (const b of bodies) drawDown(b);
   if (player.drag) drawGrip(player.drag);
@@ -1442,6 +1568,7 @@ function draw() {
   if (player.crouch) drawChar(player, 'player.basic', { state: 'crouch', alpha: hidden ? STATES.hidden.alpha : 1 });
   else drawChar(player, 'player.basic', { state: hidden ? 'hidden' : undefined, drag: !!player.drag });
   drawFx('air');
+  drawCaptions();
   drawBrackets();
   for (const v of observers) drawArc(v);
   drawHud(hidden);
@@ -1489,13 +1616,13 @@ function drawHud(hidden) {
   // objective (top left): state by mark and word, never colour alone
   const cards = props.filter(p => p.id === 'keycard.basic'), left = cards.filter(p => !p.taken).length, done = cards.length > 0 && !left;
   const mark = custom(16, (x, y) => {
-    ctx.lineWidth = 1.6; ctx.strokeStyle = done ? C['interactive.use'] : cT; ctx.beginPath();
+    ctx.lineWidth = 1.6; ctx.strokeStyle = done ? C[T.hud.objective.color] : cT; ctx.beginPath();
     if (done) { ctx.moveTo(x + 2, y); ctx.lineTo(x + 6, y + 4); ctx.lineTo(x + 13, y - 4); } else ctx.arc(x + 7, y, 5.5, 0, 2 * PI);
     ctx.stroke();
   });
   const keyRow = [txt('KEYS', cD, { weight: H.weight, caps: true })];
   if (!inventory.size) keyRow.push(gap(H.gapPx), txt('none', cD));
-  for (const k of inventory) keyRow.push(gap(H.gapPx), chip(k, C['interactive.tech']));
+  for (const k of inventory) keyRow.push(gap(H.gapPx), chip(k, C['interactive.key']));
   if (MISSION) missionHud(keyRow); else
   hudBlock([
     [txt('OBJECTIVE', cD, { weight: H.weight, caps: true })],
@@ -1532,7 +1659,7 @@ function drawHud(hidden) {
   hudBlock(rows, M, VH - M, false, true);
   drawOffscreen();
   drawWhere();
-  if (MISSION && MISSION.won) beatWord('CLEAN EXIT', MISSION.won.sub, C['interactive.use'], clamp(MISSION.won.t * 2, 0, 1));
+  if (MISSION && MISSION.won) beatWord('CLEAN EXIT', MISSION.won.sub, C.exit, clamp(MISSION.won.t * 2, 0, 1));
   if (spotted) drawSpotted();
   if (caught) drawCaught();
 }
@@ -1540,7 +1667,7 @@ function drawHud(hidden) {
 function missionHud(keyRow) {
   const H = T.hud, cT = C[H.text], cD = C[H.textDim], cur = currentStep();
   const mark = st => custom(16, (x, y) => {
-    ctx.lineWidth = 1.6; ctx.strokeStyle = st.done ? C['interactive.use'] : st === cur ? cT : cD; ctx.beginPath();
+    ctx.lineWidth = 1.6; ctx.strokeStyle = st.done ? C[T.hud.objective.color] : st === cur ? cT : cD; ctx.beginPath();
     if (st.done) { ctx.moveTo(x + 2, y); ctx.lineTo(x + 6, y + 4); ctx.lineTo(x + 13, y - 4); } else ctx.arc(x + 7, y, st === cur ? 5.5 : 3.5, 0, 2 * PI);
     ctx.stroke();
   });
@@ -1622,11 +1749,11 @@ function drawCaught() { // hit-stop, then an iris closes on the player with a re
 function resize() { VW = innerWidth; VH = innerHeight; cv.width = Math.round(VW * DPR); cv.height = Math.round(VH * DPR); cv.style.width = VW + 'px'; cv.style.height = VH + 'px'; }
 
 // tokens.look: the top-level groups are the default preset; another preset is a patch merged over them.
-let BASE, STATES, LOOKS = [], look = '';
+let BASE, STATES, LOOKS = [], look = '', PALETTE = new URLSearchParams(location.search).get('palette') || 'default';
 const merge = (a, b) => { for (const [k, v] of Object.entries(b)) a[k] = v && typeof v === 'object' && !Array.isArray(v) && a[k] && typeof a[k] === 'object' ? merge(a[k], v) : v; return a; };
 function setLook(name) {
   if (!BASE.look.presets[name]) throw new Error('unknown look ' + name);
-  look = name; T = merge(structuredClone(BASE), BASE.look.presets[name]); C = T.colors; pack = { tokens: T, states: STATES };
+  look = name; T = merge(structuredClone(BASE), BASE.look.presets[name]); Object.assign(T.colors, T.palettes.sets[PALETTE] || {}); C = T.colors; pack = { tokens: T, states: STATES };
   ({ desat: DESAT, wash: WASH, ambient: AMBIENT } = T.light); ({ dark: DARK, lit: LIT } = T.light.bands);
   darkPat = null; shadowBaked = false;
 }
@@ -1759,29 +1886,33 @@ async function load() {
     }
     useMap(got);
     MISSION = await loadMission(P.get('map'));
+    // without a story file the exits come from the map's own naming (design files only exist for some maps, and a 404 is a console error)
+    EXITS = MISSION ? MISSION.exits : props.filter(p => p.uid.startsWith('exit-')).map(p => p.uid);
   }
-  build(); setupObservers();
-  for (const g of movers()) if (g.route) { g.start = { x: g.x, y: g.y, rot: g.rot }; initRoute(g); }
+  // per-run screenshot params, applied again on every restart so a restart equals a fresh load
+  applyScene = () => {
+    if (P.has('px')) { player.x = +P.get('px'); player.y = +P.get('py'); }
+    if (P.has('rot')) player.rot = +P.get('rot');
+    if (P.get('mgr') === '1') GROUPS.mgr = true;
+    if (P.has('post')) { // screenshot: move the first guard without a route to x,y facing deg
+      const g = guards.find(q => !q.route), [x, y, deg] = P.get('post').split(',').map(Number);
+      if (g) Object.assign(g, { x, y, rot: deg * PI / 180, base: deg * PI / 180 });
+    }
+    if (P.get('demo') === 'poses') { // screenshot: a knocked-out guard, a dead civilian, and the player dragging a third body
+      bodies.push({ x: player.x + 1.7, y: player.y - 0.35, rot: 0.3, state: 'ko', role: 'role.guard' }, { x: player.x + 3.3, y: player.y + 0.35, rot: 2.9, state: 'dead', role: 'role.civilian' });
+      const b = { x: player.x - T.motion.drag.trail, y: player.y, rot: 0, state: 'ko', role: 'role.guard' }; bodies.push(b); player.drag = b;
+    }
+  };
+  snapshotLevel(); restartMock();
   resize(); addEventListener('resize', resize);
   // URL params make screenshots repeatable: ?map=&px=&py=&rot=&t=&zoom=fit&mgr=1&crouch=1&post=x,y,deg&dark=<style>&interact=0
-  if (P.has('px')) { player.x = +P.get('px'); player.y = +P.get('py'); }
-  if (P.has('rot')) player.rot = +P.get('rot');
   if (P.get('zoom') === 'fit') overview = true; else if (P.has('zoom')) ZOOM = +P.get('zoom');
   if (P.has('cam')) FOCUS = P.get('cam').split(',').map(Number);
   if (P.has('speed')) player.fixedSpeed = +P.get('speed'); // screenshot: pretend the player moves at this speed (tiles/s)
-  if (P.get('mgr') === '1') GROUPS.mgr = true;
   if (P.get('crouch') === '1') FORCE_CROUCH = true;
   if (P.has('dark')) darkOverride = P.get('dark');
   if (P.get('interact') === '0') INTERACT_FX = false; // before/after shots only
   if (P.get('shadow') === '0') SHADOWS = false;
-  if (P.has('post')) { // screenshot: move the first guard without a route to x,y facing deg
-    const g = guards.find(q => !q.route), [x, y, deg] = P.get('post').split(',').map(Number);
-    if (g) Object.assign(g, { x, y, rot: deg * PI / 180, base: deg * PI / 180 });
-  }
-  if (P.get('demo') === 'poses') { // screenshot: a knocked-out guard, a dead civilian, and the player dragging a third body
-    bodies.push({ x: player.x + 1.7, y: player.y - 0.35, rot: 0.3, state: 'ko', role: 'role.guard' }, { x: player.x + 3.3, y: player.y + 0.35, rot: 2.9, state: 'dead', role: 'role.civilian' });
-    const b = { x: player.x - T.motion.drag.trail, y: player.y, rot: 0, state: 'ko', role: 'role.guard' }; bodies.push(b); player.drag = b;
-  }
   for (let i = 0, n = Math.round((+P.get('t') || 0) * 60); i < n; i++) step(1 / 60);
   if (P.get('brief') !== '0') showBriefing();
   loadAudio();

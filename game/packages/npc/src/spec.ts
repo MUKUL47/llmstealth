@@ -26,12 +26,8 @@ export interface BrainSpec {
   lookTicks: number;
   searchRadius: number;
   searchTries: number;
-  graceTicks: number;
-  graceGapTicks: number;
   // Touch catch: centre distance within the two collision radii plus this slack, so contact always counts.
   touchMarginUnits: number;
-  // A grace catch needs at least this much chase, so being seen from afar always leaves a beat to react; touch is instant.
-  catchMinTicks: number;
   repathTicks: number;
   stuckTicks: number;
   // Minimum ticks a guard stays back on its route after a fix before another door or light pulls it off again: the
@@ -45,16 +41,44 @@ export interface BrainSpec {
   approach: { holdTicks: number; stopUnits: number; lookTicks: number };
   reactions: ReactionSpec;
   radio: RadioSpec;
+  search: SearchSpec;
+  memory: MemorySpec;
+  // Before a reset by this verb the guard stands and looks round the spot (ticks), and does it only within reach
+  // (units); verbs not listed reset at once within two tiles. A coin pocketed on arrival left the player no window.
+  resetLook: Readonly<Record<string, { lookTicks: number; reachUnits: number }>>;
+  routine: RoutineJitterSpec;
 }
 
+// Seeded variety per run (world rng stream "npc.routine"): each route pause is scaled by up to +-pauseJitterPermille,
+// and each guard waits 0..startPhaseTicks before its first move. Both 0 draw nothing, so a run is seed-independent.
+export interface RoutineJitterSpec {
+  pauseJitterPermille: number;
+  startPhaseTicks: number;
+}
+
+// Where a search looks: the last-seen point first, then nearby hiding spots and corners, each with a look-around.
+export interface SearchSpec {
+  points: number;
+}
+
+export const MEMORY_CAUSES = ["door", "lights", "missing", "moved"] as const;
+export type MemoryCause = (typeof MEMORY_CAUSES)[number];
+
+// World memory: a noticed change makes the guard wary for the rest of the mission, and the first of each cause also
+// earns one short checking search (detourTicks) around it.
+export interface MemorySpec {
+  causes: readonly MemoryCause[];
+  detourTicks: number;
+  // Pickup items whose disappearance or move from their start spot is noticed.
+  items: readonly string[];
+  movedUnits: number;
+}
 export interface ReactionSpec {
   // How close a guard on its route must be (with a clear line) to notice a light group off or a door left open.
   noticeUnits: number;
   // Bodies are seen in a plain cone: range in units and cone half-angle cosine (permille).
   bodyUnits: number;
   bodyCosHalf: number;
-  // What a guard does after relighting or closing a door.
-  afterFix: { lights: GuardState; door: GuardState };
 }
 
 
@@ -82,6 +106,8 @@ export interface CivilianSpec {
   bodyCosHalf: number;
   // A seen take-down counts when it happens within this distance and with a clear line.
   takedownUnits: number;
+  // Same meaning as RoutineJitterSpec.pauseJitterPermille, for work stops.
+  pauseJitterPermille: number;
 }
 
 export interface OperatorSpec {
@@ -112,6 +138,7 @@ export const NPC_ROLE_SPECS: NpcRoleSpecs = {
     bodyUnits: 1280,
     bodyCosHalf: 622,
     takedownUnits: 1280,
+    pauseJitterPermille: 300,
   },
   operator: { confirmTicks: 60 },
   drone: { speed: 28, wakeOn: ["alert", "lockdown"] },
@@ -127,7 +154,8 @@ export const GUARD_SPEC: BrainSpec = {
     curious: { speed: "stop", ticks: 60, next: "return", rank: 1 },
     investigate: { speed: "cautious", ticks: 600, next: "search", rank: 2 },
     search: { speed: "walk", ticks: 400, next: "return", rank: 2 },
-    // While the target is in sight the chase timer is re-armed, so these ticks are the lose-track time.
+    // While the target is in sight the chase timer is re-armed. Senses' lost_track normally ends a chase first (1 s out
+    // of sight); these ticks are the fallback when it does not come.
     chase: { speed: "run", ticks: 100, next: "search", rank: 3 },
     detain: { speed: "stop", ticks: 200, next: "return", rank: 4 },
   },
@@ -136,10 +164,7 @@ export const GUARD_SPEC: BrainSpec = {
   lookTicks: 40,
   searchRadius: 4,
   searchTries: 8,
-  graceTicks: 30,
-  graceGapTicks: 10,
   touchMarginUnits: 16,
-  catchMinTicks: 12,
   repathTicks: 5,
   stuckTicks: 20,
   fixDwellTicks: 20,
@@ -147,6 +172,10 @@ export const GUARD_SPEC: BrainSpec = {
   doorWaitTicks: 40,
   cautiousSpeed: 12,
   approach: { holdTicks: 30, stopUnits: 768, lookTicks: 50 },
-  reactions: { noticeUnits: 1280, bodyUnits: 1536, bodyCosHalf: 853, afterFix: { lights: "search", door: "return" } },
+  reactions: { noticeUnits: 1280, bodyUnits: 1536, bodyCosHalf: 853 },
   radio: { radiusUnits: 3072, meterPermille: 334 },
+  search: { points: 5 },
+  memory: { causes: MEMORY_CAUSES, detourTicks: 160, items: ["coin", "can"], movedUnits: 256 },
+  resetLook: { pickup: { lookTicks: 70, reachUnits: 256 } },
+  routine: { pauseJitterPermille: 300, startPhaseTicks: 40 },
 };

@@ -42,7 +42,7 @@ describe("save migration", () => {
     const s = migrate(v1);
     expect(s.version).toBe(SAVE_VERSION);
     expect(s.settings.audio).toEqual({ master: 0.5, music: 1, sfx: 0.3, muted: true });
-    expect(s.settings.access.subtitles).toBe(true);
+    expect(s.settings.access.subtitles).toBe(false);
     expect(s.progress.a1).toEqual({ cleared: true, stars: [true, true, false], bestTimeS: 81.2, gadgets: [] });
     expect(s.lastLevel).toBe("a1");
     expect(s.checkpoint).toBeNull();

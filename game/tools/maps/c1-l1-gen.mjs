@@ -1,7 +1,8 @@
 import { writeFileSync } from "node:fs";
-import { A, buildMap } from "./lib/build-map.mjs";
+import { A, buildMap, wp } from "./lib/build-map.mjs";
 
-// c1-l1 "Open Plan": Harbour Street office, floor 4, after hours. No guards: a readable tutorial floor.
+// c1-l1 "Open Plan": Harbour Street office, floor 4, after hours. No guards: a readable tutorial floor. One late
+// cleaner walks a slow loop so the first level shows a vision cone; with no guard on the floor a report goes nowhere.
 // Writes maps/c1-l1.json; the design sidecar (routes, purposes, mission wiring) is c1-l1.design.json beside this file.
 const rows = [
   "OOOOOOOOOOOOOOGGGGGGKKKKKKKK",
@@ -46,6 +47,7 @@ const entities = [
   A("player.spawn", 3, 9, 0, "player-start"),
   A("stairs.basic", 0, 10, 0, "exit-main"),
   A("stairs.basic", 25, 7, 0, "exit-fire"),
+  A("civilian.basic", 8, 4, 270, "cleaner", { "routine.route": "r-cleaner", "traits.curiosity": 20 }),
   // doors
   A("door.basic", 3, 6, 0, "door-lobby-office"),
   A("door.basic", 2, 13, 0, "door-washroom"),
@@ -127,6 +129,13 @@ const entities = [
   lamp("lamp-supply", 19, 11, 500, "light.storage", 60, { "light.flicker": "dying" }),
   lamp("lamp-stair", 24, 10, 870, "light.stairwell", 85),
   lamp("lamp-exit", 25, 6, 358, "exit", 45),
+  // F23: every exit carries the EXIT sign, so the lobby stair by the spawn reads as the second exit, not a lift.
+  lamp("lamp-exit-main", 1, 9, 358, "exit", 45),
+];
+
+// Long pauses at each stop (mop, bins, corridor) so the cone is easy to read and to time.
+const routes = [
+  { id: "r-cleaner", mode: "loop", waypoints: [wp(8, 4, 100, 270), wp(17, 6, 100, 0), wp(17, 9), wp(10, 9, 80, 90), wp(8, 7)] },
 ];
 
 const r = buildMap({
@@ -139,6 +148,7 @@ const r = buildMap({
   open: ["v6,8", "v6,9", "h8,8", "h9,8", "h16,8", "h17,8"],
   glass: ["v14,0", "v14,1", "v14,3", "h14,4", "h15,4", "h16,4", "h17,4", "h18,4", "h19,4"],
   entities,
+  routes,
 });
 writeFileSync(new URL("../../maps/c1-l1.json", import.meta.url), r.json);
 console.log("c1-l1", r.counts);

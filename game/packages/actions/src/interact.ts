@@ -23,6 +23,9 @@ export interface InteractPrompt {
 export interface InteractArgs {
   // Picks one of several verbs a target offers; absent means its first.
   verb?: string;
+  // The target the client's prompt shows; absent means whatever findInteractTarget picks this tick. Lets a held
+  // prompt (client hysteresis) use what it shows rather than what the facing picks a frame later.
+  target?: EntityId;
 }
 
 const HALF = UNITS_PER_TILE / 2;
@@ -63,7 +66,7 @@ function usable(world: World, actor: EntityId, target: EntityId): Interactable |
   return it && it.enabled && it.actions.length > 0 ? it : undefined;
 }
 
-function inReach(world: World, actor: EntityId, target: EntityId, it: Interactable): boolean {
+export function inReach(world: World, actor: EntityId, target: EntityId, it: Interactable): boolean {
   const a = world.get(actor, Transform);
   const t = world.get(target, Transform);
   const c = centreOf(world, target);
@@ -71,35 +74,50 @@ function inReach(world: World, actor: EntityId, target: EntityId, it: Interactab
   return distSq(tileToUnits(a.x), tileToUnits(a.y), c.x, c.y) <= it.range * it.range;
 }
 
-// Nearest enabled interactable in reach and within the facing cone; ties go to the lower entity id. A target the actor
-// stands on counts as in front. Integer only: cos >= facingCos is tested as dot * 1000 >= facingCos * |f| * |d|.
-export function findInteractTarget(world: World, actor: EntityId, facingCos: number): InteractPrompt | undefined {
+// Nearest enabled interactable in reach that lies in front (facingCos); when none does, the nearest within the wider
+// wideCos cone. Ties go to the lower entity id. Integer only: cos >= c
+// is tested as dot * 1000 >= c * |f| * |d|.
+export function findInteractTarget(world: World, actor: EntityId, facingCos: number, wideCos = facingCos, accept?: (e: EntityId, it: Interactable) => boolean): InteractPrompt | undefined {
   const a = world.get(actor, Transform);
   if (!a) return undefined;
   const ax = tileToUnits(a.x);
   const ay = tileToUnits(a.y);
   const { fx, fy } = facingOf(world, actor);
   const flen = isqrt(fx * fx + fy * fy);
+  const wide = Math.min(facingCos, wideCos);
   let best: InteractPrompt | undefined;
   let bestD = 0;
+  let bestFront = false;
   for (const e of world.query(Interactable, Transform)) {
     const it = usable(world, actor, e);
-    if (!it || !inReach(world, actor, e, it)) continue;
+    if (!it || !inReach(world, actor, e, it) || (accept && !accept(e, it))) continue;
     const c = centreOf(world, e)!;
     const dx = c.x - ax;
     const dy = c.y - ay;
     const d2 = dx * dx + dy * dy;
-    if (d2 > 0 && (fx * dx + fy * dy) * 1000 < facingCos * flen * isqrt(d2)) continue;
+    const dot1000 = (fx * dx + fy * dy) * 1000;
+    const scale = flen * isqrt(d2);
+    // A target under the actor (centre closer than half a tile) counts whatever the facing: notes and switches on the
+    // floor the player stands on.
+    const under = d2 < HALF * HALF;
+    if (!under && dot1000 < wide * scale) continue;
+    const front = under || dot1000 >= facingCos * scale;
     // query() is in ascending id order, so a strict < keeps the lower id on a tie.
-    if (!best || d2 < bestD) {
+    if (!best || (front && !bestFront) || (front === bestFront && d2 < bestD)) {
       best = { target: e, verb: it.actions[0]! };
       bestD = d2;
+      bestFront = front;
     }
   }
   return best;
 }
 
 export function interactAction(config: ActionsConfig): Action<InteractArgs> {
+  const pick = (world: World, actor: EntityId, args: InteractArgs): InteractPrompt | undefined => {
+    if (args.target === undefined) return findInteractTarget(world, actor, config.interact.facingCos, config.interact.wideCos);
+    const it = usable(world, actor, args.target);
+    return it && inReach(world, actor, args.target, it) ? { target: args.target, verb: it.actions[0]! } : undefined;
+  };
   const ticksFor = (verb: string) => config.interact.ticks[verb] ?? config.interact.defaultTicks;
   return {
     id: INTERACT_ACTION,
@@ -108,17 +126,19 @@ export function interactAction(config: ActionsConfig): Action<InteractArgs> {
     parse(p) {
       if (p === undefined || p === null) return {};
       const verb = (p as Record<string, unknown>).verb;
+      const target = (p as Record<string, unknown>).target;
       if (verb !== undefined && (typeof verb !== "string" || verb === "")) return { refused: "bad_verb" };
-      return verb === undefined ? {} : { verb };
+      if (target !== undefined && (typeof target !== "number" || !Number.isInteger(target) || target <= 0)) return { refused: "bad_target" };
+      return { ...(verb === undefined ? {} : { verb }), ...(target === undefined ? {} : { target: target as EntityId }) };
     },
     canStart(world, actor, args) {
-      const found = findInteractTarget(world, actor, config.interact.facingCos);
+      const found = pick(world, actor, args);
       if (!found) return { refused: "no_target" };
       if (args.verb !== undefined && !world.get(found.target, Interactable)!.actions.includes(args.verb)) return { refused: "verb_not_offered" };
       return true;
     },
     start(ctx, actor, args, slot) {
-      const found = findInteractTarget(ctx.world, actor, config.interact.facingCos)!;
+      const found = pick(ctx.world, actor, args)!;
       slot.target = found.target;
       slot.verb = args.verb ?? found.verb;
       const mover = ctx.world.get(actor, Mover);
@@ -136,8 +156,8 @@ export function interactAction(config: ActionsConfig): Action<InteractArgs> {
   };
 }
 
-export function refreshPrompt(world: World, actor: EntityId, slot: ActorAction, facingCos: number): void {
-  const p = findInteractTarget(world, actor, facingCos);
+export function refreshPrompt(world: World, actor: EntityId, slot: ActorAction, facingCos: number, wideCos = facingCos): void {
+  const p = findInteractTarget(world, actor, facingCos, wideCos);
   slot.promptTarget = p ? p.target : 0;
   slot.promptVerb = p ? p.verb : "";
 }

@@ -4,6 +4,7 @@
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
 const S = require(path.join(root, 'symbol.js'));
+const CVD = require(path.join(__dirname, 'cvd.js'));
 const read = f => JSON.parse(fs.readFileSync(path.join(root, f), 'utf8'));
 const errors = [];
 const fail = (where, msgs) => msgs.forEach(m => errors.push(`${where}: ${m}`));
@@ -50,7 +51,7 @@ const flat = (o, p) => Object.entries(o).forEach(([k, v]) => {
 });
 css.push(`  --glow-global: ${tokens.glow.global};`);
 for (const [k, v] of Object.entries(tokens.glow.levels)) css.push(`  --glow-${k}: ${v};`);
-for (const sec of ['scale', 'light', 'interactive', 'cone', 'structure', 'floors', 'emissive', 'label', 'hud', 'noise', 'density', 'detect', 'motion', 'fx', 'camera', 'shadow']) if (tokens[sec]) flat(tokens[sec], sec + '-');
+for (const sec of ['scale', 'light', 'peek', 'interactive', 'cone', 'structure', 'floors', 'emissive', 'label', 'hud', 'noise', 'density', 'detect', 'motion', 'fx', 'camera', 'shadow']) if (tokens[sec]) flat(tokens[sec], sec + '-');
 css.push('}');
 fs.writeFileSync(path.join(root, 'tokens.css'), css.join('\n') + '\n');
 console.log(`ok: tokens v${tokens.version}, ${entries.length} icons, ${Object.keys(states).length} states`);
@@ -83,7 +84,9 @@ function checkLook(t) {
   const F = t.floors || {};
   for (const [room, kind] of Object.entries(F.byRoom || {})) if (!F[kind]) e.push(`floors.byRoom.${room}: unknown floor "${kind}"`);
   for (const c of Object.keys(t.colors)) if (c.startsWith('room.') && !(F.byRoom || {})[c.slice(5)]) e.push(`floors.byRoom has no entry for ${c}`);
-  for (const [k, f] of Object.entries(F)) if (f && typeof f === 'object' && !Array.isArray(f) && k !== 'byRoom') for (const [n, v] of Object.entries(f)) if (/Alpha$/.test(n)) [].concat(v).forEach(a => in01(`floors.${k}.${n}`, a));
+  const fmax = F.maxAlpha || 0.09;
+  // texture contrast stays far under props, cones and rings (F21: material, never competition); wear and trim have their own limits
+  for (const [k, f] of Object.entries(F)) if (f && typeof f === 'object' && !Array.isArray(f) && !['byRoom', 'wear', 'trim'].includes(k)) for (const [n, v] of Object.entries(f)) if (/Alpha$/.test(n)) [].concat(v).forEach(a => { in01(`floors.${k}.${n}`, a); if (a > fmax) e.push(`floors.${k}.${n} ${a} > floors.maxAlpha ${fmax}`); });
   const E = t.emissive || {}; col('emissive.ledOn', E.ledOn); col('emissive.ledOff', E.ledOff); if (E.exitSign) col('emissive.exitSign', E.exitSign.color);
   if (t.label) col('label.color', t.label.color);
   const H = (t.hud || {}).lightMeter; if (H) for (const k of ['on', 'off', 'text', 'textHidden', 'panel']) col('hud.lightMeter.' + k, H[k]);
@@ -92,7 +95,7 @@ function checkLook(t) {
   const ord = (t.draw || {}).order || [], at = need.map(k => ord.indexOf(k));
   if (at.includes(-1)) e.push(`draw.order must include ${need.join(', ')}`);
   else if (at.some((v, i) => i && v < at[i - 1])) e.push('draw.order: lighting must come after floors and low props, and before walls, interactives, cones and characters');
-  e.push(...checkMaterials(t), ...checkDetect(t, col), ...checkCone(t), ...checkInteractive(t, col, in01), ...checkPolish(t, col, in01), ...checkShadow(t, col));
+  e.push(...checkMaterials(t), ...checkDetect(t, col), ...checkCone(t), ...checkInteractive(t, col, in01), ...checkPolish(t, col, in01), ...checkShadow(t, col), ...checkClasses(t, col, in01), ...checkPlace(t, col, in01));
   const D = t.density;
   if (!(D && D.roomSide[0] < D.roomSide[1] && D.corridorWidth >= (sc.corridorMin || 1))) e.push('density needs roomSide [min,max] and corridorWidth >= scale.corridorMin');
   return e;
@@ -311,6 +314,10 @@ function checkPolish(t, col, in01) {
     ...Object.entries(t.detect.stages).map(([k, s]) => [`detect.stages.${k}.color`, s.color])];
   for (const [w, k] of texts) { const rgb = c(k); if (!rgb) { e.push(`${w}: colour "${k}" missing`); continue; } const L = lum(rgb), r = (Math.max(L, Lb) + 0.05) / (Math.min(L, Lb) + 0.05); if (r < H.minContrast) e.push(`${w} ${k}: contrast ${r.toFixed(2)} on the HUD panel, below ${H.minContrast}`); }
   if (!(H.textPx >= 14)) e.push('hud.textPx must be at least 14 (packs/ui floor)');
+  // QA V1: an empty pip is a non-text mark, so it needs 3:1 on the HUD panel
+  for (const [w, k] of [['hud.pips.off', H.pips.off], ['hud.lightMeter.off', H.lightMeter.off]]) { const rgb = c(k); if (!rgb) { e.push(`${w}: colour "${k}" missing`); continue; } const L = lum(rgb), r = (Math.max(L, Lb) + 0.05) / (Math.min(L, Lb) + 0.05); if (r < 3) e.push(`${w} ${k}: contrast ${r.toFixed(2)} on the HUD panel, below 3`); }
+  const AC = (t.cone || {}).alertCue;
+  if (!AC) e.push('cone.alertCue is required (QA V5)'); else { line('cone.alertCue.edgeLine', AC.edgeLine); line('cone.alertCue.hatchLine', AC.hatchLine); in01('cone.alertCue.edgeAlpha', AC.edgeAlpha); if (!(AC.hatchAlpha > 0 && AC.hatchAlpha <= 0.2)) e.push('cone.alertCue.hatchAlpha must be 0..0.2 (QA photosensitivity: no strong stripes)'); }
   // room names are floor stencils (owner 2026-12-17: text on top of the map "makes no sense"): under props, quiet
   const LS = (t.label || {}).stencil, ord = (t.draw || {}).order || [];
   if (!LS || !(LS.alpha > 0 && LS.alpha <= 0.7 && LS.overviewAlpha >= LS.alpha && LS.overviewAlpha <= 1)) e.push('label.stencil needs 0 < alpha <= 0.7 and alpha <= overviewAlpha <= 1');
@@ -318,5 +325,80 @@ function checkPolish(t, col, in01) {
   const OB = H.objective;
   if (!OB) e.push('hud.objective is required (briefing, world marker)');
   else { col('hud.objective.color', OB.color); for (const k of ['briefingS', 'nearTiles', 'whereS', 'diamondPx']) pos('hud.objective.' + k, OB[k]); }
+  return e;
+}
+
+// F20: every interactable class has its own hue and badge shape. The hue must stay off the danger colours (cones, alert,
+// guard) under normal vision and all three dichromacies, in every detection palette; within the family shape carries
+// the class under colour blindness, so classes only need to differ for normal vision there.
+function checkClasses(t, col, in01) {
+  const e = [], I = t.interactive, K = I.cvd, B = I.badge, E = I.emphasis;
+  if (!Array.isArray(I.classes) || !K || !B || !E) return ['interactive.classes, .emphasis, .badge and .cvd are required (F20)'];
+  const P = t.palettes;
+  if (!P || !P.sets || !P.sets.default || !P.sets.cbSafe) e.push('palettes.sets needs default and cbSafe (Okabe-Ito detect option)');
+  else if (!(P.active in P.sets)) e.push(`palettes.active "${P.active}" is not in palettes.sets`);
+  for (const [n, set] of Object.entries((P && P.sets) || {})) for (const [k, v] of Object.entries(set)) { if (!(k in t.colors)) e.push(`palettes.sets.${n}: ${k} is not a colour token`); if (!/^#[0-9a-f]{6}$/i.test(v)) e.push(`palettes.sets.${n}.${k} must be #rrggbb`); }
+  const ids = new Set(), badges = new Set(), hexes = new Map();
+  for (const c of I.classes) {
+    const w = `interactive.classes.${c.id}`;
+    if (ids.has(c.id)) e.push(`${w}: duplicate id`); ids.add(c.id);
+    col(w + '.color', c.color);
+    if (!c.dynamic && !(Array.isArray(c.tags) && c.tags.length)) e.push(`${w} needs tags or dynamic`);
+    if (!(c.emphasis in E)) e.push(`${w}.emphasis "${c.emphasis}" not in interactive.emphasis`);
+    if (c.badge) { if (!(c.badge in B.shapes)) e.push(`${w}.badge "${c.badge}" not in interactive.badge.shapes`); if (badges.has(c.badge)) e.push(`${w}: badge "${c.badge}" is used twice`); badges.add(c.badge); }
+    if (c.emphasis !== 'fixture' && !['objective', 'optional'].includes(c.id)) { if (hexes.has(c.color)) e.push(`${w}: colour shared with ${hexes.get(c.color)}`); hexes.set(c.color, c.id); }
+  }
+  for (const [n, sh] of Object.entries(B.shapes || {})) S.validateIcon({ id: 'badge.' + n, label: n, category: 'structure', tags: [], size: [2 * B.r, 2 * B.r], prims: JSON.parse(JSON.stringify(sh).split('"$c"').join('"hud.text"')) }, t).forEach(m => e.push(`interactive.badge.shapes.${n}: ${m}`));
+  col('interactive.badge.plate', B.plate); in01('interactive.badge.plateAlpha', B.plateAlpha);
+  // only the current objective may call for attention (F20: six notes glowing at once)
+  for (const [k, m] of Object.entries(E)) {
+    in01(`interactive.emphasis.${k}.haloAlpha`, m.haloAlpha); in01(`interactive.emphasis.${k}.badgeAlpha`, m.badgeAlpha);
+    if (k !== 'current' && (m.ping || m.breath)) e.push(`interactive.emphasis.${k}: only "current" may ping or breathe`);
+    if (k !== 'current' && E.current && !(m.haloAlpha < E.current.haloAlpha / 2)) e.push(`interactive.emphasis.${k}.haloAlpha must be under half of current`);
+  }
+  if (!(I.classes.filter(c => c.emphasis === 'current').length === 1)) e.push('exactly one interactable class may use emphasis "current"');
+  const hex = (cols, k) => cols[k];
+  for (const [pn, set] of Object.entries((P && P.sets) || { default: {} })) {
+    const cols = Object.assign({}, t.colors, set);
+    const fam = [...new Map(I.classes.filter(c => c.emphasis !== 'fixture' || c.id === 'use').map(c => [c.color, c])).values()];
+    for (const c of fam) {
+      const h = hex(cols, c.color); if (!h) continue;
+      for (const d of K.danger) { const v = CVD.minDE(h, cols[d]); if (v < K.dangerMinDE) e.push(`[${pn}] class ${c.id} ${c.color} vs ${d}: delta E ${v.toFixed(1)} under some colour vision, below ${K.dangerMinDE}`); }
+      for (const d of K.soft) { const v = CVD.minDE(h, cols[d]); if (v < K.softMinDE) e.push(`[${pn}] class ${c.id} ${c.color} vs ${d}: delta E ${v.toFixed(1)}, below ${K.softMinDE}`); }
+      const fc = CVD.contrast(h, cols.floor), lc = CVD.contrast(h, K.litFloor);
+      if (fc < K.floorMinContrast) e.push(`class ${c.id}: contrast ${fc.toFixed(2)} on the floor, below ${K.floorMinContrast}`);
+      if (lc < K.litMinContrast) e.push(`class ${c.id}: contrast ${lc.toFixed(2)} on a lit floor, below ${K.litMinContrast}`);
+    }
+    for (let i = 0; i < fam.length; i++) for (let j = i + 1; j < fam.length; j++) {
+      const v = CVD.dE(CVD.rgbOf(cols[fam[i].color]), CVD.rgbOf(cols[fam[j].color]));
+      if (v < K.classMinDE) e.push(`classes ${fam[i].id} and ${fam[j].id}: delta E ${v.toFixed(1)} (normal vision), below ${K.classMinDE}`);
+    }
+    // QA V5: the alert cone must not be a guard cone with a little more red
+    const cv = CVD.minDE(cols['cone.guard'], cols['cone.alert']); if (pn === 'cbSafe' && cv < 30) e.push(`[cbSafe] cone.guard vs cone.alert delta E ${cv.toFixed(1)} under some colour vision, below 30`);
+  }
+  // QA V7: two meanings never share one hex
+  const seen = new Map();
+  for (const k of t.materials.reserved.concat(['interactive.doc', 'interactive.key', 'interactive.lure', 'interactive.objective', 'state.alert', 'role.civilian', 'role.captain', 'role.vip', 'role.operator'])) { const h = t.colors[k]; if (seen.has(h) && seen.get(h) !== k) e.push(`${k} and ${seen.get(h)} share ${h}`); seen.set(h, k); }
+  return e;
+}
+
+// F21 place pass plus the render requests (camera lean and idle zoom, void mass, peek).
+function checkPlace(t, col, in01) {
+  const e = [], F = t.floors, W = F.wear, Tr = F.trim, K = t.camera, V = (t.structure || {}).void, Pk = t.peek, O = (t.scale || {}).overview;
+  if (!W || !Tr) return ['floors.wear and floors.trim are required (F21)'];
+  col('floors.wear.color', W.color); col('floors.trim.color', Tr.color); col('floors.trim.lineColor', Tr.lineColor);
+  if (!(W.alpha > 0 && W.alpha <= 0.15 && W.pathAlpha >= 0 && W.pathAlpha <= W.alpha)) e.push('floors.wear needs 0 < alpha <= 0.15 and pathAlpha <= alpha (wear is a hint, not a stain)');
+  if (!(W.doorR > 0 && W.doorR <= 1.5)) e.push('floors.wear.doorR must be 0..1.5 tile');
+  if (!(Tr.width > 0 && Tr.inset >= 0 && Tr.width <= t.scale.wall.thickness / 2 && Tr.inset >= t.scale.wall.thickness / 2)) e.push('floors.trim: width 0..half a wall, inset at least half a wall (the trim sits on the floor at the wall face)');
+  in01('floors.trim.alpha', Tr.alpha); in01('floors.trim.lineAlpha', Tr.lineAlpha); if (!(Tr.line in t.lines)) e.push('floors.trim.line not in lines');
+  if (!O || !(O.charScale >= 1 && O.charScale <= 1.3 && O.itemScale >= 1 && O.itemScale <= 1.5 && O.badgeScale >= 1 && O.badgeScale <= 2)) e.push('scale.overview needs charScale 1..1.3, itemScale 1..1.5, badgeScale 1..2');
+  if (!(K.leanTiles >= 0 && K.leanTiles <= 3)) e.push('camera.leanTiles must be 0..3');
+  if (!(K.leanShare >= 0 && K.leanShare <= 0.5)) e.push('camera.leanShare must be 0..0.5 (the player stays in the middle half)');
+  if (!(K.idleZoom >= 0.75 && K.idleZoom <= 1)) e.push('camera.idleZoom must be 0.75..1 (a slight zoom-out only)');
+  if (!(K.idleS >= 0.5 && K.idleS <= 5)) e.push('camera.idleS must be 0.5..5 s');
+  if (!V) e.push('structure.void is required (mass outside shaped rooms)');
+  else { col('structure.void.fill', V.fill); col('structure.void.edge', V.edge); if (!(V.edgeWidth >= 0 && V.edgeWidth <= 0.05)) e.push('structure.void.edgeWidth must be 0..0.05'); if (CVD.contrast(t.colors[V.fill], t.colors.floor) > 1.3) e.push('structure.void.fill must stay darker than, and close to, the floor (it is mass, not a feature)'); }
+  if (!Pk) e.push('peek is required (door peek look)');
+  else { if (!(Pk.radius >= 1 && Pk.radius <= 6)) e.push('peek.radius must be 1..6 tiles'); col('peek.tint', Pk.tint); in01('peek.tintAlpha', Pk.tintAlpha); if (!(Pk.tintAlpha <= 0.25)) e.push('peek.tintAlpha must be <= 0.25'); if (!(Pk.boost >= 0 && Pk.boost <= 0.6)) e.push('peek.boost must be 0..0.6 (light added inside the peek, never full bright)'); if (!(Pk.s > 0 && Pk.s <= 4)) e.push('peek.s must be 0..4 s'); }
   return e;
 }

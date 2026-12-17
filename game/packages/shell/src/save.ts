@@ -28,7 +28,15 @@ export interface DisplaySettings {
   uiScale: number;
 }
 
+export type Difficulty = "easy" | "normal" | "hard";
+export const DIFFICULTIES: readonly Difficulty[] = ["easy", "normal", "hard"];
+
+export interface GameSettings {
+  difficulty: Difficulty;
+}
+
 export interface Settings {
+  game: GameSettings;
   audio: AudioSettings;
   access: AccessSettings;
   display: DisplaySettings;
@@ -63,6 +71,7 @@ export const UI_SCALES = [0.85, 1, 1.15, 1.3] as const;
 
 export function defaultSettings(): Settings {
   return {
+    game: { difficulty: "normal" },
     audio: { master: 0.8, music: 0.7, sfx: 0.9, muted: false },
     access: {
       reducedMotion: false,
@@ -71,7 +80,8 @@ export function defaultSettings(): Settings {
       crouchMode: "hold",
       runMode: "hold",
       detectPalette: "default",
-      subtitles: true,
+      // Guard lines show as bubbles over the guard; the bottom line is the extra subtitle option (owner, 2026-12-17).
+      subtitles: false,
     },
     display: { fullscreen: false, uiScale: 1 },
   };
@@ -102,7 +112,9 @@ export function sanitizeSettings(raw: unknown): Settings {
   const a = isObj(r.audio) ? r.audio : {};
   const x = isObj(r.access) ? r.access : {};
   const p = isObj(r.display) ? r.display : {};
+  const g = isObj(r.game) ? r.game : {};
   return {
+    game: { difficulty: pick(g.difficulty, DIFFICULTIES, d.game.difficulty) },
     audio: {
       master: num(a.master, d.audio.master, 0, 1),
       music: num(a.music, d.audio.music, 0, 1),

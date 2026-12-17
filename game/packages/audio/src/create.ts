@@ -1,6 +1,6 @@
 import type { EventBus, GameEvent } from "@llmstealth/core";
-import { AudioDirector, type AudioEvent } from "./director.js";
-import type { AudioListener, Settings, SoundsData } from "./types.js";
+import { AudioDirector, type AudioEvent, type HeardCue, type Outcome } from "./director.js";
+import type { AudioListener, Gait, Settings, SoundsData } from "./types.js";
 import { WebAudioBackend } from "./webaudio.js";
 
 // A bus is subscribed with on("*"); anything else is an event source the caller feeds (a replay, a test stream).
@@ -11,6 +11,10 @@ export interface GameAudio {
   // Feed one event by hand (only needed when the source is not a bus).
   handle(e: AudioEvent): void;
   settings(s?: Partial<Settings>): Settings;
+  // Start a new run in this engine (restart, retry after caught) without a new AudioContext.
+  reset(): void;
+  // For hosts with no positionOf/npcs (the feel mock): report an NPC's position each frame, in sim units.
+  npcMoved(npc: number, x: number, y: number, gait?: Gait): Outcome | undefined;
   dispose(): void;
 }
 
@@ -19,6 +23,8 @@ export interface CreateAudioOptions {
   ctx?: AudioContext;
   // Milliseconds between director ticks (music tension, moving loops, ambience position).
   tickMs?: number;
+  // Every positional sound as it plays: where, how far it carries, muffled or not (sound-you-can-see rings).
+  onCue?: (c: HeardCue) => void;
 }
 
 // One call wires everything: listens to every bus event, plays sound, never emits or writes anything back.
@@ -27,6 +33,7 @@ export function createAudio(source: EventSource, data: SoundsData, listener: Aud
   const ctx = backend.ctx;
   const director = new AudioDirector(data, backend, listener, () => ctx.currentTime);
   if (opts.settings) backend.setSettings(opts.settings);
+  director.onCue = opts.onCue;
 
   const onEvent = (e: GameEvent | AudioEvent) => void director.handle({ type: e.type, payload: e.payload });
   const off = "on" in source ? source.on("*", onEvent) : source.subscribe(onEvent);
@@ -52,6 +59,8 @@ export function createAudio(source: EventSource, data: SoundsData, listener: Aud
     director,
     handle: (e) => void director.handle(e),
     settings: (s) => (s ? backend.setSettings(s) : backend.getSettings()),
+    reset: () => director.reset(),
+    npcMoved: (npc, x, y, gait) => director.npcMoved(npc, { x, y }, gait),
     dispose() {
       off();
       clearInterval(timer);

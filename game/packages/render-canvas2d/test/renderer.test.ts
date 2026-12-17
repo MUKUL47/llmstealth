@@ -77,7 +77,9 @@ describe("canvas2d renderer on the test map", () => {
   it("draws sprites by layer: props under, doors, props over, then characters; other floors skipped", () => {
     const { pack, drawn } = spyPack();
     drawFrame(fakeCtx().ctx, pack, frame(), vp, new GeometryCache());
-    expect(drawn).toEqual(["crate.small", "table.basic", "door.basic", "keycard.basic", "guard.basic", "player.basic"]);
+    // Class badges are drawn as small icons right after the item they mark.
+    expect(drawn.filter((d) => !d.startsWith("badge."))).toEqual(["crate.small", "table.basic", "door.basic", "keycard.basic", "guard.basic", "player.basic"]);
+    expect(drawn[drawn.indexOf("keycard.basic") + 1]).toBe("badge.key");
   });
 
   it("draws a dashed placeholder for an unknown sprite", () => {

@@ -1,5 +1,5 @@
 import type { EventDecl, PluginEvents } from "@llmstealth/core";
-import { bool, ent, int, opt, str, tick, xy } from "./fields.js";
+import { bool, ent, int, oneOf, opt, str, tick, xy } from "./fields.js";
 
 const seen = { observer: ent(), target: ent() };
 
@@ -8,6 +8,14 @@ export const SENSES_EVENTS: EventDecl[] = [
   { name: "notice", version: 1, category: "sense", description: "Meter crossed into the suspicious stage; x, y is the target.", payload: { ...seen, ...xy, tick } },
   { name: "spot", version: 1, category: "sense", description: "Meter full on a spot-kind observer, target not disguised.", payload: { ...seen, ...xy, tick } },
   { name: "lost_sight", version: 1, category: "sense", description: "A seen target left sight; lastX, lastY is the last seen point.", payload: { ...seen, lastX: int("units"), lastY: int("units"), tick } },
+  { name: "lost_track", version: 1, category: "sense", description: "A latched meter went loseTrackTicks without sight; the observer searches x, y.", payload: { ...seen, ...xy, tick } },
+  {
+    name: "hide_seen",
+    version: 1,
+    category: "sense",
+    description: "The target hid right after this observer had it in sight; container is 0 when unknown.",
+    payload: { ...seen, container: ent(), ...xy, meter: int("meter when it hid"), tick },
+  },
   { name: "witness", version: 1, category: "sense", description: "Meter full on a civilian observer.", payload: { ...seen, ...xy, tick } },
   { name: "disguise_blown", version: 1, category: "sense", description: "Meter full while the target wore a valid disguise.", payload: { ...seen, ...xy, tick } },
   {
@@ -22,11 +30,11 @@ export const SENSES_EVENTS: EventDecl[] = [
     version: 1,
     category: "stimulus",
     description: "A sound at a point. Any package may emit it; level and radius, when given, win over hearing.sources[source].",
-    payload: { ...xy, source: str("footstep gait, subdue, kill, weapon id, ..."), level: opt(int()), radius: opt(int("units")), actor: opt(ent()), floor: opt(int("defaults to the actor's floor")), tick: opt(tick) },
+    payload: { ...xy, source: str("footstep gait, subdue, kill, weapon id, ..."), level: opt(int()), radius: opt(int("units")), actor: opt(ent()), floor: opt(int("defaults to the actor's floor")), tick: opt(tick), audience: opt(oneOf(["player"], "only the player hears it; guards ignore it")) },
   },
 ];
 
 export const SENSES_PLUGINS: Record<string, PluginEvents> = {
-  "senses.vision": { emits: ["sight", "notice", "spot", "lost_sight", "witness", "disguise_blown"] },
+  "senses.vision": { emits: ["sight", "notice", "spot", "lost_sight", "lost_track", "hide_seen", "witness", "disguise_blown"] },
   "senses.hearing": { emits: ["heard", "noise"], listens: ["noise", "door_opened", "door_closed"] },
 };

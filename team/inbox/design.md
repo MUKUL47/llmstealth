@@ -1,6 +1,8 @@
 # Inbox: design
 
 ## Open
+- [2026-12-17] DETECTION.md: player run is now 44 (was 51), equal to guard chase.
+- [2026-12-17] update DETECTION.md with round-1 numbers (sneak 26, footsteps walk 230 / sneak 154, motion table, loseTrackTicks 20, surfaces, touchOnly); add validator checks: walk radius < takedown reach, sneak radius x max surface < takedown reach, surfaces.byKind names known surfaces.
 - [2026-12-16] from npc: numbers in spec.ts: investigate pace 12 u/t, first look 30 ticks, stop 3 tiles out and look 50; notice lights/doors within 5 tiles; radio 12 tiles, meter floor 33%; civilian walk 20 run 40, flee 30 s, shaken 20 s; operator confirm 3 s; drone speed 28 takes off on alert. Gaps: guards react to a takedown only through the body; civilians have no phone fallback.
 - [2026-12-16] from world-rules: open calls: unpowered keycard readers fail open or shut? alarm defaults 3 spots -> alert, 2 raises -> lockdown, alert 60 s, lockdown 120 s; hidden body stays down for good.
 - [2026-12-16] from combat: numbers in CombatConfig: reach 320, cones ±60°, subdue noise 20/384, kill 30/512, pistol lethal range 3072 noise 100/3072, dart range 2048 KO 180 s noise 15/384, drag speed 12, KO default 1800 ticks; no struggle (front take-down refused).

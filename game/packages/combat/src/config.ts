@@ -32,6 +32,9 @@ export interface CombatConfig {
     behindCos: number;
     // Holds the target's mover still during the hold; its brain can still turn it, which breaks the hold.
     freezeTarget: boolean;
+    // Owner F3b (2026-12-17): the target is held from the first tick, cannot turn or keep its routine, and only another
+    // observer with the attacker in sight breaks the hold. Off: the old rule, where the target turning round breaks it.
+    grab: boolean;
     subdue: TakedownKind;
     kill: TakedownKind;
   };
@@ -59,6 +62,7 @@ export const DEFAULT_COMBAT_CONFIG: CombatConfig = {
     facingCos: 500,
     behindCos: 500,
     freezeTarget: true,
+    grab: true,
     subdue: { holdTicks: 30, noise: { level: 20, radius: 384 } },
     kill: { holdTicks: 50, noise: { level: 30, radius: 512 } },
   },

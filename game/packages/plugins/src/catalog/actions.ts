@@ -1,5 +1,5 @@
 import type { EventDecl, PluginEvents } from "@llmstealth/core";
-import { ent, str, tick } from "./fields.js";
+import { ent, int, oneOf, str, tick } from "./fields.js";
 
 export const ACTIONS_EVENTS: EventDecl[] = [
   {
@@ -16,8 +16,15 @@ export const ACTIONS_EVENTS: EventDecl[] = [
     description: "An action command was refused before it started (reason is a short code).",
     payload: { actor: ent(), action: str(), reason: str(), tick },
   },
+  {
+    name: "peek",
+    version: 1,
+    category: "action",
+    description: "A peek at a closed door started; it lasts ticks unless the actor moves or acts first.",
+    payload: { actor: ent(), door: ent(), side: oneOf(["north", "south", "east", "west"], "the actor's side; the view is the other"), ticks: int(), tick },
+  },
 ];
 
 export const ACTIONS_PLUGINS: Record<string, PluginEvents> = {
-  "base.actions": { emits: ["interact", "action_refused"] },
+  "base.actions": { emits: ["interact", "action_refused", "peek"] },
 };

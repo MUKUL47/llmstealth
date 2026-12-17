@@ -4,14 +4,14 @@
   "title": "Open Plan",
   "location": "Harbour Street office, floor 4",
   "briefing": [
-    "Offices are empty after nine. The cleaners left at ten.",
+    "Offices are empty after nine. One cleaner works late.",
     "A keycard sits on a desk near the printer.",
     "It opens the records room. Take the data drive, then go.",
     "Count the exits."
   ],
   "objectivesText": {
     "take-drive": "Take the data drive from the records room",
-    "escape": "Leave by the fire exit"
+    "escape": "Leave by the lobby stairs or the fire exit"
   },
   "optionalText": {
     "find-chips": "Find the hidden data chips ({count})"
@@ -52,7 +52,8 @@
   },
   "characters": [
     "lantern",
-    "tally"
+    "tally",
+    "civ-mags"
   ],
   "chatterPools": [],
   "itemNotes": {
@@ -61,10 +62,10 @@
     "chip": "A chip taped under a desk. Someone hid it badly, or on purpose."
   },
   "debrief": [
-    "Clean. Nobody saw a thing, mostly because nobody was there.",
+    "Clean. The cleaner kept the headphones on. Good.",
     "Payment follows. Keep the receipt."
   ],
-  "notes": "No guards. Teaches move, interact, doors, keycard. Lockpick is the optional shortcut to the records door.",
+  "notes": "No guards. One cleaner (civ-mags) on a loop, a witness only. Teaches move, interact, doors, keycard. Lockpick is the optional shortcut to the records door. Either stairwell ends the job.",
   "contract": {
     "ref": "HO-0101",
     "type": "retrieve",
@@ -76,7 +77,7 @@
     "dossier": [
       "Harbour Street office, floor 4. Empty after nine.",
       "Drive is labelled \"Q3 reconciliation\".",
-      "No guards on the floor. Cleaners leave at ten."
+      "No guards. One cleaner, headphones on, works late."
     ],
     "pay": {
       "fee": 3000,
@@ -106,5 +107,12 @@
         "item": "chip"
       }
     ]
+  },
+  "cast": {
+    "cleaner": "civ-mags"
+  },
+  "ledger": {
+    "remitted": 9600,
+    "tally": "9,600. TWO OF THE SAME NUMBER."
   }
 }

@@ -1,4 +1,4 @@
-import { tokenColor, type ArtPack, type EntityView, type LightField } from "@llmstealth/render-api";
+import { interactClass, tokenColor, type ArtPack, type EntityView, type IconDef, type LightField, type MissionView } from "@llmstealth/render-api";
 import type { CanvasFactory, OffscreenSurface } from "./floor-texture.js";
 import { rgbOf } from "./lightmap.js";
 
@@ -21,7 +21,7 @@ export function darkStyleOf(art: ArtPack): DarkStyle | undefined {
 const DARK_PPT = 8;
 
 // The fill is cut out wherever the sim's light field is no longer DARK (alpha = light / bands.dark, clamped), so it
-// marks exactly the hidden band; the field is per tile, blurred into a soft edge. Rebuilt only when the field changes.
+// marks exactly the hidden band; the field is per grid cell, blurred into a soft edge. Rebuilt only when the field changes.
 export class DarkFog {
   private field: LightField | undefined;
   private key = "";
@@ -37,16 +37,17 @@ export class DarkFog {
     if (field === this.field && key === this.key && this.fill) return this.fill.canvas;
     if (!this.makeCanvas) return undefined;
     const { w, h } = field;
-    if (!this.src || this.size !== `${w}x${h}`) {
-      this.size = `${w}x${h}`;
-      this.src = this.makeCanvas(w, h);
+    const n = field.sub ?? 1;
+    if (!this.src || this.size !== `${w}x${h}x${n}`) {
+      this.size = `${w}x${h}x${n}`;
+      this.src = this.makeCanvas(w * n, h * n);
       this.cut = this.makeCanvas(w * DARK_PPT, h * DARK_PPT);
       this.fill = this.makeCanvas(w * DARK_PPT, h * DARK_PPT);
     }
     if (!this.src || !this.cut || !this.fill) return undefined;
     const darkBand = (art.tokens.light as { bands?: { dark?: number } }).bands?.dark ?? 0.15;
-    const img = this.src.ctx.createImageData(w, h);
-    for (let i = 0; i < w * h; i++) {
+    const img = this.src.ctx.createImageData(w * n, h * n);
+    for (let i = 0; i < w * n * h * n; i++) {
       img.data[i * 4 + 3] = Math.round(255 * Math.min(1, (field.values[i] ?? 0) / darkBand));
     }
     this.src.ctx.putImageData(img, 0, 0);
@@ -75,11 +76,9 @@ export class DarkFog {
 
 // ---- interactables (tokens.interactive): halo, lift plate and ping on usable things, after the lightmap ----
 
-interface Tier { id: string; tags: string[]; halo: number; haloAlpha: number; lift: boolean; ping: boolean }
 interface InteractiveTokens {
   tag: string;
   tone: { default: string; byTag: Array<{ tag: string; color: string }> };
-  tiers: Tier[];
   skipTags: string[];
   haloCore: number;
   breath: { periodS: number; amp: number };
@@ -100,37 +99,42 @@ export function hashId(s: string): number {
 
 const rgba = (hex: string, a: number) => `rgba(${rgbOf(hex).join(",")},${Math.max(0, Math.min(1, a))})`;
 
-export function drawInteractFx(ctx: CanvasRenderingContext2D, art: ArtPack, e: Readonly<EntityView>, time: number, reducedMotion: boolean, px: number): void {
+// Halo, lift plate and ping by the item's class emphasis (critic F20): only `current` breathes and pings, so one call to
+// action is on screen; `quiet` items (notes) get no halo; `fixture` a faint one. `scale` is the overview item scale.
+export function drawInteractFx(ctx: CanvasRenderingContext2D, art: ArtPack, e: Readonly<EntityView>, time: number, reducedMotion: boolean, px: number, mission?: MissionView, scale = 1): void {
   const I = art.tokens.interactive as InteractiveTokens | undefined;
   const entry = e.sprite ? art.entries.get(e.sprite) : undefined;
-  if (!I || !entry || e.edge || I.skipTags.some((t) => entry.tags.includes(t))) return;
-  const tier = I.tiers.find((r) => r.tags.some((t) => entry.tags.includes(t)));
-  if (!tier) return;
-  const tone = I.tone.byTag.find((b) => entry.tags.includes(b.tag));
-  const col = tokenColor(art, tone ? tone.color : I.tone.default);
+  if (!I || !entry) return;
+  const cls = interactClass(art, entry, e.id, mission);
+  if (!cls) return;
+  const E = cls.emphasis;
+  const col = tokenColor(art, cls.color);
   const [w, h] = entry.size;
-  const r0 = Math.hypot(w, h) / 2;
-  const r = r0 + tier.halo;
+  const r0 = (Math.hypot(w, h) / 2) * scale;
   const ph = (hashId(String(e.id)) % 1000) / 1000;
-  const br = reducedMotion ? 0.5 : 0.5 + 0.5 * Math.sin(2 * Math.PI * (time / I.breath.periodS + ph));
-  const a = tier.haloAlpha * (1 - I.breath.amp * br);
-  ctx.save();
-  const g = ctx.createRadialGradient(e.x, e.y, 0, e.x, e.y, r);
-  g.addColorStop(0, rgba(col, a));
-  g.addColorStop(I.haloCore, rgba(col, a * 0.8));
-  g.addColorStop(1, rgba(col, 0));
-  ctx.globalCompositeOperation = I.haloBlend;
-  ctx.fillStyle = g;
-  ctx.beginPath();
-  ctx.arc(e.x, e.y, r, 0, 2 * Math.PI);
-  ctx.fill();
-  ctx.restore();
-  if (tier.lift) {
+  if (E.halo > 0 && E.haloAlpha > 0) {
+    const r = r0 + E.halo;
+    const br = !E.breath || reducedMotion ? 0.5 : 0.5 + 0.5 * Math.sin(2 * Math.PI * (time / I.breath.periodS + ph));
+    const a = E.haloAlpha * (1 - I.breath.amp * br);
+    ctx.save();
+    const g = ctx.createRadialGradient(e.x, e.y, 0, e.x, e.y, r);
+    g.addColorStop(0, rgba(col, a));
+    g.addColorStop(I.haloCore, rgba(col, a * 0.8));
+    g.addColorStop(1, rgba(col, 0));
+    ctx.globalCompositeOperation = I.haloBlend;
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(e.x, e.y, r, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.restore();
+  }
+  if (E.lift && !e.edge) {
     const L = I.lift;
     const bg = tokenColor(art, L.color);
     ctx.save();
     ctx.translate(e.x, e.y);
     ctx.rotate((e.rot * Math.PI) / 180);
+    ctx.scale(scale, scale);
     ctx.fillStyle = rgba(bg, L.alpha);
     ctx.shadowColor = bg;
     ctx.shadowBlur = L.blur / px;
@@ -139,7 +143,7 @@ export function drawInteractFx(ctx: CanvasRenderingContext2D, art: ArtPack, e: R
     ctx.fill();
     ctx.restore();
   }
-  if (tier.ping && !reducedMotion) {
+  if (E.ping && !reducedMotion) {
     const u = ((time + ph * I.ping.periodS) % I.ping.periodS) / I.ping.durS;
     if (u < 1) {
       ctx.save();
@@ -152,4 +156,46 @@ export function drawInteractFx(ctx: CanvasRenderingContext2D, art: ArtPack, e: R
       ctx.restore();
     }
   }
+}
+
+interface BadgeTokens {
+  r: number;
+  offset: [number, number];
+  plate: string;
+  plateAlpha: number;
+  shapes: Record<string, unknown[]>;
+}
+
+const badgeIcons = new Map<string, IconDef>();
+
+// The class badge: upright, on a plate disc beside the item (offset grows with the item's radius), "$c" in the
+// class colour. Drawn after the icon so it is never under it.
+export function drawBadge(ctx: CanvasRenderingContext2D, art: ArtPack, e: Readonly<EntityView>, mission?: MissionView, scale = 1): void {
+  const B = (art.tokens.interactive as { badge?: BadgeTokens } | undefined)?.badge;
+  const entry = e.sprite ? art.entries.get(e.sprite) : undefined;
+  const cls = entry || mission ? interactClass(art, entry, e.id, mission) : undefined;
+  if (!B || !cls?.badge || !art.drawer || cls.emphasis.badgeAlpha <= 0) return;
+  const shape = B.shapes[cls.badge];
+  if (!shape) return;
+  const key = `${cls.badge}|${cls.color}`;
+  let icon = badgeIcons.get(key);
+  if (!icon) {
+    const sub = (v: unknown): unknown => (v === "$c" ? cls.color : Array.isArray(v) ? v.map(sub) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, sub(x)])) : v);
+    icon = { id: `badge.${cls.badge}`, label: "", category: "fx", tags: [], size: [0.3, 0.3], prims: shape.map(sub) };
+    badgeIcons.set(key, icon);
+  }
+  const [w, h] = entry?.size ?? [0.6, 0.6];
+  const k = Math.max(1, Math.hypot(w, h) / 2 / 0.35) * scale;
+  const bx = e.x + B.offset[0] * k;
+  const by = e.y + B.offset[1] * k;
+  ctx.save();
+  ctx.globalAlpha = cls.emphasis.badgeAlpha;
+  ctx.translate(bx, by);
+  ctx.scale(scale, scale);
+  ctx.fillStyle = rgba(tokenColor(art, B.plate), B.plateAlpha);
+  ctx.beginPath();
+  ctx.arc(0, 0, B.r, 0, 2 * Math.PI);
+  ctx.fill();
+  art.drawer.drawIcon(ctx, icon, art, { x: 0, y: 0, rot: 0 });
+  ctx.restore();
 }

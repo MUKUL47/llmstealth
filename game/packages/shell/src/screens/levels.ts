@@ -40,7 +40,7 @@ function levelCard(ctx: Ctx, st: LevelState, n: number): HTMLElement {
       "data-lock": lock,
       "aria-disabled": lock === "open" ? undefined : "true",
     },
-    h("span", { class: "card-top" }, h("span", { class: "card-id" }, `Level ${n}`), status),
+    h("span", { class: "card-top" }, h("span", { class: "card-id" }, level.ref || `Level ${n}`), status),
     h("h3", {}, level.title),
     h("span", { class: "loc" }, why),
     goals,
@@ -89,7 +89,8 @@ export function levelsScreen(ctx: Ctx): HTMLElement {
       { type: "button", class: "btn chap", "data-focusable": true, "data-chapter": ch.id, "data-key": `ch-${ch.id}`, "data-autofocus": ch.id === currentChapter },
       h("span", { class: "num" }, String(i + 1).padStart(2, "0")),
       h("span", { class: "btn-label" }, h("span", {}, ch.title), h("span", { class: "btn-sub" }, anyOpen ? `${lv.filter((s) => s.cleared).length} of ${lv.length} cleared` : lv.some((s) => s.lock === "locked") ? "Locked" : "Coming later")),
-      anyOpen ? h("span", { class: "chap-stars" }, icon("star"), `${earned}/${lv.length * 3}`) : icon("lock"),
+      // Only built levels count toward the total, so a chapter never promises stars that cannot be earned yet.
+      anyOpen ? h("span", { class: "chap-stars" }, icon("star"), `${earned}/${lv.filter((s) => s.lock !== "unavailable").length * 3}`) : icon("lock"),
     );
     // Moving focus onto a chapter shows it, so the pad needs no extra press before stepping right into its levels.
     b.addEventListener("focus", () => showChapter(ch.id));

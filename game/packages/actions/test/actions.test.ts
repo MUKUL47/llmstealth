@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PluginManager, Scheduler, UNITS_PER_TILE as U, World, tileToUnits, type EntityId, type GameEvent } from "@llmstealth/core";
 import { Interactable, Mover, Solid, Transform, basePlugin, bindOccupancy, moverPlugin, objectsPlugin, solidPlugin } from "@llmstealth/gameplay-base";
-import { ACTION_REFUSED, ActorAction, CANCEL_COMMAND, Facing, Stance, degToVec, INTERACT_EVENT, createActionsPlugin, findInteractTarget, type ActionsConfig, type DeepPartial, type InteractEvent } from "../src/index.ts";
+import { ACTION_REFUSED, ActorAction, CANCEL_COMMAND, DEFAULT_ACTIONS_CONFIG, Facing, PEEK_EVENT, Stance, degToVec, INTERACT_EVENT, createActionsPlugin, findInteractTarget, type ActionsConfig, type DeepPartial, type InteractEvent, type PeekEvent } from "../src/index.ts";
 
 // 12x12 room with border walls and one wall block at tiles (6..7, 3..4).
 const rect = (x: number, y: number, w: number, h: number) => ({ x, y, w, h });
@@ -40,7 +40,7 @@ function setup(over?: DeepPartial<ActionsConfig>) {
 
 describe("move action", () => {
   it("follows the intent at the speed of each mode", () => {
-    for (const [mode, speed] of [["crouch", 10], ["sneak", 12], ["walk", 31], ["run", 51]] as const) {
+    for (const [mode, speed] of [["crouch", 10], ["sneak", 26], ["walk", 31], ["run", 44]] as const) {
       const g = setup();
       const x0 = g.pos().x;
       g.cmd("move", { ix: 127, iy: 0, mode });
@@ -166,6 +166,100 @@ describe("interact target", () => {
   });
 });
 
+describe("interact without exact facing (F11)", () => {
+  const { facingCos, wideCos } = DEFAULT_ACTIONS_CONFIG.interact;
+
+  it("a lone target 90 degrees to the side is still picked, one behind is not", () => {
+    const g = setup();
+    // Player at (3,6) faces east; a prop due south (centre (3, 6.75)).
+    const side = g.prop(2.5, 6.25);
+    expect(findInteractTarget(g.w, g.player, facingCos)).toBeUndefined();
+    expect(findInteractTarget(g.w, g.player, facingCos, wideCos)?.target).toBe(side);
+    g.w.get(side, Transform)!.x = 1.75; // centre (2.25, 6.75): about 135 degrees off
+    expect(findInteractTarget(g.w, g.player, facingCos, wideCos)).toBeUndefined();
+  });
+
+  it("a target under the player counts whatever the facing, for the prompt and the use", () => {
+    const g = setup();
+    // The note's centre (3.35, 6.35) is 0.49 tiles off diagonally, under the player, who faces west, away from it.
+    g.w.add(g.player, Facing, { deg: 180 });
+    const note = g.prop(2.85, 5.85, ["read"]);
+    expect(findInteractTarget(g.w, g.player, facingCos, wideCos)?.target).toBe(note);
+    g.sched.step();
+    expect(g.slot().promptTarget).toBe(note);
+    g.cmd("interact");
+    g.sched.run(DEFAULT_ACTIONS_CONFIG.interact.defaultTicks + 1);
+    expect(g.interacts().map((e) => e.target)).toEqual([note]);
+    expect(g.events.some((e) => e.type === ACTION_REFUSED)).toBe(false);
+  });
+
+  it("the one in front wins over a nearer one at the side", () => {
+    const g = setup();
+    g.prop(2.5, 4.9); // centre (3, 5.4): 0.6 tiles, due north
+    const front = g.prop(3.3, 5.5); // centre (3.8, 6): 0.8 tiles, straight ahead
+    expect(findInteractTarget(g.w, g.player, facingCos, wideCos)?.target).toBe(front);
+  });
+
+  it("the use command and the prompt use the wide cone", () => {
+    const g = setup();
+    const side = g.prop(2.5, 6.25);
+    g.sched.step();
+    expect(g.slot().promptTarget).toBe(side);
+    g.cmd("interact");
+    g.sched.run(DEFAULT_ACTIONS_CONFIG.interact.defaultTicks + 1);
+    expect(g.interacts().map((e) => e.target)).toEqual([side]);
+  });
+});
+
+describe("peek", () => {
+  // A closed door on the vertical grid line x = 4 next to the player at (3, 6), offering peek.
+  function doorScene(open = false) {
+    const g = setup();
+    const door = g.prop(4, 6, ["open", "close", "peek"], (e) => {
+      g.w.get(e, Transform)!.rot = 90;
+      g.w.add(e, Solid, { blocks: "both", shape: "edge", w: 1, active: !open });
+      // The door's middle is (4, 6.5), 286 units from the player.
+      g.w.get(e, Interactable)!.range = 320;
+    });
+    return { ...g, door };
+  }
+  const peeks = (events: GameEvent[]) => events.filter((e) => e.type === PEEK_EVENT).map((e) => e.payload as PeekEvent);
+
+  it("starts at a closed door, emits peek with the side the actor stands on, and lasts peek.ticks", () => {
+    const g = doorScene();
+    g.cmd("peek");
+    g.sched.step();
+    expect(peeks(g.events)).toEqual([{ actor: g.player, door: g.door, side: "west", ticks: 40, tick: expect.any(Number) }]);
+    g.sched.run(DEFAULT_ACTIONS_CONFIG.peek.ticks - 2);
+    expect(g.slot().current).toBe("peek");
+    g.sched.step();
+    expect(g.slot().current).toBe("");
+  });
+
+  it("is refused at an open door, and ends early when the door opens", () => {
+    const g = doorScene(true);
+    g.cmd("peek");
+    g.sched.step();
+    expect(peeks(g.events)).toEqual([]);
+    expect(g.events.some((e) => e.type === ACTION_REFUSED && (e.payload as { reason: string }).reason === "no_door")).toBe(true);
+    const c = doorScene();
+    c.cmd("peek");
+    c.sched.run(5);
+    c.w.get(c.door, Solid)!.active = false;
+    c.sched.step();
+    expect(c.slot().current).toBe("");
+  });
+
+  it("moving cancels it", () => {
+    const g = doorScene();
+    g.cmd("peek");
+    g.sched.run(3);
+    g.cmd("move", { ix: 0, iy: -127, mode: "walk" });
+    g.sched.step();
+    expect(g.slot().current).toBe("move");
+  });
+});
+
 describe("interact prompt and action", () => {
   it("prompt follows facing", () => {
     const g = setup();
@@ -204,6 +298,19 @@ describe("interact prompt and action", () => {
     g.cmd("interact", { verb: "smash" });
     g.sched.step();
     expect(g.events.filter((e) => e.type === ACTION_REFUSED).map((e) => e.payload)).toMatchObject([{ action: "interact", reason: "verb_not_offered" }]);
+  });
+
+  it("uses a named target in reach even when another one is in front, and refuses one out of reach", () => {
+    const g = setup({ interact: { defaultTicks: 1 } });
+    g.prop(3, 5.5, ["open"]);
+    const side = g.prop(2, 5.5, ["take"]);
+    const far = g.prop(9, 5.5, ["take"]);
+    g.cmd("interact", { target: side });
+    g.sched.step();
+    expect(g.interacts()).toMatchObject([{ target: side, verb: "take" }]);
+    g.cmd("interact", { target: far });
+    g.sched.step();
+    expect(g.events.filter((e) => e.type === ACTION_REFUSED).map((e) => e.payload)).toMatchObject([{ reason: "no_target" }]);
   });
 
   it("refuses with nothing in reach", () => {
@@ -295,8 +402,9 @@ describe("face action", () => {
     g.cmd("face", { deg: 180 });
     g.sched.step();
     expect(g.slot().promptTarget).toBe(west);
-    // Walking east while still aiming west keeps the west target.
-    g.cmd("move", { ix: 40, iy: 0, mode: "crouch" });
+    // Walking north while still aiming west keeps the west target. (Walking east would put the east one under the
+    // player, which counts whatever the facing.)
+    g.cmd("move", { ix: 0, iy: -40, mode: "crouch" });
     g.sched.run(2);
     expect(g.slot().promptTarget).toBe(west);
     g.cmd("face", { deg: 0 });

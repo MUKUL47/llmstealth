@@ -10,6 +10,8 @@ export interface CatalogLevel {
   chapterId: string;
   title: string;
   location: string;
+  // Contract ref (HO-0101), empty when the level file has none.
+  ref: string;
   goals: StarGoal[];
   unlocksLevels: string[];
   unlocksGadgets: string[];
@@ -59,6 +61,7 @@ export function catalogFromStory(manifest: unknown, levelFiles: Record<string, u
         chapterId: s(c.id),
         title: s(file?.title, titles.get(id) ?? id),
         location: s(file?.location),
+        ref: file && isObj(file.contract) ? s(file.contract.ref) : "",
         goals,
         unlocksLevels: strs(unlocks.levels),
         unlocksGadgets: strs(unlocks.gadgets),

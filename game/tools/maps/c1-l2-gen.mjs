@@ -129,6 +129,9 @@ const entities = [
   lamp("lamp-server-2", 12, 7, 900, "light.server", 80, { "light.group": "server" }),
   lamp("lamp-server-3", 19, 7, 900, "light.server", 80, { "light.group": "server" }),
   lamp("lamp-ops", 21, 4, 820, "light.office", 90, { "light.group": "ops" }),
+  // The log's rack is the only one with a status light, so the target reads among ~30 racks. Off the fuse circuit (its
+  // own battery), so it still marks the target in the dark.
+  lamp("lamp-log-rack", 17, 3, 220, "light.vault", 40),
   lamp("lamp-ups", 11, 13, 560, "light.storage", 50, { "light.group": "ups" }),
   lamp("lamp-tape", 19, 13, 820, "light.storage", 70, { "light.group": "tape" }),
   lamp("lamp-service", 27, 1, 700, "light.stairwell", 80),

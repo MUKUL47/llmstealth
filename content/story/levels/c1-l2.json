@@ -4,14 +4,14 @@
   "title": "Dead Hours",
   "location": "Harbour Street office, server floor",
   "briefing": [
-    "The server floor holds the access log we need.",
+    "The access log sits in the rack with the violet light.",
     "Two guards walk it. They have a rhythm. Learn it.",
     "The fuse box is by the stairs. Dark helps. So do cans.",
     "Count the exits."
   ],
   "objectivesText": {
     "take-log": "Take the access log from the server rack",
-    "escape": "Leave by the service stairs"
+    "escape": "Leave by the landing or the service stairs"
   },
   "optionalText": {},
   "stars": [
@@ -70,7 +70,7 @@
     "dossier": [
       "Server floor. Two guards walk a fixed loop.",
       "Marrow is calm and by the book. Pike is new and jumpy.",
-      "Fuse box by the stairs. Exit by the service stairs."
+      "Fuse box by the stairs. Two stairwells out."
     ],
     "pay": {
       "fee": 4200,
@@ -100,5 +100,13 @@
         "item": "access-log"
       }
     ]
+  },
+  "cast": {
+    "guard-marrow": "g-marrow",
+    "guard-pike": "g-pike"
+  },
+  "ledger": {
+    "remitted": 14400,
+    "tally": "14,400. THREE STUBS NOW. NOBODY ROUNDS THAT."
   }
 }

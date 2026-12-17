@@ -44,7 +44,7 @@ export function routeStimuli(c: Ctx, guards: readonly EntityId[], box: readonly 
     for (const { g, t } of near) {
       if (want <= 0) break;
       const b = world.get(g, Brain)!;
-      if (b.task === "reset") continue;
+      if (b.task === "reset" || b.order) continue;
       const resetVerb = def.reset.action !== "none" && s.source !== 0 && world.isAlive(s.source) ? (s.resetAction ?? def.reset.action) : "";
       const here = tileOfUnits(tileToUnits(t.x), tileToUnits(t.y));
       // A reset is done at its source (the fuse box, the printer), not at the stimulus point, which for a power cut

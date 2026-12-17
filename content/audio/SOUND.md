@@ -64,7 +64,16 @@ Surface comes from `zone.kind`, through the art tokens' `floors.byRoom`. The sam
 | raised | server | A hollow panel knock at about 230 Hz |
 | concrete | storage, fire stair | Grit at about 1.8 kHz and an echo send (the stair adds 0.45 more) |
 
-Guards use the same composer, 3 semitones lower and x1.15 louder, panned and attenuated by distance, out to 9 tiles. Hearing a patrol before you see it is part of the stealth.
+Guards use the same composer, 3 semitones lower and x1.15 louder, panned and attenuated by distance, out to 9 tiles (hearing reach). Hearing a patrol before you see it is part of the stealth. Gait reads from speed: under 250 units/s a cautious creep (`foot.sneak`), from 250 a walk, from 600 a run. Each guard has its own voice budget (2 voices, 0.12 s apart), below the player's steps in priority.
+
+Where guard steps come from, in order:
+
+1. The sim: `noise` with `source: "footstep.<gait>"` and `actor` = the NPC (shape below). Once one arrives for an NPC, movement-driven steps stop for it, so no step plays twice.
+2. Until then, movement: the director reads `positionOf` for every NPC in `listener.npcs()` (and any NPC seen in an event) each tick and plays a step per stride travelled. Hosts without `positionOf` (the feel mock) call `audio.npcMoved(id, x, y, gait?)` each frame.
+
+Event shape asked of senses/npc: `noise { x, y, source: "footstep.sneak|walk|run", actor: npcId, floor, level, radius, audience: "player", tick }`. `audience: "player"` tells hearing that other NPCs ignore it.
+
+A step's total echo send (room plus surface) is capped at 0.08: above that the stairwell repeat reads as a second step.
 
 ## Interactions (event -> recipe)
 
@@ -156,8 +165,16 @@ Music tension = the highest held stage, or `tension.alarm[level]` from `alarm_le
 
 ### Mapped events
 
-Footsteps (`noise` source `footstep.<gait>`), doors (open, close, locked, portal locked, unlocked, refused), pickups, NPC pocketing a throwable, light switch, fuse box cut and restore, dead switch, device armed, device loops (printer, phone, radio, alarm clock, TV, coffee machine) from `device_started` to `device_stopped`, throw and land (coin, can, bottle smash), hide and leave, terminal read, code learned, exit, takedown subdue and kill, body lift, drop and stow, shot (hit or miss), wake-up groan, guard barks on `state` (curious, investigate, search, chase or detain, civilian flee), the detection stingers, body found, camera call, radio call, caught, alarm up, siren loop and stand-down, lockdown slam and release, objective done, mission won and failed.
+Footsteps (`noise` source `footstep.<gait>`), doors (open, close, locked, portal locked, unlocked, refused), pickups, NPC pocketing a throwable, light switch, fuse box cut and restore, dead switch, device armed, device loops (printer, phone, radio, alarm clock, TV, coffee machine) from `device_started` to `device_stopped`, throw and land (coin, can, bottle smash), hide and leave, terminal read, code learned, exit, takedown subdue and kill, body lift, drop and stow, shot (hit or miss), wake-up groan, guard barks on `state` (curious, investigate, search, chase or detain, search stand-down, civilian flee), guard footsteps, the detection stingers, body found, camera call, radio call, caught, alarm up, siren loop and stand-down, lockdown slam and release, objective done, mission won and failed.
 
 Ducks (`rules.duck`): spot and caught duck the ambience; caught, lockdown and the stub book duck the music; an alert or lockdown ducks the ambience 6 dB as the siren comes in.
 
-Not covered yet: guard footsteps (the sim emits footstep noise for the player only), the alerting stinger (no `~stage` producer), `zone_entered` and `read` (no producer).
+Barks are a wordless murmur voice (`murmur` layer: a buzz plus breath per syllable through two vowel formants, under a lowpass), one rhythm and contour per state, a new variant every play, and a pitch fixed per guard (`voiceSemis(entity)`, -3..+3 semitones). Each bark has a `caption` that says what it is ("[a puzzled hm?]", "[shouts]"), never quoted words. A guard leaving a search sighs (`bark.standdown`).
+
+One caught moment gives one cue: after `caught`, a second `caught` and `mission_failed` stay silent (the failed cue still stops the music). Stage stingers raise the music only when their `target` is the player.
+
+Extra cues: `heart.beat` while the player is hidden and a guard is within 2 tiles; `sting.relief` (thump, exhale) on `near_miss` (client emits it when a meter drains from above 80% without a spot).
+
+Engine handle: `reset()` starts a new run in the same engine (loops, voices, stage holds, caught, music, voice gate); `npcMoved()` as above; `opts.onCue` reports every positional sound played: x, y, `reachTiles` (audio reach), `hearTiles` (gameplay radius from the event's `radius` or `soundRadius`, 0 when no NPC hears it), `muffled`, `actor`, `source`. Rings are drawn at `hearTiles` only, so what looks heard is heard; guard steps (audience player) get 0: edge ping, no ring.
+
+Not covered yet: the alerting stinger (no `~stage` producer), `zone_entered` and `read` (no producer), pip tick (no meter-pip event), per-chapter music variants and briefing cues (F18), muffled room tone behind closed doors (A34).

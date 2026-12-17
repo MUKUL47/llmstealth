@@ -58,7 +58,7 @@ window.STORY = {
       },
       // the twist seed: the payer remits the stub amount, the operative is paid less, the gap has no line
       remitted: 4800,
-      tallyLine: { text: "REMITTED {remitted}. PAID {paid}. THE GAP HAS NO LINE.", draft: true }
+      tallyLine: { text: "REMITTED {remitted}. PAID {paid}. THE GAP HAS NO LINE.", src: "strings harbour4.receipt.tally" }
     },
     "HO-0101": {
       ref: "HO-0101", title: "Open Plan", level: "c1-l1",
@@ -69,7 +69,7 @@ window.STORY = {
       dossier: [
         "Harbour Street office, floor 4. Empty after nine.",
         "Drive is labelled \"Q3 reconciliation\".",
-        "No guards on the floor. Cleaners leave at ten."
+        "No guards. One cleaner, headphones on, works late."
       ],
       finish: "Escape with the drive",
       fee: 3000,
@@ -81,18 +81,18 @@ window.STORY = {
       field: "Someone hid chips around the floor. Worth a look.",
       reread: { kind: "client", pencil: "WHICH SHAREHOLDERS?", draft: true },
       briefing: [
-        "Offices are empty after nine. The cleaners left at ten.",
+        "Offices are empty after nine. One cleaner works late.",
         "A keycard sits on a desk near the printer.",
         "It opens the records room. Take the data drive, then go.",
         "Count the exits."
       ],
       objectives: [
         { text: "Take the data drive from the records room" },
-        { text: "Leave by the fire exit" },
+        { text: "Leave by the lobby stairs or the fire exit" },
         { text: "Find the hidden data chips (3)", optional: true }
       ],
       debrief: [
-        "Clean. Nobody saw a thing, mostly because nobody was there.",
+        "Clean. The cleaner kept the headphones on. Good.",
         "Payment follows. Keep the receipt."
       ],
       receipt: {
@@ -101,7 +101,7 @@ window.STORY = {
         lethal: "The file is longer tonight."
       },
       remitted: 9600,
-      tallyLine: { text: "9,600. TWO OF THE SAME NUMBER.", draft: true }
+      tallyLine: { text: "9,600. TWO OF THE SAME NUMBER.", src: "levels/c1-l1 ledger.tally" }
     }
   },
   items: {

@@ -1,0 +1,30 @@
+{
+  "id": "civ-mags",
+  "name": "Mags",
+  "role": "civilian",
+  "traits": [
+    "humming",
+    "unbothered",
+    "headphones"
+  ],
+  "bio": "Night cleaner on floor 4. Hums to the hoover. Trusts the rota less than you do.",
+  "levels": [
+    "c1-l1"
+  ],
+  "chatterPools": [],
+  "voice": {
+    "calm": [
+      "Floor four, done by ten. Says the rota. Rota lies.",
+      "Who eats a whole orange over a keyboard?",
+      "Once more from the chorus. The hoover likes the chorus."
+    ],
+    "suspicious": [
+      "Somebody's left a door open. Not me. Never me.",
+      "Hello? Offices are shut, love."
+    ],
+    "alert": [
+      "Right. I'm ringing the desk downstairs.",
+      "I didn't see a thing. I'm going home."
+    ]
+  }
+}

@@ -1,5 +1,6 @@
 import { screenToWorld, type ArtPack, type Camera, type Frame, type Pick, type Renderer, type Viewport, type WorldView } from "@llmstealth/render-api";
 import { drawFrame } from "./draw.js";
+import type { SoundCue } from "./detect-draw.js";
 import { GeometryCache } from "./scene.js";
 import type { CanvasFactory } from "./floor-texture.js";
 
@@ -14,7 +15,8 @@ const domCanvas: CanvasFactory = (w, h) => {
 export * from "@llmstealth/render-api";
 export { doorLook, drawFrame, layerHasDrawer, type Canvas2DApi, type Canvas2DOverlay } from "./draw.js";
 export { GeometryCache, buildFloorGeometry, edgeRect, edgeSolidRect, type EdgeBand, type FloorArea, type FloorGeometry, type Rect } from "./scene.js";
-export { DetectCache, drawArcs, drawCones, drawHud, drawNoise, hexA } from "./detect-draw.js";
+export { DetectCache, SoundRings, drawArcs, drawCones, drawHud, drawNoise, drawPeeks, hexA, noiseRing, peekAlpha, type SoundCue } from "./detect-draw.js";
+export { ContactShadows, FlipClock, MotionCache, charPose, doorSwing, heightClass, lightOnFactor, placeLabels, type LabelSpot } from "./polish.js";
 export { Lightmap, lightSeed, rgbOf, type LightFrame } from "./lightmap.js";
 export { emissivePrims, variantPrims, type EmissivePrims } from "./draw.js";
 export { MAX_TEXTURE_PX, buildFloorTexture, seeded, type CanvasFactory, type FloorTexture, type OffscreenSurface } from "./floor-texture.js";
@@ -60,6 +62,12 @@ export class Canvas2DRenderer implements Renderer {
     }
     drawFrame(ctx, art, frame, vp, this.cache);
     this.last = { camera: frame.camera, vp, view: frame.view };
+  }
+
+  // Sound you can see (critic A1): the audio listener's onCue hands each positional sound here; the ring grows to its
+  // reach over the next frames, fainter when muffled, with an edge ping when it is off-screen.
+  pushSoundRing(c: SoundCue): void {
+    this.cache.sounds.push(c);
   }
 
   pick(screenX: number, screenY: number): Pick {

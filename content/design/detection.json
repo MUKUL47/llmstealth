@@ -7,7 +7,7 @@
     "dirScale": 1024,
     "factor": "permille: 1000 = x1.0",
     "light": "permille 0..1000 at the player's centre, mood lights excluded",
-    "speed": "player displacement in units per tick (crouch 0.8 tiles/s = 10, sneak 12, walk 2.4 tiles/s = 31, run 4.0 tiles/s = 51)"
+    "speed": "player displacement in units per tick (crouch 0.8 tiles/s = 10, sneak 2.0 tiles/s = 26, walk 2.4 tiles/s = 31, run 3.4 tiles/s = 44, the guard chase speed: a runner never outruns a chase)"
   },
   "stages": [
     { "id": "unaware", "from": 0, "pips": 0, "icon": "none" },
@@ -17,14 +17,14 @@
     { "id": "spotted", "from": 1000000, "pips": 3, "icon": "!" }
   ],
   "minTicksToSpot": 8,
-  "stance": { "crouchSpeed": 10, "sneakSpeed": 12, "walkSpeed": 31, "slowPerTileMax": 850 },
+  "stance": { "crouchSpeed": 10, "sneakSpeed": 26, "walkSpeed": 31, "slowPerTileMax": 850 },
   "light": { "rangeFloor": 300, "fillAtDark": 250, "bands": { "dark": 150, "dim": 400 } },
   "distance": {
     "closeByUnits": [[0, 4000], [256, 3000], [512, 1500], [768, 0]],
     "byRangePermille": [[0, 1000], [300, 1000], [1000, 250]]
   },
   "motion": {
-    "bySpeed": [[0, 255], [10, 255], [12, 300], [31, 1000], [51, 1600]]
+    "bySpeed": [[0, 255], [10, 255], [26, 700], [31, 1000], [44, 1600]]
   },
   "cover": {
     "rays": 3,
@@ -39,20 +39,22 @@
   "caught": {
     "byGuardsOnly": ["guard", "captain"],
     "graceTicks": { "easy": 60, "normal": 30, "hard": 0 },
-    "sightGapResetTicks": 10
+    "sightGapResetTicks": 10,
+    "touchOnly": true,
+    "note": "F2 escape window (owner, 2026-12-17): after spotted only a guard's touch catches; graceTicks is kept for the off switch. Out of sight for loseTrackTicks (guard 1 s) emits lost_track and the guard searches the last seen point. Hiding in a container while hunted works unless an observer had the player in sight on the tick they hid (hide_seen)."
   },
   "spotMergeTicks": 100,
   "observers": {
     "guard": {
       "vantage": "ground", "rangeUnits": 1536, "cosHalf": 853, "baseFill": 83333, "angleEdge": 400,
-      "holdTicks": 40, "drainPerTick": 17500, "loseTrackTicks": 100, "afterLoseTrack": 666666,
+      "holdTicks": 40, "drainPerTick": 17500, "loseTrackTicks": 20, "afterLoseTrack": 666666,
       "motionOverride": null, "lowCover": true,
       "disguise": { "nearUnits": 512, "near": 130 },
       "onFull": "spot", "canCatch": true
     },
     "captain": {
       "vantage": "ground", "rangeUnits": 1664, "cosHalf": 825, "baseFill": 95833, "angleEdge": 450,
-      "holdTicks": 60, "drainPerTick": 12500, "loseTrackTicks": 160, "afterLoseTrack": 666666,
+      "holdTicks": 60, "drainPerTick": 12500, "loseTrackTicks": 30, "afterLoseTrack": 666666,
       "motionOverride": null, "lowCover": true,
       "disguise": { "nearUnits": 1024, "near": 300 },
       "onFull": "spot", "canCatch": true
@@ -60,7 +62,7 @@
     "camera": {
       "vantage": "overhead", "rangeUnits": 1920, "cosHalf": 921, "baseFill": 75000, "angleEdge": 700,
       "holdTicks": 10, "drainPerTick": 25000, "loseTrackTicks": 40, "afterLoseTrack": 333334,
-      "motionOverride": [[0, 150], [10, 150], [12, 200], [31, 1000], [51, 1500]], "lowCover": false,
+      "motionOverride": [[0, 150], [10, 150], [26, 650], [31, 1000], [44, 1500]], "lowCover": false,
       "disguise": { "nearUnits": 0, "near": 0 },
       "onFull": "spot", "canCatch": false
     },
@@ -84,8 +86,8 @@
     "strideUnits": 192,
     "sources": {
       "footstep.crouch": { "radius": 0, "level": 0, "fromNpc": false, "investigateAlways": false },
-      "footstep.sneak": { "radius": 128, "level": 5, "fromNpc": false, "investigateAlways": false },
-      "footstep.walk": { "radius": 320, "level": 10, "fromNpc": false, "investigateAlways": false },
+      "footstep.sneak": { "radius": 154, "level": 5, "fromNpc": false, "investigateAlways": false },
+      "footstep.walk": { "radius": 230, "level": 10, "fromNpc": false, "investigateAlways": false },
       "footstep.run": { "radius": 1024, "level": 25, "fromNpc": false, "investigateAlways": false },
       "door.open": { "radius": 640, "level": 15, "fromNpc": false, "investigateAlways": false },
       "door.close": { "radius": 768, "level": 20, "fromNpc": false, "investigateAlways": false },
@@ -104,12 +106,19 @@
       "drone": { "rangePermille": 500, "investigateLevel": 10 },
       "civilian": { "rangePermille": 800, "investigateLevel": 15 }
     },
+    "surfaces": {
+      "note": "Footstep reach x factor (permille) by the floor under the player. A zone's own surface wins, else its kind maps through byKind, else default.",
+      "factor": { "carpet": 600, "tile": 1000, "raised": 1400, "metal": 1400 },
+      "byKind": { "office": "carpet", "lounge": "carpet", "corridor": "tile", "storage": "tile", "server": "raised", "stairwell": "metal" },
+      "default": "tile"
+    },
     "meterPerLevel": 4000,
     "maxStage": "suspicious",
     "examples": [
       { "id": "run-open-3-5-tiles", "observer": "guard", "source": "footstep.run", "distanceUnits": 896, "crossings": {}, "expect": { "heard": true, "level": 3, "investigate": false, "meter": 12000 } },
       { "id": "walk-open-3-5-tiles", "observer": "guard", "source": "footstep.walk", "distanceUnits": 896, "crossings": {}, "expect": { "heard": false, "level": 0, "investigate": false, "meter": 0 } },
-      { "id": "walk-open-1-tile", "observer": "guard", "source": "footstep.walk", "distanceUnits": 256, "crossings": {}, "expect": { "heard": true, "level": 2, "investigate": false, "meter": 8000 } },
+      { "id": "walk-open-half-tile", "observer": "guard", "source": "footstep.walk", "distanceUnits": 128, "crossings": {}, "expect": { "heard": true, "level": 4, "investigate": false, "meter": 16000 } },
+      { "id": "walk-at-takedown-reach", "observer": "guard", "source": "footstep.walk", "distanceUnits": 320, "crossings": {}, "expect": { "heard": false, "level": 0, "investigate": false, "meter": 0 } },
       { "id": "sneak-open-1-tile", "observer": "guard", "source": "footstep.sneak", "distanceUnits": 256, "crossings": {}, "expect": { "heard": false, "level": 0, "investigate": false, "meter": 0 } },
       { "id": "run-half-tile", "observer": "guard", "source": "footstep.run", "distanceUnits": 128, "crossings": {}, "expect": { "heard": true, "level": 21, "investigate": true, "meter": 333334 } },
       { "id": "run-1-5-tiles-open", "observer": "guard", "source": "footstep.run", "distanceUnits": 384, "crossings": {}, "expect": { "heard": true, "level": 15, "investigate": true, "meter": 333334 } },
@@ -134,7 +143,7 @@
       "id": "lit-centre-close-running",
       "note": "Running straight across a lit room (light 0.90), 2 tiles in front of a calm guard.",
       "observer": "guard", "vigilance": 50, "awareness": "calm", "difficulty": "normal",
-      "player": { "x": 512, "y": 0, "light": 900, "speed": 51, "visibleRays": 3, "lowCover": false, "disguise": "none" },
+      "player": { "x": 512, "y": 0, "light": 900, "speed": 44, "visibleRays": 3, "lowCover": false, "disguise": "none" },
       "expect": { "inSight": true, "fillPerTick": 125000, "ticksToSpotted": 8 }
     },
     {
@@ -142,7 +151,7 @@
       "note": "Slow analog sneak through a DIM area (light 0.30), 2.5 tiles out, halfway to the cone edge, behind a desk.",
       "observer": "guard", "vigilance": 50, "awareness": "calm", "difficulty": "normal",
       "player": { "x": 609, "y": 222, "light": 300, "speed": 12, "visibleRays": 3, "lowCover": true, "disguise": "none" },
-      "expect": { "inSight": true, "fillPerTick": 4394, "ticksToSpotted": 228 }
+      "expect": { "inSight": true, "fillPerTick": 4540, "ticksToSpotted": 221 }
     },
     {
       "id": "peek-round-partition",
@@ -249,12 +258,12 @@
       "id": "cross-guard-view-by-gait",
       "note": "Cross 3 tiles of a calm guard's lit (0.70) view, 3 tiles out at the cone centre, in the open. Slower gaits stay in view longer but must still end lower: crouch and sneak are safer than walk for the same crossing.",
       "observer": "guard", "light": 700, "x": 768, "y": 0, "lengthUnits": 768,
-      "gaits": { "crouch": 10, "sneak": 12, "walk": 31, "run": 51 },
+      "gaits": { "crouch": 10, "sneak": 26, "walk": 31, "run": 44 },
       "expect": {
         "crouch": { "fillPerTick": 10605, "ticks": 77, "meter": 816585, "stage": "alerting" },
-        "sneak": { "fillPerTick": 12477, "ticks": 64, "meter": 798528, "stage": "alerting" },
+        "sneak": { "fillPerTick": 29113, "ticks": 30, "meter": 873390, "stage": "alerting" },
         "walk": { "fillPerTick": 41591, "ticks": 25, "meter": 1000000, "stage": "spotted" },
-        "run": { "fillPerTick": 66545, "ticks": 16, "meter": 1000000, "stage": "spotted" }
+        "run": { "fillPerTick": 66545, "ticks": 18, "meter": 1000000, "stage": "spotted" }
       }
     }
   ],

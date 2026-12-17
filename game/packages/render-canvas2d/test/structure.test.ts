@@ -100,6 +100,10 @@ describe("C04.L2 doors follow live component state", () => {
   it("open = solid.active false draws the open leaf; locked draws the locked icon; both re-read every frame", () => {
     const map = harbour();
     const { b, views, solid, lock } = boot(map);
+    // The level's own starting door states change with level work; pin the ones this test starts from.
+    solid("door-manager-side").active = true;
+    solid("door-server").active = false;
+    lock("door-manager").locked = true;
     const at = (vs: EntityView[], name: string) => {
       const v = vs.find((x) => x.id === b.index.get(name))!;
       return drawn(map, vs).find((d) => d.x === v.x && d.y === v.y && d.id.startsWith("door."))!;

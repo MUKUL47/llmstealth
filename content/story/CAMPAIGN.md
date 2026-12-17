@@ -45,3 +45,11 @@ Each level is one contract. The contract lives in the `contract` block of `level
 - Fees are plain integers; the UI picks the currency format.
 
 Chapter 1 contracts (written): HO-0101 Open Plan, HO-0102 Dead Hours, HO-0103 Records Vault, all for Pellam & Strand. Chapter 2 written: HO-0201 Stairwell, HO-0202 Dress Code, HO-0203 Switchboard, all for Ostrel Freight. Chapters 3 to 5 come in later slices.
+
+## Prologue, cast, ledger and documents
+
+- `campaign.json` `prologue` names the first contract (HO-0100 Carbon Copy, `missions/harbour-4.json`). The validator copies it into `manifest.json`; the shell's `storyCatalog` puts it first, so "New contract" is the prologue.
+- `cast` in a level file maps a map entity name to a character id (`"guard-marrow": "g-marrow"`). The prologue mission keeps its own `cast` list with `entity` and `id`. Chatter and the caught card name people through it.
+- A character's `voice` holds its own lines per state (calm, suspicious, alert, each <= 70 chars). Two in three chatter picks come from `voice`, the rest from the shared pools.
+- `ledger` in a level or mission file: `remitted` (what the Office received for the contract) and `tally` (Tally's pencil line on the receipt; `{remitted}` and `{paid}` are filled in). The prologue keeps the 4,800 received / 3,000 paid gap on purpose.
+- `documents.json`: per level, the paper kind, rows and clue for each readable thing, keyed by the id the game uses (item, prop, optional objective or map entity). The words stay in the level or mission file. The field intel line of HO-0101 unlocks on the first chip picked up.

@@ -1,0 +1,32 @@
+{
+  "id": "g-brannock",
+  "name": "Brannock",
+  "role": "guard",
+  "traits": [
+    "methodical",
+    "slow",
+    "distracted"
+  ],
+  "bio": "Walks the corridor like he is paid per step. Stops at the end to look at nothing.",
+  "levels": [
+    "harbour-4"
+  ],
+  "chatterPools": [
+    "ch1-night-guards"
+  ],
+  "voice": {
+    "calm": [
+      "Forty-one steps. It was forty last night. Who moved the wall?",
+      "Corridor, door, plant, door. Same as yesterday. Good.",
+      "If I walk slower, does the shift get longer or shorter?"
+    ],
+    "suspicious": [
+      "That's not where that was. I'd know. I count it.",
+      "Step forty-two? There is no step forty-two."
+    ],
+    "alert": [
+      "Someone's off the count! Kestle, you see that?",
+      "Out of my corridor. Now."
+    ]
+  }
+}

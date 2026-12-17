@@ -17,8 +17,10 @@ const named = (id: string) => idx((e) => e.id === id);
 
 describe("entity views for the renderer (harbour-4)", () => {
   it("puts doors on their grid line, at the middle of the gap, with the edge run", () => {
-    expect(view(named("door-open-plan-w"))).toMatchObject({ x: 3.5, y: 9, rot: 180, sprite: "door.basic", edge: { axis: "h", x: 3, y: 9, len: 1 }, active: false, locked: false });
-    expect(view(named("door-manager-side"))).toMatchObject({ x: 14, y: 2.5, edge: { axis: "v", x: 14, y: 2, len: 1 }, active: true });
+    // Open or shut is level data the level designers change; the view must follow whatever the map says.
+    const active = (id: string) => (ents[named(id)] as { overrides?: Record<string, unknown> }).overrides?.["solid.active"] !== false;
+    expect(view(named("door-open-plan-w"))).toMatchObject({ x: 3.5, y: 9, rot: 180, sprite: "door.basic", edge: { axis: "h", x: 3, y: 9, len: 1 }, active: active("door-open-plan-w"), locked: false });
+    expect(view(named("door-manager-side"))).toMatchObject({ x: 14, y: 2.5, edge: { axis: "v", x: 14, y: 2, len: 1 }, active: active("door-manager-side") });
     expect(view(named("door-manager"))).toMatchObject({ locked: true, active: true });
   });
 

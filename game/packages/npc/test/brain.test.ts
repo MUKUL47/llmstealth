@@ -18,8 +18,10 @@ const ROUTE: NpcRoute = {
   ],
 };
 
-function guardSim(seed = 1): { sim: Sim; g: EntityId; p: EntityId } {
-  const sim = makeSim(seed);
+// Timing tests pin exact ticks, so routine jitter is off here; the jitter test turns it on.
+const STEADY = { ...GUARD_SPEC, routine: { pauseJitterPermille: 0, startPhaseTicks: 0 } };
+function guardSim(seed = 1, spec = STEADY): { sim: Sim; g: EntityId; p: EntityId } {
+  const sim = makeSim(seed, spec);
   const g = character(sim.world, "guard", 2.5, 2.5, { route: "r" });
   const p = character(sim.world, "player", 17.5, 10.5);
   bind(sim, OPEN_MAP, [ROUTE]);
@@ -66,6 +68,20 @@ describe("guard patrol", () => {
     sim.step(28);
     expect(pos(sim, g).rot).toBe(180);
   });
+  it("seeded routine jitter varies the patrol by seed and repeats per seed", () => {
+    const trace = (seed: number) => {
+      const { sim, g } = guardSim(seed, GUARD_SPEC);
+      const out: string[] = [];
+      for (let i = 0; i < 20; i++) {
+        sim.step(10);
+        const t = pos(sim, g);
+        out.push(`${t.x.toFixed(2)},${t.y.toFixed(2)},${t.rot}`);
+      }
+      return out.join(" ");
+    };
+    expect(trace(1)).toBe(trace(1));
+    expect(new Set([trace(1), trace(2), trace(3)]).size).toBeGreaterThan(1);
+  });
 });
 
 describe("guard reactions", () => {
@@ -100,13 +116,16 @@ describe("guard reactions", () => {
     expect(states(sim.log, g)).toEqual(["chase", "detain"]);
   });
 
-  it("caught after the grace time while the alerted guard keeps the player in sight", () => {
+  it("in sight from afar is no catch: only the touch at the end of the run catches", () => {
     const { sim, g, p } = guardSim();
     sim.emit("spot", { observer: g, target: p, x: 17 * U + 128, y: 10 * U + 128, tick: sim.world.tick });
     sim.step(2);
     const start = sim.world.tick;
-    runUntil(sim, 200, () => sim.log.some((e) => e.type === "caught"));
-    expect(sim.world.tick - start).toBeLessThanOrEqual(31);
+    runUntil(sim, 400, () => sim.log.some((e) => e.type === "caught"));
+    expect(sim.world.tick - start).toBeGreaterThan(31);
+    const gt = pos(sim, g);
+    const pt = pos(sim, p);
+    expect(((gt.x - pt.x) ** 2 + (gt.y - pt.y) ** 2) ** 0.5 * U).toBeLessThanOrEqual(REACH + GUARD_SPEC.runSpeed);
   });
 
   it("a lost player decays chase -> search -> return -> patrol with no catch", () => {
@@ -122,8 +141,8 @@ describe("guard reactions", () => {
 
 describe("catch reach and timing", () => {
   // A guard that cannot move, so the distance to the player stays exactly where the test puts it.
-  function frozen(dx: number, grace = GUARD_SPEC.graceTicks): { sim: Sim; g: EntityId; p: EntityId } {
-    const sim = makeSim(1, { ...GUARD_SPEC, runSpeed: 0, graceTicks: grace });
+  function frozen(dx: number): { sim: Sim; g: EntityId; p: EntityId } {
+    const sim = makeSim(1, { ...GUARD_SPEC, runSpeed: 0 });
     const g = character(sim.world, "guard", 5.5, 5.5);
     const p = character(sim.world, "player", 5.5 + dx / U, 5.5);
     bind(sim, OPEN_MAP);
@@ -145,17 +164,17 @@ describe("catch reach and timing", () => {
     expect(caughtTick(sim)).toBe(chaseTick(sim, g));
   });
 
-  it("a grace catch from afar waits the minimum chase time, even with zero grace", () => {
-    const { sim, g, p } = frozen(3 * U, 0);
+  it("in sight but out of reach is never a catch", () => {
+    const { sim, g, p } = frozen(3 * U);
     sim.emit("spot", { observer: g, target: p, x: 8 * U + 128, y: 5 * U + 128, tick: sim.world.tick });
-    runUntil(sim, GUARD_SPEC.catchMinTicks + 5, () => caughtTick(sim) !== undefined);
-    expect(caughtTick(sim)! - chaseTick(sim, g)).toBe(GUARD_SPEC.catchMinTicks);
+    sim.step(200);
+    expect(caughtTick(sim)).toBeUndefined();
   });
 
   it("touch catches at contact distance plus the margin", () => {
     const { sim, g, p } = frozen(REACH);
     spotAndLose(sim, g, p);
-    runUntil(sim, GUARD_SPEC.catchMinTicks + 3, () => caughtTick(sim) !== undefined);
+    runUntil(sim, 3, () => caughtTick(sim) !== undefined);
   });
 
   it("just past the reach is no touch", () => {

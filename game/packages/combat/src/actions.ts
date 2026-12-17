@@ -4,7 +4,7 @@ import { centreOf, type Action, type ActorAction, type Refusal } from "@llmsteal
 import type { CombatConfig, WeaponSpec } from "./config.js";
 import { canStowIn, dropCarried, emitNoise, putDown } from "./body.js";
 import { actorFacing, bodyFacing, fireBlocked, inCone, isDown, isStowed, nearestCharacter, posOf, radiusOf, victimOf } from "./geometry.js";
-import { Body, COMBAT_EVENTS as EV, Carrying, type BodyEvent, type ShotEvent, type TakedownEvent, type TakedownKindId } from "./state.js";
+import { Body, COMBAT_EVENTS as EV, Carrying, Grabbed, type BodyEvent, type ShotEvent, type TakedownEvent, type TakedownKindId } from "./state.js";
 
 export const COMBAT_ACTIONS = { subdue: "subdue", kill: "kill", shoot: "shoot", drag: "drag", drop: "drop" } as const;
 
@@ -48,6 +48,27 @@ function inReach(world: World, actor: EntityId, target: EntityId, reach: number)
   return dx * dx + dy * dy <= reach * reach;
 }
 
+// Read by id so combat never imports senses: an observer other than the target with the attacker in sight right now.
+export function seenByOther(world: World, actor: EntityId, target: EntityId): boolean {
+  const dt = world.componentType("detection");
+  if (!dt) return false;
+  for (const e of world.query(dt)) {
+    if (e === target || e === actor) continue;
+    const d = world.get(e, dt) as { inSight?: unknown; target?: unknown };
+    if (d.inSight === true && d.target === actor) return true;
+  }
+  return false;
+}
+
+function holdTarget(world: World, target: EntityId): void {
+  const g = world.get(target, Grabbed);
+  const t = world.get(target, Transform);
+  const m = world.get(target, Mover);
+  if (!g) return;
+  if (t) t.rot = g.rot;
+  if (m) m.heading = g.heading;
+}
+
 function takedownTarget(world: World, actor: EntityId, args: TargetArgs, c: CombatConfig): EntityId | Refusal {
   const td = c.takedown;
   const ok = (e: EntityId) => alive(world, e);
@@ -72,20 +93,29 @@ export function takedownAction(kind: TakedownKindId, c: CombatConfig): Action<Ta
       return typeof t === "number" ? true : t;
     },
     start(ctx, actor, args, slot) {
-      slot.target = takedownTarget(ctx.world, actor, args, c) as number;
+      const w = ctx.world;
+      slot.target = takedownTarget(w, actor, args, c) as number;
       slot.verb = kind;
-      stopMover(ctx.world, actor);
+      stopMover(w, actor);
+      if (c.takedown.grab && !w.has(slot.target, Grabbed)) {
+        w.add(slot.target, Grabbed, { by: actor, rot: w.get(slot.target, Transform)?.rot ?? 0, heading: w.get(slot.target, Mover)?.heading ?? 0 });
+      }
     },
-    // Facing is not rechecked for the attacker, but the target turning round (it noticed) or getting away breaks it.
+    // Facing is not rechecked for the attacker. Without the grab, the target turning round (it noticed) breaks it; with
+    // it, only a third party seeing the attacker does. Getting out of reach always does.
     tick(ctx, actor, slot) {
       const w = ctx.world;
       const t = slot.target;
-      if (!alive(w, t) || !inReach(w, actor, t, c.takedown.reach) || !behindOf(w, actor, t, c.takedown.behindCos)) return "failed";
+      if (c.takedown.grab) holdTarget(w, t);
+      if (!alive(w, t) || !inReach(w, actor, t, c.takedown.reach)) return "failed";
+      if (c.takedown.grab ? seenByOther(w, actor, t) : !behindOf(w, actor, t, c.takedown.behindCos)) return "failed";
       stopMover(w, actor);
-      if (c.takedown.freezeTarget) stopMover(w, t);
+      if (c.takedown.freezeTarget || c.takedown.grab) stopMover(w, t);
       return "running";
     },
     end(ctx, actor, slot, why) {
+      // Unconditional: an add made at start this same phase is still pending and the ops apply in order.
+      if (c.takedown.grab) ctx.world.remove(slot.target, Grabbed);
       if (why !== "done") return;
       ctx.bus.emit<TakedownEvent>(EV.takedown, { actor, target: slot.target, kind, ...victimOf(ctx.world, slot.target), tick: ctx.tick });
       putDown(ctx, actor, slot.target, kind, kind === "kill", 0, c.drag.dropNoise);

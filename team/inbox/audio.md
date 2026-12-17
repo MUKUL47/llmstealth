@@ -1,6 +1,7 @@
 # Inbox: audio
 
 ## Open
+- [2026-12-17] owner heard footsteps twice: the stairwell echo (echoSend 0.45 + concrete 0.25, delay 0.21 s, feedback 0.52) repeated each step. Lowered to stairwell 0.12, concrete 0.05 (orchestrator). Add a public reset() to createAudio (the mock reaches into private fields on restart); consider capping the echo send for footsteps. DONE 2026-12-17.
 - [2026-12-17] NEXT (after demo wiring): tune the 34 first-pass sounds with the owner in a demo; zone-edge ambience fade; ambience loops tied to harbour-4 positions.
 - [2026-12-16] from senses: footsteps on bus as noise source footstep.<gait> (stride 192 units); heard.level = loudness as that observer heard it.
 - [2026-12-16] orchestrator: home is content/audio/ for recipes and plans (content lives under content/); packs/audio keeps the synth engine. Next slice: chapter 2 sounds (approved).
@@ -8,3 +9,4 @@
 - [2026-12-16] from story: chapter 2 needs badge beep (accept/deny), desk phone ring + check-in tone, drone hum (lower than wind) with dock power-down, a slightly-off lift ding, a cleaner hum.
 
 ## Done
+- [2026-12-17] round 1 polish: F16 murmur barks + captions, F17 guard footsteps (movement-driven now, sim event shape specified), public reset(), footstep echo cap 0.08, one caught cue (mission_failed after caught silent), heartbeat when hidden, near_miss relief cue, stand-down sigh, tension only from stages on the player, onCue hook for rings.

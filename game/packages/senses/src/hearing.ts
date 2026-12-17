@@ -1,6 +1,6 @@
 import { UNITS_PER_TILE as U, isqrt, tileToUnits, truncDiv, type ComponentType, type EntityId, type EventBus, type GameEvent, type Plugin, type World } from "@llmstealth/core";
 import { Health, Role, Solid, Transform, occupancyOf, solidEdges, type Occupancy } from "@llmstealth/gameplay-base";
-import type { DampingKind, DetectionConfig, HearingConfig, ObserverKind } from "./config.js";
+import type { DampingKind, DetectionConfig, HearingConfig, HearingSurfaces, ObserverKind } from "./config.js";
 import { walkCost } from "./ray.js";
 import { Detection, Observer } from "./vision.js";
 
@@ -23,6 +23,8 @@ export interface NoiseEvent {
   actor?: EntityId;
   // Defaults to the actor's floor, else 0.
   floor?: number;
+  // "player": only the player's ears (audio) hear it; observers ignore it, so guards never hear each other's steps.
+  audience?: "player";
   tick?: number;
 }
 
@@ -129,6 +131,20 @@ function gaitOf(world: World, e: EntityId, speed: number, cfg: DetectionConfig):
   return speed <= s.sneakSpeed ? "sneak" : speed <= s.walkSpeed ? "walk" : "run";
 }
 
+// The floor under a point in units: a surface id ("carpet") or a zone kind ("office"); undefined when outside every zone. Maps
+// live outside this package, so the host binds the lookup per world, as it does for zones.
+export type SurfaceLookup = (floor: number, x: number, y: number) => string | undefined;
+const surfaceLookups = new WeakMap<World, SurfaceLookup>();
+export function bindSurfaces(world: World, lookup: SurfaceLookup): void {
+  surfaceLookups.set(world, lookup);
+}
+
+export function surfaceFactor(s: HearingSurfaces | undefined, id: string | undefined): number {
+  if (!s) return 1000;
+  const surface = id === undefined ? s.default : s.factor[id] !== undefined ? id : (s.byKind[id] ?? s.default);
+  return s.factor[surface] ?? 1000;
+}
+
 const roleOf = (world: World, e: EntityId) => (world.componentType(Role.id) && world.isAlive(e) ? world.get(e, Role)?.kind : undefined);
 
 function stepFootsteps(world: World, cfg: DetectionConfig, emit: (p: NoiseEvent) => void, tick: number): void {
@@ -151,7 +167,9 @@ function stepFootsteps(world: World, cfg: DetectionConfig, emit: (p: NoiseEvent)
     const source = `footstep.${gaitOf(world, e, speed, cfg)}`;
     const s = h.sources[source];
     if (!s || s.radius <= 0 || s.level <= 0) continue;
-    emit({ x, y, level: s.level, radius: s.radius, source, actor: e, floor: t.floor, tick });
+    const radius = truncDiv(s.radius * surfaceFactor(h.surfaces, surfaceLookups.get(world)?.(t.floor, x, y)), 1000);
+    if (radius <= 0) continue;
+    emit({ x, y, level: s.level, radius, source, actor: e, floor: t.floor, tick });
   }
 }
 
@@ -183,6 +201,7 @@ interface Resolved {
 function resolve(world: World, h: HearingConfig, ev: GameEvent): Resolved | undefined {
   if (ev.type === HEARING_EVENTS.noise) {
     const p = ev.payload as NoiseEvent;
+    if (p.audience === "player") return undefined;
     const s = h.sources[p.source];
     const radius = p.radius ?? s?.radius;
     const level = p.level ?? s?.level;

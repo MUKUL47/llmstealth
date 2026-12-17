@@ -5,10 +5,14 @@ import { loadSave, recordRun, writeSave, type Checkpoint, type KeyValueStore, ty
 import { creditsScreen, DEFAULT_CREDITS } from "./screens/credits.js";
 import { levelsScreen } from "./screens/levels.js";
 import { pauseScreen } from "./screens/pause.js";
+import { briefingScreen, caughtScreen, debriefScreen, documentScreen, type DebriefPayload } from "./screens/story.js";
+import { mapStill } from "./mapstill.js";
+import { debriefView, type DocumentView } from "./story.js";
+import { nextLevel } from "./catalog.js";
 import { settingsScreen } from "./screens/settings.js";
 import { titleScreen } from "./screens/title.js";
 import { CSS } from "./styles.js";
-import type { Ctx, ScreenId, ShellEvents, ShellHandle, ShellOptions } from "./types.js";
+import type { Ctx, OverlayId, ScreenId, ShellEvents, ShellHandle, ShellOptions } from "./types.js";
 import { button } from "./widgets.js";
 
 const STYLE_ID = "gl-shell-style";
@@ -28,6 +32,19 @@ function defaultStore(): KeyValueStore {
   } catch {
     return memoryStore();
   }
+}
+
+const OVERLAYS: ReadonlySet<ScreenId> = new Set<OverlayId>(["pause", "briefing", "document", "debrief", "caught"]);
+// Screens any key dismisses; they hold no choices.
+const ANY_KEY: ReadonlySet<ScreenId> = new Set<ScreenId>(["briefing", "document"]);
+const MODIFIERS = new Set(["Shift", "Control", "Alt", "Meta", "CapsLock", "Tab"]);
+// Keeps a key still held from the previous screen (or a fast double press) from skipping the briefing unread.
+const ANY_KEY_GRACE_MS = 350;
+
+function mapBackdrop(map: unknown, reducedMotion: boolean): HTMLElement {
+  const plan = h("div", { class: "plan" });
+  plan.innerHTML = mapStill(map, { sweep: reducedMotion ? "still" : true, labels: false, key: "bd" });
+  return h("div", { class: "backdrop map", "aria-hidden": "true" }, plan);
 }
 
 function backdrop(): HTMLElement {
@@ -61,6 +78,10 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): ShellHandle {
   let catalog: Catalog = opts.catalog;
   let screen: ScreenId | null = null;
   let pauseLevel: string | null = null;
+  let payload: unknown = null;
+  let armed = false;
+  let armTimer: ReturnType<typeof setTimeout> | undefined;
+  let docDone: (() => void) | null = null;
   // Each entry remembers the focused item, so Back lands where the player left.
   const stack: { screen: ScreenId; key: string | undefined }[] = [];
   // Loosely typed inside; the public on() keeps each event's payload type.
@@ -70,17 +91,22 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): ShellHandle {
   const root = h("div", { class: "gl-shell", "data-input": "kbd", hidden: true });
   const zoom = h("div", { class: "zoom" });
   const layer = h("div", { class: "layer" });
-  zoom.append(backdrop(), layer);
+  zoom.append(opts.backdropMap ? mapBackdrop(opts.backdropMap, loaded.save.settings.access.reducedMotion) : backdrop(), layer);
   root.append(zoom);
-  host.append(root);
+  // Toasts outlive the overlay that raised them ("Intel added" shows after the document closes), so they get their own root.
+  const float = h("div", { class: "gl-shell gl-float", "aria-live": "polite" });
+  host.append(root, float);
 
   const emit = <K extends keyof ShellEvents>(ev: K, e: ShellEvents[K]) => {
+    // A key and the click it triggers can both land on Begin; the level must start once.
+    if (ev === "begin" && screen !== "briefing") return;
     for (const fn of listeners.get(ev) ?? []) fn(e);
-    if (ev === "play" || ev === "continue" || ev === "resume" || ev === "restart") hide();
+    if (ev === "play" || ev === "continue" || ev === "resume" || ev === "restart" || ev === "begin" || ev === "rewind") hide();
     else if (ev === "quit") {
       pauseLevel = null;
       stack.length = 0;
-      go("title");
+      screen = null;
+      go((e as ShellEvents["quit"]).to ?? "title");
     }
   };
 
@@ -88,6 +114,7 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): ShellHandle {
 
   const applySettings = (s: Settings) => {
     root.style.setProperty("--txt", String(s.access.textScale));
+    float.style.setProperty("--txt", String(s.access.textScale));
     (zoom.style as CSSStyleDeclaration & { zoom: string }).zoom = String(s.display.uiScale);
     root.toggleAttribute("data-reduced-motion", s.access.reducedMotion);
     // The page-level flags are for the HUD and renderer, which live outside the shell.
@@ -114,10 +141,11 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): ShellHandle {
   };
   document.addEventListener("fullscreenchange", onFsChange);
 
-  const toast = (text: string, kind: "ok" | "warn" | "info" = "info") => {
-    root.querySelector(".toast")?.remove();
-    const t = h("div", { class: `toast ${kind}`, role: kind === "warn" ? "alert" : "status" }, icon(kind === "warn" ? "alert" : kind === "ok" ? "check" : "info"), h("span", {}, text));
-    root.append(t);
+  const toast = (text: string, kind: "ok" | "warn" | "info" = "info", title?: string) => {
+    float.querySelector(".toast")?.remove();
+    const body = title ? h("span", { class: "toast-body" }, h("small", {}, title), h("span", {}, text)) : h("span", {}, text);
+    const t = h("div", { class: `toast ${kind}`, role: kind === "warn" ? "alert" : "status" }, icon(kind === "warn" ? "alert" : kind === "ok" ? "check" : title ? "card" : "info"), body);
+    float.append(t);
     setTimeout(() => t.remove(), 5000);
   };
 
@@ -165,6 +193,9 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): ShellHandle {
     get pauseLevel() {
       return pauseLevel;
     },
+    get payload() {
+      return payload;
+    },
     go: (s) => go(s),
     back: () => back(),
     emit,
@@ -194,6 +225,10 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): ShellHandle {
     settings: settingsScreen,
     credits: creditsScreen,
     pause: pauseScreen,
+    briefing: briefingScreen,
+    document: documentScreen,
+    debrief: debriefScreen,
+    caught: caughtScreen,
   };
 
   function render() {
@@ -201,7 +236,7 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): ShellHandle {
     modal?.close(false);
     const el = SCREENS[screen](ctx());
     layer.replaceChildren(el);
-    root.classList.toggle("in-game", pauseLevel !== null);
+    root.classList.toggle("in-game", pauseLevel !== null || OVERLAYS.has(screen));
     root.dataset.screen = screen;
     nav.focusFirst(el);
   }
@@ -213,13 +248,35 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): ShellHandle {
       root.hidden = false;
       nav.start();
     }
+    armed = false;
+    clearTimeout(armTimer);
+    armTimer = setTimeout(() => (armed = true), ANY_KEY_GRACE_MS);
     render();
     emit("open", { screen: s });
+  }
+
+  function closeDocument() {
+    if (screen !== "document") return;
+    const d = payload as DocumentView;
+    const done = docDone;
+    docDone = null;
+    hide();
+    if (d.intel) toast(d.intel.text, "info", `Intel added · ${d.intel.ref}`);
+    emit("documentClosed", { id: d.id });
+    done?.();
   }
 
   function back() {
     if (modal) return modal.close(false);
     if (screen === "pause") return emit("resume", {});
+    if (screen === "briefing") return emit("begin", { levelId: (payload as { levelId: string }).levelId });
+    if (screen === "document") return closeDocument();
+    if (screen === "caught") {
+      const c = payload as { levelId: string; canRewind: boolean };
+      if (c.canRewind) emit("rewind", { levelId: c.levelId });
+      return;
+    }
+    if (screen === "debrief") return;
     const prev = stack.pop();
     if (prev) {
       screen = prev.screen;
@@ -228,7 +285,14 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): ShellHandle {
     }
   }
 
+  function settleDoc() {
+    const d = docDone;
+    docDone = null;
+    d?.();
+  }
+
   function hide() {
+    settleDoc();
     if (root.hidden) return;
     modal?.close(false);
     root.hidden = true;
@@ -245,8 +309,32 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): ShellHandle {
     // Start mirrors the pause key: it closes pause, and does nothing elsewhere.
     menu: () => {
       if (screen === "pause" && !modal) emit("resume", {});
+      else if (screen && ANY_KEY.has(screen)) back();
     },
   });
+
+  // After Nav's own listener, so arrows and Escape are already handled; this catches every other key.
+  const onAnyKey = (e: KeyboardEvent) => {
+    if (root.hidden || !screen || modal || e.repeat || MODIFIERS.has(e.key)) return;
+    if (screen === "caught" && (e.key === "l" || e.key === "L")) {
+      e.preventDefault();
+      return emit("quit", { levelId: (payload as { levelId: string }).levelId, to: "levels" });
+    }
+    if (!ANY_KEY.has(screen) || !armed) return;
+    e.preventDefault();
+    e.stopPropagation();
+    back();
+  };
+  addEventListener("keydown", onAnyKey, true);
+
+  const openOverlay = (s: OverlayId, data: unknown) => {
+    modal?.close(false);
+    if (s !== "document") settleDoc();
+    payload = data;
+    stack.length = 0;
+    screen = null;
+    go(s);
+  };
 
   applySettings(save.settings);
   if (opts.start !== null) go(opts.start ?? "title");
@@ -255,6 +343,7 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): ShellHandle {
 
   return {
     show: (s) => {
+      settleDoc();
       pauseLevel = null;
       stack.length = 0;
       screen = null;
@@ -266,6 +355,35 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): ShellHandle {
       screen = null;
       go("pause");
     },
+    brief: (b) => {
+      pauseLevel = b.levelId;
+      openOverlay("briefing", b);
+    },
+    readDocument: (doc) => {
+      // A second pickup while one is open replaces it; the first caller still gets its promise settled.
+      settleDoc();
+      return new Promise<void>((resolve) => {
+        docDone = resolve;
+        openOverlay("document", doc);
+      });
+    },
+    debrief: (run) => {
+      const view = debriefView(run);
+      if (run.record !== false) {
+        save = recordRun(save, { levelId: run.levelId, stars: view.earned, timeS: view.timeS });
+        persist();
+      }
+      const nx = nextLevel(catalog, save);
+      const next = nx && nx.id !== run.levelId && !save.progress[nx.id]?.cleared ? nx : null;
+      pauseLevel = run.levelId;
+      openOverlay("debrief", { view, next } satisfies DebriefPayload);
+      return view;
+    },
+    caught: (c) => {
+      pauseLevel = c.levelId;
+      openOverlay("caught", c);
+    },
+    toast: (text, kind, title) => toast(text, kind, title),
     hide,
     get isOpen() {
       return !root.hidden;
@@ -300,6 +418,8 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): ShellHandle {
     },
     destroy: () => {
       nav.destroy();
+      removeEventListener("keydown", onAnyKey, true);
+      float.remove();
       document.removeEventListener("fullscreenchange", onFsChange);
       root.remove();
     },

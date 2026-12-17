@@ -2,12 +2,16 @@
   "version": 1,
   "id": "harbour-4",
   "note": "Sound data for the prologue on harbour-4. Layer format is the one in packs/audio/SOUNDS.md (osc/noise layers, env, filter, ranges as [min,max]); extensions are listed in content/audio/SOUND.md. Everything is synthesized in Web Audio; no samples.",
-
   "buses": {
     "note": "Gains in dB under master. Stingers sit on their own bus so the mix rules can cap them.",
-    "master": 0, "ambience": -14, "music": -16, "foley": -6, "sfx": -6, "stinger": -10, "ui": -10
+    "master": 0,
+    "ambience": -14,
+    "music": -16,
+    "foley": -6,
+    "sfx": -6,
+    "stinger": -10,
+    "ui": -10
   },
-
   "rules": {
     "seedNote": "rng per play = mulberry32(recipe.seed * 7919 + playIndex). Presentation only, never in the sim hash.",
     "stingers": {
@@ -16,618 +20,5087 @@
       "mergeSec": 5,
       "noRepeatSameStageSec": 6,
       "maxLenSec": 0.7,
-      "bandHz": [500, 2600],
+      "bandHz": [
+        500,
+        2600
+      ],
       "duckMusicDb": -5,
       "duckAmbienceDb": 0,
       "duckFoleyDb": 0
     },
-    "voices": { "note": "Global cap on one-shot voices and the default per-sound cap; a full mix steals the lowest-priority voice (category priority: foley 3, sfx 5, bark 6, ui 7, stinger 8).", "max": 24, "defaultMaxPerSound": 4 },
+    "voices": {
+      "note": "Global cap on one-shot voices and the default per-sound cap; a full mix steals the lowest-priority voice (category priority: foley 3, sfx 5, bark 6, ui 7, stinger 8).",
+      "max": 24,
+      "defaultMaxPerSound": 4
+    },
     "duck": [
-      { "on": "spot", "bus": "ambience", "db": -4, "sec": 1.5 },
-      { "on": "caught", "bus": "ambience", "db": -10, "sec": 3 },
-      { "on": "item_picked", "when": { "item": "stub-book" }, "bus": "music", "db": -8, "sec": 2.5 },
-      { "on": "caught", "bus": "music", "db": -6, "sec": 2 },
-      { "on": "alarm_level", "when": { "level": ["alert", "lockdown"] }, "bus": "ambience", "db": -6, "sec": 2.5 },
-      { "on": "lockdown_started", "bus": "music", "db": -6, "sec": 1.2 },
-      { "on": "mission_failed", "bus": "ambience", "db": -12, "sec": 4 },
-      { "on": "mission_won", "bus": "ambience", "db": -8, "sec": 4 }
+      {
+        "on": "spot",
+        "bus": "ambience",
+        "db": -4,
+        "sec": 1.5
+      },
+      {
+        "on": "caught",
+        "bus": "ambience",
+        "db": -10,
+        "sec": 3
+      },
+      {
+        "on": "item_picked",
+        "when": {
+          "item": "stub-book"
+        },
+        "bus": "music",
+        "db": -8,
+        "sec": 2.5
+      },
+      {
+        "on": "caught",
+        "bus": "music",
+        "db": -6,
+        "sec": 2
+      },
+      {
+        "on": "alarm_level",
+        "when": {
+          "level": [
+            "alert",
+            "lockdown"
+          ]
+        },
+        "bus": "ambience",
+        "db": -6,
+        "sec": 2.5
+      },
+      {
+        "on": "lockdown_started",
+        "bus": "music",
+        "db": -6,
+        "sec": 1.2
+      },
+      {
+        "on": "mission_failed",
+        "bus": "ambience",
+        "db": -12,
+        "sec": 4
+      },
+      {
+        "on": "mission_won",
+        "bus": "ambience",
+        "db": -8,
+        "sec": 4
+      }
     ],
-    "hidden": { "note": "While the player is inside a hiding spot (hid .. unhid).", "lowpassHz": 900, "buses": ["ambience", "music", "sfx", "foley"], "gainDb": -3, "glideSec": 0.25 },
+    "hidden": {
+      "note": "While the player is inside a hiding spot (hid .. unhid).",
+      "lowpassHz": 900,
+      "buses": [
+        "ambience",
+        "music",
+        "sfx",
+        "foley"
+      ],
+      "gainDb": -3,
+      "glideSec": 0.25
+    },
     "spatial": {
       "unitsPerTile": 256,
-      "refTiles": 1.5, "maxTiles": 14, "rolloff": "inverse",
+      "refTiles": 1.5,
+      "maxTiles": 14,
+      "rolloff": "inverse",
       "panWidthTiles": 8,
-      "occlusion": { "note": "Source in another zone and no open door between: lowpass and quieter.", "lowpassHz": 800, "gainDb": -8 }
+      "occlusion": {
+        "note": "Source in another zone and no open door between: lowpass and quieter.",
+        "lowpassHz": 800,
+        "gainDb": -8
+      }
     }
   },
-
   "tension": {
     "note": "Music tension 0..1 from the highest detection stage of all observers; floors hold for holdSec after the stage drops.",
-    "byStage": { "unaware": 0, "curious": 0.2, "suspicious": 0.42, "alerting": 0.66, "spotted": 0.9 },
-    "holdSec": { "curious": 3, "suspicious": 6, "alerting": 8, "spotted": 12 },
-    "caught": 1,
-    "alarm": { "calm": 0, "alert": 0.66, "lockdown": 0.9 }
-  },
-
-  "footsteps": {
-    "note": "No footstep event in the sim. The listener emits one per stride from the player's (and audible guards') distance travelled and actions mode. Surface = art tokens floors.byRoom[zone.kind].",
-    "strideUnits": { "sneak": 141, "walk": 179, "run": 243 },
-    "gaits": { "sneak": "foot.sneak", "walk": "foot.walk", "run": "foot.run" },
-    "surfaceGain": { "sneak": 0.5, "walk": 0.8, "run": 1 },
-    "fallbackSurface": "tile",
-    "surfaceByKind": { "office": "carpet", "corridor": "tile", "server": "raised", "lounge": "tile", "storage": "concrete", "stairwell": "concrete" },
-    "surfaces": {
-      "carpet": { "gain": 0.55, "pitchSemis": -1, "filter": { "type": "lowpass", "freq": 900 }, "layers": [
-        { "type": "noise", "noise": "pink", "gain": [0.06, 0.1], "env": { "a": 0.01, "d": [0.06, 0.09], "r": 0.02 }, "filter": { "type": "bandpass", "freq": [500, 700], "q": 0.8 } }
-      ] },
-      "tile": { "gain": 0.9, "pitchSemis": 0, "layers": [
-        { "type": "noise", "noise": "white", "gain": [0.08, 0.14], "delay": [0, 0.01], "env": { "a": 0.001, "d": [0.012, 0.02], "r": 0.005 }, "filter": { "type": "highpass", "freq": [3200, 4200] } }
-      ] },
-      "raised": { "gain": 0.85, "pitchSemis": 0, "layers": [
-        { "type": "osc", "wave": "sine", "freq": [210, 250], "freqEnd": 170, "gain": [0.18, 0.26], "env": { "a": 0.002, "d": [0.1, 0.14], "r": 0.03 } },
-        { "type": "noise", "noise": "pink", "gain": [0.08, 0.12], "env": { "a": 0.002, "d": 0.09, "r": 0.02 }, "filter": { "type": "bandpass", "freq": [300, 360], "q": 4 } }
-      ] },
-      "concrete": { "gain": 1, "pitchSemis": 1, "echoSend": 0.25, "layers": [
-        { "type": "noise", "noise": "white", "gain": [0.06, 0.1], "env": { "a": 0.001, "d": [0.025, 0.04], "r": 0.01 }, "filter": { "type": "bandpass", "freq": [1600, 2100], "q": 1.5 } }
-      ] }
+    "byStage": {
+      "unaware": 0,
+      "curious": 0.2,
+      "suspicious": 0.42,
+      "alerting": 0.66,
+      "spotted": 0.9
     },
-    "guards": { "note": "Guard boots: same composer, heavier and lower, spatial; only within maxTiles.", "pitchSemis": -3, "gain": 1.15, "gait": "walk", "maxTiles": 9 }
+    "holdSec": {
+      "curious": 3,
+      "suspicious": 6,
+      "alerting": 8,
+      "spotted": 12
+    },
+    "caught": 1,
+    "alarm": {
+      "calm": 0,
+      "alert": 0.66,
+      "lockdown": 0.9
+    }
   },
-
+  "footsteps": {
+    "note": "Player steps come from the sim's noise footstep.<gait>. Guard steps come from the sim's noise footstep.<gait> with actor = the NPC when tech emits it; until then the director makes one per stride from NPC movement (positionOf per tick, or the npcMoved hook). Surface = art tokens floors.byRoom[zone.kind]. A step's total echo send is capped at 0.08.",
+    "strideUnits": {
+      "sneak": 141,
+      "walk": 179,
+      "run": 243
+    },
+    "gaits": {
+      "sneak": "foot.sneak",
+      "walk": "foot.walk",
+      "run": "foot.run"
+    },
+    "surfaceGain": {
+      "sneak": 0.5,
+      "walk": 0.8,
+      "run": 1
+    },
+    "fallbackSurface": "tile",
+    "surfaceByKind": {
+      "office": "carpet",
+      "corridor": "tile",
+      "server": "raised",
+      "lounge": "tile",
+      "storage": "concrete",
+      "stairwell": "concrete"
+    },
+    "surfaces": {
+      "carpet": {
+        "gain": 0.55,
+        "pitchSemis": -1,
+        "filter": {
+          "type": "lowpass",
+          "freq": 900
+        },
+        "layers": [
+          {
+            "type": "noise",
+            "noise": "pink",
+            "gain": [
+              0.06,
+              0.1
+            ],
+            "env": {
+              "a": 0.01,
+              "d": [
+                0.06,
+                0.09
+              ],
+              "r": 0.02
+            },
+            "filter": {
+              "type": "bandpass",
+              "freq": [
+                500,
+                700
+              ],
+              "q": 0.8
+            }
+          }
+        ]
+      },
+      "tile": {
+        "gain": 0.9,
+        "pitchSemis": 0,
+        "layers": [
+          {
+            "type": "noise",
+            "noise": "white",
+            "gain": [
+              0.08,
+              0.14
+            ],
+            "delay": [
+              0,
+              0.01
+            ],
+            "env": {
+              "a": 0.001,
+              "d": [
+                0.012,
+                0.02
+              ],
+              "r": 0.005
+            },
+            "filter": {
+              "type": "highpass",
+              "freq": [
+                3200,
+                4200
+              ]
+            }
+          }
+        ]
+      },
+      "raised": {
+        "gain": 0.85,
+        "pitchSemis": 0,
+        "layers": [
+          {
+            "type": "osc",
+            "wave": "sine",
+            "freq": [
+              210,
+              250
+            ],
+            "freqEnd": 170,
+            "gain": [
+              0.18,
+              0.26
+            ],
+            "env": {
+              "a": 0.002,
+              "d": [
+                0.1,
+                0.14
+              ],
+              "r": 0.03
+            }
+          },
+          {
+            "type": "noise",
+            "noise": "pink",
+            "gain": [
+              0.08,
+              0.12
+            ],
+            "env": {
+              "a": 0.002,
+              "d": 0.09,
+              "r": 0.02
+            },
+            "filter": {
+              "type": "bandpass",
+              "freq": [
+                300,
+                360
+              ],
+              "q": 4
+            }
+          }
+        ]
+      },
+      "concrete": {
+        "gain": 1,
+        "pitchSemis": 1,
+        "echoSend": 0.05,
+        "layers": [
+          {
+            "type": "noise",
+            "noise": "white",
+            "gain": [
+              0.06,
+              0.1
+            ],
+            "env": {
+              "a": 0.001,
+              "d": [
+                0.025,
+                0.04
+              ],
+              "r": 0.01
+            },
+            "filter": {
+              "type": "bandpass",
+              "freq": [
+                1600,
+                2100
+              ],
+              "q": 1.5
+            }
+          }
+        ]
+      }
+    },
+    "guards": {
+      "note": "Guard boots: same composer, heavier and lower, spatial; only within maxTiles (hearing reach). Gait from speed in units per second (walk 400, run 800 at 20 Hz).",
+      "pitchSemis": -3,
+      "gain": 1.15,
+      "maxTiles": 9,
+      "gaitSpeeds": {
+        "walk": 250,
+        "run": 600
+      },
+      "minSpeed": 60,
+      "maxVoicesPerGuard": 2,
+      "priority": 2,
+      "heartbeatTiles": 2
+    }
+  },
   "rooms": {
     "note": "Echo send per zone kind for every positional sound in it (the fire stair is the cold, echoing one).",
-    "office": { "echoSend": 0 }, "corridor": { "echoSend": 0.05 }, "server": { "echoSend": 0.02 },
-    "lounge": { "echoSend": 0.03 }, "storage": { "echoSend": 0.08 }, "stairwell": { "echoSend": 0.45 },
-    "echo": { "delay": 0.21, "feedback": 0.52, "lowpassHz": 1900, "highpassHz": 220 }
+    "office": {
+      "echoSend": 0
+    },
+    "corridor": {
+      "echoSend": 0.05
+    },
+    "server": {
+      "echoSend": 0.02
+    },
+    "lounge": {
+      "echoSend": 0.03
+    },
+    "storage": {
+      "echoSend": 0.08
+    },
+    "stairwell": {
+      "echoSend": 0.12
+    },
+    "echo": {
+      "delay": 0.21,
+      "feedback": 0.52,
+      "lowpassHz": 1900,
+      "highpassHz": 220
+    }
   },
-
   "events": {
     "noise": [
-      { "when": { "source": ["footstep.sneak", "footstep.crouch"] }, "play": "foot.sneak", "footstep": true },
-      { "when": { "source": "footstep.walk" }, "play": "foot.walk", "footstep": true },
-      { "when": { "source": "footstep.run" }, "play": "foot.run", "footstep": true }
+      {
+        "when": {
+          "source": [
+            "footstep.sneak",
+            "footstep.crouch"
+          ]
+        },
+        "play": "foot.sneak",
+        "footstep": true
+      },
+      {
+        "when": {
+          "source": "footstep.walk"
+        },
+        "play": "foot.walk",
+        "footstep": true
+      },
+      {
+        "when": {
+          "source": "footstep.run"
+        },
+        "play": "foot.run",
+        "footstep": true
+      }
     ],
-    "door_opened": [{ "play": "door.open", "at": "door" }],
-    "door_closed": [{ "play": "door.close", "at": "door" }],
-    "door_locked": [{ "play": "door.locked", "at": "door" }],
-    "portal_locked": [{ "play": "door.locked", "at": "portal" }],
-    "door_unlocked": [{ "play": "door.unlocked", "at": "door" }],
-    "door_refused": [{ "play": "door.refused", "at": "door" }],
+    "door_opened": [
+      {
+        "play": "door.open",
+        "at": "door"
+      }
+    ],
+    "door_closed": [
+      {
+        "play": "door.close",
+        "at": "door"
+      }
+    ],
+    "door_locked": [
+      {
+        "play": "door.locked",
+        "at": "door"
+      }
+    ],
+    "portal_locked": [
+      {
+        "play": "door.locked",
+        "at": "portal"
+      }
+    ],
+    "door_unlocked": [
+      {
+        "play": "door.unlocked",
+        "at": "door"
+      }
+    ],
+    "door_refused": [
+      {
+        "play": "door.refused",
+        "at": "door"
+      }
+    ],
     "item_picked": [
-      { "when": { "item": "stub-book" }, "play": "item.pickup.book", "at": "none" },
-      { "when": { "kind": "key" }, "play": "item.pickup.keycard", "at": "none" },
-      { "play": "item.pickup", "at": "none" }
+      {
+        "when": {
+          "item": "stub-book"
+        },
+        "play": "item.pickup.book",
+        "at": "none"
+      },
+      {
+        "when": {
+          "kind": "key"
+        },
+        "play": "item.pickup.keycard",
+        "at": "none"
+      },
+      {
+        "play": "item.pickup",
+        "at": "none"
+      }
     ],
-    "item_pocketed": [{ "play": "item.pickup", "at": "npc", "volume": 0.6 }],
+    "item_pocketed": [
+      {
+        "play": "item.pickup",
+        "at": "npc",
+        "volume": 0.6
+      }
+    ],
     "lights_switched": [
-      { "when": { "on": true }, "play": "lights.on", "at": "switch" },
-      { "when": { "on": false }, "play": "lights.off", "at": "switch" }
+      {
+        "when": {
+          "on": true
+        },
+        "play": "lights.on",
+        "at": "switch"
+      },
+      {
+        "when": {
+          "on": false
+        },
+        "play": "lights.off",
+        "at": "switch"
+      }
     ],
-    "power_cut": [{ "play": "power.cut", "at": "box" }],
-    "power_restored": [{ "play": "power.restore", "at": "box" }],
-    "no_power": [{ "play": "switch.dead", "at": "target" }],
-    "device_refused": [{ "play": "switch.dead", "at": "device" }],
-    "device_armed": [{ "play": "device.arm", "at": "device" }],
+    "power_cut": [
+      {
+        "play": "power.cut",
+        "at": "box"
+      }
+    ],
+    "power_restored": [
+      {
+        "play": "power.restore",
+        "at": "box"
+      }
+    ],
+    "no_power": [
+      {
+        "play": "switch.dead",
+        "at": "target"
+      }
+    ],
+    "device_refused": [
+      {
+        "play": "switch.dead",
+        "at": "device"
+      }
+    ],
+    "device_armed": [
+      {
+        "play": "device.arm",
+        "at": "device"
+      }
+    ],
     "device_started": [
-      { "when": { "kind": "printer" }, "loop": "device.printer", "key": "device", "at": "device" },
-      { "when": { "kind": "phone" }, "loop": "device.phone", "key": "device", "at": "device" },
-      { "when": { "kind": "radio" }, "loop": "device.radio", "key": "device", "at": "device" },
-      { "when": { "kind": "alarm_clock" }, "loop": "device.alarm_clock", "key": "device", "at": "device" },
-      { "when": { "kind": "tv" }, "loop": "device.tv", "key": "device", "at": "device" },
-      { "when": { "kind": "coffee_machine" }, "loop": "device.coffee_machine", "key": "device", "at": "device" }
+      {
+        "when": {
+          "kind": "printer"
+        },
+        "loop": "device.printer",
+        "key": "device",
+        "at": "device"
+      },
+      {
+        "when": {
+          "kind": "phone"
+        },
+        "loop": "device.phone",
+        "key": "device",
+        "at": "device"
+      },
+      {
+        "when": {
+          "kind": "radio"
+        },
+        "loop": "device.radio",
+        "key": "device",
+        "at": "device"
+      },
+      {
+        "when": {
+          "kind": "alarm_clock"
+        },
+        "loop": "device.alarm_clock",
+        "key": "device",
+        "at": "device"
+      },
+      {
+        "when": {
+          "kind": "tv"
+        },
+        "loop": "device.tv",
+        "key": "device",
+        "at": "device"
+      },
+      {
+        "when": {
+          "kind": "coffee_machine"
+        },
+        "loop": "device.coffee_machine",
+        "key": "device",
+        "at": "device"
+      }
     ],
-    "device_stopped": [{ "stop": "device" }],
-    "thrown": [{ "play": "throw.whoosh", "at": "actor" }],
+    "device_stopped": [
+      {
+        "stop": "device"
+      }
+    ],
+    "thrown": [
+      {
+        "play": "throw.whoosh",
+        "at": "actor"
+      }
+    ],
     "landed": [
-      { "when": { "broke": true }, "play": "bottle.smash" },
-      { "when": { "item": "can" }, "play": "can.land" },
-      { "play": "coin.land" }
+      {
+        "when": {
+          "broke": true
+        },
+        "play": "bottle.smash"
+      },
+      {
+        "when": {
+          "item": "can"
+        },
+        "play": "can.land"
+      },
+      {
+        "play": "coin.land"
+      }
     ],
-    "hid": [{ "play": "cabinet.hide", "mix": "hidden.on", "at": "none" }],
-    "unhid": [{ "play": "cabinet.leave", "mix": "hidden.off", "at": "none" }],
-    "interact": [{ "when": { "verb": "read", "targetAsset": "terminal.basic" }, "play": "terminal.read", "at": "target" }],
-    "code_learned": [{ "play": "ui.code", "at": "none" }],
-    "exit_reached": [{ "play": "exit.release", "at": "actor", "music": "stop" }],
-    "exit_denied": [{ "play": "exit.denied", "at": "actor" }],
+    "hid": [
+      {
+        "play": "cabinet.hide",
+        "mix": "hidden.on",
+        "at": "none"
+      }
+    ],
+    "unhid": [
+      {
+        "play": "cabinet.leave",
+        "mix": "hidden.off",
+        "at": "none"
+      }
+    ],
+    "interact": [
+      {
+        "when": {
+          "verb": "read",
+          "targetAsset": "terminal.basic"
+        },
+        "play": "terminal.read",
+        "at": "target"
+      }
+    ],
+    "code_learned": [
+      {
+        "play": "ui.code",
+        "at": "none"
+      }
+    ],
+    "exit_reached": [
+      {
+        "play": "exit.release",
+        "at": "actor",
+        "music": "stop"
+      }
+    ],
+    "exit_denied": [
+      {
+        "play": "exit.denied",
+        "at": "actor"
+      }
+    ],
     "takedown": [
-      { "when": { "kind": "kill" }, "play": "takedown.kill" },
-      { "play": "takedown.subdue" }
+      {
+        "when": {
+          "kind": "kill"
+        },
+        "play": "takedown.kill"
+      },
+      {
+        "play": "takedown.subdue"
+      }
     ],
-    "body_dragged": [{ "play": "body.lift" }],
-    "body_dropped": [{ "play": "body.drop" }],
-    "body_hidden": [{ "play": "body.stow", "at": "container" }],
+    "body_dragged": [
+      {
+        "play": "body.lift"
+      }
+    ],
+    "body_dropped": [
+      {
+        "play": "body.drop"
+      }
+    ],
+    "body_hidden": [
+      {
+        "play": "body.stow",
+        "at": "container"
+      }
+    ],
     "shot": [
-      { "when": { "hit": true }, "play": "shot.hit", "at": "actor" },
-      { "play": "shot.fire", "at": "actor" }
+      {
+        "when": {
+          "hit": true
+        },
+        "play": "shot.hit",
+        "at": "actor"
+      },
+      {
+        "play": "shot.fire",
+        "at": "actor"
+      }
     ],
-    "woke": [{ "play": "npc.groan", "at": "target" }],
+    "woke": [
+      {
+        "play": "npc.groan",
+        "at": "target"
+      }
+    ],
     "state": [
-      { "when": { "to": "curious" }, "play": "bark.curious", "at": "npc" },
-      { "when": { "to": "investigate" }, "play": "bark.investigate", "at": "npc" },
-      { "when": { "to": "search" }, "play": "bark.search", "at": "npc" },
-      { "when": { "to": ["chase", "detain"] }, "play": "bark.chase", "at": "npc" },
-      { "when": { "to": "flee" }, "play": "bark.flee", "at": "npc" }
+      {
+        "when": {
+          "from": "search",
+          "to": [
+            "patrol",
+            "return"
+          ]
+        },
+        "play": "bark.standdown",
+        "at": "npc"
+      },
+      {
+        "when": {
+          "to": "curious"
+        },
+        "play": "bark.curious",
+        "at": "npc"
+      },
+      {
+        "when": {
+          "to": "investigate"
+        },
+        "play": "bark.investigate",
+        "at": "npc"
+      },
+      {
+        "when": {
+          "to": "search"
+        },
+        "play": "bark.search",
+        "at": "npc"
+      },
+      {
+        "when": {
+          "to": [
+            "chase",
+            "detain"
+          ]
+        },
+        "play": "bark.chase",
+        "at": "npc"
+      },
+      {
+        "when": {
+          "to": "flee"
+        },
+        "play": "bark.flee",
+        "at": "npc"
+      }
     ],
-    "sight": [{ "play": "sting.curious", "stage": "curious", "at": "observer" }],
-    "notice": [{ "play": "sting.suspicious", "stage": "suspicious", "at": "observer" }],
-    "~stage": [{ "when": { "to": "alerting" }, "play": "sting.alerting", "stage": "alerting", "at": "observer" }],
-    "spot": [{ "play": "sting.spotted", "stage": "spotted", "at": "observer" }],
-    "disguise_blown": [{ "play": "sting.spotted", "stage": "spotted", "at": "observer" }],
-    "witness": [{ "play": "sting.witness", "at": "observer" }],
-    "lost_sight": [{ "play": "sting.lost", "at": "observer" }],
-    "body_found": [{ "play": "sting.body", "at": "npc" }],
-    "camera_call": [{ "play": "camera.beep", "at": "camera" }],
-    "radio_call": [{ "play": "radio.call", "at": "npc" }],
-    "caught": [{ "play": "sting.caught", "stage": "caught", "music": "caught", "at": "npc" }],
+    "sight": [
+      {
+        "play": "sting.curious",
+        "stage": "curious",
+        "at": "observer"
+      }
+    ],
+    "notice": [
+      {
+        "play": "sting.suspicious",
+        "stage": "suspicious",
+        "at": "observer"
+      }
+    ],
+    "~stage": [
+      {
+        "when": {
+          "to": "alerting"
+        },
+        "play": "sting.alerting",
+        "stage": "alerting",
+        "at": "observer"
+      }
+    ],
+    "spot": [
+      {
+        "play": "sting.spotted",
+        "stage": "spotted",
+        "at": "observer"
+      }
+    ],
+    "disguise_blown": [
+      {
+        "play": "sting.spotted",
+        "stage": "spotted",
+        "at": "observer"
+      }
+    ],
+    "witness": [
+      {
+        "play": "sting.witness",
+        "at": "observer"
+      }
+    ],
+    "lost_sight": [
+      {
+        "play": "sting.lost",
+        "at": "observer"
+      }
+    ],
+    "body_found": [
+      {
+        "play": "sting.body",
+        "at": "npc"
+      }
+    ],
+    "camera_call": [
+      {
+        "play": "camera.beep",
+        "at": "camera"
+      }
+    ],
+    "radio_call": [
+      {
+        "play": "radio.call",
+        "at": "npc"
+      }
+    ],
+    "caught": [
+      {
+        "play": "sting.caught",
+        "stage": "caught",
+        "music": "caught",
+        "at": "npc"
+      }
+    ],
     "alarm_level": [
-      { "when": { "level": "calm" }, "play": "alarm.down", "stop": "alarm", "at": "none" },
-      { "when": { "level": ["alert", "lockdown"], "prev": "calm" }, "play": "alarm.up", "loop": "alarm.siren", "key": "alarm", "at": "none" },
-      { "when": { "level": ["alert", "lockdown"] }, "loop": "alarm.siren", "key": "alarm", "at": "none" }
+      {
+        "when": {
+          "level": "calm"
+        },
+        "play": "alarm.down",
+        "stop": "alarm",
+        "at": "none"
+      },
+      {
+        "when": {
+          "level": [
+            "alert",
+            "lockdown"
+          ],
+          "prev": "calm"
+        },
+        "play": "alarm.up",
+        "loop": "alarm.siren",
+        "key": "alarm",
+        "at": "none"
+      },
+      {
+        "when": {
+          "level": [
+            "alert",
+            "lockdown"
+          ]
+        },
+        "loop": "alarm.siren",
+        "key": "alarm",
+        "at": "none"
+      }
     ],
-    "lockdown_started": [{ "play": "lockdown.slam", "at": "none" }],
-    "lockdown_ended": [{ "play": "lockdown.release", "at": "none" }],
-    "objective_done": [{ "play": "objective.done", "at": "none" }],
-    "mission_won": [{ "play": "mission.won", "music": "won", "at": "none" }],
-    "mission_failed": [{ "play": "mission.failed", "music": "failed", "at": "none" }]
+    "lockdown_started": [
+      {
+        "play": "lockdown.slam",
+        "at": "none"
+      }
+    ],
+    "lockdown_ended": [
+      {
+        "play": "lockdown.release",
+        "at": "none"
+      }
+    ],
+    "objective_done": [
+      {
+        "play": "objective.done",
+        "at": "none"
+      }
+    ],
+    "mission_won": [
+      {
+        "play": "mission.won",
+        "music": "won",
+        "at": "none"
+      }
+    ],
+    "mission_failed": [
+      {
+        "play": "mission.failed",
+        "music": "failed",
+        "at": "none"
+      }
+    ],
+    "near_miss": [
+      {
+        "play": "sting.relief",
+        "at": "none"
+      }
+    ]
   },
-
   "sounds": {
-    "foot.sneak": { "category": "foley", "seed": 11, "description": "Rolled heel-to-toe step, barely there.", "gain": [0.7, 0.9], "pitchSemis": [-1.5, 1.5], "maxVoices": 3,
+    "foot.sneak": {
+      "category": "foley",
+      "seed": 11,
+      "description": "Rolled heel-to-toe step, barely there.",
+      "gain": [
+        0.7,
+        0.9
+      ],
+      "pitchSemis": [
+        -1.5,
+        1.5
+      ],
+      "maxVoices": 3,
       "layers": [
-        { "type": "noise", "noise": "brown", "gain": [0.25, 0.35], "env": { "a": 0.012, "d": [0.08, 0.11], "r": 0.03 }, "filter": { "type": "lowpass", "freq": [350, 450], "freqEnd": 180 } },
-        { "type": "osc", "wave": "sine", "freq": [65, 80], "freqEnd": 45, "gain": [0.12, 0.18], "env": { "a": 0.01, "d": 0.08, "r": 0.02 } }
-      ] },
-    "foot.walk": { "category": "foley", "seed": 12, "description": "Soft shoe step.", "gain": [0.8, 1], "pitchSemis": [-2, 2], "maxVoices": 4,
+        {
+          "type": "noise",
+          "noise": "brown",
+          "gain": [
+            0.25,
+            0.35
+          ],
+          "env": {
+            "a": 0.012,
+            "d": [
+              0.08,
+              0.11
+            ],
+            "r": 0.03
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": [
+              350,
+              450
+            ],
+            "freqEnd": 180
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": [
+            65,
+            80
+          ],
+          "freqEnd": 45,
+          "gain": [
+            0.12,
+            0.18
+          ],
+          "env": {
+            "a": 0.01,
+            "d": 0.08,
+            "r": 0.02
+          }
+        }
+      ]
+    },
+    "foot.walk": {
+      "category": "foley",
+      "seed": 12,
+      "description": "Soft shoe step.",
+      "gain": [
+        0.8,
+        1
+      ],
+      "pitchSemis": [
+        -2,
+        2
+      ],
+      "maxVoices": 4,
       "layers": [
-        { "type": "noise", "noise": "brown", "gain": [0.5, 0.7], "pan": [-0.08, 0.08], "env": { "a": 0.002, "d": [0.05, 0.08], "r": 0.02 }, "filter": { "type": "lowpass", "freq": [500, 800], "freqEnd": 200 } },
-        { "type": "osc", "wave": "sine", "freq": [90, 120], "freqEnd": 50, "gain": [0.45, 0.6], "env": { "a": 0.001, "d": 0.07, "r": 0.02 } }
-      ] },
-    "foot.run": { "category": "foley", "seed": 13, "description": "Hard, quick step with a scuff.", "gain": [0.9, 1.05], "pitchSemis": [-1, 2.5], "maxVoices": 4,
+        {
+          "type": "noise",
+          "noise": "brown",
+          "gain": [
+            0.5,
+            0.7
+          ],
+          "pan": [
+            -0.08,
+            0.08
+          ],
+          "env": {
+            "a": 0.002,
+            "d": [
+              0.05,
+              0.08
+            ],
+            "r": 0.02
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": [
+              500,
+              800
+            ],
+            "freqEnd": 200
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": [
+            90,
+            120
+          ],
+          "freqEnd": 50,
+          "gain": [
+            0.45,
+            0.6
+          ],
+          "env": {
+            "a": 0.001,
+            "d": 0.07,
+            "r": 0.02
+          }
+        }
+      ]
+    },
+    "foot.run": {
+      "category": "foley",
+      "seed": 13,
+      "description": "Hard, quick step with a scuff.",
+      "gain": [
+        0.9,
+        1.05
+      ],
+      "pitchSemis": [
+        -1,
+        2.5
+      ],
+      "maxVoices": 4,
       "layers": [
-        { "type": "noise", "noise": "brown", "gain": [0.7, 0.9], "env": { "a": 0.001, "d": [0.05, 0.07], "r": 0.02 }, "filter": { "type": "lowpass", "freq": [1000, 1400], "freqEnd": 280 } },
-        { "type": "osc", "wave": "sine", "freq": [110, 135], "freqEnd": 50, "gain": [0.7, 0.85], "env": { "a": 0.001, "d": 0.06, "r": 0.02 } },
-        { "type": "noise", "noise": "pink", "gain": [0.08, 0.14], "delay": [0.02, 0.04], "env": { "a": 0.01, "d": [0.05, 0.08], "r": 0.02 }, "filter": { "type": "bandpass", "freq": [1500, 2200], "q": 1.2 } }
-      ] },
-
-    "door.open": { "category": "foley", "seed": 21, "description": "Office door: latch, then a short air swing.", "gain": [0.85, 1], "pitchSemis": [-1, 1],
+        {
+          "type": "noise",
+          "noise": "brown",
+          "gain": [
+            0.7,
+            0.9
+          ],
+          "env": {
+            "a": 0.001,
+            "d": [
+              0.05,
+              0.07
+            ],
+            "r": 0.02
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": [
+              1000,
+              1400
+            ],
+            "freqEnd": 280
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": [
+            110,
+            135
+          ],
+          "freqEnd": 50,
+          "gain": [
+            0.7,
+            0.85
+          ],
+          "env": {
+            "a": 0.001,
+            "d": 0.06,
+            "r": 0.02
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": [
+            0.08,
+            0.14
+          ],
+          "delay": [
+            0.02,
+            0.04
+          ],
+          "env": {
+            "a": 0.01,
+            "d": [
+              0.05,
+              0.08
+            ],
+            "r": 0.02
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": [
+              1500,
+              2200
+            ],
+            "q": 1.2
+          }
+        }
+      ]
+    },
+    "door.open": {
+      "category": "foley",
+      "seed": 21,
+      "description": "Office door: latch, then a short air swing.",
+      "gain": [
+        0.85,
+        1
+      ],
+      "pitchSemis": [
+        -1,
+        1
+      ],
       "layers": [
-        { "type": "noise", "noise": "white", "gain": 0.3, "env": { "a": 0.001, "d": 0.022, "r": 0.008 }, "filter": { "type": "bandpass", "freq": [2300, 2800], "q": 3 } },
-        { "type": "osc", "wave": "square", "freq": 1150, "freqEnd": 800, "gain": 0.04, "env": { "a": 0.001, "d": 0.016, "r": 0.005 }, "filter": { "type": "lowpass", "freq": 2500 } },
-        { "type": "noise", "noise": "pink", "gain": [0.12, 0.17], "delay": 0.05, "env": { "a": 0.08, "d": 0.32, "r": 0.06 }, "filter": { "type": "bandpass", "freq": 380, "freqEnd": 720, "q": 0.9 } }
-      ] },
-    "door.close": { "category": "foley", "seed": 22, "description": "Air swing, soft thud, latch.", "gain": [0.85, 1], "pitchSemis": [-1, 1],
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.3,
+          "env": {
+            "a": 0.001,
+            "d": 0.022,
+            "r": 0.008
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": [
+              2300,
+              2800
+            ],
+            "q": 3
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "square",
+          "freq": 1150,
+          "freqEnd": 800,
+          "gain": 0.04,
+          "env": {
+            "a": 0.001,
+            "d": 0.016,
+            "r": 0.005
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 2500
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": [
+            0.12,
+            0.17
+          ],
+          "delay": 0.05,
+          "env": {
+            "a": 0.08,
+            "d": 0.32,
+            "r": 0.06
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 380,
+            "freqEnd": 720,
+            "q": 0.9
+          }
+        }
+      ]
+    },
+    "door.close": {
+      "category": "foley",
+      "seed": 22,
+      "description": "Air swing, soft thud, latch.",
+      "gain": [
+        0.85,
+        1
+      ],
+      "pitchSemis": [
+        -1,
+        1
+      ],
       "layers": [
-        { "type": "noise", "noise": "pink", "gain": 0.12, "env": { "a": 0.08, "d": 0.16, "r": 0.03 }, "filter": { "type": "lowpass", "freq": 600 } },
-        { "type": "osc", "wave": "sine", "freq": [85, 95], "freqEnd": 52, "gain": 0.5, "delay": 0.18, "env": { "a": 0.002, "d": 0.12, "r": 0.03 } },
-        { "type": "noise", "noise": "white", "gain": 0.22, "delay": 0.19, "env": { "a": 0.001, "d": 0.02, "r": 0.006 }, "filter": { "type": "bandpass", "freq": 2400, "q": 3 } }
-      ] },
-    "door.locked": { "category": "foley", "seed": 23, "description": "Handle tried against a locked latch: short rattle.", "gain": 0.9, "cooldown": 0.4,
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.12,
+          "env": {
+            "a": 0.08,
+            "d": 0.16,
+            "r": 0.03
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 600
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": [
+            85,
+            95
+          ],
+          "freqEnd": 52,
+          "gain": 0.5,
+          "delay": 0.18,
+          "env": {
+            "a": 0.002,
+            "d": 0.12,
+            "r": 0.03
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.22,
+          "delay": 0.19,
+          "env": {
+            "a": 0.001,
+            "d": 0.02,
+            "r": 0.006
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 2400,
+            "q": 3
+          }
+        }
+      ]
+    },
+    "door.locked": {
+      "category": "foley",
+      "seed": 23,
+      "description": "Handle tried against a locked latch: short rattle.",
+      "gain": 0.9,
+      "cooldown": 0.4,
       "layers": [
-        { "type": "noise", "noise": "white", "gain": 0.28, "env": { "a": 0.001, "d": 0.025, "r": 0.006 }, "filter": { "type": "bandpass", "freq": [1300, 1700], "q": 4 }, "repeat": { "count": [3, 4], "interval": [0.06, 0.09], "decay": 0.8 } },
-        { "type": "osc", "wave": "sine", "freq": [170, 190], "gain": 0.18, "env": { "a": 0.001, "d": 0.03, "r": 0.01 }, "repeat": { "count": [3, 4], "interval": [0.06, 0.09], "decay": 0.8 } }
-      ] },
-    "door.unlocked": { "category": "foley", "seed": 24, "description": "Card reader: two soft rising chirps, then the solenoid clack.", "gain": 0.9,
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.28,
+          "env": {
+            "a": 0.001,
+            "d": 0.025,
+            "r": 0.006
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": [
+              1300,
+              1700
+            ],
+            "q": 4
+          },
+          "repeat": {
+            "count": [
+              3,
+              4
+            ],
+            "interval": [
+              0.06,
+              0.09
+            ],
+            "decay": 0.8
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": [
+            170,
+            190
+          ],
+          "gain": 0.18,
+          "env": {
+            "a": 0.001,
+            "d": 0.03,
+            "r": 0.01
+          },
+          "repeat": {
+            "count": [
+              3,
+              4
+            ],
+            "interval": [
+              0.06,
+              0.09
+            ],
+            "decay": 0.8
+          }
+        }
+      ]
+    },
+    "door.unlocked": {
+      "category": "foley",
+      "seed": 24,
+      "description": "Card reader: two soft rising chirps, then the solenoid clack.",
+      "gain": 0.9,
       "layers": [
-        { "type": "osc", "wave": "sine", "freq": 1568, "gain": 0.14, "env": { "a": 0.003, "d": 0.06, "r": 0.01 } },
-        { "type": "osc", "wave": "sine", "freq": 2093, "gain": 0.14, "delay": 0.08, "env": { "a": 0.003, "d": 0.09, "r": 0.02 } },
-        { "type": "noise", "noise": "white", "gain": 0.32, "delay": 0.21, "env": { "a": 0.001, "d": 0.03, "r": 0.008 }, "filter": { "type": "bandpass", "freq": 900, "q": 2 } },
-        { "type": "osc", "wave": "sine", "freq": 140, "freqEnd": 90, "gain": 0.3, "delay": 0.21, "env": { "a": 0.001, "d": 0.05, "r": 0.01 } }
-      ] },
-    "door.refused": { "category": "foley", "seed": 25, "description": "Door bumps a body in the frame.", "gain": 0.8, "cooldown": 0.5,
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 1568,
+          "gain": 0.14,
+          "env": {
+            "a": 0.003,
+            "d": 0.06,
+            "r": 0.01
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 2093,
+          "gain": 0.14,
+          "delay": 0.08,
+          "env": {
+            "a": 0.003,
+            "d": 0.09,
+            "r": 0.02
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.32,
+          "delay": 0.21,
+          "env": {
+            "a": 0.001,
+            "d": 0.03,
+            "r": 0.008
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 900,
+            "q": 2
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 140,
+          "freqEnd": 90,
+          "gain": 0.3,
+          "delay": 0.21,
+          "env": {
+            "a": 0.001,
+            "d": 0.05,
+            "r": 0.01
+          }
+        }
+      ]
+    },
+    "door.refused": {
+      "category": "foley",
+      "seed": 25,
+      "description": "Door bumps a body in the frame.",
+      "gain": 0.8,
+      "cooldown": 0.5,
       "layers": [
-        { "type": "osc", "wave": "sine", "freq": [110, 130], "freqEnd": 70, "gain": 0.35, "env": { "a": 0.002, "d": 0.1, "r": 0.02 } },
-        { "type": "noise", "noise": "pink", "gain": 0.1, "env": { "a": 0.002, "d": 0.08, "r": 0.02 }, "filter": { "type": "lowpass", "freq": 500 } }
-      ] },
-
-    "item.pickup": { "category": "foley", "seed": 31, "description": "Generic: something lifted and pocketed.", "gain": 0.8, "pitchSemis": [-1, 1],
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": [
+            110,
+            130
+          ],
+          "freqEnd": 70,
+          "gain": 0.35,
+          "env": {
+            "a": 0.002,
+            "d": 0.1,
+            "r": 0.02
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.1,
+          "env": {
+            "a": 0.002,
+            "d": 0.08,
+            "r": 0.02
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 500
+          }
+        }
+      ]
+    },
+    "item.pickup": {
+      "category": "foley",
+      "seed": 31,
+      "description": "Generic: something lifted and pocketed.",
+      "gain": 0.8,
+      "pitchSemis": [
+        -1,
+        1
+      ],
       "layers": [
-        { "type": "noise", "noise": "white", "gain": 0.18, "env": { "a": 0.001, "d": 0.012, "r": 0.004 }, "filter": { "type": "highpass", "freq": 3000 } },
-        { "type": "noise", "noise": "pink", "gain": 0.1, "delay": 0.03, "env": { "a": 0.02, "d": 0.14, "r": 0.03 }, "filter": { "type": "bandpass", "freq": 2000, "q": 0.8 } }
-      ] },
-    "item.pickup.keycard": { "category": "foley", "seed": 32, "description": "Plastic card flicked off a desk.", "gain": 0.85, "pitchSemis": [-0.5, 0.5],
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.18,
+          "env": {
+            "a": 0.001,
+            "d": 0.012,
+            "r": 0.004
+          },
+          "filter": {
+            "type": "highpass",
+            "freq": 3000
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.1,
+          "delay": 0.03,
+          "env": {
+            "a": 0.02,
+            "d": 0.14,
+            "r": 0.03
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 2000,
+            "q": 0.8
+          }
+        }
+      ]
+    },
+    "item.pickup.keycard": {
+      "category": "foley",
+      "seed": 32,
+      "description": "Plastic card flicked off a desk.",
+      "gain": 0.85,
+      "pitchSemis": [
+        -0.5,
+        0.5
+      ],
       "layers": [
-        { "type": "noise", "noise": "white", "gain": 0.3, "env": { "a": 0.001, "d": 0.01, "r": 0.004 }, "filter": { "type": "bandpass", "freq": 4200, "q": 2 } },
-        { "type": "noise", "noise": "white", "gain": 0.14, "delay": 0.05, "env": { "a": 0.001, "d": 0.01, "r": 0.004 }, "filter": { "type": "bandpass", "freq": 3600, "q": 2 } },
-        { "type": "osc", "wave": "triangle", "freq": 2600, "gain": 0.035, "env": { "a": 0.001, "d": 0.025, "r": 0.005 } }
-      ] },
-    "item.pickup.book": { "category": "foley", "seed": 33, "description": "Carbon stub book: a quick riffle of thin pages and one held breath of a tone.", "gain": 0.9,
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.3,
+          "env": {
+            "a": 0.001,
+            "d": 0.01,
+            "r": 0.004
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 4200,
+            "q": 2
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.14,
+          "delay": 0.05,
+          "env": {
+            "a": 0.001,
+            "d": 0.01,
+            "r": 0.004
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 3600,
+            "q": 2
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "triangle",
+          "freq": 2600,
+          "gain": 0.035,
+          "env": {
+            "a": 0.001,
+            "d": 0.025,
+            "r": 0.005
+          }
+        }
+      ]
+    },
+    "item.pickup.book": {
+      "category": "foley",
+      "seed": 33,
+      "description": "Carbon stub book: a quick riffle of thin pages and one held breath of a tone.",
+      "gain": 0.9,
       "layers": [
-        { "type": "noise", "noise": "white", "gain": 0.15, "env": { "a": 0.001, "d": 0.012, "r": 0.004 }, "filter": { "type": "bandpass", "freq": [2600, 3400], "q": 1 }, "repeat": { "count": [7, 9], "interval": [0.018, 0.03], "decay": 0.9 } },
-        { "type": "noise", "noise": "pink", "gain": 0.1, "delay": 0.22, "env": { "a": 0.05, "d": 0.3, "r": 0.05 }, "filter": { "type": "lowpass", "freq": 1200 } },
-        { "type": "osc", "wave": "sine", "freq": 293.66, "gain": 0.05, "delay": 0.15, "env": { "a": 0.4, "d": 1.2, "r": 0.3 } },
-        { "type": "osc", "wave": "sine", "freq": 440, "gain": 0.025, "delay": 0.35, "env": { "a": 0.4, "d": 1.0, "r": 0.3 } }
-      ] },
-    "lights.on": { "category": "sfx", "seed": 41, "description": "Rocker switch, starter ticks, then the tubes settle into a hum.", "gain": 0.9,
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.15,
+          "env": {
+            "a": 0.001,
+            "d": 0.012,
+            "r": 0.004
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": [
+              2600,
+              3400
+            ],
+            "q": 1
+          },
+          "repeat": {
+            "count": [
+              7,
+              9
+            ],
+            "interval": [
+              0.018,
+              0.03
+            ],
+            "decay": 0.9
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.1,
+          "delay": 0.22,
+          "env": {
+            "a": 0.05,
+            "d": 0.3,
+            "r": 0.05
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 1200
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 293.66,
+          "gain": 0.05,
+          "delay": 0.15,
+          "env": {
+            "a": 0.4,
+            "d": 1.2,
+            "r": 0.3
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 440,
+          "gain": 0.025,
+          "delay": 0.35,
+          "env": {
+            "a": 0.4,
+            "d": 1.0,
+            "r": 0.3
+          }
+        }
+      ]
+    },
+    "lights.on": {
+      "category": "sfx",
+      "seed": 41,
+      "description": "Rocker switch, starter ticks, then the tubes settle into a hum.",
+      "gain": 0.9,
       "layers": [
-        { "type": "noise", "noise": "white", "gain": 0.3, "env": { "a": 0.001, "d": 0.012, "r": 0.004 }, "filter": { "type": "bandpass", "freq": 2800, "q": 2 } },
-        { "type": "osc", "wave": "sine", "freq": 420, "gain": 0.12, "env": { "a": 0.001, "d": 0.012, "r": 0.004 } },
-        { "type": "noise", "noise": "white", "gain": 0.08, "delay": 0.12, "env": { "a": 0.001, "d": 0.008, "r": 0.003 }, "filter": { "type": "highpass", "freq": 2000 }, "repeat": { "count": [2, 3], "interval": [0.07, 0.15], "decay": 0.9 } },
-        { "type": "osc", "wave": "sawtooth", "freq": 100, "gain": 0.05, "delay": 0.32, "env": { "a": 0.15, "d": 0.6, "s": 0.2, "hold": 0.2, "r": 0.4 }, "filter": { "type": "bandpass", "freq": 200, "q": 2 } },
-        { "type": "osc", "wave": "sine", "freq": 2200, "gain": 0.02, "delay": 0.36, "env": { "a": 0.002, "d": 0.05, "r": 0.01 } }
-      ] },
-    "lights.off": { "category": "sfx", "seed": 42, "description": "Rocker switch, the hum sags away.", "gain": 0.9,
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.3,
+          "env": {
+            "a": 0.001,
+            "d": 0.012,
+            "r": 0.004
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 2800,
+            "q": 2
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 420,
+          "gain": 0.12,
+          "env": {
+            "a": 0.001,
+            "d": 0.012,
+            "r": 0.004
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.08,
+          "delay": 0.12,
+          "env": {
+            "a": 0.001,
+            "d": 0.008,
+            "r": 0.003
+          },
+          "filter": {
+            "type": "highpass",
+            "freq": 2000
+          },
+          "repeat": {
+            "count": [
+              2,
+              3
+            ],
+            "interval": [
+              0.07,
+              0.15
+            ],
+            "decay": 0.9
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sawtooth",
+          "freq": 100,
+          "gain": 0.05,
+          "delay": 0.32,
+          "env": {
+            "a": 0.15,
+            "d": 0.6,
+            "s": 0.2,
+            "hold": 0.2,
+            "r": 0.4
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 200,
+            "q": 2
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 2200,
+          "gain": 0.02,
+          "delay": 0.36,
+          "env": {
+            "a": 0.002,
+            "d": 0.05,
+            "r": 0.01
+          }
+        }
+      ]
+    },
+    "lights.off": {
+      "category": "sfx",
+      "seed": 42,
+      "description": "Rocker switch, the hum sags away.",
+      "gain": 0.9,
       "layers": [
-        { "type": "noise", "noise": "white", "gain": 0.3, "env": { "a": 0.001, "d": 0.012, "r": 0.004 }, "filter": { "type": "bandpass", "freq": 2600, "q": 2 } },
-        { "type": "osc", "wave": "sine", "freq": 380, "gain": 0.12, "env": { "a": 0.001, "d": 0.012, "r": 0.004 } },
-        { "type": "osc", "wave": "sawtooth", "freq": 100, "freqEnd": 55, "gain": 0.06, "delay": 0.02, "env": { "a": 0.005, "d": 0.5, "r": 0.1 }, "filter": { "type": "lowpass", "freq": 320 } }
-      ] },
-    "cabinet.hide": { "category": "foley", "seed": 51, "description": "Steel cabinet pulled shut from inside: a short ring and a latch.", "gain": 0.9,
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.3,
+          "env": {
+            "a": 0.001,
+            "d": 0.012,
+            "r": 0.004
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 2600,
+            "q": 2
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 380,
+          "gain": 0.12,
+          "env": {
+            "a": 0.001,
+            "d": 0.012,
+            "r": 0.004
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sawtooth",
+          "freq": 100,
+          "freqEnd": 55,
+          "gain": 0.06,
+          "delay": 0.02,
+          "env": {
+            "a": 0.005,
+            "d": 0.5,
+            "r": 0.1
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 320
+          }
+        }
+      ]
+    },
+    "cabinet.hide": {
+      "category": "foley",
+      "seed": 51,
+      "description": "Steel cabinet pulled shut from inside: a short ring and a latch.",
+      "gain": 0.9,
       "layers": [
-        { "type": "noise", "noise": "white", "gain": 0.16, "env": { "a": 0.002, "d": 0.25, "r": 0.05 }, "filter": { "type": "bandpass", "freq": [1000, 1200], "q": 6 } },
-        { "type": "osc", "wave": "sine", "freq": [150, 170], "freqEnd": 110, "gain": 0.4, "env": { "a": 0.002, "d": 0.15, "r": 0.03 } },
-        { "type": "noise", "noise": "white", "gain": 0.2, "delay": 0.24, "env": { "a": 0.001, "d": 0.018, "r": 0.005 }, "filter": { "type": "bandpass", "freq": 2600, "q": 3 } }
-      ] },
-    "cabinet.leave": { "category": "foley", "seed": 52, "description": "Latch, then a thin hinge creak.", "gain": 0.85,
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.16,
+          "env": {
+            "a": 0.002,
+            "d": 0.25,
+            "r": 0.05
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": [
+              1000,
+              1200
+            ],
+            "q": 6
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": [
+            150,
+            170
+          ],
+          "freqEnd": 110,
+          "gain": 0.4,
+          "env": {
+            "a": 0.002,
+            "d": 0.15,
+            "r": 0.03
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.2,
+          "delay": 0.24,
+          "env": {
+            "a": 0.001,
+            "d": 0.018,
+            "r": 0.005
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 2600,
+            "q": 3
+          }
+        }
+      ]
+    },
+    "cabinet.leave": {
+      "category": "foley",
+      "seed": 52,
+      "description": "Latch, then a thin hinge creak.",
+      "gain": 0.85,
       "layers": [
-        { "type": "noise", "noise": "white", "gain": 0.2, "env": { "a": 0.001, "d": 0.018, "r": 0.005 }, "filter": { "type": "bandpass", "freq": 2500, "q": 3 } },
-        { "type": "osc", "wave": "sawtooth", "freq": [290, 320], "freqEnd": 240, "gain": 0.035, "delay": 0.05, "env": { "a": 0.03, "d": 0.3, "r": 0.05 }, "filter": { "type": "bandpass", "freq": 800, "q": 8 }, "am": { "rate": [22, 30], "depth": 0.6 } }
-      ] },
-    "terminal.read": { "category": "sfx", "seed": 61, "description": "A few key taps and one soft terminal beep.", "gain": 0.85,
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.2,
+          "env": {
+            "a": 0.001,
+            "d": 0.018,
+            "r": 0.005
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 2500,
+            "q": 3
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sawtooth",
+          "freq": [
+            290,
+            320
+          ],
+          "freqEnd": 240,
+          "gain": 0.035,
+          "delay": 0.05,
+          "env": {
+            "a": 0.03,
+            "d": 0.3,
+            "r": 0.05
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 800,
+            "q": 8
+          },
+          "am": {
+            "rate": [
+              22,
+              30
+            ],
+            "depth": 0.6
+          }
+        }
+      ]
+    },
+    "terminal.read": {
+      "category": "sfx",
+      "seed": 61,
+      "description": "A few key taps and one soft terminal beep.",
+      "gain": 0.85,
       "layers": [
-        { "type": "noise", "noise": "white", "gain": 0.12, "env": { "a": 0.001, "d": 0.01, "r": 0.004 }, "filter": { "type": "highpass", "freq": 3000 }, "repeat": { "count": [4, 6], "interval": [0.06, 0.1], "decay": 0.95 } },
-        { "type": "osc", "wave": "square", "freq": 1046.5, "gain": 0.03, "delay": 0.45, "env": { "a": 0.002, "d": 0.07, "r": 0.01 }, "filter": { "type": "lowpass", "freq": 2800 } }
-      ] },
-    "exit.release": { "category": "sfx", "seed": 71, "description": "Fire stair push bar: a cold clunk, the heavy door swings, stairwell air and a long echo.", "gain": 1,
-      "fx": { "echo": { "send": 0.6, "delay": 0.23, "feedback": 0.55, "lowpassHz": 1700, "tailSec": 3 } },
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.12,
+          "env": {
+            "a": 0.001,
+            "d": 0.01,
+            "r": 0.004
+          },
+          "filter": {
+            "type": "highpass",
+            "freq": 3000
+          },
+          "repeat": {
+            "count": [
+              4,
+              6
+            ],
+            "interval": [
+              0.06,
+              0.1
+            ],
+            "decay": 0.95
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "square",
+          "freq": 1046.5,
+          "gain": 0.03,
+          "delay": 0.45,
+          "env": {
+            "a": 0.002,
+            "d": 0.07,
+            "r": 0.01
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 2800
+          }
+        }
+      ]
+    },
+    "exit.release": {
+      "category": "sfx",
+      "seed": 71,
+      "description": "Fire stair push bar: a cold clunk, the heavy door swings, stairwell air and a long echo.",
+      "gain": 1,
+      "fx": {
+        "echo": {
+          "send": 0.6,
+          "delay": 0.23,
+          "feedback": 0.55,
+          "lowpassHz": 1700,
+          "tailSec": 3
+        }
+      },
       "layers": [
-        { "type": "osc", "wave": "sine", "freq": 115, "freqEnd": 58, "gain": 0.6, "env": { "a": 0.001, "d": 0.22, "r": 0.04 } },
-        { "type": "noise", "noise": "white", "gain": 0.4, "env": { "a": 0.001, "d": 0.05, "r": 0.01 }, "filter": { "type": "bandpass", "freq": 1400, "q": 2 } },
-        { "type": "noise", "noise": "pink", "gain": 0.2, "delay": 0.1, "env": { "a": 0.06, "d": 0.8, "r": 0.15 }, "filter": { "type": "bandpass", "freq": 320, "freqEnd": 150, "q": 1.2 } },
-        { "type": "noise", "noise": "brown", "gain": 0.22, "delay": 0.15, "env": { "a": 0.3, "d": 1.5, "r": 0.4 }, "filter": { "type": "lowpass", "freq": 420 } }
-      ] },
-    "exit.denied": { "category": "sfx", "seed": 72, "description": "Push bar knocked twice; not yet (no book).", "gain": 0.85, "cooldown": 1,
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 115,
+          "freqEnd": 58,
+          "gain": 0.6,
+          "env": {
+            "a": 0.001,
+            "d": 0.22,
+            "r": 0.04
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.4,
+          "env": {
+            "a": 0.001,
+            "d": 0.05,
+            "r": 0.01
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 1400,
+            "q": 2
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.2,
+          "delay": 0.1,
+          "env": {
+            "a": 0.06,
+            "d": 0.8,
+            "r": 0.15
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 320,
+            "freqEnd": 150,
+            "q": 1.2
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "brown",
+          "gain": 0.22,
+          "delay": 0.15,
+          "env": {
+            "a": 0.3,
+            "d": 1.5,
+            "r": 0.4
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 420
+          }
+        }
+      ]
+    },
+    "exit.denied": {
+      "category": "sfx",
+      "seed": 72,
+      "description": "Push bar knocked twice; not yet (no book).",
+      "gain": 0.85,
+      "cooldown": 1,
       "layers": [
-        { "type": "osc", "wave": "sine", "freq": 125, "freqEnd": 90, "gain": 0.35, "env": { "a": 0.001, "d": 0.08, "r": 0.02 }, "repeat": { "count": 2, "interval": 0.12, "decay": 0.8 } },
-        { "type": "osc", "wave": "triangle", "freq": 220, "freqEnd": 196, "gain": 0.05, "delay": 0.25, "env": { "a": 0.01, "d": 0.25, "r": 0.05 } }
-      ] },
-
-    "sting.curious": { "category": "stinger", "seed": 81, "description": "Curious: one small high glint, like a pin dropping in the next room.", "gain": 0.8, "cooldown": 1.5,
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 125,
+          "freqEnd": 90,
+          "gain": 0.35,
+          "env": {
+            "a": 0.001,
+            "d": 0.08,
+            "r": 0.02
+          },
+          "repeat": {
+            "count": 2,
+            "interval": 0.12,
+            "decay": 0.8
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "triangle",
+          "freq": 220,
+          "freqEnd": 196,
+          "gain": 0.05,
+          "delay": 0.25,
+          "env": {
+            "a": 0.01,
+            "d": 0.25,
+            "r": 0.05
+          }
+        }
+      ]
+    },
+    "sting.curious": {
+      "category": "stinger",
+      "seed": 81,
+      "description": "Curious: one small high glint, like a pin dropping in the next room.",
+      "gain": 0.8,
+      "cooldown": 1.5,
       "layers": [
-        { "type": "osc", "wave": "sine", "freq": 1318.5, "gain": 0.07, "env": { "a": 0.004, "d": 0.16, "r": 0.03 } },
-        { "type": "osc", "wave": "sine", "freq": 1975.5, "gain": 0.02, "env": { "a": 0.004, "d": 0.08, "r": 0.02 } }
-      ] },
-    "sting.suspicious": { "category": "stinger", "seed": 82, "description": "Suspicious: two soft notes rising a minor third, a question.", "gain": 0.85, "cooldown": 2,
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 1318.5,
+          "gain": 0.07,
+          "env": {
+            "a": 0.004,
+            "d": 0.16,
+            "r": 0.03
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 1975.5,
+          "gain": 0.02,
+          "env": {
+            "a": 0.004,
+            "d": 0.08,
+            "r": 0.02
+          }
+        }
+      ]
+    },
+    "sting.suspicious": {
+      "category": "stinger",
+      "seed": 82,
+      "description": "Suspicious: two soft notes rising a minor third, a question.",
+      "gain": 0.85,
+      "cooldown": 2,
       "layers": [
-        { "type": "osc", "wave": "triangle", "freq": 587.33, "gain": 0.12, "env": { "a": 0.006, "d": 0.12, "r": 0.03 }, "filter": { "type": "lowpass", "freq": 3000 } },
-        { "type": "osc", "wave": "triangle", "freq": 698.46, "gain": 0.12, "delay": 0.13, "env": { "a": 0.006, "d": 0.24, "r": 0.05 }, "filter": { "type": "lowpass", "freq": 3000 } }
-      ] },
-    "sting.alerting": { "category": "stinger", "seed": 83, "description": "Alerting: three quick tight pulses over a low swell. A guard has turned.", "gain": 0.9, "cooldown": 2,
+        {
+          "type": "osc",
+          "wave": "triangle",
+          "freq": 587.33,
+          "gain": 0.12,
+          "env": {
+            "a": 0.006,
+            "d": 0.12,
+            "r": 0.03
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 3000
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "triangle",
+          "freq": 698.46,
+          "gain": 0.12,
+          "delay": 0.13,
+          "env": {
+            "a": 0.006,
+            "d": 0.24,
+            "r": 0.05
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 3000
+          }
+        }
+      ]
+    },
+    "sting.alerting": {
+      "category": "stinger",
+      "seed": 83,
+      "description": "Alerting: three quick tight pulses over a low swell. A guard has turned.",
+      "gain": 0.9,
+      "cooldown": 2,
       "layers": [
-        { "type": "osc", "wave": "triangle", "freq": 740, "gain": 0.11, "env": { "a": 0.003, "d": 0.06, "r": 0.015 }, "filter": { "type": "lowpass", "freq": 2600 }, "repeat": { "count": 3, "interval": 0.11, "decay": 1.12 } },
-        { "type": "osc", "wave": "sine", "freq": 73.4, "gain": 0.22, "env": { "a": 0.04, "d": 0.42, "r": 0.1 } }
-      ] },
-    "sting.spotted": { "category": "stinger", "seed": 84, "description": "Spotted: a short clashing pair over a sub drop. Under 0.6 s, sits above the footsteps.", "gain": 0.9, "cooldown": 1,
+        {
+          "type": "osc",
+          "wave": "triangle",
+          "freq": 740,
+          "gain": 0.11,
+          "env": {
+            "a": 0.003,
+            "d": 0.06,
+            "r": 0.015
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 2600
+          },
+          "repeat": {
+            "count": 3,
+            "interval": 0.11,
+            "decay": 1.12
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 73.4,
+          "gain": 0.22,
+          "env": {
+            "a": 0.04,
+            "d": 0.42,
+            "r": 0.1
+          }
+        }
+      ]
+    },
+    "sting.spotted": {
+      "category": "stinger",
+      "seed": 84,
+      "description": "Spotted: a short clashing pair over a sub drop. Under 0.6 s, sits above the footsteps.",
+      "gain": 0.9,
+      "cooldown": 1,
       "layers": [
-        { "type": "osc", "wave": "sawtooth", "freq": 587.33, "freqEnd": 575, "gain": 0.14, "env": { "a": 0.003, "d": 0.32, "s": 0.1, "hold": 0.05, "r": 0.12 }, "filter": { "type": "lowpass", "freq": 3000, "freqEnd": 600, "q": 1.5 } },
-        { "type": "osc", "wave": "sawtooth", "freq": 622.25, "freqEnd": 610, "detune": 6, "gain": 0.14, "env": { "a": 0.003, "d": 0.32, "s": 0.1, "hold": 0.05, "r": 0.12 }, "filter": { "type": "lowpass", "freq": 3000, "freqEnd": 600, "q": 1.5 } },
-        { "type": "osc", "wave": "sine", "freq": 98, "freqEnd": 45, "gain": 0.45, "env": { "a": 0.002, "d": 0.34, "r": 0.08 } },
-        { "type": "noise", "noise": "white", "gain": 0.07, "env": { "a": 0.001, "d": 0.06, "r": 0.02 }, "filter": { "type": "highpass", "freq": 4000 } }
-      ] },
-    "sting.caught": { "category": "stinger", "seed": 85, "description": "Caught: the clash again, lower, sinking.", "gain": 1, "cooldown": 3,
+        {
+          "type": "osc",
+          "wave": "sawtooth",
+          "freq": 587.33,
+          "freqEnd": 575,
+          "gain": 0.14,
+          "env": {
+            "a": 0.003,
+            "d": 0.32,
+            "s": 0.1,
+            "hold": 0.05,
+            "r": 0.12
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 3000,
+            "freqEnd": 600,
+            "q": 1.5
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sawtooth",
+          "freq": 622.25,
+          "freqEnd": 610,
+          "detune": 6,
+          "gain": 0.14,
+          "env": {
+            "a": 0.003,
+            "d": 0.32,
+            "s": 0.1,
+            "hold": 0.05,
+            "r": 0.12
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 3000,
+            "freqEnd": 600,
+            "q": 1.5
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 98,
+          "freqEnd": 45,
+          "gain": 0.45,
+          "env": {
+            "a": 0.002,
+            "d": 0.34,
+            "r": 0.08
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.07,
+          "env": {
+            "a": 0.001,
+            "d": 0.06,
+            "r": 0.02
+          },
+          "filter": {
+            "type": "highpass",
+            "freq": 4000
+          }
+        }
+      ]
+    },
+    "sting.caught": {
+      "category": "stinger",
+      "seed": 85,
+      "description": "Caught: the clash again, lower, sinking.",
+      "gain": 1,
+      "cooldown": 3,
       "layers": [
-        { "type": "osc", "wave": "sawtooth", "freq": 293.66, "freqEnd": 220, "gain": 0.16, "env": { "a": 0.005, "d": 0.6, "s": 0.2, "hold": 0.3, "r": 0.4 }, "filter": { "type": "lowpass", "freq": 2200, "freqEnd": 400, "q": 1.2 } },
-        { "type": "osc", "wave": "sawtooth", "freq": 311.13, "freqEnd": 233, "gain": 0.16, "env": { "a": 0.005, "d": 0.6, "s": 0.2, "hold": 0.3, "r": 0.4 }, "filter": { "type": "lowpass", "freq": 2200, "freqEnd": 400, "q": 1.2 } },
-        { "type": "osc", "wave": "sine", "freq": 80, "freqEnd": 36, "gain": 0.55, "env": { "a": 0.002, "d": 0.9, "r": 0.2 } }
-      ] },
-    "sting.lost": { "category": "stinger", "seed": 86, "description": "Lost sight: one quiet falling note, a breath out.", "gain": 0.7, "cooldown": 3,
+        {
+          "type": "osc",
+          "wave": "sawtooth",
+          "freq": 293.66,
+          "freqEnd": 220,
+          "gain": 0.16,
+          "env": {
+            "a": 0.005,
+            "d": 0.6,
+            "s": 0.2,
+            "hold": 0.3,
+            "r": 0.4
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 2200,
+            "freqEnd": 400,
+            "q": 1.2
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sawtooth",
+          "freq": 311.13,
+          "freqEnd": 233,
+          "gain": 0.16,
+          "env": {
+            "a": 0.005,
+            "d": 0.6,
+            "s": 0.2,
+            "hold": 0.3,
+            "r": 0.4
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 2200,
+            "freqEnd": 400,
+            "q": 1.2
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 80,
+          "freqEnd": 36,
+          "gain": 0.55,
+          "env": {
+            "a": 0.002,
+            "d": 0.9,
+            "r": 0.2
+          }
+        }
+      ]
+    },
+    "sting.lost": {
+      "category": "stinger",
+      "seed": 86,
+      "description": "Lost sight: one quiet falling note, a breath out.",
+      "gain": 0.7,
+      "cooldown": 3,
       "layers": [
-        { "type": "osc", "wave": "sine", "freq": 880, "freqEnd": 660, "gain": 0.04, "env": { "a": 0.02, "d": 0.3, "r": 0.06 } }
-      ] },
-    "sting.witness": { "category": "stinger", "seed": 87, "description": "A civilian sees you: a sharp intake of air and a high note.", "gain": 0.85, "cooldown": 3,
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 880,
+          "freqEnd": 660,
+          "gain": 0.04,
+          "env": {
+            "a": 0.02,
+            "d": 0.3,
+            "r": 0.06
+          }
+        }
+      ]
+    },
+    "sting.witness": {
+      "category": "stinger",
+      "seed": 87,
+      "description": "A civilian sees you: a sharp intake of air and a high note.",
+      "gain": 0.85,
+      "cooldown": 3,
       "layers": [
-        { "type": "noise", "noise": "pink", "gain": 0.1, "env": { "a": 0.06, "d": 0.22, "r": 0.04 }, "filter": { "type": "bandpass", "freq": 1400, "freqEnd": 2300, "q": 2 } },
-        { "type": "osc", "wave": "triangle", "freq": 784, "gain": 0.06, "delay": 0.08, "env": { "a": 0.005, "d": 0.14, "r": 0.03 } }
-      ] },
-    "radio.call": { "category": "sfx", "seed": 91, "description": "Guard radio: key-up chirp and a burst of band-limited static.", "gain": 0.8, "cooldown": 1,
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.1,
+          "env": {
+            "a": 0.06,
+            "d": 0.22,
+            "r": 0.04
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 1400,
+            "freqEnd": 2300,
+            "q": 2
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "triangle",
+          "freq": 784,
+          "gain": 0.06,
+          "delay": 0.08,
+          "env": {
+            "a": 0.005,
+            "d": 0.14,
+            "r": 0.03
+          }
+        }
+      ]
+    },
+    "radio.call": {
+      "category": "sfx",
+      "seed": 91,
+      "description": "Guard radio: key-up chirp and a burst of band-limited static.",
+      "gain": 0.8,
+      "cooldown": 1,
       "layers": [
-        { "type": "osc", "wave": "square", "freq": 1800, "gain": 0.04, "env": { "a": 0.002, "d": 0.04, "r": 0.01 }, "filter": { "type": "bandpass", "freq": 1800, "q": 2 } },
-        { "type": "noise", "noise": "white", "gain": 0.06, "delay": 0.05, "env": { "a": 0.01, "d": 0.3, "r": 0.05 }, "filter": [{ "type": "bandpass", "freq": 2200, "q": 1 }, { "type": "highpass", "freq": 600 }], "am": { "rate": [24, 34], "depth": 0.7 } }
-      ] },
-    "throw.whoosh": { "category": "foley", "seed": 101, "description": "Arm swing and a small object cutting the air.", "gain": 0.8, "pitchSemis": [-1, 1], "maxVoices": 2,
+        {
+          "type": "osc",
+          "wave": "square",
+          "freq": 1800,
+          "gain": 0.04,
+          "env": {
+            "a": 0.002,
+            "d": 0.04,
+            "r": 0.01
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 1800,
+            "q": 2
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.06,
+          "delay": 0.05,
+          "env": {
+            "a": 0.01,
+            "d": 0.3,
+            "r": 0.05
+          },
+          "filter": [
+            {
+              "type": "bandpass",
+              "freq": 2200,
+              "q": 1
+            },
+            {
+              "type": "highpass",
+              "freq": 600
+            }
+          ],
+          "am": {
+            "rate": [
+              24,
+              34
+            ],
+            "depth": 0.7
+          }
+        }
+      ]
+    },
+    "throw.whoosh": {
+      "category": "foley",
+      "seed": 101,
+      "description": "Arm swing and a small object cutting the air.",
+      "gain": 0.8,
+      "pitchSemis": [
+        -1,
+        1
+      ],
+      "maxVoices": 2,
       "layers": [
-        { "type": "noise", "noise": "pink", "gain": 0.14, "env": { "a": 0.03, "d": 0.16, "r": 0.03 }, "filter": { "type": "bandpass", "freq": 700, "freqEnd": 2600, "q": 1.4 } }
-      ] },
-    "coin.land": { "category": "sfx", "seed": 102, "description": "Coin on hard floor: a bright ping, a bounce, a short spin.", "gain": 0.9, "pitchSemis": [-0.5, 0.5], "maxVoices": 2,
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.14,
+          "env": {
+            "a": 0.03,
+            "d": 0.16,
+            "r": 0.03
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 700,
+            "freqEnd": 2600,
+            "q": 1.4
+          }
+        }
+      ]
+    },
+    "coin.land": {
+      "category": "sfx",
+      "seed": 102,
+      "description": "Coin on hard floor: a bright ping, a bounce, a short spin.",
+      "gain": 0.9,
+      "pitchSemis": [
+        -0.5,
+        0.5
+      ],
+      "maxVoices": 2,
       "layers": [
-        { "type": "noise", "noise": "white", "gain": 0.2, "env": { "a": 0.001, "d": 0.008, "r": 0.003 }, "filter": { "type": "highpass", "freq": 3500 } },
-        { "type": "osc", "wave": "sine", "freq": [3150, 3300], "gain": 0.07, "env": { "a": 0.001, "d": 0.18, "r": 0.04 }, "repeat": { "count": [2, 3], "interval": [0.08, 0.13], "decay": 0.5 } },
-        { "type": "osc", "wave": "sine", "freq": [4700, 4900], "gain": 0.03, "env": { "a": 0.001, "d": 0.1, "r": 0.03 }, "repeat": { "count": [2, 3], "interval": [0.08, 0.13], "decay": 0.5 } }
-      ] },
-    "can.land": { "category": "sfx", "seed": 103, "description": "Empty tin can: a hollow clank and a short roll.", "gain": 0.9, "pitchSemis": [-1, 1], "maxVoices": 2,
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.2,
+          "env": {
+            "a": 0.001,
+            "d": 0.008,
+            "r": 0.003
+          },
+          "filter": {
+            "type": "highpass",
+            "freq": 3500
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": [
+            3150,
+            3300
+          ],
+          "gain": 0.07,
+          "env": {
+            "a": 0.001,
+            "d": 0.18,
+            "r": 0.04
+          },
+          "repeat": {
+            "count": [
+              2,
+              3
+            ],
+            "interval": [
+              0.08,
+              0.13
+            ],
+            "decay": 0.5
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": [
+            4700,
+            4900
+          ],
+          "gain": 0.03,
+          "env": {
+            "a": 0.001,
+            "d": 0.1,
+            "r": 0.03
+          },
+          "repeat": {
+            "count": [
+              2,
+              3
+            ],
+            "interval": [
+              0.08,
+              0.13
+            ],
+            "decay": 0.5
+          }
+        }
+      ]
+    },
+    "can.land": {
+      "category": "sfx",
+      "seed": 103,
+      "description": "Empty tin can: a hollow clank and a short roll.",
+      "gain": 0.9,
+      "pitchSemis": [
+        -1,
+        1
+      ],
+      "maxVoices": 2,
       "layers": [
-        { "type": "osc", "wave": "triangle", "freq": [620, 680], "gain": 0.1, "env": { "a": 0.001, "d": 0.12, "r": 0.03 }, "repeat": { "count": 2, "interval": [0.1, 0.14], "decay": 0.55 } },
-        { "type": "osc", "wave": "sine", "freq": [900, 960], "gain": 0.05, "env": { "a": 0.001, "d": 0.09, "r": 0.02 }, "repeat": { "count": 2, "interval": [0.1, 0.14], "decay": 0.55 } },
-        { "type": "noise", "noise": "white", "gain": 0.04, "delay": 0.25, "env": { "a": 0.05, "d": 0.35, "r": 0.05 }, "filter": { "type": "bandpass", "freq": 1500, "q": 3 }, "am": { "rate": [14, 18], "depth": 0.7 } }
-      ] },
-    "bottle.smash": { "category": "sfx", "seed": 104, "description": "Glass bottle breaks: a crack, a spray of shards, a few tinkles settling.", "gain": 1, "maxVoices": 2, "priority": 6,
+        {
+          "type": "osc",
+          "wave": "triangle",
+          "freq": [
+            620,
+            680
+          ],
+          "gain": 0.1,
+          "env": {
+            "a": 0.001,
+            "d": 0.12,
+            "r": 0.03
+          },
+          "repeat": {
+            "count": 2,
+            "interval": [
+              0.1,
+              0.14
+            ],
+            "decay": 0.55
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": [
+            900,
+            960
+          ],
+          "gain": 0.05,
+          "env": {
+            "a": 0.001,
+            "d": 0.09,
+            "r": 0.02
+          },
+          "repeat": {
+            "count": 2,
+            "interval": [
+              0.1,
+              0.14
+            ],
+            "decay": 0.55
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.04,
+          "delay": 0.25,
+          "env": {
+            "a": 0.05,
+            "d": 0.35,
+            "r": 0.05
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 1500,
+            "q": 3
+          },
+          "am": {
+            "rate": [
+              14,
+              18
+            ],
+            "depth": 0.7
+          }
+        }
+      ]
+    },
+    "bottle.smash": {
+      "category": "sfx",
+      "seed": 104,
+      "description": "Glass bottle breaks: a crack, a spray of shards, a few tinkles settling.",
+      "gain": 1,
+      "maxVoices": 2,
+      "priority": 6,
       "layers": [
-        { "type": "osc", "wave": "sine", "freq": 170, "freqEnd": 80, "gain": 0.3, "env": { "a": 0.001, "d": 0.08, "r": 0.02 } },
-        { "type": "noise", "noise": "white", "gain": 0.45, "env": { "a": 0.001, "d": 0.2, "r": 0.05 }, "filter": { "type": "highpass", "freq": 2400 } },
-        { "type": "osc", "wave": "sine", "freq": [2600, 5400], "gain": 0.05, "delay": [0.03, 0.06], "env": { "a": 0.001, "d": [0.05, 0.12], "r": 0.02 }, "repeat": { "count": [6, 9], "interval": [0.025, 0.07], "decay": 0.85 } }
-      ] },
-    "device.arm": { "category": "sfx", "seed": 105, "description": "A device set to go off: a small click and a tick.", "gain": 0.7, "cooldown": 0.3,
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 170,
+          "freqEnd": 80,
+          "gain": 0.3,
+          "env": {
+            "a": 0.001,
+            "d": 0.08,
+            "r": 0.02
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.45,
+          "env": {
+            "a": 0.001,
+            "d": 0.2,
+            "r": 0.05
+          },
+          "filter": {
+            "type": "highpass",
+            "freq": 2400
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": [
+            2600,
+            5400
+          ],
+          "gain": 0.05,
+          "delay": [
+            0.03,
+            0.06
+          ],
+          "env": {
+            "a": 0.001,
+            "d": [
+              0.05,
+              0.12
+            ],
+            "r": 0.02
+          },
+          "repeat": {
+            "count": [
+              6,
+              9
+            ],
+            "interval": [
+              0.025,
+              0.07
+            ],
+            "decay": 0.85
+          }
+        }
+      ]
+    },
+    "device.arm": {
+      "category": "sfx",
+      "seed": 105,
+      "description": "A device set to go off: a small click and a tick.",
+      "gain": 0.7,
+      "cooldown": 0.3,
       "layers": [
-        { "type": "noise", "noise": "white", "gain": 0.2, "env": { "a": 0.001, "d": 0.01, "r": 0.003 }, "filter": { "type": "bandpass", "freq": 3000, "q": 2 } },
-        { "type": "osc", "wave": "sine", "freq": 1200, "gain": 0.05, "delay": 0.06, "env": { "a": 0.001, "d": 0.02, "r": 0.005 } }
-      ] },
-    "switch.dead": { "category": "sfx", "seed": 106, "description": "A click that does nothing: no power.", "gain": 0.7, "cooldown": 0.3,
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.2,
+          "env": {
+            "a": 0.001,
+            "d": 0.01,
+            "r": 0.003
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 3000,
+            "q": 2
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 1200,
+          "gain": 0.05,
+          "delay": 0.06,
+          "env": {
+            "a": 0.001,
+            "d": 0.02,
+            "r": 0.005
+          }
+        }
+      ]
+    },
+    "switch.dead": {
+      "category": "sfx",
+      "seed": 106,
+      "description": "A click that does nothing: no power.",
+      "gain": 0.7,
+      "cooldown": 0.3,
       "layers": [
-        { "type": "noise", "noise": "white", "gain": 0.22, "env": { "a": 0.001, "d": 0.012, "r": 0.004 }, "filter": { "type": "bandpass", "freq": 2600, "q": 2 } },
-        { "type": "osc", "wave": "sine", "freq": 300, "gain": 0.06, "env": { "a": 0.001, "d": 0.012, "r": 0.004 } }
-      ] },
-    "power.cut": { "category": "sfx", "seed": 107, "description": "Breaker thrown: a heavy clack and every hum on the circuit sags away.", "gain": 1,
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.22,
+          "env": {
+            "a": 0.001,
+            "d": 0.012,
+            "r": 0.004
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 2600,
+            "q": 2
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 300,
+          "gain": 0.06,
+          "env": {
+            "a": 0.001,
+            "d": 0.012,
+            "r": 0.004
+          }
+        }
+      ]
+    },
+    "power.cut": {
+      "category": "sfx",
+      "seed": 107,
+      "description": "Breaker thrown: a heavy clack and every hum on the circuit sags away.",
+      "gain": 1,
       "layers": [
-        { "type": "osc", "wave": "sine", "freq": 120, "freqEnd": 60, "gain": 0.5, "env": { "a": 0.001, "d": 0.12, "r": 0.03 } },
-        { "type": "noise", "noise": "white", "gain": 0.3, "env": { "a": 0.001, "d": 0.03, "r": 0.01 }, "filter": { "type": "bandpass", "freq": 1500, "q": 2 } },
-        { "type": "osc", "wave": "sawtooth", "freq": 100, "freqEnd": 38, "gain": 0.07, "delay": 0.03, "env": { "a": 0.005, "d": 0.7, "r": 0.1 }, "filter": { "type": "lowpass", "freq": 300 } }
-      ] },
-    "power.restore": { "category": "sfx", "seed": 108, "description": "Breaker back on: clack, then the hum climbs back.", "gain": 1,
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 120,
+          "freqEnd": 60,
+          "gain": 0.5,
+          "env": {
+            "a": 0.001,
+            "d": 0.12,
+            "r": 0.03
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.3,
+          "env": {
+            "a": 0.001,
+            "d": 0.03,
+            "r": 0.01
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 1500,
+            "q": 2
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sawtooth",
+          "freq": 100,
+          "freqEnd": 38,
+          "gain": 0.07,
+          "delay": 0.03,
+          "env": {
+            "a": 0.005,
+            "d": 0.7,
+            "r": 0.1
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 300
+          }
+        }
+      ]
+    },
+    "power.restore": {
+      "category": "sfx",
+      "seed": 108,
+      "description": "Breaker back on: clack, then the hum climbs back.",
+      "gain": 1,
       "layers": [
-        { "type": "osc", "wave": "sine", "freq": 130, "freqEnd": 70, "gain": 0.45, "env": { "a": 0.001, "d": 0.1, "r": 0.03 } },
-        { "type": "noise", "noise": "white", "gain": 0.3, "env": { "a": 0.001, "d": 0.03, "r": 0.01 }, "filter": { "type": "bandpass", "freq": 1600, "q": 2 } },
-        { "type": "osc", "wave": "sawtooth", "freq": 45, "freqEnd": 100, "gain": 0.06, "delay": 0.05, "env": { "a": 0.35, "d": 0.5, "r": 0.2 }, "filter": { "type": "lowpass", "freq": 320 } }
-      ] },
-
-    "device.printer": { "category": "sfx", "seed": 111, "description": "Loop while on: paper feed whirr and the print head clacking a line at a time.", "gain": 0.9, "loop": { "every": [0.55, 0.75] },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 130,
+          "freqEnd": 70,
+          "gain": 0.45,
+          "env": {
+            "a": 0.001,
+            "d": 0.1,
+            "r": 0.03
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.3,
+          "env": {
+            "a": 0.001,
+            "d": 0.03,
+            "r": 0.01
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 1600,
+            "q": 2
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sawtooth",
+          "freq": 45,
+          "freqEnd": 100,
+          "gain": 0.06,
+          "delay": 0.05,
+          "env": {
+            "a": 0.35,
+            "d": 0.5,
+            "r": 0.2
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 320
+          }
+        }
+      ]
+    },
+    "device.printer": {
+      "category": "sfx",
+      "seed": 111,
+      "description": "Loop while on: paper feed whirr and the print head clacking a line at a time.",
+      "gain": 0.9,
+      "loop": {
+        "every": [
+          0.55,
+          0.75
+        ]
+      },
       "layers": [
-        { "type": "noise", "noise": "pink", "gain": 0.12, "env": { "a": 0.02, "d": 0.14, "r": 0.03 }, "filter": { "type": "bandpass", "freq": 900, "q": 1.5 } },
-        { "type": "noise", "noise": "white", "gain": 0.1, "delay": 0.05, "env": { "a": 0.001, "d": 0.015, "r": 0.004 }, "filter": { "type": "highpass", "freq": 3000 }, "repeat": { "count": 3, "interval": 0.07, "decay": 0.9 } },
-        { "type": "osc", "wave": "sine", "freq": 180, "gain": 0.1, "env": { "a": 0.002, "d": 0.05, "r": 0.01 } }
-      ] },
-    "device.phone": { "category": "sfx", "seed": 112, "description": "Loop while on: a desk phone's warbling double ring.", "gain": 0.85, "loop": { "every": [2.7, 3] },
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.12,
+          "env": {
+            "a": 0.02,
+            "d": 0.14,
+            "r": 0.03
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 900,
+            "q": 1.5
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.1,
+          "delay": 0.05,
+          "env": {
+            "a": 0.001,
+            "d": 0.015,
+            "r": 0.004
+          },
+          "filter": {
+            "type": "highpass",
+            "freq": 3000
+          },
+          "repeat": {
+            "count": 3,
+            "interval": 0.07,
+            "decay": 0.9
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 180,
+          "gain": 0.1,
+          "env": {
+            "a": 0.002,
+            "d": 0.05,
+            "r": 0.01
+          }
+        }
+      ]
+    },
+    "device.phone": {
+      "category": "sfx",
+      "seed": 112,
+      "description": "Loop while on: a desk phone's warbling double ring.",
+      "gain": 0.85,
+      "loop": {
+        "every": [
+          2.7,
+          3
+        ]
+      },
       "layers": [
-        { "type": "osc", "wave": "square", "freq": 1250, "gain": 0.035, "env": { "a": 0.005, "d": 0.05, "s": 0.9, "hold": 0.3, "r": 0.04 }, "filter": { "type": "lowpass", "freq": 3200 }, "am": { "rate": 20, "depth": 0.9 }, "repeat": { "count": 2, "interval": 0.5, "decay": 1 } },
-        { "type": "osc", "wave": "square", "freq": 1600, "gain": 0.02, "env": { "a": 0.005, "d": 0.05, "s": 0.9, "hold": 0.3, "r": 0.04 }, "filter": { "type": "lowpass", "freq": 3200 }, "am": { "rate": 20, "depth": 0.9 }, "repeat": { "count": 2, "interval": 0.5, "decay": 1 } }
-      ] },
-    "device.radio": { "category": "sfx", "seed": 113, "description": "Loop while on: a small radio, talk-show murmur and hiss.",
+        {
+          "type": "osc",
+          "wave": "square",
+          "freq": 1250,
+          "gain": 0.035,
+          "env": {
+            "a": 0.005,
+            "d": 0.05,
+            "s": 0.9,
+            "hold": 0.3,
+            "r": 0.04
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 3200
+          },
+          "am": {
+            "rate": 20,
+            "depth": 0.9
+          },
+          "repeat": {
+            "count": 2,
+            "interval": 0.5,
+            "decay": 1
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "square",
+          "freq": 1600,
+          "gain": 0.02,
+          "env": {
+            "a": 0.005,
+            "d": 0.05,
+            "s": 0.9,
+            "hold": 0.3,
+            "r": 0.04
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 3200
+          },
+          "am": {
+            "rate": 20,
+            "depth": 0.9
+          },
+          "repeat": {
+            "count": 2,
+            "interval": 0.5,
+            "decay": 1
+          }
+        }
+      ]
+    },
+    "device.radio": {
+      "category": "sfx",
+      "seed": 113,
+      "description": "Loop while on: a small radio, talk-show murmur and hiss.",
       "voices": [
-        { "type": "noise", "noise": "pink", "gain": 0.05, "filter": [{ "type": "bandpass", "freq": 1200, "q": 2 }], "lfo": [{ "target": "gain", "rate": 3.1, "depth": 0.8, "wave": "square" }, { "target": "gain", "rate": 4.7, "depth": 0.5 }] },
-        { "type": "osc", "wave": "sawtooth", "freq": 190, "gain": 0.012, "filter": { "type": "bandpass", "freq": 900, "q": 5 }, "lfo": [{ "target": "gain", "rate": 2.3, "depth": 1, "wave": "square" }] },
-        { "type": "noise", "noise": "white", "gain": 0.006, "filter": { "type": "highpass", "freq": 4500 } }
-      ] },
-    "device.tv": { "category": "sfx", "seed": 114, "description": "Loop while on: a television left on, muffled voices and a low score.",
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.05,
+          "filter": [
+            {
+              "type": "bandpass",
+              "freq": 1200,
+              "q": 2
+            }
+          ],
+          "lfo": [
+            {
+              "target": "gain",
+              "rate": 3.1,
+              "depth": 0.8,
+              "wave": "square"
+            },
+            {
+              "target": "gain",
+              "rate": 4.7,
+              "depth": 0.5
+            }
+          ]
+        },
+        {
+          "type": "osc",
+          "wave": "sawtooth",
+          "freq": 190,
+          "gain": 0.012,
+          "filter": {
+            "type": "bandpass",
+            "freq": 900,
+            "q": 5
+          },
+          "lfo": [
+            {
+              "target": "gain",
+              "rate": 2.3,
+              "depth": 1,
+              "wave": "square"
+            }
+          ]
+        },
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.006,
+          "filter": {
+            "type": "highpass",
+            "freq": 4500
+          }
+        }
+      ]
+    },
+    "device.tv": {
+      "category": "sfx",
+      "seed": 114,
+      "description": "Loop while on: a television left on, muffled voices and a low score.",
       "voices": [
-        { "type": "noise", "noise": "pink", "gain": 0.04, "filter": { "type": "bandpass", "freq": 1700, "q": 1 }, "lfo": [{ "target": "gain", "rate": 5.3, "depth": 0.7 }, { "target": "gain", "rate": 1.7, "depth": 0.5 }] },
-        { "type": "noise", "noise": "brown", "gain": 0.08, "filter": { "type": "lowpass", "freq": 300 }, "lfo": [{ "target": "gain", "rate": 0.9, "depth": 0.6 }] },
-        { "type": "osc", "wave": "triangle", "freq": 220, "gain": 0.01, "filter": { "type": "lowpass", "freq": 800 }, "lfo": [{ "target": "gain", "rate": 0.31, "depth": 0.8 }] }
-      ] },
-    "device.alarm_clock": { "category": "sfx", "seed": 115, "description": "Loop while on: a cheap alarm clock, four beeps and a breath.", "gain": 0.9, "loop": { "every": [0.95, 1] },
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.04,
+          "filter": {
+            "type": "bandpass",
+            "freq": 1700,
+            "q": 1
+          },
+          "lfo": [
+            {
+              "target": "gain",
+              "rate": 5.3,
+              "depth": 0.7
+            },
+            {
+              "target": "gain",
+              "rate": 1.7,
+              "depth": 0.5
+            }
+          ]
+        },
+        {
+          "type": "noise",
+          "noise": "brown",
+          "gain": 0.08,
+          "filter": {
+            "type": "lowpass",
+            "freq": 300
+          },
+          "lfo": [
+            {
+              "target": "gain",
+              "rate": 0.9,
+              "depth": 0.6
+            }
+          ]
+        },
+        {
+          "type": "osc",
+          "wave": "triangle",
+          "freq": 220,
+          "gain": 0.01,
+          "filter": {
+            "type": "lowpass",
+            "freq": 800
+          },
+          "lfo": [
+            {
+              "target": "gain",
+              "rate": 0.31,
+              "depth": 0.8
+            }
+          ]
+        }
+      ]
+    },
+    "device.alarm_clock": {
+      "category": "sfx",
+      "seed": 115,
+      "description": "Loop while on: a cheap alarm clock, four beeps and a breath.",
+      "gain": 0.9,
+      "loop": {
+        "every": [
+          0.95,
+          1
+        ]
+      },
       "layers": [
-        { "type": "osc", "wave": "square", "freq": 2048, "gain": 0.035, "env": { "a": 0.002, "d": 0.02, "s": 0.9, "hold": 0.05, "r": 0.01 }, "filter": { "type": "lowpass", "freq": 4000 }, "repeat": { "count": 4, "interval": 0.11, "decay": 1 } }
-      ] },
-    "device.coffee_machine": { "category": "sfx", "seed": 116, "description": "Loop while on: the brewer gurgles and spits steam.",
+        {
+          "type": "osc",
+          "wave": "square",
+          "freq": 2048,
+          "gain": 0.035,
+          "env": {
+            "a": 0.002,
+            "d": 0.02,
+            "s": 0.9,
+            "hold": 0.05,
+            "r": 0.01
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 4000
+          },
+          "repeat": {
+            "count": 4,
+            "interval": 0.11,
+            "decay": 1
+          }
+        }
+      ]
+    },
+    "device.coffee_machine": {
+      "category": "sfx",
+      "seed": 116,
+      "description": "Loop while on: the brewer gurgles and spits steam.",
       "voices": [
-        { "type": "noise", "noise": "brown", "gain": 0.16, "filter": { "type": "lowpass", "freq": 500 }, "lfo": [{ "target": "gain", "rate": 6.5, "depth": 0.8, "wave": "square" }, { "target": "gain", "rate": 0.7, "depth": 0.5 }] },
-        { "type": "noise", "noise": "pink", "gain": 0.02, "filter": { "type": "bandpass", "freq": 2200, "q": 3 }, "lfo": [{ "target": "gain", "rate": 11, "depth": 0.7 }] },
-        { "type": "noise", "noise": "white", "gain": 0.008, "filter": { "type": "highpass", "freq": 5000 }, "lfo": [{ "target": "gain", "rate": 0.4, "depth": 0.9 }] }
-      ] },
-
-    "takedown.subdue": { "category": "foley", "seed": 121, "description": "Choke hold: a short scuffle of cloth and one stifled exhale.", "gain": 0.9, "priority": 6,
+        {
+          "type": "noise",
+          "noise": "brown",
+          "gain": 0.16,
+          "filter": {
+            "type": "lowpass",
+            "freq": 500
+          },
+          "lfo": [
+            {
+              "target": "gain",
+              "rate": 6.5,
+              "depth": 0.8,
+              "wave": "square"
+            },
+            {
+              "target": "gain",
+              "rate": 0.7,
+              "depth": 0.5
+            }
+          ]
+        },
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.02,
+          "filter": {
+            "type": "bandpass",
+            "freq": 2200,
+            "q": 3
+          },
+          "lfo": [
+            {
+              "target": "gain",
+              "rate": 11,
+              "depth": 0.7
+            }
+          ]
+        },
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.008,
+          "filter": {
+            "type": "highpass",
+            "freq": 5000
+          },
+          "lfo": [
+            {
+              "target": "gain",
+              "rate": 0.4,
+              "depth": 0.9
+            }
+          ]
+        }
+      ]
+    },
+    "takedown.subdue": {
+      "category": "foley",
+      "seed": 121,
+      "description": "Choke hold: a short scuffle of cloth and one stifled exhale.",
+      "gain": 0.9,
+      "priority": 6,
       "layers": [
-        { "type": "noise", "noise": "pink", "gain": 0.12, "env": { "a": 0.01, "d": 0.08, "r": 0.02 }, "filter": { "type": "bandpass", "freq": [600, 900], "q": 1 }, "repeat": { "count": 3, "interval": [0.06, 0.09], "decay": 0.9 } },
-        { "type": "osc", "wave": "sawtooth", "freq": 140, "freqEnd": 95, "gain": 0.04, "delay": 0.22, "env": { "a": 0.03, "d": 0.25, "r": 0.06 }, "filter": { "type": "bandpass", "freq": 650, "q": 4 } },
-        { "type": "noise", "noise": "pink", "gain": 0.06, "delay": 0.22, "env": { "a": 0.03, "d": 0.25, "r": 0.06 }, "filter": { "type": "bandpass", "freq": 1400, "q": 2 } }
-      ] },
-    "takedown.kill": { "category": "foley", "seed": 122, "description": "A hard, quick strike and a heavy slump.", "gain": 0.95, "priority": 6,
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.12,
+          "env": {
+            "a": 0.01,
+            "d": 0.08,
+            "r": 0.02
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": [
+              600,
+              900
+            ],
+            "q": 1
+          },
+          "repeat": {
+            "count": 3,
+            "interval": [
+              0.06,
+              0.09
+            ],
+            "decay": 0.9
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sawtooth",
+          "freq": 140,
+          "freqEnd": 95,
+          "gain": 0.04,
+          "delay": 0.22,
+          "env": {
+            "a": 0.03,
+            "d": 0.25,
+            "r": 0.06
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 650,
+            "q": 4
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.06,
+          "delay": 0.22,
+          "env": {
+            "a": 0.03,
+            "d": 0.25,
+            "r": 0.06
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 1400,
+            "q": 2
+          }
+        }
+      ]
+    },
+    "takedown.kill": {
+      "category": "foley",
+      "seed": 122,
+      "description": "A hard, quick strike and a heavy slump.",
+      "gain": 0.95,
+      "priority": 6,
       "layers": [
-        { "type": "noise", "noise": "white", "gain": 0.3, "env": { "a": 0.001, "d": 0.03, "r": 0.01 }, "filter": { "type": "bandpass", "freq": 2200, "q": 1.5 } },
-        { "type": "osc", "wave": "sine", "freq": 110, "freqEnd": 45, "gain": 0.55, "env": { "a": 0.001, "d": 0.25, "r": 0.05 } },
-        { "type": "noise", "noise": "pink", "gain": 0.12, "delay": 0.05, "env": { "a": 0.01, "d": 0.2, "r": 0.05 }, "filter": { "type": "lowpass", "freq": 600 } }
-      ] },
-    "body.lift": { "category": "foley", "seed": 123, "description": "Grabbing a body under the arms: cloth and a strain.", "gain": 0.8,
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.3,
+          "env": {
+            "a": 0.001,
+            "d": 0.03,
+            "r": 0.01
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 2200,
+            "q": 1.5
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 110,
+          "freqEnd": 45,
+          "gain": 0.55,
+          "env": {
+            "a": 0.001,
+            "d": 0.25,
+            "r": 0.05
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.12,
+          "delay": 0.05,
+          "env": {
+            "a": 0.01,
+            "d": 0.2,
+            "r": 0.05
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 600
+          }
+        }
+      ]
+    },
+    "body.lift": {
+      "category": "foley",
+      "seed": 123,
+      "description": "Grabbing a body under the arms: cloth and a strain.",
+      "gain": 0.8,
       "layers": [
-        { "type": "noise", "noise": "pink", "gain": 0.09, "env": { "a": 0.05, "d": 0.3, "r": 0.06 }, "filter": { "type": "bandpass", "freq": 1200, "q": 0.7 }, "am": { "rate": [9, 13], "depth": 0.5 } }
-      ] },
-    "body.drop": { "category": "foley", "seed": 124, "description": "A body set down: a dull thud, then a smaller one.", "gain": 0.9,
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.09,
+          "env": {
+            "a": 0.05,
+            "d": 0.3,
+            "r": 0.06
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 1200,
+            "q": 0.7
+          },
+          "am": {
+            "rate": [
+              9,
+              13
+            ],
+            "depth": 0.5
+          }
+        }
+      ]
+    },
+    "body.drop": {
+      "category": "foley",
+      "seed": 124,
+      "description": "A body set down: a dull thud, then a smaller one.",
+      "gain": 0.9,
       "layers": [
-        { "type": "osc", "wave": "sine", "freq": 90, "freqEnd": 45, "gain": 0.6, "env": { "a": 0.002, "d": 0.2, "r": 0.04 } },
-        { "type": "noise", "noise": "brown", "gain": 0.4, "env": { "a": 0.002, "d": 0.15, "r": 0.03 }, "filter": { "type": "lowpass", "freq": 300 } },
-        { "type": "osc", "wave": "sine", "freq": 120, "freqEnd": 60, "gain": 0.3, "delay": [0.1, 0.14], "env": { "a": 0.002, "d": 0.1, "r": 0.03 } }
-      ] },
-    "body.stow": { "category": "foley", "seed": 125, "description": "A body bundled into a container and the door pushed to.", "gain": 0.9,
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 90,
+          "freqEnd": 45,
+          "gain": 0.6,
+          "env": {
+            "a": 0.002,
+            "d": 0.2,
+            "r": 0.04
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "brown",
+          "gain": 0.4,
+          "env": {
+            "a": 0.002,
+            "d": 0.15,
+            "r": 0.03
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 300
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 120,
+          "freqEnd": 60,
+          "gain": 0.3,
+          "delay": [
+            0.1,
+            0.14
+          ],
+          "env": {
+            "a": 0.002,
+            "d": 0.1,
+            "r": 0.03
+          }
+        }
+      ]
+    },
+    "body.stow": {
+      "category": "foley",
+      "seed": 125,
+      "description": "A body bundled into a container and the door pushed to.",
+      "gain": 0.9,
       "layers": [
-        { "type": "osc", "wave": "sine", "freq": 150, "freqEnd": 95, "gain": 0.5, "env": { "a": 0.002, "d": 0.18, "r": 0.04 } },
-        { "type": "noise", "noise": "white", "gain": 0.14, "env": { "a": 0.002, "d": 0.3, "r": 0.06 }, "filter": { "type": "bandpass", "freq": 1100, "q": 6 } },
-        { "type": "noise", "noise": "white", "gain": 0.2, "delay": 0.3, "env": { "a": 0.001, "d": 0.018, "r": 0.005 }, "filter": { "type": "bandpass", "freq": 2500, "q": 3 } }
-      ] },
-    "shot.fire": { "category": "sfx", "seed": 131, "description": "A pistol crack and the room answering.", "gain": 1, "priority": 9, "pitchSemis": [-0.5, 0.5],
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 150,
+          "freqEnd": 95,
+          "gain": 0.5,
+          "env": {
+            "a": 0.002,
+            "d": 0.18,
+            "r": 0.04
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.14,
+          "env": {
+            "a": 0.002,
+            "d": 0.3,
+            "r": 0.06
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 1100,
+            "q": 6
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.2,
+          "delay": 0.3,
+          "env": {
+            "a": 0.001,
+            "d": 0.018,
+            "r": 0.005
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 2500,
+            "q": 3
+          }
+        }
+      ]
+    },
+    "shot.fire": {
+      "category": "sfx",
+      "seed": 131,
+      "description": "A pistol crack and the room answering.",
+      "gain": 1,
+      "priority": 9,
+      "pitchSemis": [
+        -0.5,
+        0.5
+      ],
       "layers": [
-        { "type": "noise", "noise": "white", "gain": 0.6, "env": { "a": 0.001, "d": 0.08, "r": 0.02 }, "filter": { "type": "bandpass", "freq": 2000, "q": 0.7 } },
-        { "type": "osc", "wave": "sine", "freq": 160, "freqEnd": 50, "gain": 0.7, "env": { "a": 0.001, "d": 0.15, "r": 0.03 } },
-        { "type": "noise", "noise": "brown", "gain": 0.3, "delay": 0.02, "env": { "a": 0.005, "d": 0.45, "r": 0.1 }, "filter": { "type": "lowpass", "freq": 800 } }
-      ] },
-    "shot.hit": { "category": "sfx", "seed": 132, "description": "The crack, then a body hit.", "gain": 1, "priority": 9, "pitchSemis": [-0.5, 0.5],
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.6,
+          "env": {
+            "a": 0.001,
+            "d": 0.08,
+            "r": 0.02
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 2000,
+            "q": 0.7
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 160,
+          "freqEnd": 50,
+          "gain": 0.7,
+          "env": {
+            "a": 0.001,
+            "d": 0.15,
+            "r": 0.03
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "brown",
+          "gain": 0.3,
+          "delay": 0.02,
+          "env": {
+            "a": 0.005,
+            "d": 0.45,
+            "r": 0.1
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 800
+          }
+        }
+      ]
+    },
+    "shot.hit": {
+      "category": "sfx",
+      "seed": 132,
+      "description": "The crack, then a body hit.",
+      "gain": 1,
+      "priority": 9,
+      "pitchSemis": [
+        -0.5,
+        0.5
+      ],
       "layers": [
-        { "type": "noise", "noise": "white", "gain": 0.6, "env": { "a": 0.001, "d": 0.08, "r": 0.02 }, "filter": { "type": "bandpass", "freq": 2000, "q": 0.7 } },
-        { "type": "osc", "wave": "sine", "freq": 160, "freqEnd": 50, "gain": 0.7, "env": { "a": 0.001, "d": 0.15, "r": 0.03 } },
-        { "type": "noise", "noise": "brown", "gain": 0.3, "delay": 0.02, "env": { "a": 0.005, "d": 0.45, "r": 0.1 }, "filter": { "type": "lowpass", "freq": 800 } },
-        { "type": "osc", "wave": "sine", "freq": 95, "freqEnd": 50, "gain": 0.45, "delay": 0.05, "env": { "a": 0.001, "d": 0.12, "r": 0.03 } }
-      ] },
-
-    "bark.curious": { "category": "bark", "seed": 141, "description": "Guard, curious: a rising 'hm?'.", "gain": 0.9, "cooldown": 0.8, "maxVoices": 2, "pitchSemis": [-2, 2],
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.6,
+          "env": {
+            "a": 0.001,
+            "d": 0.08,
+            "r": 0.02
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 2000,
+            "q": 0.7
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 160,
+          "freqEnd": 50,
+          "gain": 0.7,
+          "env": {
+            "a": 0.001,
+            "d": 0.15,
+            "r": 0.03
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "brown",
+          "gain": 0.3,
+          "delay": 0.02,
+          "env": {
+            "a": 0.005,
+            "d": 0.45,
+            "r": 0.1
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 800
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 95,
+          "freqEnd": 50,
+          "gain": 0.45,
+          "delay": 0.05,
+          "env": {
+            "a": 0.001,
+            "d": 0.12,
+            "r": 0.03
+          }
+        }
+      ]
+    },
+    "bark.curious": {
+      "category": "bark",
+      "seed": 141,
+      "description": "Guard, curious: one rising murmured 'hm?', wordless.",
+      "gain": 0.9,
+      "cooldown": 0.8,
+      "maxVoices": 2,
+      "pitchSemis": [
+        -0.5,
+        0.5
+      ],
       "layers": [
-        { "type": "osc", "wave": "sawtooth", "freq": 135, "freqEnd": 185, "gain": 0.06, "env": { "a": 0.03, "d": 0.26, "r": 0.06 }, "filter": { "type": "bandpass", "freq": 550, "q": 5 } },
-        { "type": "osc", "wave": "sawtooth", "freq": 135, "freqEnd": 185, "gain": 0.025, "env": { "a": 0.03, "d": 0.26, "r": 0.06 }, "filter": { "type": "bandpass", "freq": 1100, "q": 6 } }
-      ] },
-    "bark.investigate": { "category": "bark", "seed": 142, "description": "Guard goes to look: a short two-beat 'huh, what'.", "gain": 0.9, "cooldown": 0.8, "maxVoices": 2, "pitchSemis": [-2, 2],
+        {
+          "type": "murmur",
+          "syllables": 1,
+          "syllable": [
+            0.22,
+            0.3
+          ],
+          "pitch": [
+            112,
+            124
+          ],
+          "contour": 1.35,
+          "breath": 0.25,
+          "gain": 0.14,
+          "lowpassHz": 2000,
+          "vowels": [
+            [
+              320,
+              900
+            ],
+            [
+              500,
+              1500
+            ]
+          ]
+        }
+      ],
+      "caption": "[a puzzled hm?]"
+    },
+    "bark.investigate": {
+      "category": "bark",
+      "seed": 142,
+      "description": "Guard goes to look: a two- or three-syllable murmur, falling, no words.",
+      "gain": 0.9,
+      "cooldown": 0.8,
+      "maxVoices": 2,
+      "pitchSemis": [
+        -0.5,
+        0.5
+      ],
       "layers": [
-        { "type": "osc", "wave": "sawtooth", "freq": 160, "freqEnd": 150, "gain": 0.06, "env": { "a": 0.01, "d": 0.11, "r": 0.03 }, "filter": { "type": "bandpass", "freq": 720, "q": 4 } },
-        { "type": "osc", "wave": "sawtooth", "freq": 150, "freqEnd": 118, "gain": 0.06, "delay": 0.17, "env": { "a": 0.01, "d": 0.18, "r": 0.04 }, "filter": { "type": "bandpass", "freq": 600, "q": 4 } },
-        { "type": "noise", "noise": "pink", "gain": 0.03, "delay": 0.17, "env": { "a": 0.01, "d": 0.06, "r": 0.02 }, "filter": { "type": "bandpass", "freq": 2400, "q": 3 } }
-      ] },
-    "bark.search": { "category": "bark", "seed": 143, "description": "Guard searching: a low mutter of three or four syllables.", "gain": 0.85, "cooldown": 1.5, "maxVoices": 2, "pitchSemis": [-2, 2],
+        {
+          "type": "murmur",
+          "syllables": [
+            2,
+            3
+          ],
+          "syllable": [
+            0.09,
+            0.14
+          ],
+          "gap": [
+            0.02,
+            0.05
+          ],
+          "pitch": [
+            120,
+            135
+          ],
+          "contour": 0.9,
+          "breath": 0.3,
+          "gain": 0.13,
+          "lowpassHz": 2400
+        }
+      ],
+      "caption": "[mutters, going to look]"
+    },
+    "bark.search": {
+      "category": "bark",
+      "seed": 143,
+      "description": "Guard searching: a low, long mutter of four or five syllables.",
+      "gain": 0.85,
+      "cooldown": 1.5,
+      "maxVoices": 2,
+      "pitchSemis": [
+        -0.5,
+        0.5
+      ],
       "layers": [
-        { "type": "osc", "wave": "sawtooth", "freq": [118, 140], "gain": 0.05, "env": { "a": 0.01, "d": [0.06, 0.09], "r": 0.02 }, "filter": { "type": "bandpass", "freq": [480, 820], "q": 4 }, "repeat": { "count": [3, 4], "interval": [0.09, 0.13], "decay": 0.85 } }
-      ] },
-    "bark.chase": { "category": "bark", "seed": 144, "description": "Guard gives chase: a sharp shouted 'hey!' and a short whistle.", "gain": 1, "cooldown": 1, "maxVoices": 2, "priority": 7,
+        {
+          "type": "murmur",
+          "syllables": [
+            4,
+            6
+          ],
+          "syllable": [
+            0.07,
+            0.12
+          ],
+          "gap": [
+            0.02,
+            0.06
+          ],
+          "pitch": [
+            100,
+            115
+          ],
+          "contour": 0.85,
+          "breath": 0.4,
+          "gain": 0.1,
+          "lowpassHz": 1800
+        }
+      ],
+      "caption": "[low muttering]"
+    },
+    "bark.chase": {
+      "category": "bark",
+      "seed": 144,
+      "description": "Guard gives chase: a sharp shouted two-syllable call and a short whistle, no words.",
+      "gain": 1,
+      "cooldown": 1,
+      "maxVoices": 2,
+      "priority": 7,
       "layers": [
-        { "type": "osc", "wave": "sawtooth", "freq": 210, "freqEnd": 175, "gain": 0.09, "env": { "a": 0.006, "d": 0.18, "r": 0.04 }, "filter": { "type": "bandpass", "freq": 900, "q": 3 } },
-        { "type": "osc", "wave": "square", "freq": 420, "freqEnd": 350, "gain": 0.025, "env": { "a": 0.006, "d": 0.16, "r": 0.03 }, "filter": { "type": "lowpass", "freq": 1800 } },
-        { "type": "osc", "wave": "sine", "freq": 2750, "gain": 0.03, "delay": 0.24, "env": { "a": 0.01, "d": 0.28, "r": 0.05 }, "am": { "rate": 28, "depth": 0.5 } }
-      ] },
-    "bark.flee": { "category": "bark", "seed": 145, "description": "Civilian bolts: a high gasp.", "gain": 0.85, "cooldown": 1, "maxVoices": 2,
+        {
+          "type": "murmur",
+          "syllables": 2,
+          "syllable": [
+            0.13,
+            0.19
+          ],
+          "gap": [
+            0.01,
+            0.03
+          ],
+          "pitch": [
+            160,
+            175
+          ],
+          "contour": 0.82,
+          "breath": 0.15,
+          "gain": 0.2,
+          "lowpassHz": 3200
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 2750,
+          "gain": 0.03,
+          "delay": 0.42,
+          "env": {
+            "a": 0.01,
+            "d": 0.28,
+            "r": 0.05
+          },
+          "am": {
+            "rate": 28,
+            "depth": 0.5
+          }
+        }
+      ],
+      "caption": "[shouts]",
+      "pitchSemis": [
+        -0.5,
+        0.5
+      ]
+    },
+    "bark.flee": {
+      "category": "bark",
+      "seed": 145,
+      "description": "Civilian bolts: a high gasp.",
+      "gain": 0.85,
+      "cooldown": 1,
+      "maxVoices": 2,
       "layers": [
-        { "type": "noise", "noise": "pink", "gain": 0.08, "env": { "a": 0.04, "d": 0.18, "r": 0.04 }, "filter": { "type": "bandpass", "freq": 1800, "freqEnd": 2600, "q": 2 } },
-        { "type": "osc", "wave": "sawtooth", "freq": 280, "freqEnd": 340, "gain": 0.04, "delay": 0.05, "env": { "a": 0.01, "d": 0.15, "r": 0.03 }, "filter": { "type": "bandpass", "freq": 1000, "q": 4 } }
-      ] },
-    "npc.groan": { "category": "bark", "seed": 146, "description": "Someone knocked out comes to: a slow groan.", "gain": 0.8, "cooldown": 1,
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.08,
+          "env": {
+            "a": 0.04,
+            "d": 0.18,
+            "r": 0.04
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 1800,
+            "freqEnd": 2600,
+            "q": 2
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sawtooth",
+          "freq": 280,
+          "freqEnd": 340,
+          "gain": 0.04,
+          "delay": 0.05,
+          "env": {
+            "a": 0.01,
+            "d": 0.15,
+            "r": 0.03
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 1000,
+            "q": 4
+          }
+        }
+      ],
+      "caption": "[gasps]"
+    },
+    "npc.groan": {
+      "category": "bark",
+      "seed": 146,
+      "description": "Someone knocked out comes to: a slow groan.",
+      "gain": 0.8,
+      "cooldown": 1,
       "layers": [
-        { "type": "osc", "wave": "sawtooth", "freq": 140, "freqEnd": 108, "gain": 0.05, "env": { "a": 0.1, "d": 0.45, "r": 0.1 }, "filter": { "type": "bandpass", "freq": 600, "q": 4 } }
-      ] },
-
-    "sting.body": { "category": "stinger", "seed": 151, "description": "A guard finds a body: a low dissonant swell.", "gain": 0.9, "cooldown": 2,
+        {
+          "type": "osc",
+          "wave": "sawtooth",
+          "freq": 140,
+          "freqEnd": 108,
+          "gain": 0.05,
+          "env": {
+            "a": 0.1,
+            "d": 0.45,
+            "r": 0.1
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 600,
+            "q": 4
+          }
+        }
+      ]
+    },
+    "sting.body": {
+      "category": "stinger",
+      "seed": 151,
+      "description": "A guard finds a body: a low dissonant swell.",
+      "gain": 0.9,
+      "cooldown": 2,
       "layers": [
-        { "type": "osc", "wave": "sawtooth", "freq": 293.66, "gain": 0.08, "env": { "a": 0.03, "d": 0.5, "r": 0.1 }, "filter": { "type": "lowpass", "freq": 1400 } },
-        { "type": "osc", "wave": "sawtooth", "freq": 311.13, "gain": 0.08, "env": { "a": 0.03, "d": 0.5, "r": 0.1 }, "filter": { "type": "lowpass", "freq": 1400 } },
-        { "type": "osc", "wave": "sine", "freq": 65, "gain": 0.3, "env": { "a": 0.02, "d": 0.5, "r": 0.1 } }
-      ] },
-    "camera.beep": { "category": "sfx", "seed": 152, "description": "A camera flags you: two quick electronic beeps.", "gain": 0.8, "cooldown": 1,
+        {
+          "type": "osc",
+          "wave": "sawtooth",
+          "freq": 293.66,
+          "gain": 0.08,
+          "env": {
+            "a": 0.03,
+            "d": 0.5,
+            "r": 0.1
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 1400
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sawtooth",
+          "freq": 311.13,
+          "gain": 0.08,
+          "env": {
+            "a": 0.03,
+            "d": 0.5,
+            "r": 0.1
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 1400
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 65,
+          "gain": 0.3,
+          "env": {
+            "a": 0.02,
+            "d": 0.5,
+            "r": 0.1
+          }
+        }
+      ]
+    },
+    "camera.beep": {
+      "category": "sfx",
+      "seed": 152,
+      "description": "A camera flags you: two quick electronic beeps.",
+      "gain": 0.8,
+      "cooldown": 1,
       "layers": [
-        { "type": "osc", "wave": "sine", "freq": 2400, "gain": 0.06, "env": { "a": 0.002, "d": 0.04, "r": 0.01 }, "repeat": { "count": 2, "interval": 0.1, "decay": 1 } }
-      ] },
-    "alarm.up": { "category": "stinger", "seed": 161, "description": "The facility goes on alert: a rising tone.", "gain": 0.9, "cooldown": 2,
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 2400,
+          "gain": 0.06,
+          "env": {
+            "a": 0.002,
+            "d": 0.04,
+            "r": 0.01
+          },
+          "repeat": {
+            "count": 2,
+            "interval": 0.1,
+            "decay": 1
+          }
+        }
+      ]
+    },
+    "alarm.up": {
+      "category": "stinger",
+      "seed": 161,
+      "description": "The facility goes on alert: a rising tone.",
+      "gain": 0.9,
+      "cooldown": 2,
       "layers": [
-        { "type": "osc", "wave": "sawtooth", "freq": 400, "freqEnd": 820, "gain": 0.07, "env": { "a": 0.02, "d": 0.4, "r": 0.08 }, "filter": { "type": "lowpass", "freq": 2200 } }
-      ] },
-    "alarm.siren": { "category": "sfx", "seed": 162, "description": "Loop while the alarm is up: a slow two-tone wail.", "gain": 0.7, "loop": { "every": 1.6 },
+        {
+          "type": "osc",
+          "wave": "sawtooth",
+          "freq": 400,
+          "freqEnd": 820,
+          "gain": 0.07,
+          "env": {
+            "a": 0.02,
+            "d": 0.4,
+            "r": 0.08
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 2200
+          }
+        }
+      ]
+    },
+    "alarm.siren": {
+      "category": "sfx",
+      "seed": 162,
+      "description": "Loop while the alarm is up: a slow two-tone wail.",
+      "gain": 0.7,
+      "loop": {
+        "every": 1.6
+      },
       "layers": [
-        { "type": "osc", "wave": "sawtooth", "freq": 620, "freqEnd": 880, "curve": "lin", "gain": 0.035, "env": { "a": 0.05, "d": 0.6, "s": 0.8, "hold": 0.7, "r": 0.15 }, "filter": { "type": "lowpass", "freq": 2200 } },
-        { "type": "osc", "wave": "square", "freq": 310, "freqEnd": 440, "curve": "lin", "gain": 0.012, "env": { "a": 0.05, "d": 0.6, "s": 0.8, "hold": 0.7, "r": 0.15 }, "filter": { "type": "lowpass", "freq": 1500 } }
-      ] },
-    "alarm.down": { "category": "ui", "seed": 163, "description": "Alarm stands down: a falling tone.", "gain": 0.8, "cooldown": 2,
+        {
+          "type": "osc",
+          "wave": "sawtooth",
+          "freq": 620,
+          "freqEnd": 880,
+          "curve": "lin",
+          "gain": 0.035,
+          "env": {
+            "a": 0.05,
+            "d": 0.6,
+            "s": 0.8,
+            "hold": 0.7,
+            "r": 0.15
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 2200
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "square",
+          "freq": 310,
+          "freqEnd": 440,
+          "curve": "lin",
+          "gain": 0.012,
+          "env": {
+            "a": 0.05,
+            "d": 0.6,
+            "s": 0.8,
+            "hold": 0.7,
+            "r": 0.15
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 1500
+          }
+        }
+      ]
+    },
+    "alarm.down": {
+      "category": "ui",
+      "seed": 163,
+      "description": "Alarm stands down: a falling tone.",
+      "gain": 0.8,
+      "cooldown": 2,
       "layers": [
-        { "type": "osc", "wave": "sawtooth", "freq": 700, "freqEnd": 350, "gain": 0.05, "env": { "a": 0.02, "d": 0.6, "r": 0.1 }, "filter": { "type": "lowpass", "freq": 1800 } }
-      ] },
-    "lockdown.slam": { "category": "sfx", "seed": 164, "description": "Lockdown: shutters and bolts slam through the floor.", "gain": 1, "priority": 8,
-      "fx": { "echo": { "send": 0.4, "delay": 0.19, "feedback": 0.45, "lowpassHz": 1500, "tailSec": 1.5 } },
+        {
+          "type": "osc",
+          "wave": "sawtooth",
+          "freq": 700,
+          "freqEnd": 350,
+          "gain": 0.05,
+          "env": {
+            "a": 0.02,
+            "d": 0.6,
+            "r": 0.1
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 1800
+          }
+        }
+      ]
+    },
+    "lockdown.slam": {
+      "category": "sfx",
+      "seed": 164,
+      "description": "Lockdown: shutters and bolts slam through the floor.",
+      "gain": 1,
+      "priority": 8,
+      "fx": {
+        "echo": {
+          "send": 0.4,
+          "delay": 0.19,
+          "feedback": 0.45,
+          "lowpassHz": 1500,
+          "tailSec": 1.5
+        }
+      },
       "layers": [
-        { "type": "osc", "wave": "sine", "freq": 70, "freqEnd": 35, "gain": 0.8, "env": { "a": 0.002, "d": 0.5, "r": 0.1 } },
-        { "type": "noise", "noise": "white", "gain": 0.3, "env": { "a": 0.001, "d": 0.08, "r": 0.02 }, "filter": { "type": "bandpass", "freq": 900, "q": 2 }, "repeat": { "count": 3, "interval": [0.08, 0.14], "decay": 0.7 } },
-        { "type": "noise", "noise": "brown", "gain": 0.35, "env": { "a": 0.01, "d": 0.7, "r": 0.15 }, "filter": { "type": "lowpass", "freq": 400 } }
-      ] },
-    "lockdown.release": { "category": "sfx", "seed": 165, "description": "Lockdown ends: a row of solenoids clacking open.", "gain": 0.9,
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 70,
+          "freqEnd": 35,
+          "gain": 0.8,
+          "env": {
+            "a": 0.002,
+            "d": 0.5,
+            "r": 0.1
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.3,
+          "env": {
+            "a": 0.001,
+            "d": 0.08,
+            "r": 0.02
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 900,
+            "q": 2
+          },
+          "repeat": {
+            "count": 3,
+            "interval": [
+              0.08,
+              0.14
+            ],
+            "decay": 0.7
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "brown",
+          "gain": 0.35,
+          "env": {
+            "a": 0.01,
+            "d": 0.7,
+            "r": 0.15
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 400
+          }
+        }
+      ]
+    },
+    "lockdown.release": {
+      "category": "sfx",
+      "seed": 165,
+      "description": "Lockdown ends: a row of solenoids clacking open.",
+      "gain": 0.9,
       "layers": [
-        { "type": "noise", "noise": "white", "gain": 0.25, "env": { "a": 0.001, "d": 0.02, "r": 0.006 }, "filter": { "type": "bandpass", "freq": 1200, "q": 2 }, "repeat": { "count": 4, "interval": [0.08, 0.12], "decay": 0.9 } },
-        { "type": "osc", "wave": "sine", "freq": 140, "freqEnd": 90, "gain": 0.25, "env": { "a": 0.001, "d": 0.05, "r": 0.01 }, "repeat": { "count": 4, "interval": [0.08, 0.12], "decay": 0.9 } }
-      ] },
-    "objective.done": { "category": "ui", "seed": 171, "description": "Objective done: a soft two-note chime, a fifth apart.", "gain": 0.85, "cooldown": 0.5,
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.25,
+          "env": {
+            "a": 0.001,
+            "d": 0.02,
+            "r": 0.006
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 1200,
+            "q": 2
+          },
+          "repeat": {
+            "count": 4,
+            "interval": [
+              0.08,
+              0.12
+            ],
+            "decay": 0.9
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 140,
+          "freqEnd": 90,
+          "gain": 0.25,
+          "env": {
+            "a": 0.001,
+            "d": 0.05,
+            "r": 0.01
+          },
+          "repeat": {
+            "count": 4,
+            "interval": [
+              0.08,
+              0.12
+            ],
+            "decay": 0.9
+          }
+        }
+      ]
+    },
+    "objective.done": {
+      "category": "ui",
+      "seed": 171,
+      "description": "Objective done: a soft two-note chime, a fifth apart.",
+      "gain": 0.85,
+      "cooldown": 0.5,
       "layers": [
-        { "type": "osc", "wave": "sine", "freq": 587.33, "fm": { "ratio": 2, "depth": 40 }, "gain": 0.06, "env": { "a": 0.004, "d": 0.5, "r": 0.15 } },
-        { "type": "osc", "wave": "sine", "freq": 880, "fm": { "ratio": 2, "depth": 50 }, "gain": 0.06, "delay": 0.12, "env": { "a": 0.004, "d": 0.7, "r": 0.2 } }
-      ] },
-    "mission.won": { "category": "ui", "seed": 172, "description": "Mission won: a quiet rising arpeggio that resolves, no fanfare.", "gain": 0.9,
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 587.33,
+          "fm": {
+            "ratio": 2,
+            "depth": 40
+          },
+          "gain": 0.06,
+          "env": {
+            "a": 0.004,
+            "d": 0.5,
+            "r": 0.15
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 880,
+          "fm": {
+            "ratio": 2,
+            "depth": 50
+          },
+          "gain": 0.06,
+          "delay": 0.12,
+          "env": {
+            "a": 0.004,
+            "d": 0.7,
+            "r": 0.2
+          }
+        }
+      ]
+    },
+    "mission.won": {
+      "category": "ui",
+      "seed": 172,
+      "description": "Mission won: a quiet rising arpeggio that resolves, no fanfare.",
+      "gain": 0.9,
       "layers": [
-        { "type": "osc", "wave": "triangle", "freq": 293.66, "gain": 0.07, "env": { "a": 0.01, "d": 0.4, "r": 0.2 } },
-        { "type": "osc", "wave": "triangle", "freq": 440, "gain": 0.07, "delay": 0.16, "env": { "a": 0.01, "d": 0.4, "r": 0.2 } },
-        { "type": "osc", "wave": "triangle", "freq": 587.33, "gain": 0.07, "delay": 0.32, "env": { "a": 0.01, "d": 0.4, "r": 0.2 } },
-        { "type": "osc", "wave": "sine", "freq": 739.99, "gain": 0.06, "delay": 0.48, "env": { "a": 0.02, "d": 1.4, "r": 0.5 } },
-        { "type": "osc", "wave": "sine", "freq": 146.83, "gain": 0.08, "delay": 0.48, "env": { "a": 0.3, "d": 1.4, "r": 0.6 } }
-      ] },
-    "mission.failed": { "category": "ui", "seed": 173, "description": "Mission failed: a slow falling line into the low D.", "gain": 0.9,
+        {
+          "type": "osc",
+          "wave": "triangle",
+          "freq": 293.66,
+          "gain": 0.07,
+          "env": {
+            "a": 0.01,
+            "d": 0.4,
+            "r": 0.2
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "triangle",
+          "freq": 440,
+          "gain": 0.07,
+          "delay": 0.16,
+          "env": {
+            "a": 0.01,
+            "d": 0.4,
+            "r": 0.2
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "triangle",
+          "freq": 587.33,
+          "gain": 0.07,
+          "delay": 0.32,
+          "env": {
+            "a": 0.01,
+            "d": 0.4,
+            "r": 0.2
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 739.99,
+          "gain": 0.06,
+          "delay": 0.48,
+          "env": {
+            "a": 0.02,
+            "d": 1.4,
+            "r": 0.5
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 146.83,
+          "gain": 0.08,
+          "delay": 0.48,
+          "env": {
+            "a": 0.3,
+            "d": 1.4,
+            "r": 0.6
+          }
+        }
+      ]
+    },
+    "mission.failed": {
+      "category": "ui",
+      "seed": 173,
+      "description": "Mission failed: a slow falling line into the low D.",
+      "gain": 0.9,
       "layers": [
-        { "type": "osc", "wave": "triangle", "freq": 440, "gain": 0.07, "env": { "a": 0.01, "d": 0.45, "r": 0.15 } },
-        { "type": "osc", "wave": "triangle", "freq": 349.23, "gain": 0.07, "delay": 0.3, "env": { "a": 0.01, "d": 0.45, "r": 0.15 } },
-        { "type": "osc", "wave": "triangle", "freq": 293.66, "gain": 0.07, "delay": 0.6, "env": { "a": 0.01, "d": 0.45, "r": 0.15 } },
-        { "type": "osc", "wave": "sine", "freq": 277.18, "gain": 0.06, "delay": 0.9, "env": { "a": 0.02, "d": 1.6, "r": 0.6 } },
-        { "type": "osc", "wave": "sine", "freq": 73.42, "gain": 0.2, "delay": 0.9, "env": { "a": 0.2, "d": 1.6, "r": 0.6 } }
-      ] },
-    "ui.code": { "category": "ui", "seed": 174, "description": "A door code learned: two quick rising blips.", "gain": 0.8, "cooldown": 0.5,
+        {
+          "type": "osc",
+          "wave": "triangle",
+          "freq": 440,
+          "gain": 0.07,
+          "env": {
+            "a": 0.01,
+            "d": 0.45,
+            "r": 0.15
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "triangle",
+          "freq": 349.23,
+          "gain": 0.07,
+          "delay": 0.3,
+          "env": {
+            "a": 0.01,
+            "d": 0.45,
+            "r": 0.15
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "triangle",
+          "freq": 293.66,
+          "gain": 0.07,
+          "delay": 0.6,
+          "env": {
+            "a": 0.01,
+            "d": 0.45,
+            "r": 0.15
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 277.18,
+          "gain": 0.06,
+          "delay": 0.9,
+          "env": {
+            "a": 0.02,
+            "d": 1.6,
+            "r": 0.6
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 73.42,
+          "gain": 0.2,
+          "delay": 0.9,
+          "env": {
+            "a": 0.2,
+            "d": 1.6,
+            "r": 0.6
+          }
+        }
+      ]
+    },
+    "ui.code": {
+      "category": "ui",
+      "seed": 174,
+      "description": "A door code learned: two quick rising blips.",
+      "gain": 0.8,
+      "cooldown": 0.5,
       "layers": [
-        { "type": "osc", "wave": "square", "freq": 1568, "gain": 0.025, "env": { "a": 0.002, "d": 0.05, "r": 0.01 }, "filter": { "type": "lowpass", "freq": 3500 } },
-        { "type": "osc", "wave": "square", "freq": 2093, "gain": 0.025, "delay": 0.07, "env": { "a": 0.002, "d": 0.07, "r": 0.01 }, "filter": { "type": "lowpass", "freq": 3500 } }
-      ] }
+        {
+          "type": "osc",
+          "wave": "square",
+          "freq": 1568,
+          "gain": 0.025,
+          "env": {
+            "a": 0.002,
+            "d": 0.05,
+            "r": 0.01
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 3500
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "square",
+          "freq": 2093,
+          "gain": 0.025,
+          "delay": 0.07,
+          "env": {
+            "a": 0.002,
+            "d": 0.07,
+            "r": 0.01
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 3500
+          }
+        }
+      ]
+    },
+    "bark.standdown": {
+      "category": "bark",
+      "seed": 146,
+      "description": "Guard gives up the search: a long exhale and a low two-syllable grumble.",
+      "caption": "[sighs, gives up]",
+      "gain": 0.85,
+      "cooldown": 1.5,
+      "maxVoices": 2,
+      "pitchSemis": [
+        -0.5,
+        0.5
+      ],
+      "layers": [
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.07,
+          "env": {
+            "a": 0.05,
+            "d": 0.45,
+            "r": 0.1
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 900,
+            "freqEnd": 500,
+            "q": 1.2
+          }
+        },
+        {
+          "type": "murmur",
+          "syllables": 2,
+          "syllable": [
+            0.1,
+            0.15
+          ],
+          "gap": [
+            0.03,
+            0.06
+          ],
+          "pitch": [
+            98,
+            108
+          ],
+          "contour": 0.85,
+          "breath": 0.45,
+          "gain": 0.09,
+          "lowpassHz": 1700,
+          "delay": 0.5
+        }
+      ]
+    },
+    "heart.beat": {
+      "category": "ui",
+      "seed": 190,
+      "description": "Your own heartbeat while hidden with a guard within two tiles: a low lub-dub.",
+      "caption": "[heartbeat]",
+      "gain": 0.9,
+      "layers": [
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 58,
+          "freqEnd": 42,
+          "gain": 0.45,
+          "env": {
+            "a": 0.005,
+            "d": 0.12,
+            "r": 0.04
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 52,
+          "freqEnd": 38,
+          "gain": 0.32,
+          "delay": 0.2,
+          "env": {
+            "a": 0.005,
+            "d": 0.1,
+            "r": 0.04
+          }
+        }
+      ]
+    },
+    "sting.relief": {
+      "category": "ui",
+      "seed": 191,
+      "description": "Near miss: one heavy heartbeat thump, then a soft exhale.",
+      "caption": "[exhales]",
+      "gain": 0.9,
+      "cooldown": 4,
+      "layers": [
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 60,
+          "freqEnd": 40,
+          "gain": 0.5,
+          "env": {
+            "a": 0.005,
+            "d": 0.16,
+            "r": 0.05
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.06,
+          "delay": 0.25,
+          "env": {
+            "a": 0.08,
+            "d": 0.5,
+            "r": 0.15
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 1100,
+            "freqEnd": 450,
+            "q": 1
+          }
+        }
+      ]
+    }
   },
-
   "ambience": {
     "note": "Continuous loops. emitter: global | zone (full inside, falls off outside over fadeTiles) | point (tile coords, radius tiles). follows: a light entity whose on/flicker gates the loop. roomGain scales a global bed by zone kind.",
-    "amb.air": { "label": "Air handling", "emitter": { "kind": "global" },
-      "roomGain": { "office": 0.9, "corridor": 1, "server": 0.5, "lounge": 0.8, "storage": 0.7, "stairwell": 0.15 },
+    "amb.air": {
+      "label": "Air handling",
+      "emitter": {
+        "kind": "global"
+      },
+      "roomGain": {
+        "office": 0.9,
+        "corridor": 1,
+        "server": 0.5,
+        "lounge": 0.8,
+        "storage": 0.7,
+        "stairwell": 0.15
+      },
       "voices": [
-        { "type": "noise", "noise": "brown", "gain": 0.35, "filter": { "type": "lowpass", "freq": 260 } },
-        { "type": "noise", "noise": "pink", "gain": 0.05, "filter": { "type": "bandpass", "freq": 900, "q": 0.6 }, "lfo": [{ "target": "gain", "rate": 0.05, "depth": 0.4 }] },
-        { "type": "osc", "wave": "sine", "freq": 55, "gain": 0.03, "lfo": [{ "target": "gain", "rate": 0.11, "depth": 0.3 }] }
-      ] },
-    "amb.tube.lamp-4": { "label": "Buzzing tube over the west desks (lamp-4)", "emitter": { "kind": "point", "at": { "x": 5.5, "y": 6.5 }, "radius": 4 }, "follows": "lamp-4",
+        {
+          "type": "noise",
+          "noise": "brown",
+          "gain": 0.35,
+          "filter": {
+            "type": "lowpass",
+            "freq": 260
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.05,
+          "filter": {
+            "type": "bandpass",
+            "freq": 900,
+            "q": 0.6
+          },
+          "lfo": [
+            {
+              "target": "gain",
+              "rate": 0.05,
+              "depth": 0.4
+            }
+          ]
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 55,
+          "gain": 0.03,
+          "lfo": [
+            {
+              "target": "gain",
+              "rate": 0.11,
+              "depth": 0.3
+            }
+          ]
+        }
+      ]
+    },
+    "amb.tube.lamp-4": {
+      "label": "Buzzing tube over the west desks (lamp-4)",
+      "emitter": {
+        "kind": "point",
+        "at": {
+          "x": 5.5,
+          "y": 6.5
+        },
+        "radius": 4
+      },
+      "follows": "lamp-4",
       "voices": [
-        { "type": "osc", "wave": "sawtooth", "freq": 100, "gain": 0.05, "filter": { "type": "bandpass", "freq": 200, "q": 3 }, "lfo": [{ "target": "gain", "rate": 0.73, "depth": 0.3 }, { "target": "gain", "rate": 3.7, "depth": 0.15 }] },
-        { "type": "osc", "wave": "sine", "freq": 200, "gain": 0.03, "lfo": [{ "target": "gain", "rate": 0.73, "depth": 0.3 }] },
-        { "type": "noise", "noise": "white", "gain": 0.008, "filter": { "type": "bandpass", "freq": 6000, "q": 8 } }
-      ] },
-    "amb.tube.lamp-11": { "label": "Dying tube in storage (lamp-11)", "emitter": { "kind": "point", "at": { "x": 13.5, "y": 12.5 }, "radius": 3.5 }, "follows": "lamp-11",
+        {
+          "type": "osc",
+          "wave": "sawtooth",
+          "freq": 100,
+          "gain": 0.05,
+          "filter": {
+            "type": "bandpass",
+            "freq": 200,
+            "q": 3
+          },
+          "lfo": [
+            {
+              "target": "gain",
+              "rate": 0.73,
+              "depth": 0.3
+            },
+            {
+              "target": "gain",
+              "rate": 3.7,
+              "depth": 0.15
+            }
+          ]
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 200,
+          "gain": 0.03,
+          "lfo": [
+            {
+              "target": "gain",
+              "rate": 0.73,
+              "depth": 0.3
+            }
+          ]
+        },
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.008,
+          "filter": {
+            "type": "bandpass",
+            "freq": 6000,
+            "q": 8
+          }
+        }
+      ]
+    },
+    "amb.tube.lamp-11": {
+      "label": "Dying tube in storage (lamp-11)",
+      "emitter": {
+        "kind": "point",
+        "at": {
+          "x": 13.5,
+          "y": 12.5
+        },
+        "radius": 3.5
+      },
+      "follows": "lamp-11",
       "voices": [
-        { "type": "osc", "wave": "sawtooth", "freq": 100, "gain": 0.03, "filter": { "type": "bandpass", "freq": 200, "q": 3 }, "lfo": [{ "target": "gain", "rate": 1.3, "depth": 0.9, "wave": "square" }] },
-        { "type": "noise", "noise": "white", "gain": 0.015, "filter": { "type": "bandpass", "freq": 3000, "q": 3 }, "lfo": [{ "target": "gain", "rate": 1.3, "depth": 0.95, "wave": "square" }, { "target": "gain", "rate": 7.9, "depth": 0.6, "wave": "square" }] }
-      ] },
-    "amb.server": { "label": "Server room hum (a semitone above the tube)", "emitter": { "kind": "zone", "zone": "server", "fadeTiles": 3 },
+        {
+          "type": "osc",
+          "wave": "sawtooth",
+          "freq": 100,
+          "gain": 0.03,
+          "filter": {
+            "type": "bandpass",
+            "freq": 200,
+            "q": 3
+          },
+          "lfo": [
+            {
+              "target": "gain",
+              "rate": 1.3,
+              "depth": 0.9,
+              "wave": "square"
+            }
+          ]
+        },
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.015,
+          "filter": {
+            "type": "bandpass",
+            "freq": 3000,
+            "q": 3
+          },
+          "lfo": [
+            {
+              "target": "gain",
+              "rate": 1.3,
+              "depth": 0.95,
+              "wave": "square"
+            },
+            {
+              "target": "gain",
+              "rate": 7.9,
+              "depth": 0.6,
+              "wave": "square"
+            }
+          ]
+        }
+      ]
+    },
+    "amb.server": {
+      "label": "Server room hum (a semitone above the tube)",
+      "emitter": {
+        "kind": "zone",
+        "zone": "server",
+        "fadeTiles": 3
+      },
       "voices": [
-        { "type": "osc", "wave": "sawtooth", "freq": 105.95, "gain": 0.045, "filter": { "type": "lowpass", "freq": 400 } },
-        { "type": "osc", "wave": "sine", "freq": 211.9, "gain": 0.02 },
-        { "type": "noise", "noise": "pink", "gain": 0.08, "filter": { "type": "bandpass", "freq": 1600, "q": 0.8 } },
-        { "type": "noise", "noise": "white", "gain": 0.006, "filter": { "type": "bandpass", "freq": 7200, "q": 10 }, "lfo": [{ "target": "gain", "rate": 0.21, "depth": 0.5 }] }
-      ] },
-    "amb.stair": { "label": "Fire stair: cold draught down a hollow shaft", "emitter": { "kind": "zone", "zone": "fire-stair", "fadeTiles": 2 },
+        {
+          "type": "osc",
+          "wave": "sawtooth",
+          "freq": 105.95,
+          "gain": 0.045,
+          "filter": {
+            "type": "lowpass",
+            "freq": 400
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 211.9,
+          "gain": 0.02
+        },
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.08,
+          "filter": {
+            "type": "bandpass",
+            "freq": 1600,
+            "q": 0.8
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.006,
+          "filter": {
+            "type": "bandpass",
+            "freq": 7200,
+            "q": 10
+          },
+          "lfo": [
+            {
+              "target": "gain",
+              "rate": 0.21,
+              "depth": 0.5
+            }
+          ]
+        }
+      ]
+    },
+    "amb.stair": {
+      "label": "Fire stair: cold draught down a hollow shaft",
+      "emitter": {
+        "kind": "zone",
+        "zone": "fire-stair",
+        "fadeTiles": 2
+      },
       "voices": [
-        { "type": "noise", "noise": "brown", "gain": 0.3, "filter": { "type": "lowpass", "freq": 180 }, "lfo": [{ "target": "gain", "rate": 0.04, "depth": 0.5 }] },
-        { "type": "noise", "noise": "pink", "gain": 0.03, "filter": { "type": "bandpass", "freq": 420, "q": 6 } },
-        { "type": "noise", "noise": "pink", "gain": 0.015, "filter": { "type": "bandpass", "freq": 630, "q": 8 }, "lfo": [{ "target": "gain", "rate": 0.07, "depth": 0.6 }] }
-      ] },
-    "amb.headphones": { "label": "Noor's headphones leaking a tinny beat (civ-break)", "emitter": { "kind": "point", "at": { "x": 7.5, "y": 12.5 }, "radius": 2.5 }, "follows": "civ-break",
+        {
+          "type": "noise",
+          "noise": "brown",
+          "gain": 0.3,
+          "filter": {
+            "type": "lowpass",
+            "freq": 180
+          },
+          "lfo": [
+            {
+              "target": "gain",
+              "rate": 0.04,
+              "depth": 0.5
+            }
+          ]
+        },
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.03,
+          "filter": {
+            "type": "bandpass",
+            "freq": 420,
+            "q": 6
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.015,
+          "filter": {
+            "type": "bandpass",
+            "freq": 630,
+            "q": 8
+          },
+          "lfo": [
+            {
+              "target": "gain",
+              "rate": 0.07,
+              "depth": 0.6
+            }
+          ]
+        }
+      ]
+    },
+    "amb.headphones": {
+      "label": "Noor's headphones leaking a tinny beat (civ-break)",
+      "emitter": {
+        "kind": "point",
+        "at": {
+          "x": 7.5,
+          "y": 12.5
+        },
+        "radius": 2.5
+      },
+      "follows": "civ-break",
       "voices": [
-        { "type": "noise", "noise": "white", "gain": 0.012, "filter": { "type": "highpass", "freq": 5500 }, "lfo": [{ "target": "gain", "rate": 4, "depth": 1, "wave": "square" }] },
-        { "type": "osc", "wave": "square", "freq": 659.25, "gain": 0.004, "filter": { "type": "bandpass", "freq": 3000, "q": 4 }, "lfo": [{ "target": "gain", "rate": 1, "depth": 1, "wave": "square" }] }
-      ] }
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.012,
+          "filter": {
+            "type": "highpass",
+            "freq": 5500
+          },
+          "lfo": [
+            {
+              "target": "gain",
+              "rate": 4,
+              "depth": 1,
+              "wave": "square"
+            }
+          ]
+        },
+        {
+          "type": "osc",
+          "wave": "square",
+          "freq": 659.25,
+          "gain": 0.004,
+          "filter": {
+            "type": "bandpass",
+            "freq": 3000,
+            "q": 4
+          },
+          "lfo": [
+            {
+              "target": "gain",
+              "rate": 1,
+              "depth": 1,
+              "wave": "square"
+            }
+          ]
+        }
+      ]
+    }
   },
-
   "musicTrack": "prologue.harbour4",
   "music": {
     "prologue.harbour4": {
       "note": "Same format as packs/audio/music/stealth.main.json. D dorian, open fifths. At tension 0 it is nearly silent so the ambience carries the night; each detection stage brings in one layer.",
-      "bpm": [66, 124], "root": 50, "scale": [0, 2, 3, 5, 7, 9, 10], "progression": [0, 0, 3, 4],
-      "riseRate": 0.7, "fallRate": 0.06,
+      "bpm": [
+        66,
+        124
+      ],
+      "root": 50,
+      "scale": [
+        0,
+        2,
+        3,
+        5,
+        7,
+        9,
+        10
+      ],
+      "progression": [
+        0,
+        0,
+        3,
+        4
+      ],
+      "riseRate": 0.7,
+      "fallRate": 0.06,
       "layers": [
-        { "id": "night", "kind": "pad", "chord": [0, 4], "octave": 0, "gain": 0.7, "velocity": 0.5,
-          "fade": [[0, 0.45], [0.3, 0.6], [0.66, 0.3], [1, 0.15]],
+        {
+          "id": "night",
+          "kind": "pad",
+          "chord": [
+            0,
+            4
+          ],
+          "octave": 0,
+          "gain": 0.7,
+          "velocity": 0.5,
+          "fade": [
+            [
+              0,
+              0.45
+            ],
+            [
+              0.3,
+              0.6
+            ],
+            [
+              0.66,
+              0.3
+            ],
+            [
+              1,
+              0.15
+            ]
+          ],
           "voice": [
-            { "type": "osc", "wave": "triangle", "freq": "note", "detune": -6, "gain": 0.1, "env": { "a": 2, "d": 0.5, "s": 0.8, "hold": "dur", "r": 1.6 }, "filter": { "type": "lowpass", "freq": 520 } },
-            { "type": "osc", "wave": "sine", "freq": "note", "detune": 6, "gain": 0.1, "env": { "a": 2, "d": 0.5, "s": 0.8, "hold": "dur", "r": 1.6 } }
-          ] },
-        { "id": "glass", "kind": "steps", "octave": 2, "gain": 0.6, "velocity": 0.6,
-          "pattern": [null, null, null, null, null, null, 4, null, null, null, null, null, null, null, null, null],
-          "fade": [[0, 1], [0.2, 0.6], [0.4, 0]],
+            {
+              "type": "osc",
+              "wave": "triangle",
+              "freq": "note",
+              "detune": -6,
+              "gain": 0.1,
+              "env": {
+                "a": 2,
+                "d": 0.5,
+                "s": 0.8,
+                "hold": "dur",
+                "r": 1.6
+              },
+              "filter": {
+                "type": "lowpass",
+                "freq": 520
+              }
+            },
+            {
+              "type": "osc",
+              "wave": "sine",
+              "freq": "note",
+              "detune": 6,
+              "gain": 0.1,
+              "env": {
+                "a": 2,
+                "d": 0.5,
+                "s": 0.8,
+                "hold": "dur",
+                "r": 1.6
+              }
+            }
+          ]
+        },
+        {
+          "id": "glass",
+          "kind": "steps",
+          "octave": 2,
+          "gain": 0.6,
+          "velocity": 0.6,
+          "pattern": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            4,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "fade": [
+            [
+              0,
+              1
+            ],
+            [
+              0.2,
+              0.6
+            ],
+            [
+              0.4,
+              0
+            ]
+          ],
           "voice": [
-            { "type": "osc", "wave": "sine", "freq": "note", "fm": { "ratio": 3.5, "depth": 70 }, "gain": 0.08, "env": { "a": 0.004, "d": 1.8, "r": 0.4 } }
-          ] },
-        { "id": "turn", "kind": "pad", "chord": [0], "octave": -1, "gain": 0.9, "velocity": 0.7,
-          "fade": [[0.1, 0], [0.2, 1], [0.66, 0.8], [1, 0.5]],
+            {
+              "type": "osc",
+              "wave": "sine",
+              "freq": "note",
+              "fm": {
+                "ratio": 3.5,
+                "depth": 70
+              },
+              "gain": 0.08,
+              "env": {
+                "a": 0.004,
+                "d": 1.8,
+                "r": 0.4
+              }
+            }
+          ]
+        },
+        {
+          "id": "turn",
+          "kind": "pad",
+          "chord": [
+            0
+          ],
+          "octave": -1,
+          "gain": 0.9,
+          "velocity": 0.7,
+          "fade": [
+            [
+              0.1,
+              0
+            ],
+            [
+              0.2,
+              1
+            ],
+            [
+              0.66,
+              0.8
+            ],
+            [
+              1,
+              0.5
+            ]
+          ],
           "voice": [
-            { "type": "osc", "wave": "sawtooth", "freq": "note", "gain": 0.09, "env": { "a": 1.2, "d": 0.4, "s": 0.85, "hold": "dur", "r": 1 }, "filter": { "type": "lowpass", "freq": 240, "q": 2 } }
-          ] },
-        { "id": "clock", "kind": "steps", "drum": true, "gain": 0.7,
-          "pattern": [1, null, null, null, { "v": 0.7 }, null, null, null, 1, null, null, null, { "v": 0.7 }, null, null, null],
-          "fade": [[0.3, 0], [0.42, 1], [0.9, 0.7], [1, 0.4]],
+            {
+              "type": "osc",
+              "wave": "sawtooth",
+              "freq": "note",
+              "gain": 0.09,
+              "env": {
+                "a": 1.2,
+                "d": 0.4,
+                "s": 0.85,
+                "hold": "dur",
+                "r": 1
+              },
+              "filter": {
+                "type": "lowpass",
+                "freq": 240,
+                "q": 2
+              }
+            }
+          ]
+        },
+        {
+          "id": "clock",
+          "kind": "steps",
+          "drum": true,
+          "gain": 0.7,
+          "pattern": [
+            1,
+            null,
+            null,
+            null,
+            {
+              "v": 0.7
+            },
+            null,
+            null,
+            null,
+            1,
+            null,
+            null,
+            null,
+            {
+              "v": 0.7
+            },
+            null,
+            null,
+            null
+          ],
+          "fade": [
+            [
+              0.3,
+              0
+            ],
+            [
+              0.42,
+              1
+            ],
+            [
+              0.9,
+              0.7
+            ],
+            [
+              1,
+              0.4
+            ]
+          ],
           "voice": [
-            { "type": "osc", "wave": "sine", "freq": 1750, "gain": 0.05, "env": { "a": 0.001, "d": 0.025, "r": 0.008 } },
-            { "type": "noise", "noise": "white", "gain": 0.05, "env": { "a": 0.001, "d": 0.012, "r": 0.004 }, "filter": { "type": "bandpass", "freq": 3200, "q": 3 } }
-          ] },
-        { "id": "pulse", "kind": "steps", "drum": true, "gain": 0.9,
-          "pattern": [1, null, null, { "v": 0.55 }, null, null, null, null, 1, null, null, { "v": 0.55 }, null, null, null, null],
-          "fade": [[0.55, 0], [0.66, 1], [1, 0.8]],
+            {
+              "type": "osc",
+              "wave": "sine",
+              "freq": 1750,
+              "gain": 0.05,
+              "env": {
+                "a": 0.001,
+                "d": 0.025,
+                "r": 0.008
+              }
+            },
+            {
+              "type": "noise",
+              "noise": "white",
+              "gain": 0.05,
+              "env": {
+                "a": 0.001,
+                "d": 0.012,
+                "r": 0.004
+              },
+              "filter": {
+                "type": "bandpass",
+                "freq": 3200,
+                "q": 3
+              }
+            }
+          ]
+        },
+        {
+          "id": "pulse",
+          "kind": "steps",
+          "drum": true,
+          "gain": 0.9,
+          "pattern": [
+            1,
+            null,
+            null,
+            {
+              "v": 0.55
+            },
+            null,
+            null,
+            null,
+            null,
+            1,
+            null,
+            null,
+            {
+              "v": 0.55
+            },
+            null,
+            null,
+            null,
+            null
+          ],
+          "fade": [
+            [
+              0.55,
+              0
+            ],
+            [
+              0.66,
+              1
+            ],
+            [
+              1,
+              0.8
+            ]
+          ],
           "voice": [
-            { "type": "osc", "wave": "sine", "freq": 60, "freqEnd": 40, "gain": 0.6, "env": { "a": 0.003, "d": 0.18, "r": 0.04 } }
-          ] },
-        { "id": "bass", "kind": "steps", "octave": -1, "gain": 0.9,
-          "pattern": [0, null, 0, null, 0, null, 0, 1, 0, null, 0, null, 0, null, 4, null],
-          "fade": [[0.8, 0], [0.9, 1], [1, 1]],
+            {
+              "type": "osc",
+              "wave": "sine",
+              "freq": 60,
+              "freqEnd": 40,
+              "gain": 0.6,
+              "env": {
+                "a": 0.003,
+                "d": 0.18,
+                "r": 0.04
+              }
+            }
+          ]
+        },
+        {
+          "id": "bass",
+          "kind": "steps",
+          "octave": -1,
+          "gain": 0.9,
+          "pattern": [
+            0,
+            null,
+            0,
+            null,
+            0,
+            null,
+            0,
+            1,
+            0,
+            null,
+            0,
+            null,
+            0,
+            null,
+            4,
+            null
+          ],
+          "fade": [
+            [
+              0.8,
+              0
+            ],
+            [
+              0.9,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
           "voice": [
-            { "type": "osc", "wave": "sawtooth", "freq": "note", "gain": 0.22, "env": { "a": 0.003, "d": 0.14, "r": 0.03 }, "filter": { "type": "lowpass", "freq": 650, "q": 3 } }
-          ] },
-        { "id": "hit", "kind": "steps", "drum": true, "gain": 0.9,
-          "pattern": [1, null, null, null, null, null, 1, null, null, null, 1, null, null, null, null, null],
-          "fade": [[0.8, 0], [0.9, 1], [1, 1]],
+            {
+              "type": "osc",
+              "wave": "sawtooth",
+              "freq": "note",
+              "gain": 0.22,
+              "env": {
+                "a": 0.003,
+                "d": 0.14,
+                "r": 0.03
+              },
+              "filter": {
+                "type": "lowpass",
+                "freq": 650,
+                "q": 3
+              }
+            }
+          ]
+        },
+        {
+          "id": "hit",
+          "kind": "steps",
+          "drum": true,
+          "gain": 0.9,
+          "pattern": [
+            1,
+            null,
+            null,
+            null,
+            null,
+            null,
+            1,
+            null,
+            null,
+            null,
+            1,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "fade": [
+            [
+              0.8,
+              0
+            ],
+            [
+              0.9,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
           "voice": [
-            { "type": "osc", "wave": "sine", "freq": 140, "freqEnd": 42, "gain": 0.7, "env": { "a": 0.001, "d": 0.16, "r": 0.03 } },
-            { "type": "noise", "noise": "white", "gain": 0.06, "env": { "a": 0.001, "d": 0.05, "r": 0.01 }, "filter": { "type": "bandpass", "freq": 1800, "q": 1 } }
-          ] }
+            {
+              "type": "osc",
+              "wave": "sine",
+              "freq": 140,
+              "freqEnd": 42,
+              "gain": 0.7,
+              "env": {
+                "a": 0.001,
+                "d": 0.16,
+                "r": 0.03
+              }
+            },
+            {
+              "type": "noise",
+              "noise": "white",
+              "gain": 0.06,
+              "env": {
+                "a": 0.001,
+                "d": 0.05,
+                "r": 0.01
+              },
+              "filter": {
+                "type": "bandpass",
+                "freq": 1800,
+                "q": 1
+              }
+            }
+          ]
+        }
       ]
     }
   }

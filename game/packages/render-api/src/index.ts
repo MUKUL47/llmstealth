@@ -3,7 +3,8 @@ import type { MapData } from "@llmstealth/schema";
 import type { ArtPack } from "./art.js";
 import type { Camera, Viewport } from "./camera.js";
 import type { LayerId } from "./layers.js";
-import type { DetectView } from "./detect.js";
+import type { DetectView, PeekView } from "./detect.js";
+import type { MissionView } from "./interact.js";
 import type { LightView } from "./light.js";
 
 export * from "./art.js";
@@ -11,6 +12,8 @@ export * from "./camera.js";
 export * from "./layers.js";
 export * from "./light.js";
 export * from "./detect.js";
+export * from "./walls.js";
+export * from "./interact.js";
 
 // An edge solid's run on the grid lines (door, partition): "h" lies on line y from x to x+len, "v" on line x from y.
 export interface EdgeView {
@@ -51,6 +54,29 @@ export interface EntityView {
 }
 
 // Read-only on purpose: a renderer gets plain data, never the World.
+// Where a character was last seen, fading from 1 to 0 over the ghost time.
+export interface GhostView {
+  id: EntityId;
+  x: number;
+  y: number;
+  rot: number;
+  floor: number;
+  sprite?: string;
+  fade: number;
+}
+
+// A footstep heard from a guard the player cannot see: a pulse at his position, no icon, cone or facing.
+export interface HeardView {
+  x: number;
+  y: number;
+  floor: number;
+  // Seconds since the step.
+  age: number;
+  // 0..100 hearing level, and whether it was a running step.
+  level: number;
+  run: boolean;
+}
+
 export interface WorldView {
   readonly tick: number;
   readonly map: Readonly<MapData>;
@@ -59,6 +85,14 @@ export interface WorldView {
   readonly entities: readonly Readonly<EntityView>[];
   // Observers, their meters and the HUD state; absent draws no cones, arcs or HUD.
   readonly detect?: DetectView;
+  // What the mission marks now: only the current objective glows (tokens.interactive.classes).
+  readonly mission?: MissionView;
+  // Footsteps of hidden guards the player hears.
+  readonly heard?: readonly HeardView[];
+  // Last-seen markers of characters the player can no longer see (client PlayerView).
+  readonly ghosts?: readonly GhostView[];
+  // Door peeks under way (actions `peek {door, side}`): cones and light behind the door are revealed for a moment.
+  readonly peek?: readonly PeekView[];
 }
 
 // A module's extra drawing (cones, noise rings, debug paths) in one of the art pack's layers. Api is renderer-specific:
@@ -77,8 +111,11 @@ export interface Frame {
   // Render clock in seconds, for flicker and ambient animation; never the sim clock.
   time: number;
   overlays?: readonly Overlay[];
-  // prefers-reduced-motion: no spotted pulse.
+  // prefers-reduced-motion: no spotted pulse, walk cycle, door swing or flicker-on.
   reducedMotion?: boolean;
+  // The caught beat (tokens.fx.caught): where the player was caught, tiles, and seconds since. The host freezes the
+  // sim for freezeS itself; the renderer draws the iris closing on that point, then the word.
+  caught?: { x: number; y: number; age: number };
 }
 
 export interface Pick {

@@ -131,8 +131,8 @@ export function artPackFrom(files: ArtPackFiles): ArtPackResult {
   const errors: string[] = [];
   const t = files.tokens;
   if (!isObj(t)) return { ok: false, errors: ["tokens: not an object"] };
-  // v3 only added groups (materials, detect) that later lessons read; every v2 group is unchanged.
-  if (t.version !== 2 && t.version !== 3) errors.push(`tokens: version ${String(t.version)}, renderer v2 reads 2 to 3`);
+  // v3 and v4 only added groups (materials, detect, palettes, peek, camera lean, structure.void); v2 groups are unchanged.
+  if (t.version !== 2 && t.version !== 3 && t.version !== 4) errors.push(`tokens: version ${String(t.version)}, renderer v2 reads 2 to 4`);
   for (const g of ["colors", "lines", "glow", "light", "scale", "floors", "structure", "label", "draw"]) if (!isObj(t[g])) errors.push(`tokens: group "${g}" missing`);
   if (typeof t.font !== "string") errors.push("tokens: font missing");
   if (errors.length) return { ok: false, errors };

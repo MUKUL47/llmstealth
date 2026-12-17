@@ -1,6 +1,8 @@
 import { isqrt, tileToUnits, type ComponentType, type EntityId, type GameEvent } from "@llmstealth/core";
-import { Health, Light, Role, Solid, Switch, Transform } from "@llmstealth/gameplay-base";
+import { Health, Light, Pickup, Role, Solid, Switch, Transform } from "@llmstealth/gameplay-base";
 import { Brain, NPC_EVENTS, investigate, type Ctx } from "./brain.js";
+import { interruptOrder } from "./orders.js";
+import type { MemoryCause } from "./spec.js";
 import { NpcMark, clearLine, isAlive, isBodyVisible, isDoor, isNpc, markOf, sees, sq, standTile, tileCentre, tileOfUnits, unitsOf } from "./common.js";
 import { awareness, observerKind, raiseTo } from "./senses-adapter.js";
 
@@ -121,15 +123,18 @@ export function perceive(c: Ctx, e: EntityId, b: Brain, t: Transform, heading: n
     if (bt.floor !== t.floor || body === e || !sees(occ, t.floor, eye.x, eye.y, heading, at.x, at.y, r.bodyUnits, r.bodyCosHalf)) continue;
     bodyFound(c, e, b, body, at.x, at.y);
   }
-  if (b.state !== "patrol" && b.state !== "return") return;
+  // A held order is not sidetracked by housekeeping either.
+  if ((b.state !== "patrol" && b.state !== "return") || b.order) return;
   if (b.state === "return" && c.tick - b.since < spec.fixDwellTicks) return;
   const near = (x: number, y: number) => sq(x - eye.x) + sq(y - eye.y) <= sq(r.noticeUnits) && clearLine(occ, t.floor, eye.x, eye.y, x, y);
+  if (noticeClue(c, e, b, t.floor, near)) return;
   for (const d of world.query(NpcMark as ComponentType<unknown>, Solid as ComponentType<unknown>, Transform as ComponentType<unknown>)) {
     const m = world.get(d, NpcMark)!;
     const dt = world.get(d, Transform)!;
     if (!isDoor(world, d) || world.get(d, Solid)!.active || !m.start || m.byNpc || claimed(c, d, m) || dt.floor !== t.floor) continue;
     const tile = { x: Math.floor(dt.x), y: Math.floor(dt.y) };
     if (!near(tileCentre(tile.x), tileCentre(tile.y))) continue;
+    makeWary(c, e, b, "door");
     if (fix(c, e, b, d, m, tile, "door")) return;
   }
   for (const l of world.query(Light as ComponentType<unknown>, NpcMark as ComponentType<unknown>, Transform as ComponentType<unknown>)) {
@@ -141,6 +146,7 @@ export function perceive(c: Ctx, e: EntityId, b: Brain, t: Transform, heading: n
     const sw = nearestSwitch(c, light.group, eye.x, eye.y, t.floor);
     if (sw === undefined) continue;
     const sm = markOf(world, sw, () => true);
+    makeWary(c, e, b, "lights");
     if (claimed(c, sw, sm)) continue;
     const st = world.get(sw, Transform)!;
     if (fix(c, e, b, sw, sm, { x: Math.floor(st.x), y: Math.floor(st.y) }, "lights")) return;
@@ -159,6 +165,7 @@ export function bodies(c: Pick<Ctx, "world">): EntityId[] {
 function bodyFound(c: Ctx, e: EntityId, b: Brain, body: EntityId, x: number, y: number): void {
   const { world } = c;
   markOf(world, body, () => false).found = true;
+  if (b.order) interruptOrder(b);
   const ev = c.bus.emit(NPC_EVENTS.bodyFound, { npc: e, body, x, y, tick: c.tick } satisfies BodyFoundEvent);
   for (const g of world.query(Brain as ComponentType<unknown>)) {
     const gb = world.get(g, Brain)!;
@@ -200,4 +207,73 @@ function nearestSwitch(c: Ctx, group: string, x: number, y: number, floor: numbe
     }
   }
   return best;
+}
+
+// World memory (owner, critic round 1). A cause in the spec makes the guard lastingly wary.
+function makeWary(c: Ctx, e: EntityId, b: Brain, cause: MemoryCause): void {
+  if (!c.spec.memory.causes.includes(cause) || b.wary) return;
+  b.wary = true;
+  if (b.state === "patrol" || b.state === "return") awareness(c.world, e, "wary");
+}
+
+// Marks the cause as noticed; true the first time this mission, which is when it earns a checking detour.
+export function remember(c: Ctx, e: EntityId, b: Brain, cause: MemoryCause): boolean {
+  if (!c.spec.memory.causes.includes(cause)) return false;
+  makeWary(c, e, b, cause);
+  if (b.memo.includes(cause)) return false;
+  b.memo.push(cause);
+  return true;
+}
+
+// Pickups the guard knows from the start of the mission (coins, cans by item id), as id, x, y, floor.
+export function recordClues(c: Ctx, b: Brain): void {
+  const { world } = c;
+  if (c.spec.memory.items.length === 0) return;
+  for (const p of world.query(Pickup as ComponentType<unknown>, Transform as ComponentType<unknown>)) {
+    if (!c.spec.memory.items.includes(world.get(p, Pickup)!.item)) continue;
+    const u = unitsOf(world.get(p, Transform)!);
+    b.clues.push(p, u.x, u.y, world.get(p, Transform)!.floor);
+  }
+}
+
+function noticeClue(c: Ctx, e: EntityId, b: Brain, floor: number, near: (x: number, y: number) => boolean): boolean {
+  const { world } = c;
+  for (let i = 0; i + 3 < b.clues.length; i += 4) {
+    const [id, x, y, f] = [b.clues[i]!, b.clues[i + 1]!, b.clues[i + 2]!, b.clues[i + 3]!];
+    if (f !== floor || !near(x, y)) continue;
+    const there = world.isAlive(id) && world.has(id, Pickup) ? world.get(id, Transform) : undefined;
+    const u = there ? unitsOf(there) : undefined;
+    if (u && sq(u.x - x) + sq(u.y - y) <= sq(c.spec.memory.movedUnits)) continue;
+    b.clues.splice(i, 4);
+    const cause: MemoryCause = u ? "moved" : "missing";
+    if (!remember(c, e, b, cause)) {
+      i -= 4;
+      continue;
+    }
+    if (investigate(c, e, b, x, y)) {
+      b.nextSearch = c.spec.memory.detourTicks;
+      return true;
+    }
+    return false;
+  }
+  return false;
+}
+
+// F29: a woken guard radios the nearest other guard, who comes to search where it went down.
+export function reportWake(c: Ctx, e: EntityId, x: number, y: number): void {
+  const { world } = c;
+  const t = world.get(e, Transform)!;
+  let best: EntityId | undefined;
+  let bestD = Infinity;
+  for (const g of world.query(Brain as ComponentType<unknown>, Transform as ComponentType<unknown>)) {
+    const gt = world.get(g, Transform)!;
+    if (g === e || gt.floor !== t.floor || !isAlive(world, g) || world.get(g, Brain)!.down) continue;
+    const u = unitsOf(gt);
+    const d = sq(u.x - x) + sq(u.y - y);
+    if (d < bestD) {
+      bestD = d;
+      best = g;
+    }
+  }
+  if (best !== undefined) c.bus.emit(NPC_EVENTS.report, { npc: e, to: best, x, y, tick: c.tick } satisfies ReportEvent);
 }

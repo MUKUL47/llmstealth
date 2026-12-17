@@ -25,9 +25,9 @@ function play(seed = 1) {
 // The fuse route: wait at the box for Marrow's pause by the log (the cut only draws a guard within the stimulus' sound
 // radius of the hall's middle), cut, then go in by the west door while he walks the long way round to the box.
 const WALKTHROUGH: Plan[] = [
-  { to: "fuse-box", use: false, mode: "crouch" },
-  { raw: { wait: 150, mode: "crouch" } },
-  { raw: { use: "fuse-box", verb: "cut" } },
+  { tile: [1, 8], mode: "crouch" },
+  { raw: { wait: 180, mode: "crouch" } },
+  { to: "fuse-box", verb: "cut", mode: "crouch" },
   { tile: [7, 8], mode: "crouch" },
   { tile: [9, 8], mode: "crouch" },
   { tile: [9, 4], mode: "crouch" },

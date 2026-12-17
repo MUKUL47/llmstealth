@@ -168,11 +168,14 @@ export function planSteps(st: Static, start: At, plan: readonly Plan[]): PlaySte
       at = tiles.at(-1)!;
       continue;
     }
+    const e = st.ents.find((x) => x.id === p.to)!;
     const tiles = st.tilePath(at, st.useTiles(p.to), keys);
+    // Standing on a walk-over target leaves its direction to arrival jitter and the interact cone can miss it, so the
+    // use is made from the tile before, leaning in.
+    if (p.use !== false && e.asset !== "stairs.basic" && tiles.length > 1 && tiles.at(-1)!.x === e.at.x && tiles.at(-1)!.y === e.at.y) tiles.pop();
     walk(tiles, p.mode as never);
     at = tiles.at(-1)!;
     if (p.use === false) continue;
-    const e = st.ents.find((x) => x.id === p.to)!;
     const own = e.at.x === at.x && e.at.y === at.y;
     if (!own && st.ents.find((x) => x.id === p.to)!.asset !== "stairs.basic") {
       const dx = Math.sign(e.at.x - at.x) * 0.1;

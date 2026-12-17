@@ -1,7 +1,7 @@
 import { HEADINGS, isqrt, normalizeHeading, tileToUnits, type ComponentType, type EntityId, type GameEvent, type Plugin, type World } from "@llmstealth/core";
-import { Mover, Role, Solid, Traits, Transform, Wearable, occupancyOf } from "@llmstealth/gameplay-base";
+import { Health, Mover, Role, Solid, Traits, Transform, Wearable, occupancyOf } from "@llmstealth/gameplay-base";
 import { AWARENESS, OBSERVER_KINDS, exposure, gate, stageOf, type Awareness, type DetectionConfig, type Difficulty, type ObserverKind } from "./config.js";
-import { SENSES_EVENTS, type DetectionState, type DisguiseBlownEvent, type LostSightEvent, type NoticeEvent, type SightEvent, type SpotEvent, type WitnessEvent } from "./events.js";
+import { SENSES_EVENTS, type DetectionState, type DisguiseBlownEvent, type HideSeenEvent, type LostSightEvent, type LostTrackEvent, type NoticeEvent, type SightEvent, type SpotEvent, type WitnessEvent } from "./events.js";
 import { DEFAULT_LIGHT_OPTIONS, lightAt, type LightOptions } from "./light.js";
 import { clearRays, lowPropOnRay, rayCounts } from "./ray.js";
 
@@ -103,6 +103,19 @@ function isHidden(world: World, e: EntityId): boolean {
   return !(v && (v.active === false || v.hidden === false));
 }
 
+// Knocked out, dead, or carried (a carried body is always down): such an observer sees nothing and its meter is
+// cleared, so the HUD and the renderer can hide its cone by the same test.
+export function observerBlind(world: World, e: EntityId): boolean {
+  const h = opt(world, e, Health);
+  return !!h && h.state !== "alive";
+}
+
+function hiddenIn(world: World, e: EntityId): EntityId {
+  const t = world.componentType("hidden");
+  const v = t && world.has(e, t) ? (world.get(e, t) as { container?: unknown } | undefined) : undefined;
+  return typeof v?.container === "number" ? v.container : 0;
+}
+
 // The actions package owns `stance` ({ crouched }); looked up by id so this package never imports it.
 function isCrouched(world: World, e: EntityId): boolean {
   const t = world.componentType("stance");
@@ -151,6 +164,7 @@ interface TargetInfo {
   radius: number;
   disguised: boolean;
   hidden: boolean;
+  container: EntityId;
   crouched: boolean;
 }
 
@@ -172,7 +186,7 @@ function targetOf(world: World, cfg: DetectionConfig, lightOpts: LightOptions): 
   const outfit = opt(world, e, Wearable);
   // Running is a suspicious act that voids a disguise; the walk speed is the same line cover uses for "not running".
   const disguised = !!outfit && outfit.disguise !== "" && speed <= cfg.cover.lowPropMaxSpeed;
-  return { e, floor: t.floor, x, y, dx, dy, speed, light: lightAt(world, t.floor, x, y, lightOpts), radius, disguised, hidden: isHidden(world, e), crouched: isCrouched(world, e) };
+  return { e, floor: t.floor, x, y, dx, dy, speed, light: lightAt(world, t.floor, x, y, lightOpts), radius, disguised, hidden: isHidden(world, e), container: hiddenIn(world, e), crouched: isCrouched(world, e) };
 }
 
 type Emit = <P>(type: string, payload: P) => GameEvent<P>;
@@ -182,6 +196,10 @@ export function stepObserver(world: World, cfg: DetectionConfig, e: EntityId, ta
   const t = world.get(e, Transform)!;
   const det = world.get(e, Detection) ?? world.add(e, Detection);
   const o = cfg.observers[obs.kind];
+  if (observerBlind(world, e)) {
+    Object.assign(det, { meter: 0, outTicks: 0, latched: false, inSight: false, rays: 0 });
+    return;
+  }
   const eye = units(t);
   const heading = headingOfRot(t.rot);
   const occ = occupancyOf(world);
@@ -210,6 +228,11 @@ export function stepObserver(world: World, cfg: DetectionConfig, e: EntityId, ta
   }
 
   const wasInSight = det.inSight;
+  // Seen going in: the observer knows the hiding spot, whatever the meter says.
+  if (target && wasInSight && target.hidden && t.floor === target.floor) {
+    Object.assign(det, { hasLast: true, lastX: target.x, lastY: target.y, lastTick: tick, lastDx: 0, lastDy: 0 });
+    emit<HideSeenEvent>(SENSES_EVENTS.hideSeen, { observer: e, target: target.e, container: target.container, x: target.x, y: target.y, meter: det.meter, tick });
+  }
   det.rays = rays;
   if (target) det.target = target.e;
   const r = advanceMeter(cfg, obs.kind, det, { inSight, fill, disguisedNoFill });
@@ -217,6 +240,10 @@ export function stepObserver(world: World, cfg: DetectionConfig, e: EntityId, ta
   for (const ev of r.events) {
     if (ev === "lost_sight") {
       if (wasInSight && det.hasLast && det.target !== undefined) emit<LostSightEvent>(SENSES_EVENTS.lostSight, { observer: e, target: det.target, lastX: det.lastX, lastY: det.lastY, tick });
+      continue;
+    }
+    if (ev === "lost_track") {
+      if (det.target !== undefined) emit<LostTrackEvent>(SENSES_EVENTS.lostTrack, { observer: e, target: det.target, x: det.lastX, y: det.lastY, tick });
       continue;
     }
     const p = { observer: e, target: target!.e };
@@ -231,7 +258,7 @@ export function stepObserver(world: World, cfg: DetectionConfig, e: EntityId, ta
   }
 }
 
-export type MeterEvent = "sight" | "notice" | "full" | "lost_sight";
+export type MeterEvent = "sight" | "notice" | "full" | "lost_sight" | "lost_track";
 export type MeterState = Pick<Detection, "meter" | "outTicks" | "latched" | "inSight" | "awareness">;
 
 // One tick of one meter, map-free so the detection.json sequences can drive it directly. `seen` means the last seen
@@ -271,6 +298,7 @@ export function advanceMeter(cfg: DetectionConfig, kind: ObserverKind, det: Mete
       det.latched = false;
       det.meter = o.afterLoseTrack;
       det.awareness = "searching";
+      events.push("lost_track");
     }
     return { events, seen: false };
   }

@@ -1,6 +1,12 @@
 {
   "version": 1,
   "lang": "en",
+  "prologue": {
+    "id": "harbour-4",
+    "chapter": "c0",
+    "title": "Prologue",
+    "mission": "missions/harbour-4.json"
+  },
   "chapters": [
     {
       "id": "c1",
@@ -191,6 +197,18 @@
       "file": "characters/civ-bell.json"
     },
     {
+      "id": "civ-mags",
+      "name": "Mags",
+      "role": "civilian",
+      "file": "characters/civ-mags.json"
+    },
+    {
+      "id": "civ-noor",
+      "name": "Noor",
+      "role": "civilian",
+      "file": "characters/civ-noor.json"
+    },
+    {
       "id": "civ-quill",
       "name": "Dena Quill",
       "role": "civilian",
@@ -209,10 +227,22 @@
       "file": "characters/g-ashby.json"
     },
     {
+      "id": "g-brannock",
+      "name": "Brannock",
+      "role": "guard",
+      "file": "characters/g-brannock.json"
+    },
+    {
       "id": "g-corwin",
       "name": "Corwin",
       "role": "guard",
       "file": "characters/g-corwin.json"
+    },
+    {
+      "id": "g-kestle",
+      "name": "Kestle",
+      "role": "guard",
+      "file": "characters/g-kestle.json"
     },
     {
       "id": "g-lowell",

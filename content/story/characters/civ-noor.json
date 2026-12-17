@@ -1,0 +1,30 @@
+{
+  "id": "civ-noor",
+  "name": "Noor",
+  "role": "civilian",
+  "traits": [
+    "headphones",
+    "tired",
+    "witness"
+  ],
+  "bio": "Night IT contractor. Noodles, headphones, a backup that ends at four.",
+  "levels": [
+    "harbour-4"
+  ],
+  "chatterPools": [],
+  "voice": {
+    "calm": [
+      "Eighty-one percent. Come on. Come on.",
+      "Noodles cold. Backup slow. Living the dream.",
+      "Who schedules a full backup at midnight? Me. I do."
+    ],
+    "suspicious": [
+      "Hello? Brannock, is that you? Say it's you.",
+      "Did a door just... no. Headphones back on."
+    ],
+    "alert": [
+      "Nope. Not paid enough for this. Security!",
+      "Someone's in here! I'm just IT!"
+    ]
+  }
+}

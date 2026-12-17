@@ -7,15 +7,19 @@ import { createCombatPlugin } from "@llmstealth/combat";
 import { createDistractionsPlugin } from "@llmstealth/distractions";
 import { MISSIONS_MANIFEST, createMissionsPlugin, type MissionOptions, type MissionsController } from "@llmstealth/missions";
 import { createHearingPlugin, createSensesPlugin, type DetectionConfig } from "@llmstealth/senses";
-import { npcPlugin } from "@llmstealth/npc";
+import { GUARD_SPEC, NPC_ROLE_SPECS, createNpcPlugin, npcPlugin, type RoutineJitterSpec } from "@llmstealth/npc";
 import { renderEventsDoc } from "./events.js";
 import { zonesPlugin } from "./zones.js";
+import { createPlayDirector } from "./director-world.js";
 
 export * from "./zones.js";
+export { bindDirector, directorRecordOf, directorWorldOf, type DirectorBinding, type DirectorMap } from "./director-world.js";
 
 // Design data a host reads from content/design and hands in; this package never touches files, so Node and the
 // browser load it their own way.
 export interface HostData {
+  // Seeded NPC routine variety; tests that pin exact ticks pass { pauseJitterPermille: 0, startPhaseTicks: 0 }.
+  npcRoutine?: RoutineJitterSpec;
   detection?: DetectionConfig;
   // Per-verb interact ticks and speeds; the actions plugin and every plugin that adds verbs to it share one registry.
   actions?: DeepPartial<ActionsConfig>;
@@ -99,7 +103,12 @@ function actionPlugins(data: HostData): Plugin[] {
 // The one place that knows which plugin objects exist. Plugin packages never import each other; the install list
 // (config/plugins.json) names ids and this table turns them into code, for Node and the browser alike.
 export function knownPlugins(data: HostData = {}): Record<string, Plugin> {
-  const out: Record<string, Plugin> = Object.fromEntries([...PLAIN_PLUGINS, ...actionPlugins(data)].map((p) => [p.manifest.id, p]));
+  // The director holds a per-session binding slot, so it is built fresh per call too.
+  const out: Record<string, Plugin> = Object.fromEntries([...PLAIN_PLUGINS, ...actionPlugins(data), createPlayDirector()].map((p) => [p.manifest.id, p]));
+  if (data.npcRoutine) {
+    const r = data.npcRoutine;
+    out[npcPlugin.manifest.id] = createNpcPlugin({ ...GUARD_SPEC, routine: r }, { ...NPC_ROLE_SPECS, civilian: { ...NPC_ROLE_SPECS.civilian, pauseJitterPermille: r.pauseJitterPermille } });
+  }
   for (const [id, f] of Object.entries(DATA_PLUGINS)) {
     const p = f.build(data);
     if (p) out[id] = p;

@@ -32,17 +32,23 @@ export function seeded(seed: number): () => number {
 }
 
 const white = (a: number) => `rgba(255,255,255,${a})`;
+const black = (a: number) => `rgba(0,0,0,${a})`;
 
-// One repeat of a preset, P x P texture px. Random draws happen in the mock's order so both bake the same image.
+// One repeat of a preset, P x P texture px: a port of the feel mock's makePattern (critic F21 pass), random draws in
+// the mock's order so both bake the same image. Every alpha is the pack's, kept under floors.maxAlpha by its validator.
 function paintPreset(g: CanvasRenderingContext2D, kind: string, tokens: ArtTokens, P: number): void {
   const F = tokens.floors[kind] as Record<string, unknown>;
   const r = seeded(F.seed as number);
   const between = ([a, b]: [number, number]) => a + r() * (b - a);
+  const num = (k: string, d = 0) => (typeof F[k] === "number" ? (F[k] as number) : d);
   if (kind === "carpet") {
     const c = F as unknown as CarpetPreset;
-    for (let i = 0; i < c.specks; i++) {
-      g.fillStyle = white(between(c.speckAlpha));
-      g.fillRect((r() * P) | 0, (r() * P) | 0, 1 + ((r() * c.speckMaxW) | 0), 1);
+    const every = num("rowEveryPx");
+    if (every > 0) {
+      for (let y = 0; y < P; y += every) {
+        g.fillStyle = black(num("rowAlpha") * (0.6 + 0.4 * r()));
+        g.fillRect(0, y, P, 1);
+      }
     }
     g.strokeStyle = white(c.weaveAlpha);
     for (let k = -P; k < P; k += c.weaveStepPx) {
@@ -51,12 +57,37 @@ function paintPreset(g: CanvasRenderingContext2D, kind: string, tokens: ArtToken
       g.lineTo(k + P, P);
       g.stroke();
     }
+    for (let i = 0; i < c.specks; i++) {
+      g.fillStyle = white(between(c.speckAlpha));
+      g.fillRect((r() * P) | 0, (r() * P) | 0, 1 + ((r() * c.speckMaxW) | 0), 1);
+    }
   } else if (kind === "tile") {
     const t = F as unknown as TilePreset;
-    g.strokeStyle = white(t.lineAlpha);
+    const n = t.cellsPerTile * t.repeatTiles;
+    const cs = P / n;
+    const shade = num("cellShade");
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < n; j++) {
+        const v = (r() - 0.5) * 2 * shade;
+        g.fillStyle = v > 0 ? white(v) : black(-v);
+        g.fillRect(i * cs, j * cs, cs, cs);
+      }
+    }
+    g.strokeStyle = white(num("bevelAlpha"));
+    g.lineWidth = 1;
+    for (let i = 0; i < n; i++) {
+      const k = i * cs + t.lineWidthPx + 0.5;
+      g.beginPath();
+      g.moveTo(k, 0);
+      g.lineTo(k, P);
+      g.moveTo(0, k);
+      g.lineTo(P, k);
+      g.stroke();
+    }
+    g.strokeStyle = black(t.lineAlpha * 1.4);
     g.lineWidth = t.lineWidthPx;
-    for (let n = 0; n < t.cellsPerTile; n++) {
-      const k = (n * P) / t.cellsPerTile + t.lineWidthPx / 2;
+    for (let i = 0; i < n; i++) {
+      const k = i * cs + t.lineWidthPx / 2;
       g.beginPath();
       g.moveTo(k, 0);
       g.lineTo(k, P);
@@ -66,13 +97,27 @@ function paintPreset(g: CanvasRenderingContext2D, kind: string, tokens: ArtToken
     }
   } else if (kind === "raised") {
     const t = F as unknown as RaisedPreset;
-    g.strokeStyle = white(t.lineAlpha);
-    g.lineWidth = t.lineWidthPx;
-    g.strokeRect(t.lineWidthPx / 2, t.lineWidthPx / 2, P - t.lineWidthPx, P - t.lineWidthPx);
+    const n = t.repeatTiles;
+    const cs = P / n;
     const a = t.boltInsetPx;
-    const b = P - a - t.boltPx;
-    g.fillStyle = white(t.boltAlpha);
-    for (const [x, y] of [[a, a], [b, a], [a, b], [b, b]] as const) g.fillRect(x, y, t.boltPx, t.boltPx);
+    const sl = num("ventSlots", 5);
+    const every = num("ventEvery");
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < n; j++) {
+        const x = i * cs;
+        const y = j * cs;
+        g.strokeStyle = white(t.lineAlpha);
+        g.lineWidth = t.lineWidthPx;
+        g.strokeRect(x + t.lineWidthPx / 2, y + t.lineWidthPx / 2, cs - t.lineWidthPx, cs - t.lineWidthPx);
+        g.fillStyle = white(t.boltAlpha);
+        const b = cs - a - t.boltPx;
+        for (const [bx, by] of [[a, a], [b, a], [a, b], [b, b]] as const) g.fillRect(x + bx, y + by, t.boltPx, t.boltPx);
+        if (every > 0 && (i * 3 + j * 2) % every === 0) {
+          g.fillStyle = black(num("ventAlpha") * 2);
+          for (let u = 1; u <= sl; u++) for (let v = 1; v <= sl; v++) g.fillRect(x + (u * cs) / (sl + 1) - 1.5, y + (v * cs) / (sl + 1) - 1.5, 3, 3);
+        }
+      }
+    }
   } else if (kind === "concrete") {
     const c = F as unknown as ConcretePreset;
     for (let i = 0; i < c.blotches; i++) {
@@ -86,7 +131,7 @@ function paintPreset(g: CanvasRenderingContext2D, kind: string, tokens: ArtToken
       g.fillRect(x - rr, y - rr, 2 * rr, 2 * rr);
     }
     for (let i = 0; i < c.pits; i++) {
-      g.fillStyle = `rgba(0,0,0,${between(c.pitAlpha)})`;
+      g.fillStyle = black(between(c.pitAlpha));
       g.fillRect((r() * P) | 0, (r() * P) | 0, 1, 1);
     }
     g.strokeStyle = white(c.crackAlpha);
@@ -94,7 +139,15 @@ function paintPreset(g: CanvasRenderingContext2D, kind: string, tokens: ArtToken
     g.moveTo(P * 0.1, P * 0.7);
     g.lineTo(P * 0.3, P * 0.62);
     g.lineTo(P * 0.36, P * 0.8);
+    g.moveTo(P * 0.6, P * 0.15);
+    g.lineTo(P * 0.72, P * 0.3);
+    g.lineTo(P * 0.7, P * 0.42);
     g.stroke();
+    if (num("jointAlpha") > 0) {
+      g.strokeStyle = black(num("jointAlpha"));
+      g.lineWidth = 2;
+      g.strokeRect(1, 1, P - 2, P - 2);
+    }
   }
 }
 

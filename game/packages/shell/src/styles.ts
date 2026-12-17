@@ -186,6 +186,176 @@ export const CSS = `
 .gl-shell .toast.warn { border-left-color: var(--c-warn); } .gl-shell .toast.warn .icon { color: var(--c-warn); }
 .gl-shell .toast.ok { border-left-color: var(--c-ok); } .gl-shell .toast.ok .icon { color: var(--c-ok); }
 
+/* map backdrop: the real floor plan, dimmed, one guard cone sweeping */
+.gl-shell .backdrop.map .plan { position: absolute; inset: 5% 3% 5% 36%; opacity: .5; }
+.gl-shell .backdrop.map .plan svg { width: 100%; height: 100%; }
+.gl-shell:not([data-screen="title"]) .backdrop.map .plan { opacity: .15; }
+.gl-shell.in-game .backdrop.map .plan { display: none; }
+@media (max-width: 760px) { .gl-shell .backdrop.map .plan { inset: 0; opacity: .25; } }
+
+/* story screens: paper, ink, stamps */
+.gl-shell {
+  --paper: #e9e2cf; --paper-cool: #e3e1d8; --ink: #1f1d1a; --ink-dim: #4f4a40; --lantern: #1f4f73; --pencil: #45464a;
+  --carbon: #34488a; --stamp: #2d5a86; --hl: rgba(217, 180, 95, .6); --exit: #9db35c;
+  --font-type: "Nimbus Mono PS", "Courier New", "Liberation Mono", "DejaVu Sans Mono", monospace;
+  --font-hand: "Z003", "URW Chancery L", "Segoe Print", "Noto Serif", "DejaVu Serif", Georgia, serif;
+  --font-serif: "Noto Serif", "DejaVu Serif", Georgia, serif;
+}
+.gl-shell[data-screen="briefing"].in-game .backdrop { background: rgba(6, 8, 12, .7); }
+.gl-shell[data-screen="caught"].in-game .backdrop { background: linear-gradient(transparent 45%, rgba(6, 8, 12, .8)); }
+.gl-shell[data-screen="document"].in-game .backdrop { background: rgba(6, 8, 12, .72); }
+.gl-shell .paper { position: relative; color: var(--ink); background-color: var(--paper);
+  background-image: radial-gradient(120% 90% at 30% 20%, rgba(255,255,255,.35), rgba(0,0,0,.06));
+  box-shadow: 0 1px 0 rgba(255,255,255,.4) inset, 0 18px 40px rgba(0,0,0,.55), 0 2px 6px rgba(0,0,0,.4); }
+.gl-shell .hand { font-family: var(--font-hand); font-style: italic; color: var(--lantern); font-size: calc(19px * var(--txt)); line-height: 1.25; }
+.gl-shell mark.hl { color: inherit; background-color: transparent; padding: 0 2px; background-repeat: no-repeat; background-size: 100% 100%;
+  background-image: linear-gradient(transparent 14%, var(--hl) 14%, var(--hl) 90%, transparent 90%); animation: gl-swipe .7s ease both; }
+.gl-shell .stamp { position: absolute; display: inline-block; padding: 4px 10px; border: 3px solid currentColor; border-radius: 4px;
+  font: 800 18px/1 var(--font-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--stamp); opacity: .88;
+  transform: rotate(var(--r, -8deg)); animation: gl-stamp .45s cubic-bezier(.2,.8,.3,1.2) both; }
+.gl-shell .stamp.red { color: #a3343f; }
+.gl-shell .who { display: inline-flex; align-items: center; gap: var(--sp-2); font: 700 var(--fs-sm) var(--font-ui); letter-spacing: .14em; color: var(--c-accent); text-transform: uppercase; }
+.gl-shell .tag { font-size: var(--fs-sm); color: var(--c-text-dim); border: var(--bw) solid var(--c-line); border-radius: 4px; padding: 0 4px; margin-left: var(--sp-1); }
+@keyframes gl-fadeup { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes gl-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes gl-swipe { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
+@keyframes gl-stamp { 0% { opacity: 0; transform: scale(1.8) rotate(var(--r, -8deg)); } 60% { opacity: 1; transform: scale(.94) rotate(var(--r, -8deg)); } 100% { opacity: .88; transform: scale(1) rotate(var(--r, -8deg)); } }
+@keyframes gl-print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+
+/* briefing: dossier card left, Lantern's lines, the map still and objectives right */
+.gl-shell .story-brief { align-content: center; padding-block: var(--sp-5); }
+.gl-shell .brief-grid { display: grid; grid-template-columns: minmax(380px, 600px) minmax(340px, 520px); gap: var(--sp-5); justify-content: center; align-items: start; }
+.gl-shell .dossier { padding: var(--sp-4) var(--sp-5) var(--sp-5); border-radius: 3px; rotate: -.6deg; font: calc(15px * var(--txt))/1.4 var(--font-type); animation: gl-fadeup .45s both; }
+.gl-shell .dossier .card-head { display: flex; align-items: center; gap: var(--sp-2); padding-bottom: var(--sp-2); border-bottom: 2px solid var(--ink); margin-bottom: var(--sp-2); }
+.gl-shell .dossier .card-head .org { flex: 1; font: 700 var(--fs-sm) var(--font-ui); letter-spacing: .12em; text-transform: uppercase; }
+.gl-shell .dossier .card-head .ref { font: 700 calc(20px * var(--txt)) var(--font-type); }
+.gl-shell .dossier .fld { display: grid; grid-template-columns: 92px 1fr; gap: var(--sp-3); padding: 6px 0; border-bottom: 1px dashed rgba(31,29,26,.3); }
+.gl-shell .dossier .fld.last { border-bottom: 0; }
+.gl-shell .dossier .fld > span:first-child { font: 700 calc(13px * var(--txt)) var(--font-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-dim); padding-top: 2px; }
+.gl-shell .dossier .dl { margin: 0; padding-left: 1.4em; }
+.gl-shell .dossier .pay { width: 100%; border-collapse: collapse; }
+.gl-shell .dossier .pay td { padding: 2px 0; vertical-align: top; }
+.gl-shell .dossier .pay .st { white-space: nowrap; color: #6a5114; padding-right: var(--sp-2); }
+.gl-shell .dossier .pay .amt { text-align: right; font-weight: 700; white-space: nowrap; padding-left: var(--sp-2); }
+.gl-shell .dossier .margin-note { margin: var(--sp-3) 0 0 auto; width: min(260px, 60%); transform: rotate(-2deg); }
+.gl-shell .dossier .margin-note .hand { display: block; }
+.gl-shell .dossier .sig { display: inline-flex; align-items: center; gap: var(--sp-1); color: var(--lantern); }
+.gl-shell .dossier .stamp { left: var(--sp-5); bottom: var(--sp-5); }
+.gl-shell .brief-side { display: grid; gap: var(--sp-3); }
+.gl-shell .brief-panel { padding: var(--sp-4) var(--sp-5); background: rgba(10, 13, 19, .92); border: var(--bw) solid var(--c-line); border-radius: var(--r-lg); }
+.gl-shell .brief-panel .hdr { display: flex; justify-content: space-between; gap: var(--sp-3); font: 700 var(--fs-sm) var(--font-mono); color: var(--c-text-dim); letter-spacing: .06em; margin-bottom: var(--sp-3); }
+.gl-shell .brief-panel p { margin: 0 0 var(--sp-2); font-size: var(--fs-lg); line-height: 1.3; animation: gl-fadeup .5s ease both; }
+.gl-shell .brief-panel p.motif { font: italic calc(26px * var(--txt)) var(--font-hand); color: #a9c9e6; margin-top: var(--sp-3); }
+.gl-shell .still { margin: 0; position: relative; padding: var(--sp-2); background: rgba(10, 13, 19, .92); border: var(--bw) solid var(--c-line); border-radius: var(--r-md); }
+.gl-shell .still-map svg { display: block; width: 100%; height: auto; max-height: 220px; }
+.gl-shell .still figcaption { margin-top: var(--sp-1); color: var(--exit); font: 700 var(--fs-sm) var(--font-mono); animation: gl-fade .4s both; }
+.gl-shell .mapstill .exit-n { animation: gl-fade .4s both; }
+.gl-shell .brief-obj { padding: var(--sp-3) var(--sp-4); background: rgba(10, 13, 19, .92); border: var(--bw) solid var(--c-line); border-radius: var(--r-md); }
+.gl-shell .brief-obj ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-1); }
+.gl-shell .brief-obj li { display: flex; align-items: center; gap: var(--sp-2); }
+.gl-shell .brief-obj li .icon { color: var(--c-text-dim); width: 1em; height: 1em; }
+.gl-shell .brief-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); margin-top: var(--sp-3); }
+.gl-shell .brief-foot .btn { width: auto; min-width: 180px; }
+@media (max-height: 820px) {
+  .gl-shell .story-brief { padding-block: var(--sp-3); }
+  .gl-shell .brief-side { gap: var(--sp-2); }
+  .gl-shell .brief-panel { padding: var(--sp-3) var(--sp-4); }
+  .gl-shell .brief-panel p { font-size: var(--fs-md); margin-bottom: var(--sp-1); }
+  .gl-shell .brief-panel p.motif { margin-top: var(--sp-2); }
+  .gl-shell .still-map svg { max-height: 150px; }
+  .gl-shell .brief-obj { padding: var(--sp-2) var(--sp-4); }
+}
+
+/* document reading */
+.gl-shell .doc-wrap { display: grid; gap: var(--sp-4); width: min(900px, 100%); }
+.gl-shell .doc-body { display: flex; gap: var(--sp-5); align-items: flex-start; justify-content: center; flex-wrap: wrap; }
+.gl-shell .doc-paper { width: min(460px, 100%); padding: var(--sp-4) var(--sp-5); border-radius: 3px; rotate: -1.2deg; font: calc(17px * var(--txt))/1.45 var(--font-type); animation: gl-fadeup .45s both; }
+.gl-shell .doc-paper h6 { margin: 0 0 var(--sp-2); font: 700 var(--fs-sm) var(--font-ui); letter-spacing: .12em; color: var(--ink-dim); text-transform: uppercase; }
+.gl-shell .doc-paper p { margin: 0; }
+.gl-shell .doc-stubs { background-color: var(--paper-cool); }
+.gl-shell .doc-stubs .row { display: grid; grid-template-columns: 56px 1fr 110px; gap: var(--sp-2); padding: 5px 0; border-bottom: 1px dashed rgba(52,72,138,.45); color: var(--carbon); }
+.gl-shell .doc-stubs .row .amt { text-align: right; font-weight: 700; }
+.gl-shell .doc-stubs .row.blank span + span { color: transparent; border-bottom: 1.5px solid var(--carbon); }
+.gl-shell .doc-stubs .sigs { margin-top: var(--sp-2); font: italic calc(18px * var(--txt)) var(--font-hand); color: var(--carbon); }
+.gl-shell .doc-sticky { background-color: #f0e3a0; width: min(340px, 100%); rotate: 2deg; }
+.gl-shell .doc-slip { background-color: #f3e6e6; }
+.gl-shell .doc-label { background-color: #c9b386; font-weight: 700; text-transform: uppercase; }
+.gl-shell .doc-whiteboard { background-color: #eef1f3; color: #1d3f8a; font-family: var(--font-hand); font-size: calc(22px * var(--txt)); }
+.gl-shell .doc-sign { background-color: #2f6b3b; color: #f2f5ef; font-family: var(--font-ui); font-weight: 800; letter-spacing: .06em; }
+.gl-shell .doc-sign mark.hl { color: #14110a; }
+.gl-shell .doc-term { width: min(560px, 100%); padding: var(--sp-3) var(--sp-4); background: #0c1a1f; border: 1px solid #24505a; border-radius: var(--r-md);
+  font: calc(16px * var(--txt))/1.6 var(--font-mono); color: #9fe3ee; animation: gl-fade .4s both; }
+.gl-shell .doc-term .bar { display: flex; justify-content: space-between; color: #6fb3c0; font-size: var(--fs-sm); border-bottom: 1px solid #24505a; padding-bottom: 6px; margin-bottom: var(--sp-2); }
+.gl-shell .doc-term .tl { animation: gl-fade .2s both; }
+.gl-shell .doc-term mark.hl { color: #071216; --hl: #d9b45f; }
+.gl-shell .doc-term .cur::after { content: "_"; animation: gl-fade .8s steps(1) infinite alternate; }
+.gl-shell .readnote { width: min(300px, 100%); padding: var(--sp-3) var(--sp-4); background: var(--c-bg-1); border: var(--bw) solid var(--c-line); border-left: 3px solid #d9b45f; border-radius: var(--r-md); animation: gl-fadeup .5s .3s both; }
+.gl-shell .readnote p { margin: var(--sp-1) 0; }
+.gl-shell .readnote mark.hl { color: #14110a; --hl: #d9b45f; }
+.gl-shell .readnote .later { border-top: var(--bw) solid var(--c-line); padding-top: var(--sp-2); animation: gl-fadeup .5s 1.4s both; }
+.gl-shell .readnote small { color: var(--c-text-dim); font-weight: var(--fw-bold); letter-spacing: var(--ls-caps); text-transform: uppercase; font-size: var(--fs-sm); }
+.gl-shell .doc-foot { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-4); }
+.gl-shell .doc-foot .btn { width: auto; }
+
+/* debrief: the win card is the receipt */
+.gl-shell .story-debrief { align-content: center; padding-block: var(--sp-5); }
+.gl-shell .debrief { display: flex; gap: var(--sp-6); align-items: flex-start; justify-content: center; flex-wrap: wrap; }
+.gl-shell .dpanel { width: min(470px, 100%); padding: var(--sp-4) var(--sp-5); background: var(--c-bg-1); border: var(--bw) solid var(--c-line); border-radius: var(--r-lg); display: grid; gap: 2px; }
+.gl-shell .dpanel h3 { margin: 0; font-size: var(--fs-sm); letter-spacing: .1em; text-transform: uppercase; color: var(--c-text-dim); }
+.gl-shell .dpanel .t { font: 400 calc(30px * var(--txt)) var(--font-serif); }
+.gl-shell .dstars { display: flex; gap: var(--sp-3); align-items: center; margin: var(--sp-1) 0 var(--sp-2); }
+.gl-shell .stars.big .icon { width: 36px; height: 36px; }
+.gl-shell .srow { display: grid; grid-template-columns: 20px 1fr auto; gap: var(--sp-2); padding: 3px 0; align-items: center; }
+.gl-shell .srow .ok { color: var(--c-ok); } .gl-shell .srow .no { color: var(--c-alert); }
+.gl-shell .srow.off { color: var(--c-text-dim); }
+.gl-shell .srow .dim, .gl-shell .dim { color: var(--c-text-dim); font-size: var(--fs-sm); }
+.gl-shell .dpanel .rule { border-top: var(--bw) solid var(--c-line); margin: var(--sp-2) 0; }
+.gl-shell .dstats { display: flex; gap: var(--sp-4); flex-wrap: wrap; margin: var(--sp-2) 0 var(--sp-3); color: var(--c-text-dim); font: var(--fw-bold) var(--fs-sm) var(--font-mono); }
+.gl-shell .dstats span { display: inline-flex; gap: var(--sp-1); align-items: center; }
+.gl-shell .rcpt-wrap { filter: drop-shadow(0 16px 30px rgba(0,0,0,.6)); }
+/* The receipt fits the viewport: it scrolls inside itself instead of pushing the page past 900 px. */
+.gl-shell .rcpt { position: relative; width: min(390px, 100%); max-height: calc(100vh - 2 * var(--sp-5)); overflow-y: auto; padding: 26px 26px 30px;
+  font: calc(15px * var(--txt))/1.45 var(--font-type); color: var(--ink); background-color: #efeadc;
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 51% repeat-x, conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / 14px 51% repeat-x;
+          mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 51% repeat-x, conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / 14px 51% repeat-x;
+  animation: gl-print 1.1s steps(14) both; }
+.gl-shell .rcpt .c { text-align: center; }
+.gl-shell .rcpt .brandline { display: flex; justify-content: center; gap: var(--sp-2); align-items: center; letter-spacing: .16em; }
+.gl-shell .rcpt .dimink { color: var(--ink-dim); }
+.gl-shell .rcpt .hr { border-top: 1.5px dashed rgba(31,29,26,.5); margin: var(--sp-2) 0; }
+.gl-shell .rcpt .li { display: flex; gap: 6px; }
+.gl-shell .rcpt .li .lead { flex: 1; min-width: 12px; border-bottom: 1.5px dotted rgba(31,29,26,.45); transform: translateY(-5px); }
+.gl-shell .rcpt .li .v { white-space: nowrap; }
+.gl-shell .rcpt .li.lost { color: #5e584c; }
+.gl-shell .rcpt .li.lost .v { text-decoration: line-through; }
+.gl-shell .rcpt .li.tot { font-weight: 700; font-size: calc(17px * var(--txt)); }
+.gl-shell .rcpt .remark { font: italic calc(19px * var(--txt))/1.25 var(--font-hand); color: var(--lantern); margin: 4px 0 6px; }
+.gl-shell .rcpt .tally { font: 700 calc(14px * var(--txt))/1.35 var(--font-mono); color: var(--pencil); margin-top: var(--sp-2); transform: rotate(-1.5deg); }
+.gl-shell .rcpt .stamp-row { position: relative; height: 48px; }
+.gl-shell .rcpt .stamp-row .stamp { right: 8px; top: 8px; }
+
+/* caught: the frozen scene stays visible above the card */
+.gl-shell .story-caught { align-content: end; justify-items: center; padding-bottom: var(--sp-6); }
+.gl-shell .caught-card { width: min(640px, 100%); display: grid; gap: var(--sp-3); padding: var(--sp-4) var(--sp-5); background: rgba(17, 22, 31, .96);
+  border: var(--bw) solid var(--c-line); border-top: 3px solid var(--c-alert); border-radius: var(--r-lg); animation: gl-fadeup .3s both; }
+.gl-shell .caught-head { display: flex; align-items: center; gap: var(--sp-2); color: var(--c-alert); }
+.gl-shell .caught-head h1 { margin: 0; font-size: var(--fs-xl); color: var(--c-text); }
+.gl-shell .caught-line { margin: 0; font-size: var(--fs-lg); }
+.gl-shell .caught-tip { margin: 0; color: var(--c-text-dim); }
+.gl-shell .caught-tip b { color: var(--c-warn); text-transform: uppercase; letter-spacing: var(--ls-caps); font-size: var(--fs-sm); }
+.gl-shell .caught-acts { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--sp-2); }
+
+/* floating toasts (intel added) */
+.gl-shell.gl-float { pointer-events: none; z-index: 1001; background: none; }
+.gl-shell.gl-float .toast { pointer-events: auto; animation: gl-fadeup .35s both; }
+.gl-shell .toast-body { display: grid; }
+.gl-shell .toast-body small { color: var(--c-accent); font-weight: var(--fw-bold); letter-spacing: var(--ls-caps); text-transform: uppercase; font-size: var(--fs-sm); }
+.gl-shell .toast .icon { color: var(--c-accent); }
+
+@media (max-width: 980px) {
+  .gl-shell .brief-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
 @media (max-width: 760px) {
   .gl-shell .title, .gl-shell .ls { grid-template-columns: 1fr; }
   .gl-shell .title .art { display: none; }

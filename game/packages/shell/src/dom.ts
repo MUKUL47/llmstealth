@@ -49,6 +49,10 @@ const P: Record<string, string> = {
   back: "M15 5l-7 7 7 7",
   chevL: "M15 6l-6 6 6 6",
   chevR: "M9 6l6 6-6 6",
+  office: "M8 3v18M8.5 5l9.5 12H8.5M4 21h15",
+  lantern: "M9 4.5h6M12 2v2.5M10 6.5h4a3 3 0 0 1 3 3v6.5a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3V9.5a3 3 0 0 1 3-3zM12 10c1.6 1.6 1.6 3.4 0 5-1.6-1.6-1.6-3.4 0-5zM8.5 21.5h7",
+  doc: "M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7",
+  card: "M3 5h18v14H3zM7 9h6M7 13h10M7 16h5",
 };
 
 export function icon(name: string, cls = ""): SVGSVGElement {

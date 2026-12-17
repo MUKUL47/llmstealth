@@ -64,8 +64,9 @@ describe("gait", () => {
     expect(step(keys("KeyC"), EMPTY_FRAME)[0]!.payload).toEqual({ ix: 0, iy: 0, gait: "crouch" });
   });
 
-  it("standing sneak has no default key but can be bound", () => {
-    expect(moveIntent(keys("KeyD", "AltLeft"), rebind(B, "sneak", "keys", "AltLeft")).gait).toBe("sneak");
+  it("Alt sneaks by default and the key can be rebound", () => {
+    expect(moveIntent(keys("KeyD", "AltLeft"), B).gait).toBe("sneak");
+    expect(moveIntent(keys("KeyD", "KeyQ"), rebind(B, "sneak", "keys", "KeyQ")).gait).toBe("sneak");
   });
 
   it("a light stick tilt sneaks, full tilt walks, run button runs at any tilt", () => {

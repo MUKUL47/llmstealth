@@ -97,3 +97,23 @@ export function standTile(pf: PathFinder, floor: number, t: Tile, from: Tile): T
   }
   return best;
 }
+
+// Combat's take-down hold (component "grabbed"), read by id because npc does not depend on combat.
+export function grabbedSet(world: World): Set<EntityId> {
+  const grab = world.componentType("grabbed");
+  return new Set(grab ? world.query(grab) : []);
+}
+
+// Being carried (combat body.carrier) leaves an NPC doing nothing, even if it is somehow awake.
+export function isCarriedBody(world: World, e: EntityId): boolean {
+  const bodyType = world.componentType("body") as ComponentType<{ carrier?: number }> | undefined;
+  return !!bodyType && world.has(e, bodyType) && (world.get(e, bodyType)!.carrier ?? 0) !== 0;
+}
+
+// Route pause scaled by a seeded factor in [1 - permille/1000, 1 + permille/1000]. No draw when it cannot change
+// anything, so runs without jitter keep the rng state (and the state hash) they had before.
+export function jitterTicks(world: World, base: number, permille: number): number {
+  if (base <= 0 || permille <= 0) return base;
+  const r = world.rng.stream("npc.routine").int(2 * permille + 1) - permille;
+  return Math.max(0, base + Math.trunc((base * r) / 1000));
+}

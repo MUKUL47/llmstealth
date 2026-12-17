@@ -1,7 +1,7 @@
 import { tileToUnits, unitsToTile, type ComponentType, type EntityId, type GameEvent, type System } from "@llmstealth/core";
 import { MAX_MOVER_RADIUS, Mover, Role, Routine, Solid, Transform, occupancyOf } from "@llmstealth/gameplay-base";
 import { Brain, NPC_EVENTS, envOf, type NpcRoute } from "./brain.js";
-import { isAlive, sees, sq, takeInbox, tileCentre, tileOfUnits, unitsOf } from "./common.js";
+import { grabbedSet, isAlive, isCarriedBody, jitterTicks, sees, sq, takeInbox, tileCentre, tileOfUnits, unitsOf } from "./common.js";
 import { doorSignature, pathFinderOf } from "./path.js";
 import { bodies, type ReportEvent } from "./reactions.js";
 import { ensureObserver } from "./senses-adapter.js";
@@ -27,12 +27,14 @@ export interface Civilian extends Walk {
   repath: number;
   homeX: number;
   homeY: number;
+  // Knocked out last tick, so waking is seen as a change.
+  down: boolean;
 }
 
 const int = { kind: "number", int: true } as const;
 export const Civilian: ComponentType<Civilian> = {
   id: "npcCivilian",
-  defaults: () => ({ ...WALK_DEFAULTS(), state: "work", timer: 0, wp: 0, hold: 0, to: 0, rx: 0, ry: 0, known: [], repath: 0, homeX: 0, homeY: 0 }),
+  defaults: () => ({ ...WALK_DEFAULTS(), state: "work", timer: 0, wp: 0, hold: 0, to: 0, rx: 0, ry: 0, known: [], repath: 0, homeX: 0, homeY: 0, down: false }),
   schema: {
     ...WALK_SCHEMA,
     state: { kind: "string", enum: CIVILIAN_STATES },
@@ -46,6 +48,7 @@ export const Civilian: ComponentType<Civilian> = {
     repath: { ...int, min: 0 },
     homeX: int,
     homeY: int,
+    down: { kind: "bool" },
   },
 };
 
@@ -61,6 +64,7 @@ export function civilianSystem(spec: CivilianSpec): System {
       pf.setEpoch(doorSignature(world));
       const env = envOf(world);
       const c: WalkCtx = { world, bus, tick, occ, pf };
+      const grabbed = grabbedSet(world);
       for (const e of world.query(Role as ComponentType<unknown>, Transform as ComponentType<unknown>)) {
         if (world.get(e, Role)!.kind !== "civilian") continue;
         if (!world.has(e, Civilian) || !world.has(e, Mover)) {
@@ -68,13 +72,24 @@ export function civilianSystem(spec: CivilianSpec): System {
           continue;
         }
         const m = world.get(e, Mover)!;
-        if (!isAlive(world, e)) {
+        const v = world.get(e, Civilian)!;
+        if (!isAlive(world, e) || isCarriedBody(world, e)) {
+          v.down = true;
           halt(m);
           continue;
         }
-        const v = world.get(e, Civilian)!;
+        if (grabbed.has(e)) {
+          halt(m);
+          continue;
+        }
         const t = world.get(e, Transform)!;
         const eye = unitsOf(t);
+        if (v.down) {
+          // F29: waking up, the civilian goes to the nearest guard and reports where it was put down.
+          v.down = false;
+          v.state = "work";
+          alarm(c, spec, e, v, eye.x, eye.y);
+        }
         for (const ev of box) {
           if (ev.type === "witness") {
             const p = ev.payload as WitnessEvent;
@@ -213,7 +228,7 @@ function step(c: WalkCtx, spec: CivilianSpec, e: EntityId, v: Civilian, m: Mover
       if (r === "moving") return;
       if (!route || !w) return;
       resetWalk(v);
-      v.hold = w.pause ?? 0;
+      v.hold = jitterTicks(world, w.pause ?? 0, spec.pauseJitterPermille);
       if (w.face !== undefined) {
         const t = world.get(e, Transform)!;
         t.rot = w.face;

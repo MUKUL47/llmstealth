@@ -1,0 +1,70 @@
+{
+ "id": "lift.basic",
+ "label": "Lift (closed doors)",
+ "category": "structure",
+ "tags": [
+  "lift",
+  "floor-change"],
+ "size": [2,2],
+ "material": "metal",
+ "prims": [
+  {
+   "t": "rect",
+   "x": -1,
+   "y": -1,
+   "w": 2,
+   "h": 2,
+   "r": 0.04,
+   "fill": "mat.metal.dark",
+   "stroke": "mat.metal.edge",
+   "lw": "thin"
+  },
+  {
+   "t": "rect",
+   "x": -0.8,
+   "y": -0.8,
+   "w": 1.6,
+   "h": 1.6,
+   "r": 0.03,
+   "fill": "mat.metal",
+   "stroke": "mat.metal.edge",
+   "lw": "hair"
+  },
+  {
+   "t": "line",
+   "x1": 0,
+   "y1": -0.8,
+   "x2": 0,
+   "y2": 0.8,
+   "stroke": "mat.metal.dark",
+   "lw": "thin"
+  },
+  {
+   "t": "rect",
+   "x": -0.5,
+   "y": 0.86,
+   "w": 1,
+   "h": 0.1,
+   "fill": "mat.metal.dark",
+   "stroke": "mat.metal.edge",
+   "lw": "hair"
+  },
+  {
+   "t": "poly",
+   "pts": [
+    [-0.25,-0.1],
+    [-0.12,-0.25],
+    [-0.12,0.05]],
+   "fill": "mat.metal.edge",
+   "a": 0.5
+  },
+  {
+   "t": "poly",
+   "pts": [
+    [0.25,-0.1],
+    [0.12,-0.25],
+    [0.12,0.05]],
+   "fill": "mat.metal.edge",
+   "a": 0.5
+  }]
+}

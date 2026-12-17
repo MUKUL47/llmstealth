@@ -1,0 +1,509 @@
+{
+ "schemaVersion": 3,
+ "name": "Shapes demo (angled walls)",
+ "tile": 12,
+ "size": {"w": 26, "h": 18},
+ "seed": 26,
+ "floors": [
+  {
+   "id": 0,
+   "label": "Ground",
+   "rooms": [
+    {
+     "id": "briefing",
+     "label": "Briefing",
+     "rect": {"x": 2, "y": 1, "w": 5, "h": 6},
+     "lit": true
+    },
+    {
+     "id": "rotunda",
+     "label": "Rotunda",
+     "rect": {"x": 11, "y": 2, "w": 5, "h": 4},
+     "lit": true
+    },
+    {
+     "id": "glass-office",
+     "label": "Glass office",
+     "rect": {"x": 18, "y": 3, "w": 8, "h": 4},
+     "lit": true
+    },
+    {
+     "id": "hall",
+     "label": "Hall",
+     "rect": {"x": 1, "y": 7, "w": 25, "h": 3},
+     "lit": true
+    },
+    {
+     "id": "lobby",
+     "label": "Hex lobby",
+     "rect": {"x": 2, "y": 11, "w": 5, "h": 6},
+     "lit": true
+    },
+    {
+     "id": "diagonal",
+     "label": "Diagonal corridor",
+     "rect": {"x": 12, "y": 10, "w": 3, "h": 1},
+     "lit": false
+    },
+    {
+     "id": "archive",
+     "label": "Archive",
+     "rect": {"x": 18, "y": 10, "w": 8, "h": 8},
+     "lit": false
+    }
+   ],
+   "blocks": [
+    {"x": 0, "y": 0, "w": 1, "h": 1},
+    {"x": 8, "y": 0, "w": 1, "h": 1},
+    {"x": 0, "y": 1, "w": 1, "h": 1},
+    {"x": 8, "y": 1, "w": 1, "h": 1},
+    {"x": 0, "y": 2, "w": 1, "h": 1},
+    {"x": 8, "y": 2, "w": 1, "h": 1},
+    {"x": 0, "y": 10, "w": 1, "h": 1},
+    {"x": 8, "y": 10, "w": 1, "h": 1},
+    {"x": 0, "y": 11, "w": 1, "h": 1},
+    {"x": 8, "y": 11, "w": 1, "h": 1},
+    {"x": 0, "y": 16, "w": 1, "h": 1},
+    {"x": 8, "y": 16, "w": 1, "h": 1},
+    {"x": 0, "y": 17, "w": 1, "h": 1},
+    {"x": 8, "y": 17, "w": 1, "h": 1},
+    {"x": 17, "y": 10, "w": 1, "h": 1},
+    {"x": 9, "y": 10, "w": 1, "h": 1},
+    {"x": 9, "y": 11, "w": 2, "h": 1},
+    {"x": 9, "y": 12, "w": 3, "h": 1},
+    {"x": 9, "y": 13, "w": 4, "h": 1},
+    {"x": 9, "y": 14, "w": 5, "h": 1},
+    {"x": 9, "y": 15, "w": 6, "h": 1},
+    {"x": 9, "y": 16, "w": 7, "h": 1},
+    {"x": 9, "y": 17, "w": 8, "h": 1},
+    {"x": 9, "y": 0, "w": 1, "h": 1},
+    {"x": 10, "y": 0, "w": 1, "h": 1},
+    {"x": 16, "y": 0, "w": 1, "h": 1},
+    {"x": 17, "y": 0, "w": 1, "h": 1},
+    {"x": 9, "y": 1, "w": 1, "h": 1},
+    {"x": 17, "y": 1, "w": 1, "h": 1},
+    {"x": 9, "y": 2, "w": 1, "h": 1},
+    {"x": 17, "y": 2, "w": 1, "h": 1},
+    {"x": 9, "y": 3, "w": 1, "h": 1},
+    {"x": 17, "y": 3, "w": 1, "h": 1},
+    {"x": 9, "y": 4, "w": 1, "h": 1},
+    {"x": 17, "y": 4, "w": 1, "h": 1},
+    {"x": 9, "y": 5, "w": 1, "h": 1},
+    {"x": 17, "y": 5, "w": 1, "h": 1},
+    {"x": 9, "y": 6, "w": 1, "h": 1},
+    {"x": 17, "y": 6, "w": 1, "h": 1}
+   ],
+   "edges": [
+    {"x": 0, "y": 7, "len": 4, "axis": "h"},
+    {"x": 5, "y": 7, "len": 7, "axis": "h"},
+    {"x": 15, "y": 7, "len": 3, "axis": "h"},
+    {"x": 0, "y": 10, "len": 4, "axis": "h"},
+    {"x": 5, "y": 10, "len": 6, "axis": "h"},
+    {"x": 15, "y": 10, "len": 7, "axis": "h"},
+    {"x": 23, "y": 10, "len": 3, "axis": "h"},
+    {"x": 18, "y": 0, "len": 7, "axis": "v"},
+    {"x": 18, "y": 10, "len": 3, "axis": "v"},
+    {"x": 18, "y": 17, "len": 1, "axis": "v"}
+   ],
+   "segments": [
+    {
+     "id": "trap-w",
+     "a": [
+      32,
+      0
+     ],
+     "b": [
+      0,
+      112
+     ]
+    },
+    {
+     "id": "trap-e",
+     "a": [
+      112,
+      0
+     ],
+     "b": [
+      144,
+      112
+     ]
+    },
+    {
+     "id": "hex-nw",
+     "a": [
+      32,
+      160
+     ],
+     "b": [
+      0,
+      224
+     ]
+    },
+    {
+     "id": "hex-sw",
+     "a": [
+      0,
+      224
+     ],
+     "b": [
+      32,
+      288
+     ]
+    },
+    {
+     "id": "hex-ne",
+     "a": [
+      112,
+      160
+     ],
+     "b": [
+      144,
+      224
+     ]
+    },
+    {
+     "id": "hex-se",
+     "a": [
+      144,
+      224
+     ],
+     "b": [
+      112,
+      288
+     ]
+    },
+    {
+     "id": "diag-lo",
+     "a": [
+      176,
+      160
+     ],
+     "b": [
+      288,
+      272
+     ]
+    },
+    {
+     "id": "diag-hi",
+     "a": [
+      240,
+      160
+     ],
+     "b": [
+      288,
+      208
+     ]
+    },
+    {
+     "id": "hall-rot-w",
+     "a": [
+      192,
+      112
+     ],
+     "b": [
+      201,
+      112
+     ]
+    },
+    {
+     "id": "hall-rot-e",
+     "a": [
+      231,
+      112
+     ],
+     "b": [
+      240,
+      112
+     ]
+    },
+    {
+     "id": "glass-w",
+     "a": [
+      288,
+      112
+     ],
+     "b": [
+      352,
+      112
+     ],
+     "blocks": "move"
+    },
+    {
+     "id": "glass-e",
+     "a": [
+      368,
+      112
+     ],
+     "b": [
+      416,
+      112
+     ],
+     "blocks": "move"
+    },
+    {
+     "id": "glass-pod",
+     "a": [
+      336,
+      0
+     ],
+     "b": [
+      384,
+      48
+     ],
+     "blocks": "move"
+    }
+   ],
+   "arcs": [
+    {
+     "id": "rotunda",
+     "center": [
+      216,
+      58
+     ],
+     "radius": 56,
+     "from": 106,
+     "to": 434,
+     "pieces": 24
+    }
+   ],
+   "zones": [
+    {
+     "id": "briefing",
+     "name": "Briefing (trapezoid)",
+     "kind": "office",
+     "access": "public",
+     "light": 0.6,
+     "roles": [],
+     "rects": [
+      {"x": 1, "y": 0, "w": 7, "h": 3},
+      {"x": 0, "y": 3, "w": 9, "h": 4}
+     ]
+    },
+    {
+     "id": "rotunda",
+     "name": "Rotunda (oval)",
+     "kind": "lounge",
+     "access": "public",
+     "light": 0.6,
+     "roles": [],
+     "rects": [
+      {"x": 11, "y": 0, "w": 5, "h": 1},
+      {"x": 10, "y": 1, "w": 7, "h": 6}
+     ]
+    },
+    {
+     "id": "glass-office",
+     "name": "Glass office",
+     "kind": "office",
+     "access": "public",
+     "light": 0.6,
+     "roles": [],
+     "rects": [
+      {"x": 18, "y": 0, "w": 8, "h": 7}
+     ]
+    },
+    {
+     "id": "hall",
+     "name": "Hall",
+     "kind": "corridor",
+     "access": "public",
+     "light": 0.7,
+     "roles": [],
+     "rects": [
+      {"x": 0, "y": 7, "w": 26, "h": 3}
+     ]
+    },
+    {
+     "id": "lobby",
+     "name": "Hex lobby",
+     "kind": "lobby",
+     "access": "public",
+     "light": 0.7,
+     "roles": [],
+     "rects": [
+      {"x": 1, "y": 10, "w": 7, "h": 2},
+      {"x": 0, "y": 12, "w": 9, "h": 4},
+      {"x": 1, "y": 16, "w": 7, "h": 2}
+     ]
+    },
+    {
+     "id": "diagonal",
+     "name": "Diagonal corridor",
+     "kind": "corridor",
+     "access": "public",
+     "light": 0.5,
+     "roles": [],
+     "rects": [
+      {"x": 10, "y": 10, "w": 7, "h": 1},
+      {"x": 11, "y": 11, "w": 7, "h": 1},
+      {"x": 12, "y": 12, "w": 6, "h": 1},
+      {"x": 13, "y": 13, "w": 5, "h": 1},
+      {"x": 14, "y": 14, "w": 4, "h": 1},
+      {"x": 15, "y": 15, "w": 3, "h": 1},
+      {"x": 16, "y": 16, "w": 2, "h": 1},
+      {"x": 17, "y": 17, "w": 1, "h": 1}
+     ]
+    },
+    {
+     "id": "archive",
+     "name": "Archive",
+     "kind": "storage",
+     "access": "public",
+     "light": 0.4,
+     "roles": [],
+     "rects": [
+      {"x": 18, "y": 10, "w": 8, "h": 8}
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "asset": "player.spawn",
+     "at": {"x": 25, "y": 1},
+     "rot": 0,
+     "id": "player-start"
+    },
+    {
+     "asset": "stairs.basic",
+     "at": {"x": 0, "y": 8},
+     "rot": 0,
+     "id": "exit-main"
+    },
+    {
+     "asset": "door.basic",
+     "at": {"x": 22, "y": 7},
+     "rot": 0,
+     "id": "door-office",
+     "overrides": {"solid.active": false}
+    },
+    {
+     "asset": "door.basic",
+     "at": {"x": 22, "y": 10},
+     "rot": 0,
+     "id": "door-archive"
+    },
+    {
+     "asset": "lamp.ceiling",
+     "at": {"x": 4, "y": 3},
+     "rot": 0,
+     "id": "lamp-briefing"
+    },
+    {
+     "asset": "lamp.ceiling",
+     "at": {"x": 13, "y": 3},
+     "rot": 0,
+     "id": "lamp-rotunda"
+    },
+    {
+     "asset": "lamp.ceiling",
+     "at": {"x": 20, "y": 4},
+     "rot": 0,
+     "id": "lamp-office"
+    },
+    {
+     "asset": "lamp.ceiling",
+     "at": {"x": 6, "y": 8},
+     "rot": 0,
+     "id": "lamp-hall-w"
+    },
+    {
+     "asset": "lamp.ceiling",
+     "at": {"x": 19, "y": 8},
+     "rot": 0,
+     "id": "lamp-hall-e"
+    },
+    {
+     "asset": "lamp.ceiling",
+     "at": {"x": 4, "y": 14},
+     "rot": 0,
+     "id": "lamp-lobby"
+    },
+    {
+     "asset": "lamp.ceiling",
+     "at": {"x": 14, "y": 11},
+     "rot": 0,
+     "id": "lamp-diagonal"
+    },
+    {
+     "asset": "lamp.ceiling",
+     "at": {"x": 22, "y": 14},
+     "rot": 0,
+     "id": "lamp-archive"
+    },
+    {
+     "asset": "guard.basic",
+     "at": {"x": 4, "y": 3},
+     "rot": 0,
+     "id": "guard-east",
+     "overrides": {"routine.route": "r-east"}
+    },
+    {
+     "asset": "guard.basic",
+     "at": {"x": 3, "y": 14},
+     "rot": 0,
+     "id": "guard-west",
+     "overrides": {"routine.route": "r-west"}
+    }
+   ]
+  }
+ ],
+ "routes": [
+  {
+   "id": "r-east",
+   "mode": "loop",
+   "waypoints": [
+    {
+     "floor": 0,
+     "at": {"x": 4, "y": 3},
+     "pause": 20
+    },
+    {
+     "floor": 0,
+     "at": {"x": 10, "y": 8}
+    },
+    {
+     "floor": 0,
+     "at": {"x": 14, "y": 11}
+    },
+    {
+     "floor": 0,
+     "at": {"x": 17, "y": 15}
+    },
+    {
+     "floor": 0,
+     "at": {"x": 22, "y": 15},
+     "pause": 20
+    },
+    {
+     "floor": 0,
+     "at": {"x": 22, "y": 8}
+    }
+   ]
+  },
+  {
+   "id": "r-west",
+   "mode": "loop",
+   "waypoints": [
+    {
+     "floor": 0,
+     "at": {"x": 3, "y": 14},
+     "pause": 20
+    },
+    {
+     "floor": 0,
+     "at": {"x": 13, "y": 4},
+     "pause": 20
+    },
+    {
+     "floor": 0,
+     "at": {"x": 24, "y": 5},
+     "pause": 20
+    },
+    {
+     "floor": 0,
+     "at": {"x": 13, "y": 8}
+    }
+   ]
+  }
+ ]
+}

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { PluginManager, Scheduler, World, stateHash, tileToUnits, type ComponentType, type EntityId, type GameEvent } from "@llmstealth/core";
 import { Container, Health, Inventory, Mover, Role, Solid, Transform, actorsPlugin, basePlugin, bindOccupancy, moverPlugin, objectsPlugin, solidPlugin } from "@llmstealth/gameplay-base";
 import { ACTION_REFUSED, ActorAction, createActionsPlugin } from "@llmstealth/actions";
-import { Body, COMBAT_EVENTS as EV, Carrying, createCombatPlugin, type BodyEvent, type NoiseEvent, type ShotEvent, type TakedownEvent } from "../src/index.ts";
+import { Body, COMBAT_EVENTS as EV, Carrying, Grabbed, createCombatPlugin, type BodyEvent, type NoiseEvent, type ShotEvent, type TakedownEvent } from "../src/index.ts";
 
 // 16x12 room with border walls and one wall block at tiles (6..7, 2..3).
 const rect = (x: number, y: number, w: number, h: number) => ({ x, y, w, h });
@@ -18,14 +18,22 @@ const FakeHidden: ComponentType<{ container: number; x: number; y: number; solid
   schema: { container: { kind: "number", int: true, min: 0 }, x: { kind: "number" }, y: { kind: "number" }, solid: { kind: "bool" } },
 };
 
-function setup(at = { x: 3, y: 6 }) {
+// Stand-in for senses' `detection`, which combat reads by id only.
+const FakeDetection: ComponentType<{ inSight: boolean; target: number }> = {
+  id: "detection",
+  defaults: () => ({ inSight: false, target: 0 }),
+  schema: { inSight: { kind: "bool" }, target: { kind: "number", int: true, min: 0 } },
+};
+
+function setup(at = { x: 3, y: 6 }, over?: Parameters<typeof createCombatPlugin>[1]) {
   const w = new World(1);
   const sched = new Scheduler(w);
   const pm = new PluginManager({ registerComponent: (t) => w.register(t), registerSystem: (s, order) => sched.addSystem(s, order) });
   const actions = createActionsPlugin();
-  const combat = createCombatPlugin(actions.registry);
+  const combat = createCombatPlugin(actions.registry, over);
   expect(pm.install([basePlugin, solidPlugin, moverPlugin, objectsPlugin, actorsPlugin, actions.plugin, combat.plugin])).toMatchObject({ ok: true });
   w.register(FakeHidden as ComponentType<unknown>);
+  w.register(FakeDetection as ComponentType<unknown>);
   const events: GameEvent[] = [];
   sched.bus.on("*", (e) => events.push(e));
   const character = (x: number, y: number, rot = 0) => {
@@ -77,8 +85,36 @@ describe("take-downs", () => {
     expect(g.refusals()).toEqual(["not_behind", "not_behind"]);
   });
 
-  it("breaks if the target turns round during the hold", () => {
+  it("the grabbed target cannot turn: a turn its brain makes is undone and the hold completes", () => {
     const g = setup();
+    const guard = g.character(4, 6, 0);
+    g.cmd("subdue");
+    g.sched.run(10);
+    expect(g.w.get(guard, Grabbed)).toMatchObject({ by: g.player, rot: 0 });
+    g.w.get(guard, Transform)!.rot = 180;
+    g.w.get(guard, Mover)!.heading = 8;
+    g.sched.step();
+    expect([g.w.get(guard, Transform)!.rot, g.w.get(guard, Mover)!.heading]).toEqual([0, 0]);
+    g.sched.run(g.config.takedown.subdue.holdTicks);
+    expect(g.health(guard).state).toBe("knockedOut");
+    expect(g.w.has(guard, Grabbed)).toBe(false);
+  });
+
+  it("another observer seeing the attacker breaks the hold and lets go", () => {
+    const g = setup();
+    const guard = g.character(4, 6, 0);
+    const other = g.character(10, 6, 180);
+    g.cmd("subdue");
+    g.sched.run(10);
+    g.w.add(other, FakeDetection, { inSight: true, target: g.player });
+    g.sched.run(40);
+    expect(g.health(guard).state).toBe("alive");
+    expect(g.of(EV.takedown)).toEqual([]);
+    expect(g.w.has(guard, Grabbed)).toBe(false);
+  });
+
+  it("without the grab the old rule holds: the target turning round breaks it", () => {
+    const g = setup(undefined, { takedown: { grab: false } });
     const guard = g.character(4, 6, 0);
     g.cmd("subdue");
     g.sched.run(10);

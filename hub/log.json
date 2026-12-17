@@ -538,5 +538,15 @@
   "date": "2026-12-17",
   "tag": "Art",
   "text": "Map mock: soft contact shadows under furniture and along walls (H toggles), one quiet floor label per room, real objectives with a briefing card and a target marker (Tab), and the game's real sound system. Applies to the big floor and both chapter 1 maps."
+ },
+ {
+  "date": "2026-12-17",
+  "tag": "Critique",
+  "text": "Critic round 1: 'not fun yet: a tidy systems demo, not a stealth game'. Biggest problem: being spotted means caught 0.5-2 s later, so no tension and release. 34 findings (31 polish, 3 owner), 32 additions, 11 owner questions. Fix round 1 started: audio, combat/input/senses; render, NPC, levels and story fixes follow when their owners free up."
+ },
+ {
+  "date": "2026-12-17",
+  "tag": "Demo",
+  "text": "Demo now has menus: title, level select (Prologue, then Dead Hours; Open Plan and Shape test as extras), pause, settings, saved stars. Restart is a full reset (one caught, one sound per event over 30 restarts)."
  }
 ]

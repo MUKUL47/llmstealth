@@ -2,11 +2,12 @@ import { allLevels } from "../catalog.js";
 import { h, icon } from "../dom.js";
 import { bindingCells } from "../glyphs.js";
 import { DETECT_PALETTES } from "../palette.js";
-import { defaultSave, defaultSettings, exportSave, importSave, SaveError, starCount, TEXT_SCALES, UI_SCALES, type Settings } from "../save.js";
+import { DIFFICULTIES, defaultSave, defaultSettings, exportSave, importSave, SaveError, starCount, TEXT_SCALES, UI_SCALES, type Settings } from "../save.js";
 import type { Ctx } from "../types.js";
 import { button, choice, hint, hints, slider, toggle } from "../widgets.js";
 
 const TABS = [
+  { id: "game", label: "Game", ico: "play" },
   { id: "audio", label: "Audio", ico: "sound" },
   { id: "controls", label: "Controls", ico: "pad" },
   { id: "access", label: "Accessibility", ico: "eye" },
@@ -15,9 +16,29 @@ const TABS = [
 ] as const;
 type TabId = (typeof TABS)[number]["id"];
 
-let currentTab: TabId = "audio";
+let currentTab: TabId = "game";
 
 const pct = (v: number) => `${Math.round(v * 100)}%`;
+
+const DIFFICULTY_TEXT = {
+  easy: { label: "Easy", sub: "Slower spotting. Rewind 10 s when caught, stars kept" },
+  normal: { label: "Normal", sub: "Rewind 10 s when caught; a rewind costs the ghost star" },
+  hard: { label: "Hard", sub: "Faster spotting. No rewind: caught means restart" },
+} as const;
+
+function gameTab(ctx: Ctx, set: (fn: (s: Settings) => Settings) => void): HTMLElement[] {
+  const d = ctx.save.settings.game.difficulty;
+  return [
+    choice({
+      label: "Difficulty",
+      sub: `${DIFFICULTY_TEXT[d].sub}. Applies from the next start or restart`,
+      key: "g-diff",
+      value: d,
+      options: DIFFICULTIES.map((v) => ({ value: v, label: DIFFICULTY_TEXT[v].label })),
+      onChange: (v) => set((s) => ({ ...s, game: { ...s.game, difficulty: v } })),
+    }),
+  ];
+}
 
 function audioTab(ctx: Ctx, set: (fn: (s: Settings) => Settings) => void): HTMLElement[] {
   const a = ctx.save.settings.audio;
@@ -144,7 +165,7 @@ function dataTab(ctx: Ctx): HTMLElement[] {
     button({ label: "Import save", sub: "Load a JSON file exported before", ico: "upload", key: "s-import", onClick: () => file.click() }),
     button({
       label: "Reset settings",
-      sub: "Audio, accessibility and display back to defaults",
+      sub: "Difficulty, audio, accessibility and display back to defaults",
       ico: "restart",
       key: "s-defaults",
       onClick: async () => {
@@ -199,7 +220,7 @@ export function settingsScreen(ctx: Ctx): HTMLElement {
       h("span", { class: "tab-hint hint-pad" }, h("span", { class: "glyph glyph-pad" }, "R bumper")),
     );
     const items =
-      currentTab === "audio" ? audioTab(ctx, set) : currentTab === "controls" ? controlsTab(ctx) : currentTab === "access" ? accessTab(ctx, set) : currentTab === "display" ? displayTab(ctx, set) : dataTab(ctx);
+      currentTab === "game" ? gameTab(ctx, set) : currentTab === "audio" ? audioTab(ctx, set) : currentTab === "controls" ? controlsTab(ctx) : currentTab === "access" ? accessTab(ctx, set) : currentTab === "display" ? displayTab(ctx, set) : dataTab(ctx);
     body.replaceChildren(...items);
     if (keep) (root.querySelector(`[data-key="${keep}"]`) as HTMLElement | null)?.focus({ preventScroll: true });
   };

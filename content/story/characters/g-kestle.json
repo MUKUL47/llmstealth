@@ -1,0 +1,32 @@
+{
+  "id": "g-kestle",
+  "name": "Kestle",
+  "role": "guard",
+  "traits": [
+    "veteran",
+    "still",
+    "sharp-eyed"
+  ],
+  "bio": "Twenty years on posts. Barely turns a page, never misses a shadow.",
+  "levels": [
+    "harbour-4"
+  ],
+  "chatterPools": [
+    "ch1-night-guards"
+  ],
+  "voice": {
+    "calm": [
+      "Sit long enough and the building tells you everything.",
+      "Twenty years. The lift still sighs at two.",
+      "Brannock's counting again. Lets me count him."
+    ],
+    "suspicious": [
+      "The building just told me something. Didn't like it.",
+      "Shadow moved. Shadows don't."
+    ],
+    "alert": [
+      "I see you. Twenty years, I always see you.",
+      "Stand still. It's easier on both of us."
+    ]
+  }
+}

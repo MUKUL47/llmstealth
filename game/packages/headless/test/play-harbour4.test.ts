@@ -11,7 +11,10 @@ import { HARBOUR4_DEMO_WALKTHROUGH, HARBOUR4_MAP_URL } from "../src/walkthrough.
 // distractions, missions), harbour-4, the design data or the demo walkthrough changed; update deliberately.
 // Re-pinned 2026-12-17 (QA pass): harbour-4.json, detection.json and plugins.json changed under it, and guards now
 // take a stimulus reset's ticks at its source (the coin pickup) and carry the two new Brain fields for that.
-const GOLDEN_PLAY = "ec2fefc510a0528e";
+// Re-pinned 2026-12-17 (levels, critic round 1 F1/F12/F28): harbour-4 spawn moved to the open plan's dark pocket,
+// the west door shut, the side door ajar, the desk guard sweeps on a route, the corridor patrol ends at (16,9); the
+// demo walkthrough was rewritten for that layout and the NPC round (coin look-around, touch-only catch).
+const GOLDEN_PLAY = "b5cb3497ca57c6a6";
 
 const rawMap = () => JSON.parse(readFileSync(HARBOUR4_MAP_URL, "utf8"));
 const data = loadDemoData();
@@ -31,8 +34,8 @@ function play(script: readonly PlayStep[] = HARBOUR4_DEMO_WALKTHROUGH) {
 
 // Straight across the lit open plan at a run, at the desk guard: no coin, no crouch, no cover.
 const CARELESS: readonly PlayStep[] = [
-  { go: [3.5, 9.5], mode: "run" },
-  { go: [3.5, 8.5], mode: "run" },
+  { go: [1.5, 6.5], mode: "run" },
+  { go: [3.5, 6.5], mode: "run" },
   { go: [3.5, 4.5], mode: "run" },
   { go: [12.5, 4.5], mode: "run" },
 ];
@@ -66,8 +69,8 @@ describe("the harbour-4 demo on the play profile, driven by commands", () => {
 
   it("a thrown coin sends the nearest guard to pocket it, then back to its post", () => {
     const upToThrow = HARBOUR4_DEMO_WALKTHROUGH.slice(0, HARBOUR4_DEMO_WALKTHROUGH.findIndex((st) => "throw" in st) + 1);
-    // 80 ticks: the guard now walks to the coin and takes stimulus reset.ticks (30) to pocket it.
-    const { s, result } = play([...upToThrow, { wait: 80, mode: "crouch" }]);
+    // 240 ticks: the guard walks to the far corner, looks round there before pocketing (F15), then walks back.
+    const { s, result } = play([...upToThrow, { wait: 240, mode: "crouch" }]);
     expect(result).toMatchObject({ ok: true });
     const guard = s.byName("guard-post")!;
     const types = s.events.filter((e) => ["stimulus", "npc_use", "item_pocketed"].includes(e.type) || (e.type === "state" && (e.payload as { npc: number }).npc === guard));
@@ -113,12 +116,17 @@ describe("the harbour-4 demo on the play profile, driven by commands", () => {
       const k = `${Math.floor(t.x)},${Math.floor(t.y)}`;
       if (tiles.at(-1) !== k) tiles.push(k);
     }
-    // Waypoints (2,10) -> (16,10) -> (16,7) and back; it spawns at (12,10) and heads for the nearest one first.
-    const turns = tiles.filter((k, i) => i > 0 && i < tiles.length - 1 && tiles[i - 1] === tiles[i + 1]);
-    expect(turns.slice(0, 3)).toEqual(["16,7", "2,10", "16,7"]);
-    expect(tiles).toContain("16,10");
+    // Waypoints (2,10) <-> (16,9); it spawns at (12,10) and heads for the nearest one first.
+    const ends = tiles.filter((k) => k === "16,9" || k === "2,10");
+    expect(ends.slice(0, 3)).toEqual(["16,9", "2,10", "16,9"]);
+    expect(tiles).toContain("10,10");
     expect(s.world.get(g, Brain)!.state).toBe("patrol");
     expect(s.events.filter((e) => e.type === "state")).toEqual([]);
+  });
+
+  it("standing still at the spawn is safe for 60 s (F1: the spawn is out of every route's sight)", () => {
+    const { s } = play([{ wait: 1200 }]);
+    expect(s.events.filter((e) => ["notice", "spot", "caught"].includes(e.type) && (e.payload as { target?: number }).target === s.player)).toEqual([]);
   });
 
   it("characters spawn on tile centres and move with their own circle radius", () => {

@@ -1,4 +1,4 @@
-import type { AudioBackend, PlayRequest } from "./director.js";
+import { footstepEcho, type AudioBackend, type PlayRequest } from "./director.js";
 import { dbToGain, type Spatial } from "./spatial.js";
 import { Synth, mulberry32, resolve } from "./synth.js";
 import type { AmbienceDef, AudioListener, Layer, MusicDef, Point, Settings, SoundDef, SoundsData } from "./types.js";
@@ -139,7 +139,7 @@ export class WebAudioBackend implements AudioBackend {
     head.connect(this.buses[busOf(r.def.category)].gain);
     let len: number;
     if (r.surface) len = this.playStep(vg, r);
-    else len = this.synth.playRecipe(vg, r.sound, r.def, { echoSend: r.echoSend });
+    else len = this.synth.playRecipe(vg, r.sound, r.def, { echoSend: r.echoSend, pitchSemis: r.pitchSemis ?? 0 });
     this.voices.set(r.voice, vg);
     setTimeout(() => {
       this.voices.delete(r.voice);
@@ -153,7 +153,7 @@ export class WebAudioBackend implements AudioBackend {
     const s = F.surfaces[r.surface!] ?? F.surfaces[F.fallbackSurface]!;
     const g = r.surfaceGain ?? 1;
     const extra = (s.layers ?? []).map((l) => ({ ...l, _gainMul: g }));
-    const opts: Parameters<Synth["playRecipe"]>[3] = { gain: s.gain ?? 1, pitchSemis: s.pitchSemis ?? 0, extraLayers: extra, echoSend: (s.echoSend ?? 0) + r.echoSend };
+    const opts: Parameters<Synth["playRecipe"]>[3] = { gain: s.gain ?? 1, pitchSemis: (s.pitchSemis ?? 0) + (r.pitchSemis ?? 0), extraLayers: extra, echoSend: footstepEcho(s.echoSend ?? 0, r.echoSend) };
     if (s.filter) opts.postFilter = s.filter;
     return this.synth.playRecipe(out, r.sound, r.def, opts);
   }

@@ -17,8 +17,8 @@ import { Inventory, Lockable, MAX_MOVER_RADIUS, Mover, Role, Solid, Transform, b
 import { ACTION_REFUSED, ActorAction, CANCEL_COMMAND, DEFAULT_ACTIONS_CONFIG, INTERACT_ACTION, MOVE_ACTION, centreOf, type ActionRefusedEvent, type MoveMode } from "@llmstealth/actions";
 import type { AssetRegistry, MapData } from "@llmstealth/schema";
 import { WORLD_EVENTS } from "@llmstealth/world-rules";
-import { setSenseDifficulty, type DetectionConfig, type Difficulty } from "@llmstealth/senses";
-import { bindMission, bindZones } from "@llmstealth/plugins";
+import { bindSurfaces, setSenseDifficulty, type DetectionConfig, type Difficulty } from "@llmstealth/senses";
+import { bindDirector, bindMission, bindZones, missionControllerOf } from "@llmstealth/plugins";
 import { Brain, bindNpcWorld, type NpcStimulusDef } from "@llmstealth/npc";
 import { loadContent } from "./content-host.js";
 
@@ -164,6 +164,14 @@ export function startPlay(plugins: readonly Plugin[], rawMap: unknown, options: 
   };
   bindMission(plugins, { isPlayer: (e) => e === player, nameOf: (e) => lookup.nameOf(e), zoneOf });
   bindZones(world, zoneOf);
+  const mission = missionControllerOf(plugins);
+  bindDirector(plugins, { commands: sched.commands, map, ...(mission ? { mission } : {}) });
+  // A zone's own surface wins ("carpet"); otherwise hearing maps its room kind to one.
+  bindSurfaces(world, (floor, x, y) => {
+    const id = zoneAt(map, floor, x / UNITS_PER_TILE, y / UNITS_PER_TILE);
+    const z = id === undefined ? undefined : map.floors.find((f) => f.id === floor)?.zones?.find((zz) => zz.id === id);
+    return z ? ((z as { surface?: string }).surface ?? z.kind) : undefined;
+  });
   return {
     ok: true,
     session: {

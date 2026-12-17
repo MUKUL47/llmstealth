@@ -9,6 +9,8 @@ export type Category = "foley" | "sfx" | "stinger" | "ui" | "bark";
 export interface SoundDef {
   category: Category;
   description?: string;
+  // Honest subtitle text for what the sound actually is ("[puzzled murmur]"); barks are murmurs, never words.
+  caption?: string;
   seed?: number;
   gain?: Range;
   pitchSemis?: Range;
@@ -108,6 +110,23 @@ export interface SurfaceDef {
   layers?: Layer[];
 }
 
+export type Gait = "sneak" | "walk" | "run";
+
+export interface GuardSteps {
+  pitchSemis: number;
+  gain: number;
+  // Hearing reach in tiles: a guard step past it is never played.
+  maxTiles: number;
+  // Units per second at or above which a guard reads as walking / running; below walk it is a cautious creep.
+  gaitSpeeds?: { walk: number; run: number };
+  // Below this speed the guard is standing still (turning on the spot, idling).
+  minSpeed?: number;
+  maxVoicesPerGuard?: number;
+  priority?: number;
+  // A hidden player hears a heartbeat when a guard is this close.
+  heartbeatTiles?: number;
+}
+
 export interface SoundsData {
   buses: Record<string, number | string>;
   rules: {
@@ -128,6 +147,8 @@ export interface SoundsData {
     fallbackSurface: string;
     surfaceByKind?: Record<string, string>;
     surfaces: Record<string, SurfaceDef>;
+    strideUnits?: Record<string, number>;
+    guards?: GuardSteps;
   };
   rooms: Record<string, { echoSend?: number } | unknown> & { echo: { delay: number; feedback: number; lowpassHz: number; highpassHz?: number } };
   events: Record<string, Rule[]>;
@@ -155,6 +176,9 @@ export interface AudioListener {
   assetOf?(entity: number): string | undefined;
   // Gates `follows` ambience loops by map entity name (a lamp's on state, a civilian present).
   isOn?(name: string): boolean;
+  // Entities whose movement makes footsteps (guards, civilians). Without it the director only knows the NPCs
+  // that have appeared in an event.
+  npcs?(): Iterable<number>;
 }
 
 export interface Settings {

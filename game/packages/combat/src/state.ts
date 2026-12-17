@@ -9,6 +9,23 @@ export const Carrying: ComponentType<Carrying> = {
   schema: { body: { kind: "number", int: true, min: 0 } },
 };
 
+// On a takedown target while the hold runs; NPC brains must not think or turn while it is there. rot and heading are
+// what the target faced when grabbed, put back every tick so a turn queued by its brain never lands.
+export interface Grabbed {
+  by: number;
+  rot: number;
+  heading: number;
+}
+export const Grabbed: ComponentType<Grabbed> = {
+  id: "grabbed",
+  defaults: () => ({ by: 0, rot: 0, heading: 0 }),
+  schema: {
+    by: { kind: "number", int: true, min: 0 },
+    rot: { kind: "number" },
+    heading: { kind: "number", int: true, min: 0, max: 15 },
+  },
+};
+
 // Added to a character when it goes down. `hidden` is the bodyHidden flag; world-rules' `hidden` component is also
 // added when that plugin is installed, so vision and container capacity see a stowed body like a hiding player.
 export interface Body {

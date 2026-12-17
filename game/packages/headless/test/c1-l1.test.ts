@@ -20,8 +20,11 @@ describe("maps/c1-l1.json (Open Plan)", () => {
     expect(st.s.entities).toHaveLength(st.ents.length);
   });
 
-  it("has no guards, one spawn and the two exits the design names", () => {
-    expect(st.ents.filter((e) => e.asset === "guard.basic" || e.asset === "civilian.basic")).toEqual([]);
+  it("has no guards, one cleaner on a route, one spawn and the two exits the design names", () => {
+    expect(st.ents.filter((e) => e.asset === "guard.basic")).toEqual([]);
+    const civs = st.ents.filter((e) => e.asset === "civilian.basic");
+    expect(civs.map((c) => c.id)).toEqual(["cleaner"]);
+    expect(st.map.routes!.some((r) => r.id === civs[0]!.overrides?.["routine.route"])).toBe(true);
     expect(st.ents.filter((e) => e.asset === "player.spawn")).toHaveLength(1);
     expect(st.ents.filter((e) => e.asset === "stairs.basic").map((e) => e.id).sort()).toEqual([...design.exits].sort());
   });

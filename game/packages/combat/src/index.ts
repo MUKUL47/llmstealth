@@ -5,7 +5,7 @@ import { COMBAT_ACTIONS, behindOf, dragAction, dropAction, shootAction, stowTarg
 import { dropCarried } from "./body.js";
 import { checkCombatConfig, mergeCombatConfig, type CombatConfig, type CombatOverride, type NoiseSpec } from "./config.js";
 import { isDown, isStowed, nearestCharacter } from "./geometry.js";
-import { Body, COMBAT_EVENTS, Carrying, type WokeEvent } from "./state.js";
+import { Body, COMBAT_EVENTS, Carrying, Grabbed, type WokeEvent } from "./state.js";
 
 export * from "./actions.js";
 export * from "./body.js";
@@ -105,13 +105,14 @@ export function createCombatPlugin(registry: ActionRegistry, over?: CombatOverri
       version: "0.1.0",
       kind: "gameplay",
       requires: { "base.core": "^0.1.0", "base.actors": "^0.1.0", "base.objects": "^0.1.0", "base.solid": "^0.1.0", "base.mover": "^0.1.0", "base.actions": "^0.1.0" },
-      provides: { components: [Carrying.id, Body.id], systems: ["combat.carry-speed", "combat.carry-follow", "combat.wake"], actions: Object.values(COMBAT_ACTIONS) },
+      provides: { components: [Carrying.id, Body.id, Grabbed.id], systems: ["combat.carry-speed", "combat.carry-follow", "combat.wake"], actions: Object.values(COMBAT_ACTIONS) },
       // The verbs run inside base.actions' system; the dev checker credits these to combat through provides.actions.
       emits: ["body_dragged", "body_dropped", "body_hidden", "kill", "knocked_out", "noise", "shot", "takedown", "woke"],
     },
     install(ctx) {
       ctx.registerComponent(Carrying as ComponentType<unknown>);
       ctx.registerComponent(Body as ComponentType<unknown>);
+      ctx.registerComponent(Grabbed as ComponentType<unknown>);
       ctx.registerSystem({ id: "combat.carry-speed", phase: "action", after: ["actions.run"], run: (t) => capCarriers(t, config.drag.speed) });
       ctx.registerSystem({ id: "combat.carry-follow", phase: "move", after: ["base.collision-move"], run: (t) => followCarriers(t, config.drag.dropNoise) });
       ctx.registerSystem({ id: "combat.wake", phase: "rules", run: wakeBodies });

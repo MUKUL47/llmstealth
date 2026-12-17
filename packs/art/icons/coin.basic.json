@@ -3,7 +3,7 @@
   "size": [0.2, 0.2],
   "body": {"solid": false, "blocksSight": false},
   "prims": [
-    { "t": "circle", "x": 0, "y": 0, "r": 0.085, "fill": "mat.plastic.beige", "stroke": "interactive.use", "lw": "thin", "glow": "interactive" },
+    { "t": "circle", "x": 0, "y": 0, "r": 0.085, "fill": "mat.plastic.beige", "stroke": "interactive.lure", "lw": "thin", "glow": "interactive" },
     { "t": "circle", "x": 0, "y": 0, "r": 0.045, "stroke": "mat.plastic.beige.edge", "lw": "hair" }
   ]
 }

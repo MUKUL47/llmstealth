@@ -1,6 +1,7 @@
-import { LightPolyCache, flickerAt, lightTokens, type ArtPack, type CastLight, type WorldView } from "@llmstealth/render-api";
+import { LightPolyCache, flickerAt, lightTokens, type ArtPack, type CastLight, type LightField, type WorldView } from "@llmstealth/render-api";
 import type { FloorData } from "@llmstealth/schema";
 import { MAX_TEXTURE_PX, type CanvasFactory, type OffscreenSurface } from "./floor-texture.js";
+import { FlipClock, lightOnFactor } from "./polish.js";
 
 // The blurred maps of one frame, each covering the whole floor: drawn at (0, 0) with size w x h in tiles.
 export interface LightFrame {
@@ -34,6 +35,33 @@ export const lightSeed = (id: number): number => id * 3.1;
 export class Lightmap {
   readonly polys = new LightPolyCache();
   private surf: Surfaces | null = null;
+  // When each light last switched on, for the flicker-on stutter.
+  private flips = new FlipClock();
+  // The sim's light grid as an image, one pixel per cell, rebuilt only when the client hands over a new grid.
+  private grid: { field: LightField; key: string; surf: OffscreenSurface; size: string } | null = null;
+  gridBuilds = 0;
+
+  // Mask pixel per grid cell: ambient + maskTint x light, the same sum the polygon pools add up to.
+  private gridImage(field: LightField, art: ArtPack): OffscreenSurface | undefined {
+    const L = lightTokens(art.tokens);
+    const key = `${L.ambient.join(",")}|${L.maskTint.join(",")}`;
+    if (this.grid && this.grid.field === field && this.grid.key === key) return this.grid.surf;
+    const n = field.sub ?? 1;
+    const W = field.w * n;
+    const H = field.h * n;
+    const surf = this.grid && this.grid.size === `${W}x${H}` ? this.grid.surf : this.makeCanvas?.(W, H);
+    if (!surf) return undefined;
+    const img = surf.ctx.createImageData(W, H);
+    for (let i = 0; i < W * H; i++) {
+      const v = Math.min(1, Math.max(0, field.values[i] ?? 0));
+      for (let c = 0; c < 3; c++) img.data[i * 4 + c] = Math.min(255, Math.round(L.ambient[c]! + L.maskTint[c]! * v));
+      img.data[i * 4 + 3] = 255;
+    }
+    surf.ctx.putImageData(img, 0, 0);
+    this.grid = { field, key, surf, size: `${W}x${H}` };
+    this.gridBuilds++;
+    return surf;
+  }
 
   constructor(private readonly makeCanvas?: CanvasFactory) {}
 
@@ -54,6 +82,8 @@ export class Lightmap {
   // steady: reduced motion is on, so no light flickers.
   render(view: WorldView, floor: Readonly<FloorData>, art: ArtPack, time: number, steady = false): LightFrame | undefined {
     const lights = this.polys.lights(view, floor, art);
+    for (const e of view.entities) if (e.light && e.floor === floor.id) this.flips.see(`l${e.id}`, e.light.on, time);
+    const steps = (art.tokens.fx as { lightOn?: { steps: [number, number][] } } | undefined)?.lightOn?.steps;
     const s = this.surfaces(view, floor, art);
     if (!s) return undefined;
     const L = lightTokens(art.tokens);
@@ -66,8 +96,16 @@ export class Lightmap {
       c.setTransform(1, 0, 0, 1, 0, 0);
       c.globalCompositeOperation = "source-over";
     }
-    m.fillStyle = `rgb(${L.ambient.join(",")})`;
-    m.fillRect(0, 0, pw, ph);
+    // Lamp shadows (STYLE.md): with the sim's light grid the mask IS that grid, so tall props shade the floor exactly
+    // where the sim stops light and a shadow that looks dark counts as dark. Flicker then shows in the wash only.
+    const grid = view.detect?.lightField ? this.gridImage(view.detect.lightField, art) : undefined;
+    if (grid) {
+      m.imageSmoothingEnabled = true;
+      m.drawImage(grid.canvas, 0, 0, pw, ph);
+    } else {
+      m.fillStyle = `rgb(${L.ambient.join(",")})`;
+      m.fillRect(0, 0, pw, ph);
+    }
     wc.fillStyle = "#000";
     wc.fillRect(0, 0, pw, ph);
     for (const c of [m, wc]) {
@@ -76,12 +114,25 @@ export class Lightmap {
     }
     const washTint = (hex: string | undefined) => rgbOf(hex).map((v, n) => Math.round(v * (1 - L.desat) + L.desatTo[n]! * L.desat));
     for (const { entity: e, light, poly } of lights) {
-      const k = steady ? light.intensity : light.intensity * flickerAt(L.flicker[light.flicker], time, lightSeed(e.id));
+      const on = lightOnFactor(steps, this.flips.see(`l${e.id}`, true, time), time, steady);
+      const k = (steady ? light.intensity : light.intensity * flickerAt(L.flicker[light.flicker], time, lightSeed(e.id))) * on;
+      // With the grid as mask, a lamp still stuttering on is pulled back toward ambient inside its own pool.
+      if (grid && on < 1) {
+        m.save();
+        m.globalCompositeOperation = "source-over";
+        m.beginPath();
+        for (let i = 0; i < poly.length; i += 2) (i ? m.lineTo(poly[i]!, poly[i + 1]!) : m.moveTo(poly[i]!, poly[i + 1]!));
+        m.closePath();
+        m.clip();
+        const g = m.createRadialGradient(e.x, e.y, 0, e.x, e.y, light.radius);
+        for (const [u, f] of L.falloff) g.addColorStop(u, `rgba(${L.ambient.join(",")},${(1 - on) * f})`);
+        m.fillStyle = g;
+        m.fillRect(e.x - light.radius, e.y - light.radius, 2 * light.radius, 2 * light.radius);
+        m.restore();
+      }
       if (k <= 0) continue;
-      const pools: Array<[CanvasRenderingContext2D, readonly number[], number]> = [
-        [m, L.maskTint, k],
-        [wc, washTint(art.tokens.colors[light.color]), k * L.wash],
-      ];
+      const pools: Array<[CanvasRenderingContext2D, readonly number[], number]> = [[wc, washTint(art.tokens.colors[light.color]), k * L.wash]];
+      if (!grid) pools.push([m, L.maskTint, k]);
       for (const [c, rgb, a] of pools) {
         c.save();
         c.beginPath();

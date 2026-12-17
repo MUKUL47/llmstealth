@@ -1,9 +1,11 @@
 import { DarkFog } from "./interactive.js";
-import type { ArtTokens, EdgeView } from "@llmstealth/render-api";
+import { floorWalls, wallChains, type ArtTokens, type EdgeView, type WallChain, type WallSegment } from "@llmstealth/render-api";
 import type { EdgeBlocks, FloorData, MapData } from "@llmstealth/schema";
 import { buildFloorTexture, type CanvasFactory, type FloorTexture } from "./floor-texture.js";
-import { DetectCache } from "./detect-draw.js";
+import { DetectCache, SoundRings } from "./detect-draw.js";
 import { Lightmap } from "./lightmap.js";
+import { ContactShadows, FlipClock, MotionCache, placeLabels, type LabelSpot } from "./polish.js";
+import type { EntityView } from "@llmstealth/render-api";
 
 export type Rect = readonly [x: number, y: number, w: number, h: number];
 
@@ -32,6 +34,164 @@ export interface FloorGeometry {
   // Rim bands on block faces that touch floor, merged into runs.
   rims: Rect[];
   edgeBands: EdgeBand[];
+  // Angled walls as joined polylines, drawn with the edge-wall band look.
+  walls: WallChain[];
+  voids: FloorVoid;
+}
+
+// Floor an angled wall cuts off from every room (the corners outside a hexagon or a trapezoid): painted as solid mass.
+// Runs of small cells, plus a strip on the void side of each wall so the cell staircase never peeks past the band, cut
+// to `clip` (tiles holding void) so a strip never paints over the room on the far side of a corner.
+export interface FloorVoid {
+  runs: Rect[];
+  strips: number[][];
+  clip: Rect[];
+}
+
+// Cells per tile for the void flood: fine enough that the staircase hides under a 1/8-tile wall band.
+const VOID_SUB = 16;
+
+function distToSeg(px: number, py: number, w: WallSegment): number {
+  const dx = w.x2 - w.x1;
+  const dy = w.y2 - w.y1;
+  const l2 = dx * dx + dy * dy;
+  const t = l2 > 0 ? Math.max(0, Math.min(1, ((px - w.x1) * dx + (py - w.y1) * dy) / l2)) : 0;
+  return Math.hypot(px - (w.x1 + t * dx), py - (w.y1 + t * dy));
+}
+
+// Floor is whatever a cell can reach, without crossing a wall, from a tile no angled wall touches inside a floor area;
+// the rest of the cut tiles is void. Floors without angled walls get no void, so old maps draw exactly as before.
+export function floorVoid(floor: Readonly<FloorData>, size: { w: number; h: number }, isBlock: (x: number, y: number) => boolean, areas: readonly FloorArea[]): FloorVoid {
+  const walls = floorWalls(floor);
+  const none: FloorVoid = { runs: [], strips: [], clip: [] };
+  if (!walls.length) return none;
+  const N = VOID_SUB;
+  const { w: W, h: H } = size;
+  const CW = W * N;
+  const CH = H * N;
+  const wall = new Uint8Array(CW * CH);
+  const cutTile = new Uint8Array(W * H);
+  const reach = 0.75 / N;
+  for (const s of walls) {
+    const r = s.width / 2 + reach;
+    const cx0 = Math.max(0, Math.floor((Math.min(s.x1, s.x2) - r) * N));
+    const cx1 = Math.min(CW - 1, Math.floor((Math.max(s.x1, s.x2) + r) * N));
+    const cy0 = Math.max(0, Math.floor((Math.min(s.y1, s.y2) - r) * N));
+    const cy1 = Math.min(CH - 1, Math.floor((Math.max(s.y1, s.y2) + r) * N));
+    for (let cy = cy0; cy <= cy1; cy++) {
+      for (let cx = cx0; cx <= cx1; cx++) {
+        if (distToSeg((cx + 0.5) / N, (cy + 0.5) / N, s) > r) continue;
+        wall[cy * CW + cx] = 1;
+        cutTile[Math.floor(cy / N) * W + Math.floor(cx / N)] = 1;
+      }
+    }
+  }
+  const inArea = new Uint8Array(W * H);
+  for (const a of areas) {
+    const [ax, ay, aw, ah] = a.rect;
+    for (let y = Math.max(0, ay); y < Math.min(H, ay + ah); y++) for (let x = Math.max(0, ax); x < Math.min(W, ax + aw); x++) inArea[y * W + x] = 1;
+  }
+  const walled = new Set<string>();
+  for (const e of floor.edges ?? []) for (let i = 0; i < e.len; i++) walled.add(e.axis === "h" ? `h${e.x + i},${e.y}` : `v${e.x},${e.y + i}`);
+  const open = (cx: number, cy: number) => cx >= 0 && cy >= 0 && cx < CW && cy < CH && !wall[cy * CW + cx] && !isBlock(Math.floor(cx / N), Math.floor(cy / N));
+  // Neighbour cells in different tiles across a grid wall do not touch.
+  const crossesWall = (cx: number, cy: number, nx: number, ny: number) =>
+    nx !== cx
+      ? Math.floor(nx / N) !== Math.floor(cx / N) && walled.has(`v${Math.max(cx, nx) / N},${Math.floor(cy / N)}`)
+      : Math.floor(ny / N) !== Math.floor(cy / N) && walled.has(`h${Math.floor(cx / N)},${Math.max(cy, ny) / N}`);
+  const floorCell = new Uint8Array(CW * CH);
+  const stack: number[] = [];
+  for (let ty = 0; ty < H; ty++) {
+    for (let tx = 0; tx < W; tx++) {
+      if (cutTile[ty * W + tx] || !inArea[ty * W + tx] || isBlock(tx, ty)) continue;
+      const c = (ty * N) * CW + tx * N;
+      if (!floorCell[c]) {
+        floorCell[c] = 1;
+        stack.push(c);
+      }
+    }
+  }
+  while (stack.length) {
+    const c = stack.pop()!;
+    const cx = c % CW;
+    const cy = (c - cx) / CW;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+      const nx = cx + dx;
+      const ny = cy + dy;
+      if (!open(nx, ny) || floorCell[ny * CW + nx]) continue;
+      if (crossesWall(cx, cy, nx, ny)) continue;
+      floorCell[ny * CW + nx] = 1;
+      stack.push(ny * CW + nx);
+    }
+  }
+  const isVoid = (cx: number, cy: number) => {
+    const tx = Math.floor(cx / N);
+    const ty = Math.floor(cy / N);
+    return cutTile[ty * W + tx] === 1 && inArea[ty * W + tx] === 1 && !isBlock(tx, ty) && !floorCell[cy * CW + cx];
+  };
+  const runs: Rect[] = [];
+  const voidTile = new Uint8Array(W * H);
+  for (let cy = 0; cy < CH; cy++) {
+    let start = -1;
+    for (let cx = 0; cx <= CW; cx++) {
+      const v = cx < CW && isVoid(cx, cy) && !wall[cy * CW + cx];
+      if (v) voidTile[Math.floor(cy / N) * W + Math.floor(cx / N)] = 1;
+      if (v && start < 0) start = cx;
+      if (!v && start >= 0) {
+        runs.push([start / N, cy / N, (cx - start) / N, 1 / N]);
+        start = -1;
+      }
+    }
+  }
+  if (!runs.length) return none;
+  // A tile whose only void is under a wall's band (a sliver past a bend) still needs its strip.
+  for (let cy = 0; cy < CH; cy++) {
+    for (let cx = 0; cx < CW; cx++) {
+      if (!wall[cy * CW + cx] || voidTile[Math.floor(cy / N) * W + Math.floor(cx / N)] || !isVoid(cx, cy)) continue;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+        const nx = cx + dx;
+        const ny = cy + dy;
+        if (nx < 0 || ny < 0 || nx >= CW || ny >= CH || wall[ny * CW + nx] || !isVoid(nx, ny) || crossesWall(cx, cy, nx, ny)) continue;
+        voidTile[Math.floor(cy / N) * W + Math.floor(cx / N)] = 1;
+        break;
+      }
+    }
+  }
+  const strips: number[][] = [];
+  const deep = 2.5 / N;
+  // The void-side normal of the previous wall, to close the wedge where two pieces of a chain bend away from the void.
+  let prev: { x: number; y: number; nx: number; ny: number; k: number } | undefined;
+  for (const s of walls) {
+    const dx = s.x2 - s.x1;
+    const dy = s.y2 - s.y1;
+    const len = Math.hypot(dx, dy);
+    let next: typeof prev;
+    if (len === 0) continue;
+    for (const side of [1, -1]) {
+      const nx = (-dy / len) * side;
+      const ny = (dx / len) * side;
+      const off = s.width / 2 + 1.5 / N;
+      // Void side: no sample along it is floor, and one at least is void or block (a corner may put a sample in either).
+      let massy = false;
+      let floorSide = false;
+      for (const t of [0.25, 0.5, 0.75]) {
+        const mx = Math.floor((s.x1 + dx * t + nx * off) * N);
+        const my = Math.floor((s.y1 + dy * t + ny * off) * N);
+        if (mx < 0 || my < 0 || mx >= CW || my >= CH) continue;
+        if (floorCell[my * CW + mx]) floorSide = true;
+        else if (isVoid(mx, my) || isBlock(Math.floor(mx / N), Math.floor(my / N))) massy = true;
+      }
+      if (floorSide || !massy) continue;
+      const k = s.width / 2 + deep;
+      strips.push([s.x1, s.y1, s.x2, s.y2, s.x2 + nx * k, s.y2 + ny * k, s.x1 + nx * k, s.y1 + ny * k]);
+      if (prev && prev.x === s.x1 && prev.y === s.y1) strips.push([s.x1, s.y1, s.x1 + prev.nx * prev.k, s.y1 + prev.ny * prev.k, s.x1 + nx * k, s.y1 + ny * k]);
+      next = { x: s.x2, y: s.y2, nx, ny, k };
+    }
+    prev = next;
+  }
+  const clip: Rect[] = [];
+  for (let ty = 0; ty < H; ty++) for (let tx = 0; tx < W; tx++) if (voidTile[ty * W + tx]) clip.push([tx, ty, 1, 1]);
+  return { runs, strips, clip };
 }
 
 export function floorOf(map: Readonly<MapData>, id: number | undefined): Readonly<FloorData> | undefined {
@@ -79,14 +239,20 @@ export function buildFloorGeometry(map: Readonly<MapData>, floor: Readonly<Floor
   }
   // Outside the map counts as wall, as in Occupancy, so outer blocks get no rim on their outer face.
   const isBlock = (x: number, y: number) => x < 0 || y < 0 || x >= W || y >= H || grid[y * W + x] === 1;
+  const areas = floorAreas(floor, tokens);
+  const voids = floorVoid(floor, { w: W, h: H }, isBlock, areas);
+  const voidAt = new Set(voids.clip.map(([x, y]) => y * W + x));
+  // A block face next to void is not a room edge, so it gets no rim.
+  const solidAt = (x: number, y: number) => isBlock(x, y) || voidAt.has(y * W + x);
 
-  // A rim on every block face that touches floor, merged into runs so no seam shows between tiles.
-  const T = tokens.structure.block.rimWidth;
+  // A rim on every block face that touches floor, merged into runs so no seam shows between tiles. At least a wall's
+  // thickness: the block itself is dark mass, so the rim is the bright wall band that outlines it.
+  const T = Math.max(tokens.structure.block.rimWidth, tokens.scale.wall.thickness);
   const rims: Rect[] = [];
   for (const [nx, ny] of [[0, -1], [0, 1], [-1, 0], [1, 0]] as const) {
     const ax = nx === 0 ? 1 : 0;
     const ay = nx === 0 ? 0 : 1;
-    const open = (x: number, y: number) => isBlock(x, y) && !isBlock(x + nx, y + ny);
+    const open = (x: number, y: number) => isBlock(x, y) && !solidAt(x + nx, y + ny);
     for (let y = 0; y < H; y++) {
       for (let x = 0; x < W; x++) {
         if (!open(x, y) || open(x - ax, y - ay)) continue;
@@ -108,7 +274,7 @@ export function buildFloorGeometry(map: Readonly<MapData>, floor: Readonly<Floor
   const ext = tokens.scale.wall.endExtend;
   const edgeBands: EdgeBand[] = (floor.edges ?? []).map((e) => ({ rect: edgeRect(e, half, ext), blocks: e.blocks ?? "both", axis: e.axis }));
 
-  return { floor, size: { w: W, h: H }, areas: floorAreas(floor, tokens), blocks, rims, edgeBands };
+  return { floor, size: { w: W, h: H }, areas, blocks, rims, edgeBands, walls: wallChains(floorWalls(floor)), voids };
 }
 
 interface CacheEntry {
@@ -127,11 +293,30 @@ export class GeometryCache {
   readonly light: Lightmap;
   readonly detect: DetectCache;
   readonly dark: DarkFog;
+  readonly shadows: ContactShadows;
+  // Per-character stride and body angle, door open flips, and sound rings pushed by the audio listener.
+  readonly motion = new MotionCache();
+  readonly doors = new FlipClock();
+  readonly sounds = new SoundRings();
+  private labelSpots = new WeakMap<object, Map<number, LabelSpot[]>>();
 
   constructor(private readonly makeCanvas?: CanvasFactory) {
     this.light = new Lightmap(makeCanvas);
     this.dark = new DarkFog(makeCanvas);
     this.detect = new DetectCache(makeCanvas);
+    this.shadows = new ContactShadows(makeCanvas);
+  }
+
+  // Placed once per map and floor, from the entities of the first frame: props do not move while a level runs.
+  labels(map: Readonly<MapData>, floor: Readonly<FloorData>, entities: readonly Readonly<EntityView>[], art: Parameters<typeof placeLabels>[2]): LabelSpot[] {
+    let m = this.labelSpots.get(map);
+    if (!m) this.labelSpots.set(map, (m = new Map()));
+    let l = m.get(floor.id);
+    if (!l) {
+      const geo = this.get(map, floor, art.tokens);
+      m.set(floor.id, (l = placeLabels(floor, entities, art, [...geo.blocks, ...geo.voids.clip])));
+    }
+    return l;
   }
 
   private entry(map: Readonly<MapData>, floor: Readonly<FloorData>, tokens: ArtTokens): CacheEntry {

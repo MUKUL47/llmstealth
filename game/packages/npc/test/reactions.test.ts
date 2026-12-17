@@ -114,7 +114,9 @@ describe("guard reactions to changes", () => {
     runUntil(sim, 600, () => of(sim, "npc_use").length > 0);
     expect(of(sim, "npc_use")[0]!.payload).toMatchObject({ npc: g, target: sw, verb: "switch" });
     expect(Math.floor(sim.world.get(g, Transform)!.x)).toBe(2);
-    expect(brain(sim, g).state).toBe(GUARD_SPEC.reactions.afterFix.lights);
+    // The first lights-off of the mission earns a checking search and leaves the guard wary.
+    expect(brain(sim, g).state).toBe("search");
+    expect(brain(sim, g).wary).toBe(true);
   });
 
   it("lights dark from the start or switched off by an NPC are left alone", () => {

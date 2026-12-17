@@ -2,6 +2,9 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseMap } from "@llmstealth/schema";
 import { bindOccupancy } from "@llmstealth/gameplay-base";
+import { tileToUnits } from "@llmstealth/core";
+import { lightAtField } from "@llmstealth/render-api";
+import { lightAt } from "@llmstealth/senses";
 import { LightFieldCache, attachSenses, bootContent, detectView, lightBand, type DetectionConfig } from "../src/index.ts";
 import { DEFAULT_CONTENT_PLUGINS } from "../../headless/src/content-host.ts";
 
@@ -82,6 +85,7 @@ describe("C04.L4 detection views", () => {
     const { w, view, field } = setup();
     const f = view().lightField!;
     expect(f.w * f.h).toBe(map.size.w * map.size.h);
+    expect(f.values.length).toBe(map.size.w * map.size.h * (f.sub ?? 1) ** 2);
     expect(Math.max(...Array.from(f.values))).toBeGreaterThan(0);
     view();
     expect(field.builds).toBe(1);
@@ -90,6 +94,46 @@ describe("C04.L4 detection views", () => {
     (w.get(lamp, L) as { on: boolean }).on = false;
     view();
     expect(field.builds).toBe(2);
+  });
+
+  it("the render grid matches senses lightAt at every cell centre", () => {
+    const { w, view, field } = setup();
+    const f = view().lightField!;
+    const n = f.sub ?? 1;
+    expect(n).toBe(field.sub);
+    let lit = 0;
+    for (let cy = 0; cy < f.h * n; cy += 3) {
+      for (let cx = 0; cx < f.w * n; cx += 3) {
+        const v = f.values[cy * f.w * n + cx]!;
+        const want = lightAt(w, 0, tileToUnits((cx + 0.5) / n), tileToUnits((cy + 0.5) / n)) / 1000;
+        expect(v).toBeCloseTo(want, 6);
+        // At a cell centre the bilinear read the renderer and cones use returns the sample itself.
+        expect(lightAtField(f, (cx + 0.5) / n, (cy + 0.5) / n)).toBeCloseTo(want, 6);
+        if (want > 0) lit++;
+      }
+    }
+    expect(lit).toBeGreaterThan(10);
+  });
+
+  it("marks knocked-out observers down, so their cones are hidden", () => {
+    const { w, view, guard } = setup();
+    expect(view().observers.find((x) => x.id === guard)!.down).toBe(false);
+    const H = w.componentType("health");
+    if (H && w.has(guard, H)) (w.get(guard, H) as { state: string }).state = "knockedOut";
+    else (w.get(guard, w.componentType("observer")!) as { disabled?: boolean }).disabled = true;
+    expect(view().observers.find((x) => x.id === guard)!.down).toBe(true);
+  });
+
+  it("the HUD stage counts only meters on the player; a noise-raised meter shows as investigating", () => {
+    const { w, view, guard, run } = setup();
+    const D = w.componentType("detection")!;
+    run(1);
+    // A meter raised by hearing: no sight of the player behind it.
+    (w.get(guard, D) as { meter: number }).meter = Math.round(cfg.units.meterMax * 0.4);
+    const hud = view().hud!;
+    expect(hud.stage).toBe("unaware");
+    expect(hud.meter).toBe(0);
+    expect(hud.investigating).toBe(1);
   });
 
   it("names the light band from detection.json", () => {

@@ -118,6 +118,14 @@ describe("C04.L4 detection drawing", () => {
     expect(calls.some((c) => c.op === "setLineDash" && JSON.stringify(c.args[0]) === JSON.stringify((art.tokens.detect as { arc: { trackDash: number[] } }).arc.trackDash))).toBe(true);
   });
 
+  it("hides the cone and ring of a knocked-out or carried observer", () => {
+    const calls = record(detect);
+    const down = record({ ...detect, observers: detect.observers.map((o) => (o.id === 1 ? { ...o, down: true } : o)) });
+    expect(cones(calls) - cones(down)).toBe(1);
+    const glyphs = (c: Call[]) => c.filter((x) => (x.op === "fillText" || x.op === "strokeText") && (x.args[0] === "?" || x.args[0] === "!")).length;
+    expect(glyphs(down)).toBeLessThan(glyphs(calls));
+  });
+
 });
 
 describe("icon variants", () => {

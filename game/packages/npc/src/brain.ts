@@ -15,11 +15,13 @@ import {
 } from "@llmstealth/core";
 import { Health, INTENT_MAX, Mover, Role, Routine, Solid, Transform, MAX_MOVER_RADIUS, occupancyOf, type Occupancy } from "@llmstealth/gameplay-base";
 import { doorSignature, keysOf, pathFinderOf, type PathFinder, type PathRules, type Tile } from "./path.js";
-import { GUARD_STATES, type BrainSpec, type GuardState } from "./spec.js";
-import type { DetectionConfig, HeardEvent, LostSightEvent, NoticeEvent } from "@llmstealth/senses";
+import { GUARD_STATES, MEMORY_CAUSES, type BrainSpec, type GuardState, type MemoryCause } from "./spec.js";
+import type { DetectionConfig, HeardEvent, HideSeenEvent, LostSightEvent, LostTrackEvent, NoticeEvent } from "@llmstealth/senses";
 import { BRAIN_LISTENS, awareness, ensureObserver, readDetection } from "./senses-adapter.js";
-import { sq, takeInbox, tileCentre } from "./common.js";
-import { WORLD_LISTENS, perceive, worldEvents } from "./reactions.js";
+import { grabbedSet, isCarriedBody, jitterTicks, sq, takeInbox, tileCentre } from "./common.js";
+import { WORLD_LISTENS, perceive, recordClues, remember, reportWake, worldEvents } from "./reactions.js";
+import { ORDER_KINDS, ORDER_STATUSES, interruptOrder, orderArrive, orderGoal, startOrder, type OrderKind, type OrderState } from "./orders.js";
+import { checkContainer, planSearch } from "./search.js";
 import { STIMULUS_LISTENS, routeStimuli, type NpcStimulusDef } from "./stimulus.js";
 
 export const NPC_EVENTS = {
@@ -88,8 +90,6 @@ export interface Brain {
   homeX: number;
   homeY: number;
   homeHeading: number;
-  grace: number;
-  gap: number;
   stuck: number;
   lastX: number;
   lastY: number;
@@ -109,6 +109,29 @@ export interface Brain {
   wary: boolean;
   // The stop-and-look short of an investigate point is done.
   approached: boolean;
+  // The search follows a chase: it leaves the guard wary.
+  hunted: boolean;
+  // Container the guard saw the target get into (senses hide_seen): the search opens it first. 0 = none.
+  pull: number;
+  // Search points still to visit as x, y, container triples (tiles; container 0 = only look round).
+  plan: number[];
+  // Length of the next search when > 0 (a memory detour is shorter than a hunt).
+  nextSearch: number;
+  // Memory causes that already earned their one checking detour this mission.
+  memo: MemoryCause[];
+  // Watched pickups as id, x, y, floor quads (units), noticed when gone or moved.
+  clues: number[];
+  // The look-around before a reset (pocketing a coin) is done.
+  looked: boolean;
+  // Director order held (NpcOrderPort); see orders.ts.
+  order: OrderKind | "";
+  orderStatus: OrderState;
+  // Units, x, y pairs: the post or hold point, sweep points, the restore spot, container spots.
+  orderPts: number[];
+  orderIds: number[];
+  orderFace: number;
+  // Next point; -1 = assigned, not yet taken over by the brain.
+  orderStep: number;
 }
 
 const int = { kind: "number", int: true } as const;
@@ -117,8 +140,10 @@ export const Brain: ComponentType<Brain> = {
   defaults: () => ({
     state: "patrol", since: 0, timer: 0, target: 0, seen: false, px: 0, py: 0, goal: false, gx: 0, gy: 0, path: [], pathTick: 0,
     hold: 0, holdHeading: 0, sweep: false, arrived: false, wp: 0, wpDir: 1, homeX: 0, homeY: 0, homeHeading: 0,
-    grace: 0, gap: 0, stuck: 0, lastX: 0, lastY: 0, doorWait: 0, noDoors: false, down: false,
+    stuck: 0, lastX: 0, lastY: 0, doorWait: 0, noDoors: false, down: false,
     task: "", taskTarget: 0, taskVerb: "", taskNext: "", taskTicks: 0, working: false, wary: false, approached: false,
+    hunted: false, pull: 0, plan: [], nextSearch: 0, memo: [], clues: [], looked: false,
+    order: "", orderStatus: "idle", orderPts: [], orderIds: [], orderFace: 0, orderStep: 0,
   }),
   schema: {
     state: { kind: "string", enum: GUARD_STATES },
@@ -126,11 +151,16 @@ export const Brain: ComponentType<Brain> = {
     goal: { kind: "bool" }, gx: int, gy: int, path: { kind: "list", of: int, maxLength: 4096 }, pathTick: int,
     hold: int, holdHeading: { ...int, min: 0, max: 15 }, sweep: { kind: "bool" }, arrived: { kind: "bool" },
     wp: { ...int, min: 0 }, wpDir: { ...int, min: -1, max: 1 }, homeX: int, homeY: int, homeHeading: { ...int, min: 0, max: 15 },
-    grace: { ...int, min: 0 }, gap: { ...int, min: 0 }, stuck: { ...int, min: 0 }, lastX: int, lastY: int,
+    stuck: { ...int, min: 0 }, lastX: int, lastY: int,
     doorWait: { ...int, min: 0 }, noDoors: { kind: "bool" }, down: { kind: "bool" },
     task: { kind: "string", enum: TASKS }, taskTarget: { ...int, min: 0 },
     taskVerb: { kind: "string" }, taskNext: { kind: "string", enum: ["", ...GUARD_STATES] },
     taskTicks: { ...int, min: 0 }, working: { kind: "bool" }, wary: { kind: "bool" }, approached: { kind: "bool" },
+    hunted: { kind: "bool" }, pull: { ...int, min: 0 }, plan: { kind: "list", of: int, maxLength: 96 }, nextSearch: { ...int, min: 0 },
+    memo: { kind: "list", of: { kind: "string", enum: MEMORY_CAUSES }, maxLength: 8 }, clues: { kind: "list", of: int, maxLength: 1024 },
+    looked: { kind: "bool" }, order: { kind: "string", enum: ["", ...ORDER_KINDS] }, orderStatus: { kind: "string", enum: ORDER_STATUSES },
+    orderPts: { kind: "list", of: int, maxLength: 256 }, orderIds: { kind: "list", of: { ...int, min: 0 }, maxLength: 64 },
+    orderFace: { ...int, min: 0, max: 15 }, orderStep: { ...int, min: -1 },
   },
 };
 
@@ -162,6 +192,7 @@ export function bindNpcWorld(world: World, opts: { routes?: readonly NpcRoute[];
 }
 
 const ARRIVE_UNITS = 4;
+const STUCK_UNITS = 64;
 const SWEEP = [0, 2, 4, 2, 0, -2, -4, -2];
 const rotToHeading = (rot: number): number => normalizeHeading(Math.round((rot * 16) / 360));
 const headingToRot = (h: number): number => (h * 45) / 2;
@@ -174,6 +205,8 @@ export interface Ctx {
   occ: Occupancy;
   pf: PathFinder;
   env: NpcEnv;
+  // Characters held in a take-down this tick: they keep no routine and do not turn.
+  grabbed: ReadonlySet<EntityId>;
 }
 
 export function brainSystem(spec: BrainSpec): System {
@@ -197,7 +230,7 @@ export function brainSystem(spec: BrainSpec): System {
         list.push(ev);
         byObserver.set(o, list);
       }
-      const c: Ctx = { world, bus, tick, spec, occ, pf, env };
+      const c: Ctx = { world, bus, tick, spec, occ, pf, env, grabbed: grabbedSet(world) };
       const guards: EntityId[] = [];
       for (const e of world.query(Role, Transform)) {
         if (!spec.roles.includes(world.get(e, Role)!.kind)) continue;
@@ -240,7 +273,11 @@ function attach(c: Ctx, e: EntityId): void {
     });
   }
   const h = rotToHeading(t.rot);
-  world.add(e, Brain, { since: c.tick, homeX: ux, homeY: uy, homeHeading: h, holdHeading: h, wp, lastX: ux, lastY: uy });
+  const b = world.add(e, Brain, { since: c.tick, homeX: ux, homeY: uy, homeHeading: h, holdHeading: h, wp, lastX: ux, lastY: uy });
+  // Start phase: guards on the same loop drift apart per seed instead of starting in lockstep every run.
+  const phase = c.spec.routine.startPhaseTicks;
+  if (route && phase > 0) b.hold = c.world.rng.stream("npc.routine").int(phase + 1);
+  recordClues(c, b);
 }
 
 
@@ -254,17 +291,25 @@ export function enter(c: Ctx, e: EntityId, b: Brain, to: GuardState, parent?: Ga
   b.state = to;
   b.since = c.tick;
   b.timer = c.spec.states[to].ticks;
+  if (to === "search" && b.nextSearch > 0) b.timer = b.nextSearch;
+  if (to !== "investigate") b.nextSearch = 0;
+  b.looked = false;
   clearGoal(b);
   b.hold = 0;
   b.sweep = false;
   b.arrived = false;
-  b.grace = 0;
-  b.gap = 0;
   b.task = "";
   b.taskTarget = 0;
   b.taskVerb = "";
   b.taskNext = "";
   b.approached = false;
+  b.plan = [];
+  if (to === "search") {
+    b.hunted = from === "chase";
+    // A guard that lost a chase never goes fully calm again this mission.
+    if (b.hunted) b.wary = true;
+    planSearch(c, e, b);
+  }
   // Searching makes the meter fill faster (DETECTION.md awareness); back on the route it is calm again, or wary once a
   // body has been found.
   if (to === "search") awareness(c.world, e, "searching");
@@ -290,7 +335,11 @@ function clearGoal(b: Brain): void {
 
 function onEvent(c: Ctx, e: EntityId, b: Brain, ev: GameEvent): void {
   if (b.state === "detain") return;
-  if (ev.type === "heard") return onHeard(c, e, b, ev);
+  if (ev.type === "heard") return b.order ? undefined : onHeard(c, e, b, ev);
+  // Only real evidence of the intruder breaks an order; a glimpse turns the head and the order goes on.
+  if (b.order && (ev.type === "notice" || ev.type === "spot" || ev.type === "hide_seen")) interruptOrder(b);
+  if (ev.type === "lost_track") return onLostTrack(c, e, b, ev);
+  if (ev.type === "hide_seen") return onHideSeen(c, e, b, ev);
   const p = ev.payload as NoticeEvent & LostSightEvent;
   b.target = p.target;
   if (ev.type === "lost_sight") {
@@ -326,6 +375,28 @@ function onEvent(c: Ctx, e: EntityId, b: Brain, ev: GameEvent): void {
   if (to === "investigate") startApproach(c, e, b);
 }
 
+// Out of sight long enough (senses decides, about 1 s): the chase becomes a search from the last-seen point.
+function onLostTrack(c: Ctx, e: EntityId, b: Brain, ev: GameEvent): void {
+  if (b.state !== "chase") return;
+  const p = ev.payload as LostTrackEvent;
+  b.seen = false;
+  b.px = p.x;
+  b.py = p.y;
+  enter(c, e, b, "search", ev);
+}
+
+// The guard saw the target get into a container: the one case a hidden player can be caught. The search opens that
+// container first and pulls the player out.
+function onHideSeen(c: Ctx, e: EntityId, b: Brain, ev: GameEvent): void {
+  const p = ev.payload as HideSeenEvent;
+  b.target = p.target;
+  b.seen = false;
+  b.px = p.x;
+  b.py = p.y;
+  b.pull = p.container;
+  enter(c, e, b, "search", ev);
+}
+
 // Senses has already raised the meter for the sound; the brain only decides where to look. A loud sound sends the guard
 // to its source, a faint one only turns its head (curious), never cutting short anything higher.
 function onHeard(c: Ctx, e: EntityId, b: Brain, ev: GameEvent): void {
@@ -354,7 +425,8 @@ function startApproach(c: Ctx, e: EntityId, b: Brain): void {
 
 // Send a guard to look at a point (noise, report, radio, a fix). Higher states (chase, detain) are never cut short.
 export function investigate(c: Ctx, e: EntityId, b: Brain, x: number, y: number, parent?: GameEvent, task?: { kind: Task; target: EntityId }): boolean {
-  if (b.down || c.spec.states[b.state].rank > c.spec.states.investigate.rank) return false;
+  if (b.down || b.order || c.spec.states[b.state].rank > c.spec.states.investigate.rank) return false;
+  b.nextSearch = 0;
   if (b.state === "investigate") {
     b.timer = c.spec.states.investigate.ticks;
     clearGoal(b);
@@ -378,18 +450,27 @@ function think(c: Ctx, e: EntityId, events: readonly GameEvent[]): void {
   const m = world.get(e, Mover)!;
   const t = world.get(e, Transform)!;
   const health = world.get(e, Health);
-  if (health && health.state !== "alive") {
+  if ((health && health.state !== "alive") || isCarriedBody(world, e)) {
     b.down = true;
     stop(m);
     return;
   }
   if (b.down) {
-    // Waking up from a knock-out: look around where it fell before going back to the route.
+    // Waking up from a knock-out: radio the nearest guard, then look around where it fell.
     b.down = false;
+    b.order = "";
     b.px = tileToUnits(t.x);
     b.py = tileToUnits(t.y);
+    b.wary = true;
+    reportWake(c, e, b.px, b.py);
     enter(c, e, b, "search");
   }
+  // Held from behind: no routine, no turning, and what it hears or sees waits until it is free.
+  if (c.grabbed.has(e)) {
+    stop(m);
+    return;
+  }
+  if (b.order && b.orderStep < 0) startOrder(c, e, b);
   for (const ev of events) onEvent(c, e, b, ev);
   perceive(c, e, b, t, m.heading);
   const d = b.target ? readDetection(c.env.detection, world, e) : undefined;
@@ -408,18 +489,11 @@ function think(c: Ctx, e: EntityId, events: readonly GameEvent[]): void {
       b.px = tileToUnits(tt.x);
       b.py = tileToUnits(tt.y);
     }
-    if (b.seen) {
-      b.grace++;
-      b.gap = 0;
-    } else if (++b.gap >= spec.graceGapTicks) b.grace = 0;
-    const reach = (world.get(e, Mover)?.radius ?? 0) + bodyRadius(world, b.target) + spec.touchMarginUnits;
-    const touch = tt ? sq(tileToUnits(tt.x) - tileToUnits(t.x)) + sq(tileToUnits(tt.y) - tileToUnits(t.y)) <= sq(reach) : false;
-    const ready = c.tick - b.since >= spec.catchMinTicks;
-    if (touch || (ready && b.seen && b.grace >= spec.graceTicks)) {
-      const payload: CaughtEvent = { npc: e, target: b.target, tick: c.tick };
-      c.bus.emit(NPC_EVENTS.caught, payload);
-      enter(c, e, b, "detain");
-    }
+    // Touch only (owner, critic round 1): seeing from afar never catches, so breaking line of sight can save a run.
+    if (touching(c, e, b.target)) catchTarget(c, e, b);
+  } else if ((b.state === "search" || b.state === "investigate") && b.target && touching(c, e, b.target)) {
+    // A searcher who walks into the player catches too: the escape window is about sight, not about luck in a bump.
+    catchTarget(c, e, b);
   }
 
   // Live sight keeps a curious or investigating guard engaged: no decay while it still sees something, and a searcher
@@ -432,7 +506,10 @@ function think(c: Ctx, e: EntityId, events: readonly GameEvent[]): void {
   }
 
   const st = spec.states[b.state];
-  if (st.ticks > 0 && --b.timer <= 0) enter(c, e, b, st.next);
+  // A fix errand (fuse box, switch, door, coin) has no time-out: a long walk plus a long reset outlasted it and the
+  // guard left the power off. A blocked errand still ends, through arrive() dropping the task.
+  const errand = b.state === "investigate" && b.task !== "";
+  if (st.ticks > 0 && !errand && --b.timer <= 0) enter(c, e, b, st.next);
 
   act(c, e, b, m, t);
   // DETECTION.md: a suspicious or alerting observer keeps facing what it sees, so the meter can keep filling while it
@@ -442,6 +519,23 @@ function think(c: Ctx, e: EntityId, events: readonly GameEvent[]): void {
     m.heading = h;
     t.rot = headingToRot(h);
   }
+}
+
+function catchTarget(c: Ctx, e: EntityId, b: Brain): void {
+  c.bus.emit(NPC_EVENTS.caught, { npc: e, target: b.target, tick: c.tick } satisfies CaughtEvent);
+  enter(c, e, b, "detain");
+}
+
+// Contact with a target that is out in the open (not hidden in a container).
+function touching(c: Ctx, e: EntityId, target: EntityId): boolean {
+  const { world } = c;
+  const hidden = world.componentType("hidden");
+  if (!world.isAlive(target) || (hidden && world.has(target, hidden))) return false;
+  const tt = world.get(target, Transform);
+  const t = world.get(e, Transform)!;
+  if (!tt || tt.floor !== t.floor) return false;
+  const reach = (world.get(e, Mover)?.radius ?? 0) + bodyRadius(world, target) + c.spec.touchMarginUnits;
+  return sq(tileToUnits(tt.x) - tileToUnits(t.x)) + sq(tileToUnits(tt.y) - tileToUnits(t.y)) <= sq(reach);
 }
 
 function act(c: Ctx, e: EntityId, b: Brain, m: Mover, t: Transform): void {
@@ -482,6 +576,11 @@ function pickGoal(c: Ctx, e: EntityId, b: Brain, t: Transform): boolean {
   switch (b.state) {
     case "patrol":
     case "return": {
+      if (b.order) {
+        goal = orderGoal(c, e, b, here);
+        if (!goal) return false;
+        break;
+      }
       const w = route?.waypoints[b.wp];
       if (w) goal = { x: w.at.x, y: w.at.y };
       else {
@@ -502,6 +601,12 @@ function pickGoal(c: Ctx, e: EntityId, b: Brain, t: Transform): boolean {
       goal = ptile(b.px, b.py);
       break;
     case "search": {
+      goal = nextSearchPoint(c, e, b, here, t.floor);
+      if (goal) break;
+      if (b.plan.length >= 3) {
+        arrive(c, e, b, c.world.get(e, Mover)!);
+        return false;
+      }
       const rng = c.world.rng.stream("npc.search");
       const centre = ptile(b.px, b.py);
       const r = c.spec.searchRadius;
@@ -581,14 +686,18 @@ function follow(c: Ctx, e: EntityId, b: Brain, m: Mover, t: Transform): void {
   }
   b.doorWait = 0;
 
-  if (ux === b.lastX && uy === b.lastY && m.moving) {
+  // Progress is measured from an anchor, so a guard jittering in place against a solid it cannot pass (a body on the
+  // path) still counts as stuck.
+  if (m.moving && sq(ux - b.lastX) + sq(uy - b.lastY) <= sq(STUCK_UNITS)) {
     if (++b.stuck >= spec.stuckTicks) {
       b.stuck = 0;
       return arrive(c, e, b, m);
     }
-  } else b.stuck = 0;
-  b.lastX = ux;
-  b.lastY = uy;
+  } else {
+    b.stuck = 0;
+    b.lastX = ux;
+    b.lastY = uy;
+  }
 
   const dx = tileCentre(nx) - ux;
   const dy = tileCentre(ny) - uy;
@@ -611,12 +720,13 @@ function arrive(c: Ctx, e: EntityId, b: Brain, m: Mover): void {
   b.path = [];
   b.stuck = 0;
   b.noDoors = false;
+  if (b.order && (b.state === "patrol" || b.state === "return")) return orderArrive(c, e, b, m);
   switch (b.state) {
     case "patrol": {
       const route = routeOf(c, e);
       if (!route) return;
       const w = route.waypoints[b.wp]!;
-      b.hold = w.pause ?? 0;
+      b.hold = jitterTicks(c.world, w.pause ?? 0, c.spec.routine.pauseJitterPermille);
       b.sweep = false;
       b.holdHeading = w.face !== undefined ? rotToHeading(w.face) : m.heading;
       advance(route, b);
@@ -628,11 +738,18 @@ function arrive(c: Ctx, e: EntityId, b: Brain, m: Mover): void {
     case "investigate":
       if (b.task) {
         // arrive() also runs when the guard gives up on a blocked path; a fix only happens within reach of the thing.
-        if (!nearTask(c, e, b)) {
+        const look = b.task === "reset" ? c.spec.resetLook[b.taskVerb] : undefined;
+        if (!nearTask(c, e, b, look?.reachUnits)) {
           b.task = "";
           b.taskTarget = 0;
           b.arrived = true;
           startLook(c, b, m.heading);
+          return;
+        }
+        if (look && !b.looked) {
+          // Look round the spot before resetting, so a coin buys a few seconds of a guard facing away.
+          b.looked = true;
+          startLook(c, b, m.heading, look.lookTicks);
           return;
         }
         if (b.task === "reset" && b.taskTicks > 0) {
@@ -652,6 +769,13 @@ function arrive(c: Ctx, e: EntityId, b: Brain, m: Mover): void {
       startLook(c, b, m.heading);
       return;
     case "search":
+      if (b.plan.length >= 3) {
+        const k = b.plan[2]!;
+        b.plan.splice(0, 3);
+        if (k && checkContainer(c, e, b, k)) return;
+      }
+      startLook(c, b, m.heading);
+      return;
     case "chase":
       startLook(c, b, m.heading);
       return;
@@ -660,28 +784,44 @@ function arrive(c: Ctx, e: EntityId, b: Brain, m: Mover): void {
   }
 }
 
-// Within two tiles of the task target, or the target has no position.
+// Within reach (two tiles unless the reset verb says otherwise) of the task target, or the target has no position.
 const TASK_REACH = 2 * UNITS_PER_TILE;
-function nearTask(c: Ctx, e: EntityId, b: Brain): boolean {
+function nearTask(c: Ctx, e: EntityId, b: Brain, reach = TASK_REACH): boolean {
   const tt = c.world.isAlive(b.taskTarget) ? c.world.get(b.taskTarget, Transform) : undefined;
   if (!tt) return true;
   const t = c.world.get(e, Transform)!;
-  return sq(tileToUnits(tt.x) - tileToUnits(t.x)) + sq(tileToUnits(tt.y) - tileToUnits(t.y)) <= sq(TASK_REACH);
+  return sq(tileToUnits(tt.x) - tileToUnits(t.x)) + sq(tileToUnits(tt.y) - tileToUnits(t.y)) <= sq(reach);
 }
 
 function useTask(c: Ctx, e: EntityId, b: Brain): void {
   if (b.task === "reset") {
     c.bus.emit(NPC_EVENTS.use, { npc: e, target: b.taskTarget, verb: b.taskVerb, tick: c.tick } satisfies NpcUseEvent);
+    // Lights put out by someone are tampering whichever way the guard learned of it.
+    if (b.taskVerb === "relight") remember(c, e, b, "lights");
     enter(c, e, b, b.taskNext || "return");
     return;
   }
   const verb = b.task === "door" ? "close" : "switch";
-  const next = c.spec.reactions.afterFix[b.task === "door" ? "door" : "lights"];
   c.bus.emit(NPC_EVENTS.use, { npc: e, target: b.taskTarget, verb, tick: c.tick } satisfies NpcUseEvent);
-  enter(c, e, b, next);
+  // The first door or light of the mission earns a short checking search; later ones only the fix.
+  const first = remember(c, e, b, b.task === "door" ? "door" : "lights");
+  if (first) b.nextSearch = c.spec.memory.detourTicks;
+  enter(c, e, b, first ? "search" : "return");
 }
 
-function startLook(c: Ctx, b: Brain, heading: number, ticks = c.spec.lookTicks): void {
+// The next planned search point the guard can walk to; points it cannot reach are dropped. Undefined with points
+// left means it already stands on the head one.
+function nextSearchPoint(c: Ctx, e: EntityId, b: Brain, here: Tile, floor: number): Tile | undefined {
+  while (b.plan.length >= 3) {
+    const g = { x: b.plan[0]!, y: b.plan[1]! };
+    if (g.x === here.x && g.y === here.y) return undefined;
+    if (c.pf.tilePassable(floor, g.x, g.y) && c.pf.find(floor, here, g, rules(c, e, b))) return g;
+    b.plan.splice(0, 3);
+  }
+  return undefined;
+}
+
+export function startLook(c: Ctx, b: Brain, heading: number, ticks = c.spec.lookTicks): void {
   b.hold = ticks;
   b.sweep = true;
   b.holdHeading = heading;
@@ -697,7 +837,7 @@ function advance(route: NpcRoute, b: Brain): void {
   b.wp += b.wpDir;
 }
 
-function stop(m: Mover): void {
+export function stop(m: Mover): void {
   m.moving = false;
   m.ix = 0;
   m.iy = 0;

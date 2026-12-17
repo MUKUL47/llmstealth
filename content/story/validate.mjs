@@ -60,6 +60,15 @@ for (const c of campaign.chapters) {
 }
 const chapterIds = new Set(campaign.chapters.map((c) => c.id));
 const campaignLevelIds = new Set(campaign.chapters.flatMap((c) => c.levels));
+// The prologue is a full mission file (missions/<id>.json), played before chapter 1.
+const prologue = campaign.prologue || null;
+if (prologue) {
+  if (!idRe.test(prologue.id || '')) err('campaign.json', `bad prologue id ${prologue.id}`);
+  const pm = readJson(prologue.mission || '');
+  if (pm && pm.id !== prologue.id) err('campaign.json', `prologue mission id "${pm.id}" does not match "${prologue.id}"`);
+  if (pm && pm.ledger) checkLedger(prologue.mission, pm.ledger);
+  campaignLevelIds.add(prologue.id);
+}
 const levelChapter = new Map(campaign.chapters.flatMap((c) => c.levels.map((l) => [l, c.id])));
 for (const c of campaign.chapters) {
   c.levels.forEach((l) => idRe.test(l) || err('campaign.json', `bad level id ${l}`));
@@ -142,6 +151,12 @@ for (const file of levelFiles) {
     usedPools.add(p);
     if (!poolIds.has(p)) err(rel, `unknown chatter pool "${p}"`);
   }
+  for (const [entity, who] of Object.entries(l.cast || {})) {
+    if (!idRe.test(entity)) err(rel, `cast: bad entity name "${entity}"`);
+    if (!charIds.has(who)) err(rel, `cast: unknown character "${who}"`);
+    else if (!(l.characters || []).includes(who)) warn(rel, `cast: "${who}" is not in characters`);
+  }
+  if (l.ledger) checkLedger(rel, l.ledger);
   levels.push({
     id,
     chapter: l.chapter,
@@ -163,12 +178,17 @@ for (const file of charFiles) {
   if (!Array.isArray(c.traits) || !c.traits.length) err(rel, 'traits needs at least one entry');
   for (const l of c.levels || []) {
     if (!campaignLevelIds.has(l)) err(rel, `unknown level "${l}"`);
-    else if (!levelIds.has(l) && campaign.chapters.find((x) => x.levels.includes(l)).status === 'written') {
+    else if (!levelIds.has(l) && l !== prologue?.id && campaign.chapters.find((x) => x.levels.includes(l)).status === 'written') {
       err(rel, `level "${l}" has no file`);
     }
   }
   for (const p of c.chatterPools || []) {
     if (!poolIds.has(p)) err(rel, `unknown chatter pool "${p}"`);
+  }
+  for (const [state, lines] of Object.entries(c.voice || {})) {
+    if (!cfg.guardStates.includes(state)) err(rel, `voice: unknown state "${state}"`);
+    if (!Array.isArray(lines) || !lines.length) err(rel, `voice.${state}: needs at least one line`);
+    else lines.forEach((t, i) => checkText(rel, `voice.${state}[${i}]`, t, cfg.limits.chatterChars));
   }
   characters.push({ id, name: c.name, role: c.role, file: rel });
 }
@@ -208,6 +228,19 @@ for (const file of poolFiles) {
   pools.push({ id, lines: p.lines.length, file: rel });
 }
 
+const docs = readJson('documents.json');
+const DOC_KINDS = ['stubs', 'sticky', 'slip', 'label', 'sign', 'whiteboard', 'card', 'terminal', 'paper'];
+for (const [lid, entries] of Object.entries(docs || {})) {
+  if (lid.startsWith('_')) continue;
+  if (!levelIds.has(lid) && lid !== prologue?.id) err('documents.json', `unknown level "${lid}"`);
+  const lf = levelIds.has(lid) ? readJson(`levels/${lid}.json`) : null;
+  for (const [id, d] of Object.entries(entries)) {
+    if (!DOC_KINDS.includes(d.kind)) err('documents.json', `${lid}.${id}: unknown kind "${d.kind}"`);
+    if (d.note && lf && !(d.note in (lf.itemNotes || {}))) err('documents.json', `${lid}.${id}: note "${d.note}" not in itemNotes`);
+    if (d.rows && !d.rows.every((r) => Array.isArray(r))) err('documents.json', `${lid}.${id}: rows must be arrays`);
+  }
+}
+
 for (const ch of campaign.chapters) {
   if (ch.status !== 'written') continue;
   for (const l of ch.levels) if (!levelIds.has(l)) err('campaign.json', `chapter ${ch.id} is written but "${l}" has no file`);
@@ -216,6 +249,7 @@ for (const ch of campaign.chapters) {
 const manifest = {
   version: 1,
   lang: cfg.lang,
+  ...(prologue ? { prologue } : {}),
   chapters: campaign.chapters.map((c) => ({
     id: c.id,
     title: c.title,
@@ -274,6 +308,14 @@ function checkContract(rel, l, optIds) {
     } else if (n.item) err(rel, `intel "${n.id}" item only allowed for field source`);
   }
   if (!ids.size) err(rel, 'contract.intel needs at least one note');
+}
+
+function checkLedger(rel, g) {
+  if (!Number.isInteger(g.remitted) || g.remitted <= 0) err(rel, 'ledger.remitted must be a positive integer');
+  if (g.tally !== undefined) {
+    const t = /^[a-z0-9]+(\.[A-Za-z0-9]+)+$/.test(g.tally) ? g.tally.split('.').reduce((o, k) => (o ? o[k] : undefined), strings) : g.tally;
+    checkText(rel, 'ledger.tally', t, cfg.limits.intelChars);
+  }
 }
 
 function finish() {

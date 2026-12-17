@@ -15,6 +15,9 @@ export function mulberry32(a: number): () => number {
   };
 }
 
+// Formant pairs (F1, F2 in Hz) of a few open and closed vowels; a murmur picks one per syllable.
+const VOWELS: [number, number][] = [[730, 1090], [530, 1840], [300, 2200], [570, 840], [320, 900], [500, 1500], [650, 1700]];
+
 interface FilterSpec {
   type: BiquadFilterType;
   freq: Range;
@@ -100,7 +103,80 @@ export class Synth {
     return node;
   }
 
+  // Speech-like but wordless: a buzz plus breath per syllable through two vowel formants, under a lowpass so no
+  // syllable ever resolves into a word. Pitch follows o.pitchMul, so each guard's voice sits at its own height.
+  private playMurmur(out: AudioNode, l: Layer, at: number, rng: () => number, o: LayerOpts): number {
+    const ctx = this.ctx;
+    const n = Math.max(1, Math.round(resolve(l.syllables ?? 3, rng)));
+    const f0 = resolve(l.pitch ?? 120, rng) * o.pitchMul;
+    const contour = resolve(l.contour ?? 1, rng);
+    const breath = Math.min(1, Math.max(0, resolve(l.breath ?? 0.3, rng)));
+    const peak = Math.max(0.0001, resolve(l.gain ?? 0.1, rng) * o.gain);
+    const vowels = (l.vowels as [number, number][] | undefined) ?? VOWELS;
+    const post = ctx.createBiquadFilter();
+    post.type = "lowpass";
+    post.frequency.value = resolve(l.lowpassHz ?? 2400, rng);
+    let tail: AudioNode = post;
+    const pan = (l.pan !== undefined ? resolve(l.pan, rng) : 0) + (o.pan ?? 0);
+    if (pan !== 0) {
+      const p = ctx.createStereoPanner();
+      p.pan.value = Math.max(-1, Math.min(1, pan));
+      post.connect(p);
+      tail = p;
+    }
+    tail.connect(out);
+    let t = at;
+    let end = at;
+    for (let i = 0; i < n; i++) {
+      const len = resolve(l.syllable ?? [0.08, 0.14], rng);
+      const [F1, F2] = vowels[Math.floor(rng() * vowels.length) % vowels.length]!;
+      const pitch = f0 * contour ** (n > 1 ? i / (n - 1) : 1) * (0.97 + rng() * 0.06);
+      const stress = 0.7 + rng() * 0.3;
+      const amp = ctx.createGain();
+      const g = amp.gain;
+      const a = Math.min(0.02, len / 3), r = Math.min(0.04, len / 2);
+      g.setValueAtTime(0, t);
+      g.linearRampToValueAtTime(peak * stress, t + a);
+      g.setValueAtTime(peak * stress, t + len - r);
+      g.linearRampToValueAtTime(0, t + len);
+      amp.connect(post);
+      const osc = ctx.createOscillator();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(pitch, t);
+      osc.frequency.linearRampToValueAtTime(pitch * 0.96, t + len);
+      const og = ctx.createGain();
+      og.gain.value = 1 - breath;
+      const nz = ctx.createBufferSource();
+      nz.buffer = this.noiseBuffer("pink");
+      nz.loop = true;
+      const ng = ctx.createGain();
+      ng.gain.value = breath * 3;
+      osc.connect(og);
+      nz.connect(ng);
+      for (const [f, q, w] of [[F1, 6, 1], [F2, 8, 0.45]] as const) {
+        const bp = ctx.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.value = f * (0.95 + rng() * 0.1);
+        bp.Q.value = q;
+        const bw = ctx.createGain();
+        bw.gain.value = w;
+        og.connect(bp);
+        ng.connect(bp);
+        bp.connect(bw).connect(amp);
+      }
+      osc.start(t);
+      osc.stop(t + len + 0.02);
+      nz.start(t, rng() * 1.5);
+      nz.stop(t + len + 0.02);
+      end = t + len;
+      t = end + resolve(l.gap ?? [0.02, 0.05], rng);
+    }
+    setTimeout(() => tail.disconnect(), (end - ctx.currentTime + 0.3) * 1000);
+    return end;
+  }
+
   private playLayer(out: AudioNode, l: Layer, at: number, rng: () => number, o: LayerOpts): number {
+    if (l.type === "murmur") return this.playMurmur(out, l, at, rng, o);
     const ctx = this.ctx;
     const env = { a: 0.005, d: 0.1, s: 0, hold: 0, r: 0.02, ...(l.env as object) } as Record<string, unknown>;
     const a = resolve(env.a, rng), d = resolve(env.d, rng), s = resolve(env.s, rng), r = resolve(env.r, rng);

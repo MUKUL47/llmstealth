@@ -3,6 +3,7 @@ import type { FloorData, MapData } from "@llmstealth/schema";
 import type { ArtPack, ArtTokens } from "./art.js";
 import type { EntityView, WorldView } from "./index.js";
 import { spriteLayer } from "./layers.js";
+import { floorWalls } from "./walls.js";
 
 // A light as the renderer reads it, already in tiles and 0..1 so no renderer knows sim units.
 export interface LightView {
@@ -89,6 +90,8 @@ export function staticLightSegments(map: Readonly<MapData>, floor: Readonly<Floo
       out.push(e.axis === "h" ? seg("h", e.y, e.x - ext, e.x + e.len + ext) : seg("v", e.x, e.y - ext, e.y + e.len + ext));
     }
   }
+  // Angled walls are cut on their centre line, where the sim's lineBlocked tests them.
+  if (which.has("edges")) for (const w of floorWalls(floor)) if (w.blocks !== "move") out.push({ x1: w.x1, y1: w.y1, x2: w.x2, y2: w.y2 });
   if (which.has("blocks")) {
     const { w: W, h: H } = map.size;
     for (const b of floor.blocks) {
@@ -136,8 +139,24 @@ export function dynamicLightSegments(entities: readonly Readonly<EntityView>[], 
 // Changes exactly when a dynamic blocker does; positions are included so a moved door also counts.
 export function blockerKey(entities: readonly Readonly<EntityView>[], floorId: number): string {
   let k = "";
-  for (const e of entities) if (e.edge && e.floor === floorId) k += `${e.id}:${e.active === false ? 0 : 1}:${e.x},${e.y},${e.rot};`;
+  for (const e of entities) {
+    if (e.floor !== floorId) continue;
+    if (e.edge) k += `${e.id}:${e.active === false ? 0 : 1}:${e.x},${e.y},${e.rot};`;
+    else if (e.sightBox) k += `b${e.id}:${e.sightBox.join(",")};`;
+  }
   return k;
+}
+
+// The four sides of every active tall tile solid (racks, shelves, cabinets): the sim's light and sight stop at them.
+export function sightBoxSegments(entities: readonly Readonly<EntityView>[], floorId: number): Segment[] {
+  const out: Segment[] = [];
+  for (const e of entities) {
+    const b = e.sightBox;
+    if (!b || e.floor !== floorId) continue;
+    const [x, y, w, h] = b;
+    out.push({ x1: x, y1: y, x2: x + w, y2: y }, { x1: x, y1: y + h, x2: x + w, y2: y + h }, { x1: x, y1: y, x2: x, y2: y + h }, { x1: x + w, y1: y, x2: x + w, y2: y + h });
+  }
+  return out;
 }
 
 export function rayHit(ox: number, oy: number, dx: number, dy: number, max: number, segs: readonly Segment[]): number {
@@ -146,9 +165,17 @@ export function rayHit(ox: number, oy: number, dx: number, dy: number, max: numb
     const ex = s.x2 - s.x1;
     const ey = s.y2 - s.y1;
     const den = dx * ey - dy * ex;
-    if (Math.abs(den) < 1e-9) continue;
     const qx = s.x1 - ox;
     const qy = s.y1 - oy;
+    if (Math.abs(den) < 1e-9) {
+      // A ray running along a wall's own line is stopped where it reaches the wall, as the sim's line test does.
+      if (Math.abs(qx * dy - qy * dx) > 1e-9) continue;
+      const t1 = qx * dx + qy * dy;
+      const t2 = (s.x2 - ox) * dx + (s.y2 - oy) * dy;
+      const t = Math.max(0, Math.min(t1, t2));
+      if (Math.max(t1, t2) > 1e-6 && t > 1e-6 && t < best) best = t;
+      continue;
+    }
     const t = (qx * ey - qy * ex) / den;
     const u = (qx * dy - qy * dx) / den;
     if (t > 1e-6 && t < best && u >= -1e-6 && u <= 1 + 1e-6) best = t;
@@ -202,6 +229,7 @@ export class LightPolyCache {
   private staticSegs = new WeakMap<object, Map<number, Segment[]>>();
   private scope: { map: object; floor: number; key: string } | null = null;
   private segs: Segment[] = [];
+  private boxes: (readonly [number, number, number, number])[] = [];
   private polys = new Map<EntityId, CachedPoly>();
 
   private staticFor(map: Readonly<MapData>, floor: Readonly<FloorData>, tokens: ArtTokens): Segment[] {
@@ -218,6 +246,8 @@ export class LightPolyCache {
     if (!sc || sc.map !== view.map || sc.floor !== floor.id || sc.key !== key) {
       this.scope = { map: view.map, floor: floor.id, key };
       this.segs = [...this.staticFor(view.map, floor, art.tokens), ...dynamicLightSegments(view.entities, floor.id, art)];
+      // Tall props too, so the colour wash stops where the sim's light grid does.
+      this.boxes = view.entities.filter((e) => e.sightBox && e.floor === floor.id).map((e) => e.sightBox!);
       this.polys.clear();
     }
     const out: CastLight[] = [];
@@ -226,7 +256,10 @@ export class LightPolyCache {
       if (!L || !L.on || e.floor !== floor.id || L.radius <= 0 || L.intensity <= 0) continue;
       let c = this.polys.get(e.id);
       if (!c || c.x !== e.x || c.y !== e.y || c.r !== L.radius) {
-        c = { x: e.x, y: e.y, r: L.radius, poly: visibilityPolygon(e.x, e.y, L.radius, this.segs) };
+        // A light on or inside a tall prop (a rack's LEDs) is not shut in by that prop's own sides.
+        const own = (b: readonly [number, number, number, number]) => e.x >= b[0] - 1e-6 && e.x <= b[0] + b[2] + 1e-6 && e.y >= b[1] - 1e-6 && e.y <= b[1] + b[3] + 1e-6;
+        const boxSegs = sightBoxSegments(this.boxes.filter((b) => !own(b)).map((b, i) => ({ id: i, x: 0, y: 0, floor: floor.id, rot: 0, sightBox: b })), floor.id);
+        c = { x: e.x, y: e.y, r: L.radius, poly: visibilityPolygon(e.x, e.y, L.radius, boxSegs.length ? [...this.segs, ...boxSegs] : this.segs) };
         this.polys.set(e.id, c);
         this.builds++;
       }
@@ -235,7 +268,7 @@ export class LightPolyCache {
     return out;
   }
 
-  // The blockers the current polygons were cut against, for tests and debug drawing.
+  // The walls and doors the current polygons were cut against (tall props come on top, per light), for tests and debug.
   get segments(): readonly Segment[] {
     return this.segs;
   }

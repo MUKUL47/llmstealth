@@ -3,8 +3,8 @@
   "size": [0.5, 0.5],
   "body": {"solid": false, "blocksSight": false},
   "prims": [
-    { "t": "rect", "x": -0.2, "y": -0.22, "w": 0.4, "h": 0.44, "r": 0.03, "fill": "char.fill", "stroke": "interactive.locked", "lw": "thin", "glow": "interactive" },
-    { "t": "poly", "pts": [[0, -0.14], [0.11, 0.04], [-0.11, 0.04]], "stroke": "interactive.locked", "lw": "thin" },
-    { "t": "circle", "x": 0, "y": 0.14, "r": 0.04, "fill": "interactive.locked" }
+    { "t": "rect", "x": -0.2, "y": -0.22, "w": 0.4, "h": 0.44, "r": 0.03, "fill": "char.fill", "stroke": "interactive.tech", "lw": "thin", "glow": "interactive" },
+    { "t": "poly", "pts": [[0, -0.14], [0.11, 0.04], [-0.11, 0.04]], "stroke": "interactive.tech", "lw": "thin" },
+    { "t": "circle", "x": 0, "y": 0.14, "r": 0.04, "fill": "interactive.tech" }
   ]
 }

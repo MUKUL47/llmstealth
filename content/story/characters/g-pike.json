@@ -1,1 +1,32 @@
-{ "id": "g-pike", "name": "Pike", "role": "guard", "traits": ["rookie", "jumpy", "chatty"], "bio": "Third week on the job. Jumps at the air conditioning.", "levels": ["c1-l2"], "chatterPools": ["ch1-night-guards"] }
+{
+  "id": "g-pike",
+  "name": "Pike",
+  "role": "guard",
+  "traits": [
+    "rookie",
+    "jumpy",
+    "chatty"
+  ],
+  "bio": "Third week on the job. Jumps at the air conditioning.",
+  "levels": [
+    "c1-l2"
+  ],
+  "chatterPools": [
+    "ch1-night-guards"
+  ],
+  "voice": {
+    "calm": [
+      "Is the air con supposed to tick like that? Marrow?",
+      "Third week. Still not sure which door is electrical.",
+      "Marrow says don't jog. I'm not jogging. I'm walking fast."
+    ],
+    "suspicious": [
+      "Was that you, Marrow? Marrow? Please be you.",
+      "Okay. Okay. Torch. Where's my torch?"
+    ],
+    "alert": [
+      "Stop! I mean it! Probably!",
+      "Marrow! Marrow, there's someone here!"
+    ]
+  }
+}

@@ -51,7 +51,7 @@ describe("sprite layers from the manifest", () => {
 describe("art pack loading", () => {
   it("loads the real pack: every manifest icon has a file and a drawer", () => {
     const pack = loadArtPack();
-    expect([2, 3]).toContain(pack.tokens.version);
+    expect([2, 3, 4]).toContain(pack.tokens.version);
     expect(pack.tokens.scale.tilePx).toBe(64);
     expect(pack.icons.size).toBe(pack.manifest.icons.length);
     expect(typeof pack.drawer?.drawIcon).toBe("function");
@@ -74,6 +74,6 @@ describe("art pack loading", () => {
   it("refuses tokens older than v2", () => {
     const f = loadArtFiles();
     const res = artPackFrom({ ...f, tokens: { ...(f.tokens as object), version: 1 } });
-    expect(res).toEqual({ ok: false, errors: ["tokens: version 1, renderer v2 reads 2 to 3"] });
+    expect(res).toEqual({ ok: false, errors: ["tokens: version 1, renderer v2 reads 2 to 4"] });
   });
 });

@@ -84,9 +84,9 @@ describe("world rules on harbour-4", () => {
 
   it("refuses to close on a character standing in the door, then closes once they step away", () => {
     const h = harbour();
-    const door = h.id("door-open-plan-w"); // h edge at y 9, x 3, open
+    const door = h.id("door-open-plan-e"); // h edge at y 9, x 10, open
     const t = h.world.get(h.player, Transform)!;
-    t.x = 3.5;
+    t.x = 10.5;
     t.y = 9;
     expect(h.act(h.player, door, "close")).toEqual([["door_refused", { door, actor: h.player, blocker: h.player }]]);
     expect(h.world.get(door, Solid)!.active).toBe(false);
@@ -138,7 +138,7 @@ describe("world rules on harbour-4", () => {
     expect(h.use(guard, sw, "relight")).toEqual([]);
     h.act(h.player, sw, "toggle");
     expect(h.use(guard, sw, "relight")).toEqual([["lights_switched", { group: "manager", on: true, switch: sw, actor: guard }]]);
-    const door = h.id("door-open-plan-w");
+    const door = h.id("door-open-plan-e");
     expect(h.use(guard, door, "close")).toEqual([["door_closed", { door, actor: guard }]]);
     expect(h.world.get(door, Solid)!.active).toBe(true);
     // Verbs other plugins own (device resets) are left alone.
