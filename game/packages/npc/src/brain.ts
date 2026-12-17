@@ -428,7 +428,7 @@ function onEvent(c: Ctx, e: EntityId, b: Brain, ev: GameEvent): void {
     }
   } else {
     enter(c, e, b, to, ev);
-    if (to === "chase") b.react = c.tick + c.spec.reaction.beatTicks;
+    if (to === "chase") b.react = c.tick + beatFor(c, e, b.target);
   }
   if (to === "investigate") startApproach(c, e, b);
 }
@@ -609,7 +609,16 @@ function bumped(c: Ctx, e: EntityId, b: Brain, m: Mover, t: Transform, player: E
     return;
   }
   enter(c, e, b, "chase");
-  b.react = c.tick + c.spec.reaction.beatTicks;
+  b.react = c.tick + beatFor(c, e, player);
+}
+
+function beatFor(c: Ctx, e: EntityId, target: EntityId): number {
+  const r = c.spec.reaction;
+  const tt = target && c.world.isAlive(target) ? c.world.get(target, Transform) : undefined;
+  const t = c.world.get(e, Transform);
+  if (!tt || !t || tt.floor !== t.floor) return r.beatTicks;
+  const close = sq(tileToUnits(tt.x) - tileToUnits(t.x)) + sq(tileToUnits(tt.y) - tileToUnits(t.y)) <= sq(r.closeUnits);
+  return r.beatTicks + (close ? r.closeStaggerTicks : 0);
 }
 
 function catchTarget(c: Ctx, e: EntityId, b: Brain): void {

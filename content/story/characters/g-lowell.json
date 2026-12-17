@@ -4,10 +4,10 @@
   "role": "guard",
   "traits": [
     "nervous",
-    "new",
+    "old-hand",
     "afraid-of-dark"
   ],
-  "bio": "New. Desk first, then a chair by the vault. Hates it when lights go out.",
+  "bio": "Twenty years on days, sent down after the March blackout. Hates the dark since.",
   "levels": [
     "c1-l3"
   ],
@@ -18,17 +18,57 @@
     "calm": [
       "Lights on. Lights stay on. That's my whole plan.",
       "The vault hums. I hum back. We get along.",
-      "Four o'clock the vault opens. I hope it opens quietly.",
-      "Chair by the vault. Me and the dial. Good company.",
-      "The dial moves when I'm not looking. I'm always looking."
+      {
+        "text": "Four o'clock the vault opens. I hope it opens quietly.",
+        "when": {
+          "clock": {
+            "before": "04:00:00"
+          }
+        }
+      },
+      {
+        "text": "Chair by the vault. Me and the dial. Good company.",
+        "when": {
+          "clock": {
+            "after": "03:55:00",
+            "before": "04:00:15"
+          }
+        }
+      },
+      {
+        "text": "The dial moves when I'm not looking. I'm always looking.",
+        "when": {
+          "clock": {
+            "after": "03:55:00",
+            "before": "04:00:15"
+          }
+        }
+      },
+      "Twenty years on days. Nobody tells you nights are louder."
     ],
     "suspicious": [
       "Did the stacks go dark? Tell me they didn't.",
-      "Who's there? I can see you. I can't see you."
+      "Who's there? I can see you. I can't see you.",
+      {
+        "text": "Breaker. It's just a breaker. Breakers don't bite.",
+        "when": {
+          "event": [
+            "lightsOut"
+          ]
+        }
+      }
     ],
     "alert": [
       "Sable! Sable, someone's here!",
-      "Don't move. I mean it. I think."
+      "Don't move. I mean it. I think.",
+      {
+        "text": "Don't. I've had a blackout already this year.",
+        "when": {
+          "event": [
+            "caught"
+          ]
+        }
+      }
     ]
   }
 }

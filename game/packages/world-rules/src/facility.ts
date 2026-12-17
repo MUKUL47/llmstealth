@@ -190,12 +190,21 @@ export function nudgeAlarm(c: RulesCtx, cause: string): void {
   raiseAlarm(c, cause, 0);
 }
 
+// A guard reported missing who is still down: the count stays short, so the alert cannot time out (critic round 4
+// G4-3). npc's brain is read by id so this package never imports npc.
+export function guardMissing(w: World): boolean {
+  const bt = w.componentType("brain") as ComponentType<{ reported?: boolean }> | undefined;
+  if (!bt) return false;
+  return w.query(bt as ComponentType<unknown>).some((e) => w.get(e, bt)!.reported === true && (w.get(e, Health)?.state ?? "alive") !== "alive");
+}
+
 export function tickAlarm(c: RulesCtx): void {
   const a = alarmOf(c.world);
   if (a.level === "calm") return;
   if (a.level === "lockdown") shutLockdownDoors(c);
   if (a.ticks > 0) a.ticks--;
   if (a.ticks > 0) return;
+  if (a.level === "alert" && guardMissing(c.world)) return;
   if (a.level === "lockdown") {
     endLockdown(c, a);
     a.raises = 0;
@@ -210,13 +219,14 @@ export function tickAlarm(c: RulesCtx): void {
 // ---- bodies
 
 // Combat owns the body lifecycle (its `body` component and the wake countdown); this only answers whether a downed
-// actor lies in the open (not stowed, not carried). Combat's component is read by id so this package never imports combat.
+// actor is in plain sight: not stowed. A carried body counts (critic round 4 G4-4). Combat's component is read by id so
+// this package never imports combat.
 export function isBodyVisible(w: World, e: EntityId): boolean {
   const h = w.get(e, Health);
   if (!h || h.state === "alive" || !w.isAlive(e) || w.has(e, Hidden)) return false;
-  const bodyType = w.componentType("body") as ComponentType<{ hidden?: boolean; carrier?: number }> | undefined;
+  const bodyType = w.componentType("body") as ComponentType<{ hidden?: boolean }> | undefined;
   const body = bodyType ? w.get(e, bodyType) : undefined;
-  return !(body?.hidden || (body?.carrier ?? 0) !== 0);
+  return !body?.hidden;
 }
 
 // ---- floors and codes

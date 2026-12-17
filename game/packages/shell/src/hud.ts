@@ -33,25 +33,34 @@ export function alarmFull(prev: { level: string; full: number } | undefined, a: 
   return { level: a.level, full: Math.max(prev.full, a.ticks) };
 }
 
-export function alarmStrip(a: AlarmState | undefined, full: number, o: { tickRate?: number; chaser?: string | null; searching?: number } = {}): AlarmStripView {
+// until: on a clock level, the facility time the tier ends ("03:58"), so the strip speaks one clock language (U4-8).
+// shut: what the lockdown really closed ("Ramp shutter down"); errand: a guard on a job, not a hunt ("Lowell · fixing the
+// breaker"). The label follows the worst live state: HUNTED during a chase, SEARCHING during a search (U4-9).
+export function alarmStrip(
+  a: AlarmState | undefined,
+  full: number,
+  o: { tickRate?: number; chaser?: string | null; searching?: number; until?: string | null; shut?: readonly string[]; errand?: string | null } = {},
+): AlarmStripView {
   const tier = TIERS.includes(a?.level as AlarmTier) ? (a!.level as AlarmTier) : "calm";
   const rate = o.tickRate ?? 20;
   const ticks = tier === "calm" ? 0 : Math.max(0, a!.ticks);
   const searching = o.searching ?? 0;
+  const shut = o.shut?.length ? `${o.shut.join(", ")} · exits watched` : "Exits watched";
   // What to do next beats what is happening: a chaser is the most urgent thing on screen.
   const note = o.chaser
     ? `${o.chaser} is after you: break his line of sight`
     : tier === "lockdown"
-      ? "Doors locked, exits watched"
+      ? shut
       : searching > 0
         ? `${searching} guard${searching === 1 ? "" : "s"} searching`
         : tier === "alert"
           ? "They are looking. Stay out of sight"
-          : null;
+          : (o.errand ?? null);
+  const label = o.chaser ? "HUNTED" : tier === "calm" && searching > 0 ? "SEARCHING" : tier.toUpperCase();
   return {
     tier,
-    label: tier.toUpperCase(),
-    clock: tier === "calm" ? null : clockText(ticks / rate),
+    label,
+    clock: tier === "calm" ? null : o.until ? `until ${o.until}` : clockText(ticks / rate),
     frac: tier === "calm" || full <= 0 ? 0 : Math.min(1, ticks / full),
     note,
   };

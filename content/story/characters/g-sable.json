@@ -5,9 +5,10 @@
   "traits": [
     "by-the-book",
     "careful",
-    "senior"
+    "senior",
+    "signs-everything"
   ],
-  "bio": "Night supervisor. Runs the count every three minutes. Writes everything down.",
+  "bio": "Night supervisor. Runs the count every three minutes. Signs for everything.",
   "levels": [
     "c1-l3"
   ],
@@ -17,20 +18,57 @@
   "voice": {
     "calm": [
       "Count every three minutes. The clock doesn't care you're tired.",
-      "Write it down, then it happened. Not before.",
-      "Four, the lock opens. Ten past, the van goes. In that order.",
-      "Three fifty-nine. One more minute of being a door.",
-      "Watch says the count's due. The watch is never wrong.",
-      "Two minutes to the count. Time to look busy, Teague."
+      "Sign for it, then it happened. Not before.",
+      {
+        "text": "Four, the lock opens. Ten past, the van goes. In that order.",
+        "when": {
+          "clock": {
+            "before": "03:59:00"
+          }
+        }
+      },
+      {
+        "text": "Three fifty-nine. One more minute of being a door.",
+        "when": {
+          "clock": {
+            "after": "03:59:00",
+            "before": "04:00:00"
+          }
+        }
+      },
+      "Every name on the sheet, every three minutes. Signed.",
+      {
+        "text": "Look busy, Teague. The sheet notices.",
+        "when": {
+          "clock": {
+            "before": "03:55:00"
+          }
+        }
+      }
     ],
     "suspicious": [
       "That's not on my sheet. Everything is on my sheet.",
       "Lowell, Teague, answer in order.",
-      "Open before four? Then somebody opened it."
+      {
+        "text": "Open before four? Then somebody opened it.",
+        "when": {
+          "clock": {
+            "before": "04:00:00"
+          }
+        }
+      }
     ],
     "alert": [
       "Somebody's not on the count. Lock the dock.",
-      "Stand where I can write you down."
+      "Nobody leaves until somebody signs.",
+      {
+        "text": "Stand where I can see you. Then you sign.",
+        "when": {
+          "event": [
+            "caught"
+          ]
+        }
+      }
     ]
   },
   "never": [

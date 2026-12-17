@@ -43,11 +43,13 @@ export interface RunOptions {
   waitForLocks?: boolean;
   lockSettleTicks?: number;
   avoid?: BotOptions["avoid"];
+  levers?: BotOptions["levers"];
+  hideWindows?: BotOptions["hideWindows"];
 }
 
 // Plays one session to the end. The bot only sees what a player could; the runner reads everything for the report.
 export function runBot(s: BotSession, o: RunOptions): RunResult {
-  const bot = new Bot(s, { style: o.style, seed: o.seed, size: o.size, objective: o.objective, waitForLocks: o.waitForLocks, lockSettleTicks: o.lockSettleTicks, avoid: o.avoid });
+  const bot = new Bot(s, { style: o.style, seed: o.seed, size: o.size, objective: o.objective, waitForLocks: o.waitForLocks, lockSettleTicks: o.lockSettleTicks, avoid: o.avoid, levers: o.levers, hideWindows: o.hideWindows });
   const w = s.world;
   const look = lookupOf(w);
   const detType = w.componentType("detection");

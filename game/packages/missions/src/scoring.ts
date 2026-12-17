@@ -69,6 +69,8 @@ export interface StarResult {
   id: string;
   kind: string;
   met: boolean;
+  // Its conditions held, but a run-wide rule took it away ("bodyFound").
+  capped?: string;
 }
 
 const OPS: Record<Cond["op"], (a: number, b: number) => boolean> = {
@@ -115,6 +117,12 @@ export function evaluateStars(cfg: ScoringConfig, stars: readonly StarDef[], s: 
   for (const st of stars) {
     const kind = cfg.stars.kinds[st.kind];
     out.push({ id: st.id, kind: st.kind, met: kind !== undefined && testConds(cfg, kind.when, s, st.params) });
+  }
+  // Critic round 4 G4-4: a found body is never a perfect run, whatever the level's star kinds ask; the last star goes.
+  if (s.bodiesFound > 0 && out.length >= 3 && out.every((x) => x.met)) {
+    const last = out[out.length - 1]!;
+    last.met = false;
+    last.capped = "bodyFound";
   }
   return out;
 }

@@ -44,16 +44,16 @@ export const tileOfUnits = (x: number, y: number): Tile => ({ x: floorDiv(x, UNI
 
 export const isAlive = (world: World, e: EntityId): boolean => world.isAlive(e) && (world.get(e, Health)?.state ?? "alive") === "alive";
 
-// Mirrors world-rules' isBodyVisible (down, not hidden in a container, not hidden or carried as a combat body), by
-// component id because npc does not depend on world-rules yet.
+// Mirrors world-rules' isBodyVisible (down, not hidden in a container or stowed as a combat body), by component id
+// because npc does not depend on world-rules yet. A carried body is in plain sight (critic round 4 G4-4).
 export function isBodyVisible(world: World, e: EntityId): boolean {
   const h = world.get(e, Health);
   if (!h || h.state === "alive" || !world.isAlive(e)) return false;
   const hidden = world.componentType("hidden");
   if (hidden && world.has(e, hidden)) return false;
-  const bodyType = world.componentType("body") as ComponentType<{ hidden?: boolean; carrier?: number }> | undefined;
+  const bodyType = world.componentType("body") as ComponentType<{ hidden?: boolean }> | undefined;
   const body = bodyType && world.has(e, bodyType) ? world.get(e, bodyType) : undefined;
-  return !(body?.hidden || (body?.carrier ?? 0) !== 0);
+  return !body?.hidden;
 }
 
 export const isNpc = (world: World, e: EntityId): boolean => world.isAlive(e) && !!world.get(e, Role) && world.get(e, Role)!.kind !== "player";

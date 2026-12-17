@@ -8,6 +8,12 @@ export interface MatchContext {
   calm?: boolean;
   // Whether no NPC is hunting any more.
   allCalm?: boolean;
+  // Whether one of these sounds started within sec.
+  recent?(sounds: string[], sec: number): boolean;
+  // Whether the event's npc is the living guard nearest the player.
+  nearestGuard?: boolean;
+  // Clock roll calls heard so far this run.
+  roll?: number;
 }
 
 type Payload = Record<string, unknown>;
@@ -48,6 +54,10 @@ export function pickRule(rules: Rule[] | undefined, payload: unknown, ctx: Match
     if (r.ifHidden !== undefined && ctx.hidden !== undefined && r.ifHidden !== ctx.hidden) continue;
     if (r.ifCalm !== undefined && r.ifCalm !== (ctx.calm ?? true)) continue;
     if (r.ifAllCalm !== undefined && r.ifAllCalm !== (ctx.allCalm ?? true)) continue;
+    if (r.ifRecent && !ctx.recent?.(r.ifRecent.sounds, r.ifRecent.sec)) continue;
+    // A listener that cannot place the guards treats every npc as the nearest, so nothing is thinned out.
+    if (r.ifNearestGuard !== undefined && r.ifNearestGuard !== (ctx.nearestGuard ?? true)) continue;
+    if (r.minRoll !== undefined && (ctx.roll ?? 0) < r.minRoll) continue;
     // Without a known player id the `who` filter is skipped, so a listener that cannot tell still hears everything.
     if (r.who && ctx.playerId !== undefined) {
       const isPlayer = actorOf(p) === ctx.playerId;

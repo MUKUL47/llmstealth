@@ -48,7 +48,8 @@
     "bodyFound",
     "lightsOut",
     "noiseHeard",
-    "lostTarget"
+    "lostTarget",
+    "caught"
   ],
   "roles": [
     "player",

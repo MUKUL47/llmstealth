@@ -426,7 +426,9 @@ export function dropAction(c: CombatConfig): Action<Record<string, never>> {
       return slot.target === 0 || canStowIn(ctx.world, actor, slot.target) ? "running" : "failed";
     },
     end(ctx, actor, slot, why) {
-      if (why === "done") dropCarried(ctx, actor, slot.target, c.drag.dropNoise);
+      if (why !== "done") return;
+      const body = dropCarried(ctx, actor, slot.target, c.drag.dropNoise);
+      if (body && slot.target !== 0) emitNoise(ctx, actor, c.drag.stowNoise, "body.stow");
     },
   };
 }

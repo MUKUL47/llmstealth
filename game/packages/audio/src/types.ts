@@ -79,6 +79,54 @@ export interface Rule {
   maxWaitSec?: number;
   // Extra cues played with this rule, each with its own gate (a guard's startle under the alerting stinger).
   also?: Rule[];
+  // Carry for this cue in tiles, in place of rules.spatial.maxTiles (the time lock heard through the basement).
+  maxTiles?: number;
+  // A far layer: plays flat (panned toward the named entity) only where the placed sound from that entity reaches
+  // the player under farBelow gain, so the clock is heard map-wide without doubling up near its source.
+  farFrom?: string;
+  farBelow?: number;
+  // Caption text in place of the sound's own (a clock caption with its facility time).
+  caption?: string;
+  // For this many seconds after this rule's caption, other sound captions are held back (the clock wins over doors).
+  captionHoldSec?: number;
+  // Only when one of these sounds started within sec (Sable's grunt at his own scheduled door).
+  ifRecent?: { sounds: string[]; sec: number };
+  // Only when the event's npc is, or is not, the living guard nearest the player.
+  ifNearestGuard?: boolean;
+  // Only from this roll call on (clock steps `roll` counted this run).
+  minRoll?: number;
+  // A clock warning that locks the score to the facility seconds until the step (payload inTicks).
+  musicLock?: boolean;
+}
+
+// Facility-clock audio of one level, driven by the facility time (listener.facilityTime), not by sim events: what
+// changes no gameplay (the time lock's ticking, the van's cab radio) needs no clock step of its own.
+export interface ClockLoop {
+  // "HH:MM" or "HH:MM:SS"; the loop plays while from <= facility time < to.
+  from: string;
+  to: string;
+  loop: string;
+  key: string;
+  atName?: string;
+  maxTiles?: number;
+  volume?: number;
+  // Clock step ids that end the loop for the rest of the run (the vault opened early).
+  endOn?: string[];
+}
+
+export interface ClockMark extends Rule {
+  at: string;
+}
+
+// Short one-shots scattered through a level's rooms (pipes knock, paper settles): some are red herrings.
+export interface ScatterDef {
+  sounds: string[];
+  every: [number, number];
+  // At a random free spot of a zone of these kinds, or at one of these named entities.
+  zoneKinds?: string[];
+  atNames?: string[];
+  volume?: number;
+  maxTiles?: number;
 }
 
 export interface SpatialConfig {
@@ -112,6 +160,9 @@ export interface StingerRules {
   dedupeSec?: number;
   noRepeatSameStageSec: number;
   duckMusicDb: number;
+  // Stages below spotted wait this long, so a ladder climbed in a blink plays only its top step (the higher sting
+  // cuts the waiting lower one).
+  collapseSec?: number;
 }
 
 export interface DuckRule {
@@ -211,6 +262,16 @@ export interface IdleConfig {
   maxTiles: number;
   gain: number;
   byRole: Record<string, string[]>;
+  // Story character id -> own idle set, in place of the role's (the van driver smokes, he does not type).
+  byCharacter?: Record<string, string[]>;
+}
+
+// A character's habit heard while he walks or stands (Teague's coin flip): every [min, max] seconds at the NPC.
+export interface HabitDef {
+  sound: string;
+  every: [number, number];
+  maxTiles?: number;
+  volume?: number;
 }
 
 export interface VoiceProfile {
@@ -273,6 +334,8 @@ export interface LevelAudio {
   music?: string;
   // Map-wide beds this level does without (a basement has no office air).
   ambienceOff?: string[];
+  clock?: { loops?: ClockLoop[]; marks?: ClockMark[] };
+  scatter?: ScatterDef[];
 }
 
 export interface SoundsData {
@@ -312,6 +375,10 @@ export interface SoundsData {
   // Named characters (content/story/characters ids) keep their own voice in every level.
   characterVoices?: Record<string, VoiceProfile>;
   barkTiers?: Record<string, BarkTier>;
+  habits?: Record<string, HabitDef>;
+  // The score in the last seconds before a headline clock step: tempo locked to the facility seconds, then a dead
+  // stop of preSilenceSec before the step that holds afterSec past it.
+  clockMusic?: { bpm: number; minTension: number; preSilenceSec: number; afterSec: number };
   crouch?: CrouchFoley;
   // Seconds of the barks' murmur per word of the bubble line, and the cap.
   murmurFit?: { secPerWord: number; maxSec: number };
@@ -380,6 +447,8 @@ export interface AudioListener {
   assetOf?(entity: number): string | undefined;
   // A map entity by its name (door-vault), for sounds of events that carry no entity.
   entityNamed?(name: string): number | undefined;
+  // Facility seconds since midnight on a level with a facility clock.
+  facilityTime?(): number | undefined;
   // Gates `follows` ambience loops by map entity name (a lamp's on state, a civilian present).
   isOn?(name: string): boolean;
   // Entities whose movement makes footsteps (guards, civilians). Without it the director only knows the NPCs

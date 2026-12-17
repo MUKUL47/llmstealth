@@ -11,7 +11,7 @@ import { wireLevel } from "../src/level.ts";
 import { CheckpointTracker } from "../src/checkpoint.ts";
 import { designOf, loadStatic, planSteps, rawMap, runRoute, storyOf, type Plan } from "./c1-helpers.ts";
 
-// c1-l3 "Records Vault": the map, its facility clock (E1) and the three scripted routes (golden, clever, loud).
+// c1-l3 "Records Vault": the map, its facility clock (E1) and the scripted routes (golden, clever).
 const ID = "c1-l3";
 const st = loadStatic(ID);
 const design = designOf(ID);
@@ -117,11 +117,10 @@ describe("maps/c1-l3.json (Records Vault)", () => {
     expect(missing).toEqual([]);
   });
 
-  it("tags the stack aisles as the safe room, and par (over 360 s) turns its checkpoint on", () => {
+  it("tags the passage as the safe room, and the sidecar turns its checkpoint on", () => {
     const zones = (rawMap(ID).floors[0].zones as Array<{ id: string; safeRoom?: boolean }>).filter((z) => z.safeRoom).map((z) => z.id);
-    expect(zones).toEqual(["stacks"]);
-    expect(level.parTimeSeconds).toBeGreaterThan(360);
-    expect(new CheckpointTracker(rawMap(ID), level.parTimeSeconds).enabled).toBe(true);
+    expect(zones).toEqual(["passage"]);
+    expect(new CheckpointTracker(rawMap(ID), level.parTimeSeconds, level.checkpoints).enabled).toBe(true);
   });
 });
 
@@ -134,7 +133,7 @@ describe("c1-l3 facility clock", () => {
     expect(s.world.get(s.byName("lamp-vault-1")!, Light)!.on).toBe(false);
     runTo(s, T("04:10") + 2);
     const at = (id: string) => steps(s, id).map((e) => e.tick);
-    expect(at("roll")).toEqual([600, 1800, 3000, 4200, 5400, 6600, 7800]);
+    expect(at("roll")).toEqual([900, 2100, 3300, 4500, 5700, 6900]);
     expect(at("shift")).toEqual([T("03:55")]);
     expect(at("lock")).toEqual([T("04:00")]);
     expect(at("lowell-desk")).toEqual([T("04:00:15")]);
@@ -189,14 +188,14 @@ describe("c1-l3 facility clock", () => {
     watch(T("04:05"), T("04:09"), { "civ-driver": "r-driver-cab" });
   }, 180_000);
 
-  it("the stacks breaker sends Lowell before 03:55 and Teague after", () => {
+  it("Teague fixes the stacks breaker on either shift", () => {
     const fixer = (tick: number) => {
       const demo = parked(1, [{ tick, type: "interact", payload: (s) => ({ actor: s.player, target: s.byName("breaker-stacks")!, verb: "cut" }) }]);
       const s = demo.session;
       runTo(s, tick + 1);
       return s.world.get(s.byName("breaker-stacks")!, Fuse)!.fixer === s.byName("guard-lowell") ? "lowell" : "teague";
     };
-    expect(fixer(1000)).toBe("lowell");
+    expect(fixer(1000)).toBe("teague");
     expect(fixer(2400)).toBe("teague");
     // And he walks to it: cut by the player's own hand, before the shift change.
     const s = play(1).session;
@@ -206,10 +205,11 @@ describe("c1-l3 facility clock", () => {
     let near = false;
     for (let i = 0; i < 400 && !near; i++) {
       runTo(s, s.world.tick + 1);
-      const [x, y] = tileOf(s, "guard-lowell");
+      const [x, y] = tileOf(s, "guard-teague");
       near = Math.abs(x! - 12) + Math.abs(y! - 0) <= 2;
     }
     expect(near).toBe(true);
+    expect(tileOf(s, "guard-lowell")).toEqual([16, 10]);
   }, 120_000);
 
   it("Lowell will not sit in a dark anteroom: he walks back to the lit desk and returns with the lights", () => {
@@ -230,27 +230,74 @@ describe("c1-l3 facility clock", () => {
     expect(back).toBe(true);
   }, 120_000);
 
-  it("a missed roll call drops the dock shutter 30 facility seconds after guard_missing; a missing Sable raises the tier", () => {
+  it("a missed roll call locks the staff stair 30 facility seconds later and posts Lowell at the vault; a missing Sable raises the tier", () => {
     const at = 2500;
     const demo = parked(1, [{ tick: at, type: "guard_missing", payload: (s) => ({ npc: s.byName("guard-teague")!, missing: s.byName("guard-sable")!, x: 0, y: 0 }) }]);
     const s = demo.session;
-    const shutter = s.byName("door-ramp-shutter")!;
+    const stair = s.byName("door-stair")!;
     runTo(s, at + 199);
-    expect(s.world.get(shutter, Solid)!.active).toBe(false);
+    expect(s.world.get(stair, Lockable)!.locked).toBe(false);
     runTo(s, at + 202);
-    expect(steps(s, "dock").map((e) => e.tick)).toEqual([at + 200]);
-    expect(s.world.get(shutter, Lockable)!.locked).toBe(true);
-    expect(s.world.get(shutter, Solid)!.active).toBe(true);
+    expect(steps(s, "stair").map((e) => e.tick)).toEqual([at + 200]);
+    expect(s.world.get(stair, Lockable)!.locked).toBe(true);
+    expect(s.world.get(stair, Solid)!.active).toBe(true);
+    expect(routeOf(s, "guard-lowell")).toBe("r-lowell-alert");
     expect(steps(s, "sable-missing")).toHaveLength(1);
+    expect(demo.mission.result().stats.alarms).toBe(1);
   }, 60_000);
 
-  it("the override console opens the vault early; the 04:00 step then reports skipped", () => {
+  it("a body found first locks the stair too (no roll call needed)", () => {
+    const at = 2500;
+    const demo = parked(1, [{ tick: at, type: "body_found", payload: (s) => ({ npc: s.byName("guard-lowell")!, body: s.byName("guard-teague")!, x: 0, y: 0 }) }]);
+    const s = demo.session;
+    runTo(s, at + 202);
+    expect(steps(s, "stair-body").map((e) => e.tick)).toEqual([at + 200]);
+    expect(s.world.get(s.byName("door-stair")!, Lockable)!.locked).toBe(true);
+  }, 60_000);
+
+  it("the passage door opens at the shift change; Teague checks the nook then, and the passage cabinet at 03:59", () => {
+    const s = parked().session;
+    const door = s.byName("door-passage")!;
+    runTo(s, T("03:55") - 1);
+    expect(s.world.get(door, Lockable)!.locked).toBe(true);
+    runTo(s, T("03:55") + 1);
+    expect(s.world.get(door, Lockable)!.locked).toBe(false);
+    const near = (until: number, x: number, y: number) => {
+      let hit = false;
+      while (s.world.tick < until && !hit) {
+        runTo(s, s.world.tick + 5);
+        const [tx, ty] = tileOf(s, "guard-teague");
+        hit = Math.abs(tx! - x) + Math.abs(ty! - y) <= 1;
+      }
+      return hit;
+    };
+    const nook = st.entAt("cabinet-nook")!;
+    const cab = st.entAt("cabinet-passage")!;
+    expect(near(T("03:56"), nook.x, nook.y)).toBe(true);
+    runTo(s, T("03:59"));
+    expect(near(T("03:59:40"), cab.x, cab.y)).toBe(true);
+  }, 120_000);
+
+  it("the override console unlocks the vault early; the next roll call reads it: alert, the ghost star gone, Sable hurries to the vault", () => {
     const demo = parked(1, [{ tick: 1500, type: "interact", payload: (s) => ({ actor: s.player, target: s.byName("console-vault")!, verb: "use" }) }]);
     const s = demo.session;
     runTo(s, 1510);
     expect(s.world.get(s.byName("door-vault")!, Lockable)!.locked).toBe(false);
+    expect(steps(s, "sheet")).toHaveLength(0);
+    runTo(s, 2102);
+    expect(steps(s, "sheet").map((e) => e.tick)).toEqual([2100]);
+    expect(demo.mission.result().stats.alarms).toBe(1);
+    // A sheet alert costs the star but not the stair: that lock is for runs that were spotted.
+    runTo(s, 2100 + 220);
+    expect(s.world.get(s.byName("door-stair")!, Lockable)!.locked).toBe(false);
     runTo(s, T("04:00") + 1);
-    expect(steps(s, "lock")[0]!.payload.skipped).toBe(true);
+    expect(s.world.get(s.byName("console-vault")!, Interactable)!.enabled).toBe(false);
+  }, 60_000);
+
+  it("without the override the sheet never fires", () => {
+    const s = parked().session;
+    runTo(s, T("04:02"));
+    expect(steps(s, "sheet")).toHaveLength(0);
   }, 60_000);
 });
 
@@ -266,15 +313,13 @@ describe("c1-l3 routes", () => {
       expect(result.phase).toBe("won");
     }, 120_000);
 
-  it("the golden route is a ghost (no spot, no body, no takedown); the clever one opens the vault before four; the loud one misses a roll call", () => {
-    const golden = playRoute("route-golden").result;
-    expect(golden.stats).toMatchObject({ spots: 0, bodiesFound: 0, kills: 0 });
-    expect(golden.extras.takedownsNonLethal).toBe(0);
-    const clever = playRoute("route-clever").result;
-    expect(clever.facts.openedEarly).toBe(true);
-    expect(clever.facts.objectiveTick["take-ledger"]).toBeLessThan(T("04:00"));
-    const loud = playRoute("route-loud").result;
-    expect(loud.extras.takedownsNonLethal).toBeGreaterThan(0);
-    expect(loud.facts.rollCallsMissed).toBeGreaterThan(0);
+  it("the golden and clever routes are ghosts (no spot, no alarm, no takedown); the clever one cuts the breaker", () => {
+    for (const id of ["route-golden", "route-clever"]) {
+      const { result, demo } = playRoute(id);
+      expect(result.stats, id).toMatchObject({ spots: 0, bodiesFound: 0, kills: 0, alarms: 0 });
+      expect(result.extras.takedownsNonLethal, id).toBe(0);
+      expect(result.starsEarned, id).toBe(3);
+      if (id === "route-clever") expect(demo.session.events.some((e) => e.type === "interact" && (e.payload as { verb?: string }).verb === "cut")).toBe(true);
+    }
   }, 240_000);
 });

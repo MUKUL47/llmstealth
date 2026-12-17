@@ -139,7 +139,7 @@
       "kestle": "Kestle saw you. Kestle will say so in one sentence.",
       "brannock": "Brannock lost count when he saw you. A first.",
       "noor": "Noor took the headphones off. She'll put them back on.",
-      "rewound": "You went back. I allow one, and I counted it.",
+      "rewound": "One step back is allowed. I counted it.",
       "allOptional": "You read the terminal too. I said it paid.",
       "lethal": "Floor 4 is one guard short. I wrote it down."
     }
@@ -167,6 +167,12 @@
     "vault": "Vault opens",
     "van": "Van leaves",
     "gate": "Gate opens",
-    "dock": "Dock shutter"
+    "dock": "Dock shutter",
+    "check": "Passage check",
+    "watch": "Sable at the vault",
+    "signOut": "Sable signs out",
+    "cab": "Driver to cab",
+    "sheet": "Sable reads the sheet",
+    "stair": "Staff stair locks"
   }
 }

@@ -75,6 +75,8 @@ Payload conventions here: positions `x, y` are in engine units in the 2D build (
 | Event | Payload | Meaning |
 |---|---|---|
 | `alarm_level` | level, prev, cause, actor | Every change of the facility alarm level; scoring, music and drones follow this one. |
+| `clock_step` | clock, step, tick, label?, skipped?, exchange?, cue? | A facility clock step fired (E1), at its facility time or after its trigger; skipped = its main consequence was already in place (a vault opened early). Produced by the level clock host; audio, art and the HUD key on step. |
+| `clock_warn` | clock, step, tick, inTicks, label? | A facility clock step fires in inTicks (its warnAt, warnSeconds or the HUD's default lead for a labelled step). |
 | `code_learned` | actor, source, code | An actor read or picked up a note with a door code. |
 | `device_armed` | device, kind, actor | A device was set to go off after its delay. |
 | `device_refused` | device, kind, actor, reason | A device could not be triggered. |
@@ -136,4 +138,4 @@ Payload conventions here: positions `x, y` are in engine units in the 2D build (
 | chatter | speaker, line | The client picked an idle chatter line; audio plays a calm murmur, the bubble shows the text. |
 | near_miss | observer | The client saw a meter drain from above 80% without a spot; audio plays a relief cue. |
 
-Total: 80 declared sim events, 6 more than the last sync (`alarm_nudge`, `exit_post`, `noticed`, `objective_blocked`, `suspect`, `suspect_clear`, from the critic round 3 fixes); 2 (`feed_looped`, `feed_restored`) have no producer yet; `disguise_suspected` is planned.
+Total: 82 declared sim events, 2 more than the last sync (`clock_step`, `clock_warn`, from the facility clock E1). The round before added 6 (`alarm_nudge`, `exit_post`, `noticed`, `objective_blocked`, `suspect`, `suspect_clear`); 2 (`feed_looped`, `feed_restored`) have no producer yet; `disguise_suspected` is planned.

@@ -6,12 +6,12 @@ import type { FlipClock } from "./polish.js";
 // clock only announces on clock_step (STYLE.md "Clock-driven visuals"). Numbers live in tokens.fx.clock.
 
 export interface ClockFxTokens {
-  vault: { swingS: number; dialTicks: number; dialR: number; dialAt: [number, number]; lit: string; unlit: string; pointer: string };
+  vault: { swingS: number; stopS: number; boltS: number; boltX: number; dialTicks: number; dialR: number; dialAt: [number, number]; lit: string; unlit: string; pointer: string; flash: string; dust: string };
   shutter: { rollS: number; thudS: number; housingY: number; dust: string; warn: string; warnHz: number };
   gate: { slideS: number };
   van: { leaveS: number; leaveTiles: number; shake: number; shakeHz: number; puffs: number; puffS: number; puffColor: string; puffAlpha: number };
   pulse: { s: number; beats: number; grow: number; alpha: number };
-  strike: { s: number; tubeLen: number; tubeW: number; alpha: number; afterAlpha: number; fadeS: number };
+  strike: { s: number; tubeLen: number; tubeW: number; alpha: number; afterAlpha: number; fadeS: number; stagger: number };
 }
 
 export function clockFxTokens(art: ArtPack): ClockFxTokens | undefined {
@@ -46,8 +46,6 @@ export function drawHeavyDoor(api: Canvas2DApi, e: Readonly<EntityView>, doors: 
   const F = clockFxTokens(art);
   if (!kind || !icon || !art.drawer || !F) return false;
   const reduced = !!frame.reducedMotion;
-  const dur = kind === "vault" ? F.vault.swingS : kind === "shutter" ? F.shutter.rollS : F.gate.slideS;
-  const { u, since } = openShare(doors, e, frame.time, dur, reduced);
   const alpha = e.alpha ?? 1;
   const draw = (state: string | undefined, a = alpha) => art.drawer!.drawIcon(ctx, icon, art, { x: 0, y: 0, alpha: a, ...(state ? { state } : {}) });
   const shut = e.locked ? "locked" : undefined;
@@ -57,19 +55,12 @@ export function drawHeavyDoor(api: Canvas2DApi, e: Readonly<EntityView>, doors: 
   // The shutter and gate stretch to the gap the level gave them; the icon is drawn at its default width.
   if (kind !== "vault" && e.edge) ctx.scale(e.edge.len / icon.size[0], 1);
   if (kind === "vault") {
-    if (u <= 0) {
-      draw(shut);
-      drawDial(ctx, art, F, e, frame.time, reduced);
-    } else if (u >= 1) draw("open");
-    else {
-      // The slab turns about its hinge at the -x end, into the vault (-y), dial and all.
-      draw("frame");
-      ctx.translate(-icon.size[0] / 2, 0);
-      ctx.rotate((-Math.PI / 2) * u);
-      ctx.translate(icon.size[0] / 2, 0);
-      draw(undefined);
-    }
-  } else if (kind === "shutter") {
+    drawVault(ctx, art, F, icon, e, doors, frame.time, reduced, draw);
+    ctx.restore();
+    return true;
+  }
+  const { u, since } = openShare(doors, e, frame.time, kind === "shutter" ? F.shutter.rollS : F.gate.slideS, reduced);
+  if (kind === "shutter") {
     if (u >= 1) draw("open");
     else if (u <= 0) draw(shut);
     else {
@@ -97,9 +88,107 @@ export function drawHeavyDoor(api: Canvas2DApi, e: Readonly<EntityView>, doors: 
   return true;
 }
 
+// 04:00 as a held beat (art critic A4-2, A4I-2): the dial flashes and everything holds for stopS, the bolts draw back
+// into the slab over boltS, a ring of dust drops off it, then the slab swings slow-to-fast about its -x hinge with its
+// fan filling behind it.
+function drawVault(ctx: CanvasRenderingContext2D, art: ArtPack, F: ClockFxTokens, icon: IconDef, e: Readonly<EntityView>, doors: FlipClock, time: number, reduced: boolean, draw: (state: string | undefined, a?: number) => void): void {
+  const V = F.vault;
+  const open = e.active === false;
+  const f = doors.see(`h${e.id}`, open, time);
+  const since = time - f.at;
+  const pre = V.stopS + V.boltS;
+  if (!open && since >= V.swingS) {
+    draw(e.locked ? "locked" : undefined);
+    drawBolts(ctx, art, V, e.locked ? 1 : 0);
+    drawDial(ctx, art, F, e, time, reduced, 0);
+    return;
+  }
+  if (open && (reduced || since >= pre + V.swingS)) {
+    draw("open");
+    return;
+  }
+  if (!open) {
+    // Closing: the plain reverse swing, no beat.
+    const u = 1 - easeInOut(clamp01(since / V.swingS));
+    swingAt(ctx, icon, u, draw);
+    return;
+  }
+  if (since < pre) {
+    draw(undefined);
+    drawBolts(ctx, art, V, 1 - clamp01((since - V.stopS) / V.boltS));
+    drawDial(ctx, art, F, e, time, reduced, since < V.stopS ? 1 : 1 - clamp01((since - V.stopS) / V.boltS));
+    return;
+  }
+  const k = clamp01((since - pre) / V.swingS);
+  // Heavy: it cracks open slowly, then the weight carries it.
+  const u = k * k * k * (k * (6 * k - 15) + 10);
+  draw("frame");
+  fanTo(ctx, art, icon, u);
+  swingAt(ctx, icon, u, draw);
+  if (k < 0.5) dustRing(ctx, art, V, icon, k / 0.5);
+}
+
+function swingAt(ctx: CanvasRenderingContext2D, icon: IconDef, u: number, draw: (state: string | undefined, a?: number) => void): void {
+  ctx.save();
+  ctx.translate(-icon.size[0] / 2 + 0.15, 0);
+  ctx.rotate((-Math.PI / 2) * u);
+  ctx.translate(icon.size[0] / 2 - 0.15, 0);
+  draw(undefined);
+  ctx.restore();
+}
+
+// The swept floor behind the slab: a solid fan, not the dashed arc of a plain door.
+function fanTo(ctx: CanvasRenderingContext2D, art: ArtPack, icon: IconDef, u: number): void {
+  const hx = -icon.size[0] / 2 + 0.15;
+  ctx.save();
+  ctx.fillStyle = tokenColor(art, "interactive.use");
+  ctx.globalAlpha = 0.1;
+  ctx.beginPath();
+  ctx.moveTo(hx, 0);
+  ctx.arc(hx, 0, 2, 0, (-Math.PI / 2) * u, true);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+// Locking bolts thrown from the slab's latch end into the jamb; out = 1 thrown, 0 drawn back.
+function drawBolts(ctx: CanvasRenderingContext2D, art: ArtPack, V: ClockFxTokens["vault"], out: number): void {
+  ctx.save();
+  ctx.fillStyle = tokenColor(art, "mat.metal.graphite.edge");
+  ctx.strokeStyle = tokenColor(art, "mat.metal.graphite.dark");
+  ctx.lineWidth = art.tokens.lines.hair ?? 0.02;
+  for (const y of [-0.2, 0.02]) {
+    const x0 = 1 - V.boltX;
+    const w = V.boltX + 0.12 * out;
+    ctx.beginPath();
+    ctx.rect(x0, y - 0.035, w, 0.07);
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function dustRing(ctx: CanvasRenderingContext2D, art: ArtPack, V: ClockFxTokens["vault"], icon: IconDef, v: number): void {
+  const half = icon.size[0] / 2 - 0.15;
+  ctx.save();
+  ctx.fillStyle = tokenColor(art, V.dust);
+  const n = 18;
+  for (let k = 0; k < n; k++) {
+    const x = -half + ((k + 0.5) / n) * half * 2;
+    for (const side of [-1, 1]) {
+      ctx.globalAlpha = 0.5 * (1 - v);
+      ctx.beginPath();
+      ctx.arc(x + Math.sin(k * 7.1) * 0.06 * v, side * (0.2 + 0.35 * v) + Math.cos(k * 3.3) * 0.05, 0.03 + 0.07 * v, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
 // The time lock: a pointer that creeps, then races, and a ring of ticks that fills through the clock's warning lead
 // (EntityView.countdown 1 -> 0). Unlocked but still shut, every tick is lit; plain locked, the dial sits still.
-function drawDial(ctx: CanvasRenderingContext2D, art: ArtPack, F: ClockFxTokens, e: Readonly<EntityView>, time: number, reduced: boolean): void {
+// The 12 ticks always show (readable at 1x, A4-2); `flash` 1..0 whitens the face at the unlock.
+function drawDial(ctx: CanvasRenderingContext2D, art: ArtPack, F: ClockFxTokens, e: Readonly<EntityView>, time: number, reduced: boolean, flash: number): void {
   const V = F.vault;
   const [cx, cy] = V.dialAt;
   const n = V.dialTicks;
@@ -107,13 +196,20 @@ function drawDial(ctx: CanvasRenderingContext2D, art: ArtPack, F: ClockFxTokens,
   const lit = !e.locked ? n : left === undefined ? 0 : Math.min(n, Math.ceil((1 - left) * n));
   ctx.save();
   ctx.translate(cx, cy);
-  if (lit > 0 || left !== undefined) {
-    ctx.lineWidth = art.tokens.lines.thin ?? 0.035;
+  if (flash > 0) {
+    ctx.fillStyle = tokenColor(art, V.flash);
+    ctx.globalAlpha = 0.85 * flash;
+    ctx.beginPath();
+    ctx.arc(0, 0, V.dialR * 1.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  {
+    ctx.lineWidth = art.tokens.lines.normal ?? 0.05;
     ctx.lineCap = "round";
     for (let k = 0; k < n; k++) {
       const a = -Math.PI / 2 + (k / n) * Math.PI * 2;
       ctx.strokeStyle = tokenColor(art, k < lit ? V.lit : V.unlit);
-      ctx.globalAlpha = k < lit ? 0.95 : 0.45;
+      ctx.globalAlpha = k < lit ? 1 : 0.7;
       ctx.beginPath();
       ctx.moveTo(Math.cos(a) * V.dialR * 1.08, Math.sin(a) * V.dialR * 1.08);
       ctx.lineTo(Math.cos(a) * V.dialR * 1.32, Math.sin(a) * V.dialR * 1.32);
@@ -128,7 +224,7 @@ function drawDial(ctx: CanvasRenderingContext2D, art: ArtPack, F: ClockFxTokens,
   } else if (e.locked) ang += rad(e.id * 47);
   ctx.globalAlpha = 1;
   ctx.strokeStyle = tokenColor(art, V.pointer);
-  ctx.lineWidth = art.tokens.lines.thin ?? 0.035;
+  ctx.lineWidth = art.tokens.lines.normal ?? 0.05;
   ctx.beginPath();
   ctx.moveTo(0, 0);
   ctx.lineTo(Math.cos(ang) * V.dialR * 0.9, Math.sin(ang) * V.dialR * 0.9);
@@ -197,8 +293,36 @@ export function vehiclePose(F: ClockFxTokens, doors: FlipClock, e: Readonly<Enti
   if (!(u >= 0 && u < 1)) return undefined;
   const d = V.leaveTiles * u * u;
   const a = rad(e.rot);
-  const fade = u > 0.7 ? (1 - u) / 0.3 : 1;
+  // It fades only once it is through the gate (A4-8): leaveTiles carries it past the yard's far side first.
+  const fade = u > 0.85 ? (1 - u) / 0.15 : 1;
   return { dx: Math.cos(a) * d, dy: Math.sin(a) * d, alpha: (e.alpha ?? 1) * fade, leave: u };
+}
+
+// Headlights ahead of the cab (+x) while it pulls away: two soft beams that lead it out of the yard.
+export function drawHeadlights(ctx: CanvasRenderingContext2D, art: ArtPack, icon: IconDef, e: Readonly<EntityView>, pose: VehiclePose): void {
+  if (pose.leave === undefined) return;
+  const front = icon.size[0] / 2;
+  const L = 3.2;
+  ctx.save();
+  ctx.translate(e.x + pose.dx, e.y + pose.dy);
+  ctx.rotate(rad(e.rot));
+  ctx.globalCompositeOperation = "screen";
+  for (const side of [-1, 1]) {
+    const y0 = side * icon.size[1] * 0.32;
+    const g = ctx.createLinearGradient(front, 0, front + L, 0);
+    g.addColorStop(0, tokenColor(art, "light.office"));
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.globalAlpha = 0.35 * pose.alpha * Math.min(1, pose.leave * 6);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(front, y0 - 0.08);
+    ctx.lineTo(front + L, y0 - 0.7);
+    ctx.lineTo(front + L, y0 + 0.7);
+    ctx.lineTo(front, y0 + 0.08);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
 }
 
 // Exhaust from the rear (-x end) on one side: a few puffs drifting back and growing; thicker while it pulls away.
@@ -236,13 +360,13 @@ export function drawClockLights(api: Canvas2DApi, onFloor: readonly Readonly<Ent
   const reduced = !!frame.reducedMotion;
   ctx.save();
   for (const c of list) {
-    for (const id of c.lights) {
-      const e = byId.get(id);
-      if (!e?.light) continue;
-      const col = tokenColor(art, e.light.color);
+    // Tubes catch one after another down the room (A4I-2), in reading order.
+    const lamps = c.lights.map((id) => byId.get(id)).filter((e): e is Readonly<EntityView> => !!e?.light).sort((a, b) => a.y - b.y || a.x - b.x);
+    lamps.forEach((e, i) => {
+      const col = tokenColor(art, e.light!.color);
       if (c.kind === "pulse") pulse(ctx, F, e, col, c.age, reduced);
-      else strike(ctx, art, F, e, col, c.age, c.seconds, reduced);
-    }
+      else strike(ctx, art, F, e, col, c.age - i * (F.strike.stagger ?? 0), c.seconds, reduced);
+    });
   }
   ctx.restore();
 }
@@ -276,8 +400,7 @@ function strike(ctx: CanvasRenderingContext2D, art: ArtPack, F: ClockFxTokens, e
   const S = F.strike;
   const end = Math.max(S.s, seconds) + S.fadeS;
   if (!(age >= 0 && age < end)) return;
-  const lag = ((e.id * 0.61803) % 1) * 0.35;
-  const t = age - lag;
+  const t = age;
   if (t < 0) return;
   const k = t / S.s;
   let body = 0;

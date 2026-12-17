@@ -2,7 +2,7 @@ import type { CatalogLevel } from "../catalog.js";
 import { formatTime } from "../catalog.js";
 import { h, icon, stars } from "../dom.js";
 import { mapExits, mapStill } from "../mapstill.js";
-import { caughtView, money, splitClue, type CaughtInput, type DebriefView, type DocumentView, type StoryLevel } from "../story.js";
+import { caughtView, money, splitClue, type CaughtInput, type ChapterCloseView, type DebriefView, type DocumentView, type StoryLevel } from "../story.js";
 import type { BriefingInput, Ctx } from "../types.js";
 import { keyGlyph } from "../glyphs.js";
 import { button, hint, hints } from "../widgets.js";
@@ -132,7 +132,8 @@ export function documentScreen(ctx: Ctx): HTMLElement {
       d.foot ? h("div", { class: "sigs" }, d.foot) : null,
     );
   } else {
-    paper = h("div", { class: `doc-paper doc-${d.kind} paper` }, d.title ? h("h6", {}, d.title) : null, h("p", {}, withClue(d.text, d.clue)));
+    // The foot prints on every kind: a memo's routing line is part of the paper (story S4-5).
+    paper = h("div", { class: `doc-paper doc-${d.kind} paper` }, d.title ? h("h6", {}, d.title) : null, h("p", {}, withClue(d.text, d.clue)), d.foot ? h("div", { class: "sigs" }, d.foot) : null);
   }
   const note = d.rows.length || d.later || d.aside
     ? h(
@@ -197,8 +198,10 @@ export function debriefScreen(ctx: Ctx): HTMLElement {
     h(
       "nav",
       { class: "menu", "aria-label": "After the job" },
-      next ? button({ label: "Next contract", sub: `${next.ref ? `${next.ref} · ` : ""}${next.title}`, ico: "forward", primary: true, autofocus: true, key: "next", onClick: () => ctx.emit("play", { levelId: next.id }) }) : null,
-      button({ label: "Replay", ico: "restart", autofocus: !next, key: "replay", onClick: () => ctx.emit("restart", { levelId: v.levelId }) }),
+      // The chapter's last contract closes the file first; any contract still unplayed waits on the close card.
+      v.close ? button({ label: "Close the file", sub: v.close.title, ico: "doc", primary: true, autofocus: true, key: "close-file", onClick: () => showClose() }) : null,
+      next && !v.close ? button({ label: "Next contract", sub: `${next.ref ? `${next.ref} · ` : ""}${next.title}`, ico: "forward", primary: true, autofocus: true, key: "next", onClick: () => ctx.emit("play", { levelId: next.id }) }) : null,
+      button({ label: "Replay", ico: "restart", autofocus: !next && !v.close, key: "replay", onClick: () => ctx.emit("restart", { levelId: v.levelId }) }),
       button({ label: "Level select", ico: "map", key: "levels", onClick: () => ctx.emit("quit", { levelId: v.levelId, to: "levels" }) }),
       // Settings and Credits were unreachable after a contract without a reload (U3-1).
       button({ label: "Title", ico: "exit", key: "title", onClick: () => ctx.emit("quit", { levelId: v.levelId, to: "title" }) }),
@@ -221,7 +224,7 @@ export function debriefScreen(ctx: Ctx): HTMLElement {
       li("Paid to operative", money(v.paid)),
       v.tally ? h("div", { class: "tally" }, v.tally) : null,
       // The earlier carbons stack under this one; the column is what chapter 4 lays against Veyne's sheet.
-      v.column.length ? h("div", { class: "tally column", "aria-label": "Earlier carbons" }, [...v.column, { ref: v.ref, remitted: v.remitted }].map((c) => h("div", {}, money(c.remitted, false)))) : null,
+      v.column.length ? h("div", { class: "tally column", "aria-label": "Earlier carbons" }, [...v.column, { ref: v.ref, remitted: v.remitted }].map((c) => h("div", { class: c.remitted === null ? "blank" : "" }, c.remitted === null ? " " : money(c.remitted, false)))) : null,
     );
     const turn = (): void => {
       if (!back.hidden) return;
@@ -262,14 +265,54 @@ export function debriefScreen(ctx: Ctx): HTMLElement {
     ),
     carbon,
   );
-  const root = h(
-    "section",
-    { class: "screen story-debrief", role: "dialog", "aria-modal": "true", "aria-label": `Debrief: ${v.title}` },
-    h("div", { class: "debrief" }, panel, receipt),
-  );
+  const body = h("div", { class: "debrief" }, panel, receipt);
+  const root = h("section", { class: "screen story-debrief", role: "dialog", "aria-modal": "true", "aria-label": `Debrief: ${v.title}` }, body);
+  // The chapter's last slip turns into the close card in place, so the overlay and its keys stay the debrief's.
+  function showClose(): void {
+    if (!v.close) return;
+    const card = chapterClose(v.close, ctx, v.levelId, next);
+    body.replaceWith(card);
+    card.querySelector<HTMLElement>('[data-key="levels"]')?.focus({ preventScroll: true });
+  }
   // E (and the pad's right bumper) arrive as the shell's tab step.
   if (turnCarbon) root.addEventListener("shell:tab", () => turnCarbon?.());
   return root;
+}
+
+// ---------- chapter close ----------
+
+// The chapter's carbons fanned, Tally's column beside them, and the next chapter's card stamped settled (story S4-10).
+function chapterClose(c: ChapterCloseView, ctx: Ctx, levelId: string, next: CatalogLevel | null): HTMLElement {
+  const n = c.carbons.length;
+  return h(
+    "div",
+    { class: "chapter-close" },
+    h("h3", {}, c.title),
+    h(
+      "div",
+      { class: "fan", "aria-label": "Carbons" },
+      c.carbons.map((k, i) =>
+        h(
+          "div",
+          { class: k.remitted === null ? "fan-carbon blank" : "fan-carbon", style: `--i:${i};--r:${(i - (n - 1) / 2) * 5}deg` },
+          h("div", { class: "dimink" }, k.ref),
+          h("div", { class: "amt" }, k.remitted === null ? "—" : money(k.remitted, false)),
+          // The pencil ticks a carbon only against a ledger row the player has read.
+          c.ticked && k.remitted !== null && i > 0 ? h("span", { class: "tick hand", "aria-label": "matches a ledger row" }, "✓") : null,
+        ),
+      ),
+    ),
+    h("p", { class: "tally" }, c.partial && c.carbons.some((k) => k.remitted === null) ? c.partial : c.ticked && c.matched ? c.matched : c.pencil),
+    h("div", { class: "next-card" }, h("div", { class: "dimink" }, c.nextRef), h("b", {}, c.nextTitle), h("span", { class: "stamp red", style: "--r:-8deg;animation-delay:.9s" }, c.stamp)),
+    h("p", { class: "dimink close-line" }, c.line),
+    h(
+      "nav",
+      { class: "menu", "aria-label": "After the chapter" },
+      next ? button({ label: "Unplayed contract", sub: `${next.ref ? `${next.ref} · ` : ""}${next.title}`, ico: "forward", key: "next", onClick: () => ctx.emit("play", { levelId: next.id }) }) : null,
+      button({ label: "Level select", ico: "map", key: "levels", onClick: () => ctx.emit("quit", { levelId, to: "levels" }) }),
+      button({ label: "Title", ico: "exit", key: "title", onClick: () => ctx.emit("quit", { levelId, to: "title" }) }),
+    ),
+  );
 }
 
 // ---------- caught ----------
@@ -292,11 +335,13 @@ export function caughtScreen(ctx: Ctx): HTMLElement {
         "div",
         { class: "caught-acts" },
         c.canRewind ? button({ label: "Rewind", sub: c.rewindLabel ?? "Back to the last quiet moment", ico: "back", primary: true, autofocus: true, key: "rewind", onClick: () => ctx.emit("rewind", { levelId: c.levelId }) }) : null,
-        button({ label: "Restart", sub: "From the start", ico: "restart", primary: !c.canRewind, autofocus: !c.canRewind, key: "restart", onClick: () => ctx.emit("restart", { levelId: c.levelId }) }),
+        c.checkpointLabel ? button({ label: "Checkpoint", sub: c.checkpointLabel, ico: "restart", primary: !c.canRewind, autofocus: !c.canRewind, key: "checkpoint", onClick: () => ctx.emit("checkpoint", { levelId: c.levelId }) }) : null,
+        button({ label: "Restart", sub: "From the start", ico: "restart", primary: !c.canRewind && !c.checkpointLabel, autofocus: !c.canRewind && !c.checkpointLabel, key: "restart", onClick: () => ctx.emit("restart", { levelId: c.levelId }) }),
         button({ label: "Level select", ico: "map", key: "levels", onClick: () => ctx.emit("quit", { levelId: c.levelId, to: "levels" }) }),
+        c.offerAssist ? button({ label: "Want it gentler?", sub: "Easy, show all guards, assists", ico: "gear", key: "assist", onClick: () => ctx.go("settings") }) : null,
       ),
       // L has no pad twin (the pad moves focus to the button instead), so its hint shows on keyboard only.
-      hints(...(c.canRewind ? [hint("Backspace", 1, "Rewind")] : []), hint("Enter", 0, "Select"), h("span", { class: "hint-kbd" }, keyGlyph("KeyL"), "Level select")),
+      hints(...(c.canRewind ? [hint("Backspace", 1, "Rewind")] : c.checkpointLabel ? [hint("Backspace", 1, "Checkpoint")] : []), hint("Enter", 0, "Select"), h("span", { class: "hint-kbd" }, keyGlyph("KeyL"), "Level select")),
     ),
   );
 }

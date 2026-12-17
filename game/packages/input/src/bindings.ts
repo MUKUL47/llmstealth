@@ -94,7 +94,7 @@ export function glyphsFor(b: Bindings, action: ActionId, device: Device): string
 }
 
 // Controls the page handles itself and never sends to the sim: menus, help, the camera and the rewind.
-export type ClientControl = "cancel" | "steer" | "overview" | "help" | "mute" | "restart" | "rewind" | "photo";
+export type ClientControl = "cancel" | "steer" | "overview" | "help" | "mute" | "restart" | "rewind" | "photo" | "wait";
 
 export const CLIENT_BINDINGS: Record<ClientControl, { keys: string[]; pad: number[]; mouse?: number[] }> = {
   cancel: { keys: ["KeyQ"], pad: [1] },
@@ -110,6 +110,8 @@ export const CLIENT_BINDINGS: Record<ClientControl, { keys: string[]; pad: numbe
   // left bumper was also crouch (critic round 3 U3-14). Cancel shares it, but rewind only exists once caught.
   rewind: { keys: ["Backspace"], pad: [1] },
   photo: { keys: ["F2"], pad: [] },
+  // Wait it out (critic round 4 L4-I4): held while hidden on a clocked level. The right stick press is free in play.
+  wait: { keys: ["KeyT"], pad: [11] },
 };
 
 // One row of the controls table. keys are KeyboardEvent codes or mouse.* glyph ids; pad holds glyph ids.
@@ -147,6 +149,7 @@ export function controlRows(b: Bindings = DEFAULT_BINDINGS, c: Record<ClientCont
     { id: "overview", label: "Where to go (hold)", keys: ck("overview"), pad: cp("overview") },
     { id: "pause", label: "Pause", keys: k("pause"), pad: p("pause") },
     { id: "rewind", label: "Rewind when caught", keys: ck("rewind"), pad: cp("rewind") },
+    { id: "wait", label: "Wait it out, hidden (hold)", keys: ck("wait"), pad: cp("wait") },
     { id: "help", label: "Show or hide the keys strip", keys: ck("help"), pad: [] },
     { id: "mute", label: "Mute", keys: ck("mute"), pad: [] },
     { id: "photo", label: "Photo mode", keys: ck("photo"), pad: [] },

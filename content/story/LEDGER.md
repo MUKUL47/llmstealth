@@ -7,7 +7,7 @@ Who really pays whom, per contract, across all 17 missions. This page is the tru
 | Account | Holder as it appears | Holder in truth | First seen |
 |---|---|---|---|
 | TW …7710 | Tern Works, maintenance | Owned by the Halyard Office (chapter 5) | Prologue (stubs, crate, phone slip); the number itself in c1-l3's ledger |
-| …0417 | "client account ending 0417" | Pellam & Strand | Open Plan (the torn slip), named in c1-l3's ledger |
+| …0417 | "client account ending 0417" | Pellam & Strand | Open Plan (the torn slip); c1-l3: named only on the van docket at spawn, the ledger rows print "a/c …0417" alone |
 | …2290 | Ostrel Freight | Ostrel Freight, a buyer of blackouts | Ostrel's card (c2-l1); the number on c3-l3's order sheet |
 | Facilities chq book | Tidewell facilities, floor 4, signed G. Haskett | Tidewell Group | Prologue (stubs 447-451) |
 | SVC-07 | an approval code; "A. Corran, Grid Planning" | The grid machine's service account | c2-l1 (code), c2-l2 (the name), c2-l3 (a tone) |
@@ -64,11 +64,11 @@ Rule: at least 3 seeds in play, at most 1 explicit statement, and that statement
 
 | Twist | Seeds | Where it is stated, and by whom |
 |---|---|---|
-| Ch1: Pellam & Strand feeds Tern Works | Phone slip "Same amount. Said you'd know." (P); reception note "Pellam & Strand rang for her twice. Said she'd know." (1); torn slip FROM …0417 (1); whiteboard "TW: 4,800 x 2?" (1) | The player: matching …0417 on the taped slip to the Pellam & Strand row in c1-l3's ledger. Tally's aside on the ledger only if the slip was taped whole. Lantern's debrief says nothing about it |
+| Ch1: Pellam & Strand feeds Tern Works | Phone slip "Same amount. Said you'd know." (P); reception note "Pellam & Strand rang for her twice. Said she'd know." (1); torn slip FROM …0417 (1); whiteboard "TW: 4,800 x 2?" (1) | The player: matching "a/c …0417" on c1-l3's ledger rows to the van docket ("Billed to: Pellam & Strand, a/c …0417") read at spawn, or to the taped slip from Open Plan. Tally's ledger aside appears only once the docket (or the taped slip) was read. The chapter-close card ticks the carbons against the ledger only if it was read. Lantern's debrief says nothing about it |
 | Ch2: no person signs | Prologue terminal "Approved: auto." (the only chapter-1 seed); SVC-07 on the slips (4); A. Corran's bare desk with a plastic plant (5) | Tally's aside on the line log in c2-l3: Corran never speaks and never takes leave. Lantern's debrief says nothing about it |
 | Ch3: the cuts are bought | The schedule in the ch2 pencil (+2,000 each time); Tern Works tag on the trunk (7); "per order" in the shift log (8) | The order sheet itself (9), read by the player |
 | Ch4: Tally's fees come from the buyer | The pencil column (every carbon); Ostrel and Pellam & Strand both on the order sheet (9); "Halyard Office · table 9" (10) | The player matches the carbon column against Veyne's sheet (12) |
-| Ch5: the Office owns Tern Works and built the file | Haskett "on leave, indefinite, per Tern Works maint." (3); the uncounted line on every receipt; the other operative's traces; the wanted notice (13) | The file itself (16); Lantern's last line by exit |
+| Ch5: the Office owns Tern Works and built the file | Haskett "on leave, indefinite, per Tern Works maint." (3, the memo's foot); the vault sign-in sheet's "02:14 · override · badge G. HASKETT" (3, same minute as Dead Hours' badge swipe); the uncounted line on every receipt; the other operative's traces; the wanted notice (13) | The file itself (16); Lantern's last line by exit |
 
 ## The uncounted (one per receipt; the chapter-5 file reads them as Tally's victims)
 

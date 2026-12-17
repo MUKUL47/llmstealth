@@ -49,6 +49,13 @@ export const WORLD_RULES_EVENTS: EventDecl[] = [
     },
   },
   {
+    name: "clock_held",
+    version: 1,
+    category: "rule",
+    description: "A holdOnAlert clock step came due while the facility was on alert; it waits and fires on the first calm tick.",
+    payload: { clock: str("the level id"), step: str("step id"), tick, label: opt(str("strings key")) },
+  },
+  {
     name: "clock_warn",
     version: 1,
     category: "rule",

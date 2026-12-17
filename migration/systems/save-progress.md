@@ -9,9 +9,9 @@ One local save (browser storage key `ghostledger.save`, version 2) with a `.bak`
 | Field | Holds |
 |---|---|
 | settings | game (difficulty), assist (detection 50-150%, game speed 70-100%, rewinds keep stars), audio (incl. headphones, approach cue off by default), controls (bindings), accessibility, display |
-| progress per level | cleared, 3 star flags, best time, gadgets earned |
+| progress per level | cleared, 3 star flags, best time, gadgets earned, badges earned (won runs only; they only accumulate) |
 | last level | for Continue |
-| checkpoint | level, checkpoint id, tick (the engine hook exists since round 3: missions with par over 6 minutes save on first entry to a safe room; no built level is that long) |
+| checkpoint | level, checkpoint id, tick (missions with par over 6 minutes save on first entry to a safe room; first user c1-l3, par 370 s, the stack aisles; the facility clock's state is part of the snapshot) |
 | tips | first-time action prompts already shown (each shown once per save) |
 | onboarded | the one-time difficulty and "show all guards" card was answered |
 | introSeen | the cold open played (UX round 3; first launch goes straight into the prologue dossier, the menu appears after the prologue); added without a version bump |

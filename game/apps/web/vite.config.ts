@@ -14,6 +14,7 @@ export default defineConfig({
       { find: "@llmstealth/headless/demo", replacement: src("headless", "demo.ts") },
       { find: "@llmstealth/headless/play", replacement: src("headless", "play.ts") },
       { find: "@llmstealth/headless/level", replacement: src("headless", "level.ts") },
+      { find: "@llmstealth/headless/checkpoint", replacement: src("headless", "checkpoint.ts") },
       ...PKGS.map((name) => ({ find: new RegExp(`^@llmstealth/${name}$`), replacement: src(name, "index.ts") })),
     ],
   },

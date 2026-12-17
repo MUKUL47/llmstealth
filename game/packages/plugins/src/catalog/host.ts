@@ -7,4 +7,4 @@ export const HOST_EVENTS: EventDecl[] = [
 ];
 
 const CLOCK = ["host: level clock (headless wireLevel)"];
-export const HOST_PRODUCERS: Record<string, string[]> = { counter_hit: ["host: headless simulate"], clock_step: CLOCK, clock_warn: CLOCK };
+export const HOST_PRODUCERS: Record<string, string[]> = { counter_hit: ["host: headless simulate"], clock_step: CLOCK, clock_warn: CLOCK, clock_held: CLOCK };

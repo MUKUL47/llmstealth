@@ -1,7 +1,7 @@
 import { applyDiff, tileToUnits, type EntityId, type EventBus, type Scheduler, type World } from "@llmstealth/core";
 import { Interactable, Light, Lockable, Routine, Transform } from "@llmstealth/gameplay-base";
 import { Circuit, Fuse, wireClock, type ClockFx, type ClockRun, type ClockRunStep } from "@llmstealth/world-rules";
-import { Brain, expectState, npcOrderPort, setClockRollCalls, startRollCall, swapRoute } from "@llmstealth/npc";
+import { Brain, alarmTier, expectState, npcOrderPort, setClockRollCalls, startRollCall, swapRoute } from "@llmstealth/npc";
 import { validateClock, type AssetRegistry, type ClockConsequence, type ClockDef } from "@llmstealth/schema";
 import { UseHold } from "@llmstealth/actions";
 
@@ -86,6 +86,8 @@ export interface LevelDef {
   holds?: Array<{ entity: string; ticks: number }>;
   // The facility clock (E1), from the sidecar's `clock` block.
   clock?: ClockDef;
+  // Sidecar `checkpoints`: forced on regardless of par, and the clock steps that save when hidden and unseen.
+  checkpoints?: { enabled: boolean; steps: string[] };
 }
 
 export type LevelResult = { ok: true; level: LevelDef } | { ok: false; errors: string[] };
@@ -163,9 +165,10 @@ export function mergeLevel(src: LevelSources): LevelResult {
   };
 }
 
-function wiringOf(design: Obj): Pick<LevelDef, "circuits" | "fuseBoxes" | "onObjective" | "props" | "holds" | "clock" | "darkRetreat"> {
+function wiringOf(design: Obj): Pick<LevelDef, "circuits" | "fuseBoxes" | "onObjective" | "props" | "holds" | "clock" | "darkRetreat" | "checkpoints"> {
   const clock = design.clock === undefined ? undefined : validateClock(design.clock);
   return {
+    ...checkpointsOf(design.checkpoints),
     ...(clock?.ok ? { clock: clock.clock } : {}),
     holds: (Array.isArray(design.holds) ? design.holds : []).filter(isObj).map((h) => ({ entity: str(h.entity), ticks: Number(h.ticks ?? 30) })),
     circuits: (Array.isArray(design.circuits) ? design.circuits : []).filter(isObj).map((c) => ({ id: str(c.id), members: strs(c.members) })),
@@ -306,6 +309,8 @@ type WireSession = { world: World; byName(name: string): EntityId | undefined; s
 
 interface QueuedPost {
   guard: EntityId;
+  // A clock `check` order instead of a post: the hiding places he opens in turn.
+  check?: EntityId[];
   x: number;
   y: number;
   face: { x: number; y: number };
@@ -331,10 +336,12 @@ function postQueue(sched: Scheduler, levelId: string): QueuedPost[] {
     run: (ctx) => {
       for (let i = queued.length - 1; i >= 0; i--) {
         const q = queued[i]!;
-        // A radio call outranks a door check or a look round, not a chase or a lure he is answering.
+        // A radio call outranks a door check or a look round, not a chase or a lure he is answering. An alarm's search
+        // outranks the routine too (critic round 4 G4-12): the post waits, and lapses if the search outlasts it.
         const st = ctx.world.isAlive(q.guard) ? ctx.world.get(q.guard, Brain)?.state : undefined;
+        const searchOk = st === "search" && alarmTier(ctx.world) === "calm";
         if (ctx.tick >= q.until) queued.splice(i, 1);
-        else if ((st === "patrol" || st === "return" || st === "search" || st === "curious") && npcOrderPort.assign(ctx.world, q.guard, { kind: "post", x: q.x, y: q.y, face: q.face, hurry: q.hurry }, ctx.tick)) {
+        else if ((st === "patrol" || st === "return" || searchOk || st === "curious") && npcOrderPort.assign(ctx.world, q.guard, q.check ? { kind: "check", room: "", targets: q.check } : { kind: "post", x: q.x, y: q.y, face: q.face, hurry: q.hurry }, ctx.tick)) {
           releases.push({ guard: q.guard, at: ctx.tick + q.seconds * TICK_RATE });
           queued.splice(i, 1);
         }
@@ -390,7 +397,7 @@ function wireHooks(session: WireSession, level: LevelDef): string[] {
 // ---- facility clock (E1)
 
 // Payload fields of the trigger events that hold entities; a filter names the entity and is matched by id.
-const ENTITY_FIELDS = new Set(["npc", "missing", "body", "box", "actor", "target", "camera"]);
+const ENTITY_FIELDS = new Set(["npc", "missing", "body", "box", "actor", "target", "camera", "observer"]);
 
 interface PostHost {
   guard: EntityId;
@@ -398,6 +405,11 @@ interface PostHost {
   options: PostSpot[];
   seconds: number;
   hurry: boolean;
+}
+interface CheckHost {
+  guard: EntityId;
+  targets: EntityId[];
+  seconds: number;
 }
 interface SpawnHost {
   asset: string;
@@ -442,6 +454,9 @@ function wireClockLevel(session: WireSession, level: LevelDef): string[] {
       posts = true;
       const at = (sp: { x: number; y: number; face: number }): PostSpot => ({ at: { x: sp.x, y: sp.y }, face: sp.face });
       fx.host = { guard: entity(c.guard!, where), spot: at(c.spot!), options: (c.options ?? []).map(at), seconds: c.seconds ?? 30, hurry: c.hurry === true } satisfies PostHost;
+    } else if (c.do === "check") {
+      posts = true;
+      fx.host = { guard: entity(c.guard!, where), targets: (c.targets ?? []).map((n) => entity(n, where)), seconds: c.seconds ?? 30 } satisfies CheckHost;
     } else if (c.do === "spawn") {
       if (!session.registry?.get(c.asset!)) err(`${where} spawns unknown asset ${c.asset}`);
       if (c.route !== undefined && routes.size > 0 && !routes.has(c.route)) err(`${where} route ${c.route} is not in the map`);
@@ -459,7 +474,9 @@ function wireClockLevel(session: WireSession, level: LevelDef): string[] {
     if (s.warnAt !== undefined && s.at !== undefined) warnLead = tickOf(s.at - def.start) - tickOf(s.warnAt - def.start);
     else if (s.warnSeconds !== undefined) warnLead = s.warnSeconds * TICK_RATE;
     else if (s.label !== undefined) warnLead = def.hud.warnSeconds * TICK_RATE;
+    const ref = s.if?.fired ?? s.if?.notFired;
     return {
+      ...(ref !== undefined ? { cond: { step: def.steps.findIndex((o) => o.id === ref), fired: s.if!.fired !== undefined } } : {}),
       id: s.id,
       label: s.label ?? "",
       at,
@@ -471,6 +488,7 @@ function wireClockLevel(session: WireSession, level: LevelDef): string[] {
       fx,
       warnLead,
       exchange: s.exchange?.id ?? "",
+      ...(s.holdOnAlert ? { holdOnAlert: true } : {}),
     };
   });
   if (errors.length > 0) return errors;
@@ -494,6 +512,11 @@ function wireClockLevel(session: WireSession, level: LevelDef): string[] {
         if (fx.do === "guard_post") {
           const p = fx.host as PostHost;
           queuePost(world, queue!, p.guard, p.spot, p.options, p.seconds, p.hurry, tick, "level.clock");
+          return true;
+        }
+        if (fx.do === "check") {
+          const h = fx.host as CheckHost;
+          queue!.push({ guard: h.guard, check: h.targets, x: 0, y: 0, face: { x: 0, y: 0 }, seconds: h.seconds, until: tick + h.seconds * TICK_RATE, hurry: false });
           return true;
         }
         if (fx.do === "spawn" && registry) return spawnNpc(world, registry, fx.host as SpawnHost);
@@ -557,4 +580,9 @@ function wireProps(session: WireSession, level: LevelDef): string[] {
     },
   });
   return [];
+}
+
+function checkpointsOf(raw: unknown): Pick<LevelDef, "checkpoints"> {
+  if (!isObj(raw)) return {};
+  return { checkpoints: { enabled: raw.enabled === true, steps: strs(raw.steps) } };
 }

@@ -50,8 +50,10 @@ export interface BrainSpec {
   resetLook: Readonly<Record<string, { lookTicks: number; reachUnits: number }>>;
   routine: RoutineJitterSpec;
   // Every spot opens with this beat (critic round 2, G1/G5): the guard freezes facing the target before any chase or
-  // catch. A guard that has not spotted never catches; a bump only makes it spot.
-  reaction: { beatTicks: number };
+  // catch. A guard that has not spotted never catches; a bump only makes it spot. A spot within closeUnits of the
+  // target adds closeStaggerTicks to the beat: the push-off, so a touch-range spot is about 1 s, not 0.45 s (critic
+  // round 4 G4-6, round 3 G3-6). Spots from further off keep the plain beat.
+  reaction: { beatTicks: number; closeUnits: number; closeStaggerTicks: number };
   checkIn: CheckInSpec;
   alarm: AlarmTierSpec;
 }
@@ -203,7 +205,7 @@ export const GUARD_SPEC: BrainSpec = {
   memory: { causes: MEMORY_CAUSES, detourTicks: 160, items: ["coin", "can"], movedUnits: 256 },
   resetLook: { pickup: { lookTicks: 70, reachUnits: 256 } },
   routine: { pauseJitterPermille: 300, startPhaseTicks: 40 },
-  reaction: { beatTicks: 8 },
+  reaction: { beatTicks: 8, closeUnits: 384, closeStaggerTicks: 12 },
   // One roll call every 45-90 s (audio SI-10: a 35 s per-guard timer made the net chatter).
   checkIn: { everyTicks: 1350, jitterTicks: 450, graceTicks: 100, alertPermille: 500 },
   alarm: { awareness: { calm: "calm", alert: "wary", lockdown: "searching" }, postExitOn: ["lockdown"] },

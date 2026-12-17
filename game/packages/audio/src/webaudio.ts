@@ -126,6 +126,7 @@ export class WebAudioBackend implements AudioBackend {
   private tension = 0;
   private musicWanted = true;
   private caught = false;
+  private lock: { from: number; step: number } | undefined;
 
   constructor(
     private readonly data: SoundsData,
@@ -610,14 +611,49 @@ export class WebAudioBackend implements AudioBackend {
 
   private stepLen(): number {
     const def = this.seq!.def;
+    if (this.locked(this.ctx.currentTime)) return 60 / this.data.clockMusic!.bpm / 4;
     return 60 / lerp(def.bpm[0], def.bpm[1], this.tension) / 4;
+  }
+
+  // The score locks to the facility seconds until a headline clock step, then stops dead around it.
+  musicLock(sec: number): void {
+    const C = this.data.clockMusic;
+    if (!C || sec <= 0) return;
+    const now = this.ctx.currentTime;
+    this.lock = { from: now, step: now + sec };
+    if (this.seq) {
+      // Bar one lands now, so the beat falls on the facility seconds counted from the warning.
+      this.seq.next = now + 0.02;
+      this.seq.step = 0;
+      this.seq.restUntil = 0;
+    }
+  }
+
+  private locked(t: number): boolean {
+    return !!this.lock && t >= this.lock.from && t < this.lock.step - (this.data.clockMusic?.preSilenceSec ?? 0);
+  }
+
+  private deadStop(t: number): boolean {
+    const C = this.data.clockMusic;
+    return !!this.lock && !!C && t >= this.lock.step - C.preSilenceSec && t < this.lock.step + C.afterSec;
+  }
+
+  private layerTension(t: number): number {
+    return this.locked(t) ? Math.max(this.tension, this.data.clockMusic!.minTension) : this.tension;
   }
 
   private musicTick(): void {
     const m = this.seq!;
     const now = this.ctx.currentTime;
+    if (this.deadStop(now)) {
+      for (const L of m.layers) L.g.gain.setTargetAtTime(0, now, 0.02);
+      m.next = Math.max(m.next, now + 0.05);
+      return;
+    }
+    if (this.lock && now >= this.lock.step) this.lock = undefined;
     const resting = this.calmRest(now);
-    for (const L of m.layers) L.g.gain.setTargetAtTime(resting ? 0 : fadeAt(L.def.fade, this.tension) * (L.def.gain ?? 1), now, resting ? 1.5 : 0.35);
+    const tn = this.layerTension(now);
+    for (const L of m.layers) L.g.gain.setTargetAtTime(resting ? 0 : fadeAt(L.def.fade, tn) * (L.def.gain ?? 1), now, resting ? 1.5 : 0.35);
     // A suspended tab freezes currentTime; never try to catch up a backlog of steps after it resumes.
     if (m.next < now - 0.5) m.next = now + 0.05;
     while (m.next < now + 0.14) {
@@ -631,7 +667,7 @@ export class WebAudioBackend implements AudioBackend {
   private calmRest(time: number): boolean {
     const m = this.seq!;
     const C = m.def.calm;
-    if (!C || this.tension >= C.below) {
+    if (!C || this.tension >= C.below || this.locked(time)) {
       m.restUntil = 0;
       return false;
     }
@@ -643,8 +679,9 @@ export class WebAudioBackend implements AudioBackend {
     const def = m.def;
     const sib = m.step % 16;
     const C = def.calm;
+    const calm = C && this.tension < C.below && !this.locked(time);
     if (sib === 0) {
-      if (C && this.tension < C.below) {
+      if (calm) {
         if (time < m.restUntil) return;
         if (m.phraseLeft <= 0) {
           if (m.restUntil > 0 || m.bar > 0) {
@@ -659,14 +696,15 @@ export class WebAudioBackend implements AudioBackend {
         m.phraseLeft--;
       }
       m.bar++;
-    } else if (C && this.tension < C.below && time < m.restUntil) return;
+    } else if (calm && time < m.restUntil) return;
     const root = m.prog[Math.max(0, m.bar - 1) % m.prog.length]!;
     const degreeMidi = (deg: number, oct: number) => {
       const n = def.scale.length, o = Math.floor(deg / n), i = ((deg % n) + n) % n;
       return def.root + def.scale[i]! + 12 * (o + oct);
     };
+    const tn = this.layerTension(time);
     for (const L of m.layers) {
-      if (fadeAt(L.def.fade, this.tension) < 0.01 && L.g.gain.value < 0.01) continue;
+      if (fadeAt(L.def.fade, tn) < 0.01 && L.g.gain.value < 0.01) continue;
       const voice = { layers: L.def.voice as Layer[] };
       if (L.def.kind === "pad") {
         if (sib !== 0) continue;

@@ -29,6 +29,14 @@ export interface BotOptions {
   // Tile rects a scouting player knows are watched (a post guard's desk), with an extra path cost; each style pays it
   // in proportion to how much it avoids guard cones (reckless not at all).
   avoid?: Array<{ rect: [number, number, number, number]; cost: number }>;
+  // Levers to pull in order before the objective (a breaker to cut, a console to hold), from the sidecar's clever
+  // routes: the lever-aware soak style plays the shortcuts a reading player would try (critic round 4 L4-I18).
+  // `after`: the tick from which the lever is worth pulling (the desk is empty from the shift change); the bot hides
+  // near it until then.
+  levers?: Array<{ target: string; verb: string; after?: number; hide?: string }>;
+  // Hiding places that only hold for part of the clock (a guard checks them at a set time): the bot, like a player who
+  // read the time card, uses one only from `from` and leaves it before `until` (ticks).
+  hideWindows?: Array<{ name: string; from?: number; until?: number }>;
 }
 
 // Event and component ids owned by other packages, matched by string so bots depends on none of them.
@@ -44,6 +52,7 @@ export const EV = {
   lights: "lights_switched",
   hid: "hid",
   unhid: "unhid",
+  interact: "interact",
 } as const;
 const MOVE = "move";
 const INTERACT = "interact";
@@ -70,7 +79,7 @@ interface Seen {
 }
 
 // The name is kept because a picked-up item is destroyed and the lookup forgets it.
-type Goal = { target: EntityId; name: string; verb: string; kind: "objective" | "key" | "lure" | "exit"; tries: number };
+type Goal = { target: EntityId; name: string; verb: string; kind: "objective" | "key" | "lure" | "exit" | "lever"; tries: number; after?: number; hide?: string };
 
 type Mode =
   | { kind: "path" }
@@ -93,6 +102,12 @@ export interface BotCounters {
 
 const ARRIVE = 48;
 const USE_TICKS = 80;
+// A lever may be a hold (the vault console is 80 ticks) on top of the use itself.
+const LEVER_TICKS = 200;
+// Leaves a timed hiding place this many ticks before its window ends.
+const UNHIDE_LEAD = 60;
+// Path cost per tile of distance between a waiting place and what the bot waits for: a closer place is worth some risk.
+const WAIT_DIST_COST = 60;
 const SETTLE_TICKS = 2;
 // Goal tiles may lie a little past the use range; the last steps are made toward the target itself.
 const GOAL_SLACK = 40;
@@ -338,6 +353,10 @@ export class Bot {
   private planGoals(): void {
     const w = this.s.world;
     const goals: Goal[] = [];
+    for (const l of this.o.levers ?? []) {
+      const t = this.s.byName(l.target);
+      if (t !== undefined) goals.push({ target: t, name: l.target, verb: l.verb, kind: "lever", tries: 0, ...(l.after !== undefined ? { after: l.after } : {}), ...(l.hide ? { hide: l.hide } : {}) });
+    }
     if (this.o.objective) {
       const t = this.s.byName(this.o.objective);
       if (t !== undefined) goals.push({ target: t, name: this.o.objective, verb: this.verbFor(t, "pick_up"), kind: "objective", tries: 0 });
@@ -448,6 +467,7 @@ export class Bot {
     }
     const path = direct?.path;
     if (goal.kind === "objective" && this.o.waitForLocks && (!path || this.settling())) return this.waitNear(goal.target, from, keys, cost);
+    if (goal.kind === "lever" && goal.after !== undefined && this.s.world.tick < goal.after) return this.waitNear(goal.target, from, keys, cost, goal.hide);
     if (!path) return this.dropGoal("no_path");
     this.path = path;
     this.idx = 0;
@@ -467,23 +487,36 @@ export class Bot {
     return this.o.waitForLocks === true && this.lockOpenedAt >= 0 && this.s.world.tick < this.lockOpenedAt + this.settleTicks;
   }
 
-  private waitNear(target: EntityId, from: Tile, keys: readonly string[], tileCost: (x: number, y: number) => number): void {
+  // `prefer`: the hiding place the level's notes name for this wait (sidecar lure `hide`), when it can be reached.
+  private waitNear(target: EntityId, from: Tile, keys: readonly string[], tileCost: (x: number, y: number) => number, prefer?: string): void {
     const c = this.centre(target)!;
-    const d2 = (e: EntityId) => {
+    const dist = (e: EntityId) => {
       const k = this.centre(e)!;
-      return (k.x - c.x) * (k.x - c.x) + (k.y - c.y) * (k.y - c.y);
+      return truncDiv(isqrt((k.x - c.x) * (k.x - c.x) + (k.y - c.y) * (k.y - c.y)), UNITS_PER_TILE);
     };
-    for (const cab of this.hidingSpots().sort((a, b) => d2(a) - d2(b) || a - b)) {
+    // The cheapest place to wait counting the way there, not simply the nearest: a hiding place beside the target is no
+    // use behind a manned desk.
+    let best: { cab: EntityId; score: number; path?: Tile[] } | undefined;
+    const spots = this.hidingSpots().sort((a, b) => a - b);
+    const named = prefer === undefined ? undefined : spots.find((e) => this.nameOf(e) === prefer);
+    for (const cab of named !== undefined ? [named] : spots) {
+      const extra = dist(cab) * WAIT_DIST_COST;
       if (this.inReach(cab, centreUnits(from.x), centreUnits(from.y), -USE_MARGIN)) {
-        this.mode = { kind: "use", target: cab, verb: "hide", phase: "face", from: this.s.events.length, waited: 0, purpose: "hide" };
-        return;
+        if (!best || extra < best.score) best = { cab, score: extra };
+        continue;
       }
       const k = this.centre(cab)!;
       const r = findRoute(this.grid, { from, isGoal: (x, y) => this.inReach(cab, centreUnits(x), centreUnits(y), -USE_MARGIN), towards: { x: floorDiv(k.x, UNITS_PER_TILE), y: floorDiv(k.y, UNITS_PER_TILE) }, keys, tileCost });
-      if (!r) continue;
-      this.path = r.path;
+      if (r && (!best || r.cost + extra < best.score)) best = { cab, score: r.cost + extra, path: r.path };
+    }
+    if (best && !best.path) {
+      this.mode = { kind: "use", target: best.cab, verb: "hide", phase: "face", from: this.s.events.length, waited: 0, purpose: "hide" };
+      return;
+    }
+    if (best?.path) {
+      this.path = best.path;
       this.idx = 0;
-      this.mode = { kind: "retreat", to: r.path[r.path.length - 1] ?? from, since: this.s.world.tick, cab, wait: true };
+      this.mode = { kind: "retreat", to: best.path[best.path.length - 1] ?? from, since: this.s.world.tick, cab: best.cab, wait: true };
       return;
     }
     // Nowhere to hide: stand still and plan again later.
@@ -855,14 +888,15 @@ export class Bot {
     }
     const act = w.componentType("action");
     const slot = act && w.has(this.s.player, act) ? (w.get(this.s.player, act) as { current: string }) : undefined;
-    if (slot?.current === INTERACT && m.waited < USE_TICKS) {
+    const cap = m.kind === "use" && this.goals[0]?.target === m.target && this.goals[0]?.kind === "lever" ? LEVER_TICKS : USE_TICKS;
+    if (slot?.current === INTERACT && m.waited < cap) {
       m.waited++;
       this.s.sched.step();
       return;
     }
     // The use finished; the rules apply its event in the next tick and the bus flushes after that.
-    if (m.waited < USE_TICKS + SETTLE_TICKS) {
-      m.waited = Math.max(m.waited, USE_TICKS) + 1;
+    if (m.waited < cap + SETTLE_TICKS) {
+      m.waited = Math.max(m.waited, cap) + 1;
       this.s.sched.step();
       return;
     }
@@ -886,9 +920,16 @@ export class Bot {
     const w = this.s.world;
     const out: EntityId[] = [];
     for (const e of w.query(Container, Transform)) {
-      if (w.get(e, Container)!.hidesPerson && w.has(e, Interactable) && this.burnt[this.tileIndexOf(e)]! <= w.tick) out.push(e);
+      if (w.get(e, Container)!.hidesPerson && w.has(e, Interactable) && this.burnt[this.tileIndexOf(e)]! <= w.tick && this.inWindow(e, w.tick)) out.push(e);
     }
     return out;
+  }
+
+  private inWindow(cab: EntityId, tick: number): boolean {
+    const name = this.nameOf(cab);
+    const win = this.o.hideWindows?.find((h) => h.name === name);
+    if (!win) return true;
+    return tick >= (win.from ?? 0) && (win.until === undefined || tick < win.until - UNHIDE_LEAD);
   }
 
   // Inside a container: no move commands (they would walk the parked body out), only watching until things calm down.
@@ -902,11 +943,32 @@ export class Bot {
     }
     m.calm = this.known(2).length === 0 && this.meterNow === 0 ? m.calm + 1 : 0;
     const held = this.s.world.tick - m.since;
-    if (((m.calm >= HIDE_CALM && held >= HIDE_MIN) || held >= HIDE_MAX) && !this.settling()) {
+    const ready = ((m.calm >= HIDE_CALM && held >= HIDE_MIN) || held >= HIDE_MAX) && !this.settling();
+    // A bot waiting out a clock would only walk out and climb back in (seen doing it beside a guard): it stays put
+    // while the wait is not over and this place still holds.
+    if (ready && this.inWindow(m.cab, this.s.world.tick) && this.stillWaiting()) {
+      m.since = this.s.world.tick - HIDE_MIN + HIDE_CALM;
+      this.s.sched.step();
+      return;
+    }
+    if (ready || !this.inWindow(m.cab, this.s.world.tick)) {
       this.mode = { kind: "use", target: m.cab, verb: "hide", phase: "go", from: this.s.events.length, waited: 0, purpose: "unhide" };
       return this.interacting();
     }
     this.s.sched.step();
+  }
+
+  private stillWaiting(): boolean {
+    const goal = this.goals[0];
+    if (!goal) return false;
+    if (goal.kind === "lever") return goal.after !== undefined && this.s.world.tick < goal.after;
+    if (goal.kind !== "objective" || !this.o.waitForLocks) return false;
+    const c = this.centre(goal.target);
+    if (!c) return false;
+    const me = this.me();
+    const keys = this.grid.keysOf(this.s.player);
+    const r = findRoute(this.grid, { from: { x: me.tx, y: me.ty }, isGoal: (x, y) => this.inReach(goal.target, centreUnits(x), centreUnits(y), GOAL_SLACK), towards: { x: floorDiv(c.x, UNITS_PER_TILE), y: floorDiv(c.y, UNITS_PER_TILE) }, keys, tileCost: () => 0 });
+    return !r;
   }
 
   private useWorked(target: EntityId, evs: readonly GameEvent[]): boolean {
@@ -917,6 +979,7 @@ export class Bot {
       if (e.type === EV.exitReached && p.actor === me) return true;
       if ((e.type === EV.hid || e.type === EV.unhid) && p.actor === me) return true;
       if (e.type === EV.doorOpened && p.door === target) return true;
+      if (e.type === EV.interact && p.actor === me && p.target === target) return true;
       if (e.type === EV.doorLocked && p.door === target) return false;
     }
     return !this.s.world.isAlive(target);

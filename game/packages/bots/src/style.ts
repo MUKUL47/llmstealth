@@ -104,4 +104,8 @@ export const STYLES: Readonly<Record<string, BotStyle>> = {
   },
 };
 
+// Plays as ghost, and before the objective pulls the levers the run is given (BotOptions.levers): the lever-aware
+// soak style. Only soaks of levels with levers run it.
+export const LEVER_STYLE: BotStyle = { ...STYLES.ghost!, id: "lever" };
+
 export const STYLE_IDS = Object.keys(STYLES);

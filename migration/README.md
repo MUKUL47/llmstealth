@@ -2,7 +2,7 @@
 
 This folder is a complete, engine-agnostic record of the game so a 3D team (first or third person, not decided) can plan, budget and rebuild it without reading the 2D code. It describes behaviour, numbers, content and assets, not code. Every section names the source file it came from.
 
-Last synced: 2026-12-17, after critic round 3 and its fixes (DESIGN.md through "Integration round 3"; round3-*.md; bible with 17 missions; LEDGER.md; EVENTS.md with 80 events; sidecars and maps as of the round 3 close).
+Last synced: 2026-12-17, after the Records Vault (c1-l3) build and the cleanup round (DESIGN.md through "Records Vault level"; the facility clock E1; leads, map pins and per-level badges; the zero-budget rule; team/research/asset-packs.md and open-3d-tools.md; the isometric look comparison in hub/looks/dh-iso-*.png; EVENTS.md with 82 events; maps and sidecars as of the c1-l3 close).
 
 ## Conventions
 
@@ -15,6 +15,7 @@ Last synced: 2026-12-17, after critic round 3 and its fixes (DESIGN.md through "
 
 | When this changes | Update |
 |---|---|
+| A level's facility clock block | systems/facility-clock.md, the level file, numbers.md |
 | Any tuned number (detection.json, scoring.json, distractions.json, configs, specs) | numbers.md and the matching systems/ file |
 | A mechanic, rule or NPC behaviour | systems/ file, decisions.md if the owner ruled, 2d-to-3d.md if it changes the translation |
 | A new event on the bus | systems/events-catalog.md |
@@ -46,7 +47,8 @@ Last synced: 2026-12-17, after critic round 3 and its fixes (DESIGN.md through "
 | systems/lures-distractions.md | Throwables, devices, lights, abuse rules |
 | systems/doors-locks-keys.md | Doors, locks, keycards, stuck doors |
 | systems/power-lights.md | Lamps, switches, fuse boxes, breakers, light grid |
-| systems/missions-objectives-stars.md | Objectives, exits, stars, contracts |
+| systems/missions-objectives-stars.md | Objectives, exits, stars, run facts, badges, leads |
+| systems/facility-clock.md | The facility clock (E1): timed and triggered steps, route sets, HUD card |
 | systems/scoring-par.md | Score rows, penalties, par |
 | systems/rewind.md | Rewind to the last calm moment, caught replay, assists, checkpoints |
 | systems/difficulty.md | Easy, Normal, Hard |
@@ -56,6 +58,7 @@ Last synced: 2026-12-17, after critic round 3 and its fixes (DESIGN.md through "
 | levels/prologue-carbon-copy.md | Prologue level |
 | levels/c1-l1-open-plan.md | Chapter 1 level 1 |
 | levels/c1-l2-dead-hours.md | Chapter 1 level 2 |
+| levels/c1-l3-records-vault.md | Chapter 1 level 3: layout, clock timeline, routes, soak, par |
 | levels/extras.md | Test and demo maps |
 | levels/campaign-plan.md | All 17 missions planned |
 | characters.md | Cast, roles, looks, behaviours |
@@ -63,7 +66,7 @@ Last synced: 2026-12-17, after critic round 3 and its fixes (DESIGN.md through "
 | art-direction.md | Look, palette, readability rules, effects with 3D equivalents |
 | audio.md | Sounds, triggers, mix, spatial, music, barks |
 | ux.md | Screens, HUD, prompts, settings, accessibility, bindings |
-| 2d-to-3d.md | Translation map; easier, harder, impossible; first vs third person |
+| 2d-to-3d.md | Translation map; easier, harder, impossible; first vs third person; isometric option and cost tiers; free-only 3D pipeline |
 | asset-inventory.md | 3D asset budget: characters, animations, props, kits, VFX, UI, totals |
 | decisions.md | Decisions that constrain 3D, with why |
 | critic-history.md | Critic rounds, scores, lessons |
@@ -71,15 +74,15 @@ Last synced: 2026-12-17, after critic round 3 and its fixes (DESIGN.md through "
 
 ## Known source disagreements (as of the last sync)
 
-Where sources disagree, migration/ follows the map and code, and says so in the file. Resolved since the previous sync: spot time (0.6 s minimum fill vs the 0.4 s reaction beat are two different things; DETECTION.md and the JSON agree) and body-drop noise (2 m, level 25 in both detection.json and the combat config).
+Where sources disagree, migration/ follows the map and code, and says so in the file.
+
+Resolved since the previous sync: reflex takedown cost (DESIGN.md now agrees with the code: ghost star plus half an alarm step); the prologue soak (sidecar 67.5 / 7.5 / 0); the prologue side door (the sidecar no longer says it can be forced); Dead Hours exits and route texts (the sidecar now leaves through the tape library, and the fuse-box row explains that Marrow answers); Pike's post (the bible says 40 s); Open Plan's late evening (OQ-11 closed in the bible); the soak bands (the bible now separates the 40-seed aim from the 10-seed test band, and c1-l1 is exempt); DETECTION.md (now matches detection.json); leads, map pins and per-level badges (now in code).
 
 Still open:
-1. Reflex takedown cost: DESIGN.md "Integration round 3" says it costs only the ghost star; the code (npc escalation emits `alarm_nudge` on a reflex takedown), EVENTS.md and DESIGN.md "Gameplay round 3" say ghost star plus half an alarm step. migration/ follows the code.
-2. Prologue soak: DESIGN.md "Levels round 3" says 67.5 / 7.5 / 0; the harbour-4b sidecar's `soak` block still holds 52.5 / 10 / 0 with a pre-fix note.
-3. Prologue side door: the map and DESIGN.md say locked and cannot be forced; the harbour-4b sidecar's `notes`, `props` and `teaching` still say forcing it scrapes (5 tiles).
-4. Dead Hours exits: the map night-locks the ops north door (21,2) and the hall's east door (24,8), but the c1-l2 sidecar's `escapeNote` names the east door as the way out, and the `about` text of route-quiet, route-clever, route-loud, escape-service and escape-east still leaves through one of those doors. The fuse-box lure row says `for: guard-pike` while its note says Marrow answers.
-5. Pike's post after the log: the bible (section 4) says 20 s; the sidecar and DESIGN.md say 40 s.
-6. Open Plan's late-evening move: the bible still lists it as open question OQ-11; DESIGN.md "Mission plan round 3" and the c1-l1 sidecar treat it as decided and built.
-7. Soak bands: Open Plan's bible band (90-100 / 70-90 / reckless under 30) vs the sidecar band (ghost and normal 80-100, reckless exempt) and a 100% reckless soak; Dead Hours' bible band 60-75 / 25-40 / under 10 vs the sidecar test band 50-85 / 15-50 / 0-10 (10 seeds, one seed of slack). Dead Hours' ghost win (90 s) is under the bible's ramp target (about 112 s).
-8. content/design/DETECTION.md is stale in two places: its motion row still lists sneak 12, walk 31, run 51 units per tick (detection.json: 30, 36 with x1.15, 44), and its "Full is latched" rule says a guard loses track after 5 s (detection.json: 1 s).
-9. Decided in round 3 but not found in code at this sync: opportunity notes pinning their device, per-level badges, and the leads list on the Tab card.
+1. DESIGN.md "Cleanup" says c1-l2 route-loud still enters through the night-locked east door; the c1-l2 sidecar now routes it through the tape library. migration/ follows the sidecar.
+2. The prologue's shipped map (harbour-4b) has no opportunity note with a lead; note-kettle's lead belongs to harbour-4, and story was asked for a lead on note-side-door.
+3. c1-l3 soak: reckless 10% is over the bible aim (under 8%); the sidecar's ghost test band is 50-90 against the spec's 50-85.
+4. c1-l3 build spec vs the built level: the spec's loud route knocks out Sable in his cage, the proven route takes Teague from the nook; the spec has Sable sign 15 s and leave 04:00:45, the sidecar posts him 10 s at the door then 13 s inside; the spec expected par 380-430 capped at 400, the soak gave 370. migration/ follows the sidecar.
+5. c1-l3 not built though the spec relies on them: Lowell's slow torch walk to the breaker (about 30 s), Teague's coin habit, Sable's suspicion after an early open, and the breaker's own look (a note stand-in).
+6. c1-l3 story: the run facts openedEarly and missedVan exist, but the level file has no "early" or "gate" debrief yet.
+7. The isometric cost tiers and the fixed-camera recommendation come from the research files and the hub comparison, not an owner ruling; the owner's 2026-12-15 verdict (isometric more confusing) predates the cut-away mocks.

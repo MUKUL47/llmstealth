@@ -167,10 +167,10 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): ShellHandle {
   };
   document.addEventListener("fullscreenchange", onFsChange);
 
-  const toast = (text: string, kind: "ok" | "warn" | "info" = "info", title?: string) => {
+  const toast = (text: string, kind: "ok" | "warn" | "info" = "info", title?: string, run = false) => {
     float.querySelector(".toast")?.remove();
     const body = title ? h("span", { class: "toast-body" }, h("small", {}, title), h("span", {}, text)) : h("span", {}, text);
-    const t = h("div", { class: `toast ${kind}`, role: kind === "warn" ? "alert" : "status" }, icon(kind === "warn" ? "alert" : kind === "ok" ? "check" : title ? "card" : "info"), body);
+    const t = h("div", { class: `toast ${kind}${run ? " run" : ""}`, role: kind === "warn" ? "alert" : "status" }, icon(kind === "warn" ? "alert" : kind === "ok" ? "check" : title ? "card" : "info"), body);
     float.append(t);
     setTimeout(() => t.remove(), 5000);
   };
@@ -327,6 +327,7 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): ShellHandle {
     if (screen === "caught") {
       const c = payload as { levelId: string; canRewind: boolean };
       if (c.canRewind) emit("rewind", { levelId: c.levelId });
+      else if ((c as { checkpointLabel?: string }).checkpointLabel) emit("checkpoint", { levelId: c.levelId });
       return;
     }
     // The debrief has no "back"; Esc lands on the way out instead of doing nothing (U3-17).
@@ -370,7 +371,7 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): ShellHandle {
   // Cards and Lantern's toasts belong to the run; a menu after it must not show them (U3-3).
   function clearRunCards() {
     cardQueue = [];
-    float.querySelectorAll(".side-card, .toast.radio").forEach((el) => el.remove());
+    float.querySelectorAll(".side-card, .toast.radio, .toast.run").forEach((el) => el.remove());
   }
 
   function showCard(doc: DocumentView, ms: number) {
@@ -459,6 +460,8 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): ShellHandle {
       openOverlay("briefing", b);
     },
     readDocument: (doc) => {
+      // Read papers stay in Intel for the rest of the run (U4-5).
+      if (!intel.some((d) => d.id === doc.id)) intel = [...intel, doc];
       // A second pickup while one is open replaces it; the first caller still gets its promise settled.
       settleDoc();
       return new Promise<void>((resolve) => {
@@ -485,7 +488,8 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): ShellHandle {
       pauseLevel = c.levelId;
       openOverlay("caught", c);
     },
-    toast: (text, kind, title) => toast(text, kind, title),
+    // The host's toasts belong to the run: hidden under any overlay and dropped with the run's cards (U3-3).
+    toast: (text, kind, title) => toast(text, kind, title, true),
     sideCard: (doc, ms = 4000) => {
       if (!intel.some((d) => d.id === doc.id)) intel = [...intel, doc];
       if (!root.hidden) cardQueue = [...cardQueue.filter((c) => c.doc.id !== doc.id), { doc, ms }];
@@ -541,6 +545,8 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): ShellHandle {
     setCheckpoint: (cp: Checkpoint | null) => {
       save = { ...save, checkpoint: cp, lastLevel: cp?.levelId ?? save.lastLevel };
       persist();
+      // The title's Continue names the checkpoint.
+      if (screen === "title") render();
     },
     setCatalog: (c) => {
       catalog = c;

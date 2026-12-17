@@ -191,6 +191,20 @@ describe("alarm and lockdown", () => {
     expect(alarmOf(h.world).level).toBe("calm");
   });
 
+  it("critic round 4 G4-3: the alert does not time out while a guard reported missing is still down", () => {
+    const FakeBrain: ComponentType<{ reported: boolean }> = { id: "brain", defaults: () => ({ reported: false }), schema: { reported: { kind: "bool" } } };
+    const h = facility({ alertTicks: 30 }, [FakeBrain as ComponentType<unknown>]);
+    const guard = h.id("guard-post");
+    h.world.add(guard, FakeBrain, { reported: true });
+    h.world.get(guard, Health)!.state = "knockedOut";
+    h.send("guard_missing", { npc: 0, missing: guard, x: 0, y: 0, tick: 0 });
+    for (let i = 0; i < 100; i++) h.sched.step();
+    expect(alarmOf(h.world).level).toBe("alert");
+    h.world.get(guard, Health)!.state = "alive";
+    h.sched.step();
+    expect(alarmOf(h.world).level).toBe("calm");
+  });
+
   it("lockdown locks tagged doors, closes open ones, and ends after its timer", () => {
     const h = facility({ alertTicks: 50, lockdownTicks: 10 });
     const w = h.world;
@@ -244,7 +258,7 @@ describe("bodies", () => {
     expect(h.world.componentType("body")).toBe(StubBody);
   });
 
-  it("a downed guard is visible until hidden or carried", () => {
+  it("a downed guard is visible until stowed; carried counts as in sight (critic round 4 G4-4)", () => {
     const h = facility({}, [StubBody]);
     const w = h.world;
     const g = h.id("guard-post");
@@ -254,7 +268,7 @@ describe("bodies", () => {
     const body = w.add(g, StubBody);
     expect(isBodyVisible(w, g)).toBe(true);
     body.carrier = h.player;
-    expect(isBodyVisible(w, g)).toBe(false);
+    expect(isBodyVisible(w, g)).toBe(true);
     body.carrier = 0;
     body.hidden = true;
     expect(isBodyVisible(w, g)).toBe(false);

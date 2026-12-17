@@ -29,6 +29,8 @@ export function titleScreen(ctx: Ctx): HTMLElement {
   const earned = states.filter((s) => counted.has(s.level.id)).reduce((a, s) => a + s.stars, 0);
   const total = storyLevels(catalog).filter((l) => l.playable).length * 3;
   const canContinue = contLevel !== null && states.some((s) => s.level.id === contLevel.id && s.lock === "open");
+  // Every built contract cleared: Continue would only replay the last one, so it opens Level select instead (U4-21).
+  const allDone = canContinue && !cp && !!save.progress[contLevel!.id]?.cleared;
   // With Continue already leading to the next contract, a second button to the same place is noise.
   const showPlay = !canContinue || next?.id !== contLevel?.id;
 
@@ -37,13 +39,13 @@ export function titleScreen(ctx: Ctx): HTMLElement {
     { class: "menu", "aria-label": "Main menu" },
     button({
       label: "Continue",
-      sub: canContinue ? `${cp ? "From checkpoint · " : ""}${contLevel!.title}` : "No run yet",
+      sub: allDone ? "All contracts closed · more soon" : canContinue ? `${cp ? "From checkpoint · " : ""}${contLevel!.title}` : "No run yet",
       ico: "play",
       primary: canContinue,
       disabled: !canContinue,
       autofocus: canContinue,
       key: "continue",
-      onClick: () => ctx.emit("continue", { levelId: contLevel!.id, checkpoint: cp?.levelId === contLevel!.id ? cp : null }),
+      onClick: () => (allDone ? ctx.go("levels") : ctx.emit("continue", { levelId: contLevel!.id, checkpoint: cp?.levelId === contLevel!.id ? cp : null })),
     }),
     !showPlay ? null : button({
       label: canContinue ? "Play" : "New contract",

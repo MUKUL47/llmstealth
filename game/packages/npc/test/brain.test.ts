@@ -159,8 +159,8 @@ describe("catch reach and timing", () => {
 
   it("contact with a guard that has not spotted starts a chase, and the touch catches only after the reaction beat", () => {
     const { sim, g } = frozen(REACH - GUARD_SPEC.touchMarginUnits + GUARD_SPEC.bumpMarginUnits);
-    runUntil(sim, 20, () => caughtTick(sim) !== undefined);
-    expect(caughtTick(sim)! - chaseTick(sim, g)).toBe(GUARD_SPEC.reaction.beatTicks);
+    runUntil(sim, 40, () => caughtTick(sim) !== undefined);
+    expect(caughtTick(sim)! - chaseTick(sim, g)).toBe(GUARD_SPEC.reaction.beatTicks + GUARD_SPEC.reaction.closeStaggerTicks);
   });
 
   it("in sight but out of reach is never a catch", () => {
@@ -173,7 +173,7 @@ describe("catch reach and timing", () => {
   it("touch catches at contact distance plus the margin", () => {
     const { sim, g, p } = frozen(REACH);
     spotAndLose(sim, g, p);
-    runUntil(sim, GUARD_SPEC.reaction.beatTicks + 3, () => caughtTick(sim) !== undefined);
+    runUntil(sim, GUARD_SPEC.reaction.beatTicks + GUARD_SPEC.reaction.closeStaggerTicks + 3, () => caughtTick(sim) !== undefined);
   });
 
   it("brushing past within the catch margin but out of contact is no bump", () => {

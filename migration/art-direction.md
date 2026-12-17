@@ -1,6 +1,6 @@
 # Art direction
 
-Source: `packs/art/STYLE.md`, `packs/art/tokens.json` (colours, light, cone, fx, motion, palettes), `packs/art/manifest.json` (39 icons), `packs/art/states.json`, `packs/art/feel/index.html` (approved feel target), `team/art/VISUAL-REFERENCES.md`. Owner looks: DESIGN.md 2026-12-16 (flat plan default, materials, variants, interactables stand out) and 2026-12-17 (art rounds 1, 2 and 3, shadows); `packs/art/STYLE.md` "Critic round 3"; `packs/art/feel/hero.json`. 3D look tests: `prototype/game3d/`, `prototype/game3d-fpv/`, `prototype/style-3d/`, `packs/art3d/` (look tests only; owner: no move to 3D yet).
+Source: `packs/art/STYLE.md`, `packs/art/tokens.json` (colours, light, cone, fx, motion, palettes), `packs/art/manifest.json` (53 icons), `packs/art/states.json`, `packs/art/feel/index.html` (approved feel target), `team/art/VISUAL-REFERENCES.md`. Owner looks: DESIGN.md 2026-12-16 (flat plan default, materials, variants, interactables stand out) and 2026-12-17 (art rounds 1, 2 and 3, shadows); `packs/art/STYLE.md` "Critic round 3"; `packs/art/feel/hero.json`. 3D look tests: `prototype/game3d/`, `prototype/game3d-fpv/`, `prototype/style-3d/`, `packs/art3d/` (look tests only; owner: no move to 3D yet).
 
 ## Look in one paragraph
 
@@ -97,9 +97,27 @@ Materials (dark, saturation at most 0.4): wood #4d3b2c (oak, walnut, ash), fabri
 | Glow | two wide translucent strokes of the same path, not a blur (blur made 1440p GPU-bound; now 51-60 fps) | bloom on emissives |
 | Exit | glow from under the stairs, two climbing chevrons | emissive exit sign and a light pool on the stairs |
 
+## Records Vault props and clock visuals (c1-l3)
+
+New props, each an icon plus a content asset of the same id: `door.vault` (2-wide edge door with a dial; states locked, open, frame), `shutter.roll` (edge door stretched to its width; down a slatted curtain, up a drum housing), `gate.chain` (edge door; locked = chain and padlock), `vehicle.van` (4 x 3, cab forward, a hide container) with `van.doors` (the exit at its rear: a hide spot beats an exit, so one entity can't be both), `console.override`, `desk.security`, `shelf.tall` (records stack, 4 looks), `locker.row` (4 looks), `locker.hide`, `locker.taped` (Haskett's 14: tape X and a "14" plate, readable), `vending.machine` (glass strip with its own buzzing light, 4 looks), `dock.plate` (flat, hazard edge), `partition.mesh` (drawn see-through with a cross-hatch; solid). New zone kinds stacks, yard and vehicle with tints and concrete floors. A door with its own locked look keeps it (the vault keeps its dial); the padlock still draws. The stacks breaker is still a note stand-in.
+
+Clock-driven visuals (the renderer acts on `clock_step` by step id):
+
+| Visual | 2D | 3D equivalent |
+|---|---|---|
+| Time-lock dial | during the step's warning lead the dial's 12 ticks fill in exit green and the pointer creeps, then races; all lit once unlocked | a real dial prop with a moving pointer and lit ticks; a key in-world tell of the clock |
+| Vault door | slab swings about its hinge over 1.6 s at 04:00 | animated heavy door |
+| Roll shutter | curtain rolls into its drum over 0.9 s, a line of dust on landing; blinks its floor line during a countdown | animated shutter, dust particles |
+| Chain gate | cross-fades open | chain drops, gate swings |
+| Lights on a clock step | tubes strike on (ends glow, stutter, catch); a light pulse flares each lamp twice with a ring; drawn as emissive, never counted as gameplay light | real tube strike-on flicker driven by the sim's light ramp |
+| Van | idles with engine shake and exhaust puffs; drives off along its facing over 4 s when disabled or removed | vehicle idle and drive-off animation, exhaust particles, headlights |
+| Clock time card | ink time stamp, then the next steps in small caps with bold times between paper-edge rules; accent underline and pulsing time inside a warning (no pulse with reduced motion) | same HUD card; a watch or wall clock in world |
+
+Reduced motion: no swing and no dust. 60 fps at 1080p with the new art.
+
 ## Hero scenes (art round 3)
 
-One staged hero scene per chapter before any store work, in `packs/art/feel/hero.json` (opened with `?level=<id>&hero=<chapter>`; the run is staged by steps, then photo mode opens on a set camera). Chapter 1: Dead Hours, lights cut in the server hall, Marrow's torch on his way to the switch, the player crouched at the rack row. These are the natural first 3D key-art targets.
+One staged hero scene per chapter before any store work, in `packs/art/feel/hero.json` (opened with `?level=<id>&hero=<chapter>`; the run is staged by steps, then photo mode opens on a set camera). Chapter 1: Dead Hours, lights cut in the server hall, Marrow's torch on his way to the switch, the player crouched at the rack row. Also staged: c1-l3, the vault opening at 04:00 with Sable at the dial. These are the natural first 3D key-art targets.
 
 ## 3D look tests already made
 

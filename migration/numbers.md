@@ -120,7 +120,8 @@ Listener factor: guard and captain 1.0, civilian 0.8, drone 0.5, camera 0. Inves
 | Memory detour | 8 s; moved item threshold 1 m |
 | Coin pocket | look 3.5 s, within 1 m |
 | Route jitter / start offset | +-30% / 0-2 s |
-| Radio roll call every / jitter / stagger between guards / grace / under alert | 67.5 s +- 22.5 s (45-90 s) / guards called 2.5 s apart / 5 s / interval x0.5 |
+| Radio roll call every / jitter / stagger between guards / grace / under alert | 67.5 s +- 22.5 s (45-90 s) / guards called 2.5 s apart / 5 s / interval x0.5; off in levels whose facility clock has a roll_call step (c1-l3: every 60 s real) |
+| Dark retreat (c1-l3 Lowell) | leaves a route whose lamp is off for his lit fallback route; returns when the lamp is on |
 | Notice merge per observer / notices per half alarm step | 5 s / 2 |
 | Door slam on a chaser: reach / hold | 2.5 m from the door / 1 s |
 | Post leash (route data) | Kestle 3 m; only a device, light or fix errand moves him past it |
@@ -150,13 +151,13 @@ Listener factor: guard and captain 1.0, civilian 0.8, drone 0.5, camera 0. Inves
 
 ## Scoring (`content/design/scoring.json`)
 
-base 1000; ghost 1000 (also needs no reflex takedown); non-lethal 800; time up to 800 (zero at 2x par, only on runs with no spot); no alarm 600; optional 200 each; body found -100 (max 3); spot -50 (max 4); alarm -150 (max 3); civilian harmed -300 (max 3); civilian killed -300 more (max 3). Difficulty x0.8 / x1.0 / x1.25. Par = median ghost bot win x 1.2 (prologue 130 s, c1-l1 35 s, c1-l2 110 s; soak 2026-12-17). Par is hidden until the level is cleared once.
+base 1000; ghost 1000 (also needs no reflex takedown); non-lethal 800; time up to 800 (zero at 2x par, only on runs with no spot); no alarm 600; optional 200 each; body found -100 (max 3); spot -50 (max 4); alarm -150 (max 3); civilian harmed -300 (max 3); civilian killed -300 more (max 3). Difficulty x0.8 / x1.0 / x1.25. Par = median ghost bot win x 1.2 (prologue 130 s, c1-l1 35 s, c1-l2 110 s, c1-l3 370 s from a 306 s median; soak 2026-12-17). Par is hidden until the level is cleared once.
 
 Assists (save settings): detection speed 50 / 75 / 100 / 125 / 150%, game speed 70 / 80 / 90 / 100%, rewinds keep stars; any of them stamps the receipt "assisted".
 
 ## Rewind and checkpoints (`headless/src/rewind.ts`, `checkpoint.ts`)
 
-Rewind lands 2 s before the first sign of the incident that led to the catch (signs chained back while under 10 s apart); 10 s when the log can't explain the catch. Charges: easy unlimited, normal 3, hard 0. Trailing replay 15 s behind live. Checkpoints: missions with par over 360 s save on first entry to each safe room; none on hard.
+Rewind lands 2 s before the first sign of the incident that led to the catch (signs chained back while under 10 s apart); 10 s when the log can't explain the catch. Charges: easy unlimited, normal 3, hard 0. Trailing replay 15 s behind live. Checkpoints: missions with par over 360 s save on first entry to each safe room; none on hard. c1-l3 (par 370 s) is the first level that has one (the stack aisles).
 
 ## Light and art scale (`packs/art/tokens.json`)
 
@@ -174,8 +175,31 @@ Rewind lands 2 s before the first sign of the incident that led to the catch (si
 | Last-seen ghost fade | 20 s |
 | Figures (art round 3) | about 0.5 m across drawn (collision unchanged: player 0.7 m, NPC 0.6 m); crouch 0.59 of the standing area |
 | Hard mode | no noise rings, no last-seen ghosts or LAST SEEN marks |
-| Objective hold (Dead Hours access log) | 1.5 s |
+| Objective hold (Dead Hours access log; Records Vault ledger) | 1.5 s |
+| Override console hold (c1-l3, E5) | 4 s |
 | Peek reveal | 3 m around the door, 2 s |
+
+## Facility clock (`game/tools/maps/c1-l3.design.json` clock, `world-rules/src/clock.ts`)
+
+| Value | Number |
+|---|---|
+| Default rate | 1200 ticks per facility minute (real time) |
+| c1-l3 rate | 400 ticks per facility minute (3x: 1 facility minute = 20 s) |
+| c1-l3 window | 03:50 start, 04:10 van (6:40 real) |
+| c1-l3 roll call | 03:51:30, then every 3 facility minutes (60 s real) until 04:09:30 |
+| c1-l3 steps | shift 03:55; Sable at the vault 03:59:30 (10 s); lock 04:00 (tick 4000); Sable signs 04:00:06 (13 s); Lowell to the desk 04:00:15; cab 04:05; van warn 04:09:30, van 04:10 (tick 8000) |
+| c1-l3 dock shutter | 30 facility seconds (10 s real) after the first guard_missing |
+| HUD | shows the next 2 labelled steps; default warning lead 10 s real |
+| Clock visuals (`tokens.fx.clock`) | vault swing 1.6 s, shutter roll 0.9 s, van leave 4 s |
+
+## Soak (40 runs, Normal, 2026-12-17)
+
+| Level | Ghost / normal / reckless | Test band (10 seeds) |
+|---|---|---|
+| prologue (harbour-4b) | 67.5 / 7.5 / 0 | |
+| c1-l1 | 100 / 100 / 100 | ghost and normal 80-100, reckless exempt |
+| c1-l2 | 72.5 / 37.5 / 2.5 | 50-85 / 15-50 / 0-10 |
+| c1-l3 | 60 / 30 / 10 (aim 60-75 / 25-40 / under 8) | 50-90 / 15-50 / 0-10 |
 
 ## Audio (`content/audio/sounds.json`)
 

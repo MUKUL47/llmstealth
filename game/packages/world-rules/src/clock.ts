@@ -23,6 +23,14 @@ export interface ClockStepEvent {
   exchange?: string;
   cue?: string;
 }
+export const CLOCK_HELD_EVENT = "clock_held";
+// A holdOnAlert step came due on alert: it waits for calm (emitted once, on its due tick).
+export interface ClockHeldEvent {
+  clock: string;
+  step: string;
+  tick: number;
+  label?: string;
+}
 export interface ClockWarnEvent {
   clock: string;
   step: string;
@@ -62,6 +70,10 @@ export interface ClockRunStep {
   // Ticks of warning before each firing; -1 for none.
   warnLead: number;
   exchange: string;
+  // Fires only while step `step` has (fired) or has not (!fired) fired; a conditional once step fires a single time.
+  cond?: { step: number; fired: boolean };
+  // Due while the facility is on alert: waits, and fires on the first calm tick.
+  holdOnAlert?: boolean;
 }
 
 // The NPC side lives in packages world-rules may not import; the host passes these in.
@@ -121,7 +133,7 @@ export function clockStateOf(world: World): FacilityClock | undefined {
   return e === undefined ? undefined : world.get(e, t!);
 }
 
-const TRIGGER_EVENTS = ["guard_missing", "alarm_raised", "objective_done", "body_found", "power_cut", "interact"];
+const TRIGGER_EVENTS = ["guard_missing", "alarm_raised", "objective_done", "body_found", "power_cut", "interact", "witness", "alarm_level"];
 
 // Registers the state component if needed, creates its entity, listens for trigger events and adds the clock system.
 // Call once after spawn, before the first step.
@@ -156,6 +168,11 @@ function matches(world: World, s: ClockRunStep, ev: GameEvent): boolean {
   return true;
 }
 
+// Whether a conditional step may fire now.
+export function clockCondMet(st: FacilityClock, s: ClockRunStep): boolean {
+  return !s.cond || st.fired[s.cond.step]! > 0 === s.cond.fired;
+}
+
 export function stepClock(c: RulesCtx, run: ClockRun, st: FacilityClock, events: readonly GameEvent[], tick: number): void {
   const steps = run.steps;
   for (const ev of events)
@@ -167,21 +184,31 @@ export function stepClock(c: RulesCtx, run: ClockRun, st: FacilityClock, events:
   steps.forEach((s, i) => {
     const next = st.next[i]!;
     if (next < 0) return;
+    const met = clockCondMet(st, s);
+    if (tick >= next && met && heldNow(c.world, s)) {
+      if (tick === next) held(c, run, s, tick);
+      return;
+    }
     if (tick >= next) {
-      fire(c, run, st, i, tick);
-      st.next[i] = s.every > 0 && next + s.every <= s.until ? next + s.every : -1;
-    } else if (s.warnLead > 0 && tick === Math.max(0, next - s.warnLead)) warn(c, run, s, next, tick);
+      if (met) fire(c, run, st, i, tick);
+      st.next[i] = s.every > 0 && next + s.every <= s.until && !(met && s.cond && s.once) ? next + s.every : -1;
+    } else if (met && s.warnLead > 0 && tick === Math.max(0, next - s.warnLead)) warn(c, run, s, next, tick);
   });
   for (let k = 0; k < st.pending.length; ) {
     const i = st.pending[k]!;
     const due = st.pending[k + 1]!;
     const s = steps[i]!;
-    if (tick >= due) {
-      st.pending.splice(k, 2);
-      fire(c, run, st, i, tick);
+    if (tick >= due && clockCondMet(st, s) && heldNow(c.world, s)) {
+      if (tick === due) held(c, run, s, tick);
+      k += 2;
       continue;
     }
-    if (s.warnLead > 0 && tick === Math.max(0, due - s.warnLead)) warn(c, run, s, due, tick);
+    if (tick >= due) {
+      st.pending.splice(k, 2);
+      if (clockCondMet(st, s)) fire(c, run, st, i, tick);
+      continue;
+    }
+    if (clockCondMet(st, s) && s.warnLead > 0 && tick === Math.max(0, due - s.warnLead)) warn(c, run, s, due, tick);
     k += 2;
   }
   runRamps(c, run, st, tick);
@@ -189,6 +216,14 @@ export function stepClock(c: RulesCtx, run: ClockRun, st: FacilityClock, events:
     const d = st.shut[k]!;
     if (!c.world.isAlive(d) || c.world.get(d, Solid)!.active || closeDoor(c, 0, d)) st.shut.splice(k, 1);
   }
+}
+
+export function heldNow(w: World, s: ClockRunStep): boolean {
+  return !!s.holdOnAlert && registered(w, Alarm as ComponentType<unknown>) && alarmOf(w).level !== "calm";
+}
+
+function held(c: RulesCtx, run: ClockRun, s: ClockRunStep, tick: number): void {
+  c.bus.emit(CLOCK_HELD_EVENT, { clock: run.id, step: s.id, tick, ...(s.label ? { label: s.label } : {}) } satisfies ClockHeldEvent);
 }
 
 function hasPending(st: FacilityClock, i: number): boolean {
@@ -321,6 +356,7 @@ function apply(c: RulesCtx, run: ClockRun, st: FacilityClock, i: number, j: numb
     case "guard_post":
     case "spawn":
     case "roll_call":
+    case "check":
       run.ports.npc?.(w, fx, tick);
       return;
     // light_pulse and cue are for the renderer and audio, which read clock_step.
@@ -376,21 +412,27 @@ export interface ClockUpcoming {
   inTicks: number;
   // Inside the step's warning lead.
   warn: boolean;
+  // Overdue and waiting for calm (holdOnAlert); tick is now and inTicks 0 while it waits.
+  held?: boolean;
 }
 
 // The next labelled firings, soonest first (step order breaks ties); hidden steps never show. Triggered steps show
 // once their trigger came and they wait out the delay.
-export function clockUpcoming(run: ClockRun, st: FacilityClock, tick: number, count: number): ClockUpcoming[] {
+export function clockUpcoming(run: ClockRun, st: FacilityClock, tick: number, count: number, world?: World): ClockUpcoming[] {
   const out: Array<ClockUpcoming & { i: number }> = [];
   const add = (i: number, at: number) => {
     const s = run.steps[i]!;
-    if (s.label === "" || at < tick) return;
+    if (s.label === "") return;
+    if (at < tick || (at === tick && world && heldNow(world, s))) {
+      if (world && heldNow(world, s)) out.push({ i, step: s.id, label: s.label, tick, inTicks: 0, warn: true, held: true });
+      return;
+    }
     out.push({ i, step: s.id, label: s.label, tick: at, inTicks: at - tick, warn: s.warnLead > 0 && at - tick <= s.warnLead });
   };
-  run.steps.forEach((_, i) => {
-    if (st.next[i]! >= 0) add(i, st.next[i]!);
+  run.steps.forEach((s, i) => {
+    if (st.next[i]! >= 0 && clockCondMet(st, s)) add(i, st.next[i]!);
   });
-  for (let k = 0; k < st.pending.length; k += 2) add(st.pending[k]!, st.pending[k + 1]!);
+  for (let k = 0; k < st.pending.length; k += 2) if (clockCondMet(st, run.steps[st.pending[k]!]!)) add(st.pending[k]!, st.pending[k + 1]!);
   out.sort((a, b) => a.tick - b.tick || a.i - b.i);
   return out.slice(0, Math.max(0, count)).map(({ i: _i, ...u }) => u);
 }

@@ -192,121 +192,243 @@
       "id": "cap-rudd",
       "name": "Captain Rudd",
       "role": "captain",
-      "file": "characters/cap-rudd.json"
+      "file": "characters/cap-rudd.json",
+      "pools": [
+        "ch2-hr-floor"
+      ],
+      "levels": [
+        "c2-l2"
+      ]
     },
     {
       "id": "civ-bell",
       "name": "Bell",
       "role": "civilian",
-      "file": "characters/civ-bell.json"
+      "file": "characters/civ-bell.json",
+      "pools": [
+        "ch2-hr-floor"
+      ],
+      "levels": [
+        "c2-l2"
+      ]
     },
     {
       "id": "civ-mags",
       "name": "Mags",
       "role": "civilian",
-      "file": "characters/civ-mags.json"
+      "file": "characters/civ-mags.json",
+      "pools": [],
+      "levels": [
+        "c1-l1"
+      ]
     },
     {
       "id": "civ-noor",
       "name": "Noor",
       "role": "civilian",
-      "file": "characters/civ-noor.json"
+      "file": "characters/civ-noor.json",
+      "pools": [],
+      "levels": [
+        "harbour-4"
+      ]
     },
     {
       "id": "civ-osgood",
       "name": "Osgood",
       "role": "civilian",
-      "file": "characters/civ-osgood.json"
+      "file": "characters/civ-osgood.json",
+      "pools": [],
+      "levels": [
+        "c1-l3"
+      ]
     },
     {
       "id": "civ-quill",
       "name": "Dena Quill",
       "role": "civilian",
-      "file": "characters/civ-quill.json"
+      "file": "characters/civ-quill.json",
+      "pools": [
+        "ch2-hr-floor"
+      ],
+      "levels": [
+        "c2-l2"
+      ]
     },
     {
       "id": "drone-skiff",
       "name": "Skiff",
       "role": "drone",
-      "file": "characters/drone-skiff.json"
+      "file": "characters/drone-skiff.json",
+      "pools": [
+        "ch2-switchboard"
+      ],
+      "levels": [
+        "c2-l3"
+      ]
     },
     {
       "id": "g-ashby",
       "name": "Ashby",
       "role": "guard",
-      "file": "characters/g-ashby.json"
+      "file": "characters/g-ashby.json",
+      "pools": [
+        "ch2-hr-floor"
+      ],
+      "levels": [
+        "c2-l1",
+        "c2-l3"
+      ]
     },
     {
       "id": "g-brannock",
       "name": "Brannock",
       "role": "guard",
-      "file": "characters/g-brannock.json"
+      "file": "characters/g-brannock.json",
+      "pools": [
+        "ch1-night-guards"
+      ],
+      "levels": [
+        "harbour-4"
+      ]
     },
     {
       "id": "g-corwin",
       "name": "Corwin",
       "role": "guard",
-      "file": "characters/g-corwin.json"
+      "file": "characters/g-corwin.json",
+      "pools": [
+        "ch2-hr-floor"
+      ],
+      "levels": [
+        "c2-l1",
+        "c2-l2"
+      ]
     },
     {
       "id": "g-kestle",
       "name": "Kestle",
       "role": "guard",
-      "file": "characters/g-kestle.json"
+      "file": "characters/g-kestle.json",
+      "pools": [
+        "ch1-night-guards"
+      ],
+      "levels": [
+        "harbour-4"
+      ]
     },
     {
       "id": "g-lowell",
       "name": "Lowell",
       "role": "guard",
-      "file": "characters/g-lowell.json"
+      "file": "characters/g-lowell.json",
+      "pools": [
+        "ch1-server-vault"
+      ],
+      "levels": [
+        "c1-l3"
+      ]
     },
     {
       "id": "g-marrow",
       "name": "Marrow",
       "role": "guard",
-      "file": "characters/g-marrow.json"
+      "file": "characters/g-marrow.json",
+      "pools": [
+        "ch1-night-guards"
+      ],
+      "levels": [
+        "c1-l2"
+      ]
     },
     {
       "id": "g-pike",
       "name": "Pike",
       "role": "guard",
-      "file": "characters/g-pike.json"
+      "file": "characters/g-pike.json",
+      "pools": [
+        "ch1-night-guards"
+      ],
+      "levels": [
+        "c1-l2"
+      ]
     },
     {
       "id": "g-sable",
       "name": "Sable",
       "role": "guard",
-      "file": "characters/g-sable.json"
+      "file": "characters/g-sable.json",
+      "pools": [
+        "ch1-server-vault"
+      ],
+      "levels": [
+        "c1-l3"
+      ]
     },
     {
       "id": "g-teague",
       "name": "Teague",
       "role": "guard",
-      "file": "characters/g-teague.json"
+      "file": "characters/g-teague.json",
+      "pools": [
+        "ch1-server-vault"
+      ],
+      "levels": [
+        "c1-l3"
+      ]
     },
     {
       "id": "g-vane",
       "name": "Vane",
       "role": "guard",
-      "file": "characters/g-vane.json"
+      "file": "characters/g-vane.json",
+      "pools": [
+        "ch2-switchboard"
+      ],
+      "levels": [
+        "c2-l3"
+      ]
     },
     {
       "id": "lantern",
       "name": "Lantern",
       "role": "handler",
-      "file": "characters/lantern.json"
+      "file": "characters/lantern.json",
+      "pools": [],
+      "levels": [
+        "c1-l1",
+        "c1-l2",
+        "c1-l3",
+        "c2-l1",
+        "c2-l2",
+        "c2-l3"
+      ]
     },
     {
       "id": "op-merrin",
       "name": "Merrin",
       "role": "operator",
-      "file": "characters/op-merrin.json"
+      "file": "characters/op-merrin.json",
+      "pools": [
+        "ch2-switchboard"
+      ],
+      "levels": [
+        "c2-l3"
+      ]
     },
     {
       "id": "tally",
       "name": "Tally",
       "role": "player",
-      "file": "characters/tally.json"
+      "file": "characters/tally.json",
+      "pools": [],
+      "levels": [
+        "c1-l1",
+        "c1-l2",
+        "c1-l3",
+        "c2-l1",
+        "c2-l2",
+        "c2-l3"
+      ]
     }
   ],
   "chatter": [

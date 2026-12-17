@@ -62,7 +62,7 @@ const checkLines = (f, where, arr, [min, max], maxChars) => {
 };
 
 // Run-reactive story fields shared by level files and the prologue mission. `res` resolves strings paths for the mission.
-const DEBRIEF_KEYS = ['lethal', 'witness', 'spotted', 'rewound'];
+const DEBRIEF_KEYS = ['lethal', 'missedCall', 'gate', 'early', 'witness', 'spotted', 'rewound'];
 const REMARK_WHEN = ['style', 'spottedBy', 'witness', 'rewound', 'allOptional', 'spotted'];
 const RADIO_ON = ['firstRead', 'near', 'exitNoOptional', 'idle', 'failTwice'];
 const strPath = (v) => (typeof v === 'string' && /^[a-z0-9]+(\.[A-Za-z0-9]+)+$/.test(v) ? v.split('.').reduce((o, k) => (o ? o[k] : undefined), strings) : v);
@@ -78,6 +78,17 @@ function checkReactive(f, l, res = (v) => v) {
     for (const k of Object.keys(r.when || {})) if (!REMARK_WHEN.includes(k)) err(f, `remarks[${i}]: unknown fact "${k}" (known: ${REMARK_WHEN.join(', ')})`);
     if (!Object.keys(r.when || {}).length) err(f, `remarks[${i}]: needs at least one fact in when`);
     checkText(f, `remarks[${i}]`, res(r.text), cfg.limits.debriefLineChars);
+  }
+  // A remark names the person; the debrief lines speak about the night. A remark that repeats a slip line prints twice.
+  const slip = [...(l.debrief || []), ...Object.values(l.debriefBy || {}).flat()].map(res).filter((x) => typeof x === 'string');
+  for (const [w, r] of [['remark', l.remark], ...(l.remarks || []).map((x, i) => [`remarks[${i}]`, x.text])]) {
+    if (typeof res(r) !== 'string') continue;
+    const near = slip.find((d) => wordOverlap(res(r), d) >= 0.6);
+    if (near) err(f, `${w}: "${res(r)}" repeats the debrief line "${near}"`);
+  }
+  if (l.close !== undefined) {
+    for (const k of ['title', 'nextRef', 'nextTitle', 'stamp', 'pencil', 'line']) if (typeof l.close[k] !== 'string' || !l.close[k].trim()) err(f, `close.${k} is required`);
+    for (const k of ['pencil', 'matched', 'partial']) if (l.close[k] !== undefined) checkText(f, `close.${k}`, l.close[k], cfg.limits.intelChars);
   }
   const c = l.contract || {};
   for (const k of ['pencil', 'stamp', 'clause']) if (c[k] !== undefined) checkText(f, `contract.${k}`, res(c[k]), cfg.limits.intelChars);
@@ -96,6 +107,23 @@ function checkReactive(f, l, res = (v) => v) {
     if (!idRe.test(k)) err(f, `exitNames: bad map entity "${k}"`);
     checkText(f, `exitNames.${k}`, res(v), 24);
   }
+}
+
+function wordOverlap(a, b) {
+  const words = (t) => new Set(String(t).toLowerCase().match(/[a-z']+/g) || []);
+  const A = words(a);
+  const B = words(b);
+  const common = [...A].filter((w) => B.has(w)).length;
+  return common / Math.max(1, Math.min(A.size, B.size));
+}
+
+// A line that names a time of night must carry a when.clock window on a clock level, or it plays at the wrong minute.
+const TIME_WORDS = /\b(\d{1,2}:\d{2}|(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)( o'clock| fifty| forty| thirty)|(five|ten|twenty|quarter|half) (past|to)\b|(ends|starts|opens|at|till|until) (one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b)/i;
+function checkClockWhen(f, where, when) {
+  const c = (when || {}).clock;
+  if (c === undefined) return;
+  const ok = (v) => v === undefined || /^\d{1,2}:\d{2}(:\d{2})?$/.test(v);
+  if (typeof c !== 'object' || (c.after === undefined && c.before === undefined) || !ok(c.after) || !ok(c.before)) err(f, `${where}: when.clock needs after and/or before as HH:MM[:SS]`);
 }
 
 for (const c of campaign.chapters) {
@@ -136,6 +164,8 @@ const levels = [];
 const characters = [];
 const pools = [];
 const usedPools = new Set();
+const voiceLines = [];
+const poolLines = [];
 
 for (const file of levelFiles) {
   const rel = `levels/${file}`;
@@ -249,12 +279,19 @@ for (const file of charFiles) {
   const nv = neverRe(c.never);
   if (nv) neverOf.set(id, nv);
   for (const [state, lines] of Object.entries(c.voice || {})) {
-    for (const t of Array.isArray(lines) ? lines : []) if (nv && nv.test(t)) err(rel, `voice.${state}: "${t}" uses a never word`);
+    // A voice line is a string or {text, when: {clock, event}}.
+    const items = (Array.isArray(lines) ? lines : []).map((x) => (typeof x === 'string' ? { text: x, when: {} } : { text: x && x.text, when: (x && x.when) || {} }));
+    for (const { text } of items) if (nv && typeof text === 'string' && nv.test(text)) err(rel, `voice.${state}: "${text}" uses a never word`);
     if (!cfg.guardStates.includes(state)) err(rel, `voice: unknown state "${state}"`);
-    if (!Array.isArray(lines) || !lines.length) err(rel, `voice.${state}: needs at least one line`);
-    else lines.forEach((t, i) => checkText(rel, `voice.${state}[${i}]`, t, cfg.limits.chatterChars));
+    if (!items.length) err(rel, `voice.${state}: needs at least one line`);
+    items.forEach(({ text, when }, i) => {
+      checkText(rel, `voice.${state}[${i}]`, text, cfg.limits.chatterChars);
+      checkClockWhen(rel, `voice.${state}[${i}]`, when);
+      for (const e of when.event || []) if (!cfg.events.includes(e)) err(rel, `voice.${state}[${i}]: unknown event "${e}"`);
+      voiceLines.push({ file: rel, char: id, where: `voice.${state}[${i}]`, text, when });
+    });
   }
-  characters.push({ id, name: c.name, role: c.role, file: rel });
+  characters.push({ id, name: c.name, role: c.role, file: rel, pools: c.chatterPools || [], levels: c.levels || [] });
 }
 
 for (const file of poolFiles) {
@@ -286,6 +323,8 @@ for (const file of poolFiles) {
     for (const r of when.role || []) if (!cfg.roles.includes(r)) err(rel, `${w}: unknown role "${r}"`);
     for (const t of when.location || []) if (!cfg.locationTags.includes(t)) err(rel, `${w}: unknown location tag "${t}"`);
     for (const e of when.event || []) if (!cfg.events.includes(e)) err(rel, `${w}: unknown event "${e}"`);
+    checkClockWhen(rel, w, when);
+    poolLines.push({ file: rel, pool: id, where: w, text: line.text, when });
     if (line.weight !== undefined && !(line.weight > 0)) err(rel, `${w}: weight must be positive`);
   }
   // Overheard two-person talk: each line answers the one before, so the speakers alternate.
@@ -313,6 +352,22 @@ for (const file of poolFiles) {
   pools.push({ id, lines: p.lines.length, file: rel });
 }
 
+// Clock levels (a design sidecar with a clock block): every line that can play there and names a time needs a window.
+const clockLevels = levels.map((x) => x.id).filter((id) => {
+  try {
+    return !!JSON.parse(fs.readFileSync(path.join(root, '../../game/tools/maps', `${id}.design.json`), 'utf8')).clock;
+  } catch {
+    return false;
+  }
+});
+for (const lid of clockLevels) {
+  const lf = readJson(`levels/${lid}.json`) || {};
+  const cast = new Set(lf.characters || []);
+  const reach = new Set([...(lf.chatterPools || []), ...characters.filter((c) => cast.has(c.id)).flatMap((c) => c.pools)]);
+  for (const v of voiceLines) if (cast.has(v.char) && TIME_WORDS.test(v.text) && !v.when.clock) err(v.file, `${v.where}: "${v.text}" names a time but has no when.clock (plays on clock level ${lid})`);
+  for (const v of poolLines) if (reach.has(v.pool) && TIME_WORDS.test(v.text) && !v.when.clock) err(v.file, `${v.where}: "${v.text}" names a time but has no when.clock (pool plays on clock level ${lid})`);
+}
+
 const docs = readJson('documents.json');
 const DOC_KINDS = ['stubs', 'sticky', 'slip', 'label', 'sign', 'whiteboard', 'card', 'terminal', 'paper'];
 for (const [lid, entries] of Object.entries(docs || {})) {
@@ -327,6 +382,14 @@ for (const [lid, entries] of Object.entries(docs || {})) {
     const intelIds = ((lf || (lid === prologue?.id ? readJson(prologue.mission) : null) || {}).contract?.intel || []).map((n) => n.id);
     if (d.intel && !intelIds.includes(d.intel)) err('documents.json', `${lid}.${id}: intel "${d.intel}" is not in the contract`);
     if (d.asideClue && !d.aside) err('documents.json', `${lid}.${id}: asideClue without aside`);
+    for (const [i, a] of (d.asideIf || []).entries()) {
+      if (!Array.isArray(a.read) || !a.read.length) err('documents.json', `${lid}.${id}.asideIf[${i}]: read needs paper ids`);
+      for (const r of a.read || []) {
+        const [rl, rid] = String(r).includes(':') ? String(r).split(':') : [lid, r];
+        if (!(docs[rl] && docs[rl][rid])) err('documents.json', `${lid}.${id}.asideIf[${i}]: no paper "${r}"`);
+      }
+      checkText('documents.json', `${lid}.${id}.asideIf[${i}]`, a.text, cfg.limits.intelChars);
+    }
     for (const k of ['text', 'aside', 'title', 'foot']) {
       for (const m of String(d[k] ?? '').matchAll(/\{(\w+)\}/g)) if (!(m[1] in tokens)) err('documents.json', `${lid}.${id}.${k}: unknown token {${m[1]}}`);
     }

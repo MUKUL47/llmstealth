@@ -1,6 +1,6 @@
 # Characters
 
-Source: `content/story/characters/*.json` (round 3: each carries a "never" word list; Noor and Kestle gained calm lines), `content/story/LEDGER.md`, `content/story/WORLD.md`, `content/story/missions/harbour-4.md`, `team/missions/CAMPAIGN-BIBLE.md` (casts for planned missions), `content/audio/SOUND.md` (voices). Rule: guard and NPC voices are wordless murmurs (no real speech, no TTS); words show in bubbles and captions (owner, 2026-12-17).
+Source: `content/story/characters/*.json` (c1-l3 added civ-osgood; round 3: each carries a "never" word list; Noor and Kestle gained calm lines), `content/story/LEDGER.md`, `content/story/WORLD.md`, `content/story/missions/harbour-4.md`, `team/missions/CAMPAIGN-BIBLE.md` (casts for planned missions), `content/audio/SOUND.md` (voices). Rule: guard and NPC voices are wordless murmurs (no real speech, no TTS); words show in bubbles and captions (owner, 2026-12-17).
 
 ## Story cast (no body in the game)
 
@@ -25,17 +25,17 @@ Source: `content/story/characters/*.json` (round 3: each carries a "never" word 
 | civ-mags | Mags | civilian (cleaner) | c1-l1 | humming, unbothered, loyal to the rota | +6 | hoover, hums, reports but nobody to report to |
 | g-marrow | Marrow | guard | c1-l2 | veteran, calm, dry | -6 | slow; "the violet one blinks out of time" |
 | g-pike | Pike | guard | c1-l2 | rookie, jumpy, chatty | +5, rate 1.35 | third week, jumps at the air con, looks for his torch |
+| g-sable | Sable | guard, night supervisor | c1-l3 | by-the-book, careful, senior; never says "probably", "maybe", "whatever" | -2, clipped, rate 1.08 | runs the roll call every three minutes, writes everything down, watches the vault open at 04:00 and signs inside |
+| g-teague | Teague | guard, rover | c1-l3 | lazy, curious, snacker | -6, slow, a little breathy | gives vending machine 2 a full minute before the shift change; sweeps the stacks after it; the late breaker fixer |
+| g-lowell | Lowell | guard, desk | c1-l3 | nervous, new, afraid of the dark | +4, quick | desk, then a chair by the vault; retreats to the lit desk when the anteroom goes dark |
+| civ-osgood | Osgood | civilian, van driver (witness) | c1-l3 | punctual, smoker, incurious; never says "sorry", "please" | -10, formant 0.84, rate 0.82, with a rasp (breath 0.3) | one cigarette a stop, turns between the ramp and the gate, into the cab at 04:05, wheels at ten past; never asks what he carries |
 
 Each named character has calm, suspicious and alert lines (up to 70 characters), picked 2 in 3 from their own voice, the rest from shared pools; no repeats until exhausted.
 
-## Written (chapters 1-2, no map yet)
+## Written (chapter 2, no map yet)
 
 | Name | Role | Level | Traits | Voice |
 |---|---|---|---|---|
-| Sable | guard, night supervisor (radios a roll call every minute) | c1-l3 | by-the-book, careful, senior | |
-| Teague | guard, rover (stops at every vending machine) | c1-l3 | lazy, curious, snacker | -6, lazy |
-| Lowell | guard, desk (afraid of the dark) | c1-l3 | nervous, new | +4 |
-| van driver | civilian (smokes in the yard, reports) | c1-l3 | | generic |
 | Ashby | guard (straightens every sign) | c2-l1, c2-l3 | bored, punctual, tidy | |
 | Corwin | guard (knows which lifts lie) | c2-l1, c2-l2 | gruff, sleepy, loyal | |
 | Vane | guard (counts calls as they ring) | c2-l3 | sharp, quiet, suspicious | |

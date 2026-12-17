@@ -31,12 +31,23 @@ function levelCard(ctx: Ctx, st: LevelState, n: number): HTMLElement {
         )
       : null;
   const got = new Set(p?.badges ?? []);
+  // Extras rows are built without badges, so treat a missing list as empty.
+  const levelBadges = level.badges ?? [];
   const badges =
-    lock === "open" && level.badges.length > 0
+    lock === "open" && levelBadges.length > 0
       ? h(
           "ul",
           { class: "goals badges", "aria-label": "Badges" },
-          level.badges.map((b) => h("li", { class: got.has(b.id) ? "on" : "" }, icon("check"), h("span", {}, b.name), h("span", { class: "sr" }, got.has(b.id) ? "earned" : "not earned"))),
+          // Unearned badges draw a hollow ring, not the check in another colour (U4-17).
+          levelBadges.map((b) =>
+            h(
+              "li",
+              { class: got.has(b.id) ? "on" : "", title: b.text },
+              icon(got.has(b.id) ? "check" : "circle"),
+              h("span", { class: "badge-name" }, b.name, b.text ? h("small", { class: "badge-cond" }, b.text) : null),
+              h("span", { class: "sr" }, got.has(b.id) ? "earned" : "not earned"),
+            ),
+          ),
         )
       : null;
   const card = h(

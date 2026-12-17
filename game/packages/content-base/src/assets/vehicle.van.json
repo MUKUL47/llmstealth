@@ -24,7 +24,8 @@
       ]
     },
     "container": {
-      "capacity": 1
+      "capacity": 1,
+      "hidesBody": false
     }
   },
   "editor": {

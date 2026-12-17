@@ -884,7 +884,8 @@ describe("fix round 3", () => {
         if (share < 0.3) low.push(`${track}:${L.id} ${(share * 100).toFixed(0)}%`);
       }
     expect(low).toEqual([]);
-  });
+    // Renders every recipe in the book (over 150 now), so it needs more than the default 5 s.
+  }, 30000);
 
   it("S3-9: every level has its own motif and the menu its own bed", () => {
     const tracks = ["prologue.harbour4", "chapter1.open-plan", "chapter1.dead-hours"].map((t) => data.music[t]!);
@@ -897,21 +898,29 @@ describe("fix round 3", () => {
   it("S3-24 and S3-11: the cabinet only lowpasses voices; the master has makeup gain into a limiter", () => {
     expect(data.rules.hidden.light?.voice).toBeGreaterThan(1000);
     expect(data.rules.hidden.buses).not.toContain("voice");
-    expect(Number(data.buses.master)).toBe(12);
+    expect(Number(data.buses.master)).toBe(18);
     expect(data.limiter!.thresholdDb).toBeLessThan(0);
   });
 });
 
 describe("c1-l3 Records Vault: the facility clock", () => {
   // Map entities the clock's sounds are placed at; the vault west of the player, the van and gate out east.
-  const named: Record<string, number> = { "door-vault": 20, "exit-van": 21, "exit-gate": 22, "door-ramp-shutter": 23, "civ-driver": 24, "guard-sable": 7 };
-  const spots: Record<number, { x: number; y: number }> = { 20: { x: -5 * T, y: 0 }, 21: { x: 10 * T, y: 0 }, 22: { x: 12 * T, y: 2 * T }, 23: { x: 9 * T, y: -2 * T }, 24: { x: 10 * T, y: 1 * T }, 7: { x: 4 * T, y: 0 } };
-  const clockRig = () => rig({ entityNamed: (n) => named[n], positionOf: (e) => spots[e] });
+  const named: Record<string, number> = { "door-vault": 20, "exit-van": 21, "exit-gate": 22, "door-ramp-shutter": 23, "civ-driver": 24, "guard-sable": 7, van: 25, "console-vault": 26, "door-stair": 27 };
+  const spots: Record<number, { x: number; y: number }> = { 20: { x: -5 * T, y: 0 }, 21: { x: 10 * T, y: 0 }, 22: { x: 12 * T, y: 2 * T }, 23: { x: 9 * T, y: -2 * T }, 24: { x: 10 * T, y: 1 * T }, 7: { x: 4 * T, y: 0 }, 25: { x: 11 * T, y: 0 }, 26: { x: 1 * T, y: 0 }, 27: { x: -6 * T, y: 3 * T } };
+  const at = (hhmmss: string) => {
+    const [h = 0, m = 0, sec = 0] = hhmmss.split(":").map(Number);
+    return h * 3600 + m * 60 + sec;
+  };
+  const clockRig = (over: Partial<AudioListener> = {}) => {
+    let ft = at("03:50");
+    const r = rig({ entityNamed: (n) => named[n], positionOf: (e) => spots[e], levelId: () => "c1-l3", facilityTime: () => ft, ...over });
+    return { ...r, setTime: (t: string) => ((ft = at(t)), r.dir.tick(0.05)) };
+  };
   const step = (step: string, extra: Record<string, unknown> = {}) => ({ type: "clock_step", payload: { clock: "c1-l3", step, tick: 0, label: `clock.${step}`, ...extra } });
   const warn = (step: string) => ({ type: "clock_warn", payload: { clock: "c1-l3", step, tick: 0, inTicks: 200 } });
 
   it("each step id plays its cue, placed at its map entity, with a caption", () => {
-    const want: Record<string, string> = { lock: "vault.timelock", override: "vault.timelock", shift: "clock.shift", roll: "radio.rollcall", cab: "van.cab", van: "van.pullaway", dock: "dock.shutter" };
+    const want: Record<string, string> = { lock: "vault.timelock", override: "vault.timelock", shift: "clock.shift", roll: "radio.rollcall", cab: "van.cab", van: "van.pullaway", dock: "dock.shutter", stair: "stair.lock", sheet: "radio.call.urgent" };
     for (const [id, sound] of Object.entries(want)) {
       const { be, dir } = clockRig();
       const caps: string[] = [];
@@ -927,8 +936,14 @@ describe("c1-l3 Records Vault: the facility clock", () => {
   it("the vault clunk is heard map-wide; an early-opened vault only gives a quieter clunk", () => {
     const { be, dir, advance } = clockRig();
     dir.handle(step("lock"));
-    expect(be.plays.map((p) => p.sound).sort()).toEqual(["vault.timelock", "vault.timelock.far"]);
-    expect(be.plays.find((p) => p.sound === "vault.timelock.far")!.pan).toBe(0);
+    // Near the door the placed clunk is enough; the tannoy chimes after it for everyone.
+    expect(be.plays.map((p) => p.sound).sort()).toEqual(["tannoy.chime", "vault.timelock"]);
+    expect(be.plays.find((p) => p.sound === "tannoy.chime")!.delay).toBeGreaterThan(2);
+    const far = clockRig({ player: () => ({ x: 30 * T, y: 0 }) });
+    far.dir.handle(step("lock"));
+    const knock = far.be.plays.find((p) => p.sound === "vault.timelock.far")!;
+    expect(knock.gain).toBeGreaterThan(0.3);
+    expect(knock.pan).toBeLessThan(0);
     const full = be.plays.find((p) => p.sound === "vault.timelock")!.gain;
     advance(10);
     be.plays.length = 0;
@@ -937,28 +952,97 @@ describe("c1-l3 Records Vault: the facility clock", () => {
     expect(be.plays[0]!.gain).toBeCloseTo(full * 0.5, 5);
   });
 
-  it("the van: starts and idles on its warning, stops idling and pulls away at 04:10, then the gate chain", () => {
-    const { be, dir } = clockRig();
-    dir.handle(warn("van"));
-    expect(be.plays.map((p) => p.sound).sort()).toEqual(["clock.warn", "van.start"]);
-    expect(be.loops).toEqual(["van=van.idle"]);
+  it("the van is a beacon: cab radio from 04:05, starts and idles from 04:08, revs on its warning, pulls away at 04:10", () => {
+    const { be, dir, setTime } = clockRig();
+    setTime("04:04:59");
+    setTime("04:05:01");
+    expect(be.loops).toEqual(["cabradio=van.cabradio"]);
+    setTime("04:07:59");
+    setTime("04:08:01");
+    expect(be.loops).toEqual(["cabradio=van.cabradio", "van=van.idle"]);
+    expect(be.plays.map((p) => p.sound)).toContain("van.start");
     be.plays.length = 0;
+    dir.handle(warn("van"));
+    expect(be.plays.map((p) => p.sound)).toEqual(expect.arrayContaining(["clock.warn", "van.rev", "tannoy.chime"]));
+    be.plays.length = 0;
+    setTime("04:10");
     dir.handle(step("van"));
-    expect(be.stopped).toEqual(["van"]);
-    expect(be.plays.map((p) => p.sound).sort()).toEqual(["gate.chain", "van.pullaway"]);
+    expect(be.stopped).toEqual(expect.arrayContaining(["van", "cabradio"]));
+    expect(be.plays.map((p) => p.sound)).toEqual(expect.arrayContaining(["gate.chain", "van.pullaway"]));
     expect(be.plays.find((p) => p.sound === "gate.chain")!.delay).toBeGreaterThan(1);
   });
 
-  it("warnings: the dial whirrs before the lock; any other labelled step gets the quiet HUD tick", () => {
-    const { be, dir, advance } = clockRig();
+  it("a facility-time jump (checkpoint, fast-forward) skips the one-shot marks but sets the loops right", () => {
+    const { be, setTime } = clockRig();
+    setTime("03:51");
+    setTime("04:08:30");
+    expect(be.plays.map((p) => p.sound)).not.toContain("van.start");
+    expect(be.loops).toEqual(expect.arrayContaining(["van=van.idle", "cabradio=van.cabradio"]));
+    expect(be.stopped).toContain("timelock");
+  });
+
+  it("the time lock is the level's heartbeat: ticks through the walls, a second wheel at 03:58, silence just before 04:00", () => {
+    const { be, dir, setTime } = clockRig({ player: () => ({ x: 10 * T, y: 0 }), soundCost: () => 512 });
+    setTime("03:51");
+    expect(be.loops).toEqual(["timelock=vault.tick"]);
+    setTime("03:57:59");
+    setTime("03:58:01");
+    expect(be.stopped).toEqual(["timelock"]);
+    expect(be.loops).toContain("timelock2=vault.tick.fast");
+    expect(be.plays.map((p) => p.sound)).toContain("vault.wheel");
+    setTime("03:59:59");
+    expect(be.stopped).toEqual(["timelock", "timelock2"]);
+    // An early open stops the ticking for good.
+    const early = clockRig();
+    early.setTime("03:53");
+    early.dir.handle(step("override"));
+    early.setTime("03:53:01");
+    expect(early.be.stopped).toEqual(["timelock"]);
+    expect(early.be.plays.map((p) => p.sound)).toEqual(expect.arrayContaining(["vault.timelock", "vault.timelock.far"]));
+    // Sable finds it off his sheet at the next roll call.
+    early.dir.handle(step("sheet"));
+    expect(early.be.plays.map((p) => p.sound)).toContain("radio.call.urgent");
+    // The override's bolts are heard at the console, where the player stands.
+    expect(early.be.plays.find((p) => p.sound === "vault.timelock.far")!.gain).toBeGreaterThan(0.3);
+    void dir;
+  });
+
+  it("the lock warning locks the score to the facility seconds until the step", () => {
+    const { be, dir } = clockRig();
+    const locks: number[] = [];
+    (be as unknown as { musicLock(s: number): void }).musicLock = (s) => void locks.push(s);
     dir.handle(warn("lock"));
-    expect(be.plays.map((p) => p.sound).sort()).toEqual(["clock.warn", "vault.dial"]);
-    for (const id of ["roll", "shift", "dock"]) {
+    dir.handle(warn("roll"));
+    expect(locks).toEqual([10]);
+  });
+
+  it("04:00 is one clunk: the vault door's own unlock and open sounds stay out, Sable grunts, the clock caption wins", () => {
+    const { be, dir, advance } = clockRig();
+    const caps: string[] = [];
+    dir.onCaption = (c) => caps.push(c.text);
+    dir.handle(step("lock"));
+    dir.handle({ type: "door_unlocked", payload: { door: 20, actor: 0 } });
+    dir.handle({ type: "door_opened", payload: { door: 20, actor: 0 } });
+    dir.handle({ type: "state", payload: { npc: 7, from: "patrol", to: "curious" } });
+    const sounds = be.plays.map((p) => p.sound);
+    expect(sounds).not.toContain("door.unlocked");
+    expect(sounds).not.toContain("door.open");
+    expect(sounds).toContain("bark.satisfied");
+    expect(sounds).not.toContain("bark.curious");
+    expect(caps).toEqual(["04:00 · [the vault lock clunks open; the tannoy chimes]"]);
+    advance(5);
+    dir.handle({ type: "door_opened", payload: { door: 20, actor: 0 } });
+    expect(be.plays.map((p) => p.sound)).toContain("door.open");
+  });
+
+  it("warnings: one voice per step; the HUD ticks only back up the headline steps", () => {
+    const { be, dir, advance } = clockRig();
+    const want: Record<string, string[]> = { lock: ["clock.warn", "vault.dial"], shift: ["clock.buzzer.pre", "clock.warn"], roll: ["radio.squelch"], dock: ["dock.klaxon"], stair: ["stair.buzz"], "sable-watch": [], "sign-out": [], sheet: [], other: ["clock.warn"] };
+    for (const [id, sounds] of Object.entries(want)) {
       advance(2);
       be.plays.length = 0;
       dir.handle(warn(id));
-      expect(be.plays.map((p) => p.sound), id).toEqual(["clock.warn"]);
-      expect(be.plays[0]!.pan).toBe(0);
+      expect(be.plays.map((p) => p.sound).sort(), id).toEqual(sounds);
     }
   });
 
@@ -973,12 +1057,80 @@ describe("c1-l3 Records Vault: the facility clock", () => {
     expect(flat.be.plays[0]).toMatchObject({ sound: "dock.shutter", pan: 0 });
   });
 
-  it("the roll call still runs the radio call-and-answer per guard", () => {
+  it("the roll call still runs the radio call-and-answer per guard, after the net tone, never on top of it", () => {
     const { be, dir } = clockRig();
     dir.handle(step("roll"));
     dir.handle({ type: "radio_check", payload: { npc: 7, x: 4 * T, y: 0 } });
     expect(be.plays.map((p) => p.sound)).toEqual(expect.arrayContaining(["radio.rollcall", "radio.call.control"]));
-    expect(be.plays.some((p) => p.sound.startsWith("radio.checkin"))).toBe(true);
+    const net = recipeLength(data.sounds["radio.rollcall"]!);
+    expect(be.plays.find((p) => p.sound === "radio.call.control")!.delay).toBeGreaterThanOrEqual(net - 0.01);
+    const answer = be.plays.find((p) => p.sound.startsWith("radio.checkin"))!;
+    expect(answer.delay).toBeGreaterThan(net + 1);
+  });
+
+  it("from the second roll call only the guard nearest the player answers aloud; the rest squelch", () => {
+    const pos: Record<number, { x: number; y: number }> = { ...spots, 8: { x: -12 * T, y: 0 }, 9: { x: 2 * T, y: 0 } };
+    const { be, dir, advance } = clockRig({ positionOf: (e) => pos[e], npcs: () => [7, 8, 9], npcRole: () => "guard" });
+    const roll = () => {
+      be.plays.length = 0;
+      dir.handle(step("roll"));
+      for (const npc of [7, 8, 9]) {
+        advance(2.6);
+        dir.handle({ type: "radio_check", payload: { npc } });
+      }
+      return be.plays.map((p) => p.sound);
+    };
+    expect(roll().filter((x) => x === "radio.call.control")).toHaveLength(3);
+    advance(60);
+    const second = roll();
+    expect(second.filter((x) => x === "radio.call.control")).toHaveLength(1);
+    expect(second.filter((x) => x === "radio.squelch")).toHaveLength(2);
+  });
+
+  it("a missed roll call is heard on the handset of the living guard nearest the player; so is the partner's report", () => {
+    const pos: Record<number, { x: number; y: number }> = { ...spots, 8: { x: -30 * T, y: 0 }, 9: { x: 2 * T, y: 0 } };
+    const { be, dir } = clockRig({ positionOf: (e) => pos[e], npcs: () => [7, 8, 9], npcRole: (e) => (e === 8 ? undefined : "guard") });
+    dir.handle({ type: "radio_check", payload: { npc: 8, missed: true, x: pos[8]!.x, y: 0 } });
+    const hand = be.plays.find((p) => p.sound === "radio.unanswered.handset")!;
+    expect(hand.gain).toBeGreaterThan(0.3);
+    expect(be.plays.find((p) => p.sound === "radio.unanswered")?.gain ?? 0).toBeLessThan(0.1);
+    be.plays.length = 0;
+    dir.handle({ type: "guard_missing", payload: { npc: 7, missing: 8, x: 0, y: 0 } });
+    expect(be.plays.map((p) => p.sound)).toContain("radio.report.handset");
+  });
+
+  it("a ladder climbed in a blink plays only its top sting; the catch cancels a chase shout still waiting", () => {
+    const { be, dir, advance } = rig();
+    dir.handle({ type: "notice", payload: { observer: 7, target: PLAYER } });
+    const sus = be.plays.find((p) => p.sound === "sting.suspicious")!;
+    expect(sus.delay).toBeCloseTo(data.rules.stingers.collapseSec!, 5);
+    advance(0.1);
+    dir.handle({ type: "spot", payload: { observer: 7, target: PLAYER } });
+    expect(be.stops).toContain(sus.voice);
+    dir.handle({ type: "state", payload: { npc: 7, from: "patrol", to: "chase" } });
+    const shout = be.plays.find((p) => p.sound === "bark.chase")!;
+    expect(shout.delay).toBeGreaterThan(0);
+    advance(0.2);
+    dir.handle({ type: "caught", payload: { npc: 7, target: PLAYER } });
+    expect(be.stops).toContain(shout.voice);
+  });
+
+  it("the van driver smokes instead of typing; Teague's coin is heard on his sweep; the basement knocks and settles", () => {
+    let now = 0;
+    const be = new Recorder();
+    const zones = [{ id: "stacks", kind: "stacks", rects: [{ x: 0, y: 0, w: 4, h: 4 }] }, { id: "c", kind: "corridor", rects: [{ x: 4, y: 0, w: 4, h: 2 }] }];
+    const pos: Record<number, { x: number; y: number }> = { 24: { x: 2 * T, y: 0 }, 8: { x: 1 * T, y: 1 * T } };
+    const dir = new AudioDirector(data, be, { player: () => ({ x: 0, y: 0 }), playerId: () => PLAYER, positionOf: (e) => pos[e], npcs: () => [24, 8], npcRole: (e) => (e === 24 ? "civilian" : "guard"), characterOf: (e) => (e === 24 ? "civ-osgood" : "g-teague"), levelId: () => "c1-l3", zones: () => zones, entityNamed: () => undefined }, () => now);
+    for (let i = 0; i < 1200; i++) {
+      now += 0.25;
+      if (i % 8 === 0) pos[8] = { x: (1 + (i % 16 ? 0.5 : 0)) * T, y: T };
+      dir.tick(0.25);
+    }
+    const sounds = be.plays.map((p) => p.sound);
+    expect(sounds.filter((x) => ["idle.lighter", "idle.exhale", "idle.scuff"].includes(x)).length).toBeGreaterThan(3);
+    for (const office of ["idle.keyboard", "idle.mug", "idle.chair"]) expect(sounds, office).not.toContain(office);
+    expect(sounds.filter((x) => x === "habit.coin").length).toBeGreaterThan(10);
+    expect(sounds).toEqual(expect.arrayContaining(["amb.paper", "amb.pipe.knock"]));
   });
 
   it("a basement bed instead of the office air, room tones by zone kind, only on c1-l3", () => {

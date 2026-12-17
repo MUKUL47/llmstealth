@@ -6,13 +6,13 @@ export const CLOCK_DOS = [
   "open", "close", "lock", "unlock", "enable", "disable",
   "swap_routes", "guard_post",
   "spawn", "remove",
-  "roll_call", "raise_tier",
+  "roll_call", "raise_tier", "check",
   "light_ramp", "cut_zone", "light_pulse",
   "cue",
 ] as const;
 export type ClockDo = (typeof CLOCK_DOS)[number];
 
-export const CLOCK_TRIGGERS = ["guard_missing", "alarm_raised", "objective_done", "body_found", "power_cut", "interact"] as const;
+export const CLOCK_TRIGGERS = ["guard_missing", "alarm_raised", "objective_done", "body_found", "power_cut", "interact", "witness", "alarm_level"] as const;
 export type ClockTrigger = (typeof CLOCK_TRIGGERS)[number];
 
 export const CLOCK_TIERS = ["calm", "alert", "lockdown"] as const;
@@ -57,6 +57,14 @@ export interface ClockConsequence {
   cue?: string;
   // Turn this circuit's lights on as part of the step.
   lights?: string;
+  // check: the hiding places (names) the guard opens in turn; a player hidden in one is caught.
+  targets?: string[];
+}
+
+// A step that only fires while another step has (or has not) fired yet; an unmet timed step skips that firing.
+export interface ClockCondition {
+  fired?: string;
+  notFired?: string;
 }
 
 export interface ClockStepDef extends ClockConsequence {
@@ -76,6 +84,11 @@ export interface ClockStepDef extends ClockConsequence {
   warnSeconds?: number;
   // A strings key; no label means the step is hidden from the HUD.
   label?: string;
+  // Fires only when this holds; a conditional step with once fires a single time.
+  if?: ClockCondition;
+  // Waits while the facility is on alert or in lockdown and fires once it is calm again (critic round 4 G4-3: a
+  // supervisor a man short does not sign the vault open).
+  holdOnAlert?: boolean;
 }
 
 export interface ClockDef {
@@ -121,9 +134,10 @@ const NEEDS: Partial<Record<ClockDo, Array<keyof ClockConsequence>>> = {
   light_ramp: ["circuit", "to"],
   light_pulse: ["circuit"],
   cue: ["cue"],
+  check: ["guard", "targets"],
 };
-const CONSEQUENCE_KEYS = new Set(["do", "target", "open", "set", "guards", "exchange", "guard", "spot", "seconds", "options", "hurry", "circuit", "to", "restore", "asset", "route", "floor", "cue", "lights", "note"]);
-const STEP_KEYS = new Set([...CONSEQUENCE_KEYS, "id", "at", "on", "delay", "every", "until", "once", "then", "warnAt", "warnSeconds", "label"]);
+const CONSEQUENCE_KEYS = new Set(["do", "target", "open", "set", "guards", "exchange", "guard", "spot", "seconds", "options", "hurry", "circuit", "to", "restore", "asset", "route", "floor", "cue", "lights", "targets", "note"]);
+const STEP_KEYS = new Set([...CONSEQUENCE_KEYS, "id", "at", "on", "delay", "every", "until", "once", "then", "warnAt", "warnSeconds", "label", "if", "holdOnAlert"]);
 
 function spotOf(v: unknown, path: string, err: (p: string, m: string) => void): ClockSpot | undefined {
   if (!isObj(v) || !Number.isInteger(v.x) || !Number.isInteger(v.y)) {
@@ -160,6 +174,10 @@ function consequence(raw: Obj, path: string, err: (p: string, m: string) => void
   if (raw.guards !== undefined) {
     if (!Array.isArray(raw.guards) || raw.guards.some((g) => typeof g !== "string" || g === "")) err(`${path}.guards`, "must be a list of names");
     else c.guards = [...(raw.guards as string[])];
+  }
+  if (raw.targets !== undefined) {
+    if (!Array.isArray(raw.targets) || raw.targets.length === 0 || raw.targets.some((g) => typeof g !== "string" || g === "")) err(`${path}.targets`, "must be a non-empty list of names");
+    else c.targets = [...(raw.targets as string[])];
   }
   if (raw.exchange !== undefined) {
     if (!isObj(raw.exchange) || typeof raw.exchange.id !== "string") err(`${path}.exchange`, "must be {id, at}");
@@ -249,6 +267,7 @@ export function validateClock(raw: unknown): ClockResult {
         else until = u;
       } else if (every > 0) until = 86399;
       if (s.once !== undefined && typeof s.once !== "boolean") err(`${p}.once`, "must be true or false");
+      if (s.holdOnAlert !== undefined && typeof s.holdOnAlert !== "boolean") err(`${p}.holdOnAlert`, "must be true or false");
       if (s.label !== undefined && (typeof s.label !== "string" || s.label === "")) err(`${p}.label`, "must be a strings key");
       const warnAt = s.warnAt === undefined ? undefined : parseClockTime(s.warnAt);
       if (s.warnAt !== undefined && (warnAt === undefined || at === undefined || warnAt > at)) err(`${p}.warnAt`, "must be a time on an at step, not after it");
@@ -262,6 +281,13 @@ export function validateClock(raw: unknown): ClockResult {
             const tc = consequence(t, `${p}.then[${j}]`, err, CONSEQUENCE_KEYS);
             if (tc) then.push(tc);
           });
+      }
+      let cond: ClockCondition | undefined;
+      if (s.if !== undefined) {
+        const f = isObj(s.if) ? s.if : {};
+        const keys = Object.keys(f);
+        if (!isObj(s.if) || keys.length !== 1 || !["fired", "notFired"].includes(keys[0]!) || typeof f[keys[0]!] !== "string") err(`${p}.if`, 'must be {fired: "<step id>"} or {notFired: "<step id>"}');
+        else cond = { [keys[0]!]: f[keys[0]!] as string };
       }
       if (!c) return;
       steps.push({
@@ -277,8 +303,14 @@ export function validateClock(raw: unknown): ClockResult {
         ...(warnAt !== undefined ? { warnAt } : {}),
         ...(Number.isInteger(s.warnSeconds) ? { warnSeconds: s.warnSeconds as number } : {}),
         ...(typeof s.label === "string" ? { label: s.label } : {}),
+        ...(cond ? { if: cond } : {}),
+        ...(s.holdOnAlert === true ? { holdOnAlert: true } : {}),
       });
     });
+  for (const st of steps) {
+    const ref = st.if?.fired ?? st.if?.notFired;
+    if (ref !== undefined && (ref === st.id || !steps.some((o) => o.id === ref))) err(`steps.${st.id}.if`, `names no other step "${ref}"`);
+  }
   for (const st of steps)
     for (const c of [st, ...st.then])
       if (c.do === "swap_routes" && c.set !== undefined && !(c.set in routeSets)) err(`steps.${st.id}.set`, `route set "${c.set}" is not in routeSets`);

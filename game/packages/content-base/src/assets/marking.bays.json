@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "marking.bays",
+  "label": "Painted parking bays",
+  "category": "prop",
+  "components": {},
+  "tags": [
+    "yard"
+  ],
+  "editor": {
+    "palette": {
+      "group": "Structure",
+      "order": 42,
+      "icon": "marking.bays"
+    },
+    "footprint": {
+      "w": 6,
+      "h": 4
+    },
+    "rotatable": true,
+    "snap": "tile",
+    "placeable": true
+  }
+}

@@ -1,13 +1,239 @@
 {
-  "id": "fuse.box", "label": "Fuse box", "category": "device", "tags": ["device", "interactive", "power", "sabotage", "flat"],
-  "size": [0.5, 0.6],
-  "body": {"solid": false, "blocksSight": false},
-  "prims": [
-    { "t": "rect", "x": -0.2, "y": -0.26, "w": 0.4, "h": 0.52, "r": 0.03, "fill": "char.fill", "stroke": "interactive.tech", "lw": "thin", "glow": "interactive" },
-    { "t": "circle", "x": -0.07, "y": -0.13, "r": 0.05, "stroke": "interactive.tech", "lw": "thin" },
-    { "t": "circle", "x": 0.07, "y": -0.13, "r": 0.05, "stroke": "interactive.tech", "lw": "thin" },
-    { "t": "circle", "x": -0.07, "y": 0.03, "r": 0.05, "stroke": "interactive.tech", "lw": "thin" },
-    { "t": "circle", "x": 0.07, "y": 0.03, "r": 0.05, "stroke": "interactive.tech", "lw": "thin" },
-    { "t": "poly", "pts": [[0.02, 0.12], [-0.05, 0.2], [0.01, 0.2], [-0.02, 0.26]], "closed": false, "stroke": "interactive.tech", "lw": "hair" }
+ "id": "fuse.box",
+ "label": "Breaker box",
+ "category": "device",
+ "tags": [
+  "device",
+  "interactive",
+  "power",
+  "sabotage",
+  "flat"
+ ],
+ "size": [
+  0.7,
+  1
+ ],
+ "body": {
+  "solid": false,
+  "blocksSight": false
+ },
+ "prims": [
+  {
+   "t": "rect",
+   "x": -0.32,
+   "y": -0.47,
+   "w": 0.64,
+   "h": 0.42,
+   "r": 0.03,
+   "fill": "mat.metal.olive",
+   "stroke": "interactive.tech",
+   "lw": "normal",
+   "glow": "interactive"
+  },
+  {
+   "t": "rect",
+   "x": -0.25,
+   "y": -0.41,
+   "w": 0.32,
+   "h": 0.3,
+   "r": 0.02,
+   "stroke": "mat.metal.olive.edge",
+   "lw": "hair"
+  },
+  {
+   "t": "line",
+   "x1": -0.2,
+   "y1": -0.33,
+   "x2": 0.02,
+   "y2": -0.33,
+   "stroke": "mat.metal.olive.edge",
+   "lw": "hair"
+  },
+  {
+   "t": "line",
+   "x1": -0.2,
+   "y1": -0.26,
+   "x2": 0.02,
+   "y2": -0.26,
+   "stroke": "mat.metal.olive.edge",
+   "lw": "hair"
+  },
+  {
+   "t": "line",
+   "x1": -0.2,
+   "y1": -0.19,
+   "x2": 0.02,
+   "y2": -0.19,
+   "stroke": "mat.metal.olive.edge",
+   "lw": "hair"
+  },
+  {
+   "t": "poly",
+   "pts": [
+    [
+     0.0,
+     -0.05
+    ],
+    [
+     0.08,
+     -0.05
+    ],
+    [
+     0.06,
+     0.0
+    ],
+    [
+     0.02,
+     0.0
+    ]
+   ],
+   "fill": "mat.metal.olive.dark",
+   "stroke": "mat.metal.olive.edge",
+   "lw": "hair"
+  },
+  {
+   "t": "rect",
+   "x": 0.15,
+   "y": -0.42,
+   "w": 0.08,
+   "h": 0.32,
+   "r": 0.02,
+   "fill": "mat.metal.olive.dark"
+  },
+  {
+   "t": "line",
+   "x1": 0.19,
+   "y1": -0.26,
+   "x2": 0.19,
+   "y2": -0.38,
+   "stroke": "mat.metal.edge",
+   "lw": "thick"
+  },
+  {
+   "t": "circle",
+   "x": 0.19,
+   "y": -0.38,
+   "r": 0.055,
+   "fill": "interactive.tech"
+  },
+  {
+   "t": "circle",
+   "x": -0.2,
+   "y": -0.1,
+   "r": 0.04,
+   "fill": "exit",
+   "glow": "interactive"
+  }
+ ],
+ "states": {
+  "cut": [
+   {
+    "t": "rect",
+    "x": -0.32,
+    "y": -0.47,
+    "w": 0.64,
+    "h": 0.42,
+    "r": 0.03,
+    "fill": "mat.metal.olive",
+    "stroke": "interactive.tech",
+    "lw": "normal",
+    "glow": "interactive"
+   },
+   {
+    "t": "rect",
+    "x": -0.25,
+    "y": -0.41,
+    "w": 0.32,
+    "h": 0.3,
+    "r": 0.02,
+    "stroke": "mat.metal.olive.edge",
+    "lw": "hair"
+   },
+   {
+    "t": "line",
+    "x1": -0.2,
+    "y1": -0.33,
+    "x2": 0.02,
+    "y2": -0.33,
+    "stroke": "mat.metal.olive.edge",
+    "lw": "hair"
+   },
+   {
+    "t": "line",
+    "x1": -0.2,
+    "y1": -0.26,
+    "x2": 0.02,
+    "y2": -0.26,
+    "stroke": "mat.metal.olive.edge",
+    "lw": "hair"
+   },
+   {
+    "t": "line",
+    "x1": -0.2,
+    "y1": -0.19,
+    "x2": 0.02,
+    "y2": -0.19,
+    "stroke": "mat.metal.olive.edge",
+    "lw": "hair"
+   },
+   {
+    "t": "poly",
+    "pts": [
+     [
+      0.0,
+      -0.05
+     ],
+     [
+      0.08,
+      -0.05
+     ],
+     [
+      0.06,
+      0.0
+     ],
+     [
+      0.02,
+      0.0
+     ]
+    ],
+    "fill": "mat.metal.olive.dark",
+    "stroke": "mat.metal.olive.edge",
+    "lw": "hair"
+   },
+   {
+    "t": "rect",
+    "x": 0.15,
+    "y": -0.42,
+    "w": 0.08,
+    "h": 0.32,
+    "r": 0.02,
+    "fill": "mat.metal.olive.dark"
+   },
+   {
+    "t": "line",
+    "x1": 0.19,
+    "y1": -0.26,
+    "x2": 0.19,
+    "y2": -0.14,
+    "stroke": "mat.metal.edge",
+    "lw": "thick"
+   },
+   {
+    "t": "circle",
+    "x": 0.19,
+    "y": -0.14,
+    "r": 0.055,
+    "fill": "interactive.tech"
+   },
+   {
+    "t": "circle",
+    "x": -0.2,
+    "y": -0.1,
+    "r": 0.04,
+    "fill": "mat.metal.dark",
+    "stroke": "mat.metal.edge",
+    "lw": "hair"
+   }
   ]
+ }
 }

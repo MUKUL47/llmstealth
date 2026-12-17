@@ -194,7 +194,7 @@ function marksSvg(m: MapMarks, fs: number, w: number, h: number): string {
   let s = "";
   const r = fs * 0.5;
   const pins = m.pins ?? [];
-  const text = (p: MapPin) => (p.label ? `${p.label}${p.lock === "later" ? " (locks after)" : p.lock === "locked" ? " (locked)" : ""}` : "");
+  const text = (p: MapPin) => (p.label ? `${p.label}${p.lock === "later" ? " (locks behind you)" : p.lock === "locked" ? " (locked)" : ""}` : "");
   const spots = placeLabels(pins.map((p) => ({ x: p.x, y: p.y + r + fs, text: text(p) })), fs, w, h);
   pins.forEach((p, i) => {
     const c = PIN_COL[p.kind];

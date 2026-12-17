@@ -1,6 +1,6 @@
 # Audio
 
-Source: `content/audio/SOUND.md`, `content/audio/sounds.json` (101 sounds, 11 ambience beds, 4 music tracks, 62 event rules), `packs/audio/SOUNDS.md`, `packs/audio/manifest.json`, `game/packages/audio/src/`. Owner: sound is a core pillar; every new mechanic ships with its sound and a visual cue (2026-12-17). Voices stay wordless murmurs (2026-12-17). Round 3 audio rulings (DESIGN.md "Round 3 audio", "Audio round 3"; the owner judges by ear later).
+Source: `content/audio/SOUND.md`, `content/audio/sounds.json` (113 sounds, 15 ambience beds, 5 music tracks incl. the menu), `packs/audio/SOUNDS.md`, `packs/audio/manifest.json`, `game/packages/audio/src/`. Owner: sound is a core pillar; every new mechanic ships with its sound and a visual cue (2026-12-17). Voices stay wordless murmurs (2026-12-17). Round 3 audio rulings (DESIGN.md "Round 3 audio", "Audio round 3"; the owner judges by ear later).
 
 ## How it works
 
@@ -29,6 +29,26 @@ Everything is synthesised (oscillators, noise, filters, envelopes, delays); no s
 | Mission | mission.start, objective.done, mission.won, mission.failed, drone.caught | mission events, caught |
 | Idle NPC | idle.sniff, idle.cough, idle.keys, idle.radio (guards); idle.chair, idle.keyboard, idle.mug (civilians) | standing NPC every 5-12 s, 10 dB under a step |
 | UI | ui.move, ui.confirm, ui.back, ui.stamp, ui.tally, ui.code, ui.rewind | menus, rewind |
+| Facility clock (c1-l3) | clock.warn (two soft ticks, ui bus), vault.dial (clockwork whirr), vault.timelock (ratchet, three bolts, steel ring) and vault.timelock.far (dull knocks, map-wide), clock.shift (shift buzzer, a fire door bangs, boots on the stair), radio.rollcall (base-station two-tone and static), van.start, van.idle (loop), van.cab (cab door slam), van.pullaway, gate.chain, dock.shutter (motor whine, slats, slam) | `clock_warn` and `clock_step` by step id (see below) |
+
+## Clock cue map (c1-l3)
+
+Audio keys on clock step ids. Clock events carry no position, so a rule names a map entity (`atName`); a missing name plays flat. A step with a `cue` plays that sound if it exists (`playField`).
+
+| Event and step | Sound | Placed at | Caption |
+|---|---|---|---|
+| warn, any labelled step | clock.warn | flat | none (the HUD strip pulses) |
+| warn `lock` (03:59:30) | vault.dial + clock.warn | the vault door | [the time-lock dial whirrs] |
+| warn `van` (04:09:30) | van.start, then the van.idle loop | the van | [the van engine turns over], [a van idles outside] |
+| `roll` | radio.rollcall, then each guard's call and answer as before | Sable | [radio: roll call] |
+| `shift` (03:55) | clock.shift | flat, basement-wide | [shift buzzer; a door bangs, boots on the stair] |
+| `lock` (04:00) | vault.timelock at the door + vault.timelock.far map-wide; half gain and no far knock if skipped | the vault door | [the vault lock clunks open] |
+| `override` | vault.timelock (no map-wide knock) | the vault door | none |
+| `cab` (04:05) | van.cab | Osgood | [a cab door slams] |
+| `van` (04:10) | stop the idle, van.pullaway, gate.chain 2.5 s later | van exit, gate exit | [the van pulls away], [the gate chain rattles loose] |
+| `dock` | dock.shutter | the ramp shutter | [the dock shutter rattles down and slams] |
+
+Hidden steps (Sable's watch and signing, Lowell to the desk, Sable missing) make no sound of their own; footsteps, barks and the alarm cover them. The vault lights use the normal lights cue; the stacks breaker the fuse box cue.
 
 ## Barks (wordless murmurs)
 
@@ -46,7 +66,7 @@ Murmur voice: buzz plus breath through two vowel formants, one syllable per word
 | bark.alarm | alarm raised |
 | bark.flee | civilian flees |
 
-No guard barks twice within 1 s. Barks have priorities (caught 4, reactions 3, check-in and state 2, chatter 1): a higher bark cuts a lower one. Thought barks (curious, investigate, stand-down) are closed-mouth hums, not fitted to words. The cabinet lightly muffles guard voices (voice bus lowpass 1.8 kHz while hidden). Alarm tiers raise pitch and rate (alert +1.5 semitones x1.15; lockdown +3 x1.3). Named characters have their own voice (Marrow -6, Kestle -5, Teague -6, Pike +5, Lowell +4, Merrin +6, Noor +7, Mags +6, Bell +4, Quill +8), at least 4 semitones apart within a level; generic NPCs use 5 profiles.
+No guard barks twice within 1 s. Barks have priorities (caught 4, reactions 3, check-in and state 2, chatter 1): a higher bark cuts a lower one. Thought barks (curious, investigate, stand-down) are closed-mouth hums, not fitted to words. The cabinet lightly muffles guard voices (voice bus lowpass 1.8 kHz while hidden). Alarm tiers raise pitch and rate (alert +1.5 semitones x1.15; lockdown +3 x1.3). Named characters have their own voice (Marrow -6, Kestle -5, Sable -2 clipped x1.08, Teague -6 slow and breathy, Pike +5, Lowell +4 quick, Osgood -10 with formant 0.84, rate 0.82 and a rasp via the optional `breath` field, Merrin +6, Noor +7, Mags +6, Bell +4, Quill +8), at least 4 semitones apart within a level; generic NPCs use 5 profiles.
 
 ## Ambience
 
@@ -58,8 +78,12 @@ No guard barks twice within 1 s. Barks have priorities (caught 4, reactions 3, c
 | amb.stair | stairwell draught and shaft resonances |
 | amb.headphones | follows Noor |
 | amb.lounge, amb.restroom, amb.lobby, amb.storage (round 3) | per zone kind: fridge cycle, cistern hiss, bright tall air, transformer whine; zone ambience panned to its emitter |
+| amb.basement (c1-l3, global; amb.air off there) | an air handler a floor away, a ducted breath, a rattling vane |
+| amb.stacks (zone kind stacks) | fluorescent runs at 120 Hz (a whole step above the office tubes' 100 Hz), dry paper air |
+| amb.vault (zone kind vault) | near silence, the time-lock movement ticking once a second |
+| amb.yard (zone kind yard) | wind under the canopy, far traffic, a loose sheet ticking |
 
-Rooms have generated reverb by zone kind (office 0.25 s to stairwell 1.8 s).
+Rooms have generated reverb by zone kind (office 0.25 s to stairwell 1.8 s; c1-l3: stacks 0.5 s, vault 1.1 s, yard 0.15 s, the van 0.1 s). Ambience entries can be limited to level ids.
 
 ## Music
 
@@ -67,7 +91,8 @@ Rooms have generated reverb by zone kind (office 0.25 s to stairwell 1.8 s).
 |---|---|---|
 | prologue.harbour4 | D dorian, 66-124 bpm | prologue |
 | chapter1.open-plan | A aeolian, triangle lead | c1-l1 |
-| chapter1.dead-hours | C phrygian, hollow FM lead | c1-l2 |
+| chapter1.dead-hours | 60-112 bpm; hollow FM pad on root and minor third, an inharmonic two-note bell, a bandpassed square drone, a lopsided pulse (parted from the prologue's sound in the c1-l3 round) | c1-l2 |
+| chapter1.records-vault | E harmonic minor, 80-120 bpm (a clock does not race); motif a pitched tick-tock escapement on root and fifth ending on the raised seventh; an unpitched clock tick replaces the calm bell; square pad (the stacks' tubes) | c1-l3 |
 | menu.night | | menus |
 
 Tension-layered: night pad (always), glass bell (calm only), turn drone (curious 0.2), a per-level motif grown from the level's room tone (0.25-0.4; round 3: the prologue's flickering tube, Open Plan's printer shuttle, Dead Hours' server fans), heartbeat pulse with a mid tick (alerting 0.66), bass and hit with a per-level timbre (spotted 0.9). From tension 0.3 to 0.66 the music rises up to +6 dB and the ambience dips up to -6 dB. Tension rises 0.7/s, falls 0.06/s. Below tension 0.15 the music plays 3-5 bar phrases with 20-40 s silences.
@@ -94,7 +119,7 @@ Stinger rules: only the highest stage plays; each step up cuts the lower one; th
 
 - The 2D game already does positional audio with occlusion from gameplay data; it maps directly to 3D (HRTF and real elevation become the default, not a setting).
 - "Below on screen = muffled highs" is a 2D hack; drop it in 3D.
-- Synthesised sounds may feel thin against detailed 3D visuals; budget for a sample pass (foley library) or a sound designer to rebuild the 101 recipes (see asset-inventory.md).
+- Synthesised sounds may feel thin against detailed 3D visuals; budget for a sample pass (foley library) or a sound designer to rebuild the 113 recipes (see asset-inventory.md).
 - The listen stance, call-and-answer radio and per-level motifs carry over unchanged; the approach cue matters more in first person.
 - Deferred in 2D and natural in 3D: sound round corners through open doors (portal propagation), per-guard boot kits, per-door voices, HRTF on loops.
 - Stingers panned to the observer become 3D-positioned stingers, which first person needs badly (eyes behind you).

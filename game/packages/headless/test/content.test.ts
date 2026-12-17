@@ -10,7 +10,7 @@ describe("content.base pack", () => {
     const r = loadContent();
     if (!r.ok) throw new Error(r.errors.join("\n"));
     expect(r.installed).toEqual(["base.core", "base.actors", "base.furniture", "base.objects", "base.solid", "content.base"]);
-    expect(r.registry.ids()).toEqual(["bin.waste", "cabinet.hide", "chair.basic", "civilian.basic", "console.override", "cooler.water", "crate.small", "desk.basic", "desk.monitor", "desk.security", "dock.plate", "document.basic", "door.basic", "door.vault", "furniture.base", "gate.chain", "guard.basic", "keycard.basic", "lamp.ceiling", "lift.basic", "light.switch", "locker.hide", "locker.row", "locker.taped", "note.readable", "npc.base", "partition.mesh", "partition.panel", "pickup.can", "pickup.coin", "plant.pot", "player.basic", "player.spawn", "printer.basic", "server.rack", "shelf.basic", "shelf.tall", "shutter.roll", "sofa.basic", "stairs.basic", "table", "terminal.basic", "terminal.log", "van.doors", "vehicle.van", "vending.machine"]);
+    expect(r.registry.ids()).toEqual(["bin.waste", "cabinet.hide", "canopy.dock", "chair.basic", "civilian.basic", "console.override", "cooler.water", "crate.small", "desk.basic", "desk.monitor", "desk.security", "dock.plate", "document.basic", "door.basic", "door.vault", "exit.street", "furniture.base", "fuse.box", "gate.chain", "guard.basic", "keycard.basic", "lamp.ceiling", "lift.basic", "light.switch", "locker.hide", "locker.row", "locker.taped", "marking.bays", "note.readable", "npc.base", "partition.mesh", "partition.panel", "pickup.can", "pickup.coin", "plant.pot", "player.basic", "player.spawn", "printer.basic", "server.rack", "shelf.basic", "shelf.tall", "shutter.roll", "sofa.basic", "stairs.basic", "table", "terminal.basic", "terminal.log", "van.doors", "vehicle.van", "vending.machine"]);
     expect(r.registry.abstractIds().has("furniture.base")).toBe(true);
     const t = r.registry.get("table")!;
     expect(t.chain).toEqual(["furniture.base"]);
@@ -70,6 +70,7 @@ describe("asset catalog", () => {
         "id                label                 category   palette    components                                     extends",
         "bin.waste         Waste bin             prop       Props      furniture,solid                                furniture.base",
         "cabinet.hide      Hiding cabinet        prop       Props      container,furniture,interactable,solid         furniture.base",
+        "canopy.dock       Dock canopy           prop       Structure  -                                              -",
         "chair.basic       Chair                 prop       Furniture  furniture,solid                                furniture.base",
         "civilian.basic    Civilian              character  NPCs       faction,health,role,routine,solid,traits       npc.base",
         "console.override  Override console      device     Devices    furniture,interactable,light,solid             furniture.base",
@@ -82,7 +83,9 @@ describe("asset catalog", () => {
         "document.basic    Document              item       Items      interactable,pickup,visible                    -",
         "door.basic        Door                  structure  Doors      interactable,lockable,solid                    -",
         "door.vault        Vault door            structure  Doors      interactable,lockable,solid                    -",
+        "exit.street       Street exit           structure  Structure  interactable                                   -",
         "furniture.base    Furniture (abstract)  prop       Furniture  furniture                                      -",
+        "fuse.box          Breaker               device     Lights     interactable                                   -",
         "gate.chain        Chain-link gate       structure  Doors      interactable,lockable,solid                    -",
         "guard.basic       Guard                 character  NPCs       faction,health,rank,role,routine,solid,traits  npc.base",
         "keycard.basic     Keycard               item       Items      interactable,pickup,visible                    -",
@@ -92,6 +95,7 @@ describe("asset catalog", () => {
         "locker.hide       Hiding locker         prop       Props      container,furniture,interactable,solid         furniture.base",
         "locker.row        Staff locker          prop       Furniture  furniture,solid                                furniture.base",
         "locker.taped      Taped locker          prop       Props      furniture,interactable,solid                   furniture.base",
+        "marking.bays      Painted parking bays  prop       Structure  -                                              -",
         "note.readable     Readable note         item       Items      interactable                                   -",
         "npc.base          NPC (abstract)        character  NPCs       health,routine,solid,traits                    -",
         "partition.mesh    Wire mesh partition   prop       Furniture  furniture,solid                                furniture.base",

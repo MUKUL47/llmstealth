@@ -1,6 +1,6 @@
 import { matches, pickRule, resolveKey } from "./mapping.js";
 import { FLAT, dbToGain, reachRadii, spatialize, wallCost, type Spatial } from "./spatial.js";
-import type { AudioListener, Category, Gait, GuardSteps, Point, Rule, SoundDef, SoundsData, Stage, VoiceProfile } from "./types.js";
+import type { AudioListener, Category, ClockMark, Gait, GuardSteps, Point, Rule, SoundDef, SoundsData, Stage, VoiceProfile } from "./types.js";
 import { VoiceGate, recipeLength } from "./voices.js";
 import { mulberry32 } from "./synth.js";
 
@@ -108,6 +108,8 @@ export interface AudioBackend {
   setPaused?(on: boolean): void;
   // The listen stance: the room dips (the guards' own sounds are raised by the director).
   listen?(on: boolean): void;
+  // Lock the score to the facility seconds for sec, then stop it dead around the clock step.
+  musicLock?(sec: number): void;
 }
 
 export interface AudioEvent {
@@ -116,6 +118,14 @@ export interface AudioEvent {
 }
 
 const STAGE_RANK: Record<Stage, number> = { curious: 1, suspicious: 2, alerting: 3, spotted: 4, caught: 5 };
+const SIM_HZ = 20;
+const GUARD_ROLES = new Set(["guard", "captain"]);
+// A facility-time jump larger than this (a checkpoint, a fast-forward) passes clock marks without playing them.
+const MAX_MARK_JUMP_SEC = 6;
+export const hms = (t: string): number => {
+  const [h = 0, m = 0, s = 0] = t.split(":").map(Number);
+  return h * 3600 + m * 60 + s;
+};
 const CATEGORY_PRIORITY: Record<string, number> = { foley: 3, sfx: 5, bark: 6, ui: 7, stinger: 8 };
 
 interface Walker {
@@ -134,6 +144,8 @@ interface LoopState {
   entity?: number;
   point?: Point;
   muffled: boolean;
+  maxTiles?: number;
+  volume?: number;
 }
 
 export type Outcome = "played" | "cooldown" | "busy" | "stinger-gated" | "no-rule" | "no-sound" | "silent";
@@ -172,6 +184,13 @@ export class AudioDirector {
   private approachOn = false;
   private approachAt = -Infinity;
   private approachSeen = new Map<number, { d: number; t: number; closing: number }>();
+  // Clock step ids fired this run, and the roll calls among them.
+  private stepsSeen = new Set<string>();
+  private rollNo = 0;
+  private lastFacility: number | undefined;
+  private captionHoldUntil = -Infinity;
+  private habitAt = new Map<number, number>();
+  private scatterAt = new Map<number, number>();
   onBark: ((b: BarkCue) => void) | undefined;
   onCue: ((c: HeardCue) => void) | undefined;
   onCaption: ((c: SoundCaption) => void) | undefined;
@@ -217,7 +236,26 @@ export class AudioDirector {
     }
     if (e.type === "state" && typeof p.npc === "number" && typeof p.to === "string") this.npcBehav.set(p.npc, p.to);
     const allCalm = ![...this.npcBehav.values()].some((st) => HUNTING.has(st)) && ![...this.npcStage.values()].some((st) => !CALM_STAGES.has(st));
-    const ctx = { playerId: this.listener.playerId?.(), assetOf: this.listener.assetOf?.bind(this.listener), hidden: this.hidden, calm, allCalm };
+    if (e.type === "clock_step" && typeof p.step === "string") {
+      this.stepsSeen.add(p.step);
+      if (p.step === "roll") this.rollNo++;
+    }
+    const nearestOf = () => {
+      const g = typeof p.npc === "number" ? this.nearestGuard() : undefined;
+      return g === undefined ? undefined : g === p.npc;
+    };
+    const ctx = {
+      playerId: this.listener.playerId?.(),
+      assetOf: this.listener.assetOf?.bind(this.listener),
+      hidden: this.hidden,
+      calm,
+      allCalm,
+      roll: this.rollNo,
+      recent: (sounds: string[], sec: number) => sounds.some((s) => now - (this.lastPlayed.get(s)?.at ?? -Infinity) < sec),
+      get nearestGuard() {
+        return nearestOf();
+      },
+    };
 
     this.learnNpcs(p, ctx.playerId);
     if (e.type === "hid" && p.actor === ctx.playerId) this.hidden = true;
@@ -226,6 +264,7 @@ export class AudioDirector {
     if (npcStep) return npcStep;
     // One caught cue per run: a second guard's catch, or the failed cue right behind it, played on top of it.
     if (this.caught && e.type === "caught") return "silent";
+    if (e.type === "caught") this.cancelPendingBark(typeof p.npc === "number" ? p.npc : typeof p.observer === "number" ? p.observer : undefined, now);
     if (this.caught && e.type === "mission_failed") {
       this.musicStopped = true;
       this.backend.music("stop");
@@ -243,6 +282,7 @@ export class AudioDirector {
     }
 
     if (rule.mix) this.backend.setHidden(rule.mix === "hidden.on");
+    if (rule.musicLock && typeof p.inTicks === "number") this.backend.musicLock?.(p.inTicks / SIM_HZ);
     if (rule.stop) {
       const key = resolveKey(rule.stop, p);
       if (this.loops.delete(key)) this.backend.stopLoop(key);
@@ -254,7 +294,9 @@ export class AudioDirector {
       this.backend.music("stop");
     }
     if (rule.ring) return this.ringOnly(p, e.type);
-    for (const a of rule.also ?? []) if ((a.play || a.variants?.length) && pickRule([a], p, ctx)) this.playCue(a, p, now, e.type);
+    // A rule that waits for a sound to end (a call behind the roll-call net tone) holds its extra cues back as well.
+    const afterWait = rule.after ? Math.max(0, (this.lastPlayed.get(rule.after)?.end ?? 0) - now - (rule.delay ?? 0)) : 0;
+    for (const a of rule.also ?? []) if ((a.play || a.variants?.length) && pickRule([a], p, ctx)) this.playCue(afterWait ? { ...a, delay: (a.delay ?? 0) + afterWait } : a, p, now, e.type);
 
     let gated = false;
     if (rule.stage) gated = !this.stingerAllowed(rule.stage, now);
@@ -300,8 +342,46 @@ export class AudioDirector {
     this.stageUntil.set(stage, Math.max(this.stageUntil.get(stage) ?? 0, until));
   }
 
+  // The living guard nearest the player, other than the ones named (a downed guard's own radio).
+  nearestGuard(except: Set<unknown> = new Set()): number | undefined {
+    const me = this.listener.player();
+    if (!me || !this.listener.npcs || !this.listener.positionOf) return undefined;
+    let best: number | undefined;
+    let bd = Infinity;
+    for (const id of this.listener.npcs()) {
+      if (except.has(id)) continue;
+      const role = this.listener.npcRole ? this.listener.npcRole(id) : "guard";
+      if (!role || !GUARD_ROLES.has(role)) continue;
+      const pos = this.listener.positionOf(id);
+      if (!pos) continue;
+      const d = Math.hypot(pos.x - me.x, pos.y - me.y);
+      if (d < bd) {
+        bd = d;
+        best = id;
+      }
+    }
+    return best;
+  }
+
+  private cancelPendingBark(guard: number | undefined, now: number): void {
+    if (guard === undefined) return;
+    const b = this.barkAt.get(guard);
+    if (!b || b.at <= now) return;
+    this.backend.stop(b.voice);
+    this.barkAt.delete(guard);
+  }
+
+  private namedPos(name: string): Point | undefined {
+    const ent = this.listener.entityNamed?.(name);
+    return ent === undefined ? undefined : this.listener.positionOf?.(ent);
+  }
+
   private positionFor(rule: Rule, p: Record<string, unknown>): Point | undefined {
     if (rule.at === "none") return undefined;
+    if (rule.at === "nearestGuard") {
+      const g = this.nearestGuard(new Set([p.npc, p.missing]));
+      return g === undefined ? undefined : this.listener.positionOf?.(g);
+    }
     if (rule.atName) {
       const ent = this.listener.entityNamed?.(rule.atName);
       return ent === undefined ? undefined : this.listener.positionOf?.(ent);
@@ -326,9 +406,10 @@ export class AudioDirector {
     return forced ? Math.max(c, wallCost(this.data.rules.spatial)) : c;
   }
 
-  private spatialFor(def: SoundDef, pos: Point | undefined, cost: number): Spatial {
+  private spatialFor(def: SoundDef, pos: Point | undefined, cost: number, maxTiles?: number): Spatial {
     if (!pos) return FLAT;
-    const sp = spatialize(pos, this.listener.player(), this.data.rules.spatial, cost);
+    const S = this.data.rules.spatial;
+    const sp = spatialize(pos, this.listener.player(), maxTiles ? { ...S, maxTiles } : S, cost);
     // Stingers and UI tell the player where the eyes are, but must never get lost in distance.
     if (def.category === "stinger" || def.category === "ui") return { gain: 1, pan: sp.pan, ...(sp.rel ? { rel: sp.rel } : {}) };
     return sp;
@@ -374,9 +455,11 @@ export class AudioDirector {
     return gain * (lowpassHz !== undefined && lowpassHz < 1000 ? 0.5 : 1);
   }
 
-  private caption(sound: string, def: SoundDef, key: string, now: number, pos: Point | undefined, entity: number | undefined, text = def.caption, heard = 1): void {
+  private caption(sound: string, def: SoundDef, key: string, now: number, pos: Point | undefined, entity: number | undefined, text = def.caption, heard = 1, holdSec = 0): void {
     if (!this.onCaption || !text || def.category === "bark") return;
     if (heard < (this.data.captions?.minGain ?? 0)) return;
+    if (!holdSec && now < this.captionHoldUntil) return;
+    if (holdSec) this.captionHoldUntil = now + holdSec;
     const cd = def.captionCooldown ?? 0;
     if (cd > 0 && now - (this.captionAt.get(key) ?? -Infinity) < cd) return;
     this.captionAt.set(key, now);
@@ -404,14 +487,29 @@ export class AudioDirector {
     if (rule.variants?.length) rule = this.pickVariant(rule);
     const def = this.data.sounds[rule.play!];
     if (!def) return "no-sound";
-    const pos = this.positionFor(rule, p);
+    let pos = this.positionFor(rule, p);
+    if (!pos && rule.at === "nearestGuard") return "silent";
+    let far: Spatial | undefined;
+    if (rule.farFrom) {
+      const src = this.namedPos(rule.farFrom);
+      const me = this.listener.player();
+      // Without a source or a listener the placed cue already plays flat: a far copy would double it.
+      if (!src || !me) return "silent";
+      const below = rule.farBelow ?? 0.2;
+      const near = spatialize(src, me, this.data.rules.spatial, this.costAt(src));
+      // Crossfades with the placed sound: full where it is out of earshot, gone where it reaches `below`.
+      far = { ...FLAT, gain: Math.max(0, 1 - near.gain / below), pan: near.pan };
+      pos = undefined;
+    }
     const cost = pos ? this.costAt(pos, p.muffled === true) : 0;
-    const sp = this.spatialFor(def, pos, cost);
+    const sp = far ?? this.spatialFor(def, pos, cost, rule.maxTiles);
     const ent = rule.at && rule.at !== "xy" && rule.at !== "none" ? p[rule.at] : undefined;
     const npcVoice = def.category === "bark" && typeof ent === "number" && ent !== this.listener.playerId?.();
     const gain = sp.gain * (rule.volume ?? 1) * (npcVoice ? this.boost() : 1);
     if (gain <= 0.001) return "silent";
     let delay = rule.delay ?? 0;
+    const collapse = this.data.rules.stingers.collapseSec;
+    if (collapse && rule.stage && STAGE_RANK[rule.stage] < STAGE_RANK.spotted) delay += collapse;
     if (rule.after) delay = Math.max(delay, (this.lastPlayed.get(rule.after)?.end ?? 0) - now);
     let words: number | undefined;
     const fit = this.data.murmurFit;
@@ -492,7 +590,7 @@ export class AudioDirector {
     }
     const mine = p.actor !== undefined && p.actor === this.listener.playerId?.();
     if (barker !== undefined && def.caption && type !== "state" && type !== "chatter") this.onBark?.({ text: def.caption, sound: rule.play!, entity: barker, event: type });
-    if ((!mine || rule.captionOwn) && !rule.footstep) this.caption(rule.play!, def, `${rule.play}:${typeof ent === "number" ? ent : ""}`, now, pos, typeof ent === "number" ? ent : undefined, def.caption, pos ? this.heardGain(gain, sp.lowpassHz) : 1);
+    if ((!mine || rule.captionOwn) && !rule.footstep) this.caption(rule.play!, def, `${rule.play}:${typeof ent === "number" ? ent : ""}`, now, pos, typeof ent === "number" ? ent : undefined, rule.caption ?? def.caption, pos ? this.heardGain(gain, sp.lowpassHz) : gain, rule.captionHoldSec ?? 0);
     if (pos) {
       const units = this.hearUnits(p, rule);
       const cue: HeardCue = {
@@ -500,7 +598,7 @@ export class AudioDirector {
         category: def.category,
         x: pos.x,
         y: pos.y,
-        reachTiles: this.data.rules.spatial.maxTiles * (rule.volume ?? 1) * (req.surfaceGain ?? 1),
+        reachTiles: (rule.maxTiles ?? this.data.rules.spatial.maxTiles) * (rule.volume ?? 1) * (req.surfaceGain ?? 1),
         hearTiles: units / this.data.rules.spatial.unitsPerTile,
         muffled: sp.lowpassHz !== undefined,
         source: typeof p.source === "string" ? p.source : type,
@@ -641,7 +739,8 @@ export class AudioDirector {
     const next = () => I.every[0] + (I.every[1] - I.every[0]) * this.rng();
     for (const id of this.listener.npcs()) {
       const role = this.listener.npcRole ? this.listener.npcRole(id) : "guard";
-      const pool = role ? I.byRole[role] : undefined;
+      const ch = role ? this.listener.characterOf?.(id) : undefined;
+      const pool = (ch && I.byCharacter?.[ch]) || (role ? I.byRole[role] : undefined);
       if (!pool?.length) continue;
       const due = this.idleAt.get(id);
       if (due === undefined) {
@@ -736,7 +835,8 @@ export class AudioDirector {
     if (!L || !me) return;
     const T = this.data.rules.spatial.unitsPerTile;
     if (!this.still || Math.hypot(me.x - this.still.x, me.y - this.still.y) > L.moveTiles * T) this.still = { x: me.x, y: me.y, since: now };
-    const on = !this.hidden && !this.caught && now - this.still.since >= L.stillSec;
+    // Hidden counts (critic round 4 G4-1, ear to the wall): the wait in a cabinet is time spent listening.
+    const on = !this.caught && now - this.still.since >= L.stillSec;
     if (on === this.listening) return;
     this.listening = on;
     this.backend.listen?.(on);
@@ -802,6 +902,12 @@ export class AudioDirector {
     this.still = undefined;
     this.approachSeen.clear();
     this.approachAt = -Infinity;
+    this.stepsSeen.clear();
+    this.rollNo = 0;
+    this.lastFacility = undefined;
+    this.captionHoldUntil = -Infinity;
+    this.habitAt.clear();
+    this.scatterAt.clear();
     if (this.listening) this.backend.listen?.(false);
     this.listening = false;
     this.crouch = undefined;
@@ -830,6 +936,8 @@ export class AudioDirector {
     if (this.loops.has(key)) return;
     const ent = rule.atName ? this.listener.entityNamed?.(rule.atName) : rule.at && rule.at !== "none" ? p[rule.at] : undefined;
     const st: LoopState = { sound: rule.loop!, muffled: p.muffled === true };
+    if (rule.maxTiles) st.maxTiles = rule.maxTiles;
+    if (rule.volume !== undefined) st.volume = rule.volume;
     if (typeof ent === "number") st.entity = ent;
     else if (rule.at !== "none") {
       const pos = this.positionFor(rule, p);
@@ -844,8 +952,102 @@ export class AudioDirector {
 
   private loopSpatial(st: LoopState, def: SoundDef): Spatial {
     const pos = st.entity !== undefined ? this.listener.positionOf?.(st.entity) : st.point;
-    if (!pos) return FLAT;
-    return this.spatialFor(def, pos, this.costAt(pos, st.muffled));
+    // An entity gone from the map (the van driven off) takes its loop with it, not to a flat full-volume copy.
+    if (!pos) return st.entity !== undefined && this.listener.positionOf ? { ...FLAT, gain: 0 } : FLAT;
+    const sp = this.spatialFor(def, pos, this.costAt(pos, st.muffled), st.maxTiles);
+    return st.volume !== undefined ? { ...sp, gain: sp.gain * st.volume } : sp;
+  }
+
+  // Loops held by facility-time windows, and one-shots at facility times, for the level's clock.
+  private clockAudio(now: number): void {
+    const lv = this.listener.levelId?.();
+    const C = lv ? this.data.levels?.[lv]?.clock : undefined;
+    const ft = this.listener.facilityTime?.();
+    if (!C || ft === undefined) return;
+    for (const L of C.loops ?? []) {
+      const on = ft >= hms(L.from) && ft < hms(L.to) && !L.endOn?.some((s) => this.stepsSeen.has(s));
+      const has = this.loops.has(L.key);
+      if (on && !has) {
+        const r: Rule = { loop: L.loop, key: L.key };
+        if (L.atName) r.atName = L.atName;
+        else r.at = "none";
+        if (L.maxTiles) r.maxTiles = L.maxTiles;
+        if (L.volume !== undefined) r.volume = L.volume;
+        this.startLoop(r, {});
+      } else if (!on && has) {
+        this.loops.delete(L.key);
+        this.backend.stopLoop(L.key);
+      }
+    }
+    const prev = this.lastFacility;
+    this.lastFacility = ft;
+    if (prev === undefined || ft <= prev || ft - prev > MAX_MARK_JUMP_SEC) return;
+    for (const M of C.marks ?? []) {
+      const t = hms(M.at);
+      if (prev < t && t <= ft) this.fireMark(M, now);
+    }
+  }
+
+  private fireMark(M: ClockMark, now: number): void {
+    const { at: _at, ...rule } = M;
+    if (rule.stop && this.loops.delete(rule.stop)) this.backend.stopLoop(rule.stop);
+    if (rule.loop) this.startLoop(rule, {});
+    for (const a of rule.also ?? []) if (a.play || a.variants?.length) this.playCue(a, {}, now, "clock_mark");
+    if (rule.play || rule.variants?.length) this.playCue(rule, {}, now, "clock_mark");
+  }
+
+  // A character's habit (Teague's coin), heard whether he walks or stands.
+  private habits(now: number): void {
+    const H = this.data.habits;
+    if (!H || !this.listener.npcs || !this.listener.characterOf) return;
+    for (const id of this.listener.npcs()) {
+      const ch = this.listener.characterOf(id);
+      const h = ch ? H[ch] : undefined;
+      if (!h || (this.listener.npcRole && !this.listener.npcRole(id))) continue;
+      const next = () => h.every[0] + (h.every[1] - h.every[0]) * this.rng();
+      const due = this.habitAt.get(id);
+      if (due === undefined) {
+        this.habitAt.set(id, now + next());
+        continue;
+      }
+      if (now < due) continue;
+      this.habitAt.set(id, now + next());
+      const r: Rule = { play: h.sound, at: "npc" };
+      if (h.maxTiles) r.maxTiles = h.maxTiles;
+      if (h.volume !== undefined) r.volume = h.volume;
+      this.playCue(r, { npc: id }, now, "habit");
+    }
+  }
+
+  // Sparse one-shots at random spots of a level's rooms, so a long wait has something to listen to.
+  private scatter(now: number): void {
+    const lv = this.listener.levelId?.();
+    const list = lv ? this.data.levels?.[lv]?.scatter : undefined;
+    if (!list?.length) return;
+    const T = this.data.rules.spatial.unitsPerTile;
+    list.forEach((sc, i) => {
+      const next = () => sc.every[0] + (sc.every[1] - sc.every[0]) * this.rng();
+      const due = this.scatterAt.get(i);
+      if (due === undefined) {
+        this.scatterAt.set(i, now + next());
+        return;
+      }
+      if (now < due) return;
+      this.scatterAt.set(i, now + next());
+      let at: Point | undefined;
+      if (sc.atNames?.length) at = this.namedPos(sc.atNames[Math.floor(this.rng() * sc.atNames.length) % sc.atNames.length]!);
+      else if (sc.zoneKinds?.length) {
+        const rects = (this.listener.zones?.() ?? []).filter((z) => sc.zoneKinds!.includes(z.kind)).flatMap((z) => z.rects);
+        const r = rects[Math.floor(this.rng() * rects.length) % Math.max(1, rects.length)];
+        if (r) at = { x: (r.x + this.rng() * r.w) * T, y: (r.y + this.rng() * r.h) * T };
+      }
+      if (!at) return;
+      const play = sc.sounds[Math.floor(this.rng() * sc.sounds.length) % sc.sounds.length]!;
+      const rule: Rule = { play, at: "xy" };
+      if (sc.maxTiles) rule.maxTiles = sc.maxTiles;
+      if (sc.volume !== undefined) rule.volume = sc.volume;
+      this.playCue(rule, { x: at.x, y: at.y }, now, "scatter");
+    });
   }
 
   // Call every frame (or on a timer): eases music tension, follows moving loops, moves the ambience listener.
@@ -870,8 +1072,13 @@ export class AudioDirector {
         if (pos) this.npcMoved(id, pos);
       }
       this.idleSounds(now);
+      this.habits(now);
       this.crouchFoley(now);
       this.approachCue(now);
+    }
+    if (!this.caught) {
+      this.clockAudio(now);
+      this.scatter(now);
     }
     this.listenStance(now);
     this.heartbeat(now);

@@ -132,6 +132,21 @@ describe("scripted runs", () => {
     expect(quick.receipt?.variant).toBe("nonLethal");
   });
 
+  it("critic round 4 G4-4: a found body never leaves a run at 3 stars, whatever the level's star kinds", () => {
+    const parsed = parseMission({ ...harbour, stars: [{ id: "s2", kind: "nonLethal" }, { id: "s3", kind: "noAlarm" }] }, Object.keys(scoring.stars.kinds));
+    if (!parsed.ok) throw new Error(parsed.errors.join("\n"));
+    const runWith = (steps: Step[]) => {
+      const r = new MissionRun(parsed.mission, opts());
+      r.begin(0);
+      steps.forEach((s, i) => r.handle(ev(s, i)));
+      return r.result();
+    };
+    expect(runWith([steal, escape()]).starsEarned).toBe(3);
+    const found = runWith([steal, [150, "takedown", { actor: PLAYER, target: 20, kind: "subdue" }], [400, "body_found", { body: 20, npc: 21 }], escape()]);
+    expect(found.starsEarned).toBe(2);
+    expect(found.stars.at(-1)).toMatchObject({ met: false, capped: "bodyFound" });
+  });
+
   it("another actor's events do not count", () => {
     const { result } = play([[100, "item_picked", { actor: 2, pickup: 9, item: "stub-book" }], escape()]);
     expect(result.phase).toBe("playing");
@@ -369,6 +384,15 @@ describe("escape by either exit (c1-l3 van or gate) and run facts", () => {
     const late = run([clock(4000, "lock"), take(4500), out(6000, 80)]);
     expect(late.facts.openedEarly).toBe(false);
     expect(evaluateBadges(scoring, defs, late.stats, late.used)).toEqual(["on-the-count"]);
+  });
+
+  it("critic round 4 G4-3: a missed roll call or the alert it raises costs the ghost star (the loud route is not full pay)", () => {
+    const td: Step = [150, "takedown", { actor: PLAYER, target: 20, kind: "subdue" }];
+    expect(play([steal, td, escape()]).result.stars.find((s) => s.kind === "ghost")!.met).toBe(true);
+    const loud = play([steal, td, [700, "radio_check", { npc: 20, missed: true }], escape()]).result;
+    expect(loud.stars.find((s) => s.kind === "ghost")!.met).toBe(false);
+    const alert = run([[800, "alarm_level", { level: "alert", prev: "calm", cause: "missing" }], take(4500), out(6000, 80)]);
+    expect(alert.stats.alarms).toBe(1);
   });
 
   it("rejects targets on a non-escape objective and target with targets", () => {

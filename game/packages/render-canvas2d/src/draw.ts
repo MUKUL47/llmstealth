@@ -27,7 +27,7 @@ import type { FloorTexture } from "./floor-texture.js";
 import { lightSeed, rgbOf, type LightFrame } from "./lightmap.js";
 import { coinGlint, darkStyleOf, drawBadge, drawInteractFx } from "./interactive.js";
 import { edgeSolidRect, floorOf, type FloorGeometry, type GeometryCache } from "./scene.js";
-import { clockFxTokens, drawClockLights, drawExhaust, drawHeavyDoor, isVehicle, vehiclePose } from "./clockfx.js";
+import { clockFxTokens, drawClockLights, drawExhaust, drawHeadlights, drawHeavyDoor, isVehicle, vehiclePose } from "./clockfx.js";
 
 // What an overlay and every layer drawer get. ctx is already set to tile units (CSS px for screen layers).
 export interface Canvas2DApi {
@@ -130,30 +130,71 @@ function drawEdgeProp(api: Canvas2DApi, e: Readonly<EntityView>, edge: EdgeView,
   ctx.fillStyle = tokenColor(art, body?.fill ?? "furniture.fill");
   // Wire mesh (a cage wall): a see-through band with a cross-hatch, so it never reads as a solid partition.
   const mesh = !!(e.sprite && art.entries.get(e.sprite)?.tags.includes("mesh"));
-  if (mesh) ctx.globalAlpha = alpha * 0.45;
+  if (mesh) {
+    drawMesh(ctx, art, x, y, w, h, alpha);
+    ctx.restore();
+    return;
+  }
   ctx.fillRect(x, y, w, h);
   ctx.strokeStyle = tokenColor(art, body?.stroke ?? "furniture.line");
   ctx.lineWidth = art.tokens.lines.hair ?? 0.02;
-  if (mesh) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(x, y, w, h);
-    ctx.clip();
-    ctx.globalAlpha = alpha * 0.9;
-    ctx.beginPath();
-    const n = Math.max(w, h);
-    for (let k = -n; k < n * 2; k += 0.07) {
-      ctx.moveTo(x + k, y);
-      ctx.lineTo(x + k + n, y + n);
-      ctx.moveTo(x + k + n, y);
-      ctx.lineTo(x + k, y + n);
-    }
-    ctx.stroke();
-    ctx.restore();
-    ctx.globalAlpha = alpha;
-  }
   ctx.strokeRect(x, y, w, h);
   ctx.restore();
+}
+
+// A wall that light and sight pass through (art critic A4-4): a band widened to read at 1x, a 2 px steel frame on both
+// faces, a diamond weave at 35%, and posts at each end and every tile.
+function drawMesh(ctx: CanvasRenderingContext2D, art: ArtPack, x: number, y: number, w: number, h: number, alpha: number): void {
+  const along = w >= h;
+  const T = 0.16;
+  const bx = along ? x : x + w / 2 - T / 2;
+  const by = along ? y + h / 2 - T / 2 : y;
+  const bw = along ? w : T;
+  const bh = along ? T : h;
+  const steel = tokenColor(art, "mat.metal.edge");
+  ctx.globalAlpha = alpha * 0.25;
+  ctx.fillStyle = tokenColor(art, "mat.metal.dark");
+  ctx.fillRect(bx, by, bw, bh);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(bx, by, bw, bh);
+  ctx.clip();
+  ctx.globalAlpha = alpha * 0.35;
+  ctx.strokeStyle = steel;
+  ctx.lineWidth = art.tokens.lines.hair ?? 0.02;
+  ctx.beginPath();
+  const n = Math.max(bw, bh) + T;
+  for (let k = -T; k < n; k += 0.11) {
+    const ox = along ? bx + k : bx;
+    const oy = along ? by : by + k;
+    ctx.moveTo(ox, oy);
+    ctx.lineTo(ox + T, oy + T);
+    ctx.moveTo(ox + T, oy);
+    ctx.lineTo(ox, oy + T);
+  }
+  ctx.stroke();
+  ctx.restore();
+  ctx.globalAlpha = alpha * 0.9;
+  ctx.strokeStyle = steel;
+  ctx.lineWidth = art.tokens.lines.thin ?? 0.035;
+  ctx.beginPath();
+  if (along) {
+    ctx.moveTo(bx, by), ctx.lineTo(bx + bw, by), ctx.moveTo(bx, by + bh), ctx.lineTo(bx + bw, by + bh);
+  } else {
+    ctx.moveTo(bx, by), ctx.lineTo(bx, by + bh), ctx.moveTo(bx + bw, by), ctx.lineTo(bx + bw, by + bh);
+  }
+  ctx.stroke();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = tokenColor(art, "mat.metal.graphite");
+  const len = along ? bw : bh;
+  const P = 0.2;
+  for (let k = 0; k <= Math.round(len); k++) {
+    const t = Math.min(len, k) - (k === 0 ? 0 : k >= len ? P : P / 2);
+    const px = along ? bx + t : bx + bw / 2 - P / 2;
+    const py = along ? by + bh / 2 - P / 2 : by + t;
+    ctx.fillRect(px, py, P, P);
+    ctx.strokeRect(px, py, P, P);
+  }
 }
 
 // Open is solid.active false; a locked door shows the pack's locked icon only while it is shut, unless its own icon
@@ -319,7 +360,7 @@ function drawSprites({ api, sprites, cache }: LayerInput, layer: LayerId, alphaS
     }
     const icon = e.sprite ? art.icons.get(e.sprite) : undefined;
     // A stair is a walk-through solid (inactive), which the host dims like a used device; the way out never dims.
-    const alpha = (e.sprite?.startsWith("stairs") && !e.disabled ? 1 : (e.alpha ?? 1)) * alphaScale;
+    const alpha = (isExitSprite(e.sprite) && !e.disabled ? 1 : (e.alpha ?? 1)) * alphaScale;
     const CF = cache && icon && isVehicle(art, e.sprite) ? clockFxTokens(art) : undefined;
     if (CF && cache && icon && art.drawer) {
       const pose = vehiclePose(CF, cache.doors, e, api.frame.time, !!api.frame.reducedMotion);
@@ -328,6 +369,7 @@ function drawSprites({ api, sprites, cache }: LayerInput, layer: LayerId, alphaS
       if (layer === "props.under") sideFace(api, moved, pose.alpha * alphaScale);
       art.drawer.drawIcon(ctx, icon, art, { x: moved.x, y: moved.y, rot: rad(e.rot), alpha: pose.alpha * alphaScale, ...variantOpts(e) });
       drawExhaust(ctx, art, CF, icon, e, pose, api.frame.time, !!api.frame.reducedMotion);
+      drawHeadlights(ctx, art, icon, e, pose);
       continue;
     }
     if (layer === "props.under" && heightClass(art, e.sprite) === "tall") sideFace(api, e, alpha);
@@ -679,6 +721,7 @@ function drawDoorTorches(api: Canvas2DApi, onFloor: readonly Readonly<EntityView
 // Critic A8, AI-20: the way out is the brightest non-character thing on the map: a soft exit-green pool on the floor
 // round the stair, and chevrons drifting up its treads every EXIT_CYCLE_S. Reduced motion: one still chevron.
 const EXIT_CYCLE_S = 1.5;
+const isExitSprite = (s: string | undefined) => !!s && (s.startsWith("stairs") || s.startsWith("exit."));
 function exitPool(ctx: CanvasRenderingContext2D, art: ArtPack, e: Readonly<EntityView>): void {
   const size = art.entries.get(e.sprite ?? "")?.size ?? [2, 3];
   const R = Math.max(size[0], size[1]) * 0.8;
@@ -696,10 +739,12 @@ function exitPool(ctx: CanvasRenderingContext2D, art: ArtPack, e: Readonly<Entit
 
 function exitChevrons(ctx: CanvasRenderingContext2D, art: ArtPack, e: Readonly<EntityView>, time: number, reduced: boolean): void {
   const size = art.entries.get(e.sprite ?? "")?.size ?? [2, 3];
-  const H = size[1] / 2 - 0.15;
+  // A street exit leads out sideways (+x, across the kerb), not up a flight.
+  const street = !!e.sprite?.startsWith("exit.");
+  const H = (street ? size[0] : size[1]) / 2 - 0.15;
   ctx.save();
   ctx.translate(e.x, e.y);
-  ctx.rotate(rad(e.rot));
+  ctx.rotate(rad(e.rot) + (street ? Math.PI / 2 : 0));
   ctx.strokeStyle = tokenColor(art, "exit");
   ctx.lineWidth = art.tokens.lines.normal ?? 0.05;
   ctx.lineCap = "round";
@@ -924,6 +969,7 @@ const LAYERS: Partial<Record<LayerId, LayerDraw>> = {
       }
     }
     if (light && AMB && !frame.reducedMotion) drawMotes(ctx, art, light.lights, t, AMB);
+    drawTubeRows(ctx, art, onFloor);
     drawClockLights(api, onFloor, frame.view.clockLights);
     drawDoorLeaks(api, onFloor);
     drawDoorTorches(api, onFloor);
@@ -1044,7 +1090,7 @@ const LAYERS: Partial<Record<LayerId, LayerDraw>> = {
     // Exits and mission targets drawn in other layers (stairs, doors) still get their class halo and badge.
     const marked = new Set([...(mission?.current ?? []), ...(mission?.optional ?? []), ...(mission?.exits ?? [])]);
     const extra = onFloor.filter((e) => marked.has(e.id) && !items.includes(e));
-    const exits = onFloor.filter((e) => e.sprite?.startsWith("stairs") && !e.disabled && !e.locked && (!mission?.exits || mission.exits.includes(e.id)));
+    const exits = onFloor.filter((e) => isExitSprite(e.sprite) && !e.disabled && !e.locked && (!mission?.exits || mission.exits.includes(e.id)));
     for (const e of exits) exitPool(ctx, art, e);
     // Halos go under every usable icon at once, so one item's halo never covers a neighbour's icon.
     for (const e of [...items, ...extra]) drawInteractFx(ctx, art, e, f.time, !!f.reducedMotion, api.px, mission, itemScale);
@@ -1262,12 +1308,51 @@ export function drawFrame(ctx: CanvasRenderingContext2D, art: ArtPack, frame: Fr
   }
 }
 
-// Exits are the stairs; a sign more than 3 tiles from any is decoration.
+// Three or more lamps in one row on one switch group are a run of fluorescent fixtures over an aisle (art critic A4-13):
+// each draws as a long tube along the row, so the line reads as one lit band. Fixtures only: the light stays the sim's.
+function drawTubeRows(ctx: CanvasRenderingContext2D, art: ArtPack, onFloor: readonly Readonly<EntityView>[]): void {
+  const rows = new Map<string, Readonly<EntityView>[]>();
+  for (const e of onFloor) {
+    if (!e.light?.on || !e.light.group) continue;
+    const k = `${e.light.group}|${Math.round(e.y * 4)}`;
+    const r = rows.get(k);
+    if (r) r.push(e);
+    else rows.set(k, [e]);
+  }
+  ctx.save();
+  ctx.lineCap = "round";
+  for (const r of rows.values()) {
+    if (r.length < 3) continue;
+    for (const e of r) {
+      const col = tokenColor(art, e.light!.color);
+      ctx.globalCompositeOperation = "screen";
+      ctx.strokeStyle = col;
+      ctx.globalAlpha = 0.35 * e.light!.intensity;
+      ctx.lineWidth = 0.22;
+      ctx.beginPath();
+      ctx.moveTo(e.x - 0.8, e.y);
+      ctx.lineTo(e.x + 0.8, e.y);
+      ctx.stroke();
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = 0.85;
+      ctx.strokeStyle = tokenColor(art, "hud.text");
+      ctx.lineWidth = art.tokens.lines.normal ?? 0.05;
+      ctx.beginPath();
+      ctx.moveTo(e.x - 0.75, e.y);
+      ctx.lineTo(e.x + 0.75, e.y);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+// Exits are the stairs and street exits; a sign more than 4 tiles from any is decoration (a yard sign hangs on the gate,
+// a few tiles from the street beyond it).
 function nearestExit(onFloor: readonly EntityView[], sign: EntityView): EntityView | undefined {
   let best: EntityView | undefined;
-  let bestD = 9;
+  let bestD = 16;
   for (const x of onFloor) {
-    if (!x.sprite?.startsWith("stairs")) continue;
+    if (!isExitSprite(x.sprite)) continue;
     const d = (x.x - sign.x) ** 2 + (x.y - sign.y) ** 2;
     if (d < bestD) (best = x), (bestD = d);
   }

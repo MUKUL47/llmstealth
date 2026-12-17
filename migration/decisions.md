@@ -11,6 +11,7 @@ Source: DESIGN.md (dates in brackets point to its entries). Only decisions that 
 | 3D tests exist: orthographic 45 deg view and a first-person view, both on the same sim with only view and input replaced (2026-12-14) | Proved the sim is renderer-independent; first person showed 8-direction movement dithers and dark rooms only dim |
 | Isometric judged more confusing than top-down; top-down felt like cheating, so information is taken away instead (2026-12-15, 2026-12-17 option B) | In 3D, occlusion takes the information away for free |
 | Migration folder kept on every change for a later 3D plan (2026-12-17) | This folder |
+| Zero budget: no paid asset packs, tools, services or subscriptions, now or for the 3D move; free sources only (CC0 packs, Mixamo, Poly Haven) plus our own work (2026-12-17) | The 3D plan is the free-only pipeline in 2d-to-3d.md; about 30-40% of the asset work needs a human eye |
 
 ## Core architecture
 
@@ -79,6 +80,8 @@ Source: DESIGN.md (dates in brackets point to its entries). Only decisions that 
 | Round 3 plan: 17 missions (plan-only c5-l3 Day Rate revisits Harbour Street by day; Last Signal is c5-l4); one new system per mission, each reused twice; stun and masks merged; door camera, radio jammer, melee cut; one facility clock; engine needs 48 to 33; campaign order Prologue, Open Plan, Dead Hours; Open Plan late evening | 2026-12-17 | Fewer tool animation sets; one revisit kit (daylight) instead of a new XL map |
 | LEDGER.md is the truth for money; Lantern never states a finding; every receipt has an uncounted line; a second Office operative becomes the hunter (story round 3) | 2026-12-17 | None (data and text) |
 | No separate critic round 4; the Records Vault build gets its own 6-critic loop | 2026-12-17 | None |
+| Records Vault: facility time runs 3x (1 facility minute = 20 s); missing the van is still a clear by the gate, no star lost; badges On the count and Before four (low priority); the golden path needs no takedown | 2026-12-17 | In-world clock tells (dial, buzzer, van) carry the schedule; a vehicle exit |
+| One data-configured facility clock (E1) with a closed action list replaces bespoke mission timers | 2026-12-17 | Engine-agnostic data; survives as long as the sim does |
 | Level design method (golden path, alternates, rhythm, one threat at a time, solver and bots, 60-85% careful bot wins) | 2026-12-17 | Bots and solver need the deterministic sim; navmesh bots in 3D |
 | Keep the game original (no names, looks, levels or assets from other games) | 2026-12-14 | Use CC0 or original assets only |
 | Before selling: check NPC memory against the "Nemesis system" patent | 2026-12-14 | Legal step for any release |

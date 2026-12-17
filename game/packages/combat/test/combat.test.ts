@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PluginManager, Scheduler, World, stateHash, tileToUnits, type ComponentType, type EntityId, type GameEvent, type Plugin } from "@llmstealth/core";
 import { readFileSync } from "node:fs";
-import { Container, Health, Interactable, Inventory, Mover, Role, Solid, Transform, actorsPlugin, basePlugin, bindOccupancy, moverPlugin, objectsPlugin, solidPlugin } from "@llmstealth/gameplay-base";
+import { Container, Health, Interactable, Inventory, Lockable, Mover, Role, Solid, Transform, actorsPlugin, basePlugin, bindOccupancy, moverPlugin, objectsPlugin, solidPlugin } from "@llmstealth/gameplay-base";
 import { ACTION_REFUSED, ActorAction, DEFAULT_ACTIONS_CONFIG, createActionsPlugin } from "@llmstealth/actions";
 // Test only: the real hearing, so "unheard" is the game's rule and not a stand-in (combat does not depend on senses).
 import { Observer, createHearingPlugin, createSensesPlugin, type DetectionConfig } from "../../senses/src/index.ts";
@@ -223,9 +223,43 @@ describe("bodies", () => {
     expect(g.w.get(guard, FakeHidden)).toMatchObject({ container: cabinet });
     expect(g.of<BodyEvent>(EV.bodyHidden)).toMatchObject([{ body: guard, container: cabinet }]);
     expect(g.of<NoiseEvent>(EV.noise).filter((n) => n.source === "body.drop")).toEqual([]);
+    expect(g.of<NoiseEvent>(EV.noise).filter((n) => n.source === "body.stow")).toMatchObject([{ actor: g.player, ...g.config.drag.stowNoise }]);
     g.health(guard).wakeIn = 2;
     g.sched.run(5);
     expect(g.health(guard).state).toBe("knockedOut");
+  });
+
+  // Critic round 4 G4-4: a body in your arms leaves no hand free.
+  it("while carrying, hiding, pick-ups, devices and exits are refused; a door still works", () => {
+    const { g } = carrying();
+    const thing = (x: number, y: number, actions: string[]) => {
+      const e = g.w.create();
+      g.w.add(e, Transform, { x, y, rot: 0, floor: 0 });
+      g.w.add(e, Interactable, { range: 512, actions });
+      return e;
+    };
+    const cabinet = thing(3, 7, ["hide"]);
+    g.w.add(cabinet, Container, { capacity: 1, hidesBody: true });
+    const exit = thing(3, 4, ["use"]);
+    const console_ = thing(2, 6, ["use"]);
+    for (const target of [cabinet, exit, console_]) g.cmd("interact", { target });
+    g.sched.run(3);
+    expect(g.refusals()).toEqual(["carrying", "carrying", "carrying"]);
+    const door = thing(3, 5, ["open"]);
+    g.w.add(door, Solid, { blocks: "both", shape: "edge", w: 1, h: 0 });
+    g.w.add(door, Lockable);
+    g.cmd("interact", { target: door });
+    g.sched.run(DEFAULT_ACTIONS_CONFIG.interact.defaultTicks + 2);
+    expect(g.refusals()).toEqual(["carrying", "carrying", "carrying"]);
+    expect(g.of("interact")).toMatchObject([{ target: door }]);
+  });
+
+  it("a container not meant for bodies (the van) is never a stow target", () => {
+    const { g } = carrying();
+    const van = g.w.create();
+    g.w.add(van, Transform, { x: 3.5, y: 5.5, rot: 0, floor: 0 });
+    g.w.add(van, Container, { capacity: 1, hidesBody: false });
+    expect(combatOptions(g.w, g.player, g.config)[0]!.verb).toBe("drop");
   });
 
   it("a knocked-out body left in the open wakes after its time", () => {

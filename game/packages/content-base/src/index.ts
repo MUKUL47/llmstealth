@@ -1,6 +1,7 @@
 import type { Plugin } from "@llmstealth/core";
 import binWaste from "./assets/bin.waste.json" with { type: "json" };
 import cabinetHide from "./assets/cabinet.hide.json" with { type: "json" };
+import canopyDock from "./assets/canopy.dock.json" with { type: "json" };
 import chairBasic from "./assets/chair.basic.json" with { type: "json" };
 import civilianBasic from "./assets/civilian.basic.json" with { type: "json" };
 import consoleOverride from "./assets/console.override.json" with { type: "json" };
@@ -14,9 +15,12 @@ import documentBasic from "./assets/document.basic.json" with { type: "json" };
 import doorBasic from "./assets/door.basic.json" with { type: "json" };
 import doorVault from "./assets/door.vault.json" with { type: "json" };
 import furnitureBase from "./assets/furniture.base.json" with { type: "json" };
+import exitStreet from "./assets/exit.street.json" with { type: "json" };
+import fuseBox from "./assets/fuse.box.json" with { type: "json" };
 import gateChain from "./assets/gate.chain.json" with { type: "json" };
 import guardBasic from "./assets/guard.basic.json" with { type: "json" };
 import keycardBasic from "./assets/keycard.basic.json" with { type: "json" };
+import markingBays from "./assets/marking.bays.json" with { type: "json" };
 import lampCeiling from "./assets/lamp.ceiling.json" with { type: "json" };
 import liftBasic from "./assets/lift.basic.json" with { type: "json" };
 import lightSwitch from "./assets/light.switch.json" with { type: "json" };
@@ -52,6 +56,7 @@ import vendingMachine from "./assets/vending.machine.json" with { type: "json" }
 export const assetFiles: Readonly<Record<string, unknown>> = {
   "assets/bin.waste.json": binWaste,
   "assets/cabinet.hide.json": cabinetHide,
+  "assets/canopy.dock.json": canopyDock,
   "assets/chair.basic.json": chairBasic,
   "assets/civilian.basic.json": civilianBasic,
   "assets/console.override.json": consoleOverride,
@@ -65,10 +70,13 @@ export const assetFiles: Readonly<Record<string, unknown>> = {
   "assets/door.basic.json": doorBasic,
   "assets/door.vault.json": doorVault,
   "assets/furniture.base.json": furnitureBase,
+  "assets/exit.street.json": exitStreet,
+  "assets/fuse.box.json": fuseBox,
   "assets/gate.chain.json": gateChain,
   "assets/guard.basic.json": guardBasic,
   "assets/keycard.basic.json": keycardBasic,
   "assets/lamp.ceiling.json": lampCeiling,
+  "assets/marking.bays.json": markingBays,
   "assets/lift.basic.json": liftBasic,
   "assets/light.switch.json": lightSwitch,
   "assets/locker.hide.json": lockerHide,
@@ -104,7 +112,7 @@ export const contentBasePlugin: Plugin = {
     version: "0.1.0",
     kind: "content",
     requires: { "base.core": "^0.1.0", "base.furniture": "^0.1.0", "base.solid": "^0.1.0", "base.actors": "^0.1.0", "base.objects": "^0.1.0" },
-    provides: { assets: ["bin.waste", "cabinet.hide", "chair.basic", "civilian.basic", "console.override", "cooler.water", "crate.small", "desk.basic", "desk.monitor", "desk.security", "dock.plate", "document.basic", "door.basic", "door.vault", "furniture.base", "gate.chain", "guard.basic", "keycard.basic", "lamp.ceiling", "lift.basic", "light.switch", "locker.hide", "locker.row", "locker.taped", "note.readable", "npc.base", "partition.mesh", "partition.panel", "pickup.can", "pickup.coin", "plant.pot", "player.basic", "player.spawn", "printer.basic", "server.rack", "shelf.basic", "shelf.tall", "shutter.roll", "sofa.basic", "stairs.basic", "table", "terminal.basic", "terminal.log", "van.doors", "vehicle.van", "vending.machine"] },
+    provides: { assets: ["bin.waste", "cabinet.hide", "canopy.dock", "chair.basic", "civilian.basic", "console.override", "cooler.water", "crate.small", "desk.basic", "desk.monitor", "desk.security", "dock.plate", "document.basic", "door.basic", "door.vault", "exit.street", "furniture.base", "fuse.box", "gate.chain", "guard.basic", "keycard.basic", "lamp.ceiling", "lift.basic", "light.switch", "locker.hide", "locker.row", "locker.taped", "marking.bays", "note.readable", "npc.base", "partition.mesh", "partition.panel", "pickup.can", "pickup.coin", "plant.pot", "player.basic", "player.spawn", "printer.basic", "server.rack", "shelf.basic", "shelf.tall", "shutter.roll", "sofa.basic", "stairs.basic", "table", "terminal.basic", "terminal.log", "van.doors", "vehicle.van", "vending.machine"] },
   },
   install: (ctx) => ctx.registerAssets(assetFiles),
 };

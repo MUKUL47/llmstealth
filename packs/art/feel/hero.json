@@ -1,5 +1,5 @@
 {
-  "note": "One staged hero scene per chapter for store stills and trailers (art critic round 3 AI-18, owner Q4). Open the demo with ?level=<level>&hero=<id>: once the briefing closes the run is staged by these steps, then photo mode opens on the camera. Steps: place [x, y] (tiles), use <entity name>, crouch true|false, face [x, y], wait <ticks>, until <tick> (run the sim to that tick: a clock level's moment).",
+  "note": "One staged hero scene per chapter for store stills and trailers (art critic round 3 AI-18, owner Q4). Open the demo with ?level=<level>&hero=<id>: once the briefing closes the run is staged by these steps, then photo mode opens on the camera. Steps: place [x, y] (tiles), use <entity name>, crouch true|false, face [x, y], wait <ticks>, until <tick> (run the sim to that tick: a clock level's moment), frames <ms> (last step: real frames run that long under the hero camera, then photo mode freezes; stills come from the live build only).",
   "c1": {
     "level": "c1-l2",
     "title": "Dead Hours: lights cut in the server hall, Marrow's torch on his way to the switch, the player crouched at the rack row",
@@ -67,7 +67,10 @@
         ]
       },
       {
-        "until": 4004
+        "until": 3998
+      },
+      {
+        "frames": 1500
       }
     ],
     "camera": {

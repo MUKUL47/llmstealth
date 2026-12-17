@@ -12,7 +12,6 @@
     "c1-l3"
   ],
   "chatterPools": [
-    "ch1-night-guards",
     "ch1-server-vault"
   ],
   "voice": {
@@ -30,7 +29,15 @@
     ],
     "alert": [
       "Sable! Somebody in the stacks!",
-      "Right. Stop. Please."
+      "Right. Stop. Please.",
+      {
+        "text": "Got you. Sable will want your name.",
+        "when": {
+          "event": [
+            "caught"
+          ]
+        }
+      }
     ]
   }
 }

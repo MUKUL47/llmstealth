@@ -28,6 +28,8 @@ export const FADE_OUT_S = 0.3;
 export const HEARD_SECONDS = 0.6;
 // The audio engine's own cut-off for a voice too quiet to play.
 const HEARD_MIN_GAIN = 0.001;
+const CORNER_TELL_TILES = 3;
+const CORNER_TELL_GAIN = 0.25;
 
 // sounds.json rules.spatial (the audio package's SpatialConfig), passed in so pulses match what the player hears.
 export interface HearingRules {
@@ -243,8 +245,12 @@ export class PlayerView {
     // Same loudness as the audio engine plays the step at (audio/spatial.ts falloff), with its wall cut when a wall
     // or closed door stands between; a step the player cannot hear leaves no pulse.
     const upt = H.unitsPerTile ?? 256;
-    let gain = falloff(Math.hypot(p.x - px, p.y - py) / upt, H);
+    const tiles = Math.hypot(p.x - px, p.y - py) / upt;
+    let gain = falloff(tiles, H);
     if (viewBlocked(occupancyOf(world), pt.floor, px, py, p.x, p.y)) gain *= 10 ** (H.occlusion.gainDb / 20);
+    // Corner tell (critic round 4 G4-6): a guard about to round the corner always leaves a pulse, however muffled,
+    // so a close catch never comes from nowhere. Guards themselves stay hidden (owner keeper).
+    if (tiles <= CORNER_TELL_TILES) gain = Math.max(gain, CORNER_TELL_GAIN);
     if (gain <= HEARD_MIN_GAIN) return;
     this.pulses.push({ x: p.x / 256, y: p.y / 256, floor: pt.floor, t0: this.now, level: Math.min(100, 100 * gain), run: (p.source ?? "").endsWith("run") });
   }

@@ -114,6 +114,25 @@
       "file": "icons/camera.cctv.json"
     },
     {
+      "id": "canopy.dock",
+      "label": "Dock canopy",
+      "category": "prop",
+      "tags": [
+        "dock",
+        "flat"
+      ],
+      "size": [
+        6,
+        2
+      ],
+      "material": "metal",
+      "body": {
+        "solid": false,
+        "blocksSight": false
+      },
+      "file": "icons/canopy.dock.json"
+    },
+    {
       "id": "chair.basic",
       "label": "Chair",
       "category": "prop",
@@ -412,8 +431,8 @@
         "interactive"
       ],
       "size": [
-        2,
-        0.6
+        2.3,
+        1.3
       ],
       "file": "icons/door.vault.json"
     },
@@ -434,8 +453,22 @@
       "file": "icons/drone.basic.json"
     },
     {
+      "id": "exit.street",
+      "label": "Street exit",
+      "category": "structure",
+      "tags": [
+        "exit",
+        "interactive"
+      ],
+      "size": [
+        2,
+        3
+      ],
+      "file": "icons/exit.street.json"
+    },
+    {
       "id": "fuse.box",
-      "label": "Fuse box",
+      "label": "Breaker box",
       "category": "device",
       "tags": [
         "device",
@@ -445,8 +478,8 @@
         "flat"
       ],
       "size": [
-        0.5,
-        0.6
+        0.7,
+        1
       ],
       "body": {
         "solid": false,
@@ -659,6 +692,25 @@
         ]
       },
       "file": "icons/locker.taped.json"
+    },
+    {
+      "id": "marking.bays",
+      "label": "Painted bays",
+      "category": "prop",
+      "tags": [
+        "yard",
+        "flat"
+      ],
+      "size": [
+        6,
+        4
+      ],
+      "material": "paper",
+      "body": {
+        "solid": false,
+        "blocksSight": false
+      },
+      "file": "icons/marking.bays.json"
     },
     {
       "id": "note.readable",

@@ -60,6 +60,7 @@
       #prompt .bar { height:4px; background:#0002; margin-top:1px; border-radius:2px; overflow:hidden; }
       #prompt .bar i { display:block; height:100%; background:var(--ink-accent); }
       #prompt .off { color:var(--ink-dim); }
+      #prompt .note { margin-top:2px; font-size:.85rem; font-style:italic; color:var(--ink-alert); }
       /* Alarm strip (critic round 3 U3-2): always there in play, above the canvas light meter. CALM is a quiet word; ALERT
          and LOCKDOWN carry their clock, a draining bar and what to do now. */
       #alarm { left:var(--m); bottom:calc(var(--m) + 5.2rem); display:none; max-width:min(24rem, calc(100vw - 2 * var(--m))); font-size:.9rem; padding:.3rem .6rem; }
@@ -82,10 +83,45 @@
       #clock-strip .sep { display:block; width:1px; margin:.35rem 0; background:var(--paper-edge); font-size:0; color:transparent; }
       #clock-strip .now + .sep { display:none; }
       #clock-strip .step.warn { color:var(--ink-accent); box-shadow:inset 0 -3px 0 var(--ink-accent); }
-      #clock-strip .step.warn b { color:var(--ink-accent); animation:clock-pulse .5s ease-in-out infinite alternate; }
-      @keyframes clock-pulse { from { opacity:1; } to { opacity:.35; } }
-      @media (prefers-reduced-motion: reduce) { #clock-strip .step.warn b { animation:none; } }
+      /* The warned time stays at full ink (art critic A4-5: a fading number fell to 1.7:1); the underline pulses. */
+      #clock-strip .step.warn b { color:var(--ink-accent); }
+      #clock-strip .step.warn { animation:clock-pulse .5s ease-in-out infinite alternate; }
+      @keyframes clock-pulse { from { box-shadow:inset 0 -3px 0 var(--ink-accent); } to { box-shadow:inset 0 -6px 0 var(--ink-accent); } }
+      @media (prefers-reduced-motion: reduce) { #clock-strip .step.warn { animation:none; } }
+      /* Seconds sweep (A4-7): 12 segments fill under the stamp over each facility minute, so waiting visibly ticks. */
+      #clock-strip .now { background:repeating-linear-gradient(to right, transparent 0 calc(100% / 12 - 2px), var(--ink) calc(100% / 12 - 2px) calc(100% / 12)) bottom / 100% 4px no-repeat, linear-gradient(to right, var(--paper-edge) calc(var(--sweep, 0) * 100%), transparent 0) bottom / 100% 4px no-repeat, var(--ink); padding-bottom:calc(.2rem + 4px); }
+      #clock-strip.warn .now { background:repeating-linear-gradient(to right, transparent 0 calc(100% / 12 - 2px), var(--ink-accent) calc(100% / 12 - 2px) calc(100% / 12)) bottom / 100% 4px no-repeat, linear-gradient(to right, var(--paper) calc(var(--sweep, 0) * 100%), transparent 0) bottom / 100% 4px no-repeat, var(--ink-accent); }
+      /* Clock strip content (ux, round 4 U4-4/7/10, UI4-4/5): never under 14 px; the first step counts down in real
+         seconds; a step already done is struck through; a cost and lasting states ride along; a fired step stamps. */
+      #clock-strip { font-size:max(14px, .8rem); flex-wrap:wrap; justify-content:center; }
+      #clock-strip .step .cd { font-weight:700; color:var(--ink); background:var(--paper-edge); border-radius:2px; padding:0 .3em; letter-spacing:.03em; }
+      #clock-strip .step.done .lbl, #clock-strip .step.done b { text-decoration:line-through; opacity:.75; }
+      #clock-strip .step .note { text-transform:none; letter-spacing:0; font-style:italic; color:var(--ink); }
+      #clock-strip .step.cost { color:var(--ink-alert); }
+      #clock-strip .step.cost .note { color:var(--ink-alert); font-weight:700; }
+      #clock-strip .chip { display:flex; align-items:center; margin:.2rem .3rem; padding:0 .45rem; border:1px solid var(--ink-alert); color:var(--ink-alert); font-weight:700; text-transform:uppercase; letter-spacing:.08em; border-radius:2px; }
+      #clock-strip .stamp { display:flex; align-items:center; padding:.2rem .7rem; color:var(--paper); background:var(--ink-alert); font-weight:700; text-transform:uppercase; letter-spacing:.1em; }
+      @media (prefers-reduced-motion: no-preference) { #clock-strip .stamp { animation:clock-stamp .25s ease-out; } }
+      @keyframes clock-stamp { from { transform:scale(1.4); opacity:0; } to { transform:none; opacity:1; } }
+      /* The whole night (UI4-1) while Tab is held; the strip stays up in Tab too (U4-5). */
+      #schedule { left:50%; bottom:calc(var(--m) + 4rem); transform:translateX(-50%); display:none; width:min(40rem, calc(100vw - 2 * var(--m))); font-size:max(14px, .85rem); }
+      #schedule .rail { display:flex; align-items:center; gap:.6rem; font:700 1em var(--font-type); }
+      #schedule .bar { position:relative; flex:1; height:4px; margin:1.5em 0 .3em; background:var(--paper-edge); }
+      #schedule .tick { position:absolute; top:-5px; width:2px; height:14px; margin-left:-1px; background:var(--ink); }
+      #schedule .tick.done, #schedule .tick.early { opacity:.4; }
+      #schedule .tick.next { background:var(--ink-accent); }
+      #schedule .needle { position:absolute; top:-8px; width:3px; height:20px; margin-left:-1px; background:var(--ink-alert); }
+      #schedule .needle span { position:absolute; bottom:100%; left:50%; transform:translateX(-50%); color:var(--ink-alert); white-space:nowrap; }
+      #schedule .rows { list-style:none; margin:.3rem 0 0; padding:0; display:grid; gap:1px; }
+      #schedule .rows b { font-family:var(--font-type); margin-right:.5em; }
+      #schedule .rows li.done, #schedule .rows li.early { color:var(--ink-dim); text-decoration:line-through; }
+      #schedule .rows li.next { color:var(--ink-accent); font-weight:600; }
+      body.tab-view:not(.photo) #schedule.has { display:block; visibility:visible; }
+      body.tab-view:not(.photo) #clock-strip { visibility:visible; }
       #replay-tag { position:fixed; left:50%; top:var(--m); transform:translateX(-50%); display:none; font:700 .9rem var(--font-type); letter-spacing:.12em; text-transform:uppercase; color:var(--ink); background:var(--paper); border:1px solid var(--paper-edge); border-radius:3px; padding:.2rem .7rem; z-index:5; pointer-events:none; }
+      /* Wait it out (L4-I4): under the time card, which it speeds up. */
+      #wait-tag { position:fixed; left:50%; top:calc(var(--m) + 2.6rem); transform:translateX(-50%); display:none; font:700 .8rem var(--font-type); letter-spacing:.12em; text-transform:uppercase; color:var(--ink); background:var(--paper); border:1px solid var(--paper-edge); border-radius:3px; padding:.15rem .6rem; z-index:5; pointer-events:none; }
+      #wait-tag.on { color:var(--paper); background:var(--ink); }
       #prompt.below { transform:translate(-50%, 0); }
       #carry { left:var(--m); bottom:calc(var(--m) + 7.8rem); display:none; font:700 1rem var(--font-type); text-transform:uppercase; letter-spacing:.06em; }
       /* First-time prompts: bottom centre, clear of the keys strip (right) and the light meter (left). */
@@ -186,6 +222,8 @@
     <div id="leads" class="panel" aria-live="polite"></div>
     <div id="carry" class="panel" role="status">Carrying a body</div>
     <div id="spot-ring" aria-hidden="true"></div>
+    <div id="wait-tag" aria-live="polite"></div>
+    <div id="schedule" class="panel" aria-label="Schedule"></div>
     <div id="replay-tag" aria-hidden="true">Replay &middot; &frac12; speed</div>
     <div id="caught" class="screen"><div class="card"><h1>Caught</h1><p>A guard got hold of you.</p><p class="hint"><span id="rewind-hint">Press <span id="rewind-key"><b>Backspace</b></span> to rewind. </span>Press <span id="again-caught"><b>Enter</b></span> to try again, <b>L</b> for level select.</p><div class="actions"><button type="button" data-act="rewind" id="rewind-btn">Rewind</button><button type="button" data-act="again">Try again</button><button type="button" data-act="levels">Level select</button></div></div></div>
     <div id="won" class="screen"><div class="card" id="results"></div></div>

@@ -1,20 +1,22 @@
 import { startDemo, DEMO_VERB_TICKS, REWIND_CHARGES_NORMAL, RunRewind, type Demo, type DemoData } from "@llmstealth/headless/demo";
 import { mergeLevel, wireLevel, type LevelDef, type LevelSources } from "@llmstealth/headless/level";
+import { CheckpointTracker, quietMoment, type Checkpoint as RunCheckpoint } from "@llmstealth/headless/checkpoint";
 import { chatterClock, mapExits, mountShell, storyCatalog, storyChatter, storyDocument, storyLevel, storyRadio, guardState, type Catalog, type CaughtCause, type Difficulty, type MapPin, type PauseInfo, type Settings, type StoryLevel } from "@llmstealth/shell";
 import { leadBook, ledgerColumn, lanternCards, overheardCaption, rewindLabel, type Lead } from "@llmstealth/shell";
+import { ClockTalk, CountLog, clockLabel, countSheet, vaultLog, type DocumentView } from "@llmstealth/shell";
 import { evaluateBadges, parShown, type BadgeDef } from "@llmstealth/missions";
-import { clockStrip, clockStripHtml } from "@llmstealth/shell";
+import { CLOCK_STEP_DONE, clockSeconds, clockStampText, clockStrip, clockStripHtml, countdownText, facilityClockText, scheduleRail, scheduleRailHtml, type ScheduleRow } from "@llmstealth/shell";
 import { ClockLights, DepartedVehicles, clockCountdowns } from "./clock-fx.js";
 import { PromptLatch, alarmFull, alarmStrip, assistDetection, coldOpen, isAssisted, peekMatchesCard, textBudget, tipAllowed, type AlarmStripView } from "@llmstealth/shell";
 import { attachEventChecks } from "@llmstealth/plugins";
 import { ACTIONS, BrowserInput, CLIENT_BINDINGS, DEFAULT_BINDINGS, controlRows, glyphId, moveIntent, steerIntent, type MovePayload } from "@llmstealth/input";
 import { ActorAction, CANCEL_COMMAND, DEFAULT_ACTIONS_CONFIG, FORCE_ACTION, INTERACT_ACTION, PEEK_ACTION, Stance, centreOf, degToVec, doorUse, inReach, peekSide, peekTarget } from "@llmstealth/actions";
 import { AMBUSH_VERB, REFLEX_VERB, Body, Carrying, combatOptions, mergeCombatConfig, takedownTicks, type CombatOption } from "@llmstealth/combat";
-import { Health, Interactable, Inventory, Pickup, Role, Solid, Transform, lookupOf } from "@llmstealth/gameplay-base";
-import { Alarm, Hidden, clockRunOf, clockStateOf, clockUpcoming, facilitySeconds } from "@llmstealth/world-rules";
+import { Health, Interactable, Inventory, Lockable, Pickup, Role, Solid, Transform, lookupOf } from "@llmstealth/gameplay-base";
+import { Alarm, CLOCK_STEP_EVENT, Fuse, Hidden, clockRunOf, clockStateOf, clockUpcoming, facilitySeconds, reached, type ClockRunStep } from "@llmstealth/world-rules";
 import { Projectile } from "@llmstealth/distractions";
 import { FixedStepper, LightFieldCache, PlayerView, applyPlayerView, degOf, detectView, entityView, isCharacter, peekViewOf, stickDeg, turnToward, viewInfoOf, type ViewInfo } from "@llmstealth/client";
-import { CameraRig, Canvas2DRenderer, cameraTransform, interactClass, keepInSafe, withPalette, worldToScreen, zoomForViewport, type Canvas2DOverlay, type EntityView, type MissionView, type ThrowView } from "@llmstealth/render-canvas2d";
+import { CameraRig, Canvas2DRenderer, cameraTransform, interactClass, keepInSafe, withPalette, worldToScreen as worldToScreen2d, zoomForViewport, type Canvas2DOverlay, type EntityView, type MissionView, type ThrowView } from "@llmstealth/render-canvas2d";
 import type { EntityId, EventBus, GameEvent } from "@llmstealth/core";
 import type { DetectionConfig } from "@llmstealth/senses";
 import pluginsJson from "../../../config/plugins.json?raw";
@@ -39,6 +41,7 @@ import { debriefRemark, memoryRemarkCache, rulesRemarkBackend, type RemarkCache,
 import verbsJson from "../../../../packs/ui/data/verbs.json?raw";
 import lanternTipsJson from "../../../../packs/ui/data/lantern-tips.json?raw";
 import { loadArtPack } from "./art.js";
+import { IsoView } from "./iso/view.js";
 // The HUD's CSS colours (--c-hud-*) come from the art pack.
 import "../../../../packs/art/tokens.css";
 import { createAudio, createMenuAudio, type AmbientSource, type GameAudio, type MenuAudio, type Settings as AudioSettings, type SoundCaption, type SoundsData } from "@llmstealth/audio";
@@ -113,12 +116,14 @@ function buildCatalog(): Catalog {
     if (h4) h4.unlocksLevels = ["c1-l1", DEMO_JUMP, "shapes-demo"];
   }
   // "Next contract" follows this path, so the story never steps back to a lower ref (critic round 2 W1).
-  cat.path = ["harbour-4", "c1-l1", DEMO_JUMP];
-  const shapes ={ id: "shapes-demo", chapterId: "x", title: SHAPES_MISSION.title, location: SHAPES_MISSION.location, ref: "", goals: [], unlocksLevels: [], unlocksGadgets: [], playable: true };
+  // TEMPORARY (owner playtest, 2026-12-17): every level open; remove to restore story unlocks.
+  cat.unlockAll = true;
+  cat.path = ["harbour-4", "c1-l1", DEMO_JUMP, ...("c1-l3" in LEVEL_SOURCES ? ["c1-l3"] : [])];
+  const shapes = { id: "shapes-demo", chapterId: "x", title: SHAPES_MISSION.title, location: SHAPES_MISSION.location, ref: "", goals: [], unlocksLevels: [], unlocksGadgets: [], playable: true, badges: [] };
   const h4 = storyOf("harbour-4");
-  const h4c = { id: "harbour-4-classic", chapterId: "x", title: "Prologue (classic layout)", location: h4?.location ?? "", ref: h4?.ref ?? "", goals: [], unlocksLevels: [], unlocksGadgets: [], playable: true };
+  const h4c = { id: "harbour-4-classic", chapterId: "x", title: "Prologue (classic layout)", location: h4?.location ?? "", ref: h4?.ref ?? "", goals: [], unlocksLevels: [], unlocksGadgets: [], playable: true, badges: [] };
   type Row = Catalog["chapters"][number]["levels"][number];
-  cat.chapters.push({ id: "x", title: "Extras", task: "Test rooms and proposals, not part of the story.", extra: true, levels: [h4c as unknown as Row, shapes as unknown as Row] });
+  cat.chapters.push({ id: "x", title: "Extras", task: "Test rooms and proposals, not part of the story.", extra: true, levels: [h4c satisfies Row, shapes satisfies Row] });
   return cat;
 }
 
@@ -140,7 +145,7 @@ function storyOf(levelId: string): StoryLevel | undefined {
     return undefined;
   }
 }
-const chat = storyChatter({ levels: ["harbour-4", "c1-l1", "c1-l2"].map(storyOf).filter((x): x is StoryLevel => !!x), characters, pools, levelPools: { "c1-l2": ["ch1-night-guards"] } });
+const chat = storyChatter({ levels: ["harbour-4", "c1-l1", "c1-l2", "c1-l3"].map(storyOf).filter((x): x is StoryLevel => !!x), characters, pools, levelPools: { "c1-l2": ["ch1-night-guards"], "c1-l3": ["ch1-server-vault"] } });
 // Notes whose words live in the map design sidecar (tools/maps/<id>.design.json notes).
 const designNotes: Record<string, Record<string, string> | undefined> = {
   "c1-l1": (JSON.parse(c1l1Design) as { notes?: Record<string, string> }).notes,
@@ -184,11 +189,20 @@ let caughtPos: { x: number; y: number } | undefined;
 // The player's latest door peek, drawn until its ticks run out.
 let lastPeek: { door: EntityId; side: "north" | "south" | "east" | "west"; ticks: number; tick: number } | undefined;
 let ended: "caught" | "won" | undefined;
-// Present on easy and normal only: hard has no rewind (owner, critic round 1 call 3).
+// Hard has 0 charges, so no rewind (owner, critic round 1 call 3); the log it keeps still serves checkpoint restarts.
 let rewinder: RunRewind<Demo> | undefined;
+// Checkpoints of this run (L4-I5); kept across rewinds and checkpoint restarts, new on boot.
+let checkpoints: CheckpointTracker | undefined;
+let lastCheckpoint: RunCheckpoint | undefined;
+// "Wait it out" (L4-I4) is running the sim at WAIT_SPEED; set per frame, cleared by any reason to stop.
+let waiting = false;
+const WAIT_SPEED = 4;
 let difficulty: Difficulty = "normal";
 // The run holds still until then after a rewind, so the player can read where they are.
 let rewindHoldUntil = 0;
+// The vault's 04:00 beat: the sim holds a moment at the unlock (art critic A4I-2).
+let hitStopUntil = 0;
+const HIT_STOP_MS = 80;
 const prevPos = new Map<EntityId, { x: number; y: number; rot: number }>();
 let lightField = new LightFieldCache();
 
@@ -217,11 +231,15 @@ function boot(levelId: string): void {
     return r.demo;
   };
   // Easy rewinds without limit, normal has 3 charges per run (GI-14), hard none.
-  rewinder = difficulty === "hard" ? undefined : new RunRewind(start, { charges: difficulty === "easy" ? Infinity : REWIND_CHARGES_NORMAL });
+  rewinder = new RunRewind(start, { charges: difficulty === "easy" ? Infinity : difficulty === "hard" ? 0 : REWIND_CHARGES_NORMAL });
   level = m.level;
+  checkpoints = new CheckpointTracker(m.level.map as { floors: [] }, m.level.parTimeSeconds, m.level.checkpoints);
+  lastCheckpoint = undefined;
   leads = leadBook(docs, storyId(level.id));
+  readIds.clear();
+  readViews.clear();
   renderLeads();
-  demo = rewinder ? rewinder.current : start();
+  demo = rewinder.current;
   // With the map, a guard in the player's own room is always shown (same-room rule).
   pv.map = demo!.session.map;
   active = true;
@@ -277,6 +295,8 @@ function attachRun(): void {
   doorHold = undefined;
   faceDeg = undefined;
   nearMiss = { peak: 0, spotted: false };
+  clockStamp = undefined;
+  lockdownDoors = new Set();
   latch.reset();
   lkp = undefined;
   suspects.clear();
@@ -293,6 +313,12 @@ function attachRun(): void {
   if (!rewinding) everSeen.clear();
   chatClock.reset();
   talk = undefined;
+  clockTalk.reset();
+  clockPosted.clear();
+  if (!rewinding) {
+    countLog.reset();
+    vaultOpened = null;
+  }
   clearBubbles();
   // Dev only: wrong payloads, unknown events and undeclared emitters go to the console; production skips the checks.
   checks?.detach();
@@ -329,6 +355,84 @@ function rewind(): void {
   $("rewind").style.display = "flex";
 }
 
+// ---------- wait it out (critic round 4 L4-I4) ----------
+// Held while hidden and unseen on a clocked level: the sim runs WAIT_SPEED steps a tick. Anything worth reacting to
+// stops it, and it stays stopped until the key is let go, so a held key never skips past the step that stopped it.
+let waitBlocked = false;
+const waitHeld = () => CONTROLS.wait.some((k) => prevDown.has(k));
+const waitAllowed = () => !!demo && !!clockRunOf(world()) && quietMoment(world(), player());
+function updateWaiting(): void {
+  const held = waitHeld();
+  if (!held) waitBlocked = false;
+  waiting = held && !waitBlocked && waitAllowed();
+}
+const WAIT_HEARD_TILES = 8;
+function stopsWaiting(e: GameEvent): boolean {
+  const pl = e.payload as Record<string, unknown>;
+  const stop = (() => {
+    switch (e.type) {
+      case "clock_warn":
+      case CLOCK_STEP_EVENT:
+        return typeof pl.label === "string" && pl.label !== "";
+      case "notice":
+      case "spot":
+      case "hide_seen":
+        return true;
+      case "unhid":
+        return pl.actor === player();
+      case "state":
+        return pl.to === "investigate" || pl.to === "search" || pl.to === "chase" || pl.to === "detain";
+      case "heard": {
+        const o = typeof pl.observer === "number" ? world().get(pl.observer as EntityId, Transform) : undefined;
+        const me = world().get(player(), Transform);
+        return !!o && !!me && Math.hypot(o.x - me.x, o.y - me.y) <= WAIT_HEARD_TILES;
+      }
+      default:
+        return false;
+    }
+  })();
+  if (stop) waitBlocked = true;
+  return stop;
+}
+function renderWaitTag(): void {
+  const el = $("wait-tag");
+  const live = !paused && !ended && !shell.isOpen && caughtAt < 0;
+  if (!live) waiting = false;
+  const offer = live && !waiting && !waitBlocked && waitAllowed();
+  const key = usingPad() ? glyph("wait") : "<b>T</b>";
+  const html = waiting ? `Waiting &times;${WAIT_SPEED}` : offer ? `Hold ${key} to wait it out` : "";
+  if (el.innerHTML !== html) el.innerHTML = html;
+  el.classList.toggle("on", waiting);
+  el.style.display = html ? "block" : "none";
+}
+
+// The caught card's Checkpoint: a free replay to the saved tick (every difficulty), so a catch after 04:00 does not
+// replay the wait.
+function restartFromCheckpoint(): void {
+  if (!rewinder || !lastCheckpoint || ended !== "caught") return;
+  demo = rewinder.restartAt(lastCheckpoint.tick);
+  seen = demo.session.events.length;
+  rewinding = true;
+  attachRun();
+  rewinding = false;
+  sound?.ui("ui.rewind");
+  crouchOn = crouchToggle && !!world().get(player(), Stance)?.crouched;
+  for (const id of ["caught", "caption", "toast", "prompt"]) $(id).style.display = "none";
+  captionUntil = 0;
+  rewindHoldUntil = performance.now() + 1000;
+  document.body.classList.toggle("motion", !reducedMotion);
+  document.body.classList.add("rewinding");
+  $("rewind").style.display = "flex";
+  ($("rewind").firstElementChild as HTMLElement).textContent = "\u25C0\u25C0 Checkpoint";
+}
+
+function checkpointLabel(cp: RunCheckpoint): string {
+  const run = clockRunOf(world());
+  const at = run ? ` ${clockStrip({ now: facilitySeconds(run, cp.tick), upcoming: [] }).time}` : "";
+  const room = level.map && (level.map as { floors?: Array<{ zones?: Array<{ id: string; name?: string }> }> }).floors?.[0]?.zones?.find((z) => z.id === cp.zone)?.name;
+  return room ? `${room}${at}` : `From${at || " the last save"}`;
+}
+
 // Set once any assist was on during the run, for the receipt's stamp.
 let assistUsed = false;
 
@@ -336,6 +440,9 @@ let assistUsed = false;
 // only reachable through `demo`, and the sound engine holds the AudioContext, loops, timer and page listeners.
 function teardown(): void {
   rewinder = undefined;
+  checkpoints = undefined;
+  lastCheckpoint = undefined;
+  waiting = false;
   endRewindBeat();
   clearBubbles();
   // The sound engine stays for the next run (attachRun resets it); only leaving the level drops it.
@@ -348,8 +455,12 @@ function teardown(): void {
   infos = new Map();
   spawned = new Set();
   captionUntil = 0;
-  for (const id of ["caught", "won", "caption", "toast", "prompt", "alarm", "pin-arrow", "tip", "room", "carry", "spot-ring", "replay-tag", "clock-strip"]) $(id).style.display = "none";
+  for (const id of ["caught", "won", "caption", "toast", "prompt", "alarm", "pin-arrow", "tip", "room", "carry", "spot-ring", "replay-tag", "clock-strip", "wait-tag"]) $(id).style.display = "none";
   clockShown = "";
+  clockStamp = undefined;
+  scheduleShown = "";
+  $("schedule").replaceChildren();
+  $("schedule").classList.remove("has");
   carryShown = false;
   tipUntil = 0;
   spottedAt = 0;
@@ -465,12 +576,17 @@ function startSound(bus: EventBus): GameAudio {
       lineFor: (npc, e) => {
         if (!demo || e.type !== "state") return undefined;
         const to = String((e.payload as { to?: unknown }).to);
-        const line = chatLine(npc as EntityId, to);
+        if ((clockPosted.get(npc as EntityId) ?? -1) > world().tick && guardState(to) !== "alert") return undefined;
+        const line = chatLine(npc as EntityId, to, world().tick - lightsOutTick < 30 * 20 ? "lightsOut" : undefined);
         if (line) pendingLines.set(npc as EntityId, line);
         return line;
       },
       playerGait: () => (demo && world().get(player(), Stance)?.crouched ? "crouch" : undefined),
       levelId: () => (demo ? level.id : undefined),
+      facilityTime: () => {
+        const run = demo ? clockRunOf(world()) : undefined;
+        return run ? facilitySeconds(run, world().tick) : undefined;
+      },
       characterOf: (e) => {
         const n = demo?.session.nameOf(e as EntityId);
         return (n && chat.characterOf(storyId(level.id), n)) || undefined;
@@ -543,6 +659,12 @@ window.addEventListener("keydown", (e) => {
   } else if (photo && PHOTO_PAN[e.code]) {
     e.preventDefault();
     photoKeys.add(e.code);
+  } else if (photo && paused && e.code === "Period" && demo) {
+    // Frame step (art critic A4I-12): one sim tick and its 50 ms of render time, to find a peak frame by hand.
+    e.preventDefault();
+    demo.session.sched.step();
+    pumpEvents();
+    t0 -= 1000 / 20;
   }
 });
 window.addEventListener("keyup", (e) => photoKeys.delete(e.code));
@@ -585,6 +707,7 @@ const CONTROLS = {
   restart: fromClient("restart"),
   rewind: fromClient("rewind"),
   overview: fromClient("overview"),
+  wait: fromClient("wait"),
 };
 type Control = keyof typeof CONTROLS;
 const CONTROL_ROWS = controlRows();
@@ -715,8 +838,11 @@ function showCaught(): void {
     seconds: sight !== undefined ? (caughtTick - sight) / 20 : null,
     canRewind: !!rewinder?.canRewind,
     ...(rewinder?.canRewind ? { rewindLabel: rewindLabel(caughtTick, rewinder.targetFor(caughtTick), rewinder.left - 1) } : {}),
+    ...(lastCheckpoint ? { checkpointLabel: checkpointLabel(lastCheckpoint) } : {}),
     chaseSeconds: by !== undefined && lastSpotTick.has(by) ? (caughtTick - lastSpotTick.get(by)!) / 20 : null,
-    quote: by !== undefined ? (chatLine(by, "alert") ?? null) : null,
+    quote: by !== undefined ? (chatLine(by, "alert", "caught") ?? null) : null,
+    // The cold open skips the setup card, so a second catch is where gentler settings get offered (UI4-10).
+    ...(!shell.save.onboarded && fails.length >= 1 && difficulty !== "easy" ? { offerAssist: true } : {}),
   });
   noteFail();
 }
@@ -734,6 +860,8 @@ interface Choice {
 interface Prompt {
   target: EntityId;
   name: string;
+  // A line under the verbs: what the choice costs or does ("off Sable's sheet").
+  note?: string;
   primary?: Choice;
   secondary?: Choice;
 }
@@ -764,6 +892,8 @@ function displayName(e: EntityId): string {
     // Document labels read "Item · stub book"; the prompt wants the thing, capitalised.
     const l = doc?.label.split(" · ").pop() ?? "";
     out = l && doc?.label !== "Found on site" ? l.charAt(0).toUpperCase() + l.slice(1) : "";
+    // A breaker is named by its level note's first sentence ("Stacks breaker. Cross-aisle, ..."), A4-3.
+    if (!out && id && w.componentType(Fuse.id) && w.has(e, Fuse)) out = designNotes[storyId(level.id)]?.[id]?.split(".")[0] ?? "";
   }
   out ||= nameOf(e);
   displayNames.set(e, out);
@@ -779,6 +909,7 @@ function exitName(e: EntityId): string {
   const room = t ? zoneRowAt({ x: (t.x + 0.5) * UNITS, y: (t.y + 0.5) * UNITS }) : undefined;
   const lift = (demo!.session.assetOf(e) ?? "").startsWith("lift.");
   if (lift) return room?.name ? `${room.name} lift` : "Lift";
+  if ((demo!.session.assetOf(e) ?? "").startsWith("exit.")) return room?.name ?? "Street";
   if (room?.kind === "stairwell" && room.name) return room.name;
   return room?.name ? `${room.name} stairs` : "Stairs";
 }
@@ -803,7 +934,30 @@ function interactChoices(target: EntityId): Choice[] {
   }
   if (w.has(player(), Hidden)) return [{ verb: "exit_hide", type: INTERACT_ACTION, payload: { verb: it.actions[0], target }, enabled: true }];
   const skip = new Set(["peek", "lock", "unlock", "search", "hack"]);
-  return it.actions.filter((v) => !skip.has(v)).map((v) => ({ verb: v, type: INTERACT_ACTION, payload: { verb: v, target }, enabled: true }));
+  // A breaker offers only the verb that does something now: cut while powered, restore while cut (U4-12).
+  const fuse = w.componentType(Fuse.id) ? w.get(target, Fuse) : undefined;
+  if (fuse) skip.add(fuse.powered === false ? "cut" : "restore");
+  const early = earlyOpener(target);
+  return it.actions.filter((v) => !skip.has(v)).map((v) => ({ verb: v, type: INTERACT_ACTION, payload: { verb: v, target }, enabled: true, ...(early && v === "use" ? { shown: early } : {}) }));
+}
+// A console a clock step listens to ("interact" on it opens a door): its card says what it does (U4-13).
+function earlyOpener(target: EntityId): string | undefined {
+  const w = world();
+  const run = clockRunOf(w);
+  const name = demo!.session.nameOf(target);
+  // Trigger filters hold entity ids once the level is wired.
+  const step = run && name ? run.steps.find((x) => x.on?.event === "interact" && x.on.match.target === target) : undefined;
+  const fx = step?.fx[0];
+  if (!fx || (fx.do !== "unlock" && fx.do !== "open") || fx.target === 0) return undefined;
+  return reached(w, fx) ? undefined : `Open ${(displayName(fx.target) || "the door").toLowerCase()} early (hold)`;
+}
+// A takedown on a roll-call level has a cost; the card shows it before the choice (UI4-6).
+function takedownCost(): string | undefined {
+  const roll = nextRollCall();
+  if (!roll) return undefined;
+  const run = clockRunOf(world());
+  const then = run?.steps.find((x) => x.on?.event === "guard_missing" && x.label);
+  return `Misses the ${roll} roll call${then ? ` → ${text(then.label).toLowerCase()}` : ""}`;
 }
 
 function combatChoice(o: CombatOption): Choice {
@@ -840,9 +994,23 @@ function interactPrompt(t: EntityId): Prompt | undefined {
   const it = w.isAlive(t) ? w.get(t, Interactable) : undefined;
   if (!it || !it.enabled || !inReach(w, player(), t, it)) return undefined;
   const exit = isExit(t);
-  const choices = interactChoices(t).map((c) => (exit && c.verb === "use" ? { ...c, shown: "leave" } : c));
+  // Until the escape's requirements are done, an exit is "your way out", not a verb to press (U4-18).
+  const blocked = exit ? escapeBlocked() : undefined;
+  const choices = interactChoices(t).map((c) => (exit && c.verb === "use" ? (blocked ? { ...c, shown: "your way out", enabled: false, why: `once you ${blocked}` } : { ...c, shown: "leave" }) : c));
   if (choices.length === 0) return undefined;
-  return { target: t, name: doorName(t) ?? (displayName(t) || "Item"), primary: choices[0], ...(choices[1] ? { secondary: choices[1] } : {}) };
+  const early = earlyOpener(t);
+  return { target: t, name: doorName(t) ?? (displayName(t) || "Item"), primary: choices[0], ...(choices[1] ? { secondary: choices[1] } : {}), ...(early ? { note: "Off the guards' sheet" } : {}) };
+}
+// The first unmet requirement of the escape objective, lower-cased ("take the ledger from the vault"), or undefined.
+function escapeBlocked(): string | undefined {
+  const m = demo!.mission.run.mission;
+  const done = new Set(demo!.mission.result().objectives.filter((o) => o.done).map((o) => o.id));
+  const esc0 = m.objectives.find((o) => o.type === "escape" && !o.optional);
+  const need = esc0?.requires.find((r) => !done.has(r));
+  if (!need) return undefined;
+  const o = m.objectives.find((x) => x.id === need);
+  const words = o?.text ? text(o.text) : need;
+  return words.charAt(0).toLowerCase() + words.slice(1);
 }
 
 // "DOOR · to Hall" (U3-19): the room on the far side from the player.
@@ -869,7 +1037,8 @@ function freshPrompt(): Prompt | undefined {
     const sub = opts.find((o) => o.verb === "kill" && o.target === first.target);
     // The carried body keeps its name ("BRANNOCK · Put down"), so the card does not change who it is mid-action (U3-19).
     const carried = w.get(p, Carrying)?.body;
-    return { target: first.target, name: carried !== undefined && first.verb !== "hide" ? displayName(carried) : displayName(first.target), primary: combatChoice(first), ...(sub && first.verb === "subdue" ? { secondary: combatChoice(sub) } : {}) };
+    const cost = (first.verb === "subdue" || first.verb === "kill") && carried === undefined ? takedownCost() : undefined;
+    return { target: first.target, name: carried !== undefined && first.verb !== "hide" ? displayName(carried) : displayName(first.target), primary: combatChoice(first), ...(sub && first.verb === "subdue" ? { secondary: combatChoice(sub) } : {}), ...(cost ? { note: cost } : {}) };
   }
   const t = w.get(p, ActorAction)?.promptTarget ?? 0;
   return t === 0 ? undefined : interactPrompt(t);
@@ -906,6 +1075,7 @@ function ticksOf(action: string, verb: string): number {
 }
 
 function screenToWorld(sx: number, sy: number): { x: number; y: number } | undefined {
+  if (iso.active) return iso.toWorld(sx, sy);
   const cam = rig.camera;
   if (!cam) return undefined;
   const vp = renderer.viewport();
@@ -959,7 +1129,7 @@ function wantedFacing(f: ReturnType<typeof input.frame>, mv: MovePayload): numbe
     const ay = f.pad.axes[RIGHT_STICK.y] ?? 0;
     if (Math.hypot(ax, ay) > RIGHT_STICK.deadzone) padStick = { x: ax, y: ay };
     const r = stickDeg(f.pad.axes, RIGHT_STICK.x, RIGHT_STICK.y, RIGHT_STICK.deadzone);
-    if (r !== undefined) return r;
+    if (r !== undefined) return iso.face(r);
   } else if (Number.isFinite(mouse.x) && mouseStill < MOUSE_STILL_TICKS) {
     const pt = world().get(player(), Transform);
     const m = screenToWorld(mouse.x, mouse.y);
@@ -1025,13 +1195,16 @@ function readInput(): void {
     toast(muted ? "Sound off" : "Sound on");
   }
   if (ended) {
-    if (ended === "caught" && pressed("rewind")) rewind();
+    if (ended === "caught" && pressed("rewind")) {
+      if (rewinder?.canRewind) rewind();
+      else restartFromCheckpoint();
+    }
     else if (pressed("restart")) boot(level.id);
     else if (down.has("KeyL") && !before.has("KeyL")) toLevels();
     return;
   }
   if (paused || performance.now() < rewindHoldUntil) return;
-  let mv = moveIntent(f, bindingsNow);
+  let mv = iso.move(moveIntent(f, bindingsNow));
   if (mv.ix === 0 && mv.iy === 0) mv = steer(f, mv);
   const fresh = (keys: string[]) => keys.some((k) => down.has(k) && !before.has(k));
   if (runToggle && fresh(RUN_KEYS)) {
@@ -1104,8 +1277,14 @@ const moving0 = (mv: MovePayload) => mv.ix !== 0 || mv.iy !== 0;
 function onEvent(e: GameEvent): void {
   const s = demo!.session;
   captionFor(e);
+  storyClockEvent(e);
   clockLights.onEvent(s.world, e, (performance.now() - t0) / 1000);
   const pl = e.payload as Record<string, unknown>;
+  if (e.type === CLOCK_STEP_EVENT && !reducedMotion) {
+    const step = clockRunOf(s.world)?.steps.find((st) => st.id === pl.step);
+    if (step?.fx.some((fx) => (fx.do === "unlock" || fx.do === "open") && fx.target !== 0 && s.assetOf(fx.target) === "door.vault")) hitStopUntil = performance.now() + HIT_STOP_MS;
+  }
+  if (e.type === CLOCK_STEP_EVENT) onClockStep(pl);
   switch (e.type) {
     case "sight":
       if (pl.target === s.player && typeof pl.observer === "number" && !caughtWhy.sightAt.has(pl.observer as EntityId)) caughtWhy.sightAt.set(pl.observer as EntityId, e.tick);
@@ -1167,6 +1346,9 @@ function onEvent(e: GameEvent): void {
       if (pl.target === s.player && typeof pl.observer === "number") caughtWhy.spotBy.add(pl.observer as EntityId);
       if (pl.target === s.player && typeof pl.observer === "number") lastSpotTick.set(pl.observer as EntityId, e.tick);
       break;
+    case "lockdown_started":
+      lockdownDoors = new Set(Array.isArray(pl.doors) ? (pl.doors as EntityId[]) : []);
+      break;
     case "objective_done":
       toast(`Done: ${objectiveText(String(pl.id))}`);
       renderObjectives();
@@ -1199,7 +1381,10 @@ function onEvent(e: GameEvent): void {
       if (pl.actor === s.player && typeof pl.target === "number") {
         pendingTip = "ko";
         const wake = world().get(pl.target as EntityId, Health)?.wakeIn ?? 0;
-        toast(wake > 0 ? `Out cold. Wakes in about ${Math.max(5, Math.round(wake / 20 / 5) * 5)} s` : "Out cold.", "ok");
+        const roll = nextRollCall();
+        const who = demo!.session.nameOf(pl.target as EntityId);
+        const missed = roll ? ` ${who ? chat.nameOf(storyId(level.id), who) : "He"} misses the ${roll} roll call.` : "";
+        toast(`${wake > 0 ? `Out cold. Wakes in about ${Math.max(5, Math.round(wake / 20 / 5) * 5)} s.` : "Out cold."}${missed}`, "ok");
       }
       break;
     case "item_pocketed":
@@ -1207,6 +1392,7 @@ function onEvent(e: GameEvent): void {
       break;
     case "action_refused":
       if (pl.actor === s.player && pl.reason === "not_behind") toast("Get behind them");
+      if (pl.actor === s.player && pl.reason === "carrying") toast("Hands full: put the body down");
       break;
     case "mission_won":
       ended = "won";
@@ -1217,10 +1403,22 @@ function onEvent(e: GameEvent): void {
 
 function pumpEvents(): void {
   const ev = demo!.session.events;
+  const from = seen;
   for (; seen < ev.length; seen++) {
     const e = ev[seen]!;
     onEvent(e);
     pv.onEvent(e.type, e.payload, world(), player());
+    if (waiting && stopsWaiting(e)) waiting = false;
+  }
+  if (checkpoints?.enabled && seen > from && caughtAt < 0) {
+    const cp = checkpoints.observe(ev.slice(from, seen), player(), () => quietMoment(world(), player()));
+    if (cp) {
+      lastCheckpoint = cp;
+      shell.setCheckpoint({ levelId: level.id, checkpointId: cp.zone, tick: cp.tick, savedAt: new Date().toISOString() });
+      toast(checkpointLabel(cp), "ok", "Checkpoint");
+      // The strip stamps it too, with the facility time you will come back to (UI4-8).
+      clockStamp = { text: `Checkpoint · ${checkpointLabel(cp)}`, until: performance.now() + STAMP_MS };
+    }
   }
   if (checks && checks.issues.length > checksSeen) {
     // The page and the sound engine listen to the bus too, so "no consumer" is expected here and not reported.
@@ -1281,9 +1479,11 @@ function captionFor(e: GameEvent): void {
       if (witness === null && guardState(String(pl.to)) === "alert" && world().get(npc, Role)?.kind === "civilian") witness = speakerOf(npc);
       const b = barkFor(e.type, pl);
       if (!b) break;
+      // A clock post is the schedule, not a hunch: no "answer in order" while he walks to the dial (story S4-13).
+      if ((clockPosted.get(npc) ?? -1) > e.tick && guardState(String(pl.to)) !== "alert" && !PAST_CURIOUS.has(npcStage.get(npc) ?? "unaware")) break;
       // The character's own line when the story has one for this state, else the sound's caption under his name.
       // The sound engine already picked the line to fit the murmur to it; the bubble shows that same line.
-      const said = pendingLines.get(npc) ?? chatLine(npc, String(pl.to));
+      const said = pendingLines.get(npc) ?? chatLine(npc, String(pl.to), e.tick - lightsOutTick < 30 * 20 ? "lightsOut" : undefined);
       pendingLines.delete(npc);
       const line = said ?? `${speakerOf(npc)}: ${b.text}`;
       bubble(npc, line, isThought(b.sound) ? "think" : "say");
@@ -1331,14 +1531,16 @@ const speakerOf = (npc: EntityId) => {
   const n = demo!.session.nameOf(npc);
   return (n && chat.nameOf(storyId(level.id), n)) || (world().get(npc, Role)?.kind === "civilian" ? "Civilian" : "Guard");
 };
-function chatLine(npc: EntityId, state: string): string | undefined {
+function chatLine(npc: EntityId, state: string, event?: string): string | undefined {
   const n = demo!.session.nameOf(npc);
   const t = world().get(npc, Transform);
   if (!n || !t) return undefined;
   const room = zoneRowAt({ x: t.x * UNITS, y: t.y * UNITS });
   // Calm chatter never repeats within 5 min, across retries too (audio S3-21); reaction barks may.
   const at = guardState(state) === "calm" ? { at: performance.now() / 1000 } : {};
-  const l = chat.line({ levelId: storyId(level.id), npc: n, state, ...at, ...(room ? { location: room.name ?? room.id, room: room.name ?? room.id } : {}) });
+  const run = clockRunOf(world());
+  const clock = run ? { clock: facilitySeconds(run, world().tick) } : {};
+  const l = chat.line({ levelId: storyId(level.id), npc: n, state, ...at, ...clock, ...(event ? { event } : {}), ...(room ? { location: room.name ?? room.id, room: room.name ?? room.id } : {}) });
   return l ? `${l.speaker}: ${l.text}` : undefined;
 }
 // Characters the player has had in view this level: an unseen voice is named only once its owner was seen.
@@ -1358,8 +1560,56 @@ function sayChatter(npc: EntityId, line: string): void {
   } else caption(muffled ? `(muffled) ${line}` : line, posOfEntity(npc));
   sound?.handle({ type: "chatter", payload: { npc, line } });
 }
+// The facility clock's own talk (story S4-1): cued exchanges from clock steps and radio checks, heard further off
+// than small talk because the schedule is the lesson.
+const CUED_HEAR_TILES = 12;
+const clockTalk = new ClockTalk({
+  cued: (cue) => chat.cued(storyId(level.id), cue),
+  entityOf: (id) => {
+    const name = Object.entries(story?.cast ?? {}).find(([, c]) => c === id)?.[0];
+    return name ? demo!.session.byName(name) : undefined;
+  },
+  canSpeak: (e) => world().get(e, Health)?.state === "alive" && guardState(npcState.get(e) ?? "patrol") !== "alert",
+  heard: (e) => {
+    const pt = world().get(player(), Transform);
+    const t = world().get(e, Transform);
+    return !!pt && !!t && Math.hypot(t.x - pt.x, t.y - pt.y) <= CUED_HEAR_TILES;
+  },
+  say: (e, line) => {
+    talk = undefined;
+    sayChatter(e, line);
+  },
+});
+// Sable's count sheet and the vault sheet's tonight row, as the clock really ran.
+const countLog = new CountLog();
+let vaultOpened: { at: string; by: "lock" | "override"; tick: number } | null = null;
+// A guard a clock step posts somewhere walks there on routine, not on suspicion (story S4-13).
+const clockPosted = new Map<EntityId, number>();
+let lightsOutTick = -Infinity;
+function storyClockEvent(e: GameEvent): void {
+  const pl = e.payload as Record<string, unknown>;
+  const s = demo!.session;
+  const run = clockRunOf(s.world);
+  if (e.type === CLOCK_STEP_EVENT && run) {
+    const step = run.steps.find((st) => st.id === pl.step);
+    const at = clockLabel(facilitySeconds(run, e.tick));
+    if (typeof pl.exchange === "string") clockTalk.clockStep(pl.exchange, e.tick);
+    if (step?.fx[0]?.do === "roll_call") countLog.roll(at, e.tick);
+    const posted = step?.fx[0]?.do === "guard_post" ? (step.fx[0].host as { guard?: EntityId; seconds?: number } | undefined) : undefined;
+    // The walk to the spot counts too: up to 20 s on top of the post itself.
+    if (posted?.guard !== undefined) clockPosted.set(posted.guard, e.tick + ((posted.seconds ?? 30) + 20) * 20);
+    if (vaultOpened && vaultOpened.tick > e.tick) vaultOpened = null;
+    if ((pl.step === "lock" && !pl.skipped) || pl.step === "override") vaultOpened ??= { at, by: pl.step === "lock" ? "lock" : "override", tick: e.tick };
+  } else if (e.type === "radio_check" && typeof pl.npc === "number") {
+    const name = speakerOf(pl.npc as EntityId);
+    countLog.check(name, pl.missed === true, e.tick);
+    clockTalk.radioCheck(name, pl.missed === true, e.tick);
+  } else if (e.type === "power_cut") lightsOutTick = e.tick;
+}
 function idleChatter(): void {
   const w = world();
+  clockTalk.tick(w.tick);
+  if (clockTalk.busy()) return;
   if (talk) {
     if (w.tick < talk.at) return;
     const l = talk.lines.shift();
@@ -1463,7 +1713,13 @@ function toast(msg: string, kind: "ok" | "warn" | "info" = "info", title?: strin
 
 function objectiveText(id: string): string {
   const o = demo!.mission.run.mission.objectives.find((x) => x.id === id);
-  return o?.text ? text(o.text) : id;
+  return o ? objectiveLine(o) : id;
+}
+// After a clock step swaps the way out (the van leaves, the gate opens), the escape line names the open one (U4-3).
+function objectiveLine(o: { type: string; text?: string; id: string }): string {
+  const opened = o.type === "escape" ? openedExit() : undefined;
+  if (opened !== undefined) return `Leave by the ${exitName(opened)} (open now)`;
+  return o.text ? text(o.text) : o.id;
 }
 
 function renderObjectives(): void {
@@ -1475,8 +1731,8 @@ function renderObjectives(): void {
   const exit = m.objectives.find((o) => o.type === "escape" && !o.optional);
   const rows = m.objectives
     .filter((o) => o === next || o.optional || done.has(o.id))
-    .map((o) => `<div class="o ${o.optional ? "opt" : ""} ${done.has(o.id) ? "done" : ""}">${o.optional ? "Optional: " : ""}${esc(o.text ? text(o.text) : o.id)}</div>`);
-  if (exit && exit !== next && !done.has(exit.id)) rows.splice(next ? 1 : 0, 0, `<div class="o then"><b>then:</b> ${esc(exit.text ? text(exit.text) : exit.id)}</div>`);
+    .map((o) => `<div class="o ${o.optional ? "opt" : ""} ${done.has(o.id) ? "done" : ""}">${o.optional ? "Optional: " : ""}${esc(objectiveLine(o))}</div>`);
+  if (exit && exit !== next && !done.has(exit.id)) rows.splice(next ? 1 : 0, 0, `<div class="o then"><b>then:</b> ${esc(objectiveLine(exit))}</div>`);
   // After the first locked door the way on is a key or another route; the pin alone led newcomers to that door (U10).
   if (lockedHit && next && !hasAnyKey()) rows.splice(1, 0, `<div class="o sub">&rsaquo; Locked. Find its card, or another way round</div>`);
   $("objective").innerHTML = `<div class="t">${esc(text(level.title))}</div>${rows.join("")}`;
@@ -1523,7 +1779,8 @@ function exitSites(): Site[] {
     const lk = lookupOf(w);
     exitIds = w.query(Transform).filter((e) => !!lk?.tagsOf(e).includes("exit"));
   }
-  return exitIds.map((e) => siteOf(e, "Exit")).filter((x): x is Site => !!x);
+  const gone = retiredExits();
+  return exitIds.filter((e) => !gone.has(e)).map((e) => siteOf(e, "Exit")).filter((x): x is Site => !!x);
 }
 
 // Where an objective is done, from the mission data and what is on the map now (a taken item drops out).
@@ -1605,7 +1862,8 @@ function updatePins(): void {
 
 const pinOverlay: Canvas2DOverlay = {
   id: "demo.pins",
-  layer: "labels",
+  // Above every prop and character: Tab names were cut by the van, the cage desk and the gate (art critic A4-9).
+  layer: "fx.air",
   draw({ ctx, art: pack, px }, view) {
     const col = pack.tokens.colors[PIN.color] ?? "#fbf8f0";
     const ink = pack.tokens.colors["bg"] ?? "#000";
@@ -1656,10 +1914,19 @@ const pinOverlay: Canvas2DOverlay = {
       ctx.fill();
       ctx.stroke();
       const d = distTo(p);
-      if (d > PIN.nearTiles || !p.main || tabHeld) {
+      // Off screen in play, the edge arrow carries the distance; a clamped label would say it twice (U4-19).
+      const offScreen = p.x < tl.x || p.x > br.x || y < tl.y || y > br.y;
+      if ((d > PIN.nearTiles || !p.main || tabHeld) && (tabHeld || !offScreen)) {
         const lock = tabHeld && p.id !== undefined && isExit(p.id) ? exitLock(p.id) : undefined;
-        const label = `${p.main && !tabHeld ? "" : `${p.name} `}${lock === "later" ? "(locks after) " : lock === "locked" ? "(locked) " : ""}${Math.round(d)} m`;
+        const label = `${p.main && !tabHeld ? "" : `${p.name} `}${lock === "later" ? "(locks behind you) " : lock === "locked" ? "(locked) " : ""}${Math.round(d)} m`;
         const { lx, ly } = place(p.x, y - r - 2 * px, label);
+        const half = ctx.measureText(label).width / 2;
+        ctx.save();
+        ctx.globalAlpha *= 0.72;
+        ctx.fillStyle = ink;
+        ctx.fillRect(lx - half - 4 * px, ly - lineH, 2 * half + 8 * px, lineH + 2 * px);
+        ctx.restore();
+        ctx.fillStyle = col;
         ctx.lineWidth = 3 * px;
         ctx.strokeText(label, lx, ly);
         ctx.fillText(label, lx, ly);
@@ -1684,9 +1951,40 @@ function safeRect(): { l: number; t: number; r: number; b: number } {
 }
 
 // Every HUD box on screen now, the canvas light meter included; the overlap check in the harness reads the same list.
+// Fixed slots in the top band (UI4-11, U4-11, U3-13): the objective owns the left, the shell's toasts and cards the right
+// column, and the centre stack fills the gap between them top down, each under the last, so nothing overlaps at any
+// window or text size. Too narrow a gap (big text on a small window) moves the stack under the objective.
+const CENTRE_STACK = ["clock-strip", "replay-tag", "caption", "wait-tag", "room"];
+const RIGHT_COLUMN_REM = 14;
+const BAND_GAP = 6;
+function layoutTopBand(): void {
+  const vw = innerWidth;
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  const obj = $("objective").getBoundingClientRect();
+  const m = obj.width > 0 ? obj.left : 12;
+  const right = vw - m - RIGHT_COLUMN_REM * rem - BAND_GAP;
+  let left = (obj.width > 0 ? obj.right : m) + BAND_GAP;
+  let top = m;
+  if (right - left < 16 * rem) {
+    left = m;
+    top = (obj.width > 0 ? obj.bottom : m) + BAND_GAP;
+  }
+  const width = Math.max(10 * rem, right - left);
+  // Bottom left: the carry label sits on top of the alarm pill, never over it (G4-18).
+  const alarm = $("alarm").getBoundingClientRect();
+  $("carry").style.bottom = alarm.height > 0 ? `${innerHeight - alarm.top + BAND_GAP}px` : "";
+  for (const id of CENTRE_STACK) {
+    const el = $(id);
+    el.style.left = `${left + width / 2}px`;
+    el.style.top = `${top}px`;
+    el.style.maxWidth = `${width}px`;
+    const r = el.getBoundingClientRect();
+    if (r.height > 0 && getComputedStyle(el).visibility !== "hidden") top += r.height + BAND_GAP;
+  }
+}
 function hudRects(): Array<{ id: string; left: number; top: number; right: number; bottom: number }> {
   const out: Array<{ id: string; left: number; top: number; right: number; bottom: number }> = [];
-  for (const id of ["objective", "keys", "caption", "alarm", "room", "prompt", "pin-arrow", "carry", "tip"]) {
+  for (const id of ["objective", "keys", "caption", "alarm", "room", "prompt", "pin-arrow", "carry", "tip", "clock-strip", "wait-tag", "schedule"]) {
     const r = $(id).getBoundingClientRect();
     if (r.width > 0 && r.height > 0) out.push({ id, left: r.left, top: r.top, right: r.right, bottom: r.bottom });
   }
@@ -1828,9 +2126,10 @@ function pauseInfo(): PauseInfo {
   return {
     ...(story ? { story } : {}),
     map: level.map,
-    objectives: m.objectives.map((o) => ({ text: o.text ? text(o.text) : o.id, done: done.has(o.id), optional: !!o.optional, current: o === cur })),
+    objectives: m.objectives.map((o) => ({ text: objectiveLine(o), done: done.has(o.id), optional: !!o.optional, current: o === cur })),
     marks: mapMarksNow(),
     tips: tipsPage(),
+    ...(scheduleHtml() ? { schedule: scheduleHtml()! } : {}),
   };
 }
 
@@ -1888,14 +2187,55 @@ function openDocument(target: EntityId, verb: string): void {
 function showDocument(ids: string[]): void {
   if (!story) return;
   for (const id of ids) {
-    const d = storyDocument({ docs, story, ...(storyId(level.id) === "harbour-4" ? { mission: JSON.parse(missionJson) } : {}), strings, id, ...(designNotes[storyId(level.id)]?.[id] ? { text: designNotes[storyId(level.id)]![id] } : {}) });
-    if (!d) continue;
+    const raw = storyDocument({ docs, story, ...(storyId(level.id) === "harbour-4" ? { mission: JSON.parse(missionJson) } : {}), strings, id, read: papersRead(), ...(designNotes[storyId(level.id)]?.[id] ? { text: designNotes[storyId(level.id)]![id] } : {}) });
+    if (!raw) continue;
+    const d = livePaper(raw);
+    readIds.add(id);
+    readViews.set(id, d);
+    notePaperRead(id);
     if (leads.read(id)) renderLeads();
     stopMoving();
     // Only papers that carry the story set off Lantern's line; a sign or a whiteboard does not (W3-17).
     void shell.readDocument(d).then(() => d.story && sayRadio(radio?.line("firstRead") ?? null));
     return;
   }
+}
+
+// Papers read on any level, kept across levels and sessions: Tally's aside on the ledger needs the other half of the
+// match, which may have been read on another night (story S4-3).
+const PAPERS_KEY = "ghostledger.papersRead";
+function papersRead(): Set<string> {
+  let ever: string[] = [];
+  try {
+    ever = JSON.parse(localStorage.getItem(PAPERS_KEY) ?? "[]") as string[];
+  } catch { /* private mode: this run only */ }
+  return new Set([...ever, ...[...readIds].map((id) => `${storyId(level.id)}:${id}`)]);
+}
+function notePaperRead(id: string): void {
+  try {
+    const all = papersRead();
+    all.add(`${storyId(level.id)}:${id}`);
+    localStorage.setItem(PAPERS_KEY, JSON.stringify([...all]));
+  } catch { /* private mode: this run only */ }
+}
+// Sable's clipboard ticks with the radio checks; the vault sheet gets tonight's row once the door opened (S4-8, S4-I2).
+function livePaper(d: DocumentView): DocumentView {
+  const run = clockRunOf(world());
+  if (!run) return d;
+  const tick = world().tick;
+  if (d.id === "roll-call") {
+    const roll = run.steps.find((st) => st.fx[0]?.do === "roll_call");
+    const upcoming: string[] = [];
+    if (roll && roll.at >= 0) {
+      for (let t = roll.at; upcoming.length < 2 && (roll.until < 0 || t <= roll.until); t += roll.every > 0 ? roll.every : Infinity) {
+        if (t > tick) upcoming.push(clockLabel(facilitySeconds(run, t)));
+        if (!(roll.every > 0)) break;
+      }
+    }
+    return countSheet(d, { calls: countLog.calls(tick), upcoming });
+  }
+  if (d.id === "vault-log") return vaultLog(d, vaultOpened && vaultOpened.tick <= tick ? vaultOpened : null);
+  return d;
 }
 
 // Story levels in play order, prologue first, extras out: the receipt's pencilled column of earlier remittances (WI-3).
@@ -1914,7 +2254,7 @@ function showDebrief(): void {
     // Read before debrief() records this run: par stays hidden until a run after the first clear (LI-14).
     const par = level.parTimeSeconds !== null && parShown(baseData.scoring, shell.save.progress[level.id]?.cleared === true) ? level.parTimeSeconds : null;
     const badges = evaluateBadges(baseData.scoring, story.badges as unknown as BadgeDef[], r.stats, r.used);
-    shell.debrief({ levelId: level.id, story, result: r, voided, badges, rewinds, parSeconds: par, witness: witness !== null, remark: remarkFor(story, r, rewinds), column: ledgerColumn(storyOrder(), storyOf, storyId(level.id)), assisted: assistUsed || isAssisted(shell.settings.assist) });
+    shell.debrief({ levelId: level.id, story, result: r, voided, badges, rewinds, parSeconds: par, witness: witness !== null, remark: remarkFor(story, r, rewinds), column: ledgerColumn(storyOrder(), storyOf, storyId(level.id), (id) => shell.save.progress[id]?.cleared === true), read: [...readIds], assisted: assistUsed || isAssisted(shell.settings.assist) });
     return;
   }
   // A test room without story data still records the finish.
@@ -1997,15 +2337,15 @@ function renderPrompt(p: Prompt | undefined, playerAt?: { x: number; y: number }
   const at = worldToScreen(cam, renderer.viewport(), { x: (v?.x ?? t.x) + (stackDx.get(p.target) ?? 0), y: (v?.y ?? t.y) - 0.6 });
   const slot = w.get(player(), ActorAction);
   const busy = slot && slot.current !== "" && slot.current !== "move" ? slot : undefined;
-  const row = (key: string, c?: Choice, on = false) => (c ? `<div class="row ${c.enabled ? "" : "off"}${on ? " on" : ""}">${key}${esc(label(c.shown ?? c.verb))}${HOLD.has(c.verb) ? " (hold)" : ""}${c.why ? ` &middot; ${esc(c.why)}` : ""}</div>` : "");
+  const row = (key: string, c?: Choice, on = false) => (c ? `<div class="row ${c.enabled ? "" : "off"}${on ? " on" : ""}">${c.enabled ? key : ""}${esc(label(c.shown ?? c.verb))}${HOLD.has(c.verb) ? " (hold)" : ""}${c.why ? ` &middot; ${esc(c.why)}` : ""}</div>` : "");
   // A closed door teaches its second verb on the card itself (critic round 2 U3): tap opens, hold peeks.
   const peekRow = canPeek(p) ? `<div class="row${busy?.current === PEEK_ACTION ? " on" : ""}">${glyph("primary")}${esc(label("peek"))} (hold)</div>` : "";
-  const busyLabel = busy ? (busy.current === PEEK_ACTION ? "Peeking" : label(busy.current === INTERACT_ACTION ? busy.verb : busy.current)) : "";
+  const busyLabel = busy ? (busy.current === PEEK_ACTION ? "Peeking" : earlyOpener(p.target) ? "Opening…" : label(busy.current === INTERACT_ACTION ? busy.verb : busy.current)) : "";
   const bar = busy ? `<div class="bar-l">${esc(busyLabel)}</div><div class="bar"><i style="${busy.current === "kill" ? "background:var(--bad);" : ""}width:${busy.current === PEEK_ACTION ? 100 : Math.min(100, Math.round(((busy.elapsed + 1) / Math.max(1, ticksOf(busy.current, busy.verb))) * 100))}%"></i></div>` : "";
   const sprite = infos.get(p.target)?.sprite;
   const cls = interactClass(art, sprite ? art.entries.get(sprite) : undefined, p.target, missionView);
   const nameCol = cls ? art.tokens.colors[cls.color] : undefined;
-  el.innerHTML = `<div class="name"${nameCol ? ` style="color:${nameCol}"` : ""}>${esc(p.name)}</div>${row(glyph("primary"), p.primary, !!busy && busy.current !== PEEK_ACTION)}${peekRow}${row(glyph("secondary"), p.secondary)}${bar}`;
+  el.innerHTML = `<div class="name"${nameCol ? ` style="color:${nameCol}"` : ""}>${esc(p.name)}</div>${row(glyph("primary"), p.primary, !!busy && busy.current !== PEEK_ACTION)}${peekRow}${row(glyph("secondary"), p.secondary)}${p.note ? `<div class="note">${esc(p.note)}</div>` : ""}${bar}`;
   // The card sits on the far side of the target from the player, so it covers neither (art critic round 3 A3-8):
   // above unless the player stands above the target, then as far below it as it sat above.
   const tile = rig.camera?.zoom ?? 64;
@@ -2015,6 +2355,28 @@ function renderPrompt(p: Prompt | undefined, playerAt?: { x: number; y: number }
   el.style.left = `${at.x}px`;
   el.style.top = `${under ? centreY + 0.6 * tile : at.y}px`;
   el.style.display = "block";
+}
+
+// ---------- ear to the wall ----------
+// Critic round 4 G4-1: hidden in a container and still for the audio listen stance's stillSec, the player listens
+// through the wall. Guards stay hidden (owner keeper); only their wordless murmur bubbles show, within LISTEN_TILES.
+const LISTEN_TILES = 9;
+const LISTEN_AFTER_MS = 1000;
+let hiddenAt = 0;
+function listeningThrough(w: ReturnType<typeof world>, p: EntityId, now: number): { x: number; y: number; floor: number } | undefined {
+  const t = w.has(p, Hidden) ? w.get(p, Transform) : undefined;
+  if (!t) {
+    hiddenAt = 0;
+    return undefined;
+  }
+  if (hiddenAt === 0) hiddenAt = now;
+  return now - hiddenAt >= LISTEN_AFTER_MS ? { x: t.x, y: t.y, floor: t.floor } : undefined;
+}
+function heardThrough(w: ReturnType<typeof world>, ear: { x: number; y: number; floor: number }, e: EntityId): boolean {
+  const t = w.get(e, Transform);
+  const k = w.get(e, Role)?.kind;
+  if (!t || t.floor !== ear.floor || (k !== "guard" && k !== "captain") || w.get(e, Health)?.state !== "alive") return false;
+  return Math.hypot(t.x - ear.x, t.y - ear.y) <= LISTEN_TILES;
 }
 
 // ---------- bubbles ----------
@@ -2258,6 +2620,8 @@ let calmNow = true;
 let alarmTrack: { level: string; full: number } | undefined;
 let alarmShown = "";
 let alarmNow: AlarmStripView = alarmStrip(undefined, 0);
+// Doors the current lockdown shut (lockdown_started), for the strip's note.
+let lockdownDoors = new Set<EntityId>();
 // Where the hunters last had the player in sight; drawn while they hunt and the player is out of their view.
 let lkp: { x: number; y: number } | undefined;
 // Each guard's own guess from `suspect`, so one guard's suspect_clear keeps another's mark.
@@ -2275,7 +2639,21 @@ function updateAlarm(): void {
   const chasing = [...npcState].filter(([n, s]) => s === "chase" && alive(n)).map(([n]) => n);
   const searching = [...npcState].filter(([n, s]) => (s === "search" || s === "investigate") && alive(n)).length;
   const chaser = chasing.find((n) => visibleNow.has(n)) ?? chasing[0];
-  alarmNow = alarmStrip(st, alarmTrack?.full ?? 0, { chaser: chaser !== undefined ? speakerOf(chaser) : null, searching });
+  // A guard on a restore order walks to a breaker, not to you: named as a job, not counted as a search (U4-9).
+  const brain = w.componentType("brain") as ComponentType<{ order?: string; orderTarget?: number }> | undefined;
+  const errands = brain ? [...npcState].filter(([n]) => alive(n) && w.get(n, brain)?.order === "restore") : [];
+  const errandIds = new Set(errands.map(([n]) => n));
+  const searchingNow = [...npcState].filter(([n, s]) => (s === "search" || s === "investigate") && alive(n) && !errandIds.has(n)).length;
+  const run = clockRunOf(w);
+  const until = run && st && st.level !== "calm" ? facilityClockText(facilitySeconds(run, w.tick + st.ticks)) : null;
+  const shut = [...lockdownDoors].filter((d) => w.isAlive(d)).map((d) => `${displayName(d) || "Door"} locked`).concat(firedSteps().filter((x) => x.fx[0]?.do === "lock" || x.fx[0]?.do === "close").map((x) => CLOCK_STEP_DONE[x.id]?.chip ?? "").filter(Boolean));
+  alarmNow = alarmStrip(st, alarmTrack?.full ?? 0, {
+    chaser: chaser !== undefined ? speakerOf(chaser) : null,
+    searching: searchingNow,
+    until,
+    shut,
+    errand: errands.length ? `${speakerOf(errands[0]![0])} · fixing the breaker` : null,
+  });
   const pt = w.get(player(), Transform);
   const seenNow = caughtWhy.sightAt.size > 0;
   const hunted = chasing.length + searching > 0;
@@ -2299,13 +2677,140 @@ function renderClockStrip(): void {
     clockShown = "";
     return;
   }
-  const upcoming = clockUpcoming(run, st, w.tick, run.show).map((u) => ({ step: u.step, label: u.label, at: facilitySeconds(run, u.tick), warn: u.warn }));
-  const html = clockStripHtml(clockStrip({ now: facilitySeconds(run, w.tick), upcoming }, text));
+  const down = guardsDown();
+  const upcoming = clockUpcoming(run, st, w.tick, Math.max(run.show, STRIP_STEPS), w).map((u) => {
+    const step = run.steps.find((x) => x.id === u.step);
+    const fx = step?.fx[0];
+    // An early open (override) leaves the 04:00 unlock with nothing to do: struck through, not promised (U4-4).
+    const opens = fx && (fx.do === "unlock" || fx.do === "open");
+    const done = opens && reached(w, fx) ? "open early" : undefined;
+    // The override only unlocks: the door still swings at its time, but the sheet no longer matches (U4-4).
+    const unlocked = opens && !done && fx.target !== 0 && w.isAlive(fx.target) && w.get(fx.target, Lockable)?.locked === false;
+    // G4-3: a holdOnAlert step waits out the alert (the vault stays shut while the count is short).
+    const cost = u.held ? "held: on alert" : fx?.do === "roll_call" && down > 0 ? `${down} won't answer` : unlocked ? "unlocked early" : undefined;
+    return { step: u.step, label: u.label, at: facilitySeconds(run, u.tick), warn: u.warn, inSeconds: u.inTicks / 20, ...(done ? { done } : {}), ...(cost ? { cost } : {}) };
+  });
+  const now = performance.now();
+  if (clockStamp && now >= clockStamp.until) clockStamp = undefined;
+  const html = clockStripHtml(clockStrip({ now: facilitySeconds(run, w.tick), upcoming, chips: clockChips(), stamp: clockStamp?.text ?? null }, text));
+  // The stamp's seconds sweep (art A4-7, look only): 12 segments over each facility minute.
+  const sweep = String((Math.floor((facilitySeconds(run, w.tick) % 60) / 5) + 1) / 12);
+  if (el.style.getPropertyValue("--sweep") !== sweep) el.style.setProperty("--sweep", sweep);
   if (html === clockShown) return;
   clockShown = html;
   el.innerHTML = html;
-  el.classList.toggle("warn", upcoming.some((u) => u.warn));
+  el.classList.toggle("warn", upcoming.some((u) => u.warn && !u.done));
+  el.classList.toggle("stamped", !!clockStamp);
   el.style.display = "flex";
+}
+
+// ---------- clock consequences on screen (critic round 4 U4-3/4/10, UI4-1, UI4-5) ----------
+// More than the sidecar's 2, so the vault and the van are on the card while you plan (U4-5).
+const STRIP_STEPS = 3;
+const STAMP_MS = 2000;
+// The step that just fired, stamped on the strip for STAMP_MS; chips and retired exits come from the clock state, so a
+// rewind or checkpoint restore shows exactly what that tick had.
+let clockStamp: { text: string; until: number } | undefined;
+const readIds = new Set<string>();
+// The papers as read, for the schedule rows: some rows (Sable's clipboard times) are filled in at read time.
+const readViews = new Map<string, DocumentView>();
+
+function firedSteps(): ClockRunStep[] {
+  const w = world();
+  const run = clockRunOf(w);
+  const st = run && clockStateOf(w);
+  return run && st ? run.steps.filter((_, i) => (st.fired[i] ?? 0) > 0) : [];
+}
+function clockChips(): string[] {
+  return [...new Set(firedSteps().map((s) => CLOCK_STEP_DONE[s.id]?.chip).filter((c): c is string => !!c))];
+}
+// Exits a fired step disabled or removed (the van at 04:10): no pin, no "leave" line.
+function retiredExits(): Set<EntityId> {
+  const out = new Set<EntityId>();
+  for (const s of firedSteps()) for (const fx of s.fx) if ((fx.do === "disable" || fx.do === "remove") && fx.target !== 0 && isExit(fx.target)) out.add(fx.target);
+  return out;
+}
+// The exit a fired step opened (the yard gate), which the escape objective now names.
+function openedExit(): EntityId | undefined {
+  let out: EntityId | undefined;
+  for (const s of firedSteps()) for (const fx of s.fx) if (fx.do === "enable" && fx.target !== 0 && world().isAlive(fx.target) && isExit(fx.target)) out = fx.target;
+  return out;
+}
+function guardsDown(): number {
+  const w = world();
+  let n = 0;
+  for (const e of w.query(Role)) {
+    const k = w.get(e, Role)?.kind;
+    if ((k === "guard" || k === "captain") && (w.get(e, Health)?.state !== "alive" || w.get(e, Body))) n++;
+  }
+  return n;
+}
+function onClockStep(pl: Record<string, unknown>): void {
+  const w = world();
+  const run = clockRunOf(w);
+  const step = run?.steps.find((x) => x.id === pl.step);
+  if (!run || !step || pl.skipped === true || (!step.label && !CLOCK_STEP_DONE[step.id])) return;
+  const at = facilitySeconds(run, typeof pl.tick === "number" ? pl.tick : w.tick);
+  const t = clockStampText(step.id, step.label, at, text);
+  if (t) clockStamp = { text: t, until: performance.now() + STAMP_MS };
+  if (step.fx.some((fx) => fx.target !== 0 && isExit(fx.target))) {
+    const opened = openedExit();
+    renderObjectives();
+    exitIds = undefined;
+    toast(opened ? `${t}. Leave by the ${exitName(opened)} now.` : t, "warn", "Way out changed");
+  }
+}
+// "Sable misses the 03:52:15 roll call." on a takedown, where the cost is paid (U4-10).
+function nextRollCall(): string | undefined {
+  const w = world();
+  const run = clockRunOf(w);
+  const st = run && clockStateOf(w);
+  if (!run || !st) return undefined;
+  const i = run.steps.findIndex((x, k) => x.fx[0]?.do === "roll_call" && (st.next[k] ?? -1) >= w.tick);
+  return i < 0 ? undefined : facilityClockText(facilitySeconds(run, st.next[i]!));
+}
+
+// The whole night as a rail (UI4-1): every timed step, then a row per note read that names a time.
+const TIME_RE = /\b([01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?\b/;
+function scheduleHtml(): string | undefined {
+  const w = world();
+  const run = clockRunOf(w);
+  const st = run && clockStateOf(w);
+  if (!run || !st) return undefined;
+  const now = facilitySeconds(run, w.tick);
+  const firstNext = clockUpcoming(run, st, w.tick, 1)[0]?.step;
+  const rows: ScheduleRow[] = [];
+  let end = now;
+  run.steps.forEach((s, i) => {
+    const fired = (st.fired[i] ?? 0) > 0;
+    const pending = st.pending.some((v, k) => k % 2 === 0 && v === i);
+    if (!s.label || (s.at < 0 && !fired && !pending)) return;
+    const at = facilitySeconds(run, s.at >= 0 ? s.at : w.tick);
+    end = Math.max(end, at);
+    const fx = s.fx[0];
+    const early = !fired && fx && (fx.do === "unlock" || fx.do === "open") && reached(w, fx);
+    const every = s.every > 0 ? ` · every ${countdownText((s.every * 60) / run.ticksPerMinute)}` : "";
+    const state = early ? "early" : s.id === firstNext ? "next" : fired && (st.next[i] ?? -1) < 0 ? "done" : undefined;
+    rows.push({ at, text: `${text(s.label)}${every}${early ? " (opened early)" : ""}`, ...(state ? { state } : {}) });
+  });
+  const lv = (docs as Record<string, Record<string, { lead?: { text?: string } }>>)[storyId(level.id)] ?? {};
+  for (const [id, d] of readViews) {
+    const lead = lv[id]?.lead?.text;
+    const m = lead ? TIME_RE.exec(lead) : d.rows.flat().map((c) => TIME_RE.exec(c)).find((x) => !!x);
+    const at = m ? clockSeconds(m[0]) : null;
+    if (at === null) continue;
+    rows.push({ at, text: lead ?? [d.title, d.foot].filter(Boolean).join(" · ") });
+  }
+  return scheduleRailHtml(scheduleRail({ start: run.start, end, now, rows }));
+}
+let scheduleShown = "";
+function renderSchedule(): void {
+  const el = $("schedule");
+  const html = tabHeld ? (scheduleHtml() ?? "") : "";
+  if (html === scheduleShown) return;
+  scheduleShown = html;
+  el.innerHTML = html;
+  el.classList.toggle("has", html !== "");
 }
 function renderAlarm(): void {
   const v = alarmNow;
@@ -2410,6 +2915,20 @@ function endRewindBeat(): void {
 // ---------- drawing ----------
 const renderer = new Canvas2DRenderer();
 renderer.mount($("stage"), art);
+// Isometric 3D look over the same views (?view=iso, F3 toggles live); only the world drawing changes.
+const iso = new IsoView($("stage"), () => art);
+if (q.get("view") === "iso") iso.set(true);
+window.addEventListener("keydown", (e) => {
+  if (e.code !== "F3" || shell.isOpen) return;
+  e.preventDefault();
+  iso.toggle();
+});
+function worldToScreen(cam: Parameters<typeof worldToScreen2d>[0], vp: Parameters<typeof worldToScreen2d>[1], p: { x: number; y: number }): { x: number; y: number } {
+  return iso.active ? iso.toScreen(p) : worldToScreen2d(cam, vp, p);
+}
+function drawWorld(frame: Parameters<typeof renderer.draw>[0]): void {
+  if (!iso.draw(frame)) renderer.draw(frame);
+}
 const pv = new PlayerView({ hearing: soundsData.rules.spatial });
 let visibleNow: ReadonlySet<EntityId> = new Set();
 let showAllSetting = q.has("showall");
@@ -2420,6 +2939,7 @@ function useArt(next: typeof art): void {
   art = next;
   renderer.dispose();
   renderer.mount($("stage"), art);
+  iso.setArt(art);
 }
 const rig = new CameraRig({ zoom: art.tokens.scale.tilePx, tokens: (art.tokens as unknown as { camera?: ConstructorParameters<typeof CameraRig>[0]["tokens"] }).camera });
 // Owner Q3 (critic A18): play zoom from the screen height, so every resolution sees the same number of tiles.
@@ -2499,7 +3019,10 @@ function photoCamera(dt: number, vp: { w: number; h: number }): { x: number; y: 
 // One staged hero scene per chapter (packs/art/feel/hero.json): ?hero=<id> runs its steps once the briefing closes, then
 // opens photo mode on its camera.
 // until: run the sim to that tick (a clock level's moment, e.g. tick 4000 = 04:00 in Records Vault).
-type HeroStep = { place: [number, number] } | { use: string } | { crouch: boolean } | { face: [number, number] } | { wait: number } | { until: number };
+// frames: the last step; real frames run for that many ms under the hero camera before photo mode freezes, so a beat
+// the renderer animates (a swing, a tube strike) is caught mid-way (art critic A4-1).
+type HeroStep = { place: [number, number] } | { use: string } | { crouch: boolean } | { face: [number, number] } | { wait: number } | { until: number } | { frames: number };
+let heroLive = false;
 interface HeroScene {
   level: string;
   steps: HeroStep[];
@@ -2510,7 +3033,12 @@ function stageHero(id: string, scene?: HeroScene): boolean {
   if (!h || typeof h === "string" || !demo) return false;
   const w = world();
   let crouch = false;
+  let liveMs = 0;
   for (const st of h.steps) {
+    if ("frames" in st) {
+      liveMs = st.frames;
+      break;
+    }
     const t = w.get(player(), Transform);
     if ("place" in st && t) Object.assign(t, { x: st.place[0], y: st.place[1] });
     else if ("use" in st) runScript(demo.session, [{ use: st.use }]);
@@ -2531,6 +3059,14 @@ function stageHero(id: string, scene?: HeroScene): boolean {
   pv.update(w, player(), [], now);
   if (photo) togglePhoto();
   togglePhoto(h.camera);
+  if (liveMs > 0) {
+    heroLive = true;
+    paused = false;
+    setTimeout(() => {
+      heroLive = false;
+      if (photo) paused = true;
+    }, liveMs);
+  }
   return true;
 }
 
@@ -2581,12 +3117,14 @@ function dodgePlayer(id: string, at: { x: number; y: number } | undefined): void
 }
 let keysAllowed = true;
 
-const t0 = performance.now();
+// Render-time origin; photo mode shifts it, so a frozen shot freezes every animation too (a mid-swing vault stays mid-swing).
+let t0 = performance.now();
 let last = t0;
 
 function frame(now: number): void {
   const dt = Math.min(0.1, (now - last) / 1000);
   const { steps, alpha } = stepper.advance(now - last);
+  if (photo && paused) t0 += now - last;
   last = now;
   requestAnimationFrame(frame);
   input.poll();
@@ -2599,17 +3137,23 @@ function frame(now: number): void {
   renderHints();
   if (rewindHoldUntil && now >= rewindHoldUntil) endRewindBeat();
   for (let i = 0; i < steps; i++) {
-    readInput();
+    if (!heroLive) readInput();
     // A key may have restarted the run (new session) or left it (none); this frame belongs to the old one.
     if (demo?.session !== s) return;
-    if (paused || ended || shell.isOpen || rewindHoldUntil || caughtAt >= 0) continue;
-    for (const e of s.world.query(Transform)) {
-      const t = s.world.get(e, Transform)!;
-      prevPos.set(e, { x: t.x, y: t.y, rot: t.rot });
+    if (paused || ended || shell.isOpen || rewindHoldUntil || caughtAt >= 0 || now < hitStopUntil) continue;
+    updateWaiting();
+    // More steps per frame, never longer steps, so the run stays the same deterministic ticks.
+    for (let k = waiting ? WAIT_SPEED : 1; k > 0 && caughtAt < 0 && !ended; k--) {
+      for (const e of s.world.query(Transform)) {
+        const t = s.world.get(e, Transform)!;
+        prevPos.set(e, { x: t.x, y: t.y, rot: t.rot });
+      }
+      s.sched.step();
+      pumpEvents();
+      if (!waiting && k > 1) break;
     }
-    s.sched.step();
-    pumpEvents();
   }
+  renderWaitTag();
   rewinder?.pump();
   if (!ended && caughtAt < 0 && !shell.isOpen && !paused) {
     idleChatter();
@@ -2653,7 +3197,11 @@ function frame(now: number): void {
     if (w.has(e, Hidden) || w.get(e, Body)?.hidden) continue;
     const v = entityView(w, e, infos.get(e));
     if (!v) continue;
+    // A van's own doors go with it: once disabled (the van has left) no exit glyph floats on bare concrete (A4-8).
+    const vt = v.sprite ? art.entries.get(v.sprite)?.tags : undefined;
+    if (v.disabled && vt?.includes("vehicle") && vt.includes("exit")) continue;
     if (v.active === false && !v.edge && !w.has(e, Role)) v.alpha = 0.45;
+    if (w.componentType(Fuse.id) && w.get(e, Fuse)?.powered === false) v.state = "cut";
     const cd = countdowns.get(e);
     if (cd !== undefined) v.countdown = cd;
     const dx = stackDx.get(e);
@@ -2749,7 +3297,7 @@ function frame(now: number): void {
     if (caughtBy !== undefined) vis.add(caughtBy);
     const r = applyPlayerView(rp.entities, rp.detect, vis, isChar);
     const vp = renderer.viewport();
-    renderer.draw({
+    drawWorld({
       view: { tick: rp.tick, map: s.map, floor, entities: r.entities, detect: r.detect && withoutHud(r.detect), ghosts: rp.ghosts, heard: [], peek: rp.peek, mission: missionView, throws: rp.throws },
       // Lifted to the top part of the screen, clear of the card (as the iris is).
       camera: { ...rp.camera, y: rp.camera.y + vp.h / 6 / rp.camera.zoom },
@@ -2760,7 +3308,7 @@ function frame(now: number): void {
       textScale,
     });
   } else {
-    renderer.draw({
+    drawWorld({
       view: { tick: w.tick, map: s.map, floor, entities: seen.entities, detect: (shell.isOpen || tabHeld) && seen.detect ? withoutHud(seen.detect) : seen.detect, ghosts, heard, peek: peeks, mission: missionView, throws: flying.throws, torches, clockLights: clockLights.views((now - t0) / 1000) },
       camera,
       alpha,
@@ -2780,10 +3328,12 @@ function frame(now: number): void {
   updateAlarm();
   renderAlarm();
   renderClockStrip();
+  renderSchedule();
   renderPinArrow();
   const promptNow = shell.isOpen ? undefined : currentPrompt();
   const playerAt = pt ? worldToScreen(camera, vpReal, lerp(s.player, pt.x, pt.y)) : undefined;
   renderPrompt(promptNow, playerAt);
+  layoutTopBand();
   // At most four text groups at once (UI-25): objective, prompt, the alarm when not calm, caption, then a toast or
   // card, a tip, the room tag, the keys strip. What misses the cut waits.
   const shown = (id: string) => $(id).style.display !== "none" && $(id).style.display !== "";
@@ -2809,9 +3359,13 @@ function frame(now: number): void {
   renderRoomTag(now, budget.has("room") || !roomTagUntil);
   renderSpotRing(now, playerAt);
   renderCarry(w.has(s.player, Carrying));
+  const ear = listeningThrough(w, s.player, now);
   placeBubbles(now, (e) => {
-    // A bubble over a guard the player cannot see would give him away; the caption line still names the sound.
-    const t = w.isAlive(e) && visibleNow.has(e) ? w.get(e, Transform) : undefined;
+    // A bubble over a guard the player cannot see would give him away; the caption line still names the sound. Ear to
+    // the wall (G4-1): hidden and still, the murmurs of guards near enough to hear show through it.
+    const seen = w.isAlive(e) && visibleNow.has(e);
+    const t = (seen || (ear && heardThrough(w, ear, e))) && w.isAlive(e) ? w.get(e, Transform) : undefined;
+    bubbles.find((b) => b.npc === e)?.el.classList.toggle("heard", !!t && !seen);
     return t && lerp(e, t.x, t.y);
   });
 }
@@ -2863,10 +3417,14 @@ try {
   applySettings(shell.settings);
   shell.on("settings", applySettings);
   shell.on("play", (e) => boot(e.levelId));
+  // A checkpoint restart replays this page's command log; after a reload that log is gone, so a saved checkpoint cannot
+  // be honoured and the title must not promise one.
+  if (shell.save.checkpoint) shell.setCheckpoint(null);
   shell.on("continue", (e) => boot(e.levelId));
   shell.on("restart", (e) => boot(e.levelId ?? level.id));
   shell.on("quit", () => leaveLevel());
   shell.on("rewind", () => rewind());
+  shell.on("checkpoint", () => restartFromCheckpoint());
   // Clocks that count play time start when the briefing closes, not while it is read.
   shell.on("begin", () => {
     keysUntil = performance.now() + KEYS_OPEN_MS;
@@ -2944,6 +3502,8 @@ if (dev || q.has("harness")) {
       return r;
     },
     rewinds: () => rewinder?.rewinds,
+    checkpoint: () => lastCheckpoint,
+    waiting: () => waiting,
     difficulty: () => difficulty,
     hero: (id: string) => stageHero(id),
     // Hero tuning: the same staging from steps given here instead of hero.json.

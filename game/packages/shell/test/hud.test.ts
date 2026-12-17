@@ -26,12 +26,19 @@ describe("alarm strip (U3-2)", () => {
     expect(full.full).toBe(2400);
     const v = alarmStrip({ level: "lockdown", ticks: 2240 }, full.full);
     expect(v).toMatchObject({ tier: "lockdown", clock: "1:52" });
-    expect(v.note).toMatch(/exits watched/);
+    expect(v.note).toMatch(/exits watched/i);
   });
 
   it("a chaser is named with what to do", () => {
     expect(alarmStrip({ level: "alert", ticks: 100 }, 1200, { chaser: "Kestle" }).note).toBe("Kestle is after you: break his line of sight");
     expect(alarmStrip(undefined, 0, { searching: 2 }).note).toBe("2 guards searching");
+  });
+
+  it("names the worst live state, the lockdown's real closures, an errand and facility time (U4-8, U4-9)", () => {
+    expect(alarmStrip(undefined, 0, { chaser: "Lowell" }).label).toBe("HUNTED");
+    expect(alarmStrip(undefined, 0, { searching: 1 }).label).toBe("SEARCHING");
+    expect(alarmStrip(undefined, 0, { errand: "Lowell · fixing the breaker" })).toMatchObject({ label: "CALM", note: "Lowell · fixing the breaker" });
+    expect(alarmStrip({ level: "lockdown", ticks: 2280 }, 2400, { shut: ["Ramp shutter down"], until: "03:58" })).toMatchObject({ note: "Ramp shutter down · exits watched", clock: "until 03:58" });
   });
 
   it("an unknown level reads as calm", () => {

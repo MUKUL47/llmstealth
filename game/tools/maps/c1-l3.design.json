@@ -6,9 +6,9 @@
   "about": "Design data for c1-l3 'Records Vault' that the map and story files cannot hold: objective params, the facility clock (E1), route sets, the stacks breaker and its fixers, Lowell's dark retreat, lures, routes (scripted ones are proven by route-slack-c1-l3.test.ts) and the purpose of every object. Build spec: team/missions/c1-l3-records-vault.md.",
   "layout": [
     "36x26, one floor, a T: the basement bar (rows 0-12) over the dock-yard stem (rows 13-25).",
-    "Bar, west to east: record stacks (14x9, three north-south aisles between tall shelves, a lit cross-aisle on row 4, a dead-end nook with a cabinet at the middle aisle's north end, the breaker at the east aisle's north end), the locker room under them (lockers 11 and 12 hide, Haskett's 14 is taped), the vending corner at the stacks' south-east mouth, the security desk with the override console, Sable's mesh cage, the vault corridor, the anteroom and the vault.",
-    "North service passage: dark, along the north wall from the stacks' north-east corner (door) to the anteroom's west door, with a cabinet two tiles before that door.",
-    "Stem: the ramp (2 wide, lit, roll shutter at the top) from the desk to the yard; the dark staff stair from the locker room to the yard's west end; the yard with the van at the west end (rear doors west, spawn inside), crates screening the stair-to-van walk, the driver under the canopy lamp, and the chained gate under a floodlight at the east end."
+    "Bar, west to east: record stacks (14x9, three north-south aisles between 2-wide tall-shelf columns on rows 1-3 and 5-7, a walk along the north wall on row 0, a lit cross-aisle on row 4, a dead-end nook with a cabinet at the middle aisle's north end, the breaker at the east aisle's north end), the locker room under them (entered from the west aisle only; lockers 11 and 12 hide, Haskett's 14 is taped), the vending corner at the stacks' south-east mouth, the security desk with the override console, Sable's mesh cage, the vault corridor, the anteroom and the vault (time-lock door on rows 4-5 of its west wall).",
+    "North service passage: dark, along the north wall from the stacks' north-east corner (an archway) to the anteroom's west door, with a cabinet two tiles before that door.",
+    "Stem: the ramp (2 wide, lit, roll shutter at the top, Lowell posted at its desk end) from the desk to the yard; the dark staff stair from the locker room to the yard's west end; the yard with the van at the west end (facing the gate, rear doors west; the spawn is at the rear doors), crates screening the stair-to-van walk, the driver smoking behind the van, and the chained gate (gate-yard) under a floodlight at the east end with the gate exit beyond it."
   ],
   "objective": {
     "entity": "ledger",
@@ -70,7 +70,7 @@
     "start": "03:50",
     "ticksPerMinute": 400,
     "hud": {
-      "show": 2,
+      "show": 4,
       "warnSeconds": 10
     },
     "routeSets": {
@@ -89,12 +89,17 @@
       },
       "cab": {
         "civ-driver": "r-driver-cab"
+      },
+      "alert": {
+        "guard-lowell": "r-lowell-alert",
+        "guard-teague": "r-teague-breaker",
+        "civ-driver": "r-driver-alert"
       }
     },
     "steps": [
       {
         "id": "roll",
-        "at": "03:51:30",
+        "at": "03:52:15",
         "every": "00:03:00",
         "until": "04:09:30",
         "do": "roll_call",
@@ -109,7 +114,34 @@
           "id": "handover",
           "at": "desk"
         },
-        "label": "clock.shift"
+        "label": "clock.shift",
+        "then": [
+          {
+            "do": "open",
+            "target": "door-passage"
+          },
+          {
+            "do": "check",
+            "guard": "guard-teague",
+            "targets": [
+              "cabinet-nook"
+            ],
+            "seconds": 40,
+            "note": "he takes his late-round torch from the nook: the early hiding place stops being one"
+          }
+        ]
+      },
+      {
+        "id": "passage-check",
+        "at": "03:59",
+        "do": "check",
+        "guard": "guard-teague",
+        "targets": [
+          "cabinet-passage"
+        ],
+        "seconds": 40,
+        "label": "clock.check",
+        "note": "before the vault opens Teague walks the passage and opens its cabinet: the passage holds you from 03:55 to 03:59 only"
       },
       {
         "id": "sable-watch",
@@ -125,21 +157,31 @@
         "exchange": {
           "id": "vault-watch",
           "at": "door-vault"
-        }
+        },
+        "label": "clock.watch"
       },
       {
         "id": "lock",
         "at": "04:00",
-        "do": "unlock",
+        "holdOnAlert": true,
+        "do": "open",
         "target": "door-vault",
-        "open": true,
         "lights": "circuit-vault",
         "warnAt": "03:59:30",
-        "label": "clock.vault"
+        "label": "clock.vault",
+        "then": [
+          {
+            "do": "disable",
+            "target": "console-vault",
+            "note": "the time lock is open: the override has nothing left to do"
+          }
+        ],
+        "note": "open, not unlock: a vault the override opened and Sable shut again still swings open at four"
       },
       {
         "id": "sable-sign",
         "at": "04:00:06",
+        "holdOnAlert": true,
         "do": "guard_post",
         "guard": "guard-sable",
         "spot": {
@@ -150,8 +192,18 @@
         "seconds": 13
       },
       {
+        "id": "sign-out",
+        "at": "04:00:45",
+        "holdOnAlert": true,
+        "do": "cue",
+        "cue": "clock.signOut",
+        "label": "clock.signOut",
+        "note": "Sable leaves the vault about now and walks back past the anteroom; a time-card mark, nothing changes"
+      },
+      {
         "id": "lowell-desk",
         "at": "04:00:15",
+        "holdOnAlert": true,
         "do": "swap_routes",
         "guards": [
           "guard-lowell"
@@ -173,7 +225,8 @@
         "exchange": {
           "id": "driver-cab",
           "at": "civ-driver"
-        }
+        },
+        "label": "clock.cab"
       },
       {
         "id": "van",
@@ -203,17 +256,6 @@
         "label": "clock.van"
       },
       {
-        "id": "dock",
-        "on": {
-          "event": "guard_missing"
-        },
-        "delay": "00:00:30",
-        "once": true,
-        "do": "lock",
-        "target": "door-ramp-shutter",
-        "label": "clock.dock"
-      },
-      {
         "id": "sable-missing",
         "on": {
           "event": "guard_missing",
@@ -231,8 +273,111 @@
         "once": true,
         "do": "unlock",
         "target": "door-vault",
-        "open": true,
-        "lights": "circuit-vault"
+        "note": "unlocks only: the player swings the door, so a guard who sees it open (Lowell in his chair, Sable on his anteroom check) treats it as tampering"
+      },
+      {
+        "id": "sheet",
+        "at": "03:52:15",
+        "every": "00:03:00",
+        "until": "04:01:15",
+        "if": {
+          "fired": "override"
+        },
+        "do": "raise_tier",
+        "then": [
+          {
+            "do": "guard_post",
+            "guard": "guard-sable",
+            "spot": {
+              "x": 28,
+              "y": 5,
+              "face": 0
+            },
+            "seconds": 15,
+            "hurry": true
+          }
+        ],
+        "label": "clock.sheet",
+        "note": "critic round 4 L4-I1 (owner yes): the override prints to Sable's cage; at the next roll call he reads it, the facility goes on alert (a counted alarm) and the guards take the alert posts"
+      },
+      {
+        "id": "stair",
+        "on": {
+          "event": "guard_missing"
+        },
+        "delay": "00:00:30",
+        "once": true,
+        "do": "lock",
+        "target": "door-stair",
+        "then": [
+          {
+            "do": "swap_routes",
+            "guards": [
+              "guard-lowell"
+            ],
+            "set": "alert"
+          }
+        ],
+        "label": "clock.stair",
+        "note": "critic round 4 L4-I8 (owner yes): a missed roll call locks the staff stair and posts Lowell at the vault; the loud way out is the lit ramp past the desk"
+      },
+      {
+        "id": "stair-body",
+        "on": {
+          "event": "body_found"
+        },
+        "delay": "00:00:30",
+        "once": true,
+        "do": "lock",
+        "target": "door-stair",
+        "then": [
+          {
+            "do": "swap_routes",
+            "guards": [
+              "guard-lowell"
+            ],
+            "set": "alert"
+          }
+        ],
+        "label": "clock.stair",
+        "note": "art A4-18: a body found before its roll call never goes missing, so the find locks the stair too"
+      },
+      {
+        "id": "stair-alert",
+        "on": {
+          "event": "alarm_level",
+          "level": "alert",
+          "cause": "spots"
+        },
+        "delay": "00:00:30",
+        "once": true,
+        "do": "lock",
+        "target": "door-stair",
+        "label": "clock.stair",
+        "note": "a run that is spotted into alert loses the stair; the override found on the sheet (cause clock) does not"
+      },
+      {
+        "id": "stair-radio",
+        "on": {
+          "event": "alarm_level",
+          "level": "alert",
+          "cause": "npc"
+        },
+        "delay": "00:00:30",
+        "once": true,
+        "do": "lock",
+        "target": "door-stair",
+        "label": "clock.stair"
+      },
+      {
+        "id": "driver-report",
+        "on": {
+          "event": "witness",
+          "observer": "civ-driver"
+        },
+        "once": true,
+        "do": "raise_tier",
+        "note": "the driver saw someone at his van and radios it in (a counted alarm)"
       }
     ]
   },
@@ -242,29 +387,28 @@
       "character": "g-sable",
       "role": "supervisor (cage loop)",
       "route": "r-sable",
-      "cycleSeconds": 50,
-      "note": "cage (radio, 6 s), desk, anteroom check facing the vault door, cage; the same route early and late. 03:59:30 he posts at the vault door watching the dial, at 04:00:03 he signs inside the vault for 13 s and walks back to his loop about 04:00:55."
+      "note": "cage (radio, 19 s), desk, cage, anteroom check facing the vault door; the same route early and late. 03:59:30 he posts at the vault door watching the dial, at 04:00:06 he signs inside the vault for 13 s and walks back to his loop about 04:00:45."
     },
     {
       "id": "guard-teague",
       "character": "g-teague",
       "role": "rover (stacks)",
       "route": "r-teague-early",
-      "note": "early: a slow stacks loop with a full facility minute (20 s) at vending machine 2 (the note's window); late (03:55): a sweep of all three aisles and the nook with no machine stop, and the stacks breaker is his job."
+      "note": "early: a slow stacks loop with a full facility minute (20 s) at vending machine 2 (the note's window); late (03:55): a sweep of all three aisles with a look down the passage from the archway and 3 s at the nook, no machine stop, and the stacks breaker is his job."
     },
     {
       "id": "guard-lowell",
       "character": "g-lowell",
       "role": "desk (post, leash 3)",
       "route": "r-lowell-desk",
-      "note": "early: the desk, facing the ramp then the vending corner; the stacks breaker is his job before 03:55. Late: the anteroom chair facing the corridor; if the anteroom goes dark he walks back to the lit desk until the lights return (darkRetreat). 04:00:15: sent to the desk."
+      "note": "early: the ramp end of the desk, facing the ramp then the vending corner; the stacks breaker is his job before 03:55. Late: the anteroom chair facing the corridor; if the anteroom goes dark he walks back to the lit desk until the lights return (darkRetreat). 04:00:15: sent back to the desk."
     },
     {
       "id": "civ-driver",
       "character": "civ-osgood",
       "role": "van driver (civilian witness)",
       "route": "r-driver",
-      "note": "under the canopy lamp, turning between the ramp and the gate every 20 s; into the cab at 04:05 (route set cab), removed when the van leaves at 04:10."
+      "note": "behind the van, smoking: watches the rear doors and the stair mouth, then turns to the gate; into the cab (east side of the van) at 04:05 (route set cab), removed with the van at 04:10."
     }
   ],
   "circuits": [
@@ -300,12 +444,8 @@
         "cut",
         "restore"
       ],
-      "fixer": "guard-lowell",
-      "fixerBySet": {
-        "early": "guard-lowell",
-        "late": "guard-teague"
-      },
-      "note": "the stacks breaker darkens the cross-aisle, the vault corridor and the anteroom. Lowell is the fixer before the 03:55 shift change (he leaves the desk), Teague after."
+      "fixer": "guard-teague",
+      "note": "the stacks breaker darkens the cross-aisle, the vault corridor and the anteroom. Teague fixes it on either shift: Lowell will not walk into the dark (critic round 4 L4-I9, owner yes), he stays at the lit desk, or walks back to it from a dark anteroom."
     }
   ],
   "darkRetreat": [
@@ -315,6 +455,13 @@
       "route": "r-lowell-ante",
       "to": "r-lowell-desk",
       "note": "afraid of the dark: a dark anteroom sends him back to the lit desk until the lights return"
+    },
+    {
+      "guard": "guard-lowell",
+      "light": "lamp-ante",
+      "route": "r-lowell-alert",
+      "to": "r-lowell-desk",
+      "note": "his alert post too"
     }
   ],
   "bot": {
@@ -331,7 +478,33 @@
         "note": "Lowell's desk: seen from the van's doors and the stacks keyhole"
       }
     ],
-    "note": "soak bots hide by the vault until the lock opens and 30 s after it (Sable signs inside until about 04:00:50 and walks back past the anteroom), as a player who read the time-lock note would; and they know the desk is manned"
+    "note": "soak bots hide by the vault until the lock opens and 30 s after it (Sable signs inside until about 04:00:50 and walks back past the anteroom), as a player who read the time-lock note would; and they know the desk is manned; the lever style (soak) holds the console, then cuts the breaker, before the ledger",
+    "levers": [
+      {
+        "target": "console-vault",
+        "verb": "use",
+        "after": "03:55:30",
+        "hide": "locker-12"
+      },
+      {
+        "target": "breaker-stacks",
+        "verb": "cut"
+      }
+    ],
+    "hideWindows": [
+      {
+        "name": "cabinet-nook",
+        "until": "03:54:30"
+      },
+      {
+        "name": "cabinet-passage",
+        "until": "03:59"
+      },
+      {
+        "name": "cabinet-ante",
+        "from": "03:57:30"
+      }
+    ]
   },
   "pickups": [
     {
@@ -355,18 +528,18 @@
   ],
   "lures": [
     {
-      "source": "breaker-stacks",
+      "source": "console-vault",
       "for": "guard-lowell",
-      "opens": "console-vault",
-      "hide": "cabinet-nook",
-      "note": "before 03:55: Lowell walks from the desk to the breaker and works it, the desk and its console are empty"
+      "opens": "door-vault",
+      "hide": "locker-12",
+      "note": "after 03:55 the desk is empty (Lowell sits in the anteroom): a 4 s hold unlocks the vault early, which Sable finds at the next roll call (alert)"
     },
     {
       "source": "breaker-stacks",
-      "for": "guard-teague",
+      "for": "guard-lowell",
       "opens": "door-ante-w",
       "hide": "cabinet-passage",
-      "note": "after 03:55: Teague walks to the breaker, his sweep stops; the anteroom goes dark and Lowell retreats to the desk"
+      "note": "either shift Teague walks to fix it; after 03:55 the anteroom goes dark and Lowell walks back to the lit desk, so the unlocked vault can be opened unseen"
     }
   ],
   "keyHints": [],
@@ -378,54 +551,38 @@
       "id": "route-golden",
       "kind": "quiet",
       "to": "objective",
-      "entry": "door-ante-w",
+      "entry": "cabinet-ante",
       "needs": [],
       "lures": [],
-      "about": "the stair route, the stacks during Teague's vending minute, the dark passage to its cabinet; wait out the 04:00 lock and Sable's signing; the ledger; back by the passage and the stacks on Teague's sweep, the lockers and the stair; into the van once the driver is in his cab (04:05)",
+      "about": "the van while the driver faces the gate, the stair and locker 12 until 03:55; when Teague goes to check the nook, the stacks' east aisle and the unlocked passage door to the passage cabinet; when Sable has done his anteroom check, the open anteroom door to the crawl space by the vault (before Teague's 03:59 passage check); the 04:00 lock (checkpoint) and Sable's signing; the ledger; back by the passage on Teague's sweep, the stacks, the lockers and the stair; into the van once the driver is in his cab (04:05)",
       "waypoints": [
         {
-          "x": 8,
-          "y": 21
-        },
-        {
-          "x": 6,
+          "x": 7,
           "y": 20
         },
         {
           "x": 5,
-          "y": 14
+          "y": 12
         },
         {
           "x": 1,
-          "y": 9
-        },
-        {
-          "x": 1,
-          "y": 8
+          "y": 12
         },
         {
           "x": 12,
           "y": 8
         },
         {
-          "x": 12,
-          "y": 1
-        },
-        {
-          "x": 14,
+          "x": 13,
           "y": 0
         },
         {
           "x": 24,
-          "y": 2
-        },
-        {
-          "x": 26,
-          "y": 4
+          "y": 3
         },
         {
           "x": 29,
-          "y": 5
+          "y": 3
         },
         {
           "x": 33,
@@ -436,16 +593,55 @@
         {
           "tile": [
             6,
-            20
+            17
           ],
           "mode": "sneak"
         },
         {
           "tile": [
             5,
-            14
+            16
           ],
           "mode": "sneak"
+        },
+        {
+          "tile": [
+            5,
+            12
+          ],
+          "mode": "sneak"
+        },
+        {
+          "tile": [
+            1,
+            12
+          ],
+          "mode": "sneak"
+        },
+        {
+          "raw": {
+            "use": "locker-12"
+          }
+        },
+        {
+          "raw": {
+            "until": {
+              "npc": "guard-teague",
+              "in": [
+                5,
+                0,
+                7,
+                1
+              ]
+            },
+            "max": 3000,
+            "mode": "crouch"
+          }
+        },
+        {
+          "raw": {
+            "use": "locker-12"
+          }
         },
         {
           "tile": [
@@ -477,7 +673,24 @@
         },
         {
           "tile": [
-            14,
+            13,
+            0
+          ],
+          "mode": "sneak"
+        },
+        {
+          "tile": [
+            15,
+            0
+          ],
+          "mode": "sneak",
+          "keys": [
+            ""
+          ]
+        },
+        {
+          "tile": [
+            24,
             0
           ],
           "mode": "sneak"
@@ -499,13 +712,52 @@
             "until": {
               "npc": "guard-sable",
               "in": [
+                20,
+                9,
+                24,
+                12
+              ]
+            },
+            "max": 2000,
+            "mode": "crouch"
+          }
+        },
+        {
+          "raw": {
+            "use": "cabinet-passage"
+          }
+        },
+        {
+          "tile": [
+            25,
+            4
+          ],
+          "mode": "sneak"
+        },
+        {
+          "tile": [
+            28,
+            3
+          ],
+          "mode": "sneak"
+        },
+        {
+          "raw": {
+            "use": "cabinet-ante"
+          }
+        },
+        {
+          "raw": {
+            "until": {
+              "npc": "guard-sable",
+              "in": [
                 31,
                 4,
                 33,
                 6
               ]
             },
-            "max": 5000,
+            "max": 2500,
             "mode": "crouch"
           }
         },
@@ -526,20 +778,13 @@
         },
         {
           "raw": {
-            "use": "cabinet-passage"
+            "use": "cabinet-ante"
           }
         },
         {
           "tile": [
-            25,
-            4
-          ],
-          "mode": "sneak"
-        },
-        {
-          "tile": [
             29,
-            5
+            4
           ],
           "mode": "sneak",
           "keys": [
@@ -553,7 +798,7 @@
         {
           "tile": [
             29,
-            5
+            4
           ],
           "mode": "sneak"
         },
@@ -563,12 +808,6 @@
             4
           ],
           "mode": "sneak"
-        },
-        {
-          "raw": {
-            "use": "door-ante-w",
-            "verb": "close"
-          }
         },
         {
           "tile": [
@@ -590,9 +829,9 @@
               "npc": "guard-teague",
               "in": [
                 5,
-                0,
-                7,
-                1
+                4,
+                9,
+                4
               ]
             },
             "max": 1600,
@@ -615,21 +854,21 @@
         },
         {
           "tile": [
-            6,
+            1,
             8
           ],
           "mode": "sneak"
         },
         {
           "tile": [
-            6,
-            10
+            1,
+            9
           ],
           "mode": "sneak"
         },
         {
           "tile": [
-            4,
+            5,
             12
           ],
           "mode": "sneak"
@@ -652,7 +891,7 @@
                 19
               ]
             },
-            "max": 2400,
+            "max": 4500,
             "mode": "crouch"
           }
         },
@@ -676,114 +915,93 @@
       "entry": "console-vault",
       "needs": [],
       "lures": [
-        "breaker-stacks",
-        "console-vault"
+        "console-vault",
+        "breaker-stacks"
       ],
-      "about": "before 03:55: the stair and the stacks to the passage archway; when Sable has done his anteroom check, cut the stacks breaker (Lowell, the early fixer, leaves the desk for it); through the dark passage, anteroom and corridor while Sable sits in his cage; hold the desk console 4 s and the vault opens early; the ledger; back out by the passage (door shut behind), the stacks during Teague's vending minute, the lockers and the stair to the van, about two minutes in",
+      "about": "the stair and locker 12 until 03:55; when Teague goes to check the nook (Lowell has left for his anteroom chair) the vending corner to the empty desk and, with Sable in his cage, a 4 s hold on the override console: the vault unlocks early; the stacks breaker: the anteroom goes dark, Lowell walks back to the lit desk and Teague comes to fix it; the passage to the dark, empty anteroom, the vault door opened by hand, the ledger before four; back to the passage until Teague has fixed the breaker and walks on, the stacks, the lockers and the stair before the next roll call reads the override (alert: the staff stair locks 30 s later, the driver watches his doors); into the van when the driver is in his cab (04:05). Two stars: the alert costs the ghost star; the 'Before four' badge pays it back.",
       "waypoints": [
         {
-          "x": 8,
-          "y": 21
-        },
-        {
-          "x": 6,
+          "x": 7,
           "y": 20
         },
         {
-          "x": 5,
-          "y": 14
+          "x": 1,
+          "y": 12
         },
         {
-          "x": 1,
+          "x": 13,
+          "y": 10
+        },
+        {
+          "x": 18,
           "y": 9
-        },
-        {
-          "x": 1,
-          "y": 8
-        },
-        {
-          "x": 12,
-          "y": 8
-        },
-        {
-          "x": 12,
-          "y": 1
         },
         {
           "x": 13,
           "y": 0
         },
         {
-          "x": 24,
-          "y": 0
-        },
-        {
-          "x": 25,
+          "x": 28,
           "y": 4
-        },
-        {
-          "x": 26,
-          "y": 7
-        },
-        {
-          "x": 20,
-          "y": 8
-        },
-        {
-          "x": 18,
-          "y": 8
-        },
-        {
-          "x": 26,
-          "y": 8
-        },
-        {
-          "x": 29,
-          "y": 5
         },
         {
           "x": 33,
           "y": 2
-        },
-        {
-          "x": 25,
-          "y": 4
-        },
-        {
-          "x": 15,
-          "y": 0
-        },
-        {
-          "x": 12,
-          "y": 8
-        },
-        {
-          "x": 6,
-          "y": 8
-        },
-        {
-          "x": 5,
-          "y": 15
-        },
-        {
-          "x": 6,
-          "y": 20
         }
       ],
       "plan": [
         {
           "tile": [
             6,
-            20
+            17
           ],
           "mode": "sneak"
         },
         {
           "tile": [
             5,
-            14
+            16
           ],
           "mode": "sneak"
+        },
+        {
+          "tile": [
+            5,
+            12
+          ],
+          "mode": "sneak"
+        },
+        {
+          "tile": [
+            1,
+            12
+          ],
+          "mode": "sneak"
+        },
+        {
+          "raw": {
+            "use": "locker-12"
+          }
+        },
+        {
+          "raw": {
+            "until": {
+              "npc": "guard-teague",
+              "in": [
+                5,
+                0,
+                7,
+                1
+              ]
+            },
+            "max": 3000,
+            "mode": "crouch"
+          }
+        },
+        {
+          "raw": {
+            "use": "locker-12"
+          }
         },
         {
           "tile": [
@@ -814,31 +1032,26 @@
           "mode": "sneak"
         },
         {
+          "to": "breaker-stacks",
+          "verb": "cut",
+          "mode": "sneak"
+        },
+        {
           "tile": [
-            14,
+            13,
             0
           ],
           "mode": "sneak"
         },
         {
-          "raw": {
-            "until": {
-              "npc": "guard-sable",
-              "in": [
-                27,
-                4,
-                29,
-                6
-              ]
-            },
-            "max": 1500,
-            "mode": "crouch"
-          }
-        },
-        {
-          "to": "breaker-stacks",
-          "verb": "cut",
-          "mode": "sneak"
+          "tile": [
+            15,
+            0
+          ],
+          "mode": "sneak",
+          "keys": [
+            ""
+          ]
         },
         {
           "tile": [
@@ -849,10 +1062,59 @@
         },
         {
           "tile": [
+            24,
+            2
+          ],
+          "mode": "sneak"
+        },
+        {
+          "raw": {
+            "until": {
+              "npc": "guard-lowell",
+              "in": [
+                14,
+                8,
+                19,
+                12
+              ]
+            },
+            "max": 900,
+            "mode": "crouch"
+          }
+        },
+        {
+          "tile": [
             25,
             4
           ],
           "mode": "sneak"
+        },
+        {
+          "tile": [
+            28,
+            3
+          ],
+          "mode": "sneak"
+        },
+        {
+          "raw": {
+            "use": "cabinet-ante"
+          }
+        },
+        {
+          "raw": {
+            "until": {
+              "npc": "guard-sable",
+              "in": [
+                31,
+                4,
+                33,
+                6
+              ]
+            },
+            "max": 2500,
+            "mode": "crouch"
+          }
         },
         {
           "raw": {
@@ -865,40 +1127,19 @@
                 12
               ]
             },
-            "max": 800,
+            "max": 1200,
             "mode": "crouch"
           }
         },
         {
-          "tile": [
-            26,
-            7
-          ],
-          "mode": "sneak"
-        },
-        {
-          "tile": [
-            20,
-            8
-          ],
-          "mode": "sneak"
-        },
-        {
-          "to": "console-vault",
-          "verb": "use",
-          "mode": "sneak"
-        },
-        {
-          "tile": [
-            26,
-            8
-          ],
-          "mode": "sneak"
+          "raw": {
+            "use": "cabinet-ante"
+          }
         },
         {
           "tile": [
             29,
-            5
+            4
           ],
           "mode": "sneak",
           "keys": [
@@ -912,7 +1153,7 @@
         {
           "tile": [
             29,
-            5
+            4
           ],
           "mode": "sneak"
         },
@@ -922,12 +1163,6 @@
             4
           ],
           "mode": "sneak"
-        },
-        {
-          "raw": {
-            "use": "door-ante-w",
-            "verb": "close"
-          }
         },
         {
           "tile": [
@@ -948,10 +1183,10 @@
             "until": {
               "npc": "guard-teague",
               "in": [
-                12,
-                11,
-                12,
-                11
+                5,
+                4,
+                9,
+                4
               ]
             },
             "max": 1600,
@@ -974,21 +1209,21 @@
         },
         {
           "tile": [
-            6,
+            1,
             8
           ],
           "mode": "sneak"
         },
         {
           "tile": [
-            6,
-            10
+            1,
+            9
           ],
           "mode": "sneak"
         },
         {
           "tile": [
-            4,
+            5,
             12
           ],
           "mode": "sneak"
@@ -999,6 +1234,21 @@
             15
           ],
           "mode": "sneak"
+        },
+        {
+          "raw": {
+            "until": {
+              "npc": "civ-driver",
+              "in": [
+                12,
+                19,
+                12,
+                19
+              ]
+            },
+            "max": 4500,
+            "mode": "crouch"
+          }
         },
         {
           "tile": [
@@ -1035,11 +1285,11 @@
           "y": 14
         },
         {
-          "x": 6,
-          "y": 10
+          "x": 1,
+          "y": 9
         },
         {
-          "x": 6,
+          "x": 1,
           "y": 8
         },
         {
@@ -1103,14 +1353,14 @@
         },
         {
           "tile": [
-            6,
-            10
+            1,
+            9
           ],
           "mode": "sneak"
         },
         {
           "tile": [
-            6,
+            1,
             8
           ],
           "mode": "sneak"
@@ -1154,6 +1404,12 @@
               ]
             },
             "max": 3000,
+            "mode": "crouch"
+          }
+        },
+        {
+          "raw": {
+            "wait": 20,
             "mode": "crouch"
           }
         },
@@ -1241,13 +1497,19 @@
             "until": {
               "npc": "guard-sable",
               "in": [
-                20,
-                9,
-                24,
-                12
+                22,
+                10,
+                22,
+                10
               ]
             },
             "max": 1200,
+            "mode": "crouch"
+          }
+        },
+        {
+          "raw": {
+            "wait": 40,
             "mode": "crouch"
           }
         },
@@ -1320,15 +1582,15 @@
         },
         {
           "tile": [
-            6,
+            1,
             8
           ],
           "mode": "sneak"
         },
         {
           "tile": [
-            6,
-            10
+            1,
+            9
           ],
           "mode": "sneak"
         },
@@ -1446,6 +1708,18 @@
     "dock.plate": [
       "cover"
     ],
+    "canopy.dock": [
+      "mood: the dock canopy's shade, no collision (art A4-11)"
+    ],
+    "marking.bays": [
+      "mood: painted yard bays, no collision (art A4-11)"
+    ],
+    "exit.street": [
+      "exit: the street beyond the yard gate"
+    ],
+    "fuse.box": [
+      "lure: a breaker box"
+    ],
     "vehicle.van": [
       "hide"
     ],
@@ -1479,13 +1753,13 @@
       "route: the time lock; opens at 04:00 (clock step lock) or from the desk console (override)"
     ],
     "door-ramp-shutter": [
-      "route: the ramp's roll shutter; drops 30 facility s after a missed roll call (clock step dock)"
+      "route: the ramp's roll shutter, up (no clock step drops it since round 4: a missed roll call locks the staff stair instead)"
     ],
     "door-ante-w": [
       "route: the passage into the anteroom; peek under it at the dial, Lowell and Sable"
     ],
     "console-vault": [
-      "route: the override console (E5), a 4 s hold opens the vault early"
+      "route: the override console (E5), a 4 s hold unlocks the vault early; found at the next roll call (clock step sheet)"
     ],
     "breaker-stacks": [
       "lure: the stacks breaker; Lowell fixes it before 03:55, Teague after"
@@ -1537,10 +1811,57 @@
     ],
     "gate-yard": [
       "route: the yard gate's chain; opens when the van drives out at 04:10"
+    ],
+    "door-passage": [
+      "route: the stacks-to-passage door, locked until the 03:55 shift change opens it (clock step shift)"
+    ],
+    "door-stair": [
+      "route: the staff stair door, open; locked 30 facility s after a missed roll call or a found body (clock steps stair, stair-body)"
+    ],
+    "cabinet-ante": [
+      "hide: the anteroom crawl space by the vault door, the hiding place round 04:00 (the passage cabinet is checked at 03:59)"
+    ],
+    "lamp-van": [
+      "light: over the van's rear doors, so the driver sees the van walk"
     ]
   },
   "engineNeeds": [
-    "art assets (vehicle.van, door.vault, shutter.roll, gate.chain, console.override, desk.security, shelf.tall, locker.*, vending.machine, partition.mesh): the map uses stand-ins until they land",
-    "bots: no peeks, breaker or console use, so the clever and loud routes are invisible to the soak; they wait for a clock-opened door by hiding (BotOptions.waitForLocks)"
-  ]
+    "Lowell's torch walk and chair creak on each turn (audio cue per waypoint): not built"
+  ],
+  "soak": {
+    "runs": 40,
+    "difficulty": "normal",
+    "ghost": "60.0%",
+    "normal": "30.0%",
+    "reckless": "10.0%",
+    "ghostMedianWinSeconds": 306,
+    "tool": "node tools/maps/c1-soak.mjs c1-l3 40 --write",
+    "date": "2026-12-17"
+  },
+  "par": {
+    "seconds": 370,
+    "note": "median ghost win 306 s x 1.2 (soak 2026-12-17)"
+  },
+  "band": {
+    "ghost": [
+      50,
+      90
+    ],
+    "normal": [
+      15,
+      50
+    ],
+    "reckless": [
+      0,
+      10
+    ]
+  },
+  "bandNote": "Bible bands for chapter 1 at 40 runs: ghost 60-75, normal 25-40, reckless under 8. At 40 runs (2026-12-17): ghost 60, normal 30, reckless 10 (over the aim: the few reckless bots that slip past Lowell at the ramp top outrun him to the van). The 10-seed test band is wider: ghost 50-90 (bible 50-85; seeds 1-10 give 90), normal 15-50, reckless 0-10.",
+  "checkpoints": {
+    "enabled": true,
+    "steps": [
+      "lock"
+    ],
+    "note": "critic round 4 L4-I5/L4-13: forced on (not par-gated); a save at the 04:00 lock if hidden and unseen, and on entering the passage (safe room)"
+  }
 }

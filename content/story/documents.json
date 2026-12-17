@@ -64,6 +64,17 @@
       "aside": "harbour4.note.crate",
       "asideClue": "Invoiced as full."
     },
+    "note-side-door": {
+      "kind": "sticky",
+      "label": "Note on the side door",
+      "text": "harbour4.note.sideDoor",
+      "clue": "Kestle props it open",
+      "lead": {
+        "text": "Kestle props the side door open when he goes to relight the open plan.",
+        "pin": "door-manager-side",
+        "pinLabel": "Side door"
+      }
+    },
     "note-stair-sign": {
       "kind": "sign",
       "label": "Door sign",
@@ -300,25 +311,7 @@
       "title": "Count · night · every 3 min",
       "rows": [
         [
-          "03:51:30",
-          "Sable ✓",
-          "Teague ✓",
-          "Lowell ✓"
-        ],
-        [
-          "03:54:30",
-          "Sable",
-          "Teague",
-          "Lowell"
-        ],
-        [
-          "03:57:30",
-          "Sable",
-          "Teague",
-          "Lowell"
-        ],
-        [
-          "04:00:30",
+          "Time",
           "Sable",
           "Teague",
           "Lowell"
@@ -326,7 +319,7 @@
       ],
       "note": "roll-call",
       "clue": "every three minutes",
-      "foot": "Missed answer: search, then drop the dock shutter. - S."
+      "foot": "Missed answer: search, then shut the dock. - S."
     },
     "ledger": {
       "kind": "stubs",
@@ -340,22 +333,38 @@
         ],
         [
           "IN",
-          "Pellam & Strand, a/c ...0417",
+          "a/c …0417",
           "9,600.00"
         ],
         [
           "IN",
-          "Pellam & Strand, a/c ...0417",
+          "a/c …0417",
           "14,400.00"
         ],
         [
           "IN",
-          "Pellam & Strand, a/c ...0417",
+          "a/c …0417",
           "pending 19,200"
         ]
       ],
       "note": "ledger",
-      "foot": "a/c TW ...7710. Out-pages removed."
+      "foot": "a/c TW …7710. Out-pages removed.",
+      "asideIf": [
+        {
+          "read": [
+            "van-docket"
+          ],
+          "text": "0417. the van's account. our client's.",
+          "clue": "our client's"
+        },
+        {
+          "read": [
+            "c1-l1:chip-3"
+          ],
+          "text": "0417 again. the slip upstairs had it too.",
+          "clue": "0417 again"
+        }
+      ]
     },
     "haskett-locker": {
       "kind": "label",
@@ -367,9 +376,56 @@
     "memo": {
       "kind": "paper",
       "label": "Supervisor's memo",
-      "note": "memo",
+      "text": "From: Facilities, floor 4. To: Basement records, S. Sable. Move the Tern Works payments before the audit. Out-pages to me.",
       "clue": "before the audit",
+      "aside": "memo",
       "foot": "G. Haskett: leave extended, indefinite, per Tern Works maint."
+    },
+    "van-docket": {
+      "kind": "slip",
+      "label": "Docket on the van bench",
+      "title": "Delivery docket · Harbour St",
+      "text": "Collection: Harbour St dock, 04:10. Billed to: Pellam & Strand, a/c …0417. Load: do not open.",
+      "clue": "a/c …0417",
+      "note": "van-docket"
+    },
+    "vault-log": {
+      "kind": "stubs",
+      "label": "Vault sign-in sheet",
+      "title": "Vault · opened / closed",
+      "rows": [
+        [
+          "Mon",
+          "04:00",
+          "opened by time lock",
+          "S. Sable"
+        ],
+        [
+          "Mon",
+          "04:31",
+          "closed",
+          "S. Sable"
+        ],
+        [
+          "Tue",
+          "02:14",
+          "override",
+          "badge G. HASKETT"
+        ],
+        [
+          "Tue",
+          "04:00",
+          "opened by time lock",
+          "S. Sable"
+        ],
+        [
+          "Tue",
+          "04:28",
+          "closed",
+          "S. Sable"
+        ]
+      ],
+      "note": "vault-log"
     }
   },
   "c2-l1": {

@@ -127,5 +127,10 @@
       0.06
     ],
     "noGlow": true
+  },
+  "crouch": {
+    "shape": "crouch",
+    "role": "role.player.crouch",
+    "alpha": 0.95
   }
 }

@@ -13,6 +13,8 @@ export interface LightView {
   intensity: number;
   flicker: string;
   on: boolean;
+  // Switch group; lamps that share one in a row draw as a run of tube fixtures.
+  group?: string;
 }
 
 export interface Segment {

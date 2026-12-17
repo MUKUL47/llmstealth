@@ -257,6 +257,24 @@ describe("facility clock (E1)", () => {
     expect(plain.world.get(plain.byName("door-ops")!, Solid)!.active).toBe(false);
   }, 60_000);
 
+  it("critic round 4 G4-3: a holdOnAlert step waits out the alert, shows as held, and fires on the first calm tick", () => {
+    const held = validateClock({ ...CLOCK, steps: CLOCK.steps.map((st) => (st.id === "lock" ? { ...st, holdOnAlert: true } : st)) });
+    if (!held.ok) throw new Error(held.errors.join("\n"));
+    const s = start(1, [{ tick: 3900, type: "alarm_raised", payload: () => ({ npc: 0 }) }], { ...level, clock: held.clock });
+    const door = s.byName("door-ops")!;
+    run(s, T.lock + 5);
+    expect(alarmOf(s.world).level).toBe("alert");
+    expect(steps(s, "lock")).toEqual([]);
+    expect(s.events.filter((e) => e.type === "clock_held").map((e) => e.tick)).toEqual([T.lock]);
+    expect(s.world.get(door, Lockable)!.locked).toBe(true);
+    const up = clockUpcoming(clockRunOf(s.world)!, clockStateOf(s.world)!, s.world.tick, 4, s.world);
+    expect(up.find((u) => u.step === "lock")).toMatchObject({ held: true, inTicks: 0 });
+    while (alarmOf(s.world).level !== "calm" && s.world.tick < 9000) s.sched.step();
+    const calmAt = s.events.filter((e) => e.type === "alarm_level" && (e.payload as { level: string }).level === "calm").at(-1)!.tick;
+    expect(steps(s, "lock").map((e) => e.tick)).toEqual([calmAt]);
+    expect(s.world.get(door, Lockable)!.locked).toBe(false);
+  }, 60_000);
+
   it("changes nothing on a level without a clock block", () => {
     const plain = start(1, [], { ...level, clock: undefined });
     expect(plain.sched.systems.has(CLOCK_SYSTEM)).toBe(false);

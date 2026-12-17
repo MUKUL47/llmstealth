@@ -18,7 +18,8 @@ Source: `game/packages/senses/src/light.ts`, `game/packages/world-rules/src/faci
 - A light switch toggles one light group (`lights_switched`). Switching off is a distraction (lights_off): the nearest guard who sees the group dark comes to relight it, and remembers it (wary).
 - A circuit groups lamps and powered devices. A fuse box cuts or restores one or more circuits (`power_cut`, `power_restored`); powered devices on it stop.
 - A breaker can auto-restore after a set time (Dead Hours breaker B3: 30 s), can cover more than one circuit (B3: the UPS room and the server wing), and can point the answering guard at another box first (`checkFirst`).
-- A box can name its fixer (the rota's man, Dead Hours: Pike): only he answers, wherever he is; he walks to the `checkFirst` box, then the real one, and works it within 2 m (levels round 3).
+- A box can name its fixer (the rota's man, Dead Hours: Pike): only he answers, wherever he is; he walks to the `checkFirst` box, then the real one, and works it within 2 m (levels round 3). The fixer can change with the facility clock's route set (`fixerBySet`, c1-l3 stacks breaker: Lowell before the 03:55 shift change, Teague after).
+- The facility clock can turn a circuit on with a step (c1-l3 vault lights at 04:00), ramp or pulse lights, or cut a zone through its fuse box; lights it changes count as the guards' expected state.
 - A guard fixes power at the box; the reset takes 25 s after the cut (`power_cut` reset time) so the window is about half a patrol cycle.
 - Dead Hours' target rack has a violet status light off the fuse circuit, so the objective stays visible in a power cut.
 

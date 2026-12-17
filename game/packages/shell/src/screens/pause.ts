@@ -15,7 +15,10 @@ function mapTab(ctx: Ctx): HTMLElement[] {
   if (!info) return [h("p", { class: "note" }, icon("info"), "No map for this level.")];
   const still = info.map ? h("div", { class: "pause-map" }) : null;
   if (still) still.innerHTML = mapStill(info.map, { labels: true, key: "pz", ...(info.marks ? { marks: info.marks } : {}) });
+  const rail = info.schedule ? h("div", { class: "schedule", "aria-label": "Schedule" }) : null;
+  if (rail) rail.innerHTML = info.schedule!;
   const out: (HTMLElement | null)[] = [
+    rail,
     still,
     h(
       "ul",
@@ -43,7 +46,18 @@ function briefTab(ctx: Ctx): HTMLElement[] {
 function intelTab(ctx: Ctx): HTMLElement[] {
   const items = ctx.intel.length === 0
     ? [h("p", { class: "note" }, icon("info"), "Nothing picked up yet.")]
-    : ctx.intel.map((d) => h("div", { class: "intel-row" }, h("b", {}, d.label), d.title ? h("span", { class: "dim" }, d.title) : null, h("p", {}, d.text)));
+    : ctx.intel.map((d) =>
+        h(
+          "div",
+          { class: "intel-row" },
+          h("b", {}, d.label),
+          d.title ? h("span", { class: "dim" }, d.title) : null,
+          d.text ? h("p", {}, d.text) : null,
+          // A read paper keeps its rows (Sable's clipboard times) so it can be planned from later (U4-5).
+          d.rows.length ? h("table", { class: "intel-rows" }, d.rows.map((r) => h("tr", {}, r.map((c) => h("td", {}, c))))) : null,
+          d.foot ? h("p", { class: "dim" }, d.foot) : null,
+        ),
+      );
   // Lantern's lines, including those that came during a menu or the end beat and were never on screen (U3-3).
   const radio = ctx.radioLog.length
     ? [h("h3", { class: "sub-title" }, "Radio log"), ...ctx.radioLog.map((t) => h("div", { class: "intel-row" }, h("b", {}, "Lantern"), h("p", {}, t)))]

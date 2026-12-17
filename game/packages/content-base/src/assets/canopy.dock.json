@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "canopy.dock",
+  "label": "Dock canopy",
+  "category": "prop",
+  "components": {},
+  "tags": [
+    "dock"
+  ],
+  "editor": {
+    "palette": {
+      "group": "Structure",
+      "order": 41,
+      "icon": "canopy.dock"
+    },
+    "footprint": {
+      "w": 6,
+      "h": 2
+    },
+    "rotatable": true,
+    "snap": "tile",
+    "placeable": true
+  }
+}

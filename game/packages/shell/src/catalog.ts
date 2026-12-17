@@ -17,7 +17,8 @@ export interface CatalogLevel {
   unlocksGadgets: string[];
   // False when the level has no data yet; shown as "coming later".
   playable: boolean;
-  badges: { id: string; name: string }[];
+  // text: the condition line ("Every roll call answered."), shown under the name (U4-17).
+  badges: { id: string; name: string; text?: string }[];
 }
 
 export interface CatalogChapter {
@@ -33,6 +34,8 @@ export interface Catalog {
   chapters: CatalogChapter[];
   // Play order of the story when it differs from the listing.
   path?: string[];
+  // Playtest switch: opens every playable level regardless of progress.
+  unlockAll?: boolean;
 }
 
 type Obj = Record<string, unknown>;
@@ -71,7 +74,7 @@ export function catalogFromStory(manifest: unknown, levelFiles: Record<string, u
         unlocksLevels: strs(unlocks.levels),
         unlocksGadgets: strs(unlocks.gadgets),
         playable: file !== null,
-        badges: file && Array.isArray(file.badges) ? file.badges.filter(isObj).map((b) => ({ id: s(b.id), name: s(b.name) })) : [],
+        badges: file && Array.isArray(file.badges) ? file.badges.filter(isObj).map((b) => ({ id: s(b.id), name: s(b.name), ...(typeof b.text === "string" ? { text: b.text } : {}) })) : [],
       });
     }
     chapters.push({ id: s(c.id), title: s(c.title), task: s(c.task), levels });
@@ -115,7 +118,7 @@ export function levelStates(c: Catalog, save: SaveData): LevelState[] {
     const base = { level, stars: starCount(p), bestTimeS: p?.bestTimeS ?? null, cleared: cleared(level.id) };
     if (!level.playable) return { ...base, lock: "unavailable" as const, needs: null };
     // Extras are test rooms and proposals, so they never wait on story progress.
-    if (i === 0 || base.cleared || extras.has(level.id)) return { ...base, lock: "open" as const, needs: null };
+    if (i === 0 || c.unlockAll || base.cleared || extras.has(level.id)) return { ...base, lock: "open" as const, needs: null };
     const sources = openedBy.get(level.id) ?? (all[i - 1] ? [all[i - 1]!] : []);
     const open = sources.some((src) => cleared(src.id));
     return { ...base, lock: open ? ("open" as const) : ("locked" as const), needs: open ? null : (sources[0] ?? null) };

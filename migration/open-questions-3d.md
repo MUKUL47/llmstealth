@@ -26,7 +26,7 @@ Keeping it preserves rewind by replay, bot tests, the level solver, par measurem
 
 ## 4. Art style and fidelity?
 
-Stylised low-poly (cheapest; CC0 kits exist; closest to the flat plan's clarity), stylised hand-painted (middle), realistic PBR (2-3x the cost; darkness readability is hardest). The colour-for-meaning rule must survive any choice.
+Stylised low-poly (cheapest; CC0 kits exist; closest to the flat plan's clarity), stylised hand-painted (middle), realistic PBR (2-3x the cost; darkness readability is hardest). The colour-for-meaning rule must survive any choice. Since the zero-budget rule (2026-12-17) only free sources count, which favours stylised low-poly. Camera: a fixed isometric camera (see 2d-to-3d.md "Isometric option") is the research recommendation and the cheapest 3D tier; not decided by the owner.
 
 ## 5. Scope for a first 3D release?
 

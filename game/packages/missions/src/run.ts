@@ -21,6 +21,7 @@ export const MISSION_LISTENS = {
   disguiseBlown: "disguise_blown",
   witness: "witness",
   alarmRaised: "alarm_raised",
+  alarmLevel: "alarm_level",
   kill: "kill",
   knockedOut: "knocked_out",
   takedown: "takedown",
@@ -236,6 +237,13 @@ export class MissionRun {
       case L.alarmRaised:
         this.alarms++;
         break;
+      // The facility going on alert for a guard who missed his radio call, or on a clock step (an early-opened
+      // vault found at roll call), is an alarm the player caused; camera alarms already count above.
+      case L.alarmLevel: {
+        const p = e.payload as { prev?: string; cause?: string };
+        if (p.prev === "calm" && (p.cause === "missing" || p.cause === "clock")) this.alarms++;
+        break;
+      }
       case L.kill:
         this.harm(e, true);
         break;

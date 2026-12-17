@@ -49,15 +49,16 @@
     "civ-osgood"
   ],
   "chatterPools": [
-    "ch1-night-guards",
     "ch1-server-vault"
   ],
   "itemNotes": {
-    "ledger": "Two columns of numbers. One of them is not meant to exist.",
-    "memo": "'Move the Tern Works payments before the audit.' Underlined twice.",
+    "ledger": "In-pages only. Somebody took the out-pages first.",
+    "memo": "Underlined twice. Signed with a floor, not a name.",
     "time-lock": "Opens 04:00. Override at the security desk. Sable signs for it.",
     "roll-call": "Sable's clipboard. Three names, a tick every three minutes.",
-    "haskett-locker": "Locker 14, G. HASKETT. Emptied. Taped: leave indefinite."
+    "haskett-locker": "Locker 14, G. HASKETT. Emptied. Taped: leave indefinite.",
+    "vault-log": "Sable's vault sheet. Every opening signed, every closing too.",
+    "van-docket": "The van's docket, on the bench where you sat."
   },
   "debrief": [
     "In the van by ten past. Sable's count came out even.",
@@ -74,7 +75,7 @@
     "summary": "Take the ledger from the basement vault.",
     "dossier": [
       "Basement records. A time-locked vault, three guards.",
-      "Sable runs the count. Teague roams. Lowell is new.",
+      "Sable runs the count. Teague roams. Lowell came off days.",
       "In and out by the delivery van. It keeps its schedule."
     ],
     "pay": {
@@ -119,15 +120,27 @@
   },
   "debriefBy": {
     "lethal": [
-      "Sable called a name tonight. Nobody answered.",
+      "Somebody stopped answering tonight. The count noticed.",
+      "I haven't opened the ledger. You may have."
+    ],
+    "missedCall": [
+      "The count came up short. Short gets signed for too.",
+      "I haven't opened the ledger. You may have."
+    ],
+    "gate": [
+      "You walked. Osgood left on time; he always does.",
+      "I haven't opened the ledger. You may have."
+    ],
+    "early": [
+      "Sable signed for a door that was already open.",
       "I haven't opened the ledger. You may have."
     ],
     "witness": [
-      "The driver saw something. He's paid not to ask.",
+      "A witness tonight. Witnesses cost extra, later.",
       "I haven't opened the ledger. You may have."
     ],
     "spotted": [
-      "Lowell will say he saw someone. Nobody will listen.",
+      "Someone saw you tonight. The sheet still balances.",
       "I haven't opened the ledger. You may have."
     ],
     "rewound": [
@@ -136,7 +149,7 @@
     ]
   },
   "uncounted": "G. Haskett · locker cleared, leave indefinite",
-  "remark": "Sable's count came out even. Every three minutes.",
+  "remark": "Every three minutes, a name. Every name answered.",
   "remarks": [
     {
       "when": {
@@ -166,7 +179,7 @@
       "when": {
         "spottedBy": "Sable"
       },
-      "text": "Sable wrote you down. Sable writes everything down."
+      "text": "Sable saw you. He'll want it signed by morning."
     },
     {
       "when": {
@@ -272,5 +285,15 @@
         }
       ]
     }
-  ]
+  ],
+  "close": {
+    "title": "Chapter 1 · Harbour Street",
+    "nextRef": "HO-0201",
+    "nextTitle": "Stairwell",
+    "stamp": "Pellam & Strand: account settled",
+    "pencil": "four carbons. i keep a column now.",
+    "matched": "three of mine are in his ledger.",
+    "line": "Chapter 2: in the works.",
+    "partial": "not all of these are mine yet."
+  }
 }

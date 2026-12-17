@@ -3,8 +3,8 @@
   "id": "harbour-4",
   "note": "Sound data for the prologue on harbour-4. Layer format is the one in packs/audio/SOUNDS.md (osc/noise layers, env, filter, ranges as [min,max]); extensions are listed in content/audio/SOUND.md. Everything is synthesized in Web Audio; no samples.",
   "buses": {
-    "note": "Gains in dB under master; master is the makeup gain into the limiter (S3-11: +12 dB). Stingers sit on their own bus so the mix rules can cap them; barks on voice, over foley; the player's own steps on self, under the guards'.",
-    "master": 12,
+    "note": "Gains in dB under master; master is the makeup gain into the limiter (S3-11: +12 dB; AU4-18: +18 dB). Stingers sit on their own bus so the mix rules can cap them; barks on voice, over foley; the player's own steps on self, under the guards'.",
+    "master": 18,
     "ambience": -14,
     "music": -16,
     "foley": -6,
@@ -29,11 +29,12 @@
       "duckMusicDb": -5,
       "duckAmbienceDb": 0,
       "duckFoleyDb": 0,
-      "note": "S23/S3-25: stingers carry their energy at 400-2600 Hz, above the 300 Hz bus high-pass. S3-1: the gap only holds back a repeat or a step down; a higher stage always plays and cuts the lower sting still ringing; spotted is never gated (one cue per spot).",
+      "note": "S23/S3-25: stingers carry their energy at 400-2600 Hz, above the 300 Hz bus high-pass. S3-1: the gap only holds back a repeat or a step down; a higher stage always plays and cuts the lower sting still ringing; spotted is never gated (one cue per spot). AU4-13: stages below spotted wait collapseSec (0.2 s), so a ladder climbed in a blink plays only its top step.",
       "neverGate": [
         "spotted"
       ],
-      "dedupeSec": 0.25
+      "dedupeSec": 0.25,
+      "collapseSec": 0.2
     },
     "voices": {
       "note": "Global cap on one-shot voices and the default per-sound cap; a full mix steals the lowest-priority voice (category priority: foley 3, sfx 5, bark 6, ui 7, stinger 8).",
@@ -572,7 +573,14 @@
       {
         "play": "door.open",
         "at": "door",
-        "hear": "door.open"
+        "hear": "door.open",
+        "unlessRecent": {
+          "sounds": [
+            "vault.timelock",
+            "vault.timelock.far"
+          ],
+          "sec": 0.5
+        }
       }
     ],
     "door_closed": [
@@ -597,7 +605,14 @@
     "door_unlocked": [
       {
         "play": "door.unlocked",
-        "at": "door"
+        "at": "door",
+        "unlessRecent": {
+          "sounds": [
+            "vault.timelock",
+            "vault.timelock.far"
+          ],
+          "sec": 0.5
+        }
       }
     ],
     "door_refused": [
@@ -898,6 +913,20 @@
         "when": {
           "to": "curious"
         },
+        "ifRecent": {
+          "sounds": [
+            "vault.timelock"
+          ],
+          "sec": 2
+        },
+        "play": "bark.satisfied",
+        "at": "npc",
+        "delay": 0.8
+      },
+      {
+        "when": {
+          "to": "curious"
+        },
         "play": "bark.curious",
         "at": "npc"
       },
@@ -1172,11 +1201,27 @@
           "missed": true
         },
         "play": "radio.unanswered",
-        "at": "npc"
+        "at": "npc",
+        "also": [
+          {
+            "play": "radio.unanswered.handset",
+            "at": "nearestGuard",
+            "maxTiles": 20
+          }
+        ]
+      },
+      {
+        "minRoll": 2,
+        "ifNearestGuard": false,
+        "play": "radio.squelch",
+        "at": "npc",
+        "after": "radio.rollcall",
+        "volume": 0.8
       },
       {
         "play": "radio.call.control",
         "at": "npc",
+        "after": "radio.rollcall",
         "also": [
           {
             "variants": [
@@ -1204,6 +1249,12 @@
           {
             "play": "radio.report.missing",
             "at": "npc",
+            "delay": 2.9
+          },
+          {
+            "play": "radio.report.handset",
+            "at": "nearestGuard",
+            "maxTiles": 20,
             "delay": 2.9
           }
         ]
@@ -1255,7 +1306,8 @@
         },
         "play": "vault.timelock",
         "atName": "door-vault",
-        "volume": 0.5
+        "volume": 0.5,
+        "maxTiles": 22
       },
       {
         "when": {
@@ -1263,10 +1315,22 @@
         },
         "play": "vault.timelock",
         "atName": "door-vault",
+        "maxTiles": 22,
+        "caption": "04:00 · [the vault lock clunks open; the tannoy chimes]",
+        "captionHoldSec": 3,
         "also": [
           {
             "play": "vault.timelock.far",
-            "at": "none"
+            "farFrom": "door-vault",
+            "farBelow": 0.25,
+            "caption": "04:00 · [the vault lock clunks open; the tannoy chimes]",
+            "captionHoldSec": 3
+          },
+          {
+            "play": "tannoy.chime",
+            "at": "none",
+            "delay": 2.6,
+            "volume": 0.8
           }
         ]
       },
@@ -1275,28 +1339,51 @@
           "step": "override"
         },
         "play": "vault.timelock",
-        "atName": "door-vault"
+        "atName": "door-vault",
+        "maxTiles": 22,
+        "caption": "[the vault bolts draw back early]",
+        "captionHoldSec": 3,
+        "also": [
+          {
+            "play": "vault.timelock.far",
+            "atName": "console-vault",
+            "volume": 0.8
+          }
+        ]
       },
       {
         "when": {
           "step": "shift"
         },
         "play": "clock.shift",
-        "at": "none"
+        "at": "none",
+        "caption": "03:55 · [shift buzzer; a door bangs, boots on the stair; the tannoy chimes]",
+        "captionHoldSec": 3,
+        "also": [
+          {
+            "play": "tannoy.chime",
+            "at": "none",
+            "delay": 3.4,
+            "volume": 0.8
+          }
+        ]
       },
       {
         "when": {
           "step": "roll"
         },
         "play": "radio.rollcall",
-        "atName": "guard-sable"
+        "atName": "guard-sable",
+        "maxTiles": 18
       },
       {
         "when": {
           "step": "cab"
         },
         "play": "van.cab",
-        "atName": "civ-driver"
+        "atName": "civ-driver",
+        "maxTiles": 18,
+        "caption": "04:05 · [a cab door slams]"
       },
       {
         "when": {
@@ -1305,10 +1392,26 @@
         "stop": "van",
         "play": "van.pullaway",
         "atName": "exit-van",
+        "maxTiles": 24,
+        "caption": "04:10 · [the van pulls away; the gate opens]",
+        "captionHoldSec": 3,
         "also": [
+          {
+            "play": "van.pullaway.far",
+            "farFrom": "exit-van",
+            "caption": "04:10 · [the van drives away outside; the gate opens]",
+            "captionHoldSec": 3
+          },
           {
             "play": "gate.chain",
             "atName": "exit-gate",
+            "maxTiles": 20,
+            "delay": 2.5
+          },
+          {
+            "play": "gate.chain.far",
+            "farFrom": "exit-gate",
+            "volume": 0.6,
             "delay": 2.5
           }
         ]
@@ -1318,7 +1421,42 @@
           "step": "dock"
         },
         "play": "dock.shutter",
-        "atName": "door-ramp-shutter"
+        "atName": "door-ramp-shutter",
+        "maxTiles": 24,
+        "also": [
+          {
+            "play": "dock.shutter.far",
+            "farFrom": "door-ramp-shutter",
+            "volume": 0.8
+          }
+        ]
+      },
+      {
+        "when": {
+          "step": [
+            "stair",
+            "stair-body"
+          ]
+        },
+        "play": "stair.lock",
+        "atName": "door-stair",
+        "maxTiles": 22,
+        "also": [
+          {
+            "play": "stair.lock.far",
+            "farFrom": "door-stair",
+            "volume": 0.8
+          }
+        ]
+      },
+      {
+        "when": {
+          "step": "sheet"
+        },
+        "play": "radio.call.urgent",
+        "atName": "guard-sable",
+        "maxTiles": 22,
+        "caption": "[radio: Sable's urgent call; the vault is not on his sheet]"
       },
       {
         "playField": "cue",
@@ -1330,14 +1468,29 @@
         "when": {
           "step": "van"
         },
-        "play": "van.start",
-        "atName": "exit-van",
-        "loop": "van.idle",
-        "key": "van",
+        "play": "van.rev",
+        "atName": "van",
+        "maxTiles": 24,
+        "musicLock": true,
+        "caption": "04:09:30 · [the van engine revs; the tannoy chimes]",
+        "captionHoldSec": 3,
         "also": [
+          {
+            "play": "van.rev.far",
+            "farFrom": "van",
+            "volume": 0.6,
+            "caption": "04:09:30 · [a van revs outside; the tannoy chimes]",
+            "captionHoldSec": 3
+          },
           {
             "play": "clock.warn",
             "at": "none"
+          },
+          {
+            "play": "tannoy.chime",
+            "at": "none",
+            "delay": 2.2,
+            "volume": 0.8
           }
         ]
       },
@@ -1347,12 +1500,78 @@
         },
         "play": "vault.dial",
         "atName": "door-vault",
+        "maxTiles": 22,
+        "musicLock": true,
         "also": [
           {
             "play": "clock.warn",
             "at": "none"
           }
         ]
+      },
+      {
+        "when": {
+          "step": "shift"
+        },
+        "play": "clock.buzzer.pre",
+        "at": "none",
+        "volume": 0.7,
+        "caption": "03:54:30 · [the shift buzzer rings twice, short]",
+        "also": [
+          {
+            "play": "clock.warn",
+            "at": "none"
+          }
+        ]
+      },
+      {
+        "when": {
+          "step": "roll"
+        },
+        "play": "radio.squelch",
+        "atName": "guard-sable",
+        "maxTiles": 18
+      },
+      {
+        "when": {
+          "step": "dock"
+        },
+        "play": "dock.klaxon",
+        "atName": "door-ramp-shutter",
+        "maxTiles": 26
+      },
+      {
+        "when": {
+          "step": "stair"
+        },
+        "play": "stair.buzz",
+        "atName": "door-stair",
+        "maxTiles": 20
+      },
+      {
+        "when": {
+          "step": "passage-check"
+        },
+        "play": "torch.click",
+        "atName": "guard-teague",
+        "maxTiles": 12
+      },
+      {
+        "when": {
+          "step": "cab"
+        },
+        "play": "idle.exhale",
+        "atName": "civ-driver",
+        "maxTiles": 12
+      },
+      {
+        "when": {
+          "step": [
+            "sable-watch",
+            "sign-out",
+            "sheet"
+          ]
+        }
       },
       {
         "play": "clock.warn",
@@ -2900,11 +3119,26 @@
           "wave": "sine",
           "freq": 80,
           "freqEnd": 36,
-          "gain": 0.3465,
+          "gain": 0.28,
           "env": {
             "a": 0.002,
             "d": 0.9,
             "r": 0.2
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.25,
+          "env": {
+            "a": 0.002,
+            "d": 0.15,
+            "r": 0.05
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 800,
+            "q": 1.2
           }
         }
       ],
@@ -3918,7 +4152,7 @@
           "wave": "sine",
           "freq": 90,
           "freqEnd": 45,
-          "gain": 0.6,
+          "gain": 0.42,
           "delay": 1.35,
           "env": {
             "a": 0.002,
@@ -3929,7 +4163,7 @@
         {
           "type": "noise",
           "noise": "brown",
-          "gain": 0.45,
+          "gain": 0.32,
           "delay": 1.35,
           "env": {
             "a": 0.002,
@@ -3939,6 +4173,22 @@
           "filter": {
             "type": "lowpass",
             "freq": 400
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.5,
+          "delay": 1.35,
+          "env": {
+            "a": 0.002,
+            "d": 0.12,
+            "r": 0.04
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 700,
+            "q": 1.2
           }
         }
       ],
@@ -3971,7 +4221,7 @@
           "wave": "sine",
           "freq": 110,
           "freqEnd": 45,
-          "gain": 0.3,
+          "gain": 0.2,
           "env": {
             "a": 0.001,
             "d": 0.22,
@@ -4007,6 +4257,21 @@
             "type": "bandpass",
             "freq": 550,
             "q": 0.9
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.9,
+          "env": {
+            "a": 0.001,
+            "d": 0.06,
+            "r": 0.02
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 900,
+            "q": 1.4
           }
         }
       ],
@@ -7558,6 +7823,53 @@
               "freq": 800
             }
           ]
+        },
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.12,
+          "delay": 0.36,
+          "env": {
+            "a": 0.001,
+            "d": 0.03,
+            "r": 0.01
+          },
+          "filter": [
+            {
+              "type": "bandpass",
+              "freq": 1100,
+              "q": 3
+            }
+          ],
+          "repeat": {
+            "count": 3,
+            "interval": 0.24,
+            "decay": 0.85
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "triangle",
+          "freq": 880,
+          "gain": 0.03,
+          "delay": 0.84,
+          "env": {
+            "a": 0.002,
+            "d": 0.9,
+            "r": 0.2
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 1318.5,
+          "gain": 0.012,
+          "delay": 0.84,
+          "env": {
+            "a": 0.002,
+            "d": 0.7,
+            "r": 0.15
+          }
         }
       ]
     },
@@ -7766,6 +8078,27 @@
             ],
             "decay": 0.82
           }
+        },
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.05,
+          "env": {
+            "a": 0.01,
+            "d": 0.1,
+            "s": 0.9,
+            "hold": 1.1,
+            "r": 0.08
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 1500,
+            "q": 3
+          },
+          "am": {
+            "rate": 110,
+            "depth": 0.9
+          }
         }
       ]
     },
@@ -7908,7 +8241,7 @@
             "d": 0.5,
             "r": 0.2
           },
-          "delay": 1.0,
+          "delay": 1,
           "filter": {
             "type": "bandpass",
             "freq": 380,
@@ -7926,7 +8259,7 @@
             "r": 0.2
           },
           "freqEnd": 30,
-          "delay": 1.0,
+          "delay": 1,
           "filter": {
             "type": "lowpass",
             "freq": 600
@@ -7953,7 +8286,7 @@
     "van.idle": {
       "category": "sfx",
       "seed": 407,
-      "description": "Loop from 04:09:30 to 04:10: the van idling at the dock, a slow diesel chug with a loose panel ticking. Through the basement walls only the chug gets through.",
+      "description": "c1-l3 loop from 04:08 to 04:10: the van idling in the yard, a slow diesel chug with a loose panel ticking. Through the basement walls only the chug gets through.",
       "caption": "[a van idles outside]",
       "captionCooldown": 30,
       "gain": 0.9,
@@ -7961,7 +8294,7 @@
         {
           "type": "noise",
           "noise": "pink",
-          "gain": 0.08,
+          "gain": 0.1,
           "filter": [
             {
               "type": "bandpass",
@@ -8309,7 +8642,7 @@
         {
           "type": "noise",
           "noise": "pink",
-          "gain": 1.0,
+          "gain": 1,
           "env": {
             "a": 0.001,
             "d": 0.2,
@@ -8364,8 +8697,8 @@
     "clock.warn": {
       "category": "ui",
       "seed": 412,
-      "description": "HUD clock lead: a labelled step is 10 s out; two soft ticks, so the strip's pulse is heard as well as seen.",
-      "gain": 0.35,
+      "description": "HUD clock lead, now only the backup for the headline steps (shift, the lock, the van): two soft ticks, so the strip pulse is heard as well as seen.",
+      "gain": 0.6,
       "cooldown": 1,
       "maxVoices": 1,
       "layers": [
@@ -8402,6 +8735,2093 @@
             "count": 2,
             "interval": 0.5,
             "decay": 0.8
+          }
+        }
+      ]
+    },
+    "radio.squelch": {
+      "category": "sfx",
+      "seed": 420,
+      "description": "c1-l3: a radio squelches open and shut with no voice: the roll-call warning from Sable's cage base station, and the guards who answer the later roll calls out of earshot.",
+      "caption": "[radio squelch]",
+      "captionCooldown": 20,
+      "gain": 0.8,
+      "cooldown": 1,
+      "maxVoices": 2,
+      "layers": [
+        {
+          "type": "osc",
+          "wave": "square",
+          "freq": 1400,
+          "gain": 0.035,
+          "delay": 0,
+          "env": {
+            "a": 0.002,
+            "d": 0.04,
+            "r": 0.01
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 1400,
+            "q": 2
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.04,
+          "delay": 0.03,
+          "env": {
+            "a": 0.01,
+            "d": 0.22,
+            "r": 0.05
+          },
+          "filter": [
+            {
+              "type": "bandpass",
+              "freq": 2200,
+              "q": 1
+            },
+            {
+              "type": "highpass",
+              "freq": 600
+            }
+          ],
+          "am": {
+            "rate": [
+              24,
+              34
+            ],
+            "depth": 0.7
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 650,
+          "gain": 0.02,
+          "delay": 0.03,
+          "env": {
+            "a": 0.005,
+            "d": 0.2,
+            "r": 0.05
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "square",
+          "freq": 1100,
+          "gain": 0.03,
+          "delay": 0.32,
+          "env": {
+            "a": 0.002,
+            "d": 0.04,
+            "r": 0.01
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 1100,
+            "q": 2
+          }
+        }
+      ]
+    },
+    "clock.buzzer.pre": {
+      "category": "sfx",
+      "seed": 421,
+      "description": "c1-l3 03:54:30: the shift buzzer gives two short test rings, 30 facility seconds before the change.",
+      "caption": "[the shift buzzer rings twice, short]",
+      "captionCooldown": 10,
+      "gain": 0.8,
+      "cooldown": 3,
+      "maxVoices": 1,
+      "layers": [
+        {
+          "type": "osc",
+          "wave": "square",
+          "freq": 220,
+          "gain": 0.05,
+          "env": {
+            "a": 0.005,
+            "d": 0.05,
+            "s": 0.9,
+            "hold": 0.14,
+            "r": 0.04
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 640,
+            "q": 1
+          },
+          "repeat": {
+            "count": 2,
+            "interval": 0.32,
+            "decay": 1
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "square",
+          "freq": 233,
+          "gain": 0.04,
+          "env": {
+            "a": 0.005,
+            "d": 0.05,
+            "s": 0.9,
+            "hold": 0.14,
+            "r": 0.04
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 900,
+            "q": 1
+          },
+          "repeat": {
+            "count": 2,
+            "interval": 0.32,
+            "decay": 1
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.05,
+          "env": {
+            "a": 0.005,
+            "d": 0.05,
+            "s": 0.8,
+            "hold": 0.12,
+            "r": 0.04
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 1600,
+            "q": 3
+          },
+          "am": {
+            "rate": 110,
+            "depth": 0.9
+          },
+          "repeat": {
+            "count": 2,
+            "interval": 0.32,
+            "decay": 1
+          }
+        }
+      ]
+    },
+    "van.rev": {
+      "category": "sfx",
+      "seed": 422,
+      "description": "c1-l3 04:09:30: the idling van revs twice; the driver is ready to go.",
+      "caption": "[the van engine revs]",
+      "captionCooldown": 10,
+      "gain": 0.9,
+      "cooldown": 3,
+      "maxVoices": 1,
+      "layers": [
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.5,
+          "env": {
+            "a": 0.15,
+            "d": 0.3,
+            "s": 0.6,
+            "hold": 0.25,
+            "r": 0.4
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 420,
+            "freqEnd": 900,
+            "q": 1.2
+          },
+          "am": {
+            "rate": [
+              13,
+              16
+            ],
+            "depth": 0.6
+          },
+          "repeat": {
+            "count": 2,
+            "interval": 1.1,
+            "decay": 0.85
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sawtooth",
+          "freq": 40,
+          "freqEnd": 80,
+          "gain": 0.03,
+          "env": {
+            "a": 0.15,
+            "d": 0.3,
+            "s": 0.6,
+            "hold": 0.25,
+            "r": 0.4
+          },
+          "filter": {
+            "type": "lowpass",
+            "freq": 700
+          },
+          "repeat": {
+            "count": 2,
+            "interval": 1.1,
+            "decay": 0.85
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.04,
+          "env": {
+            "a": 0.15,
+            "d": 0.3,
+            "s": 0.5,
+            "hold": 0.2,
+            "r": 0.3
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 1400,
+            "q": 2
+          },
+          "repeat": {
+            "count": 2,
+            "interval": 1.1,
+            "decay": 0.85
+          }
+        }
+      ]
+    },
+    "dock.klaxon": {
+      "category": "sfx",
+      "seed": 423,
+      "description": "c1-l3: the dock shutter's warning horn, two falling tones, 30 facility seconds before it drops.",
+      "caption": "[the dock shutter's warning horn]",
+      "captionCooldown": 10,
+      "gain": 0.75,
+      "cooldown": 3,
+      "maxVoices": 1,
+      "layers": [
+        {
+          "type": "osc",
+          "wave": "square",
+          "freq": 740,
+          "gain": 0.04,
+          "env": {
+            "a": 0.01,
+            "d": 0.05,
+            "s": 0.9,
+            "hold": 0.35,
+            "r": 0.05
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 1100,
+            "q": 1.5
+          },
+          "repeat": {
+            "count": 2,
+            "interval": 0.9,
+            "decay": 0.9
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "square",
+          "freq": 587,
+          "gain": 0.04,
+          "delay": 0.42,
+          "env": {
+            "a": 0.01,
+            "d": 0.05,
+            "s": 0.9,
+            "hold": 0.35,
+            "r": 0.05
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 900,
+            "q": 1.5
+          },
+          "repeat": {
+            "count": 2,
+            "interval": 0.9,
+            "decay": 0.9
+          }
+        }
+      ]
+    },
+    "tannoy.chime": {
+      "category": "sfx",
+      "seed": 424,
+      "description": "c1-l3 headline steps: the basement tannoy, a two-note chime and a short wordless announcement through a small horn speaker. Flat, map-wide. No caption of its own: each headline caption names the chime.",
+      "gain": 0.8,
+      "cooldown": 3,
+      "maxVoices": 1,
+      "layers": [
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 880,
+          "gain": 0.07,
+          "env": {
+            "a": 0.004,
+            "d": 0.7,
+            "r": 0.2
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "triangle",
+          "freq": 1760,
+          "gain": 0.015,
+          "env": {
+            "a": 0.004,
+            "d": 0.4,
+            "r": 0.1
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 698.46,
+          "gain": 0.07,
+          "delay": 0.45,
+          "env": {
+            "a": 0.004,
+            "d": 0.9,
+            "r": 0.25
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "triangle",
+          "freq": 1396.9,
+          "gain": 0.015,
+          "delay": 0.45,
+          "env": {
+            "a": 0.004,
+            "d": 0.5,
+            "r": 0.1
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.006,
+          "delay": 1.2,
+          "env": {
+            "a": 0.05,
+            "d": 0.2,
+            "s": 1,
+            "hold": 1.6,
+            "r": 0.2
+          },
+          "filter": [
+            {
+              "type": "bandpass",
+              "freq": 2500,
+              "q": 1
+            }
+          ]
+        },
+        {
+          "type": "murmur",
+          "breath": 0.2,
+          "highpassHz": 550,
+          "lowpassHz": 3000,
+          "delay": 1.3,
+          "syllables": [
+            8,
+            10
+          ],
+          "syllable": [
+            0.1,
+            0.14
+          ],
+          "gap": [
+            0.03,
+            0.06
+          ],
+          "pitch": [
+            118,
+            128
+          ],
+          "contour": 0.96,
+          "gain": 0.42
+        },
+        {
+          "type": "murmur",
+          "breath": 0.2,
+          "highpassHz": 700,
+          "lowpassHz": 2400,
+          "delay": 1.42,
+          "syllables": [
+            8,
+            10
+          ],
+          "syllable": [
+            0.1,
+            0.14
+          ],
+          "gap": [
+            0.03,
+            0.06
+          ],
+          "pitch": [
+            118,
+            128
+          ],
+          "contour": 0.96,
+          "gain": 0.12
+        }
+      ]
+    },
+    "van.start.far": {
+      "category": "sfx",
+      "seed": 425,
+      "description": "The van's starter and the diesel catching, heard through the basement walls.",
+      "caption": "[a van engine starts outside]",
+      "captionCooldown": 10,
+      "gain": 0.8,
+      "cooldown": 3,
+      "maxVoices": 1,
+      "layers": [
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.45,
+          "env": {
+            "a": 0.01,
+            "d": 0.1,
+            "s": 0.9,
+            "hold": 0.9,
+            "r": 0.05
+          },
+          "filter": [
+            {
+              "type": "bandpass",
+              "freq": 450,
+              "q": 1.5
+            },
+            {
+              "type": "lowpass",
+              "freq": 1000
+            }
+          ],
+          "am": {
+            "rate": 9,
+            "depth": 0.9
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.6,
+          "delay": 1,
+          "env": {
+            "a": 0.02,
+            "d": 0.6,
+            "r": 0.2
+          },
+          "filter": [
+            {
+              "type": "bandpass",
+              "freq": 520,
+              "q": 1
+            },
+            {
+              "type": "lowpass",
+              "freq": 1100
+            }
+          ],
+          "am": {
+            "rate": 12,
+            "depth": 0.5
+          }
+        }
+      ]
+    },
+    "van.rev.far": {
+      "category": "sfx",
+      "seed": 426,
+      "description": "The van revving, heard through the basement walls.",
+      "caption": "[a van revs outside]",
+      "captionCooldown": 10,
+      "gain": 0.8,
+      "cooldown": 3,
+      "maxVoices": 1,
+      "layers": [
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.5,
+          "env": {
+            "a": 0.15,
+            "d": 0.3,
+            "s": 0.6,
+            "hold": 0.25,
+            "r": 0.4
+          },
+          "filter": [
+            {
+              "type": "bandpass",
+              "freq": 480,
+              "freqEnd": 800,
+              "q": 1.2
+            },
+            {
+              "type": "lowpass",
+              "freq": 1100
+            }
+          ],
+          "am": {
+            "rate": [
+              13,
+              16
+            ],
+            "depth": 0.6
+          },
+          "repeat": {
+            "count": 2,
+            "interval": 1.1,
+            "decay": 0.85
+          }
+        }
+      ]
+    },
+    "van.pullaway.far": {
+      "category": "sfx",
+      "seed": 427,
+      "description": "The van's rear doors and its pull-away, heard through the basement walls.",
+      "caption": "[the van drives away outside]",
+      "captionCooldown": 10,
+      "gain": 0.85,
+      "cooldown": 3,
+      "maxVoices": 1,
+      "layers": [
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.6,
+          "env": {
+            "a": 0.001,
+            "d": 0.12,
+            "r": 0.04
+          },
+          "filter": [
+            {
+              "type": "bandpass",
+              "freq": 550,
+              "q": 1.2
+            },
+            {
+              "type": "lowpass",
+              "freq": 1200
+            }
+          ]
+        },
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.3,
+          "delay": 0.4,
+          "env": {
+            "a": 0.3,
+            "d": 0.5,
+            "s": 0.8,
+            "hold": 1.6,
+            "r": 1.8
+          },
+          "filter": [
+            {
+              "type": "bandpass",
+              "freq": 450,
+              "freqEnd": 800,
+              "q": 1.2
+            },
+            {
+              "type": "lowpass",
+              "freq": 1100
+            }
+          ],
+          "am": {
+            "rate": [
+              11,
+              14
+            ],
+            "depth": 0.5
+          }
+        }
+      ]
+    },
+    "gate.chain.far": {
+      "category": "sfx",
+      "seed": 428,
+      "description": "The yard gate swinging open on its chain: a dull clank of steel heard from inside.",
+      "caption": "[the yard gate clanks open]",
+      "captionCooldown": 10,
+      "gain": 0.8,
+      "cooldown": 3,
+      "maxVoices": 1,
+      "layers": [
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.5,
+          "env": {
+            "a": 0.001,
+            "d": 0.1,
+            "r": 0.03
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 900,
+            "q": 2
+          },
+          "repeat": {
+            "count": 3,
+            "interval": [
+              0.07,
+              0.11
+            ],
+            "decay": 0.8
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "triangle",
+          "freq": 740,
+          "gain": 0.04,
+          "delay": 0.3,
+          "env": {
+            "a": 0.001,
+            "d": 0.35,
+            "r": 0.08
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "triangle",
+          "freq": 1110,
+          "gain": 0.02,
+          "delay": 0.3,
+          "env": {
+            "a": 0.001,
+            "d": 0.3,
+            "r": 0.06
+          }
+        }
+      ]
+    },
+    "dock.shutter.far": {
+      "category": "sfx",
+      "seed": 429,
+      "description": "The dock shutter through the walls: the motor's whine and the slam.",
+      "caption": "[the dock shutter slams down]",
+      "captionCooldown": 10,
+      "gain": 0.9,
+      "cooldown": 3,
+      "maxVoices": 1,
+      "layers": [
+        {
+          "type": "osc",
+          "wave": "sawtooth",
+          "freq": 180,
+          "freqEnd": 150,
+          "gain": 0.04,
+          "env": {
+            "a": 0.05,
+            "d": 0.2,
+            "s": 0.8,
+            "hold": 1.3,
+            "r": 0.1
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 900,
+            "q": 1.5
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 1,
+          "delay": 1.6,
+          "env": {
+            "a": 0.001,
+            "d": 0.22,
+            "r": 0.06
+          },
+          "filter": [
+            {
+              "type": "bandpass",
+              "freq": 600,
+              "q": 1
+            },
+            {
+              "type": "lowpass",
+              "freq": 1300
+            }
+          ]
+        },
+        {
+          "type": "osc",
+          "wave": "triangle",
+          "freq": 870,
+          "gain": 0.03,
+          "delay": 1.61,
+          "env": {
+            "a": 0.001,
+            "d": 0.5,
+            "r": 0.12
+          }
+        }
+      ]
+    },
+    "radio.unanswered.handset": {
+      "category": "sfx",
+      "seed": 430,
+      "description": "The same unanswered call heard on another guard's handset: control calls the downed guard twice, then nothing.",
+      "caption": "[a radio calls a guard twice; no answer]",
+      "gain": 0.8,
+      "cooldown": 4,
+      "maxVoices": 1,
+      "pitchSemis": [
+        -0.5,
+        0.5
+      ],
+      "layers": [
+        {
+          "type": "osc",
+          "wave": "square",
+          "freq": 1800,
+          "gain": 0.035,
+          "delay": 0,
+          "env": {
+            "a": 0.002,
+            "d": 0.04,
+            "r": 0.01
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 1800,
+            "q": 2
+          }
+        },
+        {
+          "type": "murmur",
+          "breath": 0.3,
+          "highpassHz": 450,
+          "lowpassHz": 2600,
+          "delay": 0.1,
+          "syllables": 3,
+          "syllable": [
+            0.11,
+            0.15
+          ],
+          "gap": [
+            0.02,
+            0.04
+          ],
+          "pitch": [
+            118,
+            124
+          ],
+          "contour": 1.08,
+          "gain": 0.42
+        },
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.03,
+          "delay": 0.6,
+          "env": {
+            "a": 0.01,
+            "d": 0.55,
+            "r": 0.05
+          },
+          "filter": [
+            {
+              "type": "bandpass",
+              "freq": 2200,
+              "q": 1
+            },
+            {
+              "type": "highpass",
+              "freq": 600
+            }
+          ],
+          "am": {
+            "rate": [
+              24,
+              34
+            ],
+            "depth": 0.7
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "square",
+          "freq": 1800,
+          "gain": 0.035,
+          "delay": 1.55,
+          "env": {
+            "a": 0.002,
+            "d": 0.04,
+            "r": 0.01
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 1800,
+            "q": 2
+          }
+        },
+        {
+          "type": "murmur",
+          "breath": 0.3,
+          "highpassHz": 450,
+          "lowpassHz": 2600,
+          "delay": 1.65,
+          "syllables": 3,
+          "syllable": [
+            0.12,
+            0.16
+          ],
+          "gap": [
+            0.03,
+            0.05
+          ],
+          "pitch": [
+            124,
+            132
+          ],
+          "contour": 1.15,
+          "gain": 0.46
+        },
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.026,
+          "delay": 2.15,
+          "env": {
+            "a": 0.01,
+            "d": 0.6,
+            "r": 0.05
+          },
+          "filter": [
+            {
+              "type": "bandpass",
+              "freq": 2200,
+              "q": 1
+            },
+            {
+              "type": "highpass",
+              "freq": 600
+            }
+          ],
+          "am": {
+            "rate": [
+              24,
+              34
+            ],
+            "depth": 0.7
+          }
+        }
+      ],
+      "captionCooldown": 10
+    },
+    "radio.report.handset": {
+      "category": "sfx",
+      "seed": 431,
+      "priority": 6,
+      "description": "The partner's report of a missing guard, heard on another guard's handset.",
+      "caption": "[radio: a guard is reported missing]",
+      "gain": 0.9,
+      "cooldown": 2,
+      "maxVoices": 1,
+      "pitchSemis": [
+        -0.5,
+        0.5
+      ],
+      "layers": [
+        {
+          "type": "osc",
+          "wave": "square",
+          "freq": 1800,
+          "gain": 0.035,
+          "delay": 0,
+          "env": {
+            "a": 0.002,
+            "d": 0.04,
+            "r": 0.01
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 1800,
+            "q": 2
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.025,
+          "delay": 0.04,
+          "env": {
+            "a": 0.01,
+            "d": 1,
+            "r": 0.05
+          },
+          "filter": [
+            {
+              "type": "bandpass",
+              "freq": 2200,
+              "q": 1
+            },
+            {
+              "type": "highpass",
+              "freq": 600
+            }
+          ],
+          "am": {
+            "rate": [
+              24,
+              34
+            ],
+            "depth": 0.7
+          }
+        },
+        {
+          "type": "murmur",
+          "breath": 0.25,
+          "highpassHz": 550,
+          "lowpassHz": 2300,
+          "delay": 0.1,
+          "syllables": [
+            6,
+            7
+          ],
+          "syllable": [
+            0.07,
+            0.1
+          ],
+          "gap": [
+            0.01,
+            0.025
+          ],
+          "pitch": [
+            132,
+            142
+          ],
+          "contour": 1.04,
+          "gain": 0.48
+        },
+        {
+          "type": "osc",
+          "wave": "square",
+          "freq": 1500,
+          "gain": 0.035,
+          "delay": 1.05,
+          "env": {
+            "a": 0.002,
+            "d": 0.04,
+            "r": 0.01
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 1500,
+            "q": 2
+          }
+        }
+      ],
+      "captionCooldown": 10
+    },
+    "radio.call.urgent": {
+      "category": "sfx",
+      "seed": 432,
+      "description": "c1-l3: Sable keys an urgent call when the vault opens off his sheet: three fast high chirps and a clipped burst of handset murmur.",
+      "caption": "[radio: an urgent call]",
+      "captionCooldown": 10,
+      "gain": 0.85,
+      "cooldown": 3,
+      "maxVoices": 1,
+      "layers": [
+        {
+          "type": "osc",
+          "wave": "square",
+          "freq": 2100,
+          "gain": 0.035,
+          "env": {
+            "a": 0.002,
+            "d": 0.035,
+            "r": 0.01
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 2100,
+            "q": 2
+          },
+          "repeat": {
+            "count": 3,
+            "interval": 0.09,
+            "decay": 1
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.025,
+          "delay": 0.28,
+          "env": {
+            "a": 0.01,
+            "d": 0.9,
+            "r": 0.05
+          },
+          "filter": [
+            {
+              "type": "bandpass",
+              "freq": 2200,
+              "q": 1
+            },
+            {
+              "type": "highpass",
+              "freq": 600
+            }
+          ],
+          "am": {
+            "rate": [
+              24,
+              34
+            ],
+            "depth": 0.7
+          }
+        },
+        {
+          "type": "murmur",
+          "breath": 0.25,
+          "highpassHz": 450,
+          "lowpassHz": 2600,
+          "delay": 0.32,
+          "syllables": [
+            6,
+            7
+          ],
+          "syllable": [
+            0.07,
+            0.1
+          ],
+          "gap": [
+            0.01,
+            0.025
+          ],
+          "pitch": [
+            128,
+            138
+          ],
+          "contour": 1.1,
+          "gain": 0.48
+        },
+        {
+          "type": "osc",
+          "wave": "square",
+          "freq": 1500,
+          "gain": 0.035,
+          "delay": 1.25,
+          "env": {
+            "a": 0.002,
+            "d": 0.04,
+            "r": 0.01
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 1500,
+            "q": 2
+          }
+        }
+      ]
+    },
+    "bark.satisfied": {
+      "category": "bark",
+      "seed": 433,
+      "description": "Sable at his own scheduled door: one short satisfied 'mm-hm' through the nose, wordless.",
+      "caption": "[a satisfied grunt]",
+      "gain": 0.85,
+      "cooldown": 2,
+      "maxVoices": 1,
+      "pitchSemis": [
+        -0.5,
+        0.5
+      ],
+      "layers": [
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.08,
+          "env": {
+            "a": 0.01,
+            "d": 0.15,
+            "r": 0.05
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 700,
+            "q": 1.2
+          }
+        },
+        {
+          "type": "murmur",
+          "syllables": 2,
+          "syllable": [
+            0.12,
+            0.16
+          ],
+          "gap": [
+            0.04,
+            0.06
+          ],
+          "pitch": [
+            96,
+            104
+          ],
+          "contour": 0.9,
+          "breath": 0.3,
+          "gain": 0.5,
+          "lowpassHz": 1600,
+          "vowels": [
+            [
+              300,
+              850
+            ],
+            [
+              320,
+              900
+            ]
+          ]
+        }
+      ]
+    },
+    "vault.tick": {
+      "category": "sfx",
+      "seed": 434,
+      "description": "c1-l3 until 03:58: the vault's time lock, an escapement ticking once a second at the door; its 2-4 kHz tick and 700 Hz tock carry, and a low thud gets through the anteroom wall.",
+      "gain": 0.9,
+      "loop": {
+        "every": 1
+      },
+      "layers": [
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.1,
+          "delay": 0,
+          "env": {
+            "a": 0.001,
+            "d": 0.008,
+            "r": 0.003
+          },
+          "filter": [
+            {
+              "type": "bandpass",
+              "freq": 3200,
+              "q": 3
+            }
+          ]
+        },
+        {
+          "type": "osc",
+          "wave": "triangle",
+          "freq": 700,
+          "gain": 0.03,
+          "delay": 0,
+          "env": {
+            "a": 0.001,
+            "d": 0.035,
+            "r": 0.01
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.18,
+          "delay": 0,
+          "env": {
+            "a": 0.001,
+            "d": 0.03,
+            "r": 0.01
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 320,
+            "q": 1.5
+          }
+        }
+      ]
+    },
+    "vault.tick.fast": {
+      "category": "sfx",
+      "seed": 435,
+      "description": "c1-l3 03:58 to 04:00: the second wheel is engaged, tick-tock twice a second, the tock a fourth lower.",
+      "gain": 0.95,
+      "loop": {
+        "every": 1
+      },
+      "layers": [
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.1,
+          "delay": 0,
+          "env": {
+            "a": 0.001,
+            "d": 0.008,
+            "r": 0.003
+          },
+          "filter": [
+            {
+              "type": "bandpass",
+              "freq": 3200,
+              "q": 3
+            }
+          ]
+        },
+        {
+          "type": "osc",
+          "wave": "triangle",
+          "freq": 700,
+          "gain": 0.03,
+          "delay": 0,
+          "env": {
+            "a": 0.001,
+            "d": 0.035,
+            "r": 0.01
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.2,
+          "delay": 0,
+          "env": {
+            "a": 0.001,
+            "d": 0.03,
+            "r": 0.01
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 320,
+            "q": 1.5
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.1,
+          "delay": 0.5,
+          "env": {
+            "a": 0.001,
+            "d": 0.008,
+            "r": 0.003
+          },
+          "filter": [
+            {
+              "type": "bandpass",
+              "freq": 2400,
+              "q": 3
+            }
+          ]
+        },
+        {
+          "type": "osc",
+          "wave": "triangle",
+          "freq": 525,
+          "gain": 0.03,
+          "delay": 0.5,
+          "env": {
+            "a": 0.001,
+            "d": 0.035,
+            "r": 0.01
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.16,
+          "delay": 0.5,
+          "env": {
+            "a": 0.001,
+            "d": 0.03,
+            "r": 0.01
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 320,
+            "q": 1.5
+          }
+        }
+      ]
+    },
+    "vault.wheel": {
+      "category": "sfx",
+      "seed": 436,
+      "description": "c1-l3 03:58: the time lock's second wheel engages with a clack and a spring's whirr.",
+      "caption": "[the time lock clacks; a second wheel engages]",
+      "captionCooldown": 8,
+      "gain": 0.9,
+      "cooldown": 3,
+      "maxVoices": 1,
+      "layers": [
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.2,
+          "env": {
+            "a": 0.001,
+            "d": 0.02,
+            "r": 0.005
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 2600,
+            "q": 2
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.5,
+          "env": {
+            "a": 0.001,
+            "d": 0.06,
+            "r": 0.02
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 650,
+            "q": 1.5
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.12,
+          "delay": 0.08,
+          "env": {
+            "a": 0.05,
+            "d": 0.3,
+            "r": 0.1
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 1300,
+            "q": 5
+          },
+          "am": {
+            "rate": 30,
+            "depth": 0.8
+          }
+        }
+      ]
+    },
+    "van.cabradio": {
+      "category": "sfx",
+      "seed": 437,
+      "description": "c1-l3 from 04:05: the cab radio in the parked van, music through a door and a small speaker, and the heater fan.",
+      "caption": "[a radio plays in the van's cab]",
+      "captionCooldown": 40,
+      "gain": 0.8,
+      "voices": [
+        {
+          "type": "osc",
+          "wave": "sawtooth",
+          "freq": 220,
+          "gain": 0.006,
+          "filter": [
+            {
+              "type": "bandpass",
+              "freq": 900,
+              "q": 2
+            }
+          ],
+          "lfo": [
+            {
+              "target": "gain",
+              "rate": 2,
+              "depth": 0.7,
+              "wave": "square"
+            }
+          ]
+        },
+        {
+          "type": "osc",
+          "wave": "triangle",
+          "freq": 330,
+          "gain": 0.006,
+          "filter": [
+            {
+              "type": "bandpass",
+              "freq": 1200,
+              "q": 2
+            }
+          ],
+          "lfo": [
+            {
+              "target": "gain",
+              "rate": 0.5,
+              "depth": 0.6
+            }
+          ]
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 554.4,
+          "gain": 0.004,
+          "lfo": [
+            {
+              "target": "gain",
+              "rate": 4,
+              "depth": 0.8,
+              "wave": "square"
+            }
+          ]
+        },
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.012,
+          "filter": [
+            {
+              "type": "bandpass",
+              "freq": 600,
+              "q": 0.8
+            }
+          ]
+        }
+      ]
+    },
+    "idle.lighter": {
+      "category": "foley",
+      "seed": 438,
+      "description": "A lighter's flint wheel and the flame catching.",
+      "caption": "[a lighter flicks]",
+      "captionCooldown": 10,
+      "gain": 1,
+      "layers": [
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.1,
+          "env": {
+            "a": 0.001,
+            "d": 0.04,
+            "r": 0.01
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 3500,
+            "q": 2
+          },
+          "repeat": {
+            "count": 2,
+            "interval": 0.12,
+            "decay": 0.8
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.08,
+          "delay": 0.26,
+          "env": {
+            "a": 0.02,
+            "d": 0.25,
+            "r": 0.1
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 900,
+            "q": 0.8
+          }
+        }
+      ]
+    },
+    "idle.exhale": {
+      "category": "foley",
+      "seed": 439,
+      "description": "A long smoker's drag and exhale.",
+      "caption": "[a long exhale]",
+      "captionCooldown": 10,
+      "gain": 1,
+      "layers": [
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.06,
+          "env": {
+            "a": 0.3,
+            "d": 0.4,
+            "r": 0.2
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 1100,
+            "q": 1
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.1,
+          "delay": 1,
+          "env": {
+            "a": 0.1,
+            "d": 1.2,
+            "r": 0.4
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 800,
+            "q": 0.7
+          }
+        }
+      ]
+    },
+    "idle.scuff": {
+      "category": "foley",
+      "seed": 440,
+      "description": "A boot scuffs on concrete, grinding grit.",
+      "caption": "[a boot scuffs on concrete]",
+      "captionCooldown": 10,
+      "gain": 1,
+      "layers": [
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.07,
+          "env": {
+            "a": 0.02,
+            "d": 0.18,
+            "r": 0.05
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 2200,
+            "q": 1.2
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.25,
+          "env": {
+            "a": 0.005,
+            "d": 0.08,
+            "r": 0.03
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 600,
+            "q": 1.2
+          }
+        }
+      ]
+    },
+    "habit.coin": {
+      "category": "foley",
+      "seed": 441,
+      "description": "Teague's habit: a coin flicked off the thumb rings in the air and slaps back into his palm.",
+      "caption": "[a coin flicks and lands in a palm]",
+      "captionCooldown": 15,
+      "gain": 1,
+      "cooldown": 2,
+      "maxVoices": 1,
+      "layers": [
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.06,
+          "env": {
+            "a": 0.001,
+            "d": 0.01,
+            "r": 0.004
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 3000,
+            "q": 2
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 2637,
+          "gain": 0.03,
+          "env": {
+            "a": 0.001,
+            "d": 0.35,
+            "r": 0.08
+          },
+          "am": {
+            "rate": 22,
+            "depth": 0.6
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 3951,
+          "gain": 0.012,
+          "env": {
+            "a": 0.001,
+            "d": 0.25,
+            "r": 0.06
+          },
+          "am": {
+            "rate": 22,
+            "depth": 0.6
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.3,
+          "delay": 0.42,
+          "env": {
+            "a": 0.001,
+            "d": 0.04,
+            "r": 0.015
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 1000,
+            "q": 1.2
+          }
+        }
+      ]
+    },
+    "amb.pipe.knock": {
+      "category": "sfx",
+      "seed": 442,
+      "description": "c1-l3 scatter: a heating pipe knocks two or three times in the wall.",
+      "caption": "[pipes knock in the wall]",
+      "captionCooldown": 20,
+      "gain": 0.8,
+      "cooldown": 4,
+      "maxVoices": 1,
+      "layers": [
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.5,
+          "env": {
+            "a": 0.001,
+            "d": 0.07,
+            "r": 0.02
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 520,
+            "q": 2
+          },
+          "repeat": {
+            "count": [
+              2,
+              3
+            ],
+            "interval": [
+              0.18,
+              0.32
+            ],
+            "decay": 0.8
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "triangle",
+          "freq": 980,
+          "gain": 0.02,
+          "env": {
+            "a": 0.001,
+            "d": 0.09,
+            "r": 0.02
+          },
+          "repeat": {
+            "count": [
+              2,
+              3
+            ],
+            "interval": [
+              0.18,
+              0.32
+            ],
+            "decay": 0.8
+          }
+        }
+      ]
+    },
+    "amb.paper": {
+      "category": "sfx",
+      "seed": 443,
+      "description": "c1-l3 scatter: paper settles in a stack, a file slides an inch.",
+      "caption": "[paper rustles in the stacks]",
+      "captionCooldown": 20,
+      "gain": 0.8,
+      "cooldown": 4,
+      "maxVoices": 1,
+      "layers": [
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.04,
+          "env": {
+            "a": 0.05,
+            "d": 0.35,
+            "r": 0.1
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 3200,
+            "q": 1.2
+          },
+          "am": {
+            "rate": [
+              18,
+              28
+            ],
+            "depth": 0.6
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.12,
+          "delay": 0.3,
+          "env": {
+            "a": 0.01,
+            "d": 0.12,
+            "r": 0.04
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 900,
+            "q": 1.5
+          }
+        }
+      ]
+    },
+    "amb.sump": {
+      "category": "sfx",
+      "seed": 444,
+      "description": "c1-l3 scatter: the sump pump under the stair cycles on, runs, clicks off.",
+      "caption": "[a pump hums under the stair]",
+      "captionCooldown": 30,
+      "gain": 0.8,
+      "cooldown": 6,
+      "maxVoices": 1,
+      "layers": [
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.08,
+          "env": {
+            "a": 0.001,
+            "d": 0.02,
+            "r": 0.005
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 2000,
+            "q": 2
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sawtooth",
+          "freq": 100,
+          "gain": 0.02,
+          "delay": 0.05,
+          "env": {
+            "a": 0.3,
+            "d": 0.3,
+            "s": 0.8,
+            "hold": 2.5,
+            "r": 0.6
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 500,
+            "q": 1.5
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.08,
+          "delay": 3.6,
+          "env": {
+            "a": 0.001,
+            "d": 0.02,
+            "r": 0.005
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 1800,
+            "q": 2
+          }
+        }
+      ]
+    },
+    "amb.lift.sigh": {
+      "category": "sfx",
+      "seed": 445,
+      "description": "c1-l3 scatter: the blocked service lift's motor sighs as it tries and gives up.",
+      "caption": "[the service lift's motor sighs]",
+      "captionCooldown": 30,
+      "gain": 0.8,
+      "cooldown": 6,
+      "maxVoices": 1,
+      "layers": [
+        {
+          "type": "osc",
+          "wave": "sawtooth",
+          "freq": 380,
+          "freqEnd": 190,
+          "gain": 0.025,
+          "env": {
+            "a": 0.2,
+            "d": 0.6,
+            "s": 0.6,
+            "hold": 0.6,
+            "r": 0.5
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 800,
+            "q": 1.5
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.3,
+          "delay": 1.7,
+          "env": {
+            "a": 0.001,
+            "d": 0.08,
+            "r": 0.02
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 650,
+            "q": 1.5
+          }
+        }
+      ]
+    },
+    "stair.buzz": {
+      "category": "sfx",
+      "seed": 446,
+      "description": "c1-l3: the staff stair's magnetic lock powers up, a rising mains buzz at the door, 30 facility seconds before it locks.",
+      "caption": "[the stair door's lock buzzes]",
+      "captionCooldown": 10,
+      "gain": 0.8,
+      "cooldown": 3,
+      "maxVoices": 1,
+      "layers": [
+        {
+          "type": "osc",
+          "wave": "sawtooth",
+          "freq": 120,
+          "gain": 0.03,
+          "env": {
+            "a": 0.4,
+            "d": 0.2,
+            "s": 0.9,
+            "hold": 0.9,
+            "r": 0.1
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 720,
+            "q": 2
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.04,
+          "env": {
+            "a": 0.4,
+            "d": 0.2,
+            "s": 0.8,
+            "hold": 0.9,
+            "r": 0.1
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 1500,
+            "q": 4
+          },
+          "am": {
+            "rate": 120,
+            "depth": 0.8
+          }
+        }
+      ]
+    },
+    "stair.lock": {
+      "category": "sfx",
+      "seed": 447,
+      "description": "c1-l3: control locks the staff stair; the mag lock slams shut on the door with a steel clack.",
+      "caption": "[the stair door locks with a clack]",
+      "captionCooldown": 10,
+      "gain": 0.95,
+      "cooldown": 3,
+      "maxVoices": 1,
+      "layers": [
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.9,
+          "env": {
+            "a": 0.001,
+            "d": 0.1,
+            "r": 0.03
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 700,
+            "q": 1.2
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 140,
+          "freqEnd": 80,
+          "gain": 0.08,
+          "env": {
+            "a": 0.001,
+            "d": 0.1,
+            "r": 0.03
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.12,
+          "env": {
+            "a": 0.001,
+            "d": 0.02,
+            "r": 0.005
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 2600,
+            "q": 2
+          }
+        },
+        {
+          "type": "osc",
+          "wave": "triangle",
+          "freq": 1250,
+          "gain": 0.02,
+          "delay": 0.01,
+          "env": {
+            "a": 0.001,
+            "d": 0.25,
+            "r": 0.06
+          }
+        }
+      ]
+    },
+    "stair.lock.far": {
+      "category": "sfx",
+      "seed": 448,
+      "description": "The stair lock's slam heard through the basement: one dull clack in the walls.",
+      "caption": "[a door slams locked somewhere]",
+      "captionCooldown": 10,
+      "gain": 0.85,
+      "cooldown": 3,
+      "maxVoices": 1,
+      "layers": [
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.9,
+          "env": {
+            "a": 0.001,
+            "d": 0.12,
+            "r": 0.04
+          },
+          "filter": [
+            {
+              "type": "bandpass",
+              "freq": 650,
+              "q": 1.2
+            },
+            {
+              "type": "lowpass",
+              "freq": 1300
+            }
+          ]
+        },
+        {
+          "type": "osc",
+          "wave": "triangle",
+          "freq": 880,
+          "gain": 0.02,
+          "env": {
+            "a": 0.001,
+            "d": 0.2,
+            "r": 0.05
+          }
+        }
+      ]
+    },
+    "torch.click": {
+      "category": "foley",
+      "seed": 449,
+      "description": "A guard's torch clicks on: Teague starts his walk of the passage.",
+      "caption": "[a torch clicks on]",
+      "captionCooldown": 10,
+      "gain": 1,
+      "cooldown": 2,
+      "maxVoices": 1,
+      "layers": [
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.12,
+          "env": {
+            "a": 0.001,
+            "d": 0.012,
+            "r": 0.004
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 2400,
+            "q": 2
+          }
+        },
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.2,
+          "env": {
+            "a": 0.001,
+            "d": 0.02,
+            "r": 0.006
+          },
+          "filter": {
+            "type": "bandpass",
+            "freq": 900,
+            "q": 2
           }
         }
       ]
@@ -8880,7 +11300,7 @@
       ]
     },
     "amb.basement": {
-      "label": "c1-l3 basement HVAC: a big air handler a floor away, a ducted breath and a rattling vane; replaces the office air on this level",
+      "label": "c1-l3 basement HVAC: a big air handler a floor away, a ducted breath and a rattling vane; replaces the office air on this level (AU4-4: about level with the other levels' air, detail at 400-1200 Hz)",
       "emitter": {
         "kind": "global"
       },
@@ -8889,8 +11309,8 @@
       ],
       "roomGain": {
         "stacks": 0.55,
-        "vault": 0.35,
-        "yard": 0.15,
+        "vault": 0.3,
+        "yard": 0.12,
         "corridor": 1,
         "office": 0.9,
         "storage": 0.8,
@@ -8901,13 +11321,28 @@
       "voices": [
         {
           "type": "noise",
+          "noise": "brown",
+          "gain": 0.112,
+          "filter": [
+            {
+              "type": "highpass",
+              "freq": 120
+            },
+            {
+              "type": "lowpass",
+              "freq": 300
+            }
+          ]
+        },
+        {
+          "type": "noise",
           "noise": "pink",
-          "gain": 0.035,
+          "gain": 0.24,
           "filter": [
             {
               "type": "bandpass",
-              "freq": 520,
-              "q": 0.7
+              "freq": 620,
+              "q": 0.8
             }
           ],
           "lfo": [
@@ -8922,13 +11357,13 @@
           "type": "osc",
           "wave": "sine",
           "freq": 48,
-          "gain": 0.004
+          "gain": 0.0128
         },
         {
           "type": "osc",
           "wave": "triangle",
           "freq": 290,
-          "gain": 0.0025,
+          "gain": 0.0096,
           "lfo": [
             {
               "target": "gain",
@@ -8939,8 +11374,33 @@
         },
         {
           "type": "noise",
+          "noise": "pink",
+          "gain": 0.048,
+          "filter": [
+            {
+              "type": "bandpass",
+              "freq": 1000,
+              "q": 4
+            }
+          ],
+          "lfo": [
+            {
+              "target": "gain",
+              "rate": 0.23,
+              "depth": 0.7
+            },
+            {
+              "target": "gain",
+              "rate": 5.1,
+              "depth": 0.5,
+              "wave": "square"
+            }
+          ]
+        },
+        {
+          "type": "noise",
           "noise": "white",
-          "gain": 0.004,
+          "gain": 0.0192,
           "filter": [
             {
               "type": "bandpass",
@@ -9022,7 +11482,7 @@
       ]
     },
     "amb.vault": {
-      "label": "c1-l3 vault: dead quiet steel room; the time-lock movement ticks once a second",
+      "label": "c1-l3 vault: dead quiet steel room with a faint ring; the time lock's ticking is its own emitter at the door (vault.tick)",
       "emitter": {
         "kind": "zone",
         "zoneKind": "vault",
@@ -9034,20 +11494,13 @@
       "voices": [
         {
           "type": "noise",
-          "noise": "white",
-          "gain": 0.006,
+          "noise": "pink",
+          "gain": 0.012,
           "filter": [
             {
-              "type": "highpass",
-              "freq": 3000
-            }
-          ],
-          "lfo": [
-            {
-              "target": "gain",
-              "rate": 1,
-              "depth": 1,
-              "wave": "square"
+              "type": "bandpass",
+              "freq": 900,
+              "q": 2
             }
           ]
         },
@@ -9055,20 +11508,19 @@
           "type": "osc",
           "wave": "sine",
           "freq": 1760,
-          "gain": 0.0015,
+          "gain": 0.0012,
           "lfo": [
             {
               "target": "gain",
-              "rate": 1,
-              "depth": 1,
-              "wave": "square"
+              "rate": 0.09,
+              "depth": 0.5
             }
           ]
         }
       ]
     },
     "amb.yard": {
-      "label": "c1-l3 loading dock and yard: wind under the canopy, far traffic, a loose canopy sheet ticking",
+      "label": "c1-l3 loading dock and yard: wind under the canopy, far traffic, a loose canopy sheet ticking (AU4-4: a little under the other levels beds (outdoors at night), about -58 dBFS on the ambience bus at the van)",
       "emitter": {
         "kind": "zone",
         "zoneKind": "yard",
@@ -9081,7 +11533,7 @@
         {
           "type": "noise",
           "noise": "pink",
-          "gain": 0.025,
+          "gain": 0.3307,
           "filter": [
             {
               "type": "bandpass",
@@ -9105,7 +11557,7 @@
         {
           "type": "noise",
           "noise": "white",
-          "gain": 0.004,
+          "gain": 0.0076,
           "filter": [
             {
               "type": "highpass",
@@ -9123,7 +11575,7 @@
         {
           "type": "noise",
           "noise": "white",
-          "gain": 0.003,
+          "gain": 0.0057,
           "filter": [
             {
               "type": "bandpass",
@@ -9137,6 +11589,76 @@
               "rate": 0.23,
               "depth": 1,
               "wave": "square"
+            }
+          ]
+        }
+      ]
+    },
+    "amb.lockers": {
+      "label": "c1-l3 locker room (zone kind lounge on this level): steel lockers, a hanging padlock ticking against a door in the vent draught, a faint draught hiss",
+      "emitter": {
+        "kind": "zone",
+        "zoneKind": "lounge",
+        "fadeTiles": 3
+      },
+      "levels": [
+        "c1-l3"
+      ],
+      "voices": [
+        {
+          "type": "noise",
+          "noise": "pink",
+          "gain": 0.03,
+          "filter": [
+            {
+              "type": "bandpass",
+              "freq": 1400,
+              "q": 1
+            }
+          ],
+          "lfo": [
+            {
+              "target": "gain",
+              "rate": 0.09,
+              "depth": 0.5
+            }
+          ]
+        },
+        {
+          "type": "noise",
+          "noise": "white",
+          "gain": 0.012,
+          "filter": [
+            {
+              "type": "bandpass",
+              "freq": 2600,
+              "q": 6
+            }
+          ],
+          "lfo": [
+            {
+              "target": "gain",
+              "rate": 0.7,
+              "depth": 1,
+              "wave": "square"
+            },
+            {
+              "target": "gain",
+              "rate": 0.13,
+              "depth": 0.7
+            }
+          ]
+        },
+        {
+          "type": "osc",
+          "wave": "triangle",
+          "freq": 410,
+          "gain": 0.004,
+          "lfo": [
+            {
+              "target": "gain",
+              "rate": 0.17,
+              "depth": 0.6
             }
           ]
         }
@@ -10904,12 +13426,12 @@
       "calm": {
         "below": 0.15,
         "phraseBars": [
-          2,
-          4
+          3,
+          5
         ],
         "restSec": [
-          16,
-          30
+          10,
+          18
         ],
         "progressions": [
           [
@@ -11376,7 +13898,7 @@
             {
               "type": "noise",
               "noise": "pink",
-              "gain": 2.0,
+              "gain": 2,
               "env": {
                 "a": 0.001,
                 "d": 0.06,
@@ -11479,6 +14001,15 @@
         "idle.sniff",
         "idle.mug"
       ]
+    },
+    "byCharacter": {
+      "note": "AU4-9: idle sets by story character, in place of the role's (the van driver smokes, he does not type).",
+      "civ-osgood": [
+        "idle.lighter",
+        "idle.exhale",
+        "idle.scuff",
+        "idle.keys"
+      ]
     }
   },
   "crouch": {
@@ -11510,7 +14041,137 @@
     "c1-l3": {
       "music": "chapter1.records-vault",
       "ambienceOff": [
-        "amb.air"
+        "amb.air",
+        "amb.lounge"
+      ],
+      "clock": {
+        "loops": [
+          {
+            "from": "03:50",
+            "to": "03:58",
+            "loop": "vault.tick",
+            "key": "timelock",
+            "atName": "door-vault",
+            "maxTiles": 22,
+            "endOn": [
+              "override",
+              "lock"
+            ]
+          },
+          {
+            "from": "03:58",
+            "to": "03:59:58.5",
+            "loop": "vault.tick.fast",
+            "key": "timelock2",
+            "atName": "door-vault",
+            "maxTiles": 22,
+            "endOn": [
+              "override",
+              "lock"
+            ]
+          },
+          {
+            "from": "04:05",
+            "to": "04:10",
+            "loop": "van.cabradio",
+            "key": "cabradio",
+            "atName": "van",
+            "maxTiles": 12,
+            "endOn": [
+              "van"
+            ]
+          },
+          {
+            "from": "04:08",
+            "to": "04:10",
+            "loop": "van.idle",
+            "key": "van",
+            "atName": "van",
+            "maxTiles": 24,
+            "endOn": [
+              "van"
+            ]
+          }
+        ],
+        "marks": [
+          {
+            "at": "03:58",
+            "play": "vault.wheel",
+            "atName": "door-vault",
+            "maxTiles": 22,
+            "caption": "03:58 · [the time lock clacks; a second wheel engages]"
+          },
+          {
+            "at": "04:08",
+            "play": "van.start",
+            "atName": "van",
+            "maxTiles": 24,
+            "caption": "04:08 · [the van engine turns over]",
+            "also": [
+              {
+                "play": "van.start.far",
+                "farFrom": "van",
+                "volume": 0.5,
+                "caption": "04:08 · [a van engine starts outside]"
+              }
+            ]
+          }
+        ]
+      },
+      "scatter": [
+        {
+          "sounds": [
+            "amb.pipe.knock"
+          ],
+          "every": [
+            14,
+            30
+          ],
+          "zoneKinds": [
+            "corridor",
+            "office"
+          ],
+          "maxTiles": 16
+        },
+        {
+          "sounds": [
+            "amb.paper"
+          ],
+          "every": [
+            10,
+            22
+          ],
+          "zoneKinds": [
+            "stacks"
+          ],
+          "maxTiles": 10
+        },
+        {
+          "sounds": [
+            "amb.sump"
+          ],
+          "every": [
+            40,
+            70
+          ],
+          "zoneKinds": [
+            "stairwell"
+          ],
+          "maxTiles": 16
+        },
+        {
+          "sounds": [
+            "amb.lift.sigh"
+          ],
+          "every": [
+            45,
+            80
+          ],
+          "atNames": [
+            "lift-service"
+          ],
+          "maxTiles": 18
+        }
       ]
     }
   },
@@ -11624,11 +14285,11 @@
     }
   },
   "limiter": {
-    "note": "S3-11: a limiter after the +12 dB makeup, so a pile-up cannot clip.",
-    "thresholdDb": -3,
+    "note": "S3-11: a limiter after the +12 dB makeup, so a pile-up cannot clip. AU4-18: -5 dB and 1 ms attack with the +18 dB makeup, so the caught pile-up peaks under 0 dBFS at full volume.",
+    "thresholdDb": -5,
     "kneeDb": 0,
     "ratio": 20,
-    "attackSec": 0.002,
+    "attackSec": 0.001,
     "releaseSec": 0.2
   },
   "tensionMix": {
@@ -11660,5 +14321,23 @@
       2.2,
       0.7
     ]
+  },
+  "habits": {
+    "note": "AU4-I5: a character's habit heard while he walks or stands, placed and walled, so an unseen guard can be found by ear.",
+    "g-teague": {
+      "sound": "habit.coin",
+      "every": [
+        6,
+        10
+      ],
+      "maxTiles": 10
+    }
+  },
+  "clockMusic": {
+    "note": "AU4-I14: from a headline step's warning (the lock, the van) the score's tempo locks to the facility seconds (60 bpm, one beat per real second = 3 facility seconds), its rests stop, then it stops dead 0.5 s before the step and holds 1.5 s past it.",
+    "bpm": 60,
+    "minTension": 0.35,
+    "preSilenceSec": 0.5,
+    "afterSec": 1.5
   }
 }

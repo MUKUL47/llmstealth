@@ -5,3 +5,4 @@ export * from "./maps.js";
 export * from "./run.js";
 export * from "./soak.js";
 export * from "./style.js";
+export * from "./sidecar.js";

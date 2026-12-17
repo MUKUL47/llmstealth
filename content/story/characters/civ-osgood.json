@@ -16,10 +16,24 @@
   "voice": {
     "calm": [
       "One cigarette a stop. Two, and the schedule goes.",
-      "Ten past four, wheels turning. Not eleven past.",
+      {
+        "text": "Ten past four, wheels turning. Not eleven past.",
+        "when": {
+          "clock": {
+            "before": "04:10:00"
+          }
+        }
+      },
       "Don't ask what's in the back. They pay for not asking.",
       "Ramp. Gate. Ramp. Gate. Riveting.",
-      "Five past, I'm in the cab. The heater's my only friend.",
+      {
+        "text": "Five past, I'm in the cab. The heater's my only friend.",
+        "when": {
+          "clock": {
+            "before": "04:05:00"
+          }
+        }
+      },
       "Booked to the minute, this run. Somebody likes a schedule."
     ],
     "suspicious": [

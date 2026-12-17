@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "exit.street",
+  "label": "Street exit",
+  "category": "structure",
+  "components": {
+    "interactable": {
+      "range": 384,
+      "actions": [
+        "use"
+      ]
+    }
+  },
+  "tags": [
+    "exit"
+  ],
+  "editor": {
+    "palette": {
+      "group": "Structure",
+      "order": 12,
+      "icon": "exit.street"
+    },
+    "footprint": {
+      "w": 2,
+      "h": 3
+    },
+    "rotatable": true,
+    "snap": "tile",
+    "placeable": true
+  }
+}

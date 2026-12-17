@@ -53,6 +53,8 @@ export interface ShellEvents {
   // The briefing was dismissed: start the clock.
   begin: { levelId: string };
   rewind: { levelId: string };
+  // Restart from the run's last checkpoint (caught card); free, and on every difficulty.
+  checkpoint: { levelId: string };
   documentClosed: { id: string };
   settings: Settings;
   open: { screen: ScreenId };
@@ -69,6 +71,8 @@ export interface PauseInfo {
   marks?: MapMarks;
   // Every first-time tip, the ones seen so far first; html is built by the page from its own escaped strings.
   tips?: { id: string; html: string; seen: boolean }[];
+  // A clock level's whole-night schedule (UI4-1, scheduleRailHtml), built by the page from escaped strings.
+  schedule?: string;
 }
 
 export interface ShellHandle {

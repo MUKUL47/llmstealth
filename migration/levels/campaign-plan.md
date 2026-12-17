@@ -2,7 +2,7 @@
 
 Source: `team/missions/CAMPAIGN-BIBLE.md` (owner approved all 10 recommendations and the round 3 changes, 2026-12-17), `content/story/LEDGER.md`, `content/story/CAMPAIGN.md`, `content/story/campaign.json`, `content/story/levels/c1-l3.json`, `c2-l1..l3.json`; DESIGN.md "Mission plan round 3", "Round 3 levels", "Round 3 story".
 
-Status: 3 built (prologue, c1-l1, c1-l2), 4 written without maps (c1-l3, c2-l1..l3), 10 planned (chapters 3-5, including the plan-only revisit c5-l3 Day Rate). No separate critic round 4: the Records Vault (c1-l3) build gets its own 6-critic loop, stricter again, which also re-checks the built levels.
+Status: 4 built (prologue, c1-l1, c1-l2, c1-l3 Records Vault; see levels/c1-l3-records-vault.md), 3 written without maps (c2-l1..l3), 10 planned (chapters 3-5, including the plan-only revisit c5-l3 Day Rate). No separate critic round 4: the Records Vault (c1-l3) build gets its own 6-critic loop, stricter again, which also re-checks the built levels.
 
 Owner rules:
 - Every mission is unique (hook, setting, structure, cast, opening, exit). "Unique" lives in the space, cast, structure and twist, not in a fresh mechanic every time.

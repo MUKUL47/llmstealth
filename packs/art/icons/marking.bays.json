@@ -1,0 +1,213 @@
+{
+ "id": "marking.bays",
+ "label": "Painted bays",
+ "category": "prop",
+ "tags": [
+  "yard",
+  "flat"
+ ],
+ "size": [
+  6,
+  4
+ ],
+ "body": {
+  "solid": false,
+  "blocksSight": false
+ },
+ "prims": [
+  {
+   "t": "line",
+   "x1": -2.97,
+   "y1": -1.9,
+   "x2": -2.97,
+   "y2": -0.6,
+   "stroke": "mat.paper",
+   "lw": "normal",
+   "a": 0.32
+  },
+  {
+   "t": "line",
+   "x1": -2.97,
+   "y1": -0.35,
+   "x2": -2.97,
+   "y2": 0.9,
+   "stroke": "mat.paper",
+   "lw": "normal",
+   "a": 0.32
+  },
+  {
+   "t": "line",
+   "x1": -2.97,
+   "y1": 1.15,
+   "x2": -2.97,
+   "y2": 1.9,
+   "stroke": "mat.paper",
+   "lw": "normal",
+   "a": 0.32
+  },
+  {
+   "t": "line",
+   "x1": -1,
+   "y1": -1.9,
+   "x2": -1,
+   "y2": -0.6,
+   "stroke": "mat.paper",
+   "lw": "normal",
+   "a": 0.32
+  },
+  {
+   "t": "line",
+   "x1": -1,
+   "y1": -0.35,
+   "x2": -1,
+   "y2": 0.9,
+   "stroke": "mat.paper",
+   "lw": "normal",
+   "a": 0.32
+  },
+  {
+   "t": "line",
+   "x1": -1,
+   "y1": 1.15,
+   "x2": -1,
+   "y2": 1.9,
+   "stroke": "mat.paper",
+   "lw": "normal",
+   "a": 0.32
+  },
+  {
+   "t": "line",
+   "x1": 1,
+   "y1": -1.9,
+   "x2": 1,
+   "y2": -0.6,
+   "stroke": "mat.paper",
+   "lw": "normal",
+   "a": 0.32
+  },
+  {
+   "t": "line",
+   "x1": 1,
+   "y1": -0.35,
+   "x2": 1,
+   "y2": 0.9,
+   "stroke": "mat.paper",
+   "lw": "normal",
+   "a": 0.32
+  },
+  {
+   "t": "line",
+   "x1": 1,
+   "y1": 1.15,
+   "x2": 1,
+   "y2": 1.9,
+   "stroke": "mat.paper",
+   "lw": "normal",
+   "a": 0.32
+  },
+  {
+   "t": "line",
+   "x1": 2.97,
+   "y1": -1.9,
+   "x2": 2.97,
+   "y2": -0.6,
+   "stroke": "mat.paper",
+   "lw": "normal",
+   "a": 0.32
+  },
+  {
+   "t": "line",
+   "x1": 2.97,
+   "y1": -0.35,
+   "x2": 2.97,
+   "y2": 0.9,
+   "stroke": "mat.paper",
+   "lw": "normal",
+   "a": 0.32
+  },
+  {
+   "t": "line",
+   "x1": 2.97,
+   "y1": 1.15,
+   "x2": 2.97,
+   "y2": 1.9,
+   "stroke": "mat.paper",
+   "lw": "normal",
+   "a": 0.32
+  },
+  {
+   "t": "line",
+   "x1": -2.97,
+   "y1": -1.95,
+   "x2": 2.97,
+   "y2": -1.95,
+   "stroke": "mat.paper",
+   "lw": "normal",
+   "a": 0.26
+  },
+  {
+   "t": "rect",
+   "x": -2.4,
+   "y": -1.75,
+   "w": 0.8,
+   "h": 0.14,
+   "r": 0.04,
+   "fill": "mat.metal.putty",
+   "stroke": "mat.metal.putty.edge",
+   "lw": "hair",
+   "a": 0.8
+  },
+  {
+   "t": "text",
+   "x": -2,
+   "y": 0.4,
+   "size": 0.42,
+   "text": "4",
+   "fill": "mat.paper",
+   "a": 0.22
+  },
+  {
+   "t": "rect",
+   "x": -0.4,
+   "y": -1.75,
+   "w": 0.8,
+   "h": 0.14,
+   "r": 0.04,
+   "fill": "mat.metal.putty",
+   "stroke": "mat.metal.putty.edge",
+   "lw": "hair",
+   "a": 0.8
+  },
+  {
+   "t": "text",
+   "x": 0,
+   "y": 0.4,
+   "size": 0.42,
+   "text": "5",
+   "fill": "mat.paper",
+   "a": 0.22
+  },
+  {
+   "t": "rect",
+   "x": 1.6,
+   "y": -1.75,
+   "w": 0.8,
+   "h": 0.14,
+   "r": 0.04,
+   "fill": "mat.metal.putty",
+   "stroke": "mat.metal.putty.edge",
+   "lw": "hair",
+   "a": 0.8
+  },
+  {
+   "t": "text",
+   "x": 2,
+   "y": 0.4,
+   "size": 0.42,
+   "text": "6",
+   "fill": "mat.paper",
+   "a": 0.22
+  }
+ ],
+ "material": "paper"
+}

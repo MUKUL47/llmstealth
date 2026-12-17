@@ -1,11 +1,11 @@
 # 3D asset inventory (for budgeting)
 
-Source: entity counts from `game/maps/harbour-4b.json`, `c1-l1.json`, `c1-l2.json` (shipped) and `harbour-4.json`, `harbour-full.json`, `shapes-demo.json` (extras); `packs/art/manifest.json` (39 icons), `packs/art/states.json`, `packs/art/tokens.json` (fx, motion); `content/story/characters/`; `team/missions/CAMPAIGN-BIBLE.md` (17 missions, round 3), `content/story/LEDGER.md`; `content/audio/sounds.json`; `packs/art/STYLE.md` and `feel/hero.json` (round 3 figures, torch, tracks, photo mode, hero scenes); `packs/art3d/` (free assets already downloaded). Counts re-synced 2026-12-17 after critic round 3.
+Source: entity counts from `game/maps/harbour-4b.json`, `c1-l1.json`, `c1-l2.json`, `c1-l3.json` (shipped) and `harbour-4.json`, `harbour-full.json`, `shapes-demo.json` (extras); `packs/art/manifest.json` (53 icons), `packs/art/states.json`, `packs/art/tokens.json` (fx, motion); `content/story/characters/`; `team/missions/CAMPAIGN-BIBLE.md` (17 missions, round 3), `content/story/LEDGER.md`; `content/audio/sounds.json`; `packs/art/STYLE.md` and `feel/hero.json` (round 3 figures, torch, tracks, photo mode, hero scenes); `packs/art3d/` (free assets already downloaded). Counts re-synced 2026-12-17 after the Records Vault (c1-l3) build. Budget rule (owner, 2026-12-17): zero money, free sources only; see 2d-to-3d.md "Free-only 3D pipeline".
 
 ## How to read this
 
-- **Count**: how many are placed (shipped = prologue, c1-l1, c1-l2) or needed.
-- **Reuse**: in how many of the 3 shipped levels it appears; high reuse = build once, place often.
+- **Count**: how many are placed (shipped = prologue, c1-l1, c1-l2, c1-l3) or needed.
+- **Reuse**: in how many of the 4 shipped levels it appears (rows written before c1-l3 count out of 3); high reuse = build once, place often.
 - **Tier**: S simple (a variant, a recolour, a small prop, a library clip), M medium (a new base mesh or rig outfit, a moving or interactive prop, a custom clip), L large (a hero character, a big set piece, an environment kit with many pieces).
 - **Rough effort guide** (a planning assumption for one mid-level artist in a stylised low-poly style, not measured): characters S 0.5-1 day, M 3-5, L 8-15; props S 0.25-0.5, M 1-2, L 3-5; animation clip from a library 0.25, custom 1-2, paired takedown set 3-5; environment kit S 2-3, M 5-10, L 10-20; VFX 0.5-2 each. Realistic PBR is about 2-3x; CC0 kits and mocap libraries can cut 30-50%. Level blockout, lighting and dressing time is not included.
 
@@ -18,23 +18,25 @@ One shared humanoid skeleton for every person (the 3D prototype already proved C
 | Asset | Who | Count on maps | Reuse | Tier | Notes |
 |---|---|---|---|---|---|
 | Player (Tally) | player | 1 per level | 3/3 | L | third person: full hero body; first person: an arms rig (M) plus a body for shadows and mirrors. Original look, never shown close in 2D; the round 3 role silhouette is a hood |
-| Guard base (night security uniform) | guards | 4 (12 in extras) | 2/3 | M | peaked cap with a clear brim (the round 3 role silhouette), a lit torch always carried (round 3), radio, belt, keys; head separate for head-look |
+| Guard base (night security uniform) | guards | 7 (12 in extras) | 3/4 | M | peaked cap with a clear brim (the round 3 role silhouette), a lit torch always carried (round 3), radio, belt, keys; head separate for head-look |
 | Kestle | guard | 1 | prologue | S | veteran, still; sits in a doorway |
 | Brannock | guard | 1 | prologue | S | methodical, slow |
 | Marrow | guard | 1 | c1-l2 | S | veteran, calm |
 | Pike | guard | 1 | c1-l2 | S | rookie, jumpy, carries a torch |
+| Sable | guard | 1 | c1-l3 | S | supervisor; clipboard, watch |
+| Teague | guard | 1 | c1-l3 | S | rover, snacker |
+| Lowell | guard | 1 | c1-l3 | S | new, nervous; a torch for the dark |
+| Osgood | civilian, van driver | 1 | c1-l3 | S | workwear, cigarette; older, unhurried |
 | Captain variant | captain | 0 (1 in harbour-full) | extras | S | rank marks, different colour |
-| Civilian base (office night worker) | civilians | 2 (6 in extras) | 2/3 | M | shoulder strap and bag (the round 3 role silhouette) |
+| Civilian base (office night worker) | civilians | 3 (6 in extras) | 3/4 | M | shoulder strap and bag (the round 3 role silhouette) |
 | Noor | civilian, IT | 1 | prologue | S | headphones, laptop, noodles |
 | Mags | civilian, cleaner | 1 | c1-l1 | S | cleaner outfit, hoover |
 | Generic office civilians | civilians | 0 (5 in harbour-full) | extras | S x2 | |
 
-### Written (chapters 1-2, maps not built)
+### Written (chapter 2, maps not built)
 
 | Asset | Mission | Tier |
 |---|---|---|
-| Sable, Teague, Lowell (guards) | c1-l3 | S x3 |
-| Van driver (workwear civilian) | c1-l3 | S |
 | Ashby, Corwin, Vane (guards) | c2-l1..l3 | S x3 |
 | Captain Rudd (captain uniform base) | c2-l2 | M |
 | Dena Quill, Bell (civilians) | c2-l2 | S x2 |
@@ -48,8 +50,8 @@ One shared humanoid skeleton for every person (the 3D prototype already proved C
 
 | Scope | L | M | S | Total assets | Rough days |
 |---|---|---|---|---|---|
-| Built (shipped + extras) | 1 | 2 | 9 | 12 | 18-34 |
-| Written ch1-2 | 0 | 2 | 13 | 15 | 13-23 |
+| Built (shipped + extras) | 1 | 2 | 13 | 16 | 20-38 |
+| Written ch2 | 0 | 2 | 9 | 11 | 11-19 |
 | Planned ch3-5 (incl. c5-l3 Day Rate) | 3 | 9 | 33 | 45 | 68-123 |
 | **All 17 missions** | **4** | **13** | **55** | **72** | **99-180** |
 
@@ -106,15 +108,15 @@ subdue victim (struggle then slump), kill victim, ambush subdue victim, ambush k
 
 ### Guard behaviours
 
-look-around sweep, startle (0.4 s reaction beat), radio talk (upper-body layer; also the roll-call answer), point and shout (alarm), search a corner, yank a container open, kneel to check a body, post stand (at ease), sit at a post (Kestle in the doorway; library sitting set), idle fidgets x4 (sniff, cough, keys, check watch), stand-down sigh, talk with gestures (chatter exchanges), torch held (upper-body layer on every locomotion clip; library "idle with torch" helps), door-slam stagger (held 1 s by a door shut in his face, round 3), wedge a door open (Kestle props the side door, round 3). 18 clips. Re-used from above: relight (use high), fix printer (use at waist or kneel), pocket a coin (floor pickup), close a door.
+look-around sweep, startle (0.4 s reaction beat), radio talk (upper-body layer; also the roll-call answer), point and shout (alarm), search a corner, yank a container open, kneel to check a body, post stand (at ease), sit at a post (Kestle in the doorway; library sitting set), idle fidgets x4 (sniff, cough, keys, check watch), stand-down sigh, talk with gestures (chatter exchanges), torch held (upper-body layer on every locomotion clip; library "idle with torch" helps), door-slam stagger (held 1 s by a door shut in his face, round 3), wedge a door open (Kestle props the side door, round 3), write on a clipboard (Sable's count and signing, c1-l3), thump and feed a vending machine (Teague, c1-l3). 20 clips. Re-used from above: relight (use high), fix printer (use at waist or kneel), pocket a coin (floor pickup), close a door.
 
 ### Civilian behaviours
 
-seated typing (laptop), sit down / stand up (library), hoover push loop (Mags), panic run, shaken idle (cower), back off (witness stare), answer phone, drink from a mug. 8 clips (sitting partly in the library).
+seated typing (laptop), sit down / stand up (library), hoover push loop (Mags), panic run, shaken idle (cower), back off (witness stare), answer phone, drink from a mug, smoking idle (Osgood, c1-l3), get into a vehicle cab (c1-l3). 10 clips (sitting partly in the library).
 
 ### Machines
 
-Drone: hover idle, fly, dock, undock, scan sweep (mostly procedural, 5). Camera: sweep, track, alarm blink (procedural).
+Drone: hover idle, fly, dock, undock, scan sweep (mostly procedural, 5). Camera: sweep, track, alarm blink (procedural). Van (c1-l3): idle shake, rear doors, drive-off (procedural).
 
 ### Animation totals
 
@@ -123,19 +125,19 @@ Drone: hover idle, fly, dock, undock, scan sweep (mostly procedural, 5). Camera:
 | Shared locomotion | 6 | 3 |
 | Player | 36 | 6 |
 | Victim and body | 11 | 1 |
-| Guard behaviours | 18 | 3 |
-| Civilian behaviours | 8 | 2 |
-| **Humanoid total, built scope** | **79** | **15** |
+| Guard behaviours | 20 | 3 |
+| Civilian behaviours | 10 | 2 |
+| **Humanoid total, built scope** | **83** | **15** |
 | Machines | 5 (+ camera procedural) | 0 |
 | Planned ch2-5 additions | about 51 | few |
 
-Rough days, built scope: 15 library x 0.25 + 64 custom x 1-2 = about 68-132 (the 8 paired takedown sets, 4 modes x subdue and kill, dominate). First person: the 36 player clips become arms-only (about half the effort) plus a simple full-body set for shadows.
+Rough days, built scope: 15 library x 0.25 + 68 custom x 1-2 = about 72-140 (the 8 paired takedown sets, 4 modes x subdue and kill, dominate). First person: the 36 player clips become arms-only (about half the effort) plus a simple full-body set for shadows.
 
 ## 3. Props
 
 ### Placed on the shipped maps
 
-| Prop | Placed (3 shipped) | Reuse | In extras | Variants | Tier | 3D notes |
+| Prop | Placed (3 shipped before c1-l3) | Reuse | In extras | Variants | Tier | 3D notes |
 |---|---|---|---|---|---|---|
 | ceiling lamp | 51 | 3/3 | 64 | 3 (panel, tube, exit sign) | S | visible fixtures; emissive; flicker; warm white in offices |
 | server rack | 35 | 2/3 | 34 | 4 | M | LED blades (emissive), target rack with a violet light |
@@ -164,7 +166,24 @@ Rough days, built scope: 15 library x 0.25 + 64 custom x 1-2 = about 68-132 (the
 | lift | 1 | 1/3 | 0 | 1 | M | doors, call button |
 | stairs exit | 5 | 3/3 | 4 | | (environment) | see kits |
 
-**27 unique placed prop kinds; 345 placed entities on the 3 shipped maps (336 without spawns and characters), recounted from the map files after round 3** (488 more in the extras). Door states now include night-locked and propped.
+New with c1-l3 (73 entities on its map: 13 lamps, 8 tall shelves, 6 crates, 5 notes, 4 shelves, 4 mesh partitions, 2 doors, 2 documents, 2 chairs, 2 cabinets, and the kinds below):
+
+| Prop | Placed | Tier | 3D notes |
+|---|---|---|---|
+| vault door with dial | 1 | M | 2 m wide heavy slab, hinge swing, dial with a moving pointer and 12 lit ticks |
+| roll shutter | 1 | M | rolls into a drum housing; dust |
+| chained gate | 1 | M | chain and padlock, gate swings open |
+| delivery van (with rear doors as the exit) | 1 | M | 4 x 3 m; a crouchable interior (hide and spawn), cab door, idle shake, exhaust, drive-off |
+| override console | 1 | S | hold-to-use, screen emissive |
+| security desk | 1 | S | long desk with lamp |
+| tall records shelf | 8 | S | 4 looks, blocks sight |
+| locker row (incl. 2 usable hide lockers) | 4 | S | hide lockers open and fit the player |
+| taped locker (Haskett's 14) | 1 | S | tape X, number plate; readable |
+| vending machine | 2 | S | lit glass strip, buzzing light, 4 looks; lure target |
+| dock plate | 1 | S | flat, hazard edge |
+| mesh partition | 4 | S | see-through, solid; cross-hatch |
+
+**39 unique placed prop kinds (27 before plus these 12); 418 placed entities on the 4 shipped maps (404 without spawns and characters), recounted from the map files after c1-l3** (488 more in the extras). Door states now include night-locked, propped and clock-locked. The stacks breaker uses a note stand-in; the existing fuse box mesh covers it.
 
 ### Needed by built systems but not placed yet
 
@@ -178,10 +197,10 @@ Ceiling tiles and grid, wall clocks, fire extinguishers, exit and room signs, wi
 
 | | Kinds | Variant looks | Rough days |
 |---|---|---|---|
-| Placed | 27 | 45 extra variants (15 furniture kinds x 3) | 16-32 + variants 5-11 |
+| Placed | 39 | 45 extra variants (15 furniture kinds x 3) plus about 12 (tall shelf, locker row, vending machine) | 22-44 + variants 6-13 |
 | System, unplaced | 15 | | 5-11 |
 | 3D-only dressing | about 25 | | 6-13 |
-| **Total** | **about 67** | | **about 32-67** |
+| **Total** | **about 79** | | **about 39-81** |
 
 ## 4. Environment kits
 
@@ -195,15 +214,15 @@ Ceiling tiles and grid, wall clocks, fire extinguishers, exit and room signs, wi
 | Stairwell | every level (exits), c1-l2 landing | stair flights, landings, railings, fire doors with push bars, exit signs, metal treads | M |
 | Wet rooms | c1-l1 washroom, kitchen, break room, c1-l2 restroom | stalls, sinks, mirrors, counters, fridge, kettle | M |
 | Lift lobby | c1-l1 | lift doors, call panel, reception desk | S |
+| Basement record stacks and vault | c1-l3 | archive shelving, mesh cage office, vault door, override console, security desk, vending corner, locker room, dark service passage | M |
+| Loading dock yard | c1-l3 | half outdoor: canopy, ramp with roll shutter, chained gate lane, floodlight, crates, concrete, the van | M |
 
-**6 kits built scope; rough 32-63 days.**
+**8 kits built scope; rough 42-83 days.**
 
 ### Planned (from the mission bible)
 
 | Kit | Mission | Tier |
 |---|---|---|
-| Basement record stacks and vault (archive shelving, cage office, vault door, time-lock console, security desk, vending machine) | c1-l3 | M |
-| Loading dock yard (half outdoor, canopy, ramp, gate, delivery van, pallets) | c1-l3 | M |
 | Vertical annex (open stair core, thin floors, crawlable vents and ducts, cargo lift, boiler room) | c2-l1 | L |
 | HR floor extension (badge desk, print hub, glass office ring) | c2-l2 | S (office kit) |
 | Switch floor (cable corridors, junction cupboards, switch room) | c2-l3 | M |
@@ -219,7 +238,7 @@ Ceiling tiles and grid, wall clocks, fire extinguishers, exit and room signs, wi
 | Harbour Street by day (daylight pass over the built office and server kits: sun through windows, window blinds as working switches, audit partitions and tape, a sealed manager's office, an ops-room camera, lunch-hour lobby dressing) | c5-l3 Day Rate (plan only) | M |
 | Broadcast tower (lattice, 4 outdoor decks, ladders, lift cage, transmitter room, jetty, gate) | c5-l4 | L |
 
-**16 planned kits (1 S, 7 M, 8 L); rough 117-233 days.** Chapters 1-2 mostly reuse the office building; chapters 3-5 each need new kits, except Day Rate, which re-lights and re-dresses the chapter-1 maps.
+**14 planned kits (1 S, 5 M, 8 L); rough 107-213 days.** Chapters 1-2 mostly reuse the office building; chapters 3-5 each need new kits, except Day Rate, which re-lights and re-dresses the chapter-1 maps.
 
 ## 5. VFX
 
@@ -253,9 +272,10 @@ Ceiling tiles and grid, wall clocks, fire extinguishers, exit and room signs, wi
 | Takedown beat: grab, struggle, hit-stop, drop (time and camera) | yes | S |
 | Photo mode (free camera, HUD off) | yes | M |
 | Caught replay (record and replay the last seconds) | yes | S |
+| Clock visuals (c1-l3): time-lock dial countdown, heavy door swing and shutter roll with dust, tube strike-on and light pulse, van idle and drive-off with exhaust | yes | 4 x S |
 | Planned: masks (steam, rain, plant noise haze, fireworks, smoke, wind debris), lightning flash, drone searchlights, EMP burst, stun arc, dawn light ramp, daylight sun shafts (Day Rate) | ch2-5 | 11 x S-M |
 
-**About 28 effects built scope (rough 18-39 days) plus about 11 planned (11-28 days).**
+**About 32 effects built scope (rough 20-47 days) plus about 11 planned (11-28 days).**
 
 ## 6. UI art
 
@@ -272,7 +292,8 @@ Ceiling tiles and grid, wall clocks, fire extinguishers, exit and room signs, wi
 | Map stills per level (the 2D renderer can produce these) | 17 | S |
 | Round 3 HUD: alarm strip with countdown and next-action line, rewind charge pips, Lantern radio cards and strip, tips page, "Not yet" toast, room chip, LAST SEEN mark | 7 | S |
 | Receipt extras: pencil amount column, uncounted line, "assisted" stamp, "never noticed" chip and per-level badges | 5 | S |
-| Planned: facility clock strip (next step shown ahead), escort orders, earshot meter | 3 | S |
+| Facility clock time card (built in c1-l3), leads list on the Tab view, map pins from notes, per-level badge chips | 4 | S |
+| Planned: escort orders, earshot meter | 2 | S |
 | Title and menu backgrounds | 3 | M |
 | Fonts: UI font and Tally's hand font | 2 | (licence) |
 
@@ -280,7 +301,7 @@ Rough 18-36 days. Keeping the 2D renderer for the map screen and briefing stills
 
 ## 7. Audio (for completeness)
 
-101 synthesised sounds, 11 ambience beds, 4 music tracks with per-level motifs, a murmur voice system, call-and-answer radio. In 3D: either keep the synth recipes (cheapest) or rebuild with recorded foley for realism (a sound designer pass; budget about 16-32 days for the built scope).
+113 synthesised sounds, 15 ambience beds, 5 music tracks (incl. the menu) with per-level motifs, a murmur voice system, call-and-answer radio, a clock cue map. In 3D: keep the synth recipes (cheapest, and the zero-budget default) or rebuild with free CC0 foley for realism (a sound pass; about 18-36 days for the built scope).
 
 ## 8. Planned characters (chapters 3-5)
 
@@ -305,7 +326,7 @@ Rough 18-36 days. Keeping the 2D renderer for the map screen and briefing stills
 
 Planned animation additions (about 51): vent enter, crawl, exit; ladder up, down, top exit; photograph (raise, snap); plant a device; phone tap and talk; put on a lanyard; social station "working" idle; escort gestures (follow, wait, hide); Fenn's slow walk, short run, hide; captured cell idle and picking a lock with a nail; guest group idles (talk, drink, laugh, toast, walk in a group); waiter with tray; bodyguard formation walk and check-behind; VIP walk, talk, straighten tie, follow a note; hunter stalk, listen, climb; steam cough; technician fix camera on a ladder; stun use and victim (one tool since round 3); loud gun aim, fire, reload; accident victim (rigging); roll-call attention; hold-out interact loop; tactical run; Day Rate: crew inspects a trace (kneel, note), crew lead talks into a recorder, pull blinds. Cut in round 3: melee strike and victim, the separate taser and dart sets.
 
-Planned props: about 115 new kinds across chapters 1-5 (about 8-10 per mission: vault door, van, vents, cargo lift, print hub, switchboard, carts and track, shutters, valves, lectern, place cards, chandeliers, wine racks, rigging, fence, floodlights, cell doors, transmitter, boat and more; round 3 adds Day Rate's working blinds, audit tape and partitions, the crew's recorder and trace list, a contractor's lanyard, and the other operative's traces: taped chips, a dry-cleaning ticket, a turned chair; and drops the door camera, radio jammer and melee weapon, and merges dart and taser into one stun). Rough 36-113 days.
+Planned props: about 103 new kinds across chapters 2-5 (about 8-10 per mission; c1-l3's 12 kinds are now built: vault door, van and others; still planned: vents, cargo lift, print hub, switchboard, carts and track, shutters, valves, lectern, place cards, chandeliers, wine racks, rigging, fence, floodlights, cell doors, transmitter, boat and more; round 3 adds Day Rate's working blinds, audit tape and partitions, the crew's recorder and trace list, a contractor's lanyard, and the other operative's traces: taped chips, a dry-cleaning ticket, a turned chair; and drops the door camera, radio jammer and melee weapon, and merges dart and taser into one stun). Rough 30-101 days.
 
 Hero scenes (art round 3): one staged key-art scene per chapter (5), each about 1-2 days of staging and lighting in 3D: 5-10 days.
 
@@ -313,16 +334,16 @@ Hero scenes (art round 3): one staged key-art scene per chapter (5), each about 
 
 | Category | Built scope | Written + planned (ch1-5) | All |
 |---|---|---|---|
-| Characters (assets) | 12 (L1, M2, S9) | 60 (L3, M11, S46) | **72** |
-| Unique props (kinds) | about 67 (27 placed + 15 system + 25 dressing) | about 115 | **about 182** |
-| Environment kits | 6 | 16 | **22** |
-| Humanoid animation clips | 79 | about 51 | **about 130** |
-| VFX | about 28 | about 11 | **about 39** |
+| Characters (assets) | 16 (L1, M2, S13) | 56 (L3, M11, S42) | **72** |
+| Unique props (kinds) | about 79 (39 placed + 15 system + 25 dressing) | about 103 | **about 182** |
+| Environment kits | 8 | 14 | **22** |
+| Humanoid animation clips | 83 | about 51 | **about 134** |
+| VFX | about 32 | about 11 | **about 43** |
 | Hero scenes | | 5 | **5** |
-| Rough artist-days | about 200-405 | about 300-630 | **about 500-1035** |
+| Rough artist-days | about 230-460 | about 285-595 | **about 515-1055** |
 
-Built-scope days = characters 18-34, animation 68-132, props 32-67, kits 32-63, VFX 18-39, UI 18-36, audio 16-32. Written + planned days = characters 81-146, animation about 51-102, props 36-113, kits 117-233, VFX 11-28, hero scenes 5-10. Round 3 moved the total up about 35-70 days (was about 465-965): the reflex takedown set, the guard torch, the hidden-guard and HUD effects, photo mode, and Day Rate's crew and daylight kit, partly offset by the cut tools. These ranges are planning assumptions (see "How to read this"), not quotes.
+Built-scope days = characters 20-38, animation 72-140, props 39-81, kits 42-83, VFX 20-47, UI 18-36, audio 18-36. Written + planned days = characters 79-142, animation about 51-102, props 30-101, kits 107-213, VFX 11-28, hero scenes 5-10. The c1-l3 build moved c1-l3's 4 characters, 12 prop kinds and 2 kits from planned into built and added about 15-20 days (4 clips, 4 clock effects, 12 more sounds). Round 3 moved the total up about 35-70 days (was about 465-965): the reflex takedown set, the guard torch, the hidden-guard and HUD effects, photo mode, and Day Rate's crew and daylight kit, partly offset by the cut tools. These ranges are planning assumptions (see "How to read this"), not quotes. With the zero-budget rule they are days of our own work (agent plus the owner); free CC0 packs and libraries cut about 30-50 days of modelling and animation (see 2d-to-3d.md), and about 30-40% of the work still needs a human eye.
 
 **Biggest cost drivers:** paired takedown animations (now 4 modes), the player character (third person), chapter 4 crowds (20+ guests with group behaviour), the 8 large planned kits (vertical annex, control hall, plant, gala venue, ballroom, backstage, outdoor yard, tower), and readable lighting in every level (including Day Rate's daylight pass and a real torch on every guard).
 
-**Cheapest scope cut that keeps the game:** build chapters 1-2 (one office building, about 7 kits, about 27 characters) first; they reuse most props and need no crowds, outdoor weather or towers.
+**Cheapest scope cut that keeps the game:** build chapters 1-2 (one office building plus the basement and dock, about 9 kits, about 27 characters) first; they reuse most props and need no crowds, outdoor weather or towers.

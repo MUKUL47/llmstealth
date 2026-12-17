@@ -243,7 +243,8 @@ export function wireCircuits(
 // NPC is inside the tile rect [x0, y0, x1, y1] (inclusive), then go on. `max` ticks without it fails the run. Used
 // only where the level gives a view of that rect from where the player stands; the route-slack test shifts it by
 // growing the rect one tile (going about 0.5 s early) and by a 10-tick late start.
-export interface WatchStep { until: { npc: string; in: [number, number, number, number] }; max: number; mode?: "walk" | "crouch" | "sneak" | "run" }
+// `face` also waits for the NPC to face that way (Transform.rot, 0 = east), for a guard who sits still and turns.
+export interface WatchStep { until: { npc: string; in: [number, number, number, number]; face?: number }; max: number; mode?: "walk" | "crouch" | "sneak" | "run" }
 export type RouteStep = PlayStep | WatchStep;
 export const isWatch = (s: RouteStep): s is WatchStep => "until" in s;
 
@@ -272,10 +273,10 @@ export function runRoute(
     const from = s.events.length;
     let met = false;
     for (let i = 0; i < st.max && !met; i++) {
-      const t = (s.world as unknown as { get(e: number, t: unknown): { x: number; y: number } }).get(npc, types.Transform);
+      const t = (s.world as unknown as { get(e: number, t: unknown): { x: number; y: number; rot: number } }).get(npc, types.Transform);
       const tx = Math.floor(t.x);
       const ty = Math.floor(t.y);
-      if (tx >= x0 && tx <= x1 && ty >= y0 && ty <= y1) met = true;
+      if (tx >= x0 && tx <= x1 && ty >= y0 && ty <= y1 && (st.until.face === undefined || t.rot === st.until.face)) met = true;
       else {
         s.command("move", { ix: 0, iy: 0, mode: st.mode ?? "crouch" });
         s.sched.step();

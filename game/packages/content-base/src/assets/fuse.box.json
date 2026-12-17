@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "fuse.box",
+  "label": "Breaker",
+  "category": "device",
+  "components": {
+    "interactable": {
+      "range": 320,
+      "actions": [
+        "cut",
+        "restore"
+      ]
+    }
+  },
+  "tags": [
+    "power"
+  ],
+  "editor": {
+    "palette": {
+      "group": "Lights",
+      "order": 30,
+      "icon": "fuse.box"
+    },
+    "footprint": {
+      "w": 1,
+      "h": 1
+    },
+    "rotatable": true,
+    "snap": "tile",
+    "placeable": true
+  }
+}

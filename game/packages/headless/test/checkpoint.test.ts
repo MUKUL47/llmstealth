@@ -38,7 +38,19 @@ describe("checkpoints at safe rooms (engine hook, critic round 3 Q8)", () => {
     expect(t.last).toEqual({ zone: "hall", tick: 400 });
   });
 
-  it("no current level needs one yet", () => {
+  it("a sidecar can force them on; listed clock steps save once, only when the quiet check says so", () => {
+    const step = (id: string, tick: number) => ({ type: "clock_step", tick, payload: { clock: "x", step: id, tick } }) as never;
+    expect(new CheckpointTracker(map(), 130, { enabled: true, steps: ["lock"] }).enabled).toBe(true);
+    expect(new CheckpointTracker(map(), 130, { enabled: false, steps: ["lock"] }).enabled).toBe(false);
+    const t = new CheckpointTracker(map(), null, { enabled: true, steps: ["lock"] });
+    expect(t.observe([step("lock", 4000)], 1)).toBeUndefined();
+    expect(t.observe([step("lock", 4000)], 1, () => false)).toBeUndefined();
+    expect(t.observe([step("shift", 2000)], 1, () => true)).toBeUndefined();
+    expect(t.observe([step("lock", 4000)], 1, () => true)).toEqual({ zone: "lock", tick: 4000 });
+    expect(t.observe([step("lock", 4000)], 1, () => true)).toBeUndefined();
+  });
+
+  it("the older levels have no safe rooms (c1-l3 is the first to use checkpoints)", () => {
     for (const id of ["harbour-4b", "c1-l1", "c1-l2"]) {
       const m = JSON.parse(readFileSync(new URL(`../../../maps/${id}.json`, import.meta.url), "utf8"));
       expect(safeRooms(m).size, id).toBe(0);

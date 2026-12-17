@@ -1,0 +1,99 @@
+{
+ "id": "exit.street",
+ "label": "Street exit",
+ "category": "structure",
+ "tags": [
+  "exit",
+  "interactive"
+ ],
+ "size": [
+  2,
+  3
+ ],
+ "prims": [
+  {
+   "t": "rect",
+   "x": -1,
+   "y": -1.5,
+   "w": 2,
+   "h": 3,
+   "r": 0.04,
+   "fill": "mass",
+   "stroke": "exit",
+   "lw": "normal",
+   "glow": "interactive"
+  },
+  {
+   "t": "rect",
+   "x": -0.92,
+   "y": -1.42,
+   "w": 0.9,
+   "h": 2.84,
+   "fill": "exit.tread",
+   "a": 0.35
+  },
+  {
+   "t": "line",
+   "x1": -0.92,
+   "y1": -0.71,
+   "x2": -0.02,
+   "y2": -0.71,
+   "stroke": "exit.tread",
+   "lw": "hair",
+   "a": 0.6
+  },
+  {
+   "t": "line",
+   "x1": -0.92,
+   "y1": 0.0,
+   "x2": -0.02,
+   "y2": 0.0,
+   "stroke": "exit.tread",
+   "lw": "hair",
+   "a": 0.6
+  },
+  {
+   "t": "line",
+   "x1": -0.92,
+   "y1": 0.71,
+   "x2": -0.02,
+   "y2": 0.71,
+   "stroke": "exit.tread",
+   "lw": "hair",
+   "a": 0.6
+  },
+  {
+   "t": "line",
+   "x1": -0.47,
+   "y1": -1.42,
+   "x2": -0.47,
+   "y2": 1.42,
+   "stroke": "exit.tread",
+   "lw": "hair",
+   "a": 0.6
+  },
+  {
+   "t": "line",
+   "x1": 0.02,
+   "y1": -1.42,
+   "x2": 0.02,
+   "y2": 1.42,
+   "stroke": "exit",
+   "lw": "thick"
+  },
+  {
+   "t": "line",
+   "x1": 0.55,
+   "y1": -1.42,
+   "x2": 0.55,
+   "y2": 1.42,
+   "stroke": "exit.tread",
+   "lw": "thin",
+   "a": 0.55,
+   "dash": [
+    0.22,
+    0.18
+   ]
+  }
+ ]
+}

@@ -1,5 +1,5 @@
 import { DIR_X, DIR_Y, UNITS_PER_TILE, distSq, floorDiv, isqrt, tileToUnits, truncDiv, type EntityId, type World } from "@llmstealth/core";
-import { Interactable, Mover, Solid, Transform } from "@llmstealth/gameplay-base";
+import { Interactable, Lockable, Mover, Solid, Transform } from "@llmstealth/gameplay-base";
 import type { Action } from "./action.js";
 import type { ActionsConfig } from "./config.js";
 import { ActorAction, UseHold } from "./state.js";
@@ -118,6 +118,15 @@ export function findInteractTarget(world: World, actor: EntityId, facingCos: num
   return best;
 }
 
+// Critic round 4 G4-4: a body in your arms leaves no hand free, so only doors work; hiding, pick-ups, devices and exits
+// wait until it is put down or stowed. Combat's component is read by id so actions never imports combat.
+export function carryingBody(world: World, actor: EntityId): boolean {
+  const t = world.componentType("carrying");
+  return t !== undefined && world.has(actor, t);
+}
+
+const isDoorLike = (world: World, e: EntityId) => world.has(e, Solid) && world.has(e, Lockable);
+
 export function interactAction(config: ActionsConfig): Action<InteractArgs> {
   const pick = (world: World, actor: EntityId, args: InteractArgs): InteractPrompt | undefined => {
     if (args.target === undefined) return findInteractTarget(world, actor, config.interact.facingCos, config.interact.wideCos, undefined, config.doorUnderUnits);
@@ -141,6 +150,7 @@ export function interactAction(config: ActionsConfig): Action<InteractArgs> {
     canStart(world, actor, args) {
       const found = pick(world, actor, args);
       if (!found) return { refused: "no_target" };
+      if (carryingBody(world, actor) && !isDoorLike(world, found.target)) return { refused: "carrying" };
       if (args.verb !== undefined && !world.get(found.target, Interactable)!.actions.includes(args.verb)) return { refused: "verb_not_offered" };
       return true;
     },

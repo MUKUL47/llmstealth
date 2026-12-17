@@ -241,7 +241,7 @@ describe("overheard exchanges and the radio", () => {
     const c = storyChatter({ levels: [l3], characters, pools, seed: 3 });
     for (let i = 0; i < 8; i++) expect(c.exchange("c1-l3", "guard-sable", "guard-lowell")?.id ?? "").not.toMatch(/lowell-desk|vault-watch|roll-call/);
     expect(c.cued("c1-l3", "lowell-desk")?.lines[0]?.text).toMatch(/Lowell, desk/);
-    expect(c.cued("c1-l3", "roll-call", "guard-teague")?.lines.some((l) => l.speaker === "Teague")).toBe(true);
+    expect(c.cued("c1-l3", "roll-call-teague")?.lines.some((l) => l.speaker === "Teague")).toBe(true);
     expect(c.cued("c1-l3", "driver-cab", "civ-driver")?.lines[0]?.speaker).toBe("Osgood");
   });
 

@@ -1,6 +1,6 @@
 {
  "id": "ch1-server-vault",
- "description": "Chatter for the server hall, records wing and vault in chapter 1. Exchanges with a cue play only when the host cues them (a clock step's exchange id, or the roll-call answers), never on a chance meeting.",
+ "description": "Chatter for the server hall, records wing and vault in chapter 1. Exchanges with a cue play only when the host cues them (a clock step's exchange id; roll-call-<name> when that guard answers the count, missed-<name> when he does not), never on a chance meeting.",
  "lang": "en",
  "lines": [
   {
@@ -98,7 +98,7 @@
   },
   {
    "id": "calm-08",
-   "text": "{other}, that coffee machine is a crime scene.",
+   "text": "{other}, machine two ate another coin. Sign for it.",
    "when": {
     "state": [
      "calm"
@@ -311,7 +311,7 @@
   },
   {
    "id": "roll-call-lowell",
-   "cue": "roll-call",
+   "cue": "roll-call-lowell",
    "between": [
     "g-sable",
     "g-lowell"
@@ -333,7 +333,7 @@
   },
   {
    "id": "roll-call-teague",
-   "cue": "roll-call",
+   "cue": "roll-call-teague",
    "between": [
     "g-sable",
     "g-teague"
@@ -355,7 +355,7 @@
   },
   {
    "id": "roll-call-sable",
-   "cue": "roll-call",
+   "cue": "roll-call-sable",
    "between": [
     "g-sable",
     "g-lowell"
@@ -367,7 +367,7 @@
     },
     {
      "by": "g-sable",
-     "text": "Sable, here. Count is even. Write it down."
+     "text": "Sable, here. Count is even. Signed."
     },
     {
      "by": "g-lowell",
@@ -459,7 +459,7 @@
     },
     {
      "by": "g-sable",
-     "text": "Look at your watch instead. Four. Write it down."
+     "text": "Look at your watch instead. Four. I sign."
     }
    ]
   },
@@ -473,11 +473,11 @@
    "lines": [
     {
      "by": "g-sable",
-     "text": "Lowell, desk. I sign for this alone."
+     "text": "Lowell, desk. Sign here first. Then go."
     },
     {
      "by": "g-lowell",
-     "text": "The desk has a lamp. Going."
+     "text": "Signed. The desk has a lamp. Going."
     },
     {
      "by": "g-sable",

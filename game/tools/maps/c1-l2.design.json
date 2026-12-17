@@ -791,10 +791,10 @@
       "id": "route-loud",
       "kind": "loud",
       "to": "objective",
-      "entry": "door-server-e",
+      "entry": "door-tape-e",
       "needs": [],
       "lures": [],
-      "about": "round the ring to the shut east door, opened under Marrow's east pause; the shortest line, so the bots' sprint, and the one he catches",
+      "about": "round the ring to the tape library's east door (door-server-e is night-locked), through the library and up its door into the hall's bottom row under Marrow's east pause; the shortest line, so the bots' sprint, and the one he catches",
       "waypoints": [
         {
           "x": 3,
@@ -809,16 +809,24 @@
           "y": 16
         },
         {
-          "x": 25,
-          "y": 8
-        },
-        {
           "x": 24,
-          "y": 8
+          "y": 13
         },
         {
           "x": 23,
-          "y": 8
+          "y": 13
+        },
+        {
+          "x": 19,
+          "y": 12
+        },
+        {
+          "x": 19,
+          "y": 11
+        },
+        {
+          "x": 19,
+          "y": 10
         },
         {
           "x": 17,

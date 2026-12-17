@@ -1,0 +1,165 @@
+{
+ "id": "canopy.dock",
+ "label": "Dock canopy",
+ "category": "prop",
+ "tags": [
+  "dock",
+  "flat"
+ ],
+ "size": [
+  6,
+  2
+ ],
+ "body": {
+  "solid": false,
+  "blocksSight": false
+ },
+ "prims": [
+  {
+   "t": "rect",
+   "x": -3,
+   "y": -1,
+   "w": 6,
+   "h": 1.75,
+   "fill": "mat.metal.dark",
+   "a": 0.45
+  },
+  {
+   "t": "rect",
+   "x": -3,
+   "y": 0.75,
+   "w": 6,
+   "h": 0.06,
+   "fill": "mat.metal.dark",
+   "a": 0.3
+  },
+  {
+   "t": "rect",
+   "x": -3,
+   "y": 0.81,
+   "w": 6,
+   "h": 0.06,
+   "fill": "mat.metal.dark",
+   "a": 0.2
+  },
+  {
+   "t": "rect",
+   "x": -3,
+   "y": 0.87,
+   "w": 6,
+   "h": 0.06,
+   "fill": "mat.metal.dark",
+   "a": 0.12
+  },
+  {
+   "t": "rect",
+   "x": -3,
+   "y": 0.93,
+   "w": 6,
+   "h": 0.06,
+   "fill": "mat.metal.dark",
+   "a": 0.06
+  },
+  {
+   "t": "line",
+   "x1": -3,
+   "y1": 0.75,
+   "x2": 3,
+   "y2": 0.75,
+   "stroke": "mat.metal.graphite.edge",
+   "lw": "thin",
+   "a": 0.7
+  },
+  {
+   "t": "line",
+   "x1": -2.5,
+   "y1": -0.95,
+   "x2": -2.5,
+   "y2": 0.7,
+   "stroke": "mat.metal.graphite.edge",
+   "lw": "hair",
+   "a": 0.25
+  },
+  {
+   "t": "line",
+   "x1": -1.5,
+   "y1": -0.95,
+   "x2": -1.5,
+   "y2": 0.7,
+   "stroke": "mat.metal.graphite.edge",
+   "lw": "hair",
+   "a": 0.25
+  },
+  {
+   "t": "line",
+   "x1": -0.5,
+   "y1": -0.95,
+   "x2": -0.5,
+   "y2": 0.7,
+   "stroke": "mat.metal.graphite.edge",
+   "lw": "hair",
+   "a": 0.25
+  },
+  {
+   "t": "line",
+   "x1": 0.5,
+   "y1": -0.95,
+   "x2": 0.5,
+   "y2": 0.7,
+   "stroke": "mat.metal.graphite.edge",
+   "lw": "hair",
+   "a": 0.25
+  },
+  {
+   "t": "line",
+   "x1": 1.5,
+   "y1": -0.95,
+   "x2": 1.5,
+   "y2": 0.7,
+   "stroke": "mat.metal.graphite.edge",
+   "lw": "hair",
+   "a": 0.25
+  },
+  {
+   "t": "line",
+   "x1": 2.5,
+   "y1": -0.95,
+   "x2": 2.5,
+   "y2": 0.7,
+   "stroke": "mat.metal.graphite.edge",
+   "lw": "hair",
+   "a": 0.25
+  },
+  {
+   "t": "rect",
+   "x": -2.85,
+   "y": 0.62,
+   "w": 0.15,
+   "h": 0.15,
+   "fill": "mat.metal.graphite",
+   "stroke": "mat.metal.graphite.edge",
+   "lw": "hair"
+  },
+  {
+   "t": "rect",
+   "x": -0.05,
+   "y": 0.62,
+   "w": 0.15,
+   "h": 0.15,
+   "fill": "mat.metal.graphite",
+   "stroke": "mat.metal.graphite.edge",
+   "lw": "hair"
+  },
+  {
+   "t": "rect",
+   "x": 2.7,
+   "y": 0.62,
+   "w": 0.15,
+   "h": 0.15,
+   "fill": "mat.metal.graphite",
+   "stroke": "mat.metal.graphite.edge",
+   "lw": "hair"
+  }
+ ],
+ "material": "metal"
+}

@@ -115,6 +115,13 @@ export class RunRewind<T extends Rewindable> {
 
   // State at tick T is the state before step T ran, so commands stamped T and later belong to the discarded future.
   rewindTo(tick: number): T {
+    const run = this.restartAt(tick);
+    this.rewinds++;
+    return run;
+  }
+
+  // The same replay without spending a charge: a checkpoint restart, which works with charges 0 (Hard) too.
+  restartAt(tick: number): T {
     const to = Math.max(0, Math.min(tick, this.live.session.world.tick));
     let keep = this.log.length;
     while (keep > 0 && this.log[keep - 1]!.tick >= to) keep--;
@@ -132,7 +139,6 @@ export class RunRewind<T extends Rewindable> {
     this.live = this.track(base);
     this.trail = this.start();
     this.trailIdx = 0;
-    this.rewinds++;
     return this.live;
   }
 

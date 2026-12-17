@@ -7,7 +7,7 @@ import { A, buildMap, wp } from "./lib/build-map.mjs";
 // c1-l3.design.json beside this file.
 //
 // Edge assets wider than one unit (vault door, shutter, gate, cage mesh) list their units in `open`: build-map only
-// cuts walls for door.basic. The breaker is still a readable stand-in.
+// cuts walls for door.basic.
 
 // One string per row; each band is [zone char, from x, to x] and the rest of the row is solid.
 const BANDS = {
@@ -37,10 +37,11 @@ for (let y = 0; y < H; y++) {
 const legend = { S: "stacks", L: "lockers", M: "mouth", P: "passage", D: "desk", C: "cage", K: "corridor", A: "anteroom", V: "vault", R: "ramp", T: "staff-stair", Y: "yard", G: "gate" };
 // Zone kinds for audio room tone (inbox: stacks, vault, yard).
 const zones = {
-  "stacks": { name: "Record stacks", kind: "stacks", access: "restricted", light: 0.12, roles: ["guard"], safeRoom: true, lit: false },
+  "stacks": { name: "Record stacks", kind: "stacks", access: "restricted", light: 0.12, roles: ["guard"], lit: false },
   "lockers": { name: "Locker room", kind: "lounge", access: "restricted", light: 0.12, roles: ["guard"], lit: false },
   "mouth": { name: "Vending corner", kind: "corridor", access: "restricted", light: 0.3, roles: ["guard"] },
-  "passage": { name: "North service passage", kind: "corridor", access: "restricted", light: 0.05, roles: ["guard"], lit: false },
+  // The checkpoint room (critic round 4 L4-I5): entered only from 03:55, the quiet room before the vault.
+  "passage": { name: "North service passage", kind: "corridor", access: "restricted", light: 0.05, roles: ["guard"], safeRoom: true, lit: false },
   "desk": { name: "Security desk", kind: "office", access: "restricted", light: 0.6, roles: ["guard"], lit: true },
   "cage": { name: "Supervisor's cage", kind: "office", access: "restricted", light: 0.55, roles: ["guard"], lit: true },
   "corridor": { name: "Vault corridor", kind: "corridor", access: "restricted", light: 0.2, roles: ["guard"], lit: true },
@@ -65,31 +66,36 @@ const entities = [
   // Faces the gate: it drives off along its facing when the clock removes it.
   A("vehicle.van", 8, 18, 0, "van"),
   // Beyond the chained gate; the clock step `van` opens the chain and enables it.
-  A("stairs.basic", 25, 20, 0, "exit-gate", { "interactable.enabled": false }),
+  A("exit.street", 25, 20, 0, "exit-gate", { "interactable.enabled": false }),
   A("gate.chain", 24, 19, 90, "gate-yard", { "lockable.locked": true }),
   // guards and the driver
   A("guard.basic", 21, 10, 90, "guard-sable", { "routine.route": "r-sable", "traits.vigilance": 75, "traits.discipline": 90 }),
   A("guard.basic", 12, 11, 90, "guard-teague", { "routine.route": "r-teague-early", "traits.vigilance": 50, "traits.discipline": 30 }),
   A("guard.basic", 16, 10, 90, "guard-lowell", { "routine.route": "r-lowell-desk", "traits.vigilance": 70, "traits.discipline": 55, "traits.courage": 25 }),
-  A("civilian.basic", 7, 23, 270, "civ-driver", { "routine.route": "r-driver", "traits.curiosity": 40 }),
+  A("civilian.basic", 7, 23, 0, "civ-driver", { "routine.route": "r-driver", "traits.curiosity": 40 }),
   // doors
-  A("door.basic", 26, 4, 90, "door-ante-w"),
+  // Teague's night passage: locked until he takes the late rounds (clock step shift), so the early wait is in the stacks.
+  A("door.basic", 14, 0, 90, "door-passage", { "lockable.locked": true, "lockable.hint": "Locked until the shift change" }),
+  // Open until a missed roll call or a found body locks it (clock steps stair, stair-body): the quiet way out closes.
+  A("door.basic", 5, 13, 0, "door-stair", { "solid.active": false }),
+  // Left open: a door the player opens reads as tampering to Lowell in his chair two tiles off.
+  A("door.basic", 26, 4, 90, "door-ante-w", { "solid.active": false }),
   // The time lock: no key opens it; the clock (04:00) or the desk console does.
-  A("door.vault", 30, 5, 90, "door-vault", { "lockable.hint": "Time lock: opens 04:00" }),
+  A("door.vault", 30, 4, 90, "door-vault", { "lockable.hint": "Time lock: opens 04:00" }),
   // Open: guards never route through a shut door.
   A("door.basic", 22, 9, 0, "door-cage", { "solid.active": false }),
   // Up until the clock drops it (a missed roll call).
   A("shutter.roll", 16, 13, 0, "door-ramp-shutter", { "solid.w": 2, "solid.active": false }),
   A("dock.plate", 16, 15, 0),
-  // stacks: two shelf columns make three north-south aisles; row 4 is the lit cross-aisle, row 8 the dark south walk
+  // stacks: two shelf columns make three north-south aisles; row 4 is the lit cross-aisle, row 8 the dark south walk.
   // Each column is two shelf.tall side by side, rows 1-3 and 5-7; row 0 along the north wall stays a walk.
   ...[1, 5].flatMap((y) => [shelf(3, y), shelf(4, y), shelf(8, y), shelf(9, y)]),
   A("cabinet.hide", 6, 0, 0, "cabinet-nook"),
-  A("note.readable", 12, 0, 0, "breaker-stacks"),
+  A("fuse.box", 12, 0, 0, "breaker-stacks"),
   A("note.readable", 11, 0, 0, "note-breaker"),
   // vending corner, the stacks' south-east mouth
-  A("cooler.water", 11, 12, 0, "vending-1"),
-  A("cooler.water", 12, 12, 0, "vending-2"),
+  A("vending.machine", 11, 12, 0, "vending-1"),
+  A("vending.machine", 12, 12, 0, "vending-2"),
   A("note.readable", 13, 12, 0, "note-vending"),
   // locker room: two lockers take a person or a body; Haskett's (14) is taped shut
   A("locker.row", 0, 9, 0),
@@ -100,6 +106,8 @@ const entities = [
   A("crate.small", 7, 12, 0),
   // north service passage: the cabinet two tiles before the anteroom door, for waiting out four o'clock
   A("cabinet.hide", 24, 3, 0, "cabinet-passage"),
+  // The anteroom crawl space beside the vault door: the hiding place for the minute round four o'clock.
+  A("cabinet.hide", 29, 3, 0, "cabinet-ante"),
   // security desk: Lowell's post, the override console, the blocked service lift
   A("desk.security", 14, 9, 0),
   chair(16, 10, 90),
@@ -112,15 +120,19 @@ const entities = [
   // anteroom and vault
   chair(28, 7, 180),
   A("note.readable", 29, 6, 0, "time-lock"),
-  A("shelf.basic", 31, 1, 0), A("shelf.basic", 33, 1, 0), A("shelf.basic", 31, 8, 0), A("shelf.basic", 33, 8, 0),
+  // Tall records stacks in the vault (art A4-17), inside the old low shelves' footprint so no walk changes.
+  A("shelf.tall", 31, 1, 0), A("shelf.tall", 31, 8, 0),
   A("document.basic", 34, 2, 0, "ledger", { "pickup.item": "ledger" }),
-  // yard: crates screen the stair-to-van walk; a can on them, a coin in the van
+  // yard: crates screen the stair-to-van walk; a can on them, a coin by the van
   A("pickup.coin", 9, 21, 0, "coin-van"),
   // Sable's cage: mesh partitions (block movement, not sight)
   A("partition.mesh", 20, 9, 90), A("partition.mesh", 20, 11, 90), A("partition.mesh", 20, 9, 0), A("partition.mesh", 23, 9, 0),
   A("crate.small", 10, 16, 0), A("crate.small", 10, 17, 0), A("crate.small", 11, 17, 0),
   A("pickup.can", 11, 16, 0, "can-crates"),
   A("crate.small", 20, 24, 0), A("crate.small", 21, 24, 0),
+  // Yard dressing, mood only (no collision): the canopy along the dock wall and painted bays (art A4-11).
+  A("canopy.dock", 12, 16, 0), A("canopy.dock", 18, 16, 0),
+  A("marking.bays", 13, 20, 0),
   // lights. The cross-aisle, corridor and anteroom lamps are circuit-stacks (the breaker); the vault lamps are
   // circuit-vault, off until the lock opens.
   lamp("lamp-cross-w", 1, 4, 300, "light.storage", 75, { "light.group": "stacks" }),
@@ -135,6 +147,8 @@ const entities = [
   lamp("lamp-vault-2", 32, 6, 820, "light.vault", 80, { "light.on": false }),
   lamp("lamp-ramp", 16, 14, 640, "light.stairwell", 80),
   lamp("lamp-canopy", 14, 17, 880, "light.stairwell", 75),
+  // Over the van's rear doors: the driver's smoke spot is lit, so his look decides the van walk.
+  lamp("lamp-van", 6, 21, 768, "light.stairwell", 75),
   lamp("lamp-gate", 22, 22, 960, "exit", 85),
 ];
 
@@ -144,13 +158,23 @@ const routes = [
   // Early: a slow stacks loop and a full facility minute (400 ticks) at vending machine 2, the note's window.
   { id: "r-teague-early", mode: "loop", waypoints: [wp(12, 11, 400, 90), wp(12, 8), wp(12, 4), wp(1, 4), wp(1, 8), wp(7, 8)] },
   // Late: he sweeps the aisles with no machine stop, and looks down the dark passage from its archway.
-  { id: "r-teague-late", mode: "loop", waypoints: [wp(12, 8), wp(13, 0, 40, 0), wp(12, 4), wp(6, 4), wp(6, 1, 30, 270), wp(6, 4), wp(1, 4), wp(1, 1, 30, 270), wp(1, 8)] },
-  { id: "r-lowell-desk", mode: "loop", waypoints: [wp(16, 10, 300, 90), wp(16, 10, 160, 180)], leash: 3 },
-  // His chair by the vault faces the corridor.
-  { id: "r-lowell-ante", mode: "loop", waypoints: [wp(28, 7, 600, 180), wp(28, 7, 200, 270)], leash: 3 },
+  { id: "r-teague-late", mode: "loop", waypoints: [wp(12, 8), wp(13, 0, 40, 0), wp(12, 4), wp(6, 4), wp(6, 1, 60, 270), wp(6, 4), wp(1, 4), wp(1, 1, 30, 270), wp(1, 8)] },
+  // At the ramp end of the desk: a runner for the dock passes within a tile of him (soak: reckless 17.5% -> 10%).
+  // His chair: 12 s down the lit ramp, 8 s toward the vending corner. The ramp top is 3 tiles off, so the ramp is a
+  // timed dash on his turn, not a one-tile catch (critic round 4 L4-5).
+  { id: "r-lowell-desk", mode: "loop", waypoints: [wp(16, 10, 240, 90), wp(16, 10, 160, 180)], leash: 3 },
+  // The alert post (an early-opened vault found at roll call, or a missed roll call): the anteroom, door and vault.
+  { id: "r-lowell-alert", mode: "loop", waypoints: [wp(28, 6, 500, 180), wp(28, 6, 300, 0)], leash: 3 },
+  // Alert: Teague keeps the stacks breaker, at the passage door.
+  { id: "r-teague-breaker", mode: "loop", waypoints: [wp(12, 1, 400, 180), wp(12, 1, 300, 90)], leash: 3 },
+  // His chair by the vault faces the corridor, then the vault door; never the passage door's corner, so the crawl
+  // space by the vault is reachable from the passage while he sits.
+  { id: "r-lowell-ante", mode: "loop", waypoints: [wp(28, 7, 600, 180), wp(28, 7, 200, 0)], leash: 3 },
   // One cigarette at the back of his van: he watches the rear doors and the stair mouth, then turns to the gate. Until
   // he is in the cab (04:05) the walk from the stair to the van is timed on him.
-  { id: "r-driver", mode: "loop", waypoints: [wp(7, 23, 500, 270), wp(7, 23, 300, 0)] },
+  { id: "r-driver", mode: "loop", waypoints: [wp(7, 23, 300, 0), wp(7, 23, 500, 270)] },
+  // Alert: he watches the doors until the cab.
+  { id: "r-driver-alert", mode: "loop", waypoints: [wp(7, 23, 2000, 270), wp(7, 23, 200, 0)] },
   { id: "r-driver-cab", mode: "loop", waypoints: [wp(12, 19, 2000, 180), wp(12, 19, 2000, 90)] },
 ];
 
@@ -163,22 +187,20 @@ const r = buildMap({
   zones,
   open: [
     "h8,9", "h9,9", "h10,9", "h11,9", "h12,9", "h13,9", // stacks -> vending corner
-    "h1,9", "h6,9", // stacks -> lockers, at the west aisle and the middle one
+    "h1,9", // stacks -> lockers, at the west aisle
     "v14,10", "v14,11", // vending corner -> desk
     "v20,8", // desk -> vault corridor
-    // An archway, not a door: a door here left open would pull Teague's sweep into the passage every time.
-    "v14,0", // stacks -> north passage
     "v26,7", "v26,8", // vault corridor -> anteroom
-    "h4,13", "h5,13", // lockers -> staff stair
     "v6,16", "v6,17", // staff stair -> yard
     "h16,16", "h17,16", // ramp -> yard
     "v24,19", "v24,20", "v24,21", // the chained gate
-    "v30,5", "v30,6", // the vault door
+    "v30,4", "v30,5", // the vault door
     "h16,13", "h17,13", // the ramp shutter
     "v20,9", "v20,10", "v20,11", "v20,12", "h20,9", "h21,9", "h23,9", "h24,9", // the cage mesh
   ],
   // The keyhole from the stacks onto the desk.
-  glass: ["v14,8"],
+  // The wire-glass grille from the passage onto the anteroom: the dial and Lowell's chair seen from cover.
+  glass: ["v14,8", "v26,3"],
   entities,
   routes,
 });

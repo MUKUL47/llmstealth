@@ -113,6 +113,9 @@ export const CSS = `
 .gl-shell .goals li.on .icon { color: var(--c-star); fill: var(--c-star); }
 .gl-shell .goals.badges { margin-top: var(--sp-1); }
 .gl-shell .goals.badges li.on .icon { color: var(--c-ok); fill: none; }
+.gl-shell .goals.badges li { align-items: flex-start; }
+.gl-shell .goals.badges .badge-name { display: grid; }
+.gl-shell .goals.badges .badge-cond { font-size: var(--fs-xs, .8em); color: var(--c-text-dim); font-weight: normal; }
 .gl-shell .card-foot { display: flex; justify-content: space-between; align-items: center; margin-top: auto; font: var(--fw-bold) var(--fs-sm) var(--font-mono); color: var(--c-text-dim); }
 .gl-shell .card-foot span { display: inline-flex; gap: var(--sp-1); align-items: center; }
 .gl-shell .card[data-lock="locked"], .gl-shell .card[data-lock="unavailable"] { border-style: dashed; background: transparent; cursor: not-allowed; }
@@ -395,6 +398,19 @@ export const CSS = `
 .gl-shell .dossier .clause { margin-top: var(--sp-2); font-size: calc(11px * var(--txt)); }
 .gl-shell .dossier .card-pencil { margin: var(--sp-2) 0 0 var(--sp-3); }
 .gl-shell .carbon .tally.column { float: right; margin: 0 0 0 var(--sp-3); text-decoration: none; transform: rotate(1deg); text-align: right; }
+/* Story round 4: the column grows the carbon instead of running off it (S4-14); an unplayed contract is a blank line. */
+.gl-shell .carbon-back::after { content: ""; display: block; clear: both; }
+.gl-shell .carbon .tally.column .blank { min-width: 4ch; border-bottom: 1.5px solid rgba(85,85,90,.45); height: 1.1em; }
+.gl-shell .chapter-close { display: grid; justify-items: center; gap: var(--sp-4); width: min(760px, 100%); margin: 0 auto; padding: var(--sp-5) var(--sp-6); text-align: center; background: rgba(12, 14, 20, .94); border-radius: 6px; box-shadow: 0 8px 32px rgba(0,0,0,.5); }
+.gl-shell .chapter-close .fan { position: relative; display: flex; justify-content: center; gap: 0; padding: var(--sp-4) 0; }
+.gl-shell .chapter-close .fan-carbon { position: relative; width: 132px; margin: 0 -14px; padding: 14px 10px 18px; background: #d9deea; color: var(--carbon); font-family: var(--font-mono); rotate: var(--r); box-shadow: 0 2px 6px rgba(0,0,0,.35); animation: gl-fadeup .45s both; animation-delay: calc(var(--i) * .18s); }
+.gl-shell .chapter-close .fan-carbon.blank { opacity: .55; }
+.gl-shell .chapter-close .fan-carbon.blank .amt { font-size: calc(13px * var(--txt)); font-weight: 400; font-style: italic; }
+.gl-shell .chapter-close .fan-carbon .amt { font-size: calc(18px * var(--txt)); font-weight: 700; margin-top: var(--sp-2); }
+.gl-shell .chapter-close .fan-carbon .tick { position: absolute; top: 4px; right: 8px; font-size: calc(22px * var(--txt)); color: #55555a; }
+.gl-shell .chapter-close .next-card { position: relative; display: grid; gap: 2px; padding: var(--sp-3) var(--sp-5) 46px; background: var(--paper, #efe8d8); color: #1f1d1a; min-width: 320px; animation: gl-fadeup .5s both .7s; }
+.gl-shell .chapter-close .next-card .stamp { right: 10px; bottom: 6px; font-size: calc(12px * var(--txt)); }
+.gl-shell .chapter-close .close-line { margin: 0; }
 .gl-shell .carbon .tally.column::before { content: none; }
 .gl-shell .rcpt .uncounted { margin: 2px 0 6px; font-size: calc(13px * var(--txt)); }
 .gl-shell .caught-margin { margin: var(--sp-2) 0 0 auto; width: max-content; transform: rotate(-2deg); display: flex; gap: var(--sp-2); align-items: center; color: var(--lantern); }
@@ -415,6 +431,22 @@ export const CSS = `
 /* floating toasts (intel added) */
 .gl-shell.gl-float { pointer-events: none; z-index: 1001; background: none; }
 .gl-shell.gl-float .toast { pointer-events: auto; animation: gl-fadeup .35s both; }
+/* Run cards (host toasts, Lantern's radio, side cards) never draw over pause, documents, caught or the debrief (U3-3). */
+html[data-shell-open="true"] .gl-shell.gl-float .toast.run, html[data-shell-open="true"] .gl-shell.gl-float .toast.radio, html[data-shell-open="true"] .gl-shell.gl-float .side-card { visibility: hidden; }
+.gl-shell .intel-rows { border-collapse: collapse; font: var(--fs-sm) var(--font-mono); margin: var(--sp-1) 0; }
+.gl-shell .intel-rows td { padding: 1px var(--sp-2) 1px 0; }
+.gl-shell .schedule { margin-bottom: var(--sp-3); font-size: var(--fs-sm); }
+.gl-shell .schedule .rail { display: flex; align-items: center; gap: var(--sp-2); font: var(--fw-bold) var(--fs-sm) var(--font-mono); }
+.gl-shell .schedule .bar { position: relative; flex: 1; height: 4px; margin: 1.4em 0 .4em; background: var(--c-line, #3a4352); border-radius: 2px; }
+.gl-shell .schedule .tick { position: absolute; top: -5px; width: 2px; height: 14px; margin-left: -1px; background: var(--c-text-dim); }
+.gl-shell .schedule .tick.done, .gl-shell .schedule .tick.early { opacity: .45; }
+.gl-shell .schedule .tick.next { background: var(--c-warn); }
+.gl-shell .schedule .needle { position: absolute; top: -8px; width: 3px; height: 20px; margin-left: -1px; background: var(--c-warn); }
+.gl-shell .schedule .needle span { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); white-space: nowrap; color: var(--c-warn); }
+.gl-shell .schedule .rows { list-style: none; margin: var(--sp-1) 0 0; padding: 0; display: grid; gap: 2px; }
+.gl-shell .schedule .rows b { font-family: var(--font-mono); margin-right: var(--sp-2); }
+.gl-shell .schedule .rows li.done, .gl-shell .schedule .rows li.early { color: var(--c-text-dim); text-decoration: line-through; }
+.gl-shell .schedule .rows li.next { color: var(--c-warn); }
 .gl-shell .toast-body { display: grid; }
 .gl-shell .toast-body small { color: var(--c-accent); font-weight: var(--fw-bold); letter-spacing: var(--ls-caps); text-transform: uppercase; font-size: var(--fs-sm); }
 .gl-shell .toast .icon { color: var(--c-accent); }

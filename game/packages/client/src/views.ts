@@ -50,7 +50,7 @@ export function entityView(world: World, id: EntityId, info: ViewInfo = {}): Ent
   const it = typeOf<Interactable>(world, "interactable");
   if (it && world.get(id, it)?.enabled === false) view.disabled = true;
   // Centred on the drawn position below, so a lamp sits at its tile centre and a screen on its desk's footprint.
-  if (light) view.light = { radius: unitsToTile(light.radius), color: light.color, intensity: light.intensity / 100, flicker: light.flicker, on: light.on };
+  if (light) view.light = { radius: unitsToTile(light.radius), color: light.color, intensity: light.intensity / 100, flicker: light.flicker, on: light.on, ...(light.group ? { group: light.group } : {}) };
 
   const edges = s ? solidEdges(t, s) : [];
   if (edges.length > 0) {

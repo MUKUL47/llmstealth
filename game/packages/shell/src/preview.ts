@@ -10,7 +10,7 @@ const STORY = "../../../content/story/";
 const MAPS = "../../maps/";
 const q = new URLSearchParams(location.search);
 // Levels the game has maps for (apps/web LEVEL_SOURCES); the rest show as not built.
-const BUILT = new Set(["harbour-4", "c1-l1", "c1-l2"]);
+const BUILT = new Set(["harbour-4", "c1-l1", "c1-l2", "c1-l3"]);
 
 async function json(path: string): Promise<unknown> {
   const r = await fetch(path);

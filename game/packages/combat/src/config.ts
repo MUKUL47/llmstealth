@@ -62,8 +62,10 @@ export interface CombatConfig {
     hideTicks: number;
     // Speed cap of a carrier in units per tick, whatever its gait (walk is 36, crouch 10).
     speed: number;
-    // A body dropped on the floor; stowing in a container is silent.
+    // A body dropped on the floor.
     dropNoise: NoiseSpec;
+    // A body pushed into a locker or cabinet: metal, quieter than a drop but not silent (critic round 4 G4I-6).
+    stowNoise: NoiseSpec;
   };
   // Used when a character has neither a mover nor a circle solid.
   characterRadius: number;
@@ -85,7 +87,7 @@ export const DEFAULT_COMBAT_CONFIG: CombatConfig = {
     pistol: { lethal: true, ammoItem: "ammo.pistol", range: 3072, aimTicks: 1, koTicks: 0, noise: { level: 100, radius: 3072 } },
     dart_gun: { lethal: false, ammoItem: "ammo.dart", range: 2048, aimTicks: 1, koTicks: 3600, noise: { level: 15, radius: 384 } },
   },
-  drag: { reach: 320, facingCos: 500, pickupTicks: 10, dropTicks: 6, hideTicks: 20, speed: 12, dropNoise: { level: 25, radius: 512 } },
+  drag: { reach: 320, facingCos: 500, pickupTicks: 10, dropTicks: 6, hideTicks: 30, speed: 12, dropNoise: { level: 25, radius: 512 }, stowNoise: { level: 20, radius: 384 } },
   characterRadius: 90,
 };
 
@@ -105,7 +107,7 @@ export function mergeCombatConfig(over: CombatOverride = {}): CombatConfig {
     },
     // A weapons override replaces the whole table, so a level can take the loud gun away.
     weapons: over.weapons ?? d.weapons,
-    drag: { ...d.drag, ...over.drag, dropNoise: { ...d.drag.dropNoise, ...over.drag?.dropNoise } },
+    drag: { ...d.drag, ...over.drag, dropNoise: { ...d.drag.dropNoise, ...over.drag?.dropNoise }, stowNoise: { ...d.drag.stowNoise, ...over.drag?.stowNoise } },
     characterRadius: over.characterRadius ?? d.characterRadius,
   };
 }
@@ -148,6 +150,7 @@ export function checkCombatConfig(c: CombatConfig): string[] {
   need("drag.hideTicks", c.drag.hideTicks, 1);
   need("drag.speed", c.drag.speed, 0, 4096);
   noise("drag.dropNoise", c.drag.dropNoise);
+  noise("drag.stowNoise", c.drag.stowNoise);
   need("characterRadius", c.characterRadius, 1, 4096);
   return errors;
 }

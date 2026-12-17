@@ -9,13 +9,13 @@ Source: `packs/ui/UI.md`, `packs/ui/PROMPTS.md`, `packs/ui/data/` (verbs.json, h
 | Cold open (round 3) | The first launch skips the menu and goes straight into the prologue dossier; the title menu appears after the prologue (save field introSeen) |
 | Title | Continue, New contract, Levels, Settings, Credits; map backdrop |
 | Setup (one time) | On the first New contract: pick difficulty and Show all guards |
-| Levels | Chapters with 3 levels each, stars, lock state; prologue first |
+| Levels | Chapters with 3 levels each, stars, badges earned, lock state; prologue first |
 | Briefing | Paused pre-mission screen over the dimmed map: dossier card (ref, client, summary, dossier lines, fee and bonuses), Lantern's lines, objectives, a map still with the exits counted on "Count the exits". Space begins. |
 | HUD | In play (below) |
 | Pause | Tabs: Map (briefing map with a you-are-here heading arrow, pins, exits; the only map panel since round 3), Briefing, Controls (the full keys list), Tips, Intel; resume, restart, settings, quit. Muffles the mix. |
 | Document | Reader for story documents (paper style, clue row marked, Tally's aside); pauses. Minor pickups show a self-closing side card instead. |
 | Caught | First replays the catch (frames recorded as drawn, round 3), then who caught you and how ("Kestle saw you in the lit open plan (0.9 s)"; after a chase over 2 s: "He never lost sight of you."), one tip; Rewind "Back to the last quiet moment (N s ago, M left)" (Backspace) or Restart (Enter) |
-| Debrief | Lantern's debrief lines, the receipt with the carbon the player turns over (pencil column of earlier amounts, the uncounted line, an "assisted" stamp if any assist was on), the play-style line, stars as yes/no rows, "Noticed N" and a "Never noticed" chip, score rows, time vs par (par shown only once the level was cleared before), next contract |
+| Debrief | Lantern's debrief lines, the receipt with the carbon the player turns over (pencil column of earlier amounts, the uncounted line, an "assisted" stamp if any assist was on), the play-style line, stars as yes/no rows, "Noticed N", the per-level badges earned ("Never noticed", "On the count", "Before four" and others; also shown on the level select), score rows, time vs par (par shown only once the level was cleared before), next contract |
 | Settings | Game, Audio, Controls, Accessibility, Display, Save data |
 | Credits | Static |
 | Planned | Loadout (gadget slots), map editor (parked) |
@@ -42,10 +42,12 @@ Flow: Title, Setup (first time), Briefing, play, then Caught (rewind or restart)
 | Lantern strip | own strip | prologue radio cards (tips as story) |
 | Toast "Not yet: <objective>" | top right | an exit used too early (`objective_blocked`) |
 | Room chip | | 1.5 s on entering a room, queued under a shown caption |
+| Clock time card (c1-l3, only in levels with a clock) | top centre | the facility time, then the next labelled steps with times ("Roll call 03:51:30 · Shift change 03:55"); a step inside its warning gets an accent underline and a pulsing time; at most the time plus 3 steps; one of the 4 text groups, ranked after the alarm strip and before captions; hidden during the catch replay |
+| Map pins from leads | in world and on the Tab view | reading an opportunity note pins its device with a label (e.g. "Machine 2", "Stacks breaker") |
 
 Style: paper-and-ink panels (the briefing's dossier look); high contrast mode uses solid black panels. HUD safe area: the camera can pull map edges past HUD bands. At most 4 text items on screen at once, in priority order (round 3). The prompt card sits on the far side of the target from the player; identical bubbles within 1 m merge.
 
-Tab (round 3): a full-screen zoomed-out level with in-world labels and pins and nothing over it; every DOM panel and the canvas cards hide. Photo mode (F2): freezes the run, hides HUD and arcs, WASD pans, the wheel zooms.
+Tab (round 3): a full-screen zoomed-out level with in-world labels and pins and nothing over it; every DOM panel and the canvas cards hide. Since the cleanup round it also lists the leads read so far (one line per opportunity note), drawn in the world with a screen clamp. Photo mode (F2): freezes the run, hides HUD and arcs, WASD pans, the wheel zooms.
 
 ## Prompts and verbs
 
@@ -99,6 +101,8 @@ Text at least 14 px; HUD text contrast at least 4.5:1; state never by colour alo
 | Corner brackets on the target | Outline highlight on the faced object. |
 | Briefing map still with counted exits | Same 2D map still (keep), or a 3D flyover of the building with exits marked. |
 | Alarm strip with countdown and next action | Same HUD element in either view. |
+| Clock time card | Same HUD card; add in-world tells (a watch glance, wall clocks, PA, the dial). |
+| Leads list and pins | Map-screen pins and a leads list; optional world-space pins. |
 | Caught replay of drawn frames | A short replay camera of the last seconds (record transforms). |
 | Tab as a full-screen zoomed-out level | Map screen; the in-world labels become map labels. |
 | Photo mode | Free camera with HUD hidden; standard in 3D games. |

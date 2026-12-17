@@ -10,9 +10,10 @@ const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 
 export type StyleVariant = "ghost" | "nonLethal" | "lethal";
 
-export type DebriefFact = "lethal" | "witness" | "spotted" | "rewound";
-// Worst first: a kill outranks a witness, which outranks being seen.
-export const DEBRIEF_ORDER: readonly DebriefFact[] = ["lethal", "witness", "spotted", "rewound"];
+export type DebriefFact = "lethal" | "missedCall" | "gate" | "early" | "witness" | "spotted" | "rewound";
+// Worst first: a kill outranks a witness, which outranks being seen. The route facts (an unanswered roll call, the gate
+// after the van, a vault opened early) sit above the witness lines because the default slip would contradict them.
+export const DEBRIEF_ORDER: readonly DebriefFact[] = ["lethal", "missedCall", "gate", "early", "witness", "spotted", "rewound"];
 
 export type RadioTrigger = "firstRead" | "near" | "exitNoOptional" | "idle" | "failTwice";
 
@@ -105,6 +106,23 @@ export interface StoryLevel {
   tallyAllOptional: string | null;
   // The level's own badges; `when` and `used` are missions evaluateBadges input, passed through unread.
   badges: StoryBadge[];
+  // The chapter-close card after the chapter's last contract.
+  close: ChapterClose | null;
+}
+
+export interface ChapterClose {
+  title: string;
+  // The next chapter's card ref and title, slid in under the stamp.
+  nextRef: string;
+  nextTitle: string;
+  stamp: string;
+  // Tally's pencil under the fanned carbons; `matched` replaces it once the ledger was read.
+  pencil: string;
+  matched: string | null;
+  // Shown instead while a contract of the chapter is not on this save yet.
+  partial: string | null;
+  // Where the demo stops.
+  line: string;
 }
 
 export interface StoryBadge {
@@ -209,6 +227,9 @@ export function storyLevel(src: { level?: unknown; mission?: unknown; strings: u
     exitsLine: typeof f.exitsLine === "string" ? t(f.exitsLine) : null,
     tallyAllOptional: typeof ledger.tallyAllOptional === "string" ? t(ledger.tallyAllOptional) : null,
     badges: storyBadges(f.badges, t),
+    close: isObj(f.close)
+      ? { title: t(f.close.title), nextRef: str(f.close.nextRef), nextTitle: t(f.close.nextTitle), stamp: t(f.close.stamp), pencil: t(f.close.pencil), matched: typeof f.close.matched === "string" ? t(f.close.matched) : null, partial: typeof f.close.partial === "string" ? t(f.close.partial) : null, line: t(f.close.line) }
+      : null,
   };
 }
 
@@ -272,7 +293,9 @@ export interface DocumentView {
  * documents.json adds the paper kind, rows and clue; the words themselves stay in the level or mission file.
  */
 // `text` is the host's own copy for notes whose words live elsewhere (the map design sidecar's notes).
-export function storyDocument(o: { docs: unknown; story: StoryLevel; mission?: unknown; strings: unknown; id: string; text?: string }): DocumentView | null {
+// `read` holds "<level>:<id>" for every paper read so far (any level): an `asideIf` note shows only once its paper was
+// read, so Tally remarks on a match only when the player has both halves.
+export function storyDocument(o: { docs: unknown; story: StoryLevel; mission?: unknown; strings: unknown; id: string; text?: string; read?: ReadonlySet<string> }): DocumentView | null {
   const t = (v: unknown) => storyText(o.strings, v);
   const lv = isObj(o.docs) && isObj(o.docs[o.story.id]) ? (o.docs[o.story.id] as Obj) : {};
   const d = isObj(lv[o.id]) ? (lv[o.id] as Obj) : null;
@@ -287,8 +310,11 @@ export function storyDocument(o: { docs: unknown; story: StoryLevel; mission?: u
   const intelLine = d && typeof d.intel === "string"
     ? o.story.intel.find((n) => n.id === d.intel)
     : o.story.intel.find((n) => n.source === "field" && (n.item === o.id || (d !== null && n.item === d.note)));
-  const asideKey = d && typeof d.aside === "string" ? d.aside : null;
+  const read = o.read ?? new Set<string>();
+  const cond = arr(d?.asideIf).filter(isObj).find((a) => arr(a.read).some((r) => read.has(str(r).includes(":") ? str(r) : `${o.story.id}:${str(r)}`)));
+  const asideKey = cond ? str(cond.text) : d && typeof d.aside === "string" ? d.aside : null;
   const asideText = asideKey ? (o.story.itemNotes[asideKey] ?? t(asideKey)) : "";
+  const asideClue = cond ? cond.clue : d?.asideClue;
   return {
     id: o.id,
     kind: (str(d?.kind, prop ? str(prop.kind, "paper") : "paper") as DocumentKind),
@@ -298,7 +324,7 @@ export function storyDocument(o: { docs: unknown; story: StoryLevel; mission?: u
     clue: typeof d?.clue === "string" ? t(d.clue) : null,
     rows: arr(d?.rows).map((r) => arr(r).map((c) => t(c))),
     mark: num(d?.mark),
-    aside: asideText ? { text: asideText, clue: typeof d?.asideClue === "string" ? t(d.asideClue) : null } : null,
+    aside: asideText ? { text: asideText, clue: typeof asideClue === "string" ? t(asideClue) : null } : null,
     foot: typeof d?.foot === "string" ? t(d.foot) : null,
     later: laterText ? { text: laterText, clue: typeof d?.laterClue === "string" ? t(d.laterClue) : null } : null,
     intel: intelLine ? { ref: o.story.ref, text: intelLine.text } : null,
@@ -369,6 +395,23 @@ export interface ChatterQuery {
   event?: string;
   // Seconds on a clock that runs across retries; with it no line repeats within noRepeatS (audio S3-21).
   at?: number;
+  // Facility time, seconds since midnight (a clock level). A line with a `when.clock` window plays only inside it, and
+  // never on a level without a clock: "three fifty-nine" at 03:56 would teach the wrong schedule (story S4-2).
+  clock?: number;
+}
+
+// "03:59" or "03:59:30" -> seconds since midnight; null if it does not parse.
+export function clockSeconds(v: unknown): number | null {
+  const m = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(str(v));
+  return m ? Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3] ?? 0) : null;
+}
+
+// A line's `when.clock` {after, before} window: after is inclusive, before exclusive; no window always fits.
+export function inClockWindow(when: unknown, clock: number | undefined): boolean {
+  const c = isObj(when) && isObj(when.clock) ? when.clock : null;
+  if (!c) return true;
+  if (clock === undefined) return false;
+  return clock >= (clockSeconds(c.after) ?? -Infinity) && clock < (clockSeconds(c.before) ?? Infinity);
 }
 
 export interface ExchangeLine {
@@ -447,8 +490,11 @@ export function storyChatter(o: { levels: StoryLevel[]; characters: unknown[]; p
     const tokens: Record<string, string> = { ...levels.get(q.levelId)?.tokens, other: others[0] ?? "Hey", room };
     const fill = (text: string) => text.replace(/\{(\w+)\}/g, (m, k: string) => tokens[k] ?? m);
     const never = c && Array.isArray(c.never) && c.never.length ? new RegExp(`\\b(${arr(c.never).map((w) => str(w).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})\\b`, "i") : null;
-    const voice = c && isObj(c.voice) ? arr(c.voice[state]).filter((x): x is string => typeof x === "string") : [];
-    const own = voice.map((text, i) => ({ id: `${id}.${state}.${i}`, text, weight: 1, personal: true }));
+    // A voice line is a string or {text, when: {clock, event}}; an event line plays only on its event, and wins there.
+    const voice = (c && isObj(c.voice) ? arr(c.voice[state]) : []).map((x, i) => ({ i, text: isObj(x) ? str(x.text) : str(x), when: isObj(x) && isObj(x.when) ? x.when : {} }));
+    const fits = voice.filter((v) => v.text && inClockWindow(v.when, q.clock) && (!arr(v.when.event).length || (q.event !== undefined && arr(v.when.event).includes(q.event))));
+    const onEvent = fits.filter((v) => arr(v.when.event).length > 0);
+    const own = (onEvent.length ? onEvent : fits).map((v) => ({ id: `${id}.${state}.${v.i}`, text: v.text, weight: 1, personal: true }));
     const poolIds = [...new Set([...(c ? arr(c.chatterPools) : []), ...(o.levelPools?.[q.levelId] ?? [])].filter((x): x is string => typeof x === "string"))];
     const shared = poolIds.flatMap((pid) =>
       (pools.get(pid) ?? [])
@@ -458,6 +504,7 @@ export function storyChatter(o: { levels: StoryLevel[]; characters: unknown[]; p
           if (arr(w.role).length && !arr(w.role).includes(role)) return false;
           if (arr(w.location).length && q.location && !arr(w.location).includes(q.location)) return false;
           if (arr(w.event).length ? !q.event || !arr(w.event).includes(q.event) : q.event !== undefined) return false;
+          if (!inClockWindow(w, q.clock)) return false;
           // A shared line a character would never say (Kestle sits all night: no laps) stays in the pool for others.
           if (never && never.test(str(l.text))) return false;
           // {other} needs a second named person on the floor.
@@ -465,6 +512,7 @@ export function storyChatter(o: { levels: StoryLevel[]; characters: unknown[]; p
         })
         .map((l) => ({ id: `${pid}.${str(l.id)}`, text: str(l.text), weight: num(l.weight) ?? 1, personal: false })),
     );
+    if (onEvent.length) shared.length = 0;
     const key = id ?? q.npc;
     const seen = used.get(key) ?? new Set<string>();
     used.set(key, seen);
@@ -614,10 +662,14 @@ export interface CaughtInput {
   canRewind: boolean;
   // What the rewind does here (rewindLabel()).
   rewindLabel?: string;
+  // The run's last checkpoint ("Checkpoint 04:00"); absent when the run has none.
+  checkpointLabel?: string;
   // Seconds from the catcher's last spot to the catch; over 2 s the card says he never lost sight (G3-13).
   chaseSeconds?: number | null;
   // The catcher's own alert line ("Kestle: I see you."), quoted above the tip.
   quote?: string | null;
+  // A newcomer caught again (2nd catch, setup card never answered): the card offers gentler settings (UI4-10 / U4-15).
+  offerAssist?: boolean;
 }
 
 const TIPS: Record<CaughtCause, string> = {
@@ -683,6 +735,8 @@ export interface RunLike {
   stats: { ticks: number; spots: number; kills?: number; noticed?: number };
   receipt?: { variant: StyleVariant } | null;
   badges?: string[];
+  // missions RunFacts: the route the run took on a clock level.
+  facts?: { rollCallsMissed?: number; openedEarly?: boolean; missedVan?: boolean };
 }
 
 export interface DebriefInput {
@@ -700,8 +754,10 @@ export interface DebriefInput {
   witness?: boolean;
   // The director's line for this run (already checked), else the level's authored remark is used.
   remark?: string | null;
-  // Earlier contracts' carbons in campaign order (ledgerColumn), stacked down the side of this one.
-  column?: { ref: string; remitted: number }[];
+  // Earlier contracts' carbons in campaign order (ledgerColumn), stacked down the side of this one; null = not played.
+  column?: { ref: string; remitted: number | null }[];
+  // Papers read this run (map ids): the chapter close ticks the column against the ledger only once it was read.
+  read?: string[];
   // An assist was on (UI-16): the receipt gets a small stamp, nothing else changes.
   assisted?: boolean;
   // Par in seconds, given only once the level has a clear (missions parShown, LI-14).
@@ -713,6 +769,10 @@ export interface DebriefInput {
 export function debriefFacts(d: Pick<DebriefInput, "result" | "rewinds" | "witness">, style: StyleVariant): Set<DebriefFact> {
   const f = new Set<DebriefFact>();
   if (style === "lethal") f.add("lethal");
+  const rf = d.result.facts;
+  if ((rf?.rollCallsMissed ?? 0) > 0) f.add("missedCall");
+  if (rf?.missedVan) f.add("gate");
+  if (rf?.openedEarly) f.add("early");
   if (d.witness) f.add("witness");
   if (d.result.stats.spots > 0) f.add("spotted");
   if ((d.rewinds ?? 0) > 0) f.add("rewound");
@@ -734,7 +794,7 @@ export interface DebriefView {
   style: StyleVariant;
   styleLine: string;
   tally: string | null;
-  column: { ref: string; remitted: number }[];
+  column: { ref: string; remitted: number | null }[];
   uncounted: string | null;
   debrief: string[];
   // Lantern's one-line remark on this run, in the margin.
@@ -747,6 +807,14 @@ export interface DebriefView {
   badges: { id: string; name: string; text: string }[];
   rewinds: number | null;
   assisted: boolean;
+  close: ChapterCloseView | null;
+}
+
+export interface ChapterCloseView extends ChapterClose {
+  // Every carbon of the chapter, this one last; null = a contract not played on this save.
+  carbons: { ref: string; remitted: number | null }[];
+  // The ledger was read this run, so the pencil ticks the matching rows.
+  ticked: boolean;
 }
 
 export function debriefView(d: DebriefInput): DebriefView {
@@ -805,18 +873,22 @@ export function debriefView(d: DebriefInput): DebriefView {
     neverNoticed: d.result.badges?.includes("never-noticed") ?? false,
     badges: s.badges.filter((b) => d.badges?.includes(b.id)).map((b) => ({ id: b.id, name: b.name, text: b.text })),
     rewinds: d.rewinds === undefined ? 0 : d.rewinds,
+    close: s.close
+      ? { ...s.close, carbons: [...(d.column ?? []), ...(s.remitted !== null ? [{ ref: s.ref, remitted: s.remitted }] : [])], ticked: (d.read ?? []).includes("ledger") }
+      : null,
   };
 }
 
 // ---------- the pencil column ----------
 
 // The carbons before `upTo`, in play order; ids are the catalog order (prologue first), stories read each one.
-export function ledgerColumn(ids: string[], storyOf: (id: string) => StoryLevel | undefined, upTo: string): { ref: string; remitted: number }[] {
+// `cleared` (the save): a contract not cleared yet keeps its line blank, so the column reads as earned (story S4-15).
+export function ledgerColumn(ids: string[], storyOf: (id: string) => StoryLevel | undefined, upTo: string, cleared?: (id: string) => boolean): { ref: string; remitted: number | null }[] {
   const at = ids.indexOf(upTo);
   if (at < 0) return [];
   return ids.slice(0, at).flatMap((id) => {
     const st = storyOf(id);
-    return st && st.remitted !== null ? [{ ref: st.ref, remitted: st.remitted }] : [];
+    return st && st.remitted !== null ? [{ ref: st.ref, remitted: !cleared || cleared(id) ? st.remitted : null }] : [];
   });
 }
 

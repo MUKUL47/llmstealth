@@ -1,6 +1,6 @@
 # 2D to 3D translation map
 
-Source: every file in migration/systems, art-direction.md, ux.md; DESIGN.md 3D and first-person tests (2026-12-14), the first-person mockups (2026-12-15), and the round 3 art, UX, gameplay and audio entries (2026-12-17).
+Source: every file in migration/systems, art-direction.md, ux.md; DESIGN.md 3D and first-person tests (2026-12-14), the first-person mockups (2026-12-15), the round 3 art, UX, gameplay and audio entries and "Budget" (2026-12-17); `hub/looks.json` and `hub/looks/dh-*.png` (the isometric look comparison, 2026-12-17); `team/research/asset-packs.md` and `team/research/open-3d-tools.md` (2026-12-17).
 
 ## Translation of every 2D-specific choice
 
@@ -103,3 +103,68 @@ Source: every file in migration/systems, art-direction.md, ux.md; DESIGN.md 3D a
 | Animation cost for NPC reactions | Same | Same |
 
 Rough rule: third person keeps more of the 2D game's design intact (fairness, readability, takedown clarity); first person is cheaper for the player character and more immersive but needs stronger audio and HUD support.
+
+## Isometric option (fixed camera)
+
+Between today's top-down 2D and a free-camera 3D game there is a middle option: the same sim and map data under a fixed, tilted camera. Compared on Dead Hours (2026-12-17, `hub/looks/`):
+
+| Look | Image | What it is |
+|---|---|---|
+| Today | `dh-today.png` | the current top-down view (photo mode) |
+| Fake isometric | `dh-iso-2d.png` | the same map drawn on the 2D canvas with simple wall heights, game colours and room labels; no 3D assets |
+| Fixed-camera 3D | `dh-iso-3d.png` | Three.js low-poly boxes, orthographic camera at 35 deg, walls cut low near the camera; real light pools and torch cones |
+
+Earlier verdict (owner, 2026-12-15): isometric read as more confusing than top-down, mainly because tall walls hid the floor. Both new mocks cut walls low near the camera, which is what made isometric readable here; that rule must hold in any iso build.
+
+Recommendation on record (research, not an owner decision): if the game moves to 3D, the cheapest move that keeps the design is a **fixed-camera, stylised low-poly** look (orthographic or near-orthographic, cut-away walls). Why:
+
+- The design survives almost whole: the plan-view readability, honest cones as floor decals, footprints and torchlight under doors, the Tab overview, peek reveals and the option-B information model all still work from above.
+- Characters are seen small and from one angle, so S-tier variants on one shared body and library animation hold up; no first-person arms set and no close third-person hero polish.
+- Input stays as today (8-direction and click-to-move); no camera collision in tight offices.
+- The deterministic sim, bots, solver, rewind and par are untouched; only the renderer changes.
+- Light stays readable gameplay: a fixed camera makes the "dark is a third of lit" rule easy to tune.
+
+Rough cost tiers (planning assumptions, not quotes; artist-days of modelling and animation unless stated):
+
+| Tier | Look | Rough cost | What it needs |
+|---|---|---|---|
+| 0 | Today, top-down 2D | none | already built |
+| 1 | Fake isometric on the 2D canvas | renderer code only (agent work), no modelled assets | wall heights and cut-away, sorted drawing, a new prop look per icon; same data |
+| 2 | Fixed-camera 3D, stylised low-poly | about 150-250 artist-days for the campaign (owner's estimate, `asset-packs.md`); free CC0 packs and clip libraries save about 30-50 of them; about 60-70% reachable by an agent scripting Blender, about 30-40% needs a human eye | the inventory's props, kits and characters at low poly, one shared rig, library plus custom stealth clips, VFX in code |
+| 3 | Free-camera 3D (first or third person) | about 515-1055 artist-days in the inventory (adds lighting, dressing, UI, audio and VFX), more for a third-person hero | everything above at closer view, a hero body or an arms rig, full paired takedowns, camera and navmesh work, the 2D-to-3D translations in the tables above |
+
+## Free-only 3D pipeline
+
+Budget rule (owner, 2026-12-17): zero money for this game, now and for the 3D move. No paid asset packs, tools, services or subscriptions; free sources only plus our own work. So option A of `team/research/asset-packs.md` is the plan; its Synty, Unity-store and subscription options are out.
+
+Tools (all free, run on the owner's laptop: AMD RX 6800M class, 12 GB, no CUDA, so most AI 3D models do not run locally):
+
+- **Blender with Python (`bpy`) scripts**, optionally driven live through an MCP server: the agent models low-poly hard-surface props and modular kits, UVs them to one palette atlas, fits a Rigify rig with automatic weights, retargets clips and batch-exports glTF. Geometry Nodes for repeated kit parts (wall runs, shelving, cable trays).
+- **Free and CC0 sources:** Kenney (furniture, factory, industrial), Quaternius (Universal Animation Library 1 and 2, modular people, furniture, city kit; UAL 1 and a SciFi kit already in `packs/art3d`), KayKit free tiers (furniture bits, 161 character animations), Poly Haven (props, textures, HDRI; some already in `packs/art3d`), Mixamo (free, royalty-free clips and auto-rig; not open source, no raw redistribution), single CC0 models from Poly Pizza (check each licence; many are CC-BY). A self-hosted asset search server with MCP can find CC0 parts.
+- **Webcam mocap:** FreeMoCap (AGPL tool, the recorded motion is ours) for stealth moves the libraries lack; needs cleanup.
+- **Organic props:** Stable Fast 3D on CPU (its remesher gives the nearest to game topology), then a scripted decimate and repaint. Blockout reference only otherwise.
+- **VFX:** engine code (shaders, particles, decals).
+
+Ceiling per asset kind (share of our inventory reachable at shipping quality without paying anyone, from `open-3d-tools.md` section 6):
+
+| Asset kind | Agent + CC0 | Free AI adds | Needs a human | Why |
+|---|---|---|---|---|
+| Props (about 182 kinds) | 65-70% | about 10% | 20-25% | boxes, desks, racks, lockers, doors script well; organic and hero story props need an eye |
+| Room kits (22) | 75-85% | 0-5% | 15-20% | grid walls and floors are code-shaped; readability from the camera and set pieces are judged by a person |
+| Characters (72) | 45-55% (the S variants on CC0 bases) | 5-10% | 35-45% | base bodies and hero characters need deforming topology and appealing faces |
+| Rig (one skeleton) | 70% | 5-10% | 20% | weight fixes at shoulders, hips, hands |
+| Stealth animation (about 134 clips) | about 60% (scripted simple clips plus retargeted CC0 and Mixamo libraries) | 5-15% (webcam mocap) | 25-30% | paired takedowns, drag body, hide, and the timing that sells stealth |
+| VFX (about 43) | 80-90% | 0% | 10-20% | code; a person tunes the feel |
+
+Whole inventory: about 60-70% reachable by agent, CC0 and free tools; about 30-40% needs human artist time (the hero and base characters, the paired stealth set, rig weights, a final style pass). Mixing packs needs one palette atlas, a shared shading pass and a scale check; budget about 10-20 days of integration. Free sources save about 30-50 of the 150-250 days (about 20%).
+
+Rejected on licence or cost:
+
+| Tool | Reason |
+|---|---|
+| Hunyuan3D-2 / 2.1, HY-Motion (Tencent) | community licences exclude the EU, UK and South Korea and bar using outputs outside the territory; also too large for this GPU |
+| Text-to-motion trained on HumanML3D / AMASS / SMPL (MoMask, MDM, T2M-GPT, MotionGPT) | code is MIT but the data and body-model licences are research or non-commercial; reference only, never shipping data |
+| Cascadeur | free plan is non-commercial and exports only its own format |
+| Pixal3D | licence unclear (MIT on GitHub, a custom licence on the model card) |
+| Synty packs and the Synty Pass, Unity-store stealth animation packs | paid (zero budget); the Pass also forbids new work after cancelling |
+| TRELLIS.2, most image-to-3D | MIT but need NVIDIA 24 GB+; not runnable here (free online demos only) |

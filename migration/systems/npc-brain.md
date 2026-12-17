@@ -56,7 +56,8 @@ Senses events map to states: sight to curious, notice to investigate, spot to ch
 ## Radio
 
 - Radio calls reach 12 m in a straight line, through walls.
-- Roll call (critic round 3, call and answer): one net-wide roll call every 45-90 s (seeded). Control calls each guard in turn, 2.5 s apart; each answers in his own voice (`radio_check`). A downed guard's turn emits `radio_check` with `missed` at his body (his radio calls, unanswered), so the missing answer is the clock on a body; 5 s later the nearest partner reports `guard_missing` and searches the missing guard's last route point. Under alert or lockdown the interval halves. (Before round 3: every guard checked in on his own 35 s timer.)
+- Roll call (critic round 3, call and answer): one net-wide roll call every 45-90 s (seeded). Control calls each guard in turn, 2.5 s apart; each answers in his own voice (`radio_check`). A downed guard's turn emits `radio_check` with `missed` at his body (his radio calls, unanswered), so the missing answer is the clock on a body; 5 s later the nearest partner reports `guard_missing` and searches the missing guard's last route point. Under alert or lockdown the interval halves. (Before round 3: every guard checked in on his own 35 s timer.) In a level whose facility clock has a roll_call step, the clock owns the timing and the automatic interval is off (c1-l3: every 60 s real); see facility-clock.md.
+- Route sets and dark retreat (c1-l3): a clock step can swap a guard's active route set on a tick (early, late, vault-open, cab) and post him somewhere for a set time. A guard can be afraid of the dark (`darkRetreat`): when the lamp over his route goes off he walks to a lit fallback route and comes back when it is on (Lowell).
 - A spotted player carrying the objective: the nearest free guard posts at the exit nearest the player (one guard per exit).
 
 ## Civilians
