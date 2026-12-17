@@ -1,0 +1,37 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "blinds.window",
+  "label": "Window blinds for wall.window: a headrail with a slat sheet on a pivot node (states open: drawn up into a stack under the headrail; shut: dropped over the glass). Place at the same edge spot as the wall.window it covers. A floor patch shows the window light while open. Sight blocker when shut; no lure.",
+  "tags": ["opener", "window", "interactive", "sight-blocker"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "prop",
+  "state": "open",
+  "states": { "open": {}, "shut": { "slats": { "scale": [1, 10, 1] } } },
+  "snap": { "grid": 1, "pivot": "edge" },
+  "footprint": { "w": 1, "d": 1.2, "h": 2.1, "fill": 0.02 },
+  "budget": { "triangles": 300 },
+  "materialStates": { "shut": { "window.line": "lit.off" } },
+  "signal": "use",
+  "cut": { "at": 0.3, "low": 0.9 },
+  "sockets": [
+    { "name": "use", "at": [0, 0, 0.55], "facing": "-z", "note": "Where a character stands to work the cord." },
+    { "name": "cord", "at": [0.43, 1.25, 0.13], "facing": "+z" },
+    { "name": "light", "at": [0, 1.5, 0.1], "facing": "+z", "note": "The window light the blinds gate (daylight, E47): on while open." }
+  ],
+  "colliders": [
+
+  ],
+  "parts": [
+    { "name": "headrail", "type": "bevelBox", "size": [0.98, 0.07, 0.07], "bevel": 0.015, "at": [0, 2.035, 0.125], "slot": "plastic.light" },
+    { "name": "slats", "type": "group", "at": [0, 2, 0.12], "pivot": "slats", "parts": [
+      { "name": "sheet", "type": "bevelBox", "size": [0.94, 0.1, 0.03], "bevel": 0.004, "at": [0, -0.05, 0], "slot": "plastic.light.edge" },
+      { "name": "lines", "type": "decal", "size": [0.9, 0.007], "at": [0, -0.02, 0.0155], "slot": "plastic.light.dark", "repeat": { "count": 3, "step": [0, -0.028, 0] } }
+    ] },
+    { "name": "cord", "type": "cylinder", "radius": 0.008, "height": 0.72, "segments": 6, "at": [0.43, 1.64, 0.13], "slot": "plastic.light.dark", "chunk": false },
+    { "name": "tassel", "type": "bevelBox", "size": [0.04, 0.08, 0.04], "bevel": 0.01, "at": [0.43, 1.25, 0.13], "slot": "plastic.light" },
+    { "name": "light-patch", "type": "decal", "size": [0.9, 0.4], "at": [0, 0.004, 0.38], "rot": [-90, 0, 0], "slot": "window.line" },
+    { "name": "badge", "type": "decal", "size": [0.5, 0.05], "at": [0, 0.006, 0.12], "rot": [-90, 0, 0], "slot": "sig.use" }
+  ]
+}

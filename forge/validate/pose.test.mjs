@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { metrics } from './pose-metrics.mjs';
-import { loadRig, forward, qRotate, qInv, qEuler, v3, KNEE_MIN_DEG } from '../engine/skeleton.mjs';
+import { loadRig, forward, qRotate, qInv, qMul, qEuler, handPose, v3, KNEE_MIN_DEG } from '../engine/skeleton.mjs';
 import { readGlb } from './glb-read.mjs';
 import { clipPose } from '../engine/character.mjs';
 
@@ -24,7 +24,7 @@ test('pose: no knee straighter than the IK floor, none folded past 140°', () =>
 });
 
 test('pose: procedural walks land on a near-straight knee and extend the hip at toe-off', () => {
-  for (const name of ['walk', 'walk_brisk']) {
+  for (const name of ['walk', 'walk_brisk', 'walk_player']) {
     const x = m.get(name);
     assert.ok(Math.max(...x.kneeContact) <= 8, `${name}: knee ${x.kneeContact} at heel strike (real walking 0-5°)`);
     assert.ok(x.thighMin <= -8, `${name}: thigh only reaches ${x.thighMin.toFixed(1)}° behind vertical`);
@@ -32,7 +32,7 @@ test('pose: procedural walks land on a near-straight knee and extend the hip at 
 });
 
 test('pose: arm extremes trail the foot contacts (overlap, not locked to the legs)', () => {
-  for (const name of ['walk', 'walk_brisk', 'crouch_walk', 'jog', 'run', 'sneak_fast']) {
+  for (const name of ['walk', 'walk_brisk', 'walk_player', 'crouch_walk', 'jog', 'run', 'sneak_fast']) {
     const x = m.get(name);
     assert.ok(x.armLagFrames >= 1, `${name}: arm extreme lands on the contact frame`);
   }
@@ -208,4 +208,103 @@ test('pose: civilian.basic left arm never passes through the satchel', () => {
 test('pose: guard patrol walk bobs under 5 cm', () => {
   const bob = m.get('walk_guard').hipBob;
   assert.ok(bob < 0.05, `walk_guard hip bob ${(bob * 100).toFixed(1)} cm`);
+});
+
+// Loco polish (owner 2026-12-17, "hand movement is weird"): the hand and forearm SKIN, not just the hand centre, stays
+// off each role's own torso skin by 1.5 cm and the hand off the thighs by 0.5 cm, in every locomotion clip the role
+// plays (game gaits and forge proposals, their stops, idle), on the sides no overlay owns. Fingers are posed as played.
+const LOCO_TORSO = 0.015, LOCO_THIGH = 0.005;
+function armSkin(file) {
+  const { json: g, accessor } = readGlb(readFileSync(join(ROOT, 'out', file)));
+  const names = g.skins[0].joints.map((j) => g.nodes[j].name);
+  const out = { hand: { left: [], right: [] }, fore: { left: [], right: [] }, thigh: { left: [], right: [] } };
+  for (const prim of g.meshes[g.nodes.find((n) => n.skin === 0).mesh].primitives) {
+    const P = accessor(prim.attributes.POSITION).data, J = accessor(prim.attributes.JOINTS_0).data, W = accessor(prim.attributes.WEIGHTS_0).data;
+    for (let v = 0; v < P.length / 3; v++) {
+      let best = -1, bw = 0;
+      for (let k = 0; k < 4; k++) if (W[v * 4 + k] > bw) { bw = W[v * 4 + k]; best = J[v * 4 + k]; }
+      const b = names[best], p = [P[v * 3], P[v * 3 + 1], P[v * 3 + 2]];
+      for (const side of ['left', 'right']) {
+        if (b === `${side}Hand` || (b.startsWith(side) && rig.byName.get(b)?.curl)) out.hand[side].push({ p, b });
+        if (b === `${side}LowerArm`) out.fore[side].push({ p, b });
+        if (b === `${side}UpperLeg`) out.thigh[side].push(p);
+      }
+    }
+  }
+  for (const side of ['left', 'right']) {
+    const H = rig.byName.get(`${side}UpperLeg`).head, ax = v3.norm(v3.sub(rig.byName.get(`${side}LowerLeg`).head, H));
+    const prof = new Map();
+    for (const p of out.thigh[side]) { const d = v3.sub(p, H), t = v3.dot(d, ax), k = Math.floor(t / 0.03); prof.set(k, Math.max(prof.get(k) ?? 0, v3.len(v3.sub(d, v3.scale(ax, t))))); }
+    out.thigh[side] = { H, ax, prof };
+  }
+  return out;
+}
+const skinAt = (w, v) => v3.add(w[v.b].p, qRotate(w[v.b].q, v3.sub(v.p, rig.byName.get(v.b).head)));
+function thighDepth(t, w, side, point) {
+  const b = `${side}UpperLeg`;
+  const p = v3.add(rig.byName.get(b).head, qRotate(qInv(w[b].q), v3.sub(point, w[b].p)));
+  const d = v3.sub(p, t.H), u = v3.dot(d, t.ax), r = t.prof.get(Math.floor(u / 0.03));
+  return r === undefined ? -Infinity : r - v3.len(v3.sub(d, v3.scale(t.ax, u)));
+}
+const locoPlays = (role) => {
+  const loco = targets.locomotion;
+  const entries = [...Object.entries(targets.gaits), ...Object.entries(loco.proposed ?? {}).filter(([k]) => k !== 'note')].filter(([k]) => k.split('.')[0] === role);
+  const out = [['idle', []]];
+  for (const [, g] of entries) {
+    out.push([g.clip, g.overlays ?? []]);
+    const st = loco.stops?.[g.clip];
+    if (st) out.push([st.left.clip, g.overlays ?? []], [st.right.clip, g.overlays ?? []]);
+  }
+  return out;
+};
+for (const role of Object.keys(targets.characters)) {
+  const id = targets.characters[role];
+  const entry = manifest.characters?.find((c) => c.id === id);
+  test(`pose: ${id} hand and forearm skin clear its torso (${LOCO_TORSO * 100} cm) and thighs (${LOCO_THIGH * 100} cm) in locomotion`, { skip: !entry && 'not built' }, () => {
+    const prof = torsoProfile(entry.file), skin = armSkin(entry.file);
+    const bad = [];
+    let worst = Infinity;
+    for (const [name, overlays] of locoPlays(role)) {
+      const c = clips.get(name);
+      const owned = new Set(overlays.flatMap((o) => (clips.get(o).mask ?? []).filter((b) => /Hand$/.test(b)).map((b) => b.replace('Hand', ''))));
+      for (let f = 0; f < c.frames; f++) {
+        const pose = clipPose(c, f);
+        for (const side of ['left', 'right']) for (const [b, r] of Object.entries(handPose(rig, side, c.hands?.[side] ?? rig.hands.default))) if (!pose[b]) pose[b] = { r };
+        const w = forward(rig, pose);
+        for (const side of ['left', 'right']) {
+          if (owned.has(side)) continue;
+          let gap = Infinity;
+          for (const v of skin.hand[side]) {
+            const p = skinAt(w, v);
+            gap = Math.min(gap, -depthInside(prof, w, p) - LOCO_TORSO, ...['left', 'right'].map((t) => -thighDepth(skin.thigh[t], w, t, p) - LOCO_THIGH));
+          }
+          for (const v of skin.fore[side]) gap = Math.min(gap, -depthInside(prof, w, skinAt(w, v)) - LOCO_TORSO);
+          worst = Math.min(worst, gap);
+          if (gap < 0) bad.push(`${name} f${f} ${side} ${(gap * 100).toFixed(1)} cm short`);
+        }
+      }
+    }
+    assert.deepEqual(bad.slice(0, 12), [], `${bad.length} frames with an arm against the body`);
+  });
+}
+
+// CMU wrists came through the retarget bent about 90° (fingers up or sideways); locomotion wrists stay near the forearm.
+test('pose: locomotion wrists bend at most 25° and twist at most 12° off the forearm', () => {
+  const names = new Set(['idle', 'crouch_idle']);
+  for (const g of [...Object.values(targets.gaits), ...Object.values(targets.locomotion.proposed ?? {})]) if (g.clip) names.add(g.clip);
+  const bad = [];
+  for (const name of names) {
+    const c = clips.get(name);
+    for (let f = 0; f < c.frames; f++) {
+      for (const side of ['left', 'right']) {
+        const q = clipPose(c, f)[`${side}Hand`]?.r ?? [0, 0, 0, 1];
+        const qq = q[3] < 0 ? q.map((v) => -v) : q;
+        const twist = 2 * Math.atan2(Math.abs(qq[0]), qq[3]) * 180 / Math.PI;
+        const x = qRotate(qq, [1, 0, 0]);
+        const bend = Math.acos(Math.max(-1, Math.min(1, x[0]))) * 180 / Math.PI;
+        if (bend > 25.5 || twist > 12.5) bad.push(`${name} f${f} ${side} bend ${bend.toFixed(0)}° twist ${twist.toFixed(0)}°`);
+      }
+    }
+  }
+  assert.deepEqual(bad.slice(0, 10), []);
 });

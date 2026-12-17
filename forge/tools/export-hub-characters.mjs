@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { toHub } from './export-hub-gltf.mjs';
 
 const root = new URL('..', import.meta.url).pathname;
-const hub = process.argv[2] ?? '/home/mukul/mukul/llm-stealth/hub/live/forge';
+const hub = process.argv[2] ?? join(root, '..', 'hub', 'live', 'forge');
 const manifest = JSON.parse(readFileSync(join(root, 'out', 'manifest.json'), 'utf8'));
 const hubPath = join(hub, 'out', 'manifest.json');
 if (!existsSync(hubPath)) { console.error(`${hubPath} missing: run tools/export-hub.mjs first`); process.exit(2); }

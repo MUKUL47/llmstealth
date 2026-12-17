@@ -1,0 +1,39 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "radio.portable",
+  "label": "Portable radio: a chunky brick-red set with a carry handle, a big speaker grille and a tuning window on top. The aerial is a pivot node (states off: folded flat, dial dark; on: aerial up, dial lit warm).",
+  "tags": ["opener", "radio", "interactive", "lure", "noise"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "item",
+  "state": "off",
+  "states": { "off": {}, "on": { "antenna": { "rot": [0, 0, 25] } } },
+  "snap": { "grid": 1, "pivot": "tile" },
+  "footprint": { "w": 0.38, "d": 0.16, "h": 0.29 },
+  "budget": { "triangles": 300 },
+  "materialStates": { "on": { "lit.off": "lit.office" } },
+  "signal": "lure",
+  "sockets": [
+    { "name": "use", "at": [0, 0, 0.45], "facing": "-z", "note": "Stand spot; on a shelf or table, drop this to the floor." },
+    { "name": "noise", "at": [-0.08, 0.1, 0.07], "facing": "+z", "note": "Speaker: origin of the radio_on lure." }
+  ],
+  "colliders": [
+    { "name": "body", "shape": "box", "size": [0.34, 0.2, 0.12], "at": [0, 0.1, 0] }
+  ],
+  "parts": [
+    { "name": "body", "type": "bevelBox", "size": [0.34, 0.2, 0.12], "bevel": 0.025, "at": [0, 0.1, 0], "slot": "paint.red" },
+    { "name": "grille", "type": "decal", "shape": "circle", "segments": 10, "size": [0.15, 0.15], "at": [-0.08, 0.1, 0.0605], "slot": "metal.dark" },
+    { "name": "cone", "type": "decal", "shape": "circle", "segments": 8, "size": [0.06, 0.06], "at": [-0.08, 0.1, 0.0625], "slot": "steel" },
+    { "name": "dial-face", "type": "decal", "size": [0.11, 0.05], "at": [0.09, 0.13, 0.0605], "slot": "lit.off" },
+    { "name": "knobs", "type": "cylinder", "radius": 0.018, "height": 0.02, "segments": 8, "axis": "z", "at": [0.06, 0.06, 0.07], "slot": "plastic.dark", "repeat": { "count": 2, "step": [0.06, 0, 0] } },
+    { "name": "tuning", "type": "decal", "size": [0.16, 0.045], "at": [0.05, 0.2005, 0.02], "rot": [-90, 0, 0], "slot": "lit.off" },
+    { "name": "posts", "type": "box", "size": [0.035, 0.06, 0.035], "at": [-0.12, 0.23, -0.02], "slot": "plastic.dark", "mirror": "x" },
+    { "name": "handle", "type": "bevelBox", "size": [0.28, 0.035, 0.04], "bevel": 0.012, "at": [0, 0.27, -0.02], "slot": "plastic.dark" },
+    { "name": "lure-strip", "type": "decal", "size": [0.18, 0.025], "at": [0, 0.2885, -0.02], "rot": [-90, 0, 0], "slot": "sig.lure" },
+    { "name": "antenna", "type": "group", "at": [0.15, 0.215, -0.045], "rot": [0, 0, 90], "pivot": "antenna", "parts": [
+      { "name": "rod", "type": "cylinder", "radius": 0.008, "height": 0.3, "segments": 6, "at": [0, 0.15, 0], "slot": "steel.edge", "chunk": false },
+      { "name": "tip", "type": "cylinder", "radius": 0.014, "height": 0.02, "segments": 6, "at": [0, 0.3, 0], "slot": "steel.edge", "chunk": false }
+    ] }
+  ]
+}

@@ -229,6 +229,14 @@
       {
         "file": "forge-r4-after-desk.png",
         "label": "Round 4 final: desk close-up with baked AO"
+      },
+      {
+        "file": "forge-loco-after.png",
+        "label": "Locomotion polish: relaxed wrists, arms clear of the body, a real 2.0 m/s player walk vs the 3.44 m/s run"
+      },
+      {
+        "file": "forge-openers-ch2.png",
+        "label": "Chapter-2 distraction props and states (amber = active lure): printer jam, phone ringing, lift called, lamp turned, chair turned, floor sign, kettle, blinds, bottle, radio"
       }
     ]
   },

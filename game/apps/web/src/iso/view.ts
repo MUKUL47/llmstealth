@@ -1,7 +1,7 @@
 import { INTENT_MAX, quantizeStick } from "@llmstealth/gameplay-base";
 import type { MovePayload } from "@llmstealth/input";
 import type { ArtPack, Frame } from "@llmstealth/render-canvas2d";
-import type { IsoRenderer } from "./iso-renderer.js";
+import type { IsoRenderer, IsoSim } from "./iso-renderer.js";
 
 // Must match the iso renderer's camera yaw; kept here so input code never loads Three.js.
 const YAW_DEG = 45;
@@ -13,6 +13,8 @@ export class IsoView {
   private r: IsoRenderer | undefined;
   private loading: Promise<void> | undefined;
   private wanted = false;
+  private sim: IsoSim | undefined;
+  private waiters: ((r: IsoRenderer) => void)[] = [];
 
   constructor(
     private readonly stage: HTMLElement,
@@ -28,12 +30,29 @@ export class IsoView {
     if (on && !this.r) {
       this.loading ??= import("./iso-renderer.js").then((m) => {
         this.r = new m.IsoRenderer();
+        if (this.sim) this.r.setSim(this.sim);
         this.r.mount(this.stage, this.art());
+        for (const w of this.waiters.splice(0)) w(this.r);
         this.r.setActive(this.wanted);
       });
       return;
     }
     this.r?.setActive(on);
+  }
+
+  // The level id and map names, so the renderer can load the level's forge set and bind entities to its nodes.
+  bindSim(sim: IsoSim): void {
+    this.sim = sim;
+    this.r?.setSim(sim);
+  }
+
+  // The renderer once the view has been turned on at least once; for per-frame updaters and node lookups.
+  get renderer(): IsoRenderer | undefined {
+    return this.r;
+  }
+
+  whenReady(): Promise<IsoRenderer> {
+    return this.r ? Promise.resolve(this.r) : new Promise((res) => this.waiters.push(res));
   }
 
   toggle(): void {

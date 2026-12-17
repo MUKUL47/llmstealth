@@ -488,3 +488,40 @@ Four tracks run next to the engine chapters: art and visual style (`packs/art`),
   - These go into the game's 3D stealth-view step. Walk mode in the forge viewer stays a look test and keeps showing everyone.
 - Forge moved to `forge/` (2026-12-17). game/tools/forge-sync.mjs and forge/tools/make-targets.mjs now point at the new layout. lock:check and the targeted tests pass after the move.
 - **Walk mode feedback (owner, 2026-12-17):** it works, but walk and run need improvement and the hand movement looks weird. A locomotion polish pass is running in the forge.
+- **Game unfrozen for the 3D switch (owner, 2026-12-17: "start it, don't wait").** Order: c1-l3 first.
+  1. Loader switch and a static 3D level.
+  2. The animation driver (sim state picks the clip).
+  3. The 3D stealth view with the owner's 4 occlusion rules.
+  4. Camera and controls (reusing walk mode).
+  5. A demo.
+  - Defaults until the owner says otherwise:
+    - the 2D view stays as a debug view (layer 0 keeps working);
+    - the player walk speed is unchanged (2.81 m/s), with about 2 m/s still recommended;
+    - no gltfpack install.
+- Difficulty curve for chapters 2-5 written (CAMPAIGN-BIBLE.md 3a.1-3a.5, engine need E48).
+  - Targets by chapter (ch1 to ch5):
+    - timing-only crossings: 100% / 60% / 30% / 0 / 0;
+    - the ghost bot with all openers off may win 40% / 15% / 0 of 40 runs from ch2 to ch4 on;
+    - openers needed for a ghost route: 0, 1-2, 2-3, 3-4, 4-6;
+    - mutual-cover zones per mission: 0 to 4;
+    - an unhidden body is found within: never, then 90 s, 60 s, 30 s, 20 s;
+    - share of the golden path starting dark: 60% falling to 10%.
+  - Each of the 13 missions from c2-l1 to c5-l4 has one forced opening; there is a 32-entry opener catalogue.
+  - Measured by a new "ghost-timing" bot style, calibrated to win at least 40% on c1-l2 and c1-l3.
+  - Takedowns, stun and guns never count as openers (they cost the ghost star).
+  - Forge request: 19 new assets plus new states on 5 existing ones.
+- **Player walk speed set to 1.75 m/s (owner, 2026-12-17)**, down from 2.81 m/s (at 1.0 m per tile), so walk and run read differently in 3D. The walk plays forge `walk_player` (authored at 2.0 m/s) at rate about 0.875. The sim's speeds, the hearing stance bands and the level soak bands are re-checked in the same change.
+- **3D step 1 done (2026-12-17): c1-l3 in the game's iso view draws the forge set `records-vault-full`.**
+  - Loader and binding:
+    - Three r187's GLTFLoader (iso/set-scene.ts); the hand-written parser is removed.
+    - 41 of 48 map entities bind by extras.forge.entityId (lamps by `for`). Doors and the shutter follow the sim; locked doors take a locked material.
+    - Lamps, pickups, the van and the objective ring work.
+  - Look rules as in the forge viewer: walls down plus the player's room, the moon shadow fitted to that room, 8 lamps lit.
+  - Draws: 274 including shadows, 227k triangles.
+  - Gaps:
+    - the vault lamps are missing from the set;
+    - lamp placements carry no entityId;
+    - hide spots need an "occupied" state from the sim;
+    - the lit/dark floor tint is off over sets;
+    - characters are still capsules until step 2.
+  - The full game test suite takes over 10 minutes here.

@@ -124,6 +124,11 @@ const LOCOMOTION = {
     civilian: { imp_sit_chair_down: ['hold_strap_L'], imp_sit_chair_idle: ['hold_strap_L'], imp_sit_chair_up: ['hold_strap_L'], imp_sit_enter: ['hold_strap_L'], imp_sit_idle: ['hold_strap_L'], imp_sit_exit: ['hold_strap_L'] },
     note: 'Play these imported clips with these overlays for this role; validate/pose.test.mjs checks the civilian satchel over them.',
   },
+  // Not the game's table (that is `gaits`, read from the game config): forge proposals waiting on an owner answer.
+  proposed: {
+    'player.walk': { speed: 2.0, clip: 'walk_player', rate: 1, turnRate: 120, cornerRadius: 0.95 },
+    note: 'OPEN OWNER QUESTION (loco polish 2026-12-17): the game walk is 2.81 m/s, above the human walk-run transition (about 2.0 m/s, Froude 0.5), so gaits[player.walk] plays the jog and walk and run read alike. walk_player is a real walk authored at 2.0 m/s (always one foot down, straight arms swinging wide). The viewer walk mode plays this entry; the game keeps gaits[player.walk] until the owner sets the walk speed (about 2.0 m/s recommended), then make-targets maps player.walk to walk_player.',
+  },
 };
 const STOP_NOTE = 'Stop clips (critic round 4, N4-2): when a gait ends, play the stop of the foot whose heel strike comes next (manifest `contacts`) from that gait frame (its `from` event), at rate 1, and move the entity by the clip root (rootMotion delta; the root carries the stopping distance and the feet stay planted). Then idle. No speed blend into idle is needed.';
 const FOOT_LOCK_NOTE = 'Foot lock contract (for a baker or runtime that keys its own stops or turns): per clip, the frame ranges [first, last] in which each foot sole is on the floor (lowest sole point under 1 cm). Inside a range hold that foot\'s world XZ and solve the leg with two-bone IK; release it at the end of the range. Stop clips need none (they are authored planted).';
@@ -158,10 +163,19 @@ export async function locomotionData(gaits) {
     const info = (n) => { const c = JSON.parse(readFileSync(join(ROOT, 'clips', `${n}.json`), 'utf8')); return { clip: n, fromFrame: c.events.find((e) => e.name === 'from').gaitFrame, distance: c.rootMotion.delta[2], duration: Math.round((c.frames / c.fps) * 1e4) / 1e4 }; };
     stops[g.clip] = { left: info(L), right: info(R) };
   }
+  const proposed = Object.entries(LOCOMOTION.proposed).filter(([k]) => k !== 'note');
+  for (const [, g] of proposed) {
+    if (!footLock[g.clip] && clipsOnDisk(g.clip)) footLock[g.clip] = await plantRanges(g.clip);
+    const L = `${g.clip}_stop_L`, R = `${g.clip}_stop_R`;
+    if (stops[g.clip] || !clipsOnDisk(L) || !clipsOnDisk(R)) continue;
+    const info = (n) => { const c = JSON.parse(readFileSync(join(ROOT, 'clips', `${n}.json`), 'utf8')); return { clip: n, fromFrame: c.events.find((e) => e.name === 'from').gaitFrame, distance: c.rootMotion.delta[2], duration: Math.round((c.frames / c.fps) * 1e4) / 1e4 }; };
+    stops[g.clip] = { left: info(L), right: info(R) };
+  }
   for (const n of ['idle', 'crouch_idle', 'turn_90_L', 'turn_90_R', 'turn_135_L', 'turn_135_R', 'turn_180', 'turn_180_R']) if (clipsOnDisk(n)) footLock[n] = await plantRanges(n);
   // The game gait table again, short, so a consumer of the manifest alone (it copies `locomotion`) has speeds and clips.
   const table = Object.fromEntries(Object.entries(gaits).map(([k, g]) => [k, { speed: g.speed, clip: g.clip, rate: g.rate, turnRate: g.turnRate, cornerRadius: g.cornerRadius, ...(g.overlays ? { overlays: g.overlays } : {}), ...(stops[g.clip] ? { stop: { left: stops[g.clip].left.clip, right: stops[g.clip].right.clip } } : {}) }]));
-  return { gaits: table, stops: { ...stops, note: STOP_NOTE }, footLock: { ...footLock, note: FOOT_LOCK_NOTE } };
+  const prop = Object.fromEntries(proposed.map(([k, g]) => [k, { ...g, ...(stops[g.clip] ? { stop: { left: stops[g.clip].left.clip, right: stops[g.clip].right.clip } } : {}) }]));
+  return { gaits: table, proposed: { ...prop, note: LOCOMOTION.proposed.note }, stops: { ...stops, note: STOP_NOTE }, footLock: { ...footLock, note: FOOT_LOCK_NOTE } };
 }
 
 export function buildTargets(game, metresPerTile, clipSpeed) {
@@ -207,7 +221,8 @@ export function syncCharacterClips(t, root = ROOT) {
     const p = join(root, 'characters', `${id}.json`);
     const text = readFileSync(p, 'utf8');
     const have = JSON.parse(text).clips;
-    const want = Object.entries(t.gaits).filter(([g]) => g.split('.')[0] === role).flatMap(([, g]) => [g.clip, ...(g.overlays ?? [])]);
+    const all = [...Object.entries(t.gaits), ...Object.entries(t.locomotion?.proposed ?? {}).filter(([k]) => k !== 'note')];
+    const want = all.filter(([g]) => g.split('.')[0] === role).flatMap(([, g]) => [g.clip, ...(g.overlays ?? [])]);
     const add = [...new Set(want)].filter((c) => !have.includes(c));
     if (!add.length) continue;
     const line = `"clips": ${JSON.stringify([...have, ...add]).replace(/","/g, '", "')}`;

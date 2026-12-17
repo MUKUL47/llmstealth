@@ -1,6 +1,8 @@
 # Open questions for a 3D version
 
-Nothing here is decided. Each question lists the options and trade-offs so the owner can decide before budgeting. Sources: 2d-to-3d.md, asset-inventory.md, decisions.md, DESIGN.md 3D tests (2026-12-14, 2026-12-15).
+**Answered 2026-12-17 (DESIGN.md "2D retired", iso occlusion owner answers):** camera and view (Q1: fixed isometric camera, neither first nor third person), engine (Q2: the browser, Three.js on the existing TypeScript sim), the sim (Q3: kept unchanged), style (Q4: stylised low-poly, chunky cartoon, from the forge), and the information model in iso (Q7: see 2d-to-3d.md "Camera and occlusion rules"). Takedowns are simple (strike plus fall, or a cut), not paired. The text below is kept as the record of the options. Still open: Q6 world scale and speeds (player walk at about 2 m/s is recommended by the forge animation critic and waits for the game unfreeze), Q5 first-release scope, Q8-Q16, and whether `prototype/index.html` stays as a headless or debug control.
+
+Each question lists the options and trade-offs so the owner can decide before budgeting. Sources: 2d-to-3d.md, asset-inventory.md, decisions.md, DESIGN.md 3D tests (2026-12-14, 2026-12-15).
 
 ## 1. First person or third person?
 

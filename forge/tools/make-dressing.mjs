@@ -36,20 +36,41 @@ const items = [
       { name: 'coffee', type: 'decal', shape: 'circle', segments: 10, size: [0.08, 0.08], at: [0, 0.111, 0], rot: [-90, 0, 0], slot: 'putty.dark' },
       { name: 'handle', type: 'torus', radius: 0.028, tube: 0.011, segments: 8, tubeSegments: 4, axis: 'z', at: [0.06, 0.06, 0], slot: 'clay' },
     ]),
-  spec('dress.lamp.desk', 'Desk lamp: weighted base, one bent arm and a cone shade with a lit bulb; a pool source for scenes.', ['desk', 'lamp', 'light'],
+  spec('dress.lamp.desk', 'Desk lamp: weighted base, one bent arm and a cone shade with a lit bulb; a pool source for scenes. The shade is a pivot node (states on, off: bulb and top glow dark; turned: the head tipped forward to light the room instead of the desk).', ['desk', 'lamp', 'light'],
     { w: 0.3, d: 0.34, h: 0.46 }, 260, [
       { name: 'base', type: 'cylinder', radius: 0.1, height: 0.04, bevel: 0.015, bevelSegments: 2, segments: 10, at: [0, 0.02, 0], slot: 'steel' },
       { name: 'arm', type: 'box', size: [0.04, 0.32, 0.04], at: [0, 0.19, -0.03], rot: [-12, 0, 0], slot: 'steel.edge' },
-      { name: 'shade', type: 'lathe', profile: [[0.02, 0.33], [0.11, 0.33], [0.05, 0.44], [0.02, 0.44]], segments: 10, at: [0, 0, 0.05], slot: 'cable.amber' },
-      { name: 'bulb', type: 'decal', shape: 'circle', segments: 10, size: [0.16, 0.16], at: [0, 0.329, 0.05], rot: [90, 0, 0], slot: 'lit.office' },
-    ], { sockets: [{ name: 'light', at: [0, 0.32, 0.05], facing: '-y', note: 'Where a scene puts the lamp\'s point light (about 6-10 cd).' }] }),
-  spec('dress.phone.desk', 'Desk phone: wedge body, fat handset and a lit line key.', ['desk', 'phone'],
+      { name: 'head', type: 'group', at: [0, 0.38, 0.05], pivot: 'head', parts: [
+        { name: 'shade', type: 'lathe', profile: [[0.02, 0.33], [0.11, 0.33], [0.05, 0.44], [0.02, 0.44]], segments: 10, at: [0, -0.38, 0], slot: 'cable.amber' },
+        { name: 'bulb', type: 'decal', shape: 'circle', segments: 10, size: [0.16, 0.16], at: [0, -0.051, 0], rot: [90, 0, 0], slot: 'lit.office' },
+        // The bulb faces down, so the fixed camera reads on/off from this glow over the shade's top vent.
+        { name: 'glow', type: 'decal', shape: 'circle', segments: 8, size: [0.05, 0.05], at: [0, 0.061, 0], rot: [-90, 0, 0], slot: 'lit.office' },
+      ] },
+    ], {
+      state: 'on', states: { on: {}, off: {}, turned: { head: { rot: [-70, 0, 0] } } },
+      materialStates: { off: { 'lit.office': 'lit.off' } },
+      sockets: [
+        { name: 'light', at: [0, 0.32, 0.05], facing: '-y', note: 'Where a scene puts the lamp\'s point light (about 6-10 cd), states on.' },
+        { name: 'light_turned', at: [0, 0.363, 0.098], facing: '+z', note: 'The lamp\'s light in the turned state: a spot aimed across the room (lamp_moved).' },
+        { name: 'use', at: [0, 0, 0.5], facing: '-z', note: 'Stand spot in front of the desk; the lamp sits on the desk top, so drop this to the floor.' },
+      ],
+    }),
+  spec('dress.phone.desk', 'Desk phone: wedge body, fat handset and a lit line key. The handset is a pivot node (states idle, ringing: line key amber; offhook: handset laid on the desk beside the phone).', ['desk', 'phone'],
     { w: 0.24, d: 0.22, h: 0.12 }, 160, [
       { name: 'body', type: 'extrude', depth: 0.2, rot: [0, 90, 0], profile: [[-0.1, 0], [0.1, 0], [0.1, 0.05], [-0.1, 0.08]], at: [0, 0, 0], slot: 'plastic.dark' },
-      { name: 'handset', type: 'bevelBox', size: [0.2, 0.035, 0.06], bevel: 0.015, at: [0, 0.09, -0.04], rot: [6, 0, 0], slot: 'plastic' },
+      { name: 'handset', type: 'group', at: [0, 0.09, -0.04], pivot: 'handset', parts: [
+        { name: 'grip', type: 'bevelBox', size: [0.2, 0.035, 0.06], bevel: 0.015, at: [0, 0, 0], rot: [6, 0, 0], slot: 'plastic' },
+      ] },
       { name: 'keys', type: 'decal', size: [0.12, 0.06], at: [-0.02, 0.071, 0.05], rot: [-81, 0, 0], slot: 'plastic.edge' },
-      { name: 'line', type: 'decal', size: [0.03, 0.03], at: [0.07, 0.072, 0.05], rot: [-81, 0, 0], slot: 'lit.ok' },
-    ]),
+      { name: 'line', type: 'decal', size: [0.045, 0.045], at: [0.07, 0.072, 0.05], rot: [-81, 0, 0], slot: 'lit.ok' },
+    ], {
+      state: 'idle', states: { idle: {}, ringing: {}, offhook: { handset: { at: [0.2, 0.018, 0.02], rot: [0, 64, 0] } } },
+      materialStates: { ringing: { 'lit.ok': 'lit.warn' } },
+      sockets: [
+        { name: 'use', at: [0, 0, 0.5], facing: '-z', note: 'Stand spot in front of the desk; the phone sits on the desk top, so drop this to the floor.' },
+        { name: 'noise', at: [0, 0.08, 0], facing: '+y', note: 'Origin of the phone_ring lure.' },
+      ],
+    }),
   spec('dress.box.archive', 'Archive box: cardboard box with an overhanging lid, a hand hole and a white label. Shelf or floor scatter.', ['shelf', 'ground', 'box'],
     { w: 0.44, d: 0.34, h: 0.3 }, 140, [
       { name: 'box', type: 'bevelBox', size: [0.4, 0.26, 0.3], bevel: 0.015, at: [0, 0.13, 0], slot: 'cardboard' },

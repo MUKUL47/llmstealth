@@ -9,6 +9,21 @@ Source: entity counts from `game/maps/harbour-4b.json`, `c1-l1.json`, `c1-l2.jso
 - **Tier**: S simple (a variant, a recolour, a small prop, a library clip), M medium (a new base mesh or rig outfit, a moving or interactive prop, a custom clip), L large (a hero character, a big set piece, an environment kit with many pieces).
 - **Rough effort guide** (a planning assumption for one mid-level artist in a stylised low-poly style, not measured): characters S 0.5-1 day, M 3-5, L 8-15; props S 0.25-0.5, M 1-2, L 3-5; animation clip from a library 0.25, custom 1-2, paired takedown set 3-5; environment kit S 2-3, M 5-10, L 10-20; VFX 0.5-2 each. Realistic PBR is about 2-3x; CC0 kits and mocap libraries can cut 30-50%. Level blockout, lighting and dressing time is not included.
 
+## 0. Built by the forge so far (2026-12-17)
+
+Source: `forge/out/manifest.json` and `forge/out/vfx-manifest.json` (counted 2026-12-17), `forge/DECISIONS.md` round 3 and 4 entries, DESIGN.md "2D retired" and "Forge merges into this repo". 2D is retired; these forge outputs are the game's art (see 2d-to-3d.md "Direction now"). Style: chunky, KayKit-like cartoon.
+
+| Kind | Built in the forge | Needed (this file) | Still missing |
+|---|---|---|---|
+| Props and kit pieces | 86 manifest assets: about 45 props, 26 kit pieces (8 wall, 11 floor, 2 partition, stair, stairs, skirting, ground, marking) and 15 `dress.*` set-dressing items | about 79 prop kinds and 8 kits for the built scope; about 182 and 22 in all | the rest of the built-scope props; angle and arc wall pieces are mapped as stretched wall pieces for c1-l2 (a real arc piece is still wanted); every planned kit for chapters 2-5 |
+| VFX | 13 (alarm beacon, takedown burst, torch beam, guard view cone, guard footprints, dust fall, hidden-guard ghost, exit glow, light under a door, last-seen marker, objective marker, warm light pool, sound pulse ring) | about 32 built scope, about 43 in all | about 19 for the built scope |
+| Characters | 3 game characters on rig humanoid-v2: `guard.basic`, `civilian.basic`, `player.basic` (plus `guard.blocky`, kept only to compare). Chunky by proportion: head 1.9x, mitten hands, thicker limbs, legs unchanged, about 4.7 heads tall, 3.4-3.7k triangles | 16 built scope (L1, M2, S13), 72 in all | the named variants (outfit, head, hair, accessory) for every named character |
+| Rig | humanoid-v2: 40 bones, VRM names, shoulders and two-joint fingers; v1 retired | one shared skeleton | none |
+| Clips, main library | 50 clips in `anim/humanoid-v2.glb`: procedural and mocap-derived locomotion (walk, walk_guard, walk_brisk, walk_cautious, sneak, sneak_fast, jog, run, crouch_walk, drag_body), idles, 3 role overlays, the turn table (L/R at 90, 135, 180), **12 stop clips** (L/R per gait, feet planted at 0.00 m/s) and **18 simple single-character clips** (crouch in and out, peek L/R, hide in and out, body pick-up and drop, strike with an impact event, caught, listen, use high) | see section 2 | see section 2 |
+| Clips, imported | 49 clips in `anim/humanoid-v2.imported.glb`, retargeted from free libraries (CC0, CMU, 100STYLE CC BY 4.0, credited) | | |
+
+Other forge facts a rebuild needs: every output is standard glTF with forge data under `extras.forge`; the hub ships embedded `.gltf`; each scene also ships a static `<id>.set.glb` carrying the game's entity ids for the loader; hand poses are finger bone keys inside clips, not morph weights (`forge/DECISIONS.md`).
+
 ## 1. Characters
 
 One shared humanoid skeleton for every person (the 3D prototype already proved CC0 bodies and an animation library share bones by name). Named characters are variants: outfit, head, hair, build, colour, one accessory.
@@ -132,6 +147,14 @@ Drone: hover idle, fly, dock, undock, scan sweep (mostly procedural, 5). Camera:
 | Planned ch2-5 additions | about 51 | few |
 
 Rough days, built scope: 15 library x 0.25 + 68 custom x 1-2 = about 72-140 (the 8 paired takedown sets, 4 modes x subdue and kill, dominate). First person: the 36 player clips become arms-only (about half the effort) plus a simple full-body set for shadows.
+
+**Superseded by the simple scope (owner, 2026-12-17, `forge/DECISIONS.md` "keep animation simple").** The 83-clip count above assumed paired takedowns and complex choreography. The owner cut animation to simple clips only: walk, run, sneak, crouch, idle, turn, simple hide in and out, a simple peek, a simple drag, short simple reactions. **No paired takedowns:** a takedown is one short single-character strike plus the victim's existing fall, or a cut. The figures that now apply:
+
+- Simple scope: about 63 humanoid clips (animation critic round 4). Before the round-4 fixer, about 37 of them (about 59%) were covered.
+- The critic's plan for the gap: about 20 small clips, about 4-5 agent-days. The round-4 fixer then made 18 simple clips and 12 stop clips and completed the turn table (section 0).
+- Still to make (character fixer round 4): crouch peeks and crouch turns, door close, point and shout, cower, seated typing and phone, the dragged victim pose. The c1-l3 behaviour clips above (clipboard, vending machine, smoking, van cab) and the planned ch2-5 additions still need a simple-scope recount.
+- Owner feedback on the walk mode (DESIGN.md, 2026-12-17): walk and run need improvement and the hand movement looks weird; a locomotion polish pass is running.
+- Open, waits for the game unfreeze: drop the player walk to about 2 m/s (recommended by the animation critic, so walk and run read apart at game zoom; today 2.81 m/s).
 
 ## 3. Props
 
@@ -344,6 +367,8 @@ Hero scenes (art round 3): one staged key-art scene per chapter (5), each about 
 
 Built-scope days = characters 20-38, animation 72-140, props 39-81, kits 42-83, VFX 20-47, UI 18-36, audio 18-36. Written + planned days = characters 79-142, animation about 51-102, props 30-101, kits 107-213, VFX 11-28, hero scenes 5-10. The c1-l3 build moved c1-l3's 4 characters, 12 prop kinds and 2 kits from planned into built and added about 15-20 days (4 clips, 4 clock effects, 12 more sounds). Round 3 moved the total up about 35-70 days (was about 465-965): the reflex takedown set, the guard torch, the hidden-guard and HUD effects, photo mode, and Day Rate's crew and daylight kit, partly offset by the cut tools. These ranges are planning assumptions (see "How to read this"), not quotes. With the zero-budget rule they are days of our own work (agent plus the owner); free CC0 packs and libraries cut about 30-50 days of modelling and animation (see 2d-to-3d.md), and about 30-40% of the work still needs a human eye.
 
-**Biggest cost drivers:** paired takedown animations (now 4 modes), the player character (third person), chapter 4 crowds (20+ guests with group behaviour), the 8 large planned kits (vertical annex, control hall, plant, gala venue, ballroom, backstage, outdoor yard, tower), and readable lighting in every level (including Day Rate's daylight pass and a real torch on every guard).
+These totals predate the simple animation scope and the forge: the 83 / 134 clip rows and the animation days count paired takedown sets, which are now cut (section 2), and section 0 lists what the forge has already built. They have not been recounted yet.
+
+**Biggest cost drivers:** paired takedown animations (cut 2026-12-17: simple scope only, see section 2), the player character (third person), chapter 4 crowds (20+ guests with group behaviour), the 8 large planned kits (vertical annex, control hall, plant, gala venue, ballroom, backstage, outdoor yard, tower), and readable lighting in every level (including Day Rate's daylight pass and a real torch on every guard).
 
 **Cheapest scope cut that keeps the game:** build chapters 1-2 (one office building plus the basement and dock, about 9 kits, about 27 characters) first; they reuse most props and need no crowds, outdoor weather or towers.

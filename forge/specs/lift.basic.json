@@ -2,21 +2,23 @@
   "$schema": "../schema/spec.schema.json",
   "specVersion": 2,
   "id": "lift.basic",
-  "label": "Lift, 2 x 2: shaft block with sliding doors (pivot nodes door_l, door_r; states closed, open), call panel and floor indicator",
+  "label": "Lift, 2 x 2: shaft block with sliding doors (pivot nodes door_l, door_r; states closed, open, called), call panel, floor indicator and a hall lantern that lights amber when the car is called",
   "tags": ["lift", "floor-change", "structure"],
   "palette": "llm-stealth",
   "style": "chunky",
   "class": "structure",
   "state": "closed",
-  "states": { "closed": {}, "open": { "door_l": { "at": [-0.78, 0, 0.94] }, "door_r": { "at": [0.78, 0, 0.94] } } },
+  "states": { "closed": {}, "open": { "door_l": { "at": [-0.78, 0, 0.94] }, "door_r": { "at": [0.78, 0, 0.94] } }, "called": {} },
   "snap": { "grid": 1, "pivot": "tile" },
   "footprint": { "w": 2, "d": 2, "h": 2.81 },
-  "budget": { "triangles": 700 },
+  "budget": { "triangles": 800 },
+  "materialStates": { "called": { "lit.off": "lit.warn" } },
   "cut": { "at": 0.3, "low": 0.9 },
   "sockets": [
     { "name": "call", "at": [0.75, 1.15, 1], "facing": "+z" },
     { "name": "use", "at": [0, 0, 1.4], "facing": "-z" },
-    { "name": "doors", "at": [0, 0, 0.98], "facing": "+z", "note": "Door line; leaves slide apart along X." }
+    { "name": "doors", "at": [0, 0, 0.98], "facing": "+z", "note": "Door line; leaves slide apart along X." },
+    { "name": "bell", "at": [0.5, 2.45, 0.99], "facing": "+z", "note": "Arrival bell: origin of the lift_bell lure." }
   ],
   "parts": [
     { "name": "shaft", "type": "box", "size": [2, 2.78, 1.9], "at": [0, 1.39, -0.05], "slot": "wall.face" },
@@ -33,6 +35,9 @@
     { "name": "floor-no", "type": "digits", "text": "4", "height": 0.08, "stroke": 0.014, "at": [0, 2.45, 0.99], "slot": "lit.warn" },
     { "name": "panel", "type": "bevelBox", "size": [0.12, 0.25, 0.02], "bevel": 0.004, "at": [0.75, 1.15, 0.96], "slot": "steel" },
     { "name": "buttons", "type": "decal", "size": [0.04, 0.04], "at": [0.75, 1.2, 0.971], "slot": "lit.office", "shape": "circle", "segments": 6, "repeat": { "count": 2, "step": [0, -0.09, 0] } },
+    { "name": "lantern", "type": "bevelBox", "size": [0.2, 0.1, 0.04], "bevel": 0.006, "at": [0.5, 2.45, 0.975], "slot": "lit.off" },
+    { "name": "lantern-hood", "type": "box", "size": [0.24, 0.03, 0.06], "at": [0.5, 2.515, 0.97], "slot": "metal.dark" },
+    { "name": "stub-landing", "type": "decal", "size": [1.2, 0.1], "at": [0, 0.3, 0.7], "rot": [-90, 0, 0], "slot": "lit.off", "stub": true },
     { "name": "call-strip", "type": "decal", "size": [1.4, 0.08], "at": [0, 2.8, 0.8], "slot": "sig.use", "rot": [-90, 0, 0] },
     { "name": "stub-call", "type": "decal", "size": [1.4, 0.08], "at": [0, 0.3, 0.8], "rot": [-90, 0, 0], "slot": "sig.use", "stub": true }
   ],

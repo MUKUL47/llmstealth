@@ -5,6 +5,7 @@
 // Speeds are m/s only; which game gait uses which clip is the game's business (targets/<game>.json).
 import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { clearArms } from './arm-tidy.mjs';
 import { loadRig, solveLeg, solveArm, forward, qAxis, qMul, qInv, qNorm, qRotate, qFromBasis, v3 } from '../engine/skeleton.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
@@ -59,6 +60,14 @@ const GAITS = {
   walk_brisk: {
     label: 'Brisk walk: long quick steps, strong arm drive (2.1 m/s)', speed: 2.1, frames: 26, stance: 0.56, lift: 0.1, drop: 0.005, bob: 0.02, bobLag: 0.06, sway: 0.015,
     lean: 5, hipYaw: 5, hipRoll: 3, armSwing: 30, elbow: 28, back: 0.04, toeOut: 4, heel: 22, toe: 36, counter: 3, armLag: 2, dip: 2,
+  },
+  // Player walk (loco polish 2026-12-17): the game's walk (2.81 m/s) is a jog, so walk and run read alike. At about
+  // 2.0 m/s (the human walk-run transition, Froude 0.5) a real walk: always one foot down, near-straight arms swinging
+  // wide from the shoulder, a chunky-cartoon bounce and hip roll. It differs from the run by flight, the bent pumping
+  // arms and the lean. Proposed in targets locomotion.proposed until the owner sets the game speed.
+  walk_player: {
+    label: 'Player walk: brisk, bouncy, arms swinging wide and loose (2.0 m/s)', speed: 2.0, frames: 26, stance: 0.57, lift: 0.1, drop: 0.045, bob: 0.025, bobLag: 0.06, sway: 0.025,
+    lean: 4, hipYaw: 6, hipRoll: 4, armSwing: 34, elbow: 18, armOut: 6, back: 0.04, toeOut: 5, heel: 20, toe: 34, counter: 4, armLag: 2, dip: 2.5,
   },
   // Guard-only patrol at the game's 1.875 m/s (owner 2026-12-17: the guard gets their own walk). Authored at the game
   // speed so it plays at 1.0. At this speed a 110-115 spm cadence would need a 1.0 m step (0.56 x height), so it
@@ -519,6 +528,8 @@ function writeClip(name, p, poses, extra) {
     source: 'tools/make-clips.mjs',
     tracks,
   };
+  // Arms off the chunky bodies (tools/arm-tidy.mjs); overlays are solved onto sockets and keep their pose.
+  if (clip.layer === 'base') clearArms(clip);
   const text = JSON.stringify(clip, null, 1).replace(/\[\n\s+([^[\]{}]*?)\n\s*\]/g, (m, inner) => `[${inner.replace(/\s*\n\s*/g, ' ')}]`);
   writeFileSync(join(ROOT, 'clips', `${name}.json`), text + '\n');
   console.log(`${name.padEnd(13)} ${String(p.frames).padStart(3)} frames  ${extra.rootMotion.speed} m/s  ${extra.layer}`);

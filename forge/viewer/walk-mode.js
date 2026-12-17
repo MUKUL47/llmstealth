@@ -75,9 +75,15 @@ export async function startWalk(THREE, { sv, canvas, out, assets, character, loa
   root.add(char.object);
 
   // Gaits: the game's gait table (locomotion.gaits, player.*) gives speed, clip, playback rate and turn rate.
+  // A forge proposal (locomotion.proposed) wins over it: the game walk is a 2.81 m/s jog that reads like the run, so
+  // walk mode plays the 2.0 m/s walk_player until the owner sets the game's walk speed.
   // C steps the posture stand -> sneak -> crouch; Shift runs from any posture.
   const table = loco.gaits ?? {};
+  const proposed = loco.proposed ?? {};
+  const gameWalkNote = ` (proposed walk; game walk ${table['player.walk']?.speed?.toFixed(2) ?? '?'} m/s on ${table['player.walk']?.clip ?? '?'})`;
   const gaitOf = (key, clip) => {
+    const p = proposed[`player.${key}`];
+    if (p && has(p.clip)) return { key, ...p, proposed: true, turnRate: THREE.MathUtils.degToRad(p.turnRate ?? 120) };
     const g = table[`player.${key}`];
     if (g && has(g.clip)) return { key, ...g, turnRate: THREE.MathUtils.degToRad(g.turnRate ?? 120) };
     return { key, clip, speed: speedOf(clip), rate: 1, turnRate: key === 'run' ? turnAlerted : turnRelaxed };
@@ -585,7 +591,7 @@ export async function startWalk(THREE, { sv, canvas, out, assets, character, loa
     cam.position.set(follow.x, 0.9, follow.z).add(cam.isOrthographicCamera ? offset : offset.clone().multiplyScalar(1 / zoom.now));
     if (cam.isOrthographicCamera) cam.zoom = zoom.now;
     const g = st.hidden ? 'hidden' : st.gait;
-    hud.textContent = `WALK · ${st.speed.toFixed(2)} m/s · ${g} · ${keys.has('shift') ? 'run' : st.posture} · ${room?.label ?? room?.id ?? '-'}${st.note ? ' · ' + st.note : ''}   WASD/click move · Shift run · C stand/sneak/crouch · E use · wheel zoom · Esc exit`;
+    hud.textContent = `WALK · ${st.speed.toFixed(2)} m/s · ${g}${moving?.proposed ? gameWalkNote : ''} · ${keys.has('shift') ? 'run' : st.posture} · ${room?.label ?? room?.id ?? '-'}${st.note ? ' · ' + st.note : ''}   WASD/click move · Shift run · C stand/sneak/crouch · E use · wheel zoom · Esc exit`;
   }
   placeBody();
   camera(1);

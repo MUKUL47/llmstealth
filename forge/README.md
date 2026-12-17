@@ -147,7 +147,7 @@ A second spec kind for visual effects: guard view cones, torch beams, light pool
 node engine/vfx-cli.mjs              # build vfx/*.json into out/vfx/<id>.glb and out/vfx-manifest.json (or: npm run build:vfx)
 node --test validate/vfx.test.mjs    # schema, rules, sizes, alpha modes, animations, determinism
 node renderers/vfx-sheet.mjs         # previews/_vfx_sheet.png, every effect at mid-life (or: npm run preview:vfx)
-node tools/export-hub-vfx.mjs        # copy into the game hub (base64 .glb.json wrappers, viewer included)
+node tools/export-hub-vfx.mjs        # copy into the game hub (embedded .gltf, viewer included; --wrap: old .glb.json wrappers)
 ```
 
 **The contract: the mesh plus the manifest's runtime params is the whole effect.**
@@ -190,7 +190,7 @@ node engine/scene-cli.mjs [ids...]        # scenes/<id>.json -> out/scenes/<id>.
 node --test validate/scene.test.mjs       # schema, validator, GLTFLoader load, patrol bounds, byte-stable rebuild (in npm test)
 node validate/scene-smoke.mjs [ids...]    # Blender import: triangles, names, lights by type, cameras, joint trees, the loop
 node renderers/scene-still.mjs [ids...]   # previews/_scene_<id>.png (game camera) and _scene_<id>.close.png (orbit)
-node tools/export-hub-scenes.mjs          # after tools/export-hub.mjs: base64 .glb.json wrappers, the scene player, GLTFLoader
+node tools/export-hub-scenes.mjs          # after tools/export-hub.mjs: embedded .gltf, the scene player, GLTFLoader
 ```
 
 A scene places built assets together the way a game will show them. It reads only `out/` (manifests and .glb files), so re-running the export picks up rebuilt props, characters and effects. The viewer lists scenes under **Scenes** (`#scene:<id>`): the loop plays, **Game camera** shows the file's iso camera, a drag or **Orbit** hands back the orbit camera.
@@ -328,10 +328,12 @@ All paths are relative: copy `viewer/` and `out/` side by side into any static f
 ```sh
 node tools/make-clips.mjs                  # procedural clips/*.json (gait tables + leg IK + secondary motion, pure JS)
 node tools/derive-clips.mjs                # mocap-based clips/*.json from clips-imported/ (retime, stride warp, re-lock)
+# make-clips, derive-clips and make-keyclips run tools/arm-tidy.mjs: arms swung clear of the built role bodies (build characters first)
 node tools/make-targets.mjs                # targets/ghost-ledger-characters.json from the game config (read only)
 node tools/build-anim.mjs                  # only out/anim/<rig>.glb through Blender (bodies untouched)
 node backends/blender/cli.mjs [ids...]     # out/anim/<rig>.glb and out/<id>.glb through Blender, headless, CPU
 node validate/pose-metrics.mjs [dir]       # knee at contact, thigh extension, head height tier, chest, arm lag per clip
+node renderers/character-shots.mjs loco <png> [--clips a,b]   # gait sheet: side phases, front, hand close-ups, game zoom
 node tools/make-kits.mjs                   # kits/: Godot, Unity, Unreal and Blender mapping files from the rig
 node renderers/character-preview.mjs       # previews/<id>.png (iso, mid-walk) and previews/<id>.poses.png
 npm run lock                               # after a deliberate rebuild
@@ -419,7 +421,7 @@ Licences travel with the outputs (`engine/provenance.mjs`):
 - **Checked references:** the build refuses an `iso.standIn` that is not an effect in `vfx/`, a `proxy.id` that is not another asset in `specs/`, a collider on a node that is neither the root nor a pivot, a collider reaching more than 0.25 m outside the footprint (rest pose), a material swap to the same slot, and a self-crossing extrude outline.
 - **Collision sidecar:** `out/<id>.physics.json`, OMI_physics_shape vocabulary (`box` full size, `cylinder`, `capsule` total height), each shape on a `node` (`root` or a pivot, so a door leaf's box follows the leaf). Default: one box per node around its mesh; items, decals, flat and ceiling pieces get none. Passable structures (doors, gates, shutters, stairs, exits, canopy) list `colliders` in the spec instead. Not a glTF extension: every physics extension is still a draft.
 - **Budgets:** `styles/<style>.json` `budgets` caps triangles per `class` (lowpoly-flat: kit 300, item 200, prop 800, structure 1500, vehicle 1500; detailed-smooth: hero 20000).
-- **Hub copy:** `node tools/export-hub.mjs [dir]` copies `out/` props, their physics sidecars and `viewer/` into the hub, writes `<file>.glb.json` wrappers (`{ sha256, glbBase64 }`), and points the hub manifest at them. `tools/export-hub-characters.mjs` does the same for characters and every animation library (the imported one included) and copies `CREDITS.md`.
+- **Hub copy:** `node tools/export-hub.mjs [dir]` copies `out/` props, their physics sidecars and `viewer/` into the hub, writes each model as a standard embedded `.gltf` (`--wrap`: the old `<file>.glb.json` wrapper, `{ sha256, glbBase64 }`), and points the hub manifest at them. `tools/export-hub-characters.mjs` does the same for characters and every animation library (the imported one included) and copies `CREDITS.md`.
 - **Contact sheet:** `node renderers/preview.mjs && node renderers/sheet.mjs` writes `previews/_sheet.png`.
 - **Targets:** `targets/ghost-ledger.json` lists what Ghost Ledger's 4 playable maps place, with footprints, states, priority and the forge id for each.
 

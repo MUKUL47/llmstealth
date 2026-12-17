@@ -179,4 +179,4 @@ The forecast can be scaled by difficulty:
 - [S16] Wikipedia, Door Kickers 2: https://en.wikipedia.org/wiki/Door_Kickers_2:_Task_Force_North ; go codes: https://gameplay.tips/guides/8846-door-kickers-2.html
 - [S17] Wikipedia, Door Kickers (pause re-enters planning): https://en.wikipedia.org/wiki/Door_Kickers
 - [S18] Wikipedia, Shadow Gambit: The Cursed Crew (Shadow Mode pauses to queue commands): https://en.wikipedia.org/wiki/Shadow_Gambit:_The_Cursed_Crew
-- Internal: DESIGN.md (Option B, footstep pulses, art round 3 traces, difficulty direction); team/missions/CAMPAIGN-BIBLE.md section 3; ~/mukul/asset-forge/viewer/scene-player.js; ~/mukul/asset-forge/critique/round4-art.md (A4-1, A4-2, A4-5, A4-8, AI4-1).
+- Internal: DESIGN.md (Option B, footstep pulses, art round 3 traces, difficulty direction); team/missions/CAMPAIGN-BIBLE.md section 3; forge/viewer/scene-player.js; forge/critique/round4-art.md (A4-1, A4-2, A4-5, A4-8, AI4-1).

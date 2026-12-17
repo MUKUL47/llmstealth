@@ -1,8 +1,12 @@
 import * as THREE from "./vendor/three.module.js";
+import { GLTFLoader } from "./vendor/GLTFLoader.js";
+import type { AssetStates } from "./set-scene.js";
 
 interface ForgeMap {
   defaults: { yScale: number; emissive: number; shadowProxyOver: number };
   assets: Record<string, ForgeEntry>;
+  // Level id to its forge static set, served from public/forge/.
+  sets?: Record<string, string>;
 }
 // Glob rather than a JSON import: the app's tsconfig only lists TypeScript sources.
 const MAP = Object.values(import.meta.glob("./forge-map.json", { eager: true, import: "default" }))[0] as ForgeMap;
@@ -24,7 +28,7 @@ interface Socket {
   rotation: [number, number, number, number];
 }
 
-interface ManifestAsset {
+interface ManifestAsset extends AssetStates {
   id: string;
   file: string;
   footprint: { w: number; d: number; h: number };
@@ -36,7 +40,8 @@ interface ManifestAsset {
 export interface ForgeModel {
   entry: ForgeEntry;
   asset: ManifestAsset;
-  parts: { geo: T; mat: T }[];
+  // The parsed glTF scene; instances are clones that share its geometry and materials.
+  template: T;
   // Stand-in box that casts the shadow of a high-poly model, so lamp cube maps do not redraw 20k triangles six times.
   proxy: T | null;
   yScale: number;
@@ -46,44 +51,11 @@ export interface ForgeModel {
 // Layer that only shadow cameras see.
 export const SHADOW_LAYER = 1;
 
+export const setFor = (level: string | undefined): string | undefined => (level ? MAP.sets?.[level] : undefined);
+
 const D = MAP.defaults;
 const ENTRIES = MAP.assets;
 const PROXY_MAT = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
-
-// Core glTF only, as the forge writes it: one node with one mesh, a primitive per palette slot, socket child nodes.
-function parseGlb(buf: ArrayBuffer): { prims: { pos: Float32Array; nrm: Float32Array; idx: Uint16Array | Uint32Array; mat: T }[] } {
-  const dv = new DataView(buf);
-  if (dv.getUint32(0, true) !== 0x46546c67) throw new Error("not a .glb");
-  const jsonLen = dv.getUint32(12, true);
-  const gltf = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, jsonLen)));
-  const bin = 20 + jsonLen + 8;
-  const C: Record<number, T> = { 5126: Float32Array, 5125: Uint32Array, 5123: Uint16Array };
-  const WIDTH: Record<string, number> = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
-  const acc = (i: number) => {
-    const a = gltf.accessors[i];
-    const v = gltf.bufferViews[a.bufferView];
-    const K = C[a.componentType];
-    const n = a.count * WIDTH[a.type]!;
-    const start = bin + (v.byteOffset ?? 0) + (a.byteOffset ?? 0);
-    return new K(buf.slice(start, start + n * K.BYTES_PER_ELEMENT));
-  };
-  const root = gltf.nodes[gltf.scenes[0].nodes[0]];
-  const prims = gltf.meshes[root.mesh].primitives.map((p: T) => {
-    const m = gltf.materials[p.material];
-    const pbr = m.pbrMetallicRoughness ?? {};
-    const bc = pbr.baseColorFactor ?? [1, 1, 1, 1];
-    const mat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color().setRGB(bc[0], bc[1], bc[2], THREE.LinearSRGBColorSpace),
-      metalness: pbr.metallicFactor ?? 0,
-      roughness: pbr.roughnessFactor ?? 1,
-    });
-    if (bc[3] < 1) Object.assign(mat, { transparent: true, opacity: bc[3], depthWrite: false });
-    if (m.emissiveFactor?.some((v: number) => v > 0)) mat.emissive = new THREE.Color().setRGB(m.emissiveFactor[0], m.emissiveFactor[1], m.emissiveFactor[2], THREE.LinearSRGBColorSpace);
-    mat.name = m.name;
-    return { pos: acc(p.attributes.POSITION), nrm: acc(p.attributes.NORMAL), idx: acc(p.indices), mat };
-  });
-  return { prims };
-}
 
 // Models load on first use; until one arrives the renderer draws the box and rebuilds when `version` moves.
 export class ForgeLib {
@@ -103,6 +75,14 @@ export class ForgeLib {
         this.assets = new Map();
         console.info("[iso] forge models off:", String(e));
       });
+  }
+
+  asset(id: string | undefined): ManifestAsset | undefined {
+    return id ? this.assets?.get(id) : undefined;
+  }
+
+  get ready(): boolean {
+    return this.assets !== undefined;
   }
 
   entry(sprite: string | undefined): ForgeEntry | undefined {
@@ -131,17 +111,15 @@ export class ForgeLib {
           ? Uint8Array.from(atob(((await r.json()) as { glbBase64: string }).glbBase64), (c) => c.charCodeAt(0)).buffer
           : r.arrayBuffer(),
       )
-      .then((buf) => {
+      .then((buf) => new GLTFLoader().parseAsync(buf, ""))
+      .then((gltf) => {
         const glow = e.emissive ?? D.emissive;
-        const parts = parseGlb(buf).prims.map((p) => {
-          const geo = new THREE.BufferGeometry();
-          geo.setAttribute("position", new THREE.BufferAttribute(p.pos, 3));
-          // The forge's normals carry its flat/smooth crease choice; never recompute them.
-          geo.setAttribute("normal", new THREE.BufferAttribute(p.nrm, 3));
-          geo.setIndex(new THREE.BufferAttribute(p.idx, 1));
-          geo.computeBoundingSphere();
-          if (p.mat.emissive && (p.mat.emissive.r > 0 || p.mat.emissive.g > 0 || p.mat.emissive.b > 0)) p.mat.emissiveIntensity = glow;
-          return { geo, mat: p.mat };
+        const template = gltf.scene;
+        template.traverse((o: T) => {
+          const m = o.material;
+          if (!o.isMesh || !m || m.userData.glow) return;
+          m.userData.glow = true;
+          if (m.emissive && (m.emissive.r > 0 || m.emissive.g > 0 || m.emissive.b > 0)) m.emissiveIntensity = glow;
         });
         let proxy: T = null;
         if (asset.triangles > D.shadowProxyOver) {
@@ -150,7 +128,7 @@ export class ForgeLib {
           proxy = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0);
           proxy.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
         }
-        this.models.set(e.forge, { entry: e, asset, parts, proxy, yScale: e.yScale ?? D.yScale, sockets: new Map(asset.sockets.map((s) => [s.name, s])) });
+        this.models.set(e.forge, { entry: e, asset, template, proxy, yScale: e.yScale ?? D.yScale, sockets: new Map(asset.sockets.map((s) => [s.name, s])) });
       })
       .catch((err) => {
         this.models.set(e.forge, null);
@@ -164,14 +142,13 @@ export class ForgeLib {
 
   // Unscaled model in its own frame (+Z front, origin at the floor centre); materials are shared between instances.
   build(m: ForgeModel): T {
-    const g = new THREE.Group();
-    for (const p of m.parts) {
-      const mesh = new THREE.Mesh(p.geo, p.mat);
-      mesh.castShadow = !m.proxy;
-      mesh.receiveShadow = true;
-      mesh.userData.shared = true;
-      g.add(mesh);
-    }
+    const g = m.template.clone();
+    g.traverse((o: T) => {
+      if (!o.isMesh) return;
+      o.castShadow = !m.proxy;
+      o.receiveShadow = true;
+      o.userData.shared = true;
+    });
     if (m.proxy) {
       const s = new THREE.Mesh(m.proxy, PROXY_MAT);
       s.layers.set(SHADOW_LAYER);

@@ -1,5 +1,7 @@
+import type { EntityId } from "@llmstealth/core";
 import * as THREE from "./vendor/three.module.js";
-import { ForgeLib, SHADOW_LAYER, type ForgeModel } from "./forge.js";
+import { ForgeLib, SHADOW_LAYER, setFor, type ForgeModel } from "./forge.js";
+import { ForgeSet, bindEntities, collectSetNodes, forgeOf, instanceOf, parseSet, type BindReport, type Bound } from "./set-scene.js";
 import { Post, type Quality } from "./post.js";
 import {
   buildFloorGeometry,
@@ -106,6 +108,38 @@ interface StaticScene {
   lastField?: LightField;
 }
 
+// What the renderer needs from the running game that the frame does not carry.
+export interface IsoSim {
+  level(): string | undefined;
+  nameOf(id: EntityId): string | undefined;
+}
+
+// Called once per drawn frame, after entities and lights are placed and before the scene renders.
+export type IsoUpdater = (u: { dt: number; time: number; frame: Frame; renderer: IsoRenderer }) => void;
+
+interface SetState {
+  file: string;
+  fs: ForgeSet;
+  // Bound to this map object; a new map (restart, rewind, another level) binds again.
+  map?: object;
+  report?: BindReport;
+  byId: Map<EntityId, Bound>;
+  // Non-character entities that existed when the set bound: the set already draws them.
+  statics: Set<EntityId>;
+  base: Map<string, { x: number; y: number; rot: number; pos: T; quat: T }>;
+  open: Map<string, number>;
+  matKey: Map<string, string | undefined>;
+  standIns: Map<string, T[]>;
+  rings: Map<string, T>;
+  seen: Set<string>;
+}
+
+// Two shadow casters in all with a set: the moon and the nearest guard's torch.
+const SET_TORCHES = 2;
+const SET_TORCH_SHADOWS = 1;
+const UP = new THREE.Vector3(0, 1, 0);
+const STATS_ON = import.meta.env.DEV || new URLSearchParams(location.search).has("isostats");
+
 interface Dyn {
   obj: T;
   kind: string;
@@ -129,6 +163,13 @@ export class IsoRenderer {
   private scene: T = new THREE.Scene();
   private cam: T = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 400);
   private key: T;
+  private hemi: T;
+  private sim: IsoSim | undefined;
+  private set: SetState | null = null;
+  private setLoading: string | undefined;
+  private updaters = new Set<IsoUpdater>();
+  private statsEl: HTMLDivElement | null = null;
+  private renderMs = 0;
   private st: StaticScene | null = null;
   private dyn = new Map<string, Dyn>();
   private cones: T = new THREE.Group();
@@ -170,6 +211,12 @@ export class IsoRenderer {
     const hud = document.createElement("canvas");
     hud.style.cssText = "position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none";
     wrap.append(gl.domElement, hud);
+    if (STATS_ON) {
+      const st = document.createElement("div");
+      st.style.cssText = "position:absolute;right:6px;bottom:6px;font:11px/1.35 ui-monospace,monospace;color:#cfe3c9;background:rgba(8,10,14,.72);padding:3px 6px;border-radius:3px;pointer-events:none;white-space:pre;z-index:2";
+      wrap.append(st);
+      this.statsEl = st;
+    }
     el.appendChild(wrap);
     this.wrap = wrap;
     this.gl = gl;
@@ -179,7 +226,8 @@ export class IsoRenderer {
 
     const C = art.tokens.colors;
     this.scene.background = new THREE.Color(C.bg ?? "#0b0e14");
-    this.scene.add(new THREE.HemisphereLight(0xa9bbdc, 0x262c3a, 2.0));
+    this.hemi = new THREE.HemisphereLight(0xa9bbdc, 0x262c3a, 2.0);
+    this.scene.add(this.hemi);
     const key = new THREE.DirectionalLight(0xd6def0, 1.2);
     key.castShadow = true;
     key.shadow.bias = -0.0004;
@@ -238,7 +286,7 @@ export class IsoRenderer {
       p.shadow.mapSize.set(512, 512);
     });
     this.torches.forEach((s, i) => {
-      s.castShadow = high && i < TORCH_SHADOWS;
+      s.castShadow = high && i < (this.set?.report ? SET_TORCH_SHADOWS : TORCH_SHADOWS);
       s.shadow.mapSize.set(512, 512);
     });
     this.vp = { w: 0, h: 0, dpr: 0 };
@@ -270,8 +318,9 @@ export class IsoRenderer {
       p.fps = (p.frames * 1000) / (now - p.since);
       p.since = now;
       p.frames = 0;
-      (window as unknown as { __isoStats?: object }).__isoStats = { quality: this.quality, fps: Math.round(p.fps) };
-      if (!this.qualityPinned && this.quality === "high" && dt < 250) {
+      this.publishStats(p.fps);
+      // The set path renders direct and has no quality tiers to drop to.
+      if (!this.set?.report && !this.qualityPinned && this.quality === "high" && dt < 250) {
         p.slow = p.fps < 55 ? p.slow + 1 : 0;
         if (p.slow >= 4) {
           console.info("[iso] holding under 55 fps, dropping to low quality (Shift+F3 to change)");
@@ -565,12 +614,17 @@ export class IsoRenderer {
     }
     const st = this.st;
     if (!st) return;
+    this.ensureSet(view);
+    const S = this.set?.report ? this.set : null;
     const dt = Math.min(0.1, Math.max(0, frame.time - this.lastTime));
     this.lastTime = frame.time;
 
     const player = view.entities.find((e) => e.id === PLAYER_ID);
     const focus = this.pin ?? player ?? { x: frame.camera.x, y: frame.camera.y };
-    if (Math.hypot(focus.x - this.lastPlayer.x, focus.y - this.lastPlayer.y) > 0.04 || Number.isNaN(this.lastPlayer.x)) {
+    if (S) {
+      const room = S.fs.roomAt(focus.x, focus.y) ?? S.fs.focusRoom;
+      S.fs.setFocus(room, { x: focus.x, z: focus.y });
+    } else if (Math.hypot(focus.x - this.lastPlayer.x, focus.y - this.lastPlayer.y) > 0.04 || Number.isNaN(this.lastPlayer.x)) {
       this.cutWalls(st, focus);
       this.lastPlayer = { x: focus.x, y: focus.y };
     }
@@ -590,10 +644,14 @@ export class IsoRenderer {
     this.updateLights(view, focus);
     this.updateCones(view);
     this.updateFx(view);
+    for (const u of this.updaters) u({ dt, time: frame.time, frame, renderer: this });
 
     const fp = new THREE.Vector3(focus.x, 0.5, focus.y).applyMatrix4(this.cam.matrixWorldInverse);
-    if (this.post) this.post.render(this.scene, this.cam, -fp.z);
+    const t0 = performance.now();
+    // The set carries its own baked AO and grade, as the forge viewer shows it: no post chain over it.
+    if (this.post && !S) this.post.render(this.scene, this.cam, -fp.z);
     else gl.render(this.scene, this.cam);
+    this.renderMs = performance.now() - t0;
     this.drawn = true;
     this.trackPerf();
     this.drawHud(frame, vp);
@@ -774,11 +832,21 @@ export class IsoRenderer {
     for (const d of this.dyn.values()) d.seen = false;
     const current = new Set(view.mission?.current ?? []);
     const pulse = 0.5 + 0.5 * Math.sin(frame.time * 4);
+    const S = this.set?.report ? this.set : null;
+    S?.seen.clear();
     for (const e of view.entities) {
       if (e.floor !== this.st!.floor) continue;
       const entry = e.sprite ? art.entries.get(e.sprite) : undefined;
+      if (S) {
+        const b = S.byId.get(e.id);
+        if (b) {
+          this.driveBound(S, b, e, frame, dt, current, pulse);
+          continue;
+        }
+      }
       if (entry?.tags.includes("editor-only")) continue;
       const kind = e.edge ? (entry?.category === "structure" ? "door" : "partition") : entry?.category === "character" ? "char" : "prop";
+      if (S && kind !== "char" && S.statics.has(e.id)) continue;
       const k = `${kind}:${e.id}:${e.sprite ?? ""}`;
       let d = this.dyn.get(k);
       if (d && !d.model && d.forgeVersion !== this.forge.version) {
@@ -868,6 +936,15 @@ export class IsoRenderer {
       this.drop(d);
       this.dyn.delete(k);
     }
+    // A bound entity the view no longer lists (a pickup taken) leaves the set too.
+    if (S) {
+      for (const b of S.byId.values()) {
+        if (S.seen.has(b.name)) continue;
+        if (b.node) b.node.visible = false;
+        const r = S.rings.get(b.name);
+        if (r) r.visible = false;
+      }
+    }
   }
 
   private drop(d: Dyn): void {
@@ -882,7 +959,8 @@ export class IsoRenderer {
     const art = this.art!;
     const floor = this.st!.floor;
     const near = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y);
-    const lamps = view.entities.filter((e) => e.light?.on && e.floor === floor && e.id !== PLAYER_ID && e.light.intensity > 0).sort(near);
+    const setOn = !!this.set?.report;
+    const lamps = setOn ? [] : view.entities.filter((e) => e.light?.on && e.floor === floor && e.id !== PLAYER_ID && e.light.intensity > 0).sort(near);
     // Nearest first, so the shadow-casting slots go to the lamps around the player.
     this.lamps.forEach((p, i) => {
       const e = lamps[i];
@@ -898,7 +976,7 @@ export class IsoRenderer {
     const col = new THREE.Color();
     let n = 0;
     for (const e of view.entities) {
-      if (n >= FIXTURE_MAX || e.floor !== floor || !e.light || !e.sprite) continue;
+      if (setOn || n >= FIXTURE_MAX || e.floor !== floor || !e.light || !e.sprite) continue;
       // Only lamps the 2D view never draws as a prop of their own (ceiling lights).
       if (!art.entries.get(e.sprite)?.tags.includes("editor-only")) continue;
       m.makeTranslation(e.x, TALL + 0.12, e.y);
@@ -914,7 +992,7 @@ export class IsoRenderer {
     // Torches only on guards the player can see: the view already dropped the rest.
     const guards = view.entities.filter((e) => e.sprite && art.entries.get(e.sprite)?.tags.includes("guard") && e.state !== "ko" && e.state !== "dead" && e.floor === floor).sort(near);
     this.torches.forEach((s, i) => {
-      const g = guards[i];
+      const g = setOn && i >= SET_TORCHES ? undefined : guards[i];
       s.shadow.autoUpdate = !!g;
       if (!g) return void (s.intensity = 0);
       const a = (g.rot * Math.PI) / 180;
@@ -1002,11 +1080,204 @@ export class IsoRenderer {
     drawHud({ ctx, art: this.art!, frame, vp, px: 1 }, detect);
   }
 
+  // ---------- forge static set ----------
+
+  setSim(sim: IsoSim): void {
+    this.sim = sim;
+  }
+
+  private ensureSet(view: WorldView): void {
+    const file = setFor(this.sim?.level());
+    if (this.set && this.set.file !== file) this.dropSet();
+    if (file && !this.set && this.setLoading !== file) {
+      this.setLoading = file;
+      fetch(new URL(`forge/${file}`, document.baseURI))
+        .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`${file} ${r.status}`))))
+        .then(parseSet)
+        .then((gltf) => {
+          if (this.setLoading !== file) return;
+          const fs = new ForgeSet(gltf);
+          this.set = { file, fs, byId: new Map(), statics: new Set(), base: new Map(), open: new Map(), matKey: new Map(), standIns: new Map(), rings: new Map(), seen: new Set() };
+          this.scene.add(fs.root);
+        })
+        .catch((e) => console.info("[iso] forge set off, keeping the map-built level:", String(e)))
+        .finally(() => {
+          if (this.setLoading === file) this.setLoading = undefined;
+        });
+    }
+    const S = this.set;
+    // Door states come from the manifest, so binding waits for it.
+    if (S && S.map !== view.map && this.forge.ready) this.bindSet(S, view);
+  }
+
+  private bindSet(S: SetState, view: WorldView): void {
+    const art = this.art!;
+    const names: [EntityId, string][] = [];
+    S.statics.clear();
+    for (const e of view.entities) {
+      const n = this.sim?.nameOf(e.id);
+      if (n) names.push([e.id, n]);
+      const cat = e.sprite ? art.entries.get(e.sprite)?.category : undefined;
+      if (cat !== "character") S.statics.add(e.id);
+    }
+    const report = bindEntities(collectSetNodes(S.fs.root), names);
+    S.report = report;
+    S.map = view.map;
+    S.byId = new Map([...report.bound.values()].map((b) => [b.id, b]));
+    S.open.clear();
+    S.matKey.clear();
+    for (const b of report.bound.values()) {
+      if (!b.lights.length) continue;
+      S.standIns.set(b.name, S.fs.standIns(instanceOf(b.name)));
+    }
+    this.applyMode(true);
+    const chars = view.entities.filter((e) => e.sprite && art.entries.get(e.sprite)?.category === "character").length;
+    console.info(`[iso] set ${S.file}: ${report.bound.size} game entities bound, ${report.unbound.length} named unbound (${chars} characters drawn by the game), ${report.orphans.length} set ids with no game entity`);
+    (window as unknown as { __isoSet?: object }).__isoSet = { file: S.file, bound: [...report.bound.keys()], unbound: report.unbound, orphans: report.orphans };
+  }
+
+  private dropSet(): void {
+    const S = this.set;
+    this.setLoading = undefined;
+    if (!S) return;
+    this.scene.remove(S.fs.root);
+    for (const r of S.rings.values()) (this.scene.remove(r), r.geometry.dispose(), r.material.dispose());
+    S.fs.dispose();
+    this.set = null;
+    this.applyMode(false);
+  }
+
+  // The map-built level and the old lamp rig step aside while a set draws; the set brings its own lights and grade.
+  private applyMode(setOn: boolean): void {
+    const gl = this.gl;
+    if (this.st) this.st.group.visible = !setOn;
+    this.key.visible = this.hemi.visible = this.fixtures.visible = !setOn;
+    for (const p of this.lamps) p.visible = !setOn;
+    this.torches.forEach((s, i) => {
+      s.visible = !setOn || i < SET_TORCHES;
+      s.castShadow = this.quality === "high" && i < (setOn ? SET_TORCH_SHADOWS : TORCH_SHADOWS);
+    });
+    const lighting = this.set?.fs.extras.lighting ?? {};
+    if (gl) {
+      gl.toneMapping = setOn ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping;
+      gl.toneMappingExposure = setOn ? (lighting.exposure ?? 1) : 1;
+    }
+    this.scene.background = new THREE.Color(setOn ? (lighting.background ?? "#0b0e14") : this.color("bg", "#0b0e14"));
+  }
+
+  private driveBound(S: SetState, b: Bound, e: Readonly<EntityView>, frame: Frame, dt: number, current: Set<EntityId>, pulse: number): void {
+    S.seen.add(b.name);
+    for (const l of b.lights) S.fs.setLightOn(l, !!e.light?.on && e.light.intensity > 0);
+    const lit = !b.lights.length || b.lights.some((l) => l.intensity > 0);
+    for (const m of S.standIns.get(b.name) ?? []) m.visible = lit;
+    const node = b.node;
+    if (!node) return;
+    node.visible = (e.alpha ?? 1) > 0.02;
+    let base = S.base.get(b.name);
+    if (!base) S.base.set(b.name, (base = { x: e.x, y: e.y, rot: e.rot, pos: node.position.clone(), quat: node.quaternion.clone() }));
+    // The set placed the node at the entity's start; a sim move (the van leaving) shifts it by the same amount.
+    node.position.set(base.pos.x + e.x - base.x, base.pos.y, base.pos.z + e.y - base.y);
+    node.quaternion.setFromAxisAngle(UP, (-(e.rot - base.rot) * Math.PI) / 180).multiply(base.quat);
+    const asset = this.forge.asset(forgeOf(node).id);
+    if (e.edge) {
+      const want = e.active === false ? 1 : 0;
+      const was = S.open.get(b.name) ?? want;
+      const u = frame.reducedMotion ? want : was + (want - was) * Math.min(1, dt * 10);
+      S.open.set(b.name, u);
+      S.fs.setOpen(b, asset, u);
+    }
+    const open = (S.open.get(b.name) ?? 0) > 0.5;
+    const key = open ? "open" : e.locked ? "locked" : "unlocked";
+    if (S.matKey.get(b.name) !== key || !S.matKey.has(b.name)) {
+      S.matKey.set(b.name, key);
+      S.fs.setMaterialState(b, asset, key);
+    }
+    let ring = S.rings.get(b.name);
+    if (current.has(e.id)) {
+      if (!ring) {
+        const fp = forgeOf(node).footprint ?? { w: 1, d: 1 };
+        const r = Math.max(fp.w, fp.d) / 2 + 0.12;
+        ring = new THREE.Mesh(new THREE.RingGeometry(r * 0.86, r, 48), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
+        ring.rotation.x = -Math.PI / 2;
+        S.rings.set(b.name, ring);
+        this.scene.add(ring);
+      }
+      ring.visible = true;
+      ring.position.set(node.position.x, 0.03, node.position.z);
+      ring.material.color.set(this.color("interactive.objective", "#fbf8f0"));
+      ring.material.opacity = 0.45 + 0.45 * pulse;
+    } else if (ring) ring.visible = false;
+  }
+
+  private publishStats(fps: number): void {
+    const info = this.gl?.info.render ?? { calls: 0, triangles: 0 };
+    const S = this.set?.report ? this.set : null;
+    const shadows = S ? S.fs.shadowLights.length + this.torches.filter((t: T) => t.visible && t.castShadow && t.intensity > 0).length : undefined;
+    const stats = {
+      quality: S ? "set" : this.quality,
+      fps: Math.round(fps),
+      draws: info.calls,
+      triangles: info.triangles,
+      renderMs: Math.round(this.renderMs * 100) / 100,
+      lit: S ? S.fs.litCount() : undefined,
+      shadowLights: shadows,
+      bound: S?.report?.bound.size,
+      unbound: S?.report?.unbound.length,
+      focus: S?.fs.focusRoom ?? undefined,
+    };
+    (window as unknown as { __isoStats?: object }).__isoStats = stats;
+    if (!this.statsEl) return;
+    // CPU time of the render call; on a real GPU the frame cost shows in fps, with 11.5 ms the render budget.
+    this.statsEl.textContent =
+      `${stats.fps} fps  ${stats.draws} draws  ${(stats.triangles / 1000).toFixed(0)}k tris  render ${stats.renderMs.toFixed(1)} ms cpu` +
+      (S ? `\nset ${S.file.replace(/^.*\//, "")}  lit ${stats.lit}/8  shadow ${shadows}/2  bound ${stats.bound}  unbound ${stats.unbound}  room ${stats.focus ?? "-"}` : `\n${this.quality}`);
+  }
+
+  // ---------- for the next steps (animation driver, stealth view) ----------
+
+  // The Three.js scene everything draws into.
+  sceneRoot(): T {
+    return this.scene;
+  }
+
+  // The loaded forge set's root, once it has bound to the running level.
+  setRoot(): T | undefined {
+    return this.set?.report ? this.set.fs.root : undefined;
+  }
+
+  bindReport(): BindReport | undefined {
+    return this.set?.report;
+  }
+
+  // Map name (e.g. "door-vault") to its bound set node and lights.
+  boundEntities(): ReadonlyMap<string, Bound> {
+    return this.set?.report?.bound ?? new Map();
+  }
+
+  // The group placed at a character's sim position each frame; `userData.body` is the stand-in body inside it.
+  characterNode(id: EntityId): T | undefined {
+    for (const [k, d] of this.dyn) if (d.kind === "char" && k.startsWith(`char:${id}:`)) return d.obj;
+    return undefined;
+  }
+
+  characterNodes(): Map<EntityId, T> {
+    const out = new Map<EntityId, T>();
+    for (const [k, d] of this.dyn) if (d.kind === "char") out.set(Number(k.split(":")[1]), d.obj);
+    return out;
+  }
+
+  // Returns the remover.
+  addUpdater(fn: IsoUpdater): () => void {
+    this.updaters.add(fn);
+    return () => this.updaters.delete(fn);
+  }
+
   dispose(): void {
     for (const d of this.dyn.values()) this.scene.remove(d.obj);
     this.dyn.clear();
     this.post?.dispose();
     this.post = null;
+    this.dropSet();
     this.gl?.dispose();
     this.wrap?.remove();
     this.wrap = this.gl = this.hud = this.hudCtx = this.el = null;

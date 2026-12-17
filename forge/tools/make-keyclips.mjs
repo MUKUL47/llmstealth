@@ -10,6 +10,7 @@ import { writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadRig, solveLeg, solveArm, forward, qAxis, qMul, qInv, qNorm, qRotate, qFromBasis, handPose, v3 } from '../engine/skeleton.mjs';
 import { clipPose, footContacts } from '../engine/character.mjs';
+import { clearArms } from './arm-tidy.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const FPS = 30;
@@ -213,7 +214,7 @@ function solve(spec) {
 // Left and right bone names swap in a mirrored pose or offset set.
 const swapSide = (b) => (b.startsWith('left') ? 'right' + b.slice(4) : b.startsWith('right') ? 'left' + b.slice(5) : b);
 
-function writeClip(name, { label, loop = false, poses, references, rootMotion, hands, events, prop }) {
+function writeClip(name, { label, loop = false, poses, references, rootMotion, hands, events, prop, clear = false }) {
   const tracks = {};
   poses.forEach((pose, f) => {
     for (const b of rig.bones) {
@@ -229,6 +230,8 @@ function writeClip(name, { label, loop = false, poses, references, rootMotion, h
     ...(hands ? { hands } : {}), ...(events ? { events } : {}), ...(prop ? { prop } : {}),
     references, rootMotion, source: 'tools/make-keyclips.mjs', tracks,
   };
+  // Stops blend gait arms into idle arms; the in-betweens can still graze the body (tools/arm-tidy.mjs).
+  if (clear) clearArms(c);
   const text = JSON.stringify(c, null, 1).replace(/\[\n\s+([^[\]{}]*?)\n\s*\]/g, (m, inner) => `[${inner.replace(/\s*\n\s*/g, ' ')}]`);
   writeFileSync(join(ROOT, 'clips', `${name}.json`), text + '\n');
   const d = rootMotion.delta ? ` delta ${rootMotion.delta.map((v) => v.toFixed(2)).join(',')}` : '';
@@ -260,6 +263,7 @@ const STOPS = {
   // The cautious mocap walk steps narrow, nearly crossing: a one-step stop would slide the hips 10-19 cm sideways.
   walk_cautious: { end: 'idle', steps: 2, brake: 0.12 },
   walk: { end: 'idle', steps: 1 },
+  walk_player: { end: 'idle', steps: 1 },
   crouch_walk: { end: 'crouch_idle', steps: 1 },
   jog: { end: 'idle', steps: 2, brake: 0.45 },
   run: { end: 'idle', steps: 2, brake: 0.55 },
@@ -325,7 +329,7 @@ for (const [gait, p] of Object.entries(STOPS)) {
     writeClip(name, {
       label: `Stop from ${gait} (${spec.meta.speed} m/s) on the ${lead} heel strike (gait frame ${spec.meta.startFrame}): ${p.steps === 1 ? 'the trailing foot steps up beside it' : 'a braking step, then the feet close'}, ends in ${p.end} ${spec.meta.distance} m on`,
       poses, references: [...REF.stop, ...REF.keys],
-      rootMotion: { mode: 'root', direction: '+z', speed: 0, delta: rootTrack(poses) },
+      rootMotion: { mode: 'root', direction: '+z', speed: 0, delta: rootTrack(poses) }, clear: true,
       events: [{ name: 'from', frame: 0, gait, gaitFrame: spec.meta.startFrame, foot: lead, note: `start this clip at ${gait} frame ${spec.meta.startFrame} (the ${lead} heel strike), rate 1, with the entity's speed handed to the root` }],
     });
   }

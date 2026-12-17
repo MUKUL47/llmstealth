@@ -9,6 +9,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadRig, forward, qMul, qInv, qNorm, qRotate, qAxis, qFromBasis, v3 } from '../engine/skeleton.mjs';
 import { fk, applyIk, lockFeet, slide, slerp } from './retarget-clean.mjs';
+import { clearArms, clampClipWrists } from './arm-tidy.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const FPS = 30;
@@ -163,6 +164,8 @@ function derive(name, spec) {
     },
     tracks,
   };
+  clampClipWrists(clip);
+  clearArms(clip);
   writeFileSync(join(ROOT, 'clips', `${name}.json`), JSON.stringify(clip) + '\n');
   console.log(`${name.padEnd(14)} ${String(n).padStart(3)} f  ${sp} m/s  from ${spec.from} (stride × ${k.toFixed(3)})  slide L ${after.left} mm R ${after.right} mm`);
 }
@@ -173,9 +176,10 @@ const SPECS = {
   },
   // Critic N2-3 / N3-7: the run must not be the jog a frame apart at 55 px. Authored at the game run (3.44 m/s, rate 1.0)
   // at 164 spm and a 1.26 m step; round 3 pushes the shape: about 20° trunk lean, arms pumped near 90° at the elbow with a
-  // bigger swing, and a higher knee lift (validate/silhouette.mjs gates the walk/run overlap).
+  // bigger swing, and a higher knee lift (validate/silhouette.mjs gates the walk/run overlap). Loco polish: elbow +10, not
+  // +40: the take already bends 96-118°, and 127-151° folded the fists into the chunky chest.
   run: {
-    from: 'jog', frames: 22, speed: 3.4375, lean: 20, armSwing: 1.4, elbow: 40, armForward: 4, armIn: -20, lift: 1.6, headKeep: 0.25, hands: { left: 'fist', right: 'fist' },
+    from: 'jog', frames: 22, speed: 3.4375, lean: 20, armSwing: 1.4, elbow: 10, armForward: 4, armIn: -20, lift: 1.6, headKeep: 0.25, hands: { left: 'fist', right: 'fist' },
     label: 'Run: the CMU jog driven harder, 164 steps/min and a 1.26 m step, leaning, arms pumping (3.44 m/s)',
     references: ['Running cadence about 160-170 steps/min with 1.2-1.3 m steps at 3.4 m/s (critic round 2, N2-2); stride frequency ≈ 75 + 3.0 × speed strides/min (wearable-data study, PubMed 31079578).'],
   },

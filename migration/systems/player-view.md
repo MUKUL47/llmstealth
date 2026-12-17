@@ -22,9 +22,18 @@ Source: DESIGN.md "Owner: information model = Option B" and "Player view" (2026-
 
 Top-down, follows the player, zoom shows about 12 m of height (follows screen height). Leans up to 2 m toward the cursor and zooms out slightly when still (opt-in). Tab (UX and art round 3) is a full-screen zoomed-out level with in-world labels and pins and nothing over it: every HUD panel hides; the map panel lives in the pause menu's Map tab. Photo mode (F2) freezes the run, hides HUD and arcs, and pans and zooms freely.
 
+## 3D iso view (decided 2026-12-17)
+
+Source: DESIGN.md iso occlusion entry and owner answers (2026-12-17), `team/research/iso-occlusion.md`. 2D is retired; the target is a fixed iso camera. Full camera, occlusion and walk-mode camera values are in 2d-to-3d.md ("Camera and occlusion rules", "Camera spike").
+
+- Option B holds unchanged. Walls are cut low level-wide, so the camera sees every room; therefore rendering, not geometry, must enforce the rule: a guard the character can't see draws **only as traces** (pulse, last-seen ghost, torch under the door). Needs a per-guard "known" flag (line of sight, peek, open door) that picks visible, x-ray rim or traces only.
+- All known guards' cones show at once, with detection wedges; off-screen markers for known guards.
+- Route ghost: hold a key to see known guards' next 6 s; time slows while held. Previews obey the known rule (no wall hack).
+- Lure forecast from chapter 2: an assist (Easy and Normal on, Hard off) that costs the ghost star.
+
 ## 3D translation
 
-This is the most 2D-specific system, and most of it becomes natural in 3D.
+Written before the iso decision, for a first- or third-person rebuild. This is the most 2D-specific system, and most of it becomes natural in 3D.
 
 | 2D concept | 3D version |
 |---|---|

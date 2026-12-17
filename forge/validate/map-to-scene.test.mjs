@@ -8,7 +8,7 @@ import { convertMap } from '../tools/map-to-scene.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const json = (p) => JSON.parse(readFileSync(p, 'utf8'));
-const DESIGN = process.env.FORGE_GAME_MAPS ? join(process.env.FORGE_GAME_MAPS, 'c1-l3.design.json') : '/home/mukul/mukul/llm-stealth/game/tools/maps/c1-l3.design.json';
+const DESIGN = process.env.FORGE_GAME_MAPS ? join(process.env.FORGE_GAME_MAPS, 'c1-l3.design.json') : join(ROOT, '..', 'game', 'tools', 'maps', 'c1-l3.design.json');
 const skip = !existsSync(DESIGN) && 'game map files not found';
 
 const run = () => {

@@ -42,10 +42,55 @@ for (const a of manifest.assets) {
   copyFileSync(from, join(dest, a.file));
   copied.push(a);
 }
+// Static sets the game maps to a level (forge-map.json `sets`), checked against scenes.json like the models.
+const sets = JSON.parse(readFileSync(mapFile, "utf8")).sets ?? {};
+const scenesFile = join(src, "scenes", "scenes.json");
+const sceneIndex = existsSync(scenesFile) ? JSON.parse(readFileSync(scenesFile, "utf8")).scenes ?? [] : [];
+for (const [level, file] of Object.entries(sets)) {
+  const from = join(src, file);
+  if (!existsSync(from)) {
+    console.error(`  missing set  ${file} (for ${level})`);
+    bad++;
+    continue;
+  }
+  const want = sceneIndex.find((s) => s.set?.file === file)?.set?.sha256;
+  const sha = createHash("sha256").update(readFileSync(from)).digest("hex");
+  if (want && sha !== want) {
+    console.error(`  sha256 mismatch  ${file} (rebuild the forge)`);
+    bad++;
+    continue;
+  }
+  mkdirSync(dirname(join(dest, file)), { recursive: true });
+  copyFileSync(from, join(dest, file));
+  console.log(`  set ${level.padEnd(8)} ${file}`);
+}
+// Characters and their rigs' animation libraries, for the skinned figures the animation driver plays.
+const chars = [];
+const libs = [];
+for (const [list, out] of [[manifest.characters ?? [], chars], [manifest.animationLibraries ?? [], libs]]) {
+  for (const a of list) {
+    const from = join(src, a.file);
+    if (!existsSync(from)) {
+      console.error(`  missing  ${a.file}`);
+      bad++;
+      continue;
+    }
+    const sha = createHash("sha256").update(readFileSync(from)).digest("hex");
+    if (a.sha256 && sha !== a.sha256) {
+      console.error(`  sha256 mismatch  ${a.file} (rebuild the forge)`);
+      bad++;
+      continue;
+    }
+    mkdirSync(dirname(join(dest, a.file)), { recursive: true });
+    copyFileSync(from, join(dest, a.file));
+    out.push(a);
+  }
+}
+console.log(`  ${chars.length} characters, ${libs.length} animation libraries`);
 // The copied manifest lists only what was copied, so the game never asks for a file that is not there.
-writeFileSync(join(dest, "manifest.json"), JSON.stringify({ ...manifest, assets: copied }, null, 2) + "\n");
+writeFileSync(join(dest, "manifest.json"), JSON.stringify({ ...manifest, assets: copied, characters: chars, animationLibraries: libs }, null, 2) + "\n");
 
-const known = new Set(manifest.assets.map((a) => a.file));
+const known = new Set([...manifest.assets, ...(manifest.characters ?? [])].map((a) => a.file));
 const stale = readdirSync(dest).filter((f) => f.endsWith(".glb") && !known.has(f));
 
 const map = JSON.parse(readFileSync(mapFile, "utf8"));

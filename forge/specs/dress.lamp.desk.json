@@ -2,7 +2,7 @@
   "$schema": "../schema/spec.schema.json",
   "specVersion": 2,
   "id": "dress.lamp.desk",
-  "label": "Desk lamp: weighted base, one bent arm and a cone shade with a lit bulb; a pool source for scenes.",
+  "label": "Desk lamp: weighted base, one bent arm and a cone shade with a lit bulb; a pool source for scenes. The shade is a pivot node (states on, off: bulb and top glow dark; turned: the head tipped forward to light the room instead of the desk).",
   "tags": ["dressing", "desk", "lamp", "light"],
   "palette": "llm-stealth",
   "style": "chunky",
@@ -10,13 +10,21 @@
   "snap": { "grid": 1, "pivot": "tile" },
   "footprint": { "w": 0.3, "d": 0.34, "h": 0.46 },
   "budget": { "triangles": 260 },
+  "state": "on",
+  "states": { "on": {}, "off": {}, "turned": { "head": { "rot": [-70, 0, 0] } } },
+  "materialStates": { "off": { "lit.office": "lit.off" } },
   "sockets": [
-    { "name": "light", "at": [0, 0.32, 0.05], "facing": "-y", "note": "Where a scene puts the lamp's point light (about 6-10 cd)." }
+    { "name": "light", "at": [0, 0.32, 0.05], "facing": "-y", "note": "Where a scene puts the lamp's point light (about 6-10 cd), states on." },
+    { "name": "light_turned", "at": [0, 0.363, 0.098], "facing": "+z", "note": "The lamp's light in the turned state: a spot aimed across the room (lamp_moved)." },
+    { "name": "use", "at": [0, 0, 0.5], "facing": "-z", "note": "Stand spot in front of the desk; the lamp sits on the desk top, so drop this to the floor." }
   ],
   "parts": [
     { "name": "base", "type": "cylinder", "radius": 0.1, "height": 0.04, "bevel": 0.015, "bevelSegments": 2, "segments": 10, "at": [0, 0.02, 0], "slot": "steel" },
     { "name": "arm", "type": "box", "size": [0.04, 0.32, 0.04], "at": [0, 0.19, -0.03], "rot": [-12, 0, 0], "slot": "steel.edge" },
-    { "name": "shade", "type": "lathe", "profile": [[0.02, 0.33], [0.11, 0.33], [0.05, 0.44], [0.02, 0.44]], "segments": 10, "at": [0, 0, 0.05], "slot": "cable.amber" },
-    { "name": "bulb", "type": "decal", "shape": "circle", "segments": 10, "size": [0.16, 0.16], "at": [0, 0.329, 0.05], "rot": [90, 0, 0], "slot": "lit.office" }
+    { "name": "head", "type": "group", "at": [0, 0.38, 0.05], "pivot": "head", "parts": [
+      { "name": "shade", "type": "lathe", "profile": [[0.02, 0.33], [0.11, 0.33], [0.05, 0.44], [0.02, 0.44]], "segments": 10, "at": [0, -0.38, 0], "slot": "cable.amber" },
+      { "name": "bulb", "type": "decal", "shape": "circle", "segments": 10, "size": [0.16, 0.16], "at": [0, -0.051, 0], "rot": [90, 0, 0], "slot": "lit.office" },
+      { "name": "glow", "type": "decal", "shape": "circle", "segments": 8, "size": [0.05, 0.05], "at": [0, 0.061, 0], "rot": [-90, 0, 0], "slot": "lit.office" }
+    ] }
   ]
 }

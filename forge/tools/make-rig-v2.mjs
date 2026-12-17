@@ -75,11 +75,13 @@ const rig = {
     default: 'relaxed',
     grip: [0.098, -0.045, 0],
     note: 'Degrees about each finger joint\'s `curl` axis, [first joint, second joint]. The second joint carries the source finger\'s last two segments, so its angle is about their sum. `grip` is the left hand\'s grip point in the hand bone\'s rest frame (mirror x for the right): where a held object sits and where role overlays put the hand.',
+    // Mitten hands (round 4): the four fingers are squeezed into one block, so they curl by the same angles. A
+    // staggered curl (index least, little most) splits the block into claw-like spikes; loco polish 2026-12-17.
     poses: {
-      relaxed: { thumb: [10, 14], index: [12, 30], middle: [16, 36], ring: [20, 42], little: [24, 46] },
-      grip: { thumb: [30, 42], index: [55, 95], middle: [60, 98], ring: [62, 100], little: [64, 100] },
-      fist: { thumb: [40, 58], index: [85, 120], middle: [88, 120], ring: [90, 120], little: [90, 120] },
-      point: { thumb: [36, 50], index: [4, 6], middle: [88, 120], ring: [90, 120], little: [90, 120] },
+      relaxed: { thumb: [12, 16], index: [30, 42], middle: [30, 42], ring: [30, 42], little: [30, 42] },
+      grip: { thumb: [30, 42], index: [60, 98], middle: [60, 98], ring: [60, 98], little: [60, 98] },
+      fist: { thumb: [36, 50], index: [80, 105], middle: [80, 105], ring: [80, 105], little: [80, 105] },
+      point: { thumb: [36, 50], index: [4, 6], middle: [80, 105], ring: [80, 105], little: [80, 105] },
     },
   },
   bones,

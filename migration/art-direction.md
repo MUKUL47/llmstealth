@@ -1,6 +1,6 @@
 # Art direction
 
-Source: `packs/art/STYLE.md`, `packs/art/tokens.json` (colours, light, cone, fx, motion, palettes), `packs/art/manifest.json` (53 icons), `packs/art/states.json`, `packs/art/feel/index.html` (approved feel target), `team/art/VISUAL-REFERENCES.md`. Owner looks: DESIGN.md 2026-12-16 (flat plan default, materials, variants, interactables stand out) and 2026-12-17 (art rounds 1, 2 and 3, shadows); `packs/art/STYLE.md` "Critic round 3"; `packs/art/feel/hero.json`. 3D look tests: `prototype/game3d/`, `prototype/game3d-fpv/`, `prototype/style-3d/`, `packs/art3d/` (look tests only; owner: no move to 3D yet).
+Source: `packs/art/STYLE.md`, `packs/art/tokens.json` (colours, light, cone, fx, motion, palettes), `packs/art/manifest.json` (53 icons), `packs/art/states.json`, `packs/art/feel/index.html` (approved feel target), `team/art/VISUAL-REFERENCES.md`. Owner looks: DESIGN.md 2026-12-16 (flat plan default, materials, variants, interactables stand out) and 2026-12-17 (art rounds 1, 2 and 3, shadows); `packs/art/STYLE.md` "Critic round 3"; `packs/art/feel/hero.json`. 3D look tests: `prototype/game3d/`, `prototype/game3d-fpv/`, `prototype/style-3d/`, `packs/art3d/` (look tests then). Since 2026-12-17 2D is retired and the forge (`forge/`) is the art; see "3D look now".
 
 ## Look in one paragraph
 
@@ -125,6 +125,19 @@ One staged hero scene per chapter before any store work, in `packs/art/feel/hero
 - First person test: head-height camera, pointer lock, exposure meter, guard markers hidden behind walls, edge arrows, minimap on M.
 - `packs/art3d`: Poly Haven office props (metal desk, drawer cabinet, bookshelf, school chair, laptop, desk lamp, notepads, binder, potted plant), floor/wall/door textures, a night office HDRI, KayKit rogue character, Quaternius animation library (46 clips).
 
+## 3D look now (forge, 2026-12-17)
+
+Source: DESIGN.md "2D retired" (2026-12-17); `forge/DECISIONS.md` style switch, round 3 fixers and round 4 critics and fixers; `forge/README.md` "Finish: style chunky". 2D is retired: the target is a fixed-camera 3D isometric view in the browser, and the forge's outputs are the art. The 2D paragraph above is kept as the record of the rules the 3D look inherits.
+
+- **Style: chunky, KayKit-like cartoon** (owner, 2026-12-17). Chunky shapes, bigger bevels, fewer small parts, flat colour blocks, a simple toon-leaning light. Readability at game zoom and performance win over close-up detail.
+- **Characters:** chunky by proportion and mass, not true 3-head bodies (those break every retarget): head about 1.9x with a round skull, button eyes, a round nose nub, a mouth line and box brows, mitten hands with finger bones kept, thicker limbs and torso, legs unchanged; about 4.7 heads tall; 3.4-3.7k triangles. Role colour visible from above: guard rose cap crown and shoulder boards, civilian muted lavender, player green hood crown.
+- **Night:** one night preset (ambient 6 lx, lamps x1.5, a vault fill light) with night brightness targets instead of daylight ones. Floors are the lightest big surface; walls are green-grey and never brighter than floors. Lamps sit at least 1 m off walls. A warm palette pass; the server room uses dark neutral metal and a light at 0.6x.
+- **Walls down:** camera-side walls, doors and tall props cut to 0.9 m on every room, the focus room to a 0.3 m stub; cut caps in the solid's own colour, shaded darker; wall coping one step darker than the face (see 2d-to-3d.md "Camera and occlusion rules").
+- **Outlines and rims:** a role-colour hull outline on visible characters with a body value lift; behind walls a role-colour rim with dither, not a solid fill. Guards only get the rim while known.
+- **Ambient occlusion:** baked at scene build into the merged static meshes' vertex colour (voxel grid, 12 hemisphere rays, 0.6 m), because the occlusion that matters is between objects, not inside one prop. Bloom exists as an option, off by default (too slow on software rendering).
+- Every state colour needs an up-facing face so it reads from the iso camera; door states read from the camera side; the floor view cone and the torch beam are both kept.
+- Scores (round 4 critics): visual 6.0/10 (about 60% of KayKit), art 7/10 ("start the 3D port with c1-l3").
+
 ## 3D style questions
 
-The 2D look is a diagram, not a 3D style. A 3D version needs its own direction (see open-questions-3d.md): stylised low-poly (cheapest, closest to the flat plan's clarity) versus realistic PBR (most expensive). The rules that must survive either way: colour reserved for meaning, interactables stand out by shape and hue, light is readable gameplay, props never mistaken for people or usable things.
+Answered 2026-12-17: stylised low-poly, chunky cartoon, fixed iso camera (above). Earlier framing: the 2D look is a diagram, not a 3D style; a 3D version needed its own direction: stylised low-poly (cheapest, closest to the flat plan's clarity) versus realistic PBR (most expensive). The rules that must survive either way: colour reserved for meaning, interactables stand out by shape and hue, light is readable gameplay, props never mistaken for people or usable things.

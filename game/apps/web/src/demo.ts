@@ -2917,7 +2917,19 @@ const renderer = new Canvas2DRenderer();
 renderer.mount($("stage"), art);
 // Isometric 3D look over the same views (?view=iso, F3 toggles live); only the world drawing changes.
 const iso = new IsoView($("stage"), () => art);
+iso.bindSim({ level: () => (demo ? level.id : undefined), nameOf: (e) => demo?.session.nameOf(e) });
 if (q.get("view") === "iso") iso.set(true);
+// Skinned forge characters and their animation driver; loaded with the iso view so the 2D game never fetches them.
+void iso
+  .whenReady()
+  .then((r) =>
+    import("./iso/anim-chars.js").then((m) =>
+      new m.CharacterAnimation(new URL("forge/", document.baseURI).href, {
+        extra: (_id, role) => (role === "player" && caughtAt >= 0 ? { caught: true } : {}),
+      }).attach(r),
+    ),
+  )
+  .catch((err) => console.info("[iso] skinned characters off, keeping the stand-ins:", String(err)));
 window.addEventListener("keydown", (e) => {
   if (e.code !== "F3" || shell.isOpen) return;
   e.preventDefault();

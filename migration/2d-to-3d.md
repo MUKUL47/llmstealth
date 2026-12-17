@@ -1,6 +1,57 @@
 # 2D to 3D translation map
 
-Source: every file in migration/systems, art-direction.md, ux.md; DESIGN.md 3D and first-person tests (2026-12-14), the first-person mockups (2026-12-15), the round 3 art, UX, gameplay and audio entries and "Budget" (2026-12-17); `hub/looks.json` and `hub/looks/dh-*.png` (the isometric look comparison, 2026-12-17); `team/research/asset-packs.md` and `team/research/open-3d-tools.md` (2026-12-17).
+Source: every file in migration/systems, art-direction.md, ux.md; DESIGN.md 3D and first-person tests (2026-12-14), the first-person mockups (2026-12-15), the round 3 art, UX, gameplay and audio entries and "Budget" (2026-12-17); `hub/looks.json` and `hub/looks/dh-*.png` (the isometric look comparison, 2026-12-17); `team/research/asset-packs.md` and `team/research/open-3d-tools.md` (2026-12-17). Direction, camera, occlusion and performance sections: DESIGN.md 2026-12-17 ("2D retired", "Forge merges into this repo", "Performance headroom", the iso occlusion entry with the owner's 4 answers, "Walk mode feedback"), `forge/DECISIONS.md` round 4 entries, `forge/README.md` ("Scene performance and stealth contract", "Viewer"), `team/research/iso-occlusion.md`.
+
+## Direction now (owner, 2026-12-17)
+
+- **2D is retired.** The owner: "consider from now that 2D is gone". The target is a **3D isometric game in the browser (Three.js), fixed camera** (DESIGN.md, "2D retired"). The first-person and third-person columns below are kept as history and as options for a later rebuild; they are no longer the plan.
+- **Forge outputs are the art.** The asset forge (`forge/`, merged into this repo on 2026-12-17) builds every prop, kit piece, character, clip and effect from JSON specs as glTF plus a manifest. The game reads only `forge/out/` through `game/tools/forge-sync.mjs`; the forge never imports the game (DESIGN.md, "Forge merges into this repo").
+- **The sim and the bus are unchanged.** The deterministic 20 Hz sim, the layers and the event bus stay as they are; only the presentation layer changes. 2D sprite and art-pack work has stopped (DESIGN.md, "2D retired").
+- Browser first: file size and compression, load order, performance tiers and simple clips only are the forge's priorities; engine kits (Godot, Unity) stay standard but untested and are frozen until an engine is chosen (`forge/DECISIONS.md`, owner entry and tech critic round 4).
+- Readiness (tech critic round 4, `forge/DECISIONS.md`): a static 3D build is about 1.5 days away. Game-side sizes: loader 2-4 h, hinges and vertex colour 0.5 day, manifest re-sync under 2 h, level loading 0.5 day or more, characters with a locomotion runtime 2-4 days. Port c1-l3 first (art critic round 4).
+- Still open (DESIGN.md): whether `prototype/index.html` (layer 0) stays as a headless or debug control.
+
+## Camera and occlusion rules (3D iso view)
+
+Source: `team/research/iso-occlusion.md` (18 sources), DESIGN.md iso occlusion entry and owner answers (2026-12-17), `forge/DECISIONS.md` art fixer round 4.
+
+**The rule:** rendering never hides what the player may know, and never reveals what the rules hide.
+
+Occlusion (how walls get out of the way):
+
+- **Walls down level-wide** is the default cut policy. Walls, doors and tall props on every room are cut to a low band at 0.9 m (`cut.low`); the room in focus drops to a 0.3 m stub. A "walls up" toggle stays. Room floor visible from the game camera went 0.33 -> 0.73 on the full Records Vault and 0.20 -> 0.63 on the full Dead Hours (`forge/DECISIONS.md`, art fixer round 4).
+- **Own-colour caps:** a cut wall's cap uses the cut solid's own colour, shaded darker, never black; the coping on top of a wall is one step darker than the wall face (same source).
+- **Role outlines and rims:** visible characters get a role-colour hull outline and a small value lift; a body hidden behind a wall shows as a role-colour rim with dither, not a solid fill. X-ray only behind occluders of 1.2 m or more, and always the whole outline (iso-occlusion.md section 4; critic A4-8).
+- The player always gets the x-ray rim; guards get it only while they are **known**.
+- Dither only on the remaining full-height walls; roof or upper-floor lift from c2-l1 (iso-occlusion.md).
+
+Information (what the player is shown):
+
+- **The "known" rule (owner answer 1):** a guard the character can't see draws only as traces (footstep pulse, last-seen ghost, torchlight under the door), even though walls cut low let the camera see into his room. Each guard needs a per-guard "known" flag (in line of sight, revealed by a peek, or behind an open door) that picks visible, x-ray or traces only. The forge viewer still shows everyone; that is a look test, not the rule.
+- **All known cones at once (owner answer 4)**, crisp, clipped by walls, with the detection wedge filling. Fallback if the chapter 4-5 levels get crowded: nearest 3 plus the hovered guard (iso-occlusion.md).
+- Off-screen markers for known guards; sound rings as today.
+- **Route ghost (owner answer 2):** hold a key to draw each known guard's next 6 s routine as a dotted floor path with an end-facing tick. **Time slows while the key is held.** Built by copying the sim state and stepping it headless with the director off, labelled "routine"; it obeys the known rule.
+- **Lure forecast (owner answer 3), from chapter 2:** while aiming a lure, show which known guard reacts, his walk, and his facing on arrival. It is an **assist**: on for Easy and Normal, off on Hard, and using it costs the ghost star. Not doing: timeline scrub or Shadow-Mode-style queues.
+
+## Camera spike: walk-mode follow camera
+
+Source: `forge/DECISIONS.md` "walk mode landed" (2026-12-17), `forge/README.md` "Viewer". Walk mode in the forge viewer is the spike for the game's 3D camera and controls step; it has no game logic (no detection, guards keep their baked loop).
+
+- Camera: the game's fixed iso camera with a damped follow, **0.22 s lag, 1.6 m look-ahead, zoom 1-2.6x** (mouse wheel). The cut-away follows the player's room and holds the last room while the player stands in a doorway.
+- Controls: WASD relative to the camera, click to move, Shift to run, C steps stand / sneak / crouch, E opens or shuts doors and hides in lockers, Esc leaves.
+- Gait speeds, playback rates, turn rates, eases, turn clips and stop clips come from the forge manifest; collision is a 0.28 m circle against the physics boxes between 0.25 and 1.2 m high.
+- Found so far: reversing from a standstill takes about 1.6 s under the 120 deg/s turn contract and feels slow; guards aren't solid; cones ignore door state; crouched turns have no clip; about a 0.3 m snap onto a locker's use spot.
+- Owner feedback (DESIGN.md, 2026-12-17): it works, but walk and run need improvement and the hand movement looks weird. A locomotion polish pass is running in the forge.
+
+## Performance budget (3D iso, browser)
+
+Source: DESIGN.md "Performance headroom" (2026-12-17), `forge/README.md` "Scene performance and stealth contract", `forge/DECISIONS.md` tech fixer round 4.
+
+- **70% frame rule (owner):** render takes at most about 70% of a 60 fps frame, about **11.5 ms on the owner's laptop GPU (AMD 780M)**, measured on full levels. The other 30% is kept for gameplay CPU (sim, LLM director, VFX, UI).
+- **Per-view budget**, measured from the game camera at its target and at each room centre (worst view counts; the moon's shadow pass counts only the focus room plus 4 m): 250 main draws, 600 with shadows, 150k / 400k triangles, at most 2 shadow lights, and 8 lit non-shadow lights (the per-object light limit in Unity URP Forward and Godot Mobile).
+- **Lower fallback tier** if the measured frame is over: about 175 main draws, 420 with shadows, 6 lit lights.
+- Status: not yet measured on the 780M; walk mode's FPS readout gives the first real number. The two full levels are still over the per-view limit (386/678 and 602/1190 against 250/600) and are set to report-only until the cut-away layout settles (tech fixer round 4).
+- File size: core glTF uses normalised vertex colour and quantised rotations (about 26% smaller); full scenes about 13 MB each. A meshopt web copy waits for an owner install OK.
 
 ## Translation of every 2D-specific choice
 
@@ -116,7 +167,9 @@ Between today's top-down 2D and a free-camera 3D game there is a middle option: 
 
 Earlier verdict (owner, 2026-12-15): isometric read as more confusing than top-down, mainly because tall walls hid the floor. Both new mocks cut walls low near the camera, which is what made isometric readable here; that rule must hold in any iso build.
 
-Recommendation on record (research, not an owner decision): if the game moves to 3D, the cheapest move that keeps the design is a **fixed-camera, stylised low-poly** look (orthographic or near-orthographic, cut-away walls). Why:
+**Decided 2026-12-17:** the owner retired 2D, and this fixed-camera, stylised low-poly option is now the target (see "Direction now" above). The forge style is chunky, KayKit-like cartoon (see art-direction.md).
+
+Recommendation on record (research before the decision): if the game moves to 3D, the cheapest move that keeps the design is a **fixed-camera, stylised low-poly** look (orthographic or near-orthographic, cut-away walls). Why:
 
 - The design survives almost whole: the plan-view readability, honest cones as floor decals, footprints and torchlight under doors, the Tab overview, peek reveals and the option-B information model all still work from above.
 - Characters are seen small and from one angle, so S-tier variants on one shared body and library animation hold up; no first-person arms set and no close third-person hero polish.

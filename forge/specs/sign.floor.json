@@ -1,0 +1,32 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "sign.floor",
+  "label": "Floor sign: a chunky yellow A-frame caution sign on a pivot node (states straight, crooked: knocked 40 degrees off square and shoved aside). A sight cue for a tidy guard; it needs light to be seen.",
+  "tags": ["opener", "sign", "interactive", "lure", "sight"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "prop",
+  "state": "straight",
+  "states": { "straight": {}, "crooked": { "sign": { "at": [0.1, 0, 0.06], "rot": [0, 40, 0] } } },
+  "snap": { "grid": 1, "pivot": "tile" },
+  "footprint": { "w": 0.4, "d": 0.36, "h": 0.7 },
+  "budget": { "triangles": 320 },
+  "signal": "lure",
+  "sockets": [
+    { "name": "use", "at": [0, 0, 0.55], "facing": "-z", "note": "Where a guard stands to straighten it." },
+    { "name": "sight", "at": [0, 0.45, 0], "facing": "+y", "note": "Origin of the sign_crooked sight cue." }
+  ],
+  "colliders": [
+    { "name": "frame", "shape": "box", "size": [0.34, 0.66, 0.3], "at": [0, 0.33, 0], "node": "sign" }
+  ],
+  "parts": [
+    { "name": "sign", "type": "group", "at": [0, 0, 0], "pivot": "sign", "parts": [
+      { "name": "panels", "type": "bevelBox", "size": [0.32, 0.64, 0.035], "bevel": 0.02, "at": [0, 0.315, 0.075], "rot": [-13, 0, 0], "slot": "cable.amber", "mirror": "z" },
+      { "name": "handle", "type": "bevelBox", "size": [0.34, 0.05, 0.08], "bevel": 0.015, "at": [0, 0.645, 0], "slot": "plastic.dark" },
+      { "name": "band", "type": "decal", "size": [0.26, 0.07], "at": [0, 0.44, 0.066], "rot": [-13, 0, 0], "slot": "plastic.dark", "mirror": "z" },
+      { "name": "mark", "type": "decal", "shape": "circle", "segments": 8, "size": [0.13, 0.13], "at": [0, 0.25, 0.11], "rot": [-13, 0, 0], "slot": "plastic.dark", "mirror": "z" },
+      { "name": "lure-strip", "type": "decal", "size": [0.26, 0.04], "at": [0, 0.6705, 0], "rot": [-90, 0, 0], "slot": "sig.lure" }
+    ] }
+  ]
+}

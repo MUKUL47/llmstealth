@@ -220,6 +220,164 @@ Rules (critic LI-26, owner Q6):
 
 New things per mission: P is the tutorial. Every other mission has at most 2 (one system and one tool), against 4 to 5 before.
 
+#### 3a.1 Making openings: the difficulty direction for chapters 2-5 (owner, 2026-12-17)
+
+Owner direction (DESIGN.md, "Difficulty direction for chapters 2-5"):
+- Difficulty rises semi-exponentially across chapters 2-5.
+- Chapter 1 can be beaten by timing alone: wait for the guard to turn, slip behind him, next room. From chapter 2 the levels take that away step by step, and from chapter 4 no route is timing-only. The player must **make** the opening: distract first, move or hide a body, kill or redirect a light, or use a sandbox prop.
+- The ghost run (never seen, nobody subdued) stays the hardest and best-scored way through. Bodies are an opening only for non-ghost runs, so the ghost route always needs the most distractions, light and prop work.
+- Opening-makers are forge props with states and sockets (catalogue in 3a.3b), so a new one is data: a forge spec plus a stimulus or device row in content/design/distractions.json.
+
+Terms:
+- **Gate:** a crossing that every ghost route of the mission must pass (a door, a lit band, a corridor between two posts). Each mission's sidecar tags its gates.
+- **Timing-only gate:** a gate the ghost bot can cross unseen with every opening-maker turned off, by waiting for a gap.
+- **No-blind-window zone:** a gate where two or more observers (guards, cameras, a knot) cover each other's backs, so their combined view never leaves the crossing tiles blind for as long as a crouched crossing takes. Waiting never opens it; only an opening-maker does.
+- **Opening-maker:** a catalogue entry (3a.3) the player uses to change what a guard sees, hears or does. Two coins are one maker; a coin and a breaker are two.
+
+Rule, so the teaching rules above still hold:
+- An opening-maker is neither a new system nor a new tool when it fires an existing stimulus kind through an existing verb (interact or throw). A kettle is a printer that boils; a lift bell is a phone that cannot be answered.
+- A maker that adds a new guard reaction (cameras, masks, group lures, decoys) is the mission's one new system or its one new tool, or it waits for a later mission.
+- The lure forecast (DESIGN.md, iso occlusion answers) is an assist from chapter 2: on for easy and normal, off on hard, and using it costs the ghost star. Every number below is measured with it off.
+- The ghost no-subdue rule makes a body a non-ghost opening only. Normal runs may use takedowns and hiding as openings; their price is the body pressure row.
+
+References (design principles only; nothing taken from these games' levels):
+- Borodovski et al., analysing stealth games with distractions (McGill, 2016): a "distraction puzzle" is a path that looks impossible because of guard movement until a distraction opens it, and it can be checked by search. This is the model for M1 and M4. https://www.sable.mcgill.ca/~clump/papers/borodovski-16-analyzing.pdf
+- Tremblay et al., guard grammars for stealth levels (AIIDE): guard parameters change whether a level is solvable and how hard it feels, which is why the targets are guard setups, not guard counts. https://www.cs.mcgill.ca/~jtremb59/Papers/AIIDE-Grammar-Guard.pdf
+- Mimimi, dynamic detection in an isometric stealth game (Game Developer deep dive): the view cone defines the space the player can use, and patrols change that space with timing. A no-blind-window zone is a space timing never opens. https://www.gamedeveloper.com/design/game-design-deep-dive-dynamic-detection-in-i-shadow-tactics-i-
+- Nels Anderson's stealth design rules (Game Developer): the systems must be readable, and play should not turn into trial and error. So every forced opening has a readable cause (a post that never turns, a pair facing each other) and the lure forecast exists as an assist. https://www.gamedeveloper.com/design/-i-mark-of-the-ninja-i-s-five-stealth-design-rules
+- 80.lv, how an environment layout affects difficulty: layering enemy types is the basic lever, but cover and space shift difficulty without new AI. That is why most makers here are props. https://80.lv/articles/how-an-environment-layout-affects-difficulty
+
+#### 3a.2 Per-chapter targets
+
+Semi-exponential: the minimum count of distinct makers on a ghost route goes 0, 1-2, 2-3, 3-4, 4-6, so the chapter totals go about 5 → 8 → 11 → 20.
+
+| Target | Ch1 (baseline) | Ch2 | Ch3 | Ch4 | Ch5 |
+|---|---|---|---|---|---|
+| Timing-only gates, share of the mission's gates | up to 100% (allowed) | at most 60% (breather c2-l1 80%) | at most 30% | **0%** | **0%** |
+| Timing-only ghost routes (bot measure, 3a.4 M1) | any | at most 40% wins (breather 60%) | at most 15% | **0 of 40** | **0 of 40** |
+| Minimum distinct opening-makers a ghost route needs | 0 (c1-l3's breaker is the clever alternate, not required) | 1 in c2-l1, 2 in c2-l2 and c2-l3 | 2 in c3-l1, 3 in c3-l2 and c3-l3 | 3 in c4-l1 (breather), 4 in c4-l2 and c4-l3 | 5 in c5-l1 and c5-l2, 4 in c5-l3 (mastery), 6 in c5-l4 |
+| No-blind-window zones per mission | 0 | 1 | 2 | 3 | 4 (c5-l4: 3 plus the hunter) |
+| Lure resistance | every guard takes every lure | repeat lures fade (the existing `abuse` drop) | a guard who found a lure empty comes back on the next one with his partner's eyes on him | civilians report thrown items; posted guards take only device lures (a phone, a bell), never a coin | the captain ignores thrown items; a knot sends one man to a lure and the rest stay, so a knot needs a group lure |
+| Body discovery: an unhidden body in a patrolled zone is found within | never (only the roll call names the missing, c1-l3) | 90 s median; patrols cross at least half the floor tiles every 90 s | 60 s; cameras report bodies; technicians walk past hide spots | 30 s; civilians and crowds report; hide spots only in staff zones | 20 s; a knot misses a partner within 10 s; roll calls count bodies; the nearest hide spot is at least 2 rooms away |
+| Light: share of the golden path's tiles dark at the start (found dark) | 60% or more | at most 50% | at most 35% | at most 20% | at most 10% (c5-l3 about 0%: daylight) |
+| Light: a fixer restores a cut light within | 30 s | 25 s | 20 s | 15 s | 12 s |
+| Light control the ghost route needs | optional | optional | at least 1 (cut, turn or blind a light) | at least 1 | at least 2 |
+
+Notes:
+- Ghost, normal and reckless win bands stay as in 3c. They are measured with the full kit, so making openings is part of the ghost band, not an extra.
+- The ghost win time rule (each non-breather level at least 1.2 times the last) stays. Openings add time on purpose: a lure has a wind-up, a walk and a reset.
+- Breathers (c2-l1, c4-l1) take one fewer maker than the chapter's other missions. From chapter 4 a breather is still never timing-only.
+
+#### 3a.3 Forced opening per mission (chapters 2-5)
+
+One line each: the guard setup that makes timing alone fail, and the makers that solve it (catalogue ids from 3a.3b). **Bold** marks the mission's one new system or tool; everything else was met earlier or is a prop on an existing verb. Takedowns, the stun and the guns are never on this list, because they break the ghost star.
+
+| Mission | Forced opening: why timing fails | Solved by (ghost route needs at least) |
+|---|---|---|
+| c2-l1 Stairwell | Corwin **posts** on the floor-2 landing facing the stair core; a post never turns, and the floor-3 flight is in his cone. | Ring the cargo-lift call bell (O10) so he walks to the shaft; or a coin on the metal treads one floor up, heard through the core (O1, **floors**: a lure on one floor pulls a guard on another); or Ashby's crooked sign (O11). **Needs 1.** |
+| c2-l2 Dress Code | No-blind-window zone: the print hub, covered by Rudd's 90 s loop and two clerks' desks that face it; Corwin posts at HR records. | The kettle (O5) pulls Corwin; jam the print hub (O3) so the page waits in the tray; shut the glass-office blinds (O15) to cut Rudd's view across the floor; the **lanyard** (social access) only lets you stand there. **Needs 2.** |
+| c2-l3 Switchboard | Ashby sits in the lounge facing the switch-room door through the serving hatch; Vane walks to the switch room on every missed ring. Dawn lifts the roof's shade step by step. | Ring the lounge phone from a tapped line (O4, **phones**) to turn Ashby to the far wall; answer the check-in so Vane stays put (the system itself, not counted as a maker); a roof plant-hut radio (O6) holds Skiff's attention on its blind side. **Needs 2.** |
+| c3-l1 Camera Alley | No-blind-window zone (machine): the section-3 camera pair sweeps out of phase, so their union never leaves a gap. The technicians' bench faces the trunk junction. | **Tamper** a camera to open a seam (O19) or the **EMP** (tool); then pull the technicians off the junction with a radio or an alarm clock in a side bay (O6, O7). Tampering a second camera also sends them, but it is the same maker and counts once. Carts stay a preview, never required. **Needs 2.** |
+| c3-l2 Control Room | Zones: the console room (the operator seated facing the door, the console post on the crawl panel) and the hub spoke, which keeps one patroller's eyes on it in both **layout states**. | Breaker A drops a shutter on a patroller (O18, **layout states**); the **noise maker** (O20) placed in a spoke pulls the console post; a printer jam or a desk-phone ring (O3, O4) sends the operator on his coffee walk. **Needs 3.** |
+| c3-l3 Lockdown | Zones: each valve room holds a masked pair facing each other across the valve, lit; masks narrow their cones but not to zero. | Open a steam vent valve (O22, **masks**); **smoke** (O21, tool); cut the wing's lights through the previous valve's circuit or its breaker (O13). **Needs 3.** |
+| c4-l1 Guest List | Zones: the host's lectern plus two door guards cover the front door; the seating-room guard posts facing the plan; the garden window is under a lantern. | Take a glass from a tray to join a walking group (O25, **crowds**); ring the cloakroom desk bell (O26) to pull the seating-room guard; turn the terrace lanterns off at their switch (O12). **Needs 3.** |
+| c4-l2 Schedule | Zones: the formation covers its own back (the rear bodyguard turns every 15 s, the front one faces ahead), so Veyne's 4-tile earshot ring is never blind; every listening spot is lit. | Draw a curtain to make a listening spot (O16); leave the study phone off the hook as a bug, or ring the bar phone to pull the captain (O4, one maker however often used); take a waiter's tray to stand inside earshot (O25); turn the gallery desk lamp away from the rail (O14). **Moving person** is the system; the silenced pistol is never ghost. **Needs 4.** |
+| c4-l3 Encore | Zones: Veyne never leaves the formation by himself; the kitchen corridor is watched by the kitchen guard and the stage crew, both facing the service door; the cellar stair is lit. | A forged stage-phone call (O4); drop the rigging sandbag on an empty stage wing as a loud lure (O27, **accident objects** used with nobody under it, so the ghost star holds); the fireworks mask window (O22 family, from the clock); cut the cellar stair light (O13). **Needs 4.** |
+| c5-l1 Perimeter | Zones: each knot of three faces outward and covers the others; the fence captain ignores throws; lightning shows everyone every 20-40 s. | Flood the generator to pull a whole knot (O28, **group lure**); kill the yard floodlights at their own breaker (O13); plant the mast jammer so the drones lose a sector (O29); a guard-hut radio (O6) for the second knot; stand in the rain mask zones (O22 family) between flashes. **Needs 5.** |
+| c5-l2 Cell Block | Zones: two cell guards on the count face the ring from opposite ends; the kit is stripped, so every maker must be found or made. | The blanket-roll decoy in your bunk (O30); Fenn asks for water (O31, **escort orders**); ring the locker clerk's phone (O4); wait for the meal state to open a cell bank (O18); a tin can found in the mess (O1). **Needs 5.** |
+| c5-l3 Day Rate | Zones: nothing is dark by day; the cleanup crew works in pairs; Kestle faces the lobby. | Shut the blinds (O15); plant a fresh trace, a door left ajar or a chair turned, to send a crew pair to it (O17, O32: traces used as lures); join the lunch group (O25); ring the day desk phone for Kestle (O4). No new system. **Needs 4.** |
+| c5-l4 Last Signal | Zones: the hunter tracks noise and the last-seen tile; reinforcement squads cross the transmitter deck at 20 s and 40 s; deck 3 is floodlit. | Noise makers (O20); smoke (O21); send the empty lift cage up as a decoy (O10 twist); open the deck hatch as a noise drop (O33, accident objects); the wind mask zones (O22 family); cut the deck-3 floodlight at its breaker (O13). **Needs 6.** |
+
+#### 3a.3b Opening-maker catalogue
+
+Forge column: **have** = a spec in forge/specs with the states it needs; **state** = the spec exists but needs a state or material state; **new** = a new forge asset (listed in the forge request below). Stimulus ids are rows in content/design/distractions.json; a **new row** is data only, unless an engine need is named.
+
+| Id | Prop and state change | Forge | Stimulus or effect | Guard reaction | Counter-play (what keeps it honest) | First |
+|---|---|---|---|---|---|---|
+| O1 | Coin or can thrown | have: `pickup.coin`, `pickup.can` | `coin_land`, `can_land` | 1 investigator walks over and pockets it | Pocketed, so one use per spot; repeats fade (`abuse`); from ch4 posted guards ignore coins, from ch5 the captain ignores all throws | P |
+| O2 | Bottle smashed | new: `pickup.bottle` (whole; shards decal) | `bottle_smash` | Investigate, then search | The shards stay: a permanent trace the morning report and searches read | c2 |
+| O3 | Printer jammed | state: `printer.basic` + `jammed` (material) | `printer_jam` | Staff first, else a guard walks over and fixes it for 3 s | Staff answer before guards, so a busy floor sends the wrong person; cutting the power stops it | c1 |
+| O4 | Desk phone rings, or is left off the hook | state: `dress.phone.desk` + `ringing`, `offhook` | `phone_ring` (rings after 2 s, so you can leave) | Staff first, else a guard answers ("nobody there") | Each phone has a cooldown; from c2-l3 a ring needs a tapped line or the handset itself | c2-l3 |
+| O5 | Kettle switched on | new: `kettle.office` (idle, boiling) | new row `kettle_boil` (a copy of `coffee_brew` with `maxResponse: investigate`) | The nearest guard walks over and switches it off | Short reach (3 tiles of sound); only a guard posted near a kitchen hears it | c2-l2 |
+| O6 | Portable radio tuned in | new: `radio.portable` (off, on) | `radio_on` | Go and switch it off; may search | Battery, so it plays until found; the guard who switches it off looks round for 4 s | c2 |
+| O7 | Alarm clock set | new: `clock.alarm` (set, ringing) | `alarm_clock_ring` (15 s delay) | Go and switch it off | Delay means you plan ahead; the 15 s is visible on the clock face | c3 |
+| O8 | Television switched on | new: `tv.wall` (off, on: screen glow) | `tv_on` | Go and switch it off; the glow is a sight cue too | The glow lights the tiles in front of it, so it can expose you | c4 |
+| O9 | Vending machine eats a coin | have: `vending.machine` (lure signal) | `coin_land` at the machine | The snacker checks for "his" coin | One trait guard only (Teague-type) | c1-l3 |
+| O10 | Lift called, or sent empty | state: `lift.basic` + `called` (lamp lit, bell socket) | new row `lift_bell` | The guard who "knows which lifts lie" walks to the shaft and waits 8 s | 8 s arrival is public; in c5-l4 the hunter learns that an empty cage is a lie after one use | c2-l1 |
+| O11 | Floor sign knocked crooked | new: `sign.floor` (straight, crooked) | new row `sign_crooked` (sight cue, needs light) | A tidy guard stops, faces it and straightens it for 4 s | Only a guard with the tidy trait cares; others ignore it | c2-l1 |
+| O12 | Light switch off | have: `light.switch` (on, off) | `lights_off` | Walks to the switch and relights | The dark room is seen from outside; relight time per chapter (3a.2) | P |
+| O13 | Breaker cut | have: `fuse.box` (on, cut) | `power_cut` | The fixer walks to the box and restores | The biggest pull, but every device on the circuit stops too (your printer lure dies with it) | c1-l2 |
+| O14 | Desk lamp turned or switched off | state: `dress.lamp.desk` + `off`, `turned` (head pivot) | new row `lamp_moved` (sight cue, a trace) | A guard who knows the room turns it back | A trace for the morning report; a turned lamp can light a tile you need | c2 |
+| O15 | Window blinds shut | new: `blinds.window` (open, shut; on `wall.window` sockets) | sight blocker; by day a light source off (E47) | No lure; it cuts a view through glass or makes dark by day | A guard who walks past shut blinds that were open opens them (a trace); c5-l3 crew read them | c2-l2 |
+| O16 | Curtain drawn | new: `curtain.drape` (open, drawn) | sight blocker | No lure; it makes cover where there was none | A drawn curtain that should be open draws a glance from guests and bodyguards within 4 tiles | c4-l2 |
+| O17 | Door left ajar or shut | have: `door.basic` (closed, open, locked) | new row `door_ajar` (sight cue, a trace) | A guard who sees a door that should be shut walks to it and checks inside | A trace; the c5-l3 crew walks your trace list, so a planted trace is a lure only there | c1-l1 |
+| O18 | Shutter dropped, or a cell bank switched | have: `shutter.roll` (open) | layout state (E23) | A guard shut in waits, then radios | He radios in 20 s and the operator re-opens it; the shutter state is shown on the hall map | c3-l2 |
+| O19 | Camera turned (tamper) or blanked (EMP) | new: `camera.wall` (sweep pivot; on, turned, off) | camera state (E19); a tampered camera is a work order | Technicians walk to fix it | Fixing takes them past your bypass; an EMP has 3 charges | c3-l1 |
+| O20 | Noise maker placed | new: `gadget.noisemaker` (armed, ringing) | new row `noisemaker_ring` (timed) | Investigate | Placed, so it is a trace if found unfired; 3 charges | c3-l2 |
+| O21 | Smoke thrown | new vfx: `cloud.smoke` + pickup `pickup.smoke` | mask (E17), carried | Guards in it are blind and hold position | Smoke also blinds you; it reads as an alarm-grade cue (search, not investigate) | c3-l3 |
+| O22 | Steam vent opened (also rain, wind, fireworks as zones) | new: `valve.steam` (closed, venting) + vfx `vent.steam` | mask (E17), static or on the clock | Guards inside lose sight and hearing; masked guards less so | Both sides: your steps in it are hidden, but you cannot see the guard either | c3-l3 |
+| O23 | Body hidden (non-ghost only) | have: `cabinet.hide`, `locker.hide` | removes an observer | The roll call, a partner or a patrol misses him (3a.2 body row) | Costs the ghost star always; discovery time shrinks each chapter | c1-l3 |
+| O25 | Glass taken from a tray (social station) | new: `tray.glasses` (full, taken) | social station (E10, E30) | None; it lets you join a walking group or stand at a station unremarked | You must move with the group; leaving it in a no-guest zone looks odd | c4-l1 |
+| O26 | Desk bell rung | new: `bell.desk` (still, rung) | new row `bell_ring` | The staff member on duty, else the nearest guard, walks over and waits 5 s | Rings once per 60 s; the host knows nobody rings twice | c4-l1 |
+| O27 | Rigging sandbag dropped | new: `rig.sandbag` (rigged, dropped) | new row `sandbag_drop` (loud) and an accident object (E38) when someone is under it | Search at the drop point | One use; under a person it is a costed accident (knockout or lethal), on an empty floor a lure | c4-l3 |
+| O28 | Generator flooded (its floodlights die with it) | new: `generator.yard` (running, flooded), `floodlight.yard` (on, off) | `power_cut` with a group response (E41) | A whole knot walks to the generator; floods die on the circuit | The captain stays; restore is 12 s in ch5; lightning still shows everyone | c5-l1 |
+| O29 | Drone jammer planted | new: `jammer.mast` (planted, active) | drone sector removed (E40) | Drones lose one sector | One jammer, one sector; the other drone covers more | c5-l1 |
+| O30 | Blanket-roll decoy in a bunk | new: `bunk.cell` (empty, made, decoy) | roll-call count (E1, E42) | The count passes your cell | Holds one roll call; a guard who looks closely (within 1 tile) sees it | c5-l2 |
+| O31 | Fenn asks for water (escort order) | no asset (character order) | scripted call (E33) | The ring patroller walks to the medical room | Once per 120 s; Fenn must be in a cell or bed to call | c5-l2 |
+| O32 | Chair turned (a trace on purpose) | state: `chair.office.hi` + `turned` | new row `chair_moved` (a trace) | The c5-l3 crew walks to it and records it | Only the crew cares; every planted trace is on the chapter-5 file | c5-l3 |
+| O33 | Deck hatch opened | new: `hatch.deck` (shut, open) | new row `hatch_drop` (loud), accident when someone is under it (E38) | Search at the hatch | One use; the hunter learns hatches after one | c5-l4 |
+
+(O24 is left unused on purpose: dead bodies as bait are cut; the game never uses a body as a lure.)
+
+#### 3a.4 How to measure it (bot soak, checkable)
+
+The soak already runs a `ghost` style with throws and the sidecar's clever levers (game/packages/bots/src/style.ts). The new measures reuse it.
+
+- **M1, timing-only rate.** A new bot style `ghost-timing`: the ghost style with `throws: false`, no sidecar levers, no device verbs, no takedowns and no forecast. 40 seeds on Normal (10 in the test band).
+  - Targets per chapter (3a.2 row 2): ch2 at most 40% wins (c2-l1 at most 60%), ch3 at most 15%, ch4 and ch5 **0 of 40**.
+  - Test band at 10 seeds: ch2 at most 5 of 10 (c2-l1 at most 7), ch3 at most 2, ch4 and ch5 0.
+  - Calibration, so a 0 means the map and not a weak bot: `ghost-timing` must win at least 40% on c1-l2 and c1-l3, where timing is meant to work.
+- **M2, opening dependence.** The full `ghost` band (3c) minus the `ghost-timing` win rate: at least 25 points in ch2, 45 in ch3, and the whole band from ch4.
+- **M3, makers per winning ghost run.** The soak counts distinct opening-maker ids each winning ghost run used (player-caused `stimulus_raised`, `power_cut`, `lights_off`, a device trigger, a layout switch, a mask entered, a social station). The median must reach the mission's minimum in 3a.3.
+- **M4, ablation.** For each maker the golden route needs, the route-slack test disables it (the entity turned off) and replays: the golden route must fail at least 17 of 20 variants. This proves each listed maker is needed, not just used.
+- **M5, no-blind-window coverage.** A headless sweep over one full guard cycle (the shared period of the patrols in the zone, capped at 120 s) for each zone the sidecar tags `noBlindWindow`. The longest blind stretch on the crossing tiles must be shorter than a crouched crossing of them. The count of passing zones must reach 3a.2's row.
+- **M6, body pressure.** A scripted body dropped at sampled tiles outside hide spots; the median ticks to `body_found` must be under the chapter's target.
+- **M7, light.** The share of golden-path tiles under the dark band (light 150) at tick 0, and the fixer's restore ticks, against 3a.2.
+
+Where it lives:
+- Every soak-band test gains a `ghost-timing` row with the chapter's cap. `c1-soak.mjs <level> 40 --write` writes `soak.timingOnly`, `soak.makersMedian` and `soak.noBlindZones` into the sidecar beside the existing bands.
+- New engine need E48 (section 6): the `ghost-timing` style, the per-run maker counter, the coverage sweep, and gate and `noBlindWindow` tags in the sidecar schema.
+
+#### 3a.5 Forge request (from the catalogue)
+
+New assets. Each has states as pivots or material states, a `use` socket, and a `lure`, `switch` or `use` signal. Ordered by first chapter:
+1. `sign.floor` (straight, crooked), c2-l1.
+2. `kettle.office` (idle, boiling; steam puff vfx), c2-l2.
+3. `blinds.window` (open, shut; fits `wall.window` sockets; by day it gates the window light), c2-l2.
+4. `pickup.bottle` (whole; a shards decal), ch2.
+5. `radio.portable` (off, on; a lit dial), ch2.
+6. `clock.alarm` (set, ringing), ch3.
+7. `camera.wall` (sweep pivot with a yaw range; on, turned, off; a lens LED as a material state), c3-l1.
+8. `gadget.noisemaker` (armed, ringing), c3-l2.
+9. `pickup.smoke` plus vfx `cloud.smoke`, c3-l3.
+10. `valve.steam` (closed, venting) plus vfx `vent.steam`, c3-l3.
+11. `tray.glasses` (full, taken), c4-l1.
+12. `bell.desk` (still, rung), c4-l1.
+13. `tv.wall` (off, on: screen glow), ch4.
+14. `curtain.drape` (open, drawn; it blocks sight when drawn), c4-l2.
+15. `rig.sandbag` (rigged, dropped; a rope socket on the rigging), c4-l3.
+16. `generator.yard` (running, flooded) and `floodlight.yard` (on, off), c5-l1.
+17. `jammer.mast` (planted, active), c5-l1.
+18. `bunk.cell` (empty, made, decoy), c5-l2.
+19. `hatch.deck` (shut, open), c5-l4.
+
+New states on existing specs:
+- `printer.basic`: `jammed` (material: a red LED).
+- `dress.phone.desk`: `ringing` (material), `offhook` (handset pivot).
+- `lift.basic`: `called` (a call lamp lit) and a `bell` socket.
+- `dress.lamp.desk`: `off` (material), `turned` (head pivot).
+- `chair.office.hi`: `turned` (seat pivot, 90°).
+
 ### 3b. Where each system comes back (at least 2 later uses, twist named)
 
 | System | First | Comes back |
@@ -663,6 +821,7 @@ The ids are kept from the first list, so older notes still point to the right ne
 | E41 | Group lure (knots) | c5-l1 | |
 | E42 | Captured start: kit stripped, re-equip at a locker | c5-l2 | |
 | E47 | Daylight: windows as light sources, with blinds that act as switches | c5-l3 (plan only) | |
+| E48 | Opening measures: the `ghost-timing` bot style, a per-run opening-maker counter, the no-blind-window coverage sweep, and gate and `noBlindWindow` tags in the sidecar schema (3a.4) | c2-l1 (soak only; calibrated on c1-l2 and c1-l3) | |
 | E44 | Hunter NPC (tracks noise and last-seen, director-run) | c5-l4 | |
 | E46 | Ending exits (exit id → ending) | c5-l4 | |
 
@@ -1051,3 +1210,9 @@ Pacing rule for every mission: tense and safe spaces alternate. The first tense 
 | Escalation | 6–10 | Transmitter room: start the broadcast. 60 s hold-out; waves at 20 s and 40 s. **Peak.** |
 | Complication | 10–12 | The broadcast ends and the hunter is between you and the stairs. |
 | Exit | 12–15 | Three exits light up. Walk to one: that is the ending. |
+
+---
+
+## Changes
+
+- 2026-12-17, mission director (owner difficulty direction for chapters 2-5): section 3a gains 3a.1-3a.5. Per-chapter targets: timing-only gates 60% → 30% → 0% from chapter 4; minimum opening-makers on a ghost route 1-2, 2-3, 3-4, 4-6; no-blind-window zones 1, 2, 3, 4; body discovery 90 s → 20 s; found dark 50% → 10%. One forced opening per mission for c2-l1 to c5-l4, an opening-maker catalogue (O1-O33), a bot-soak measure (M1-M7, with the new `ghost-timing` style), and a forge request (19 new assets, 5 new states). Engine need E48 added to section 6. The one-system and one-tool rules, the 3c bands and the ghost win-time rule are unchanged.

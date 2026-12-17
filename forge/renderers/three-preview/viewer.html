@@ -38,6 +38,7 @@ function parseGlb(buf) {
         metalness: pbr.metallicFactor, roughness: pbr.roughnessFactor, vertexColors: vc,
       });
       if (m.emissiveFactor) mat.emissive = new THREE.Color().setRGB(...m.emissiveFactor, THREE.LinearSRGBColorSpace);
+      mat.name = m.name ?? '';
       obj.add(new THREE.Mesh(g, mat));
     }
   };
@@ -46,6 +47,7 @@ function parseGlb(buf) {
     const n = gltf.nodes[i];
     if (!n.extras?.forge?.pivot) return;
     const o = new THREE.Group();
+    o.name = n.name ?? '';
     if (n.translation) o.position.fromArray(n.translation);
     if (n.rotation) o.quaternion.fromArray(n.rotation);
     if (n.scale) o.scale.fromArray(n.scale);
@@ -107,6 +109,38 @@ window.renderAsset = async (entry) => {
     renderer.render(s, camera(entry.bounds, el, az, W / H));
   }
   return canvas.toDataURL('image/png');
+};
+// One state at a fixed pixels-per-metre scale (the game camera's 55-100 px per tile), 35 deg iso view.
+// Pivots take the manifest's state pose; materialStates swap colours by material name.
+window.renderStateTile = async (entry, state, pxPerM, size) => {
+  const buf = await (await fetch(`/out/${entry.file}`)).arrayBuffer();
+  const view = parseGlb(buf);
+  view.sockets = [];
+  const pose = entry.states?.[state] ?? {};
+  view.group.traverse((o) => {
+    const t = pose[o.name];
+    if (t) { o.position.fromArray(t.translation); o.quaternion.fromArray(t.rotation); if (t.scale) o.scale.fromArray(t.scale); }
+    const swap = o.isMesh && entry.materialStates?.[state]?.[o.material.name];
+    if (swap) {
+      o.material.color.setRGB(...swap.baseColor, THREE.LinearSRGBColorSpace);
+      o.material.emissive = swap.emissive ? new THREE.Color().setRGB(...swap.emissive, THREE.LinearSRGBColorSpace) : new THREE.Color(0);
+    }
+  });
+  const s = scene(entry, view);
+  const min = new THREE.Vector3(...entry.bounds.min), max = new THREE.Vector3(...entry.bounds.max);
+  const centre = min.clone().add(max).multiplyScalar(0.5);
+  const half = size / 2 / pxPerM;
+  const cam = new THREE.OrthographicCamera(-half, half, half, -half, 0.01, 100);
+  const el = THREE.MathUtils.degToRad(35), az = THREE.MathUtils.degToRad(45);
+  cam.position.set(centre.x + 20 * Math.sin(az) * Math.cos(el), centre.y + 20 * Math.sin(el), centre.z + 20 * Math.cos(az) * Math.cos(el));
+  cam.lookAt(centre);
+  renderer.setViewport(0, canvas.height - size, size, size);
+  renderer.setScissor(0, canvas.height - size, size, size);
+  renderer.render(s, cam);
+  const c = document.createElement('canvas');
+  c.width = size; c.height = size;
+  c.getContext('2d').drawImage(canvas, 0, 0, size, size, 0, 0, size, size);
+  return c.toDataURL('image/png');
 };
 window.ready = true;
 </script>

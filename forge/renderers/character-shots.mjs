@@ -5,6 +5,7 @@
 //   node renderers/character-shots.mjs holds <out.png>                   role overlays close up (strap, belt, torch)
 //   node renderers/character-shots.mjs cloth <out.png>                   hems, cuffs, belts and crotch in idle and crouch
 //   node renderers/character-shots.mjs clips <out.png> --char <id> --clips a,b   four phases of each named clip
+//   node renderers/character-shots.mjs loco <out.png> [--char <id>] [--clips a,b]  gait sheet: six side phases, two front, two hand close-ups, two at game zoom
 // --from reads <dir>/<id>.glb and <dir>/<rig>.glb instead of out/ (the before shots keep the old files there).
 // Gaits and overlays come from targets/ghost-ledger-characters.json, so the sheet shows what the game plays.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -16,8 +17,8 @@ const root = new URL('..', import.meta.url).pathname;
 const [mode, outPath] = process.argv.slice(2);
 const fromArg = process.argv.indexOf('--from');
 const from = fromArg > 0 ? resolve(process.argv[fromArg + 1]) : null;
-if (!['lineup', 'faces', 'holds', 'cloth', 'clips'].includes(mode) || !outPath) {
-  console.error('usage: character-shots.mjs lineup|faces|holds|cloth|clips <out.png> [--from <dir>] [--char id --clips a,b]');
+if (!['lineup', 'faces', 'holds', 'cloth', 'clips', 'loco'].includes(mode) || !outPath) {
+  console.error('usage: character-shots.mjs lineup|faces|holds|cloth|clips|loco <out.png> [--from <dir>] [--char id --clips a,b]');
   process.exit(2);
 }
 const targets = JSON.parse(readFileSync(join(root, 'targets', 'ghost-ledger-characters.json'), 'utf8'));
@@ -125,6 +126,19 @@ try {
         cells.push({ label: `${name} ${ph.toFixed(2)}`, scale: 1, args: { char: charUrl(id), lib: libUrl(), clip: name, time: clipDur(name) * ph, yaw: Math.PI / 4, elev: 0.3, dist: 4.4, target: [0, 0.9, 0.3], size: [220, 260] } });
       }
     }
+  } else if (mode === 'loco') {
+    const at = (flag, dflt) => (process.argv.includes(flag) ? process.argv[process.argv.indexOf(flag) + 1] : dflt);
+    const id = at('--char', 'player.basic');
+    const names = at('--clips', 'walk,jog,run,sneak_fast,crouch_walk').split(',').filter(Boolean);
+    for (const name of names) {
+      const d = clipDur(name);
+      for (let k = 0; k < 6; k++) cells.push({ label: `${name} side ${k}/6`, scale: 1, args: { char: charUrl(id), lib: libUrl(), clip: name, time: d * k / 6, yaw: Math.PI / 2, elev: 0.05, dist: 3.6, target: [0, 0.9, 0], size: [200, 260], floorColor: '#20252e' } });
+      for (const ph of [0, 0.25]) cells.push({ label: `${name} front ${ph}`, scale: 1, args: { char: charUrl(id), lib: libUrl(), clip: name, time: d * ph, yaw: 0, elev: 0.05, dist: 3.6, target: [0, 0.9, 0], size: [200, 260], floorColor: '#20252e' } });
+      // Game zoom: about 100 px tall on the iso angle, blown up 2x nearest.
+      // Close on the right hand (about hip height on the camera side), side and three-quarter front.
+      for (const [yaw, lab] of [[-Math.PI / 2, 'R hand side'], [-Math.PI / 5, 'R hand 3/4']]) cells.push({ label: `${name} ${lab}`, scale: 1, args: { char: charUrl(id), lib: libUrl(), clip: name, time: d * 0.25, yaw, elev: 0.2, dist: 1.25, target: [-0.25, name.startsWith('crouch') ? 0.7 : 1.0, 0.05], size: [200, 260], floorColor: '#20252e' } });
+      for (const ph of [0, 0.25]) cells.push({ label: `${name} game ${ph}`, scale: 2, args: { char: charUrl(id), lib: libUrl(), clip: name, time: d * ph, yaw: Math.PI / 4, elev: (35 * Math.PI) / 180, dist: 7.4, target: [0, 0.95, 0], size: [100, 130] } });
+    }
   } else if (mode === 'cloth') {
     for (const id of Object.values(targets.characters)) {
       for (const [clip, yaw, ty] of [['idle', 0.5, 1.05], ['idle', Math.PI + 0.4, 1.05], ['crouch_idle', Math.PI + 0.6, 0.75]]) {
@@ -149,7 +163,7 @@ try {
   const png = await page.evaluate(async ({ shots, cells, mode }) => {
     const imgs = [];
     for (const s of shots) { const i = new Image(); i.src = s; await i.decode(); imgs.push(i); }
-    const cols = mode === 'lineup' ? 8 : mode === 'faces' ? 4 : mode === 'clips' ? 8 : 3;
+    const cols = mode === 'lineup' ? 8 : mode === 'faces' ? 4 : mode === 'clips' ? 8 : mode === 'loco' ? 12 : 3;
     const cw = Math.max(...imgs.map((im, k) => im.width * cells[k].scale)), ch = Math.max(...imgs.map((im, k) => im.height * cells[k].scale)) + 20;
     const out = document.createElement('canvas');
     out.width = cw * cols; out.height = ch * Math.ceil(imgs.length / cols);

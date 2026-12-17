@@ -6,7 +6,13 @@ Source: DESIGN.md (dates in brackets point to its entries). Only decisions that 
 
 | Decision | Why |
 |---|---|
-| The 2D game continues; the 3D viewer is a look test only (2026-12-16) | Finish and prove the game first |
+| **2D retired (2026-12-17):** the game is now 3D isometric in the browser (Three.js, fixed camera), built from asset-forge outputs; sim, layers and bus unchanged. Replaces "the 3D viewer is a look test only" (2026-12-16) | Owner: "consider from now that 2D is gone" |
+| Forge merged into the repo as `forge/`; it never imports the game, the game reads only `forge/out/` (2026-12-17) | The forge had no version control and is now the only art pipeline |
+| Style: chunky, KayKit-like cartoon; animation simple only, no paired takedowns (strike plus the victim's fall, or a cut) (2026-12-17, `forge/DECISIONS.md`) | Readability at game zoom, performance, agent-buildable scope |
+| Iso occlusion: walls down level-wide, own-colour caps, role outlines and rims; hidden guards as traces only; route ghost (6 s) slows time; lure forecast is an assist that costs the ghost star; all known cones at once (2026-12-17) | Rendering never hides what the player may know, never reveals what the rules hide (2d-to-3d.md) |
+| Performance: render at most about 70% of a 60 fps frame (about 11.5 ms on an AMD 780M); per-view budget 250 / 600 draws; fallback tier 175 / 420 / 6 lights (2026-12-17) | 30% of the frame is kept for gameplay CPU (sim, director, VFX, UI) |
+| Difficulty for chapters 2-5 rises semi-exponentially; timing-only routes shrink to none by chapter 4 (2026-12-17) | Later missions make the player create openings (systems/difficulty.md) |
+| The 2D game continues; the 3D viewer is a look test only (2026-12-16; superseded 2026-12-17) | Finish and prove the game first |
 | The map is data, so a 3D renderer can be added without changing the game (2026-12-15) | Renderer is swappable; the sim never depends on drawing |
 | 3D tests exist: orthographic 45 deg view and a first-person view, both on the same sim with only view and input replaced (2026-12-14) | Proved the sim is renderer-independent; first person showed 8-direction movement dithers and dark rooms only dim |
 | Isometric judged more confusing than top-down; top-down felt like cheating, so information is taken away instead (2026-12-15, 2026-12-17 option B) | In 3D, occlusion takes the information away for free |

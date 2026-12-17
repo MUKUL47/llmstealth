@@ -7,6 +7,7 @@
 // One-shots: the hips' ground-plane travel (low-passed) moves to `root`, the rest stays on the hips.
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { relaxWrists } from './arm-tidy.mjs';
 import { loadRig, forward, solveLeg, qMul, qInv, qNorm, qRotate, qAxis, v3, REACH } from '../engine/skeleton.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
@@ -385,6 +386,9 @@ function clean(job) {
   // Mean body facing relative to +Z: near 0 for forward gaits, near 90 for a sidestep.
   const facing = Math.round((Math.atan2(frames.reduce((s, fr) => s + Math.sin(yawOf(fr.r.hips)), 0), frames.reduce((s, fr) => s + Math.cos(yawOf(fr.r.hips)), 0)) * 180) / Math.PI);
   if (job.lieFlat) frames = lieFlat(frames, job.lieFlat);
+  // CMU BVH wrists come through the T-pose retarget with a constant ~90° bend (the hands point up or sideways), so
+  // they are replaced by a relaxed hand that trails the forearm (loco polish 2026-12-17).
+  if (raw.rig === 'cmu') frames = relaxWrists(frames, { loop: !!job.loop });
   return { raw, frames, speed, before, after, stance: locked.stance, note: `${note}${note ? '; ' : ''}facing ${facing} deg` };
 }
 

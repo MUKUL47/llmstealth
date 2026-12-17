@@ -111,8 +111,10 @@ async function put(id, x, z, rotDeg = 0, opts = {}) {
   scene.add(outer);
   return outer;
 }
-const libBuf = loadGlb('anim/humanoid-v1.glb');
-const libImp = fetch('../../out/anim/humanoid-v1.imported.glb').then((r) => (r.ok ? r.arrayBuffer() : null));
+// The library follows the characters' rig, so a rig bump never leaves this room reading a retired one.
+const lib = manifest.animationLibraries.find((l) => l.rig === manifest.characters[0]?.rig) ?? manifest.animationLibraries[0];
+const libBuf = loadGlb(lib.file);
+const libImp = fetch('../../out/' + lib.file.replace(/\.glb$/, '.imported.glb')).then((r) => (r.ok ? r.arrayBuffer() : null));
 async function putChar(id, x, z, rotDeg, clip, overlay, t = 0.3) {
   const entry = manifest.characters.find((c) => c.id === id);
   const [cb, lb, ib] = await Promise.all([loadGlb(entry.file), libBuf, libImp]);

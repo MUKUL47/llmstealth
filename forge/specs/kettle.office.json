@@ -1,0 +1,38 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "kettle.office",
+  "label": "Office kettle: a fat white jug on a dark base, chunky handle and a lit switch. The lid is a pivot node (states idle, boiling: lid lifted and rattling, switch amber; a steam socket at the spout for the puff effect).",
+  "tags": ["opener", "kitchen", "interactive", "lure", "noise"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "item",
+  "state": "idle",
+  "states": { "idle": {}, "boiling": { "lid": { "at": [0.01, 0.29, 0], "rot": [0, 0, 12] } } },
+  "snap": { "grid": 1, "pivot": "tile" },
+  "footprint": { "w": 0.34, "d": 0.22, "h": 0.31 },
+  "budget": { "triangles": 300 },
+  "materialStates": { "boiling": { "lit.off": "lit.warn" } },
+  "signal": "lure",
+  "sockets": [
+    { "name": "use", "at": [0, 0, 0.5], "facing": "-z", "note": "Stand spot at the counter; the kettle sits on a counter top, so drop this to the floor." },
+    { "name": "noise", "at": [0, 0.15, 0], "facing": "+y", "note": "Origin of the kettle_boil lure." },
+    { "name": "steam", "at": [0.15, 0.27, 0], "facing": "+y", "note": "Spout tip: where the steam puff effect plays while boiling." }
+  ],
+  "colliders": [
+    { "name": "jug", "shape": "cylinder", "radius": 0.11, "height": 0.3, "at": [0, 0.15, 0] }
+  ],
+  "parts": [
+    { "name": "base", "type": "cylinder", "radius": 0.105, "height": 0.03, "segments": 8, "at": [0, 0.015, 0], "slot": "plastic.dark" },
+    { "name": "jug", "type": "lathe", "profile": [[0, 0.03], [0.1, 0.03], [0.095, 0.22], [0.075, 0.265], [0, 0.265]], "segments": 8, "at": [0, 0, 0], "slot": "plastic.light.edge" },
+    { "name": "spout", "type": "bevelBox", "size": [0.07, 0.05, 0.06], "bevel": 0.015, "at": [0.11, 0.235, 0], "rot": [0, 0, 25], "slot": "plastic.light.edge" },
+    { "name": "handle", "type": "bevelBox", "size": [0.045, 0.2, 0.05], "bevel": 0.015, "at": [-0.135, 0.15, 0], "slot": "plastic.dark" },
+    { "name": "handle-top", "type": "box", "size": [0.06, 0.04, 0.045], "at": [-0.11, 0.245, 0], "slot": "plastic.dark" },
+    { "name": "handle-foot", "type": "box", "size": [0.05, 0.035, 0.045], "at": [-0.11, 0.065, 0], "slot": "plastic.dark" },
+    { "name": "switch", "type": "bevelBox", "size": [0.06, 0.03, 0.05], "bevel": 0.008, "at": [-0.13, 0.28, 0], "slot": "lit.off" },
+    { "name": "lid", "type": "group", "at": [0, 0.265, 0], "pivot": "lid", "parts": [
+      { "name": "cap", "type": "cylinder", "radius": 0.07, "height": 0.025, "segments": 8, "at": [0, 0.0125, 0], "slot": "plastic.dark" },
+      { "name": "lure-dot", "type": "decal", "shape": "circle", "segments": 8, "size": [0.07, 0.07], "at": [0, 0.026, 0], "rot": [-90, 0, 0], "slot": "sig.lure" }
+    ] }
+  ]
+}

@@ -11194,6 +11194,20 @@
           },
           "note": "Play these imported clips with these overlays for this role; validate/pose.test.mjs checks the civilian satchel over them."
         },
+        "proposed": {
+          "player.walk": {
+            "speed": 2,
+            "clip": "walk_player",
+            "rate": 1,
+            "turnRate": 120,
+            "cornerRadius": 0.95,
+            "stop": {
+              "left": "walk_player_stop_L",
+              "right": "walk_player_stop_R"
+            }
+          },
+          "note": "OPEN OWNER QUESTION (loco polish 2026-12-17): the game walk is 2.81 m/s, above the human walk-run transition (about 2.0 m/s, Froude 0.5), so gaits[player.walk] plays the jog and walk and run read alike. walk_player is a real walk authored at 2.0 m/s (always one foot down, straight arms swinging wide). The viewer walk mode plays this entry; the game keeps gaits[player.walk] until the owner sets the walk speed (about 2.0 m/s recommended), then make-targets maps player.walk to walk_player."
+        },
         "gaits": {
           "player.crouch": {
             "speed": 0.7813,
@@ -11396,6 +11410,20 @@
               "duration": 0.9
             }
           },
+          "walk_player": {
+            "left": {
+              "clip": "walk_player_stop_L",
+              "fromFrame": 0,
+              "distance": 0.454002,
+              "duration": 0.8667
+            },
+            "right": {
+              "clip": "walk_player_stop_R",
+              "fromFrame": 13,
+              "distance": 0.364003,
+              "duration": 0.7333
+            }
+          },
           "note": "Stop clips (critic round 4, N4-2): when a gait ends, play the stop of the foot whose heel strike comes next (manifest `contacts`) from that gait frame (its `from` event), at rate 1, and move the entity by the clip root (rootMotion delta; the root carries the stopping distance and the feet stay planted). Then idle. No speed blend into idle is needed."
         },
         "footLock": {
@@ -11552,6 +11580,24 @@
               [
                 23,
                 28
+              ]
+            ]
+          },
+          "walk_player": {
+            "left": [
+              [
+                0,
+                15
+              ]
+            ],
+            "right": [
+              [
+                0,
+                2
+              ],
+              [
+                13,
+                25
               ]
             ]
           },
@@ -12063,6 +12109,20 @@
           },
           "note": "Play these imported clips with these overlays for this role; validate/pose.test.mjs checks the civilian satchel over them."
         },
+        "proposed": {
+          "player.walk": {
+            "speed": 2,
+            "clip": "walk_player",
+            "rate": 1,
+            "turnRate": 120,
+            "cornerRadius": 0.95,
+            "stop": {
+              "left": "walk_player_stop_L",
+              "right": "walk_player_stop_R"
+            }
+          },
+          "note": "OPEN OWNER QUESTION (loco polish 2026-12-17): the game walk is 2.81 m/s, above the human walk-run transition (about 2.0 m/s, Froude 0.5), so gaits[player.walk] plays the jog and walk and run read alike. walk_player is a real walk authored at 2.0 m/s (always one foot down, straight arms swinging wide). The viewer walk mode plays this entry; the game keeps gaits[player.walk] until the owner sets the walk speed (about 2.0 m/s recommended), then make-targets maps player.walk to walk_player."
+        },
         "gaits": {
           "player.crouch": {
             "speed": 0.7813,
@@ -12265,6 +12325,20 @@
               "duration": 0.9
             }
           },
+          "walk_player": {
+            "left": {
+              "clip": "walk_player_stop_L",
+              "fromFrame": 0,
+              "distance": 0.454002,
+              "duration": 0.8667
+            },
+            "right": {
+              "clip": "walk_player_stop_R",
+              "fromFrame": 13,
+              "distance": 0.364003,
+              "duration": 0.7333
+            }
+          },
           "note": "Stop clips (critic round 4, N4-2): when a gait ends, play the stop of the foot whose heel strike comes next (manifest `contacts`) from that gait frame (its `from` event), at rate 1, and move the entity by the clip root (rootMotion delta; the root carries the stopping distance and the feet stay planted). Then idle. No speed blend into idle is needed."
         },
         "footLock": {
@@ -12421,6 +12495,24 @@
               [
                 23,
                 28
+              ]
+            ]
+          },
+          "walk_player": {
+            "left": [
+              [
+                0,
+                15
+              ]
+            ],
+            "right": [
+              [
+                0,
+                2
+              ],
+              [
+                13,
+                25
               ]
             ]
           },
@@ -12948,6 +13040,20 @@
           },
           "note": "Play these imported clips with these overlays for this role; validate/pose.test.mjs checks the civilian satchel over them."
         },
+        "proposed": {
+          "player.walk": {
+            "speed": 2,
+            "clip": "walk_player",
+            "rate": 1,
+            "turnRate": 120,
+            "cornerRadius": 0.95,
+            "stop": {
+              "left": "walk_player_stop_L",
+              "right": "walk_player_stop_R"
+            }
+          },
+          "note": "OPEN OWNER QUESTION (loco polish 2026-12-17): the game walk is 2.81 m/s, above the human walk-run transition (about 2.0 m/s, Froude 0.5), so gaits[player.walk] plays the jog and walk and run read alike. walk_player is a real walk authored at 2.0 m/s (always one foot down, straight arms swinging wide). The viewer walk mode plays this entry; the game keeps gaits[player.walk] until the owner sets the walk speed (about 2.0 m/s recommended), then make-targets maps player.walk to walk_player."
+        },
         "gaits": {
           "player.crouch": {
             "speed": 0.7813,
@@ -13150,6 +13256,20 @@
               "duration": 0.9
             }
           },
+          "walk_player": {
+            "left": {
+              "clip": "walk_player_stop_L",
+              "fromFrame": 0,
+              "distance": 0.454002,
+              "duration": 0.8667
+            },
+            "right": {
+              "clip": "walk_player_stop_R",
+              "fromFrame": 13,
+              "distance": 0.364003,
+              "duration": 0.7333
+            }
+          },
           "note": "Stop clips (critic round 4, N4-2): when a gait ends, play the stop of the foot whose heel strike comes next (manifest `contacts`) from that gait frame (its `from` event), at rate 1, and move the entity by the clip root (rootMotion delta; the root carries the stopping distance and the feet stay planted). Then idle. No speed blend into idle is needed."
         },
         "footLock": {
@@ -13306,6 +13426,24 @@
               [
                 23,
                 28
+              ]
+            ]
+          },
+          "walk_player": {
+            "left": [
+              [
+                0,
+                15
+              ]
+            ],
+            "right": [
+              [
+                0,
+                2
+              ],
+              [
+                13,
+                25
               ]
             ]
           },
@@ -13667,7 +13805,10 @@
         "body_drop",
         "strike",
         "caught",
-        "use_high"
+        "use_high",
+        "walk_player",
+        "walk_player_stop_L",
+        "walk_player_stop_R"
       ],
       "bones": [
         "root",
@@ -13791,6 +13932,20 @@
             ]
           },
           "note": "Play these imported clips with these overlays for this role; validate/pose.test.mjs checks the civilian satchel over them."
+        },
+        "proposed": {
+          "player.walk": {
+            "speed": 2,
+            "clip": "walk_player",
+            "rate": 1,
+            "turnRate": 120,
+            "cornerRadius": 0.95,
+            "stop": {
+              "left": "walk_player_stop_L",
+              "right": "walk_player_stop_R"
+            }
+          },
+          "note": "OPEN OWNER QUESTION (loco polish 2026-12-17): the game walk is 2.81 m/s, above the human walk-run transition (about 2.0 m/s, Froude 0.5), so gaits[player.walk] plays the jog and walk and run read alike. walk_player is a real walk authored at 2.0 m/s (always one foot down, straight arms swinging wide). The viewer walk mode plays this entry; the game keeps gaits[player.walk] until the owner sets the walk speed (about 2.0 m/s recommended), then make-targets maps player.walk to walk_player."
         },
         "gaits": {
           "player.crouch": {
@@ -13994,6 +14149,20 @@
               "duration": 0.9
             }
           },
+          "walk_player": {
+            "left": {
+              "clip": "walk_player_stop_L",
+              "fromFrame": 0,
+              "distance": 0.454002,
+              "duration": 0.8667
+            },
+            "right": {
+              "clip": "walk_player_stop_R",
+              "fromFrame": 13,
+              "distance": 0.364003,
+              "duration": 0.7333
+            }
+          },
           "note": "Stop clips (critic round 4, N4-2): when a gait ends, play the stop of the foot whose heel strike comes next (manifest `contacts`) from that gait frame (its `from` event), at rate 1, and move the entity by the clip root (rootMotion delta; the root carries the stopping distance and the feet stay planted). Then idle. No speed blend into idle is needed."
         },
         "footLock": {
@@ -14150,6 +14319,24 @@
               [
                 23,
                 28
+              ]
+            ]
+          },
+          "walk_player": {
+            "left": [
+              [
+                0,
+                15
+              ]
+            ],
+            "right": [
+              [
+                0,
+                2
+              ],
+              [
+                13,
+                25
               ]
             ]
           },
@@ -15638,6 +15825,85 @@
           }
         },
         {
+          "name": "walk_player",
+          "label": "Player walk: brisk, bouncy, arms swinging wide and loose (2.0 m/s)",
+          "frames": 26,
+          "fps": 30,
+          "duration": 0.86667,
+          "loop": true,
+          "layer": "base",
+          "speed": 2,
+          "contacts": {
+            "left": [
+              0
+            ],
+            "right": [
+              13
+            ]
+          },
+          "provenance": {
+            "origin": "forge"
+          }
+        },
+        {
+          "name": "walk_player_stop_L",
+          "label": "Stop from walk_player (2 m/s) on the left heel strike (gait frame 0): the trailing foot steps up beside it, ends in idle 0.454 m on",
+          "frames": 26,
+          "fps": 30,
+          "duration": 0.86667,
+          "loop": false,
+          "layer": "base",
+          "speed": 0,
+          "rootMotion": "root",
+          "delta": [
+            -0.019999,
+            0,
+            0.454002
+          ],
+          "events": [
+            {
+              "name": "from",
+              "frame": 0,
+              "gait": "walk_player",
+              "gaitFrame": 0,
+              "foot": "left",
+              "note": "start this clip at walk_player frame 0 (the left heel strike), rate 1, with the entity's speed handed to the root"
+            }
+          ],
+          "provenance": {
+            "origin": "forge"
+          }
+        },
+        {
+          "name": "walk_player_stop_R",
+          "label": "Stop from walk_player (2 m/s) on the right heel strike (gait frame 13): the trailing foot steps up beside it, ends in idle 0.364 m on",
+          "frames": 22,
+          "fps": 30,
+          "duration": 0.73333,
+          "loop": false,
+          "layer": "base",
+          "speed": 0,
+          "rootMotion": "root",
+          "delta": [
+            0.049998,
+            0,
+            0.364003
+          ],
+          "events": [
+            {
+              "name": "from",
+              "frame": 0,
+              "gait": "walk_player",
+              "gaitFrame": 13,
+              "foot": "right",
+              "note": "start this clip at walk_player frame 13 (the right heel strike), rate 1, with the entity's speed handed to the root"
+            }
+          ],
+          "provenance": {
+            "origin": "forge"
+          }
+        },
+        {
           "name": "walk_stop_L",
           "label": "Stop from walk (1.35 m/s) on the left heel strike (gait frame 0): the trailing foot steps up beside it, ends in idle 0.402 m on",
           "frames": 33,
@@ -15701,8 +15967,8 @@
       ],
       "backend": "blender",
       "generator": "Khronos glTF Blender I/O v5.3.43",
-      "sha256": "67939cb0a9433e2ca0142b7c1b001da556fca617e840ca00bb6da4fa3d045a2d",
-      "structureHash": "e41ad88f7049404cc056e6abb927bcd80f004a1372c6ef2da148fe28b0eb99be"
+      "sha256": "3cd5b723e87540389d112232243d0140053d533b7b95221d7f64f0c1d7e43858",
+      "structureHash": "c9d5f39799bd43f663ea2a5923fd5b9f2a034927160e8eb16e4763c9f0a723d8"
     },
     {
       "rig": "humanoid-v2",
@@ -16855,8 +17121,8 @@
       ],
       "backend": "blender",
       "generator": "Khronos glTF Blender I/O v5.3.43",
-      "sha256": "eab45442edafd34aeef715c97ab302dd7d813c9adfe2246c74d81867913d5b05",
-      "structureHash": "f372f1cb47572bc4a7b0c482e45eaad9f0b2b7c66af9a6f168a1a42e71c999be"
+      "sha256": "2eda9b58e5c46988bd93d9998241632310cd862e793504f83b87fc91678e5b0d",
+      "structureHash": "2d37dbc4f5bb9ecd749ca8d840339132574c0025a48da8592afd700c45f802ed"
     }
   ]
 }

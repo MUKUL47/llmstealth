@@ -1,6 +1,10 @@
 {
   "about": "Game asset id (the entity's sprite) to asset-forge model id, for the isometric view. A sprite with no entry, or whose model is not in public/forge/manifest.json, keeps the box look. rotY: degrees about +Y that turn the model's +Z front onto the game icon's heading at rot 0. door: an edge door that swings about the named socket by swingDeg when open; faceAwayFrom: room kinds the model's front must not face. Run game/tools/forge-sync.mjs after the forge changes.",
   "version": 1,
+  "setsAbout": "Level id to the forge static set (scenes/<id>.set.glb in public/forge). A level listed here draws the set instead of the map-built floor, walls and props; game entities bind to set nodes by extras.forge.entityId.",
+  "sets": {
+    "c1-l3": "scenes/records-vault-full.set.glb"
+  },
   "defaults": {
     "yScale": 0.6,
     "emissive": 2.5,

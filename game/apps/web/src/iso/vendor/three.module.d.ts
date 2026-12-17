@@ -56,3 +56,7 @@ export const Uint16BufferAttribute: any;
 export const Uint32BufferAttribute: any;
 export const Layers: any;
 export const RepeatWrapping: any;
+export const AnimationMixer: any;
+export const AnimationClip: any;
+export const LoopOnce: any;
+export const LoopRepeat: any;

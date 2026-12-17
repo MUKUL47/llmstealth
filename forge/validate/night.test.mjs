@@ -2,7 +2,7 @@
 // than floors, and the night targets in lights/night.json measured with validate/look.mjs's Three r187 model.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { valueSpread, spreadOf } from './look.mjs';
 import { readGlb } from './glb-read.mjs';
@@ -24,7 +24,9 @@ test('one night preset: scenes read lights/<preset>.json, the old scene preset i
     const preset = json('scenes', f).lighting?.preset;
     if (preset) assert.ok(readdirSync(join(ROOT, 'lights')).includes(`${preset}.json`), `${f}: preset ${preset} is not in lights/`);
   }
-  assert.ok('retired' in json('scenes', 'lighting', 'night.json'), 'scenes/lighting/night.json must stay retired');
+  // The retired stub may be deleted (team/cleanup/cleanup.sh); while it exists it must stay retired.
+  const old = join(ROOT, 'scenes', 'lighting', 'night.json');
+  assert.ok(!existsSync(old) || 'retired' in json('scenes', 'lighting', 'night.json'), 'scenes/lighting/night.json must stay retired or be gone');
 });
 
 // The cut cap is the plan's light wall line, so it is left out; the big wall faces and trims must not outshine

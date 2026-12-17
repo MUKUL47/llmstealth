@@ -36,6 +36,17 @@ Soak-band tests (levels round 3): each built sidecar carries a `band` block chec
 
 Level guardrail: every level has at least 2 scripted winning routes with different entries; each must win 17 of 20 seeds with every wait shifted +-0.5 s (route-slack test).
 
+## Difficulty direction for chapters 2-5 (owner, 2026-12-17)
+
+Source: DESIGN.md "Difficulty direction for chapters 2-5" and the iso occlusion owner answers (2026-12-17).
+
+- Difficulty rises semi-exponentially across the campaign.
+- Today a mission can be beaten by timing alone (wait for the guard to turn, slip behind him, move on). Later missions must stop allowing that and force the player to *make* an opening: distract a guard first, move or hide bodies, kill or redirect light, use the sandbox's props.
+- The ghost and no-subdue rating stays: a perfect run (never seen, nobody subdued) is the hardest and best-scored way through.
+- The sandbox is the means: every prop is a plug-and-play forge asset with sockets and states, so new opening-makers are data, not engine work.
+- To do when the game unfreezes: the mission director revises CAMPAIGN-BIBLE.md section 3a with per-chapter targets for "timing-only routes" (shrinking to none by chapter 4) and the minimum number of tools a ghost route needs.
+- The lure forecast (from chapter 2) supports this curve as an assist: on for Easy and Normal, off on Hard; using it costs the ghost star.
+
 ## 3D translation
 
 Same knobs. 3D adds aim and movement skill, so Easy may need extra assists (aim assist, slower guard turns, stronger audio cues).

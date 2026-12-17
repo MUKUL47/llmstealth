@@ -1,8 +1,10 @@
 # Migration record: Ghost Ledger, 2D to 3D
 
-This folder is a complete, engine-agnostic record of the game so a 3D team (first or third person, not decided) can plan, budget and rebuild it without reading the 2D code. It describes behaviour, numbers, content and assets, not code. Every section names the source file it came from.
+This folder is a complete, engine-agnostic record of the game so a 3D team can plan, budget and rebuild it without reading the 2D code. It describes behaviour, numbers, content and assets, not code. Every section names the source file it came from.
 
-Last synced: 2026-12-17, after the Records Vault (c1-l3) build and the cleanup round (DESIGN.md through "Records Vault level"; the facility clock E1; leads, map pins and per-level badges; the zero-budget rule; team/research/asset-packs.md and open-3d-tools.md; the isometric look comparison in hub/looks/dh-iso-*.png; EVENTS.md with 82 events; maps and sidecars as of the c1-l3 close).
+Since 2026-12-17 2D is retired: the target is 3D isometric in the browser (Three.js, fixed camera) on the unchanged sim and bus, with the asset forge (`forge/`) as the art pipeline (2d-to-3d.md "Direction now"). First and third person remain recorded as options for a later rebuild.
+
+Last synced: 2026-12-17, after the 2D retirement, the forge merge and forge round 4 (DESIGN.md through "Walk mode feedback"; forge/DECISIONS.md round 4; team/research/iso-occlusion.md). Before that: after the Records Vault (c1-l3) build and the cleanup round (DESIGN.md through "Records Vault level"; the facility clock E1; leads, map pins and per-level badges; the zero-budget rule; team/research/asset-packs.md and open-3d-tools.md; the isometric look comparison in hub/looks/dh-iso-*.png; EVENTS.md with 82 events; maps and sidecars as of the c1-l3 close).
 
 ## Conventions
 
@@ -66,8 +68,8 @@ Last synced: 2026-12-17, after the Records Vault (c1-l3) build and the cleanup r
 | art-direction.md | Look, palette, readability rules, effects with 3D equivalents |
 | audio.md | Sounds, triggers, mix, spatial, music, barks |
 | ux.md | Screens, HUD, prompts, settings, accessibility, bindings |
-| 2d-to-3d.md | Translation map; easier, harder, impossible; first vs third person; isometric option and cost tiers; free-only 3D pipeline |
-| asset-inventory.md | 3D asset budget: characters, animations, props, kits, VFX, UI, totals |
+| 2d-to-3d.md | Direction (3D iso, forge art); iso camera and occlusion rules; walk-mode camera spike; performance budget; translation map; first vs third person; isometric option and cost tiers; free-only 3D pipeline |
+| asset-inventory.md | 3D asset budget: what the forge has built, characters, animations (simple scope), props, kits, VFX, UI, totals |
 | decisions.md | Decisions that constrain 3D, with why |
 | critic-history.md | Critic rounds, scores, lessons |
 | open-questions-3d.md | Undecided 3D questions with trade-offs |

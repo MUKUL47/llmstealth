@@ -2,17 +2,19 @@
   "$schema": "../schema/spec.schema.json",
   "specVersion": 2,
   "id": "chair.office.hi",
-  "label": "Office chair, high detail: five-star base on casters, gas lift, curved back, armrests",
+  "label": "Office chair, high detail: five-star base on casters, gas lift, curved back, armrests; the seat is a pivot node (states rest, turned: 90 degrees about the gas lift)",
   "tags": ["furniture", "chair", "office", "sit", "highpoly"],
   "palette": "llm-stealth",
   "style": "detailed-smooth",
   "class": "hero",
+  "state": "rest",
+  "states": { "rest": {}, "turned": { "seat": { "rot": [0, 90, 0] } } },
   "detail": "medium",
   "footprint": { "w": 0.7, "d": 0.72, "h": 1.15 },
   "proxy": { "id": "chair.basic", "use": "play", "note": "18k smooth triangles; draw the flat chair.basic in play, keep this for photo mode and close-ups." },
   "budget": { "triangles": 20000 },
   "sockets": [
-    { "name": "sit", "at": [0, 0.565, 0.02], "facing": "+z", "note": "Seat top; a seated character's hips go here, facing +Z." },
+    { "name": "sit", "at": [0, 0.565, 0.02], "facing": "+z", "note": "Seat top; a seated character's hips go here, facing +Z in the rest state (+X when turned)." },
     { "name": "swivel", "at": [0, 0, 0], "facing": "+y", "note": "The seat spins about +Y here." },
     { "name": "use", "at": [0, 0, 0.6], "facing": "-z", "note": "Where a character stands before sitting." }
   ],
@@ -29,25 +31,27 @@
     { "name": "bellows", "type": "lathe", "segments": 10, "profile": [[0, 0.158], [0.027, 0.16], [0.031, 0.168], [0.027, 0.176], [0.031, 0.184], [0.027, 0.192], [0.031, 0.2], [0.027, 0.208], [0.031, 0.216], [0.027, 0.224], [0.031, 0.232], [0.027, 0.24], [0.031, 0.248], [0.027, 0.256], [0.031, 0.264], [0.027, 0.272], [0.031, 0.28], [0.027, 0.288], [0.031, 0.296], [0.027, 0.304], [0, 0.304]], "slot": "rubber", "creaseDeg": 70 },
     { "name": "piston", "type": "cylinder", "radius": 0.014, "height": 0.12, "bevel": 0.003, "bevelSegments": 2, "segments": 10, "at": [0, 0.36, 0], "slot": "steel.edge" },
     { "name": "piston-collar", "type": "torus", "radius": 0.017, "tube": 0.004, "segments": 10, "tubeSegments": 3, "axis": "y", "at": [0, 0.306, 0], "slot": "metal.dark" },
-    { "name": "mechanism", "type": "bevelBox", "size": [0.2, 0.04, 0.22], "bevel": 0.01, "bevelSegments": 2, "at": [0, 0.43, -0.01], "slot": "metal.dark" },
-    { "name": "tilt-knob-shaft", "type": "cylinder", "radius": 0.006, "height": 0.08, "segments": 6, "axis": "z", "at": [-0.06, 0.415, 0.12], "slot": "metal.dark" },
-    { "name": "tilt-knob", "type": "lathe", "segments": 10, "at": [-0.06, 0.415, 0.165], "rot": [90, 0, 0], "slot": "plastic.dark", "profile": [[0, -0.012], [0.016, -0.012], [0.021, -0.006], [0.021, 0.006], [0.016, 0.012], [0, 0.012]] },
-    { "name": "height-lever", "type": "sweep", "radius": 0.0045, "segments": 5, "pathSegments": 3, "slot": "metal.dark", "path": [[0.08, 0.43, 0], [0.16, 0.425, 0.01], [0.21, 0.42, 0.05], [0.225, 0.418, 0.1]] },
-    { "name": "height-lever-grip", "type": "cylinder", "radius": 0.008, "height": 0.04, "bevel": 0.003, "bevelSegments": 2, "segments": 8, "axis": "z", "at": [0.225, 0.418, 0.11], "slot": "plastic.dark" },
-    { "name": "seat-shell", "type": "bevelBox", "size": [0.5, 0.03, 0.48], "bevel": 0.012, "bevelSegments": 3, "at": [0, 0.465, 0], "slot": "plastic" },
-    { "name": "seat-cushion", "type": "bevelBox", "size": [0.49, 0.085, 0.47], "bevel": 0.036, "bevelSegments": 4, "at": [0, 0.52, 0.005], "slot": "fabric.cushion" },
-    { "name": "seat-piping", "type": "sweep", "radius": 0.004, "segments": 4, "closed": true, "path": [[0.212, 0.5585, 0.177], [0.2032, 0.5585, 0.19820000000000002], [0.182, 0.5585, 0.20700000000000002], [-0.182, 0.5585, 0.20700000000000002], [-0.2032, 0.5585, 0.19820000000000002], [-0.212, 0.5585, 0.177], [-0.212, 0.5585, -0.16699999999999998], [-0.2032, 0.5585, -0.1882], [-0.182, 0.5585, -0.197], [0.182, 0.5585, -0.197], [0.2032, 0.5585, -0.1882], [0.212, 0.5585, -0.16699999999999998]], "slot": "fabric" },
-    { "name": "seat-channels", "type": "decal", "size": [0.008, 0.36], "at": [0.09, 0.5627, 0.01], "rot": [-90, 0, 0], "mirror": "x", "slot": "fabric" },
-    { "name": "spine", "type": "sweep", "profile": [[0.03, 0.003], [0.0282, 0.0072], [0.024, 0.009], [-0.024, 0.009], [-0.0282, 0.0072], [-0.03, 0.003], [-0.03, -0.003], [-0.0282, -0.0072], [-0.024, -0.009], [0.024, -0.009], [0.0282, -0.0072], [0.03, -0.003]], "pathSegments": 3, "slot": "plastic.dark", "path": [[0, 0.43, -0.08], [0, 0.44, -0.2], [0, 0.5, -0.27], [0, 0.62, -0.285], [0, 0.72, -0.275]] },
-    { "name": "back", "type": "group", "at": [0, 0.83, 0], "rot": [-9, 0, 0], "parts": [
-      { "name": "back-shell", "type": "sweep", "profile": [[0.26, 0.004], [0.2565, 0.0125], [0.248, 0.016], [-0.248, 0.016], [-0.2565, 0.0125], [-0.26, 0.004], [-0.26, -0.004], [-0.2565, -0.0125], [-0.248, -0.016], [0.248, -0.016], [0.2565, -0.0125], [0.26, -0.004]], "pathSegments": 3, "path": [[-0.23, 0, -0.2529], [-0.15, 0, -0.2696], [-0.07, 0, -0.2793], [0, 0, -0.28200000000000003], [0.07, 0, -0.2793], [0.15, 0, -0.2696], [0.23, 0, -0.2529]], "slot": "plastic" },
-      { "name": "back-cushion", "type": "sweep", "profile": [[0.245, 0.004], [0.2415, 0.017], [0.232, 0.0265], [0.219, 0.03], [-0.219, 0.03], [-0.232, 0.0265], [-0.2415, 0.017], [-0.245, 0.004], [-0.245, -0.004], [-0.2415, -0.017], [-0.232, -0.0265], [-0.219, -0.03], [0.219, -0.03], [0.232, -0.0265], [0.2415, -0.017], [0.245, -0.004]], "pathSegments": 3, "path": [[-0.2231, 0, -0.2109], [-0.1455, 0, -0.2276], [-0.0679, 0, -0.23729999999999998], [0, 0, -0.24000000000000002], [0.0679, 0, -0.23729999999999998], [0.1455, 0, -0.2276], [0.2231, 0, -0.2109]], "slot": "fabric.cushion" },
-      { "name": "back-channels", "type": "sweep", "profile": [[0.003, 0.0025], [0.0015, 0.004], [-0.0015, 0.004], [-0.003, 0.0025], [-0.003, -0.0025], [-0.0015, -0.004], [0.0015, -0.004], [0.003, -0.0025]], "pathSegments": 3, "path": [[-0.2139, 0.08, -0.1809], [-0.1395, 0.08, -0.1976], [-0.0651, 0.08, -0.20729999999999998], [0, 0.08, -0.21000000000000002], [0.0651, 0.08, -0.20729999999999998], [0.1395, 0.08, -0.1976], [0.2139, 0.08, -0.1809]], "repeat": { "count": 3, "step": [0, -0.08, 0] }, "slot": "fabric" }
-    ] },
-    { "name": "arm", "type": "group", "mirror": "x", "parts": [
-      { "name": "arm-post", "type": "sweep", "profile": [[0.012, 0.012], [0.0097, 0.0177], [0.004, 0.02], [-0.004, 0.02], [-0.0097, 0.0177], [-0.012, 0.012], [-0.012, -0.012], [-0.0097, -0.0177], [-0.004, -0.02], [0.004, -0.02], [0.0097, -0.0177], [0.012, -0.012]], "pathSegments": 3, "slot": "plastic.dark", "path": [[0.08, 0.43, -0.02], [0.2, 0.445, -0.02], [0.262, 0.5, -0.025], [0.27, 0.6, -0.03], [0.265, 0.665, -0.03]] },
-      { "name": "arm-pad", "type": "bevelBox", "size": [0.07, 0.028, 0.26], "bevel": 0.012, "bevelSegments": 3, "at": [0.265, 0.68, 0], "slot": "plastic" },
-      { "name": "arm-button", "type": "cylinder", "radius": 0.007, "height": 0.01, "bevel": 0.002, "bevelSegments": 2, "segments": 8, "axis": "x", "at": [0.282, 0.6, -0.03], "slot": "steel.edge" }
+    { "name": "seat", "type": "group", "at": [0, 0, 0], "pivot": "seat", "parts": [
+      { "name": "mechanism", "type": "bevelBox", "size": [0.2, 0.04, 0.22], "bevel": 0.01, "bevelSegments": 2, "at": [0, 0.43, -0.01], "slot": "metal.dark" },
+      { "name": "tilt-knob-shaft", "type": "cylinder", "radius": 0.006, "height": 0.08, "segments": 6, "axis": "z", "at": [-0.06, 0.415, 0.12], "slot": "metal.dark" },
+      { "name": "tilt-knob", "type": "lathe", "segments": 10, "at": [-0.06, 0.415, 0.165], "rot": [90, 0, 0], "slot": "plastic.dark", "profile": [[0, -0.012], [0.016, -0.012], [0.021, -0.006], [0.021, 0.006], [0.016, 0.012], [0, 0.012]] },
+      { "name": "height-lever", "type": "sweep", "radius": 0.0045, "segments": 5, "pathSegments": 3, "slot": "metal.dark", "path": [[0.08, 0.43, 0], [0.16, 0.425, 0.01], [0.21, 0.42, 0.05], [0.225, 0.418, 0.1]] },
+      { "name": "height-lever-grip", "type": "cylinder", "radius": 0.008, "height": 0.04, "bevel": 0.003, "bevelSegments": 2, "segments": 8, "axis": "z", "at": [0.225, 0.418, 0.11], "slot": "plastic.dark" },
+      { "name": "seat-shell", "type": "bevelBox", "size": [0.5, 0.03, 0.48], "bevel": 0.012, "bevelSegments": 3, "at": [0, 0.465, 0], "slot": "plastic" },
+      { "name": "seat-cushion", "type": "bevelBox", "size": [0.49, 0.085, 0.47], "bevel": 0.036, "bevelSegments": 4, "at": [0, 0.52, 0.005], "slot": "fabric.cushion" },
+      { "name": "seat-piping", "type": "sweep", "radius": 0.004, "segments": 4, "closed": true, "path": [[0.212, 0.5585, 0.177], [0.2032, 0.5585, 0.19820000000000002], [0.182, 0.5585, 0.20700000000000002], [-0.182, 0.5585, 0.20700000000000002], [-0.2032, 0.5585, 0.19820000000000002], [-0.212, 0.5585, 0.177], [-0.212, 0.5585, -0.16699999999999998], [-0.2032, 0.5585, -0.1882], [-0.182, 0.5585, -0.197], [0.182, 0.5585, -0.197], [0.2032, 0.5585, -0.1882], [0.212, 0.5585, -0.16699999999999998]], "slot": "fabric" },
+      { "name": "seat-channels", "type": "decal", "size": [0.008, 0.36], "at": [0.09, 0.5627, 0.01], "rot": [-90, 0, 0], "mirror": "x", "slot": "fabric" },
+      { "name": "spine", "type": "sweep", "profile": [[0.03, 0.003], [0.0282, 0.0072], [0.024, 0.009], [-0.024, 0.009], [-0.0282, 0.0072], [-0.03, 0.003], [-0.03, -0.003], [-0.0282, -0.0072], [-0.024, -0.009], [0.024, -0.009], [0.0282, -0.0072], [0.03, -0.003]], "pathSegments": 3, "slot": "plastic.dark", "path": [[0, 0.43, -0.08], [0, 0.44, -0.2], [0, 0.5, -0.27], [0, 0.62, -0.285], [0, 0.72, -0.275]] },
+      { "name": "back", "type": "group", "at": [0, 0.83, 0], "rot": [-9, 0, 0], "parts": [
+        { "name": "back-shell", "type": "sweep", "profile": [[0.26, 0.004], [0.2565, 0.0125], [0.248, 0.016], [-0.248, 0.016], [-0.2565, 0.0125], [-0.26, 0.004], [-0.26, -0.004], [-0.2565, -0.0125], [-0.248, -0.016], [0.248, -0.016], [0.2565, -0.0125], [0.26, -0.004]], "pathSegments": 3, "path": [[-0.23, 0, -0.2529], [-0.15, 0, -0.2696], [-0.07, 0, -0.2793], [0, 0, -0.28200000000000003], [0.07, 0, -0.2793], [0.15, 0, -0.2696], [0.23, 0, -0.2529]], "slot": "plastic" },
+        { "name": "back-cushion", "type": "sweep", "profile": [[0.245, 0.004], [0.2415, 0.017], [0.232, 0.0265], [0.219, 0.03], [-0.219, 0.03], [-0.232, 0.0265], [-0.2415, 0.017], [-0.245, 0.004], [-0.245, -0.004], [-0.2415, -0.017], [-0.232, -0.0265], [-0.219, -0.03], [0.219, -0.03], [0.232, -0.0265], [0.2415, -0.017], [0.245, -0.004]], "pathSegments": 3, "path": [[-0.2231, 0, -0.2109], [-0.1455, 0, -0.2276], [-0.0679, 0, -0.23729999999999998], [0, 0, -0.24000000000000002], [0.0679, 0, -0.23729999999999998], [0.1455, 0, -0.2276], [0.2231, 0, -0.2109]], "slot": "fabric.cushion" },
+        { "name": "back-channels", "type": "sweep", "profile": [[0.003, 0.0025], [0.0015, 0.004], [-0.0015, 0.004], [-0.003, 0.0025], [-0.003, -0.0025], [-0.0015, -0.004], [0.0015, -0.004], [0.003, -0.0025]], "pathSegments": 3, "path": [[-0.2139, 0.08, -0.1809], [-0.1395, 0.08, -0.1976], [-0.0651, 0.08, -0.20729999999999998], [0, 0.08, -0.21000000000000002], [0.0651, 0.08, -0.20729999999999998], [0.1395, 0.08, -0.1976], [0.2139, 0.08, -0.1809]], "repeat": { "count": 3, "step": [0, -0.08, 0] }, "slot": "fabric" }
+      ] },
+      { "name": "arm", "type": "group", "mirror": "x", "parts": [
+        { "name": "arm-post", "type": "sweep", "profile": [[0.012, 0.012], [0.0097, 0.0177], [0.004, 0.02], [-0.004, 0.02], [-0.0097, 0.0177], [-0.012, 0.012], [-0.012, -0.012], [-0.0097, -0.0177], [-0.004, -0.02], [0.004, -0.02], [0.0097, -0.0177], [0.012, -0.012]], "pathSegments": 3, "slot": "plastic.dark", "path": [[0.08, 0.43, -0.02], [0.2, 0.445, -0.02], [0.262, 0.5, -0.025], [0.27, 0.6, -0.03], [0.265, 0.665, -0.03]] },
+        { "name": "arm-pad", "type": "bevelBox", "size": [0.07, 0.028, 0.26], "bevel": 0.012, "bevelSegments": 3, "at": [0.265, 0.68, 0], "slot": "plastic" },
+        { "name": "arm-button", "type": "cylinder", "radius": 0.007, "height": 0.01, "bevel": 0.002, "bevelSegments": 2, "segments": 8, "axis": "x", "at": [0.282, 0.6, -0.03], "slot": "steel.edge" }
+      ] }
     ] }
   ]
 }

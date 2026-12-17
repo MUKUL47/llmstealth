@@ -2,11 +2,13 @@
   "$schema": "../schema/spec.schema.json",
   "specVersion": 2,
   "id": "chair.basic",
-  "label": "Office side chair: teal cushion and back on a dark frame",
+  "label": "Office side chair: teal cushion and back on a dark frame; the whole chair is a pivot node (states rest, turned: 90 degrees, a planted trace)",
   "tags": ["furniture", "seat", "low"],
   "palette": "llm-stealth",
   "style": "chunky",
   "class": "prop",
+  "state": "rest",
+  "states": { "rest": {}, "turned": { "body": { "rot": [0, 90, 0] } } },
   "snap": { "grid": 1, "pivot": "tile" },
   "footprint": { "w": 0.5, "d": 0.5, "h": 0.9 },
   "budget": { "triangles": 300 },
@@ -14,11 +16,13 @@
     { "name": "sit", "at": [0, 0.5, 0.02], "facing": "+z" }
   ],
   "parts": [
-    { "name": "seat", "type": "bevelBox", "size": [0.44, 0.07, 0.42], "bevel": 0.02, "at": [0, 0.465, 0.02], "slot": "fabric.teal.cushion" },
-    { "name": "back", "type": "bevelBox", "size": [0.42, 0.34, 0.05], "bevel": 0.015, "at": [0, 0.72, -0.2], "slot": "fabric.teal" },
-    { "name": "legs", "type": "box", "size": [0.03, 0.43, 0.03], "at": [-0.19, 0.215, -0.16], "slot": "metal.edge", "repeat": { "count": 2, "step": [0, 0, 0.34] }, "mirror": "x" },
-    { "name": "back-posts", "type": "box", "size": [0.03, 0.3, 0.03], "at": [-0.17, 0.6, -0.2], "slot": "metal.edge", "mirror": "x" },
-    { "name": "rails", "type": "box", "size": [0.03, 0.03, 0.34], "at": [-0.19, 0.12, 0.01], "slot": "metal.dark", "mirror": "x" },
-    { "name": "seat-piping", "type": "box", "size": [0.44, 0.012, 0.02], "at": [0, 0.5, 0.23], "slot": "fabric.teal.edge" }
+    { "name": "body", "type": "group", "at": [0, 0, 0], "pivot": "body", "parts": [
+      { "name": "seat", "type": "bevelBox", "size": [0.44, 0.07, 0.42], "bevel": 0.02, "at": [0, 0.465, 0.02], "slot": "fabric.teal.cushion" },
+      { "name": "back", "type": "bevelBox", "size": [0.42, 0.34, 0.05], "bevel": 0.015, "at": [0, 0.72, -0.2], "slot": "fabric.teal" },
+      { "name": "legs", "type": "box", "size": [0.03, 0.43, 0.03], "at": [-0.19, 0.215, -0.16], "slot": "metal.edge", "repeat": { "count": 2, "step": [0, 0, 0.34] }, "mirror": "x" },
+      { "name": "back-posts", "type": "box", "size": [0.03, 0.3, 0.03], "at": [-0.17, 0.6, -0.2], "slot": "metal.edge", "mirror": "x" },
+      { "name": "rails", "type": "box", "size": [0.03, 0.03, 0.34], "at": [-0.19, 0.12, 0.01], "slot": "metal.dark", "mirror": "x" },
+      { "name": "seat-piping", "type": "box", "size": [0.44, 0.012, 0.02], "at": [0, 0.5, 0.23], "slot": "fabric.teal.edge" }
+    ] }
   ]
 }

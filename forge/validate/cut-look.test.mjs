@@ -33,7 +33,7 @@ test('coping: wall.cap is one step darker than the wall face, and lighter than t
   assert.ok(luminance(S['wall.cap'].color) > luminance(S['cut.cap'].color));
 });
 
-const MAPS = process.env.FORGE_GAME_MAPS ?? '/home/mukul/mukul/llm-stealth/game/tools/maps';
+const MAPS = process.env.FORGE_GAME_MAPS ?? join(ROOT, '..', 'game', 'tools', 'maps');
 const L2 = join(MAPS, 'c1-l2.design.json');
 test('map-to-scene: c1-l2 maps its diagonal glass and both curved walls; lamps move off walls', { skip: !existsSync(L2) && 'game map files not found' }, () => {
   const design = JSON.parse(readFileSync(L2, 'utf8'));

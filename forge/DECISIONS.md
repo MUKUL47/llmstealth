@@ -324,3 +324,27 @@ Written by the main agent only. Newest at the bottom.
     - crouched turns have no clip;
     - about a 0.3 m snap onto a locker's use spot.
   - Spike for the game's camera and controls step.
+- 2026-12-17, loco polish (owner: "walk and run need improvement, hand movement is weird"; critique/loco-polish-fixes.md).
+  - CMU wrists came through the retarget bent about 90°: they are replaced by a relaxed hand that trails the forearm (tools/arm-tidy.mjs, run in retarget-clean for every cmu clip).
+  - Mitten hand poses curl all four fingers equally (relaxed 30/42), so the hand stays one block instead of claw spikes.
+  - Arm clearance pass on every locomotion, idle and stop clip: the hand and forearm skin stay 2 cm off each role's torso and 1 cm off the thighs, through an eased outward swing (and a twist on bent arms). Tested at 1.5 cm and 0.5 cm in pose.test. Run elbow fold +40° became +10°.
+  - New `walk_player` at 2.0 m/s (no flight, straight wide arm swing) with stops. The game table stays honest: `locomotion.proposed['player.walk']` carries it and the viewer walk mode plays it. OPEN owner question: set the game's walk to about 2.0 m/s.
+- 2026-12-17, locomotion polish (owner walk-mode feedback: walk and run need work, hands weird).
+  - Causes:
+    - CMU-derived clips had a constant ~90° wrist bend (flipper hands);
+    - mitten fingers curled unevenly (claws);
+    - arms penetrated the round-4 chunky bodies (run fists 8 cm into the belly);
+    - walk mode played the jog as "walk".
+  - Fixes:
+    - tools/arm-tidy.mjs: wrist caps (25° bend, 12° twist), a uniform loose mitten curl, and a skin-clearance pass (2 cm off the torso, 1 cm off the thighs, eased);
+    - new walk_player at 2.0 m/s with stops, stored as locomotion.proposed['player.walk'] and played by walk mode, while the game gait table is unchanged until the owner answers on walk speed;
+    - new tests for skin clearance and wrist limits.
+- 2026-12-17, chapter-2 openers, first slice (CAMPAIGN-BIBLE 3a.5).
+  - New states: printer jammed; desk phone ringing and off-hook; lift called (plus a bell socket); desk lamp off and turned; office and basic chair turned.
+  - New assets (tools/make-openers.mjs): sign.floor, kettle.office (steam socket), blinds.window, pickup.bottle and its shards, radio.portable.
+  - **Amber marks an active-lure state** (red clashes with the guard colour).
+  - Game-side needs: a sound ring or icon for the phone (its key is only 2-3 px at game zoom), switching the light off for the lamp, applying state scale for the blinds.
+  - Still to do:
+    - a steam VFX;
+    - 5 lure rows in distractions.json (kettle_boil, lift_bell, sign_crooked, lamp_moved, chair_moved);
+    - clock.alarm, bell.desk and tv.wall (chapter 3 and later).
