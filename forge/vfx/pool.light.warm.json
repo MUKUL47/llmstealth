@@ -19,7 +19,7 @@
   },
   "materials": {
     "pool": {
-      "color": "#f3d9a4",
+      "color": "#f0b860",
       "token": "light.lamp.warm",
       "opacity": 0.3,
       "blend": "additive"
@@ -53,8 +53,8 @@
     "depthWrite": false,
     "light": {
       "type": "point",
-      "color": "#f3d9a4",
-      "intensity": 30,
+      "color": "#f0b860",
+      "intensity": 25,
       "range": 5,
       "at": [
         0,

@@ -52,11 +52,11 @@
         "office",
         "low"
       ],
-      "sha256": "3f83bf57d1491c50ae5c68d2cc565065aa010cc0ca33aa3256179f26aa294f77",
+      "sha256": "f74aa9b5fe7a97ec1a4330808b5a69176977fbbd15d711010a764002b28bda03",
       "specVersion": 2,
       "inputs": {
         "spec": "1a6f197b363aefa127fa7ae7d6bbc07bf80e9de79aac35f161d84c8c79a61568",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -409,7 +409,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "cba33824ed6f1558d5293612d51f053432d6f72fedbf3144fbeb8b6008468141",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -880,11 +880,11 @@
         "interactive",
         "blocks-sight"
       ],
-      "sha256": "31919a30dfab00f104318c11ac60f82839443622673118e3d2efdaf56cafae6d",
+      "sha256": "19d2ea0285d25d4c2cfb4e39a151c54c6cc64eb3328c2668e7a9198be74bf1ab",
       "specVersion": 2,
       "inputs": {
         "spec": "01677398f6b4251bd4efc844b969bfd417dfcbf2d2b1baead9fb0e33ef67796f",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -956,7 +956,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "906a6a5e59688a87e84f1ef4a4a7ef2ff25d96eb947977602302e241749a6cb9",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -1074,7 +1074,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "699ec8de620b32052cc27d22c06b26855e4c2fb55d69ce0e8a34cb7411adcb76",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -1230,7 +1230,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "6b570265ea481c53da3877918754c787f7e391d5638684f33c827d47cc7ae01e",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "5b86c1968ae10cf5e159185ff5eb1433738a32eecca35b1868e3452fd32d87e5"
       },
       "engine": {
@@ -1313,11 +1313,11 @@
         "interactive",
         "low"
       ],
-      "sha256": "ca3ab5070dac097b8dd4984a36faaaac12bdff88e4698e2631215fe9668831ac",
+      "sha256": "62b7fbd1455780726e41291a69cd7a7ecde0ce5d5c7a4bd58fb40d0be2b73fde",
       "specVersion": 2,
       "inputs": {
         "spec": "079335437decfc7cd6f1861010020096f17b0f4272eabb67998cd69b6c4ce3f9",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -1371,7 +1371,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "00f7c7b1b5b90b667d82fccc3695c5edff08b45d2997ac11e57fbdc04352bb23",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -1424,7 +1424,401 @@
       "specVersion": 2,
       "inputs": {
         "spec": "a3d7389602d79b599ab15115392d17f6768acdef780ab43227a767e352cc0a45",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
+        "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
+      },
+      "engine": {
+        "forge": "0.1.0",
+        "node": "v22.24.0"
+      }
+    },
+    {
+      "id": "decal.contact.edge",
+      "label": "Floor contact band: a dark 1 x 0.25 m strip laid on the floor along the tile's -Z edge, where a wall meets the floor. The map converter puts one on every walled tile side; the game's night grade keeps only the floor's value, so the band is what reads as the wall foot.",
+      "class": "kit",
+      "file": "decal.contact.edge.glb",
+      "footprint": {
+        "w": 1,
+        "d": 1,
+        "h": 0.02
+      },
+      "bounds": {
+        "min": [
+          -0.5,
+          0.002,
+          -0.5
+        ],
+        "max": [
+          0.5,
+          0.002,
+          -0.25
+        ]
+      },
+      "triangles": 2,
+      "snap": {
+        "grid": 1,
+        "pivot": "tile"
+      },
+      "sockets": [],
+      "palette": "llm-stealth",
+      "materials": [
+        "mark_contact"
+      ],
+      "tags": [
+        "kit",
+        "decal",
+        "floor-mark"
+      ],
+      "sha256": "cd29de6634445f9fe5439441483de922f3baf001ee296c41f7009a6b23e15650",
+      "specVersion": 2,
+      "inputs": {
+        "spec": "0b7dd5588e59b549d4bd8eae222a7261c42fbe279f0b07f91df72e7770fe3b8d",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
+        "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
+      },
+      "engine": {
+        "forge": "0.1.0",
+        "node": "v22.24.0"
+      }
+    },
+    {
+      "id": "decal.contact.pad",
+      "label": "Floor contact pad: a dark 1 x 1 m quad the map converter scales to a tall prop's footprint plus a margin, so shelves, desks and lockers stand in their own contact shade.",
+      "class": "kit",
+      "file": "decal.contact.pad.glb",
+      "footprint": {
+        "w": 1,
+        "d": 1,
+        "h": 0.02
+      },
+      "bounds": {
+        "min": [
+          -0.5,
+          0.002,
+          -0.5
+        ],
+        "max": [
+          0.5,
+          0.002,
+          0.5
+        ]
+      },
+      "triangles": 2,
+      "snap": {
+        "grid": 1,
+        "pivot": "tile"
+      },
+      "sockets": [],
+      "palette": "llm-stealth",
+      "materials": [
+        "mark_contact"
+      ],
+      "tags": [
+        "kit",
+        "decal",
+        "floor-mark"
+      ],
+      "sha256": "8170c274004689f32f07adca511799d7704ae15c166df2ba9b463fd2ff8d1090",
+      "specVersion": 2,
+      "inputs": {
+        "spec": "a23234cde257f679d038e624722ac4d0e65cb0df186244a7800ceb98b621d209",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
+        "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
+      },
+      "engine": {
+        "forge": "0.1.0",
+        "node": "v22.24.0"
+      }
+    },
+    {
+      "id": "decal.contact.side",
+      "label": "Floor contact band for east and west walls: decal.contact.edge one decal layer higher, so where two bands cross at a corner they never share a plane.",
+      "class": "kit",
+      "file": "decal.contact.side.glb",
+      "footprint": {
+        "w": 1,
+        "d": 1,
+        "h": 0.02
+      },
+      "bounds": {
+        "min": [
+          -0.5,
+          0.004,
+          -0.5
+        ],
+        "max": [
+          0.5,
+          0.004,
+          -0.25
+        ]
+      },
+      "triangles": 2,
+      "snap": {
+        "grid": 1,
+        "pivot": "tile"
+      },
+      "sockets": [],
+      "palette": "llm-stealth",
+      "materials": [
+        "mark_contact"
+      ],
+      "tags": [
+        "kit",
+        "decal",
+        "floor-mark"
+      ],
+      "sha256": "fc9d4f5abad18296b202846ed52e99aaf95465d3ab9a1d8079b87c65bc1f590e",
+      "specVersion": 2,
+      "inputs": {
+        "spec": "5dd4a418c4f39bff269686470434c09db49aab0580067faf8ade265c787f89b2",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
+        "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
+      },
+      "engine": {
+        "forge": "0.1.0",
+        "node": "v22.24.0"
+      }
+    },
+    {
+      "id": "decal.drain",
+      "label": "Floor drain: a 0.3 m pale steel rim with four dark grate slots.",
+      "class": "kit",
+      "file": "decal.drain.glb",
+      "footprint": {
+        "w": 0.35,
+        "d": 0.35,
+        "h": 0.02
+      },
+      "bounds": {
+        "min": [
+          -0.15,
+          0.002,
+          -0.15
+        ],
+        "max": [
+          0.15,
+          0.004,
+          0.15
+        ]
+      },
+      "triangles": 18,
+      "snap": {
+        "grid": 1,
+        "pivot": "tile"
+      },
+      "sockets": [],
+      "palette": "llm-stealth",
+      "materials": [
+        "mark_drain_rim",
+        "mark_drain"
+      ],
+      "tags": [
+        "kit",
+        "decal",
+        "floor-mark"
+      ],
+      "sha256": "8963d7cbdf4f27a6c0124c21358915abe713f0a6201d23486913f51f51398bd8",
+      "specVersion": 2,
+      "inputs": {
+        "spec": "b56ad0bb3a3105291d1ed359fd7da6ef34b6c939489d38efac114ea7e7311985",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
+        "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
+      },
+      "engine": {
+        "forge": "0.1.0",
+        "node": "v22.24.0"
+      }
+    },
+    {
+      "id": "decal.patch",
+      "label": "Worn floor patch: a pale, polished oval where feet wear the finish, about 0.9 m across.",
+      "class": "kit",
+      "file": "decal.patch.glb",
+      "footprint": {
+        "w": 0.9,
+        "d": 0.6,
+        "h": 0.02
+      },
+      "bounds": {
+        "min": [
+          -0.43,
+          0.002,
+          -0.23776
+        ],
+        "max": [
+          0.43,
+          0.004,
+          0.23776
+        ]
+      },
+      "triangles": 14,
+      "snap": {
+        "grid": 1,
+        "pivot": "tile"
+      },
+      "sockets": [],
+      "palette": "llm-stealth",
+      "materials": [
+        "mark_worn",
+        "mark_worn_core"
+      ],
+      "tags": [
+        "kit",
+        "decal",
+        "floor-mark"
+      ],
+      "sha256": "8b81e297f165610ab5ec98638feefe72a0b58a4a891b633a75e889180919732a",
+      "specVersion": 2,
+      "inputs": {
+        "spec": "b5150462abb9ffe0e4226c944ddfb8e656ba25807d9e28c183827e015e6276b5",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
+        "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
+      },
+      "engine": {
+        "forge": "0.1.0",
+        "node": "v22.24.0"
+      }
+    },
+    {
+      "id": "decal.scuff",
+      "label": "Floor scuffs: two soft, wide wear tracks side by side, about 0.8 m long; a shade darker than the floor, not a stain.",
+      "class": "kit",
+      "file": "decal.scuff.glb",
+      "footprint": {
+        "w": 0.85,
+        "d": 0.4,
+        "h": 0.02
+      },
+      "bounds": {
+        "min": [
+          -0.39903,
+          0.002,
+          -0.13503
+        ],
+        "max": [
+          0.39903,
+          0.002,
+          0.13709
+        ]
+      },
+      "triangles": 16,
+      "snap": {
+        "grid": 1,
+        "pivot": "tile"
+      },
+      "sockets": [],
+      "palette": "llm-stealth",
+      "materials": [
+        "mark_scuff"
+      ],
+      "tags": [
+        "kit",
+        "decal",
+        "floor-mark"
+      ],
+      "sha256": "c69626395e9a282fc901b7633dde8d32ce68fda091c557c256fd63735b29b1e8",
+      "specVersion": 2,
+      "inputs": {
+        "spec": "b9e906cc8135703875c4b5d37db2e9719b59495ae492872ec9ac7e489b7a6c73",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
+        "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
+      },
+      "engine": {
+        "forge": "0.1.0",
+        "node": "v22.24.0"
+      }
+    },
+    {
+      "id": "decal.tape",
+      "label": "Painted bay line, end piece: a worn 1 m floor stripe, 7 cm wide, with a short T bar at its +X end (aisle and bay markings). Muted cream, so it never competes with a signal colour.",
+      "class": "kit",
+      "file": "decal.tape.glb",
+      "footprint": {
+        "w": 1,
+        "d": 0.4,
+        "h": 0.02
+      },
+      "bounds": {
+        "min": [
+          -0.5,
+          0.002,
+          -0.14
+        ],
+        "max": [
+          0.5,
+          0.004,
+          0.14
+        ]
+      },
+      "triangles": 4,
+      "snap": {
+        "grid": 1,
+        "pivot": "tile"
+      },
+      "sockets": [],
+      "palette": "llm-stealth",
+      "materials": [
+        "paint_line"
+      ],
+      "tags": [
+        "kit",
+        "decal",
+        "floor-mark"
+      ],
+      "sha256": "7c951386c48d6dde53f96ab62368f5c3a334f2013f070961cd9ab0cec8c19b26",
+      "specVersion": 2,
+      "inputs": {
+        "spec": "bd28045baef84b1f9fe311c4e34771817e5bbe2bdad756eb4d0548f88c4212c5",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
+        "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
+      },
+      "engine": {
+        "forge": "0.1.0",
+        "node": "v22.24.0"
+      }
+    },
+    {
+      "id": "decal.tape.run",
+      "label": "Painted bay line, run piece: a worn 1 m floor stripe, 7 cm wide, end to end with its neighbours; decal.tape ends the run.",
+      "class": "kit",
+      "file": "decal.tape.run.glb",
+      "footprint": {
+        "w": 1,
+        "d": 0.1,
+        "h": 0.02
+      },
+      "bounds": {
+        "min": [
+          -0.5,
+          0.002,
+          -0.035
+        ],
+        "max": [
+          0.5,
+          0.002,
+          0.035
+        ]
+      },
+      "triangles": 2,
+      "snap": {
+        "grid": 1,
+        "pivot": "tile"
+      },
+      "sockets": [],
+      "palette": "llm-stealth",
+      "materials": [
+        "paint_line"
+      ],
+      "tags": [
+        "kit",
+        "decal",
+        "floor-mark"
+      ],
+      "sha256": "054580d046c36808462dbd5d7aeb950c6f24f5dd98c888e9a6fce8060cf9c96d",
+      "specVersion": 2,
+      "inputs": {
+        "spec": "352ed63b0cf6c482331043d816920d1647ef8b08f97051b8a86f893845c86339",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -1558,7 +1952,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "338984064b7c3e8d0bc9d30833844daac216462e87f6853564e831ea4f842af5",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -1681,7 +2075,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "e903af85d290a680292766a7984b5c36871ac6afaaa96e8301fd75289971efd3",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -1803,7 +2197,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "3925a6d6e97443975bb65b2e63cd9a68510f73041d1beb4217a63a3535bb2eb8",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -1855,7 +2249,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "fe9c4cb9f8acd3e27259edf0612333b5a6330d5393a8afe43de9a388f05560c6",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -1910,7 +2304,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "11f0ec646ab9792666075fa1203160025014e96b7593706654a4c02109a1efdb",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -1920,7 +2314,7 @@
     },
     {
       "id": "door.basic",
-      "label": "Door: frame with the leaf as a pivot node on the hinge (states closed, open: 90 degrees toward the front, propped: 30 degrees, locked: closed with the reader LED and floor badge in locked magenta).",
+      "label": "Door (leaf 0.90 x 2.20 m in a 1 m frame, scale fix 2026-12-18): frame with the leaf as a pivot node on the hinge (states closed, open: 90 degrees toward the front, propped: 30 degrees, locked: closed with the reader LED and floor badge in locked magenta).",
       "class": "structure",
       "state": "closed",
       "file": "door.basic.glb",
@@ -1931,12 +2325,12 @@
       },
       "bounds": {
         "min": [
-          -0.4475,
+          -0.5,
           0,
           -0.18
         ],
         "max": [
-          0.495,
+          0.5,
           2.8,
           0.18
         ]
@@ -1950,7 +2344,7 @@
         {
           "name": "leaf",
           "translation": [
-            -0.385,
+            -0.45,
             0,
             0
           ],
@@ -2025,7 +2419,7 @@
         "closed": {
           "leaf": {
             "translation": [
-              -0.385,
+              -0.45,
               0,
               0
             ],
@@ -2092,7 +2486,7 @@
         "open": {
           "leaf": {
             "translation": [
-              -0.385,
+              -0.45,
               0,
               0
             ],
@@ -2159,7 +2553,7 @@
         "propped": {
           "leaf": {
             "translation": [
-              -0.385,
+              -0.45,
               0,
               0
             ],
@@ -2226,7 +2620,7 @@
         "locked": {
           "leaf": {
             "translation": [
-              -0.385,
+              -0.45,
               0,
               0
             ],
@@ -2353,7 +2747,7 @@
           "name": "hinge",
           "node": "socket_hinge",
           "translation": [
-            -0.385,
+            -0.45,
             0,
             0
           ],
@@ -2369,9 +2763,9 @@
           "name": "reader",
           "node": "socket_reader",
           "translation": [
-            0.47,
+            0.48,
             1.15,
-            0.0825
+            0.0975
           ],
           "rotation": [
             0,
@@ -2415,7 +2809,7 @@
           "name": "lock",
           "node": "socket_lock",
           "translation": [
-            0.3,
+            0.37,
             1,
             0.08
           ],
@@ -2445,11 +2839,11 @@
         "structure",
         "interactive"
       ],
-      "sha256": "1992b8efa60a10061e11417774916b8dc12538bc0210e13d6d8d84ce2c254c36",
+      "sha256": "f172f77e1b360a2ca3f9f78a3b6e01f4a7287ab256e3db2b2ff02ea411a6c57f",
       "specVersion": 2,
       "inputs": {
-        "spec": "ee48fa5b3074342d3d3dc2dbe99285ed29bb33307e961e59330e0b597c883ee4",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "spec": "798a830f334dff43587a792ec4bd3591dd4b43c1801e5ec376d4ab353a1af8f6",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -2459,7 +2853,7 @@
     },
     {
       "id": "door.frame",
-      "label": "Door frame for a 1 m gap between two wall.end pieces: casings, head, header wall to the wall top, threshold, card reader.",
+      "label": "Door frame for a 1 m gap between two wall.end.door pieces (flush at the grid points): 40 mm casings, head at 2.25 m, header wall to the wall top, threshold, card reader. Holds a 0.90 x 2.20 m leaf.",
       "class": "kit",
       "file": "door.frame.glb",
       "footprint": {
@@ -2469,14 +2863,14 @@
       },
       "bounds": {
         "min": [
-          -0.4475,
+          -0.5,
           0,
           -0.0825
         ],
         "max": [
-          0.495,
+          0.5,
           2.8,
-          0.0845
+          0.1
         ]
       },
       "triangles": 398,
@@ -2537,7 +2931,7 @@
           "name": "hinge",
           "node": "socket_hinge",
           "translation": [
-            -0.385,
+            -0.45,
             0,
             0
           ],
@@ -2553,9 +2947,9 @@
           "name": "reader",
           "node": "socket_reader",
           "translation": [
-            0.47,
+            0.48,
             1.15,
-            0.0825
+            0.0975
           ],
           "rotation": [
             0,
@@ -2610,11 +3004,11 @@
         "door",
         "structure"
       ],
-      "sha256": "87e306cfedaef7890a646de84fe892ab455f47109f80f07b78cc7901f3a565b8",
+      "sha256": "74c6cfd337698a0ac4f109c3d273a9c79df6812803ddbcd5019d1b1fbaa30444",
       "specVersion": 2,
       "inputs": {
-        "spec": "f3a66b7beda73701e91175000aa4486a7b37541a83ab5fd1e25e3337ca6b9f97",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "spec": "53d89b9590ab62289b6eb8b31f31451e908a46cbd1217a75e88219277e5ddafc",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -2624,23 +3018,23 @@
     },
     {
       "id": "door.leaf",
-      "label": "Door leaf alone, for engines that animate the swing: hang its hinge socket on door.frame's hinge.",
+      "label": "Door leaf alone (0.90 x 2.20 m), for engines that animate the swing: hang its hinge socket on door.frame's hinge.",
       "class": "kit",
       "file": "door.leaf.glb",
       "footprint": {
-        "w": 0.77,
+        "w": 0.9,
         "d": 0.16,
-        "h": 2.0799999999999996
+        "h": 2.22
       },
       "bounds": {
         "min": [
-          -0.385,
+          -0.45,
           0.01,
           -0.065
         ],
         "max": [
-          0.385,
-          2.08,
+          0.45,
+          2.21,
           0.065
         ]
       },
@@ -2702,7 +3096,7 @@
           "name": "hinge",
           "node": "socket_hinge",
           "translation": [
-            -0.385,
+            -0.45,
             0,
             0
           ],
@@ -2727,11 +3121,11 @@
         "leaf",
         "structure"
       ],
-      "sha256": "9ff969a38e958c2de6eb4cc321ab1db4a355a866d61b8b81666937f4fd6e4ce3",
+      "sha256": "986e46d6bf6329bd9f5fb6c61ebb7d3a03e5792de81d11de09082185e6e685f9",
       "specVersion": 2,
       "inputs": {
-        "spec": "c3460911d01ae8d541e7dade537ef517847b0d4f3bf78570f3086264b61c1fcc",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "spec": "decfab42fdac32e0f074da8617ed385a541d006c722a731f9cea1ceb51bdfc8a",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -3547,11 +3941,11 @@
         "structure",
         "interactive"
       ],
-      "sha256": "26d777c02ba845710b1c7b71e1d96015d862b71246d26f0691b219a21f010d28",
+      "sha256": "3b0e3df14301c92eb029ddea6551277f16fb7696d60556c3eaf0eac565922223",
       "specVersion": 2,
       "inputs": {
         "spec": "e5c45a4a8b09ac3cbfd495e03a1126c78b7807fd3bc6714e4a734bc6f5926ad7",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -3602,7 +3996,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "55e8e32fd9aee19714e8c9108deec838b3c1f05d40a830317179e9d4965fadf4",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -3654,7 +4048,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "5e20967740437cd4b6512ca78c36bcef04f62dfdf9a11fc3e6a9558f84f188b5",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -3707,7 +4101,113 @@
       "specVersion": 2,
       "inputs": {
         "spec": "27f27224962ecc661105f89aeec76172414d38dfc0ce3ab6245277f363c6ac99",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
+        "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
+      },
+      "engine": {
+        "forge": "0.1.0",
+        "node": "v22.24.0"
+      }
+    },
+    {
+      "id": "dress.box.archive.dark",
+      "label": "Archive box (dark card): cardboard box with an overhanging lid, a hand hole and a white label. Shelf or floor scatter. A tone variant, so a shelf of boxes reads as a records store, not one colour.",
+      "class": "item",
+      "file": "dress.box.archive.dark.glb",
+      "footprint": {
+        "w": 0.44,
+        "d": 0.34,
+        "h": 0.3
+      },
+      "bounds": {
+        "min": [
+          -0.21,
+          0,
+          -0.16
+        ],
+        "max": [
+          0.21,
+          0.295,
+          0.16
+        ]
+      },
+      "triangles": 92,
+      "snap": {
+        "grid": 1,
+        "pivot": "tile"
+      },
+      "sockets": [],
+      "palette": "llm-stealth",
+      "materials": [
+        "cardboard_dark",
+        "cardboard_dark_edge",
+        "paper",
+        "putty_dark"
+      ],
+      "tags": [
+        "dressing",
+        "shelf",
+        "ground",
+        "box"
+      ],
+      "sha256": "865cbf0018097bc9f0176073425505861937529023125bf8dcbde26e03d25b2e",
+      "specVersion": 2,
+      "inputs": {
+        "spec": "877d323bec07ae5a3ceaca1fcab47651c9f8351e9b9d72c8dd97816b7b88c7b3",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
+        "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
+      },
+      "engine": {
+        "forge": "0.1.0",
+        "node": "v22.24.0"
+      }
+    },
+    {
+      "id": "dress.box.archive.grey",
+      "label": "Archive box (grey card): cardboard box with an overhanging lid, a hand hole and a white label. Shelf or floor scatter. A tone variant, so a shelf of boxes reads as a records store, not one colour.",
+      "class": "item",
+      "file": "dress.box.archive.grey.glb",
+      "footprint": {
+        "w": 0.44,
+        "d": 0.34,
+        "h": 0.3
+      },
+      "bounds": {
+        "min": [
+          -0.21,
+          0,
+          -0.16
+        ],
+        "max": [
+          0.21,
+          0.295,
+          0.16
+        ]
+      },
+      "triangles": 92,
+      "snap": {
+        "grid": 1,
+        "pivot": "tile"
+      },
+      "sockets": [],
+      "palette": "llm-stealth",
+      "materials": [
+        "cardboard_grey",
+        "cardboard_grey_edge",
+        "paper",
+        "putty_dark"
+      ],
+      "tags": [
+        "dressing",
+        "shelf",
+        "ground",
+        "box"
+      ],
+      "sha256": "5a74af2859e1495002585ed2272e6e0022725505341829dfcd0302667ccb0ab9",
+      "specVersion": 2,
+      "inputs": {
+        "spec": "fbe710892e6599eecb3d930a7c12b0844d1ff4b093d117096a483e4f5336a2af",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -3759,7 +4259,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "c175e2d3236d1d1b127cba70564cde7255b946f798f52d48f76c5320696ab50c",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -3809,7 +4309,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "75cc0d3b3678c2762d91befd2b515e4fe22126167219c2dd921091719c2910ff",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -3860,7 +4360,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "609a3dcf1d37dd7739e8ac529b93812d5bc572fbe8e5d51413f5e443edd69d85",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -3911,7 +4411,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "a5e3a07d2ad6213f0347112daefbc51c1bd7e534af1781076b5641be775b1dc9",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -3962,7 +4462,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "ff74a2849830daefb47718e250847192e48d3087f415abc81c70e4748f713132",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -4142,7 +4642,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "8e5cdf7bbdd5b147d7856e0a394b312eda589230066ce31b30674cdffda228c0",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -4192,7 +4692,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "33a838e3e83d33b2711972e7522bad17c02430ec2cdbdd5ffd29b76fe5312b1f",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -4242,7 +4742,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "735fcca7fc56224fed9603e95116b89ffce747d8409586ec52f3d98f8f0a79e6",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -4410,7 +4910,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "1ed0e1af01826bf3c85b5bc59a5763e78ea7301d9f9fd2b9cda3461a3d6e5b4c",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -4460,7 +4960,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "6ef2e666cab14d6c2675f3b6eb4ec4777f5ce5c8a2f8c80c81d4c1eaec9262d6",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -4511,7 +5011,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "4e80cdc4dfb81f4f9eeca8350080d1a044fd5b6b057bc93580e1edeb54120440",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -4561,7 +5061,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "f9a4334024193928905047260324527137c35f89e6316c076b016877ef93afe7",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -4694,11 +5194,11 @@
         "interactive",
         "yard"
       ],
-      "sha256": "bd29c790b51c4f79276c1eb5dadd10d0456f0730c77beaea17b296e21660a7cf",
+      "sha256": "1335462e28ef357f3b19963339bbaf26de43a32abefbbd8a686bc4204a00d169",
       "specVersion": 2,
       "inputs": {
         "spec": "40d9ff278d88ab525258d385e40c6178cfd070f35ed93cc1f2d59970bb5dcf7d",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -4708,7 +5208,7 @@
     },
     {
       "id": "floor.corridor",
-      "label": "Floor tile, corridor (tile), 1 x 1 m: 2 x 2 bevelled tiles of 0.5 m over dark grout. The top is the floor surface at y = 0; the slab lies below it.",
+      "label": "Floor tile, corridor (tile), 1 x 1 m: one seamless slab. The top is the floor surface at y = 0; the slab lies below it.",
       "class": "kit",
       "file": "floor.corridor.glb",
       "footprint": {
@@ -4728,7 +5228,7 @@
           0.5
         ]
       },
-      "triangles": 124,
+      "triangles": 16,
       "snap": {
         "grid": 1,
         "pivot": "tile"
@@ -4736,7 +5236,6 @@
       "sockets": [],
       "palette": "llm-stealth",
       "materials": [
-        "floor_grid",
         "floor_corridor"
       ],
       "tags": [
@@ -4745,11 +5244,11 @@
         "corridor",
         "tile"
       ],
-      "sha256": "61d0b69227b20ea033a7704c42f682c5f53a26c94bbab77616675266bee83074",
+      "sha256": "7026d66b704670c6ca91e60e05ad42e4395a9f46f4002f71d554625fa98bc1d9",
       "specVersion": 2,
       "inputs": {
-        "spec": "c6dfdc828ce71e40b2429017f8012ac9274d5182ffbe7ddf9be7e9fb6050bcee",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "spec": "b807f77f9468f4fda4bc2e297483a28f2e6cea85241a63173726b193f98d611d",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -4759,7 +5258,7 @@
     },
     {
       "id": "floor.lobby",
-      "label": "Floor tile, lobby (plank), 1 x 1 m: 4 rows of planks with staggered butt joints. The top is the floor surface at y = 0; the slab lies below it.",
+      "label": "Floor tile, lobby (plank), 1 x 1 m: one seamless slab. The top is the floor surface at y = 0; the slab lies below it.",
       "class": "kit",
       "file": "floor.lobby.glb",
       "footprint": {
@@ -4779,7 +5278,7 @@
           0.5
         ]
       },
-      "triangles": 364,
+      "triangles": 16,
       "snap": {
         "grid": 1,
         "pivot": "tile"
@@ -4787,7 +5286,6 @@
       "sockets": [],
       "palette": "llm-stealth",
       "materials": [
-        "floor_grid",
         "floor_lobby"
       ],
       "tags": [
@@ -4796,11 +5294,11 @@
         "lobby",
         "carpet"
       ],
-      "sha256": "268741d80df287910adc8b5a9f71f3114d212398bd4e9651398e54e5682fad45",
+      "sha256": "3411f6de157884d50f69ebe4205f936ea474b6f6967488ebaee97e2db3aa7fca",
       "specVersion": 2,
       "inputs": {
-        "spec": "d94f462bb4996a5852c8dbbcebaa5e2ba312f8729ecf83e16a071745ca77ce46",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "spec": "977774ef2e74c10483e34708154a031b11e268ce76dd8da5a33f3a354f61d771",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -4810,7 +5308,7 @@
     },
     {
       "id": "floor.lounge",
-      "label": "Floor tile, lounge (tile), 1 x 1 m: 2 x 2 bevelled tiles of 0.5 m over dark grout. The top is the floor surface at y = 0; the slab lies below it.",
+      "label": "Floor tile, lounge (tile), 1 x 1 m: one seamless slab. The top is the floor surface at y = 0; the slab lies below it.",
       "class": "kit",
       "file": "floor.lounge.glb",
       "footprint": {
@@ -4830,7 +5328,7 @@
           0.5
         ]
       },
-      "triangles": 124,
+      "triangles": 16,
       "snap": {
         "grid": 1,
         "pivot": "tile"
@@ -4838,7 +5336,6 @@
       "sockets": [],
       "palette": "llm-stealth",
       "materials": [
-        "floor_grid",
         "floor_lounge"
       ],
       "tags": [
@@ -4847,11 +5344,11 @@
         "lounge",
         "tile"
       ],
-      "sha256": "57232af69141a0383a53ad94f0cfe95dea8d8b16bd62365f9294fa582c741371",
+      "sha256": "7477f0131c563e0dcab6f4f676bf1aff254e6822bfe4f1bf3451cb4ff99561bc",
       "specVersion": 2,
       "inputs": {
-        "spec": "a7fb311089e71babe68f1d475562d973f3cab13e2753bc43016c51bf4959df41",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "spec": "2a3b7377e8b120dfb1ab83e8934b60c096ba91adb42b6376343ad087f772bbef",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -4861,7 +5358,7 @@
     },
     {
       "id": "floor.office",
-      "label": "Floor tile, office (carpet), 1 x 1 m: 2 x 2 carpet tiles of 0.5 m, each a slightly different value. The top is the floor surface at y = 0; the slab lies below it.",
+      "label": "Floor tile, office (carpet), 1 x 1 m: one seamless slab. The top is the floor surface at y = 0; the slab lies below it.",
       "class": "kit",
       "file": "floor.office.glb",
       "footprint": {
@@ -4881,7 +5378,7 @@
           0.5
         ]
       },
-      "triangles": 48,
+      "triangles": 16,
       "snap": {
         "grid": 1,
         "pivot": "tile"
@@ -4897,11 +5394,11 @@
         "office",
         "carpet"
       ],
-      "sha256": "a8592c22a5beba999bfea5f174ba072e24f239bc751f8745fffab33da5fcfe69",
+      "sha256": "00b645a5a1957735660cf7cc4eef84811044c179d34da028d8e8b0ee6504f920",
       "specVersion": 2,
       "inputs": {
-        "spec": "e691f51c0d8bdded44d90df644a3da6cfab6e00a6a2a451961b35cccc384819d",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "spec": "6bcf905defb4e9760a0bbe73e3fad3271aef3da89329b61c3027721c16de69a5",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -4911,7 +5408,7 @@
     },
     {
       "id": "floor.restroom",
-      "label": "Floor tile, restroom (tile), 1 x 1 m: 2 x 2 bevelled tiles of 0.5 m over dark grout. The top is the floor surface at y = 0; the slab lies below it.",
+      "label": "Floor tile, restroom (tile), 1 x 1 m: one seamless slab. The top is the floor surface at y = 0; the slab lies below it.",
       "class": "kit",
       "file": "floor.restroom.glb",
       "footprint": {
@@ -4931,7 +5428,7 @@
           0.5
         ]
       },
-      "triangles": 124,
+      "triangles": 16,
       "snap": {
         "grid": 1,
         "pivot": "tile"
@@ -4939,7 +5436,6 @@
       "sockets": [],
       "palette": "llm-stealth",
       "materials": [
-        "floor_grid",
         "floor_restroom"
       ],
       "tags": [
@@ -4948,11 +5444,11 @@
         "restroom",
         "tile"
       ],
-      "sha256": "7458b902b7335be60df3de740a753fde25e658cb4c19f913fe77c1587adff3aa",
+      "sha256": "adb7b3f6699073064cf853fa7c95d2921aa435fbe17d127a32c453a6c26ea48e",
       "specVersion": 2,
       "inputs": {
-        "spec": "52757c109c7aa8827a4cc8ab7db52defff65be6edb39f09740364ac9d9c21db4",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "spec": "f0c1b5fda0b6de4a52b781c61910ae2a58570d5b2dc81f019366c5bb8afbc1db",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -4962,7 +5458,7 @@
     },
     {
       "id": "floor.server",
-      "label": "Floor tile, server (raised), 1 x 1 m: 2 x 2 raised access panels with corner pins over a dark grid. The top is the floor surface at y = 0; the slab lies below it.",
+      "label": "Floor tile, server (raised), 1 x 1 m: one seamless slab. The top is the floor surface at y = 0; the slab lies below it.",
       "class": "kit",
       "file": "floor.server.glb",
       "footprint": {
@@ -4978,11 +5474,11 @@
         ],
         "max": [
           0.5,
-          0.002,
+          0,
           0.5
         ]
       },
-      "triangles": 148,
+      "triangles": 16,
       "snap": {
         "grid": 1,
         "pivot": "tile"
@@ -4990,9 +5486,7 @@
       "sockets": [],
       "palette": "llm-stealth",
       "materials": [
-        "floor_grid",
-        "floor_server",
-        "metal"
+        "floor_server"
       ],
       "tags": [
         "kit",
@@ -5000,11 +5494,11 @@
         "server",
         "raised"
       ],
-      "sha256": "d9065e1281cdaff37c80c008424e6c466c45c71cd5509705fdb9f879de097ba6",
+      "sha256": "bba527c53ab96a5a7b518aa00795a8e313c2e2251ad63a3ec9a458bb264863f6",
       "specVersion": 2,
       "inputs": {
-        "spec": "daa17b5c37459298763cec21189d100643fe121a1d1adcfbd965ce32366b92f5",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "spec": "f15809e27b4e6bd0b9cdef6b60814e29db1b088f313681ab915247a3173bbcba",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -5014,7 +5508,7 @@
     },
     {
       "id": "floor.stacks",
-      "label": "Floor tile, stacks (concrete), 1 x 1 m: two poured bays with a saw-cut joint and a few pits. The top is the floor surface at y = 0; the slab lies below it.",
+      "label": "Floor tile, stacks (concrete), 1 x 1 m: one seamless slab. The top is the floor surface at y = 0; the slab lies below it.",
       "class": "kit",
       "file": "floor.stacks.glb",
       "footprint": {
@@ -5030,11 +5524,11 @@
         ],
         "max": [
           0.5,
-          0.002,
+          0,
           0.5
         ]
       },
-      "triangles": 109,
+      "triangles": 16,
       "snap": {
         "grid": 1,
         "pivot": "tile"
@@ -5042,7 +5536,6 @@
       "sockets": [],
       "palette": "llm-stealth",
       "materials": [
-        "floor_grid",
         "floor_stacks"
       ],
       "tags": [
@@ -5051,11 +5544,11 @@
         "stacks",
         "concrete"
       ],
-      "sha256": "3bbdfda2317b40f3a9393cfa39138840f608634e65cf63687697406cdf6d16d1",
+      "sha256": "72b3d0734b484bccd7171aac8c05c4380ad930afc3b7e5c7ff9f40cbf2700b08",
       "specVersion": 2,
       "inputs": {
-        "spec": "4747aa53e03b6c6fda0ff7fa455a1bddf004a561d58cacf04604c04f2f6faa0b",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "spec": "a3d25b0f4d5db762c7bce2d5e0701c34ea7d5a348c8b508c2dd0d877d09b8ac5",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -5065,7 +5558,7 @@
     },
     {
       "id": "floor.stairwell",
-      "label": "Floor tile, stairwell (concrete), 1 x 1 m: two poured bays with a saw-cut joint and a few pits. The top is the floor surface at y = 0; the slab lies below it.",
+      "label": "Floor tile, stairwell (concrete), 1 x 1 m: one seamless slab. The top is the floor surface at y = 0; the slab lies below it.",
       "class": "kit",
       "file": "floor.stairwell.glb",
       "footprint": {
@@ -5081,11 +5574,11 @@
         ],
         "max": [
           0.5,
-          0.002,
+          0,
           0.5
         ]
       },
-      "triangles": 109,
+      "triangles": 16,
       "snap": {
         "grid": 1,
         "pivot": "tile"
@@ -5093,7 +5586,6 @@
       "sockets": [],
       "palette": "llm-stealth",
       "materials": [
-        "floor_grid",
         "floor_stairwell"
       ],
       "tags": [
@@ -5102,11 +5594,11 @@
         "stairwell",
         "concrete"
       ],
-      "sha256": "7f27d4d30cff787572df773125ec9bcfa82f6b3d2908568062500aed01a18578",
+      "sha256": "a5c27f6a0da4a5caf3f6cdc0215fac7faf8ea25e51a63a3f410d0f14b135ae43",
       "specVersion": 2,
       "inputs": {
-        "spec": "aa2bc73128364999ba151ff54e9a33189d99ae8e4ed0157a6dc93dfbad57aaa5",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "spec": "11e41ba8fd9904102db0ec3d9fef873927b74b364121861e0720824b4d98be69",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -5116,7 +5608,7 @@
     },
     {
       "id": "floor.storage",
-      "label": "Floor tile, storage (concrete), 1 x 1 m: two poured bays with a saw-cut joint and a few pits. The top is the floor surface at y = 0; the slab lies below it.",
+      "label": "Floor tile, storage (concrete), 1 x 1 m: one seamless slab. The top is the floor surface at y = 0; the slab lies below it.",
       "class": "kit",
       "file": "floor.storage.glb",
       "footprint": {
@@ -5132,11 +5624,11 @@
         ],
         "max": [
           0.5,
-          0.002,
+          0,
           0.5
         ]
       },
-      "triangles": 109,
+      "triangles": 16,
       "snap": {
         "grid": 1,
         "pivot": "tile"
@@ -5144,7 +5636,6 @@
       "sockets": [],
       "palette": "llm-stealth",
       "materials": [
-        "floor_grid",
         "floor_storage"
       ],
       "tags": [
@@ -5153,11 +5644,11 @@
         "storage",
         "concrete"
       ],
-      "sha256": "2625525b49874f14ddedfb0eb95fd3f3088bfee34054801c1dc63720eac0e69c",
+      "sha256": "004f9b21c6531fa4e79853747e47adb8335723d4af009cccc16e278230d5cdd0",
       "specVersion": 2,
       "inputs": {
-        "spec": "8ea8d3f2360b44e00aacabc6c0561506ab91f64488efc63f8acde3992ba4e66d",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "spec": "da826f11fc895c21c7c1f071a6db0e282bc4bd5770c24035ae4cea0715d2ddd7",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -5167,7 +5658,7 @@
     },
     {
       "id": "floor.vault",
-      "label": "Floor tile, vault (tile), 1 x 1 m: 2 x 2 bevelled tiles of 0.5 m over dark grout. The top is the floor surface at y = 0; the slab lies below it.",
+      "label": "Floor tile, vault (tile), 1 x 1 m: one seamless slab. The top is the floor surface at y = 0; the slab lies below it.",
       "class": "kit",
       "file": "floor.vault.glb",
       "footprint": {
@@ -5187,7 +5678,7 @@
           0.5
         ]
       },
-      "triangles": 124,
+      "triangles": 16,
       "snap": {
         "grid": 1,
         "pivot": "tile"
@@ -5195,7 +5686,6 @@
       "sockets": [],
       "palette": "llm-stealth",
       "materials": [
-        "floor_grid",
         "floor_vault"
       ],
       "tags": [
@@ -5204,11 +5694,11 @@
         "vault",
         "tile"
       ],
-      "sha256": "6d6e4ffe064d47df22912c7a2fc8b6fd13f855138d3c2dd244ab2a46a1105009",
+      "sha256": "422a163e7802d4ebf1bed8817d5b8d07305208c5c337427f708970c3735ddbf6",
       "specVersion": 2,
       "inputs": {
-        "spec": "0bd84ad34151642c424fd1ef716ab05ebd2eaed658dd9454c147c0be8c2a805b",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "spec": "221b9167017a922378f3d05ecc034fca4e3e881a342568771a193c4b96e9d240",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -5218,7 +5708,7 @@
     },
     {
       "id": "floor.yard",
-      "label": "Floor tile, yard (concrete), 1 x 1 m: two poured bays with a saw-cut joint and a few pits. The top is the floor surface at y = 0; the slab lies below it.",
+      "label": "Floor tile, yard (concrete), 1 x 1 m: one seamless slab. The top is the floor surface at y = 0; the slab lies below it.",
       "class": "kit",
       "file": "floor.yard.glb",
       "footprint": {
@@ -5234,11 +5724,11 @@
         ],
         "max": [
           0.5,
-          0.002,
+          0,
           0.5
         ]
       },
-      "triangles": 109,
+      "triangles": 16,
       "snap": {
         "grid": 1,
         "pivot": "tile"
@@ -5246,7 +5736,6 @@
       "sockets": [],
       "palette": "llm-stealth",
       "materials": [
-        "floor_grid",
         "floor_yard"
       ],
       "tags": [
@@ -5255,11 +5744,11 @@
         "yard",
         "concrete"
       ],
-      "sha256": "2bee9e12f7d023ce354ad19e9a4276c16e25fb534a735824e99a3ac020ff8910",
+      "sha256": "efed079f6df41fffd5e097db2e343c3cb99bb3683331e849a5ffff0113b5fec2",
       "specVersion": 2,
       "inputs": {
-        "spec": "dc4e40bf5ec29357b74adf48c6fde6f55e365095bbef37cf40068e6602003ab0",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "spec": "eac6ee81b95936da7fb94bd8cae0cd3afc0d0449f1899c5c942bdbb8345af1ef",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -5594,7 +6083,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "b227c8b8a018b34736d16594905b36835d5c5f0f99b2fec0e2578fa1d6a97ed7",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -6193,7 +6682,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "d3353724a230b056cb0b6191b3435ce2b08d8b2b2657f06a1c9fe3b45e205504",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -6242,7 +6731,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "95e895b292bcaccaf763654d0ed6d3ddb6c1841449c46bf4da21fe4f4d5ca61b",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -6414,7 +6903,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "731dbde5495dc00ebae1242d1b84fd87a123fc14b1baaa2e5961eb0a73cb7cf2",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -6469,7 +6958,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "009a9da4bb8c07528eb886fb8efa5bfb07f5c5c9a46e36263160fd9850d317bd",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -6504,10 +6993,64 @@
         "grid": 1,
         "pivot": "tile"
       },
+      "materialStates": {
+        "server": {
+          "lit_lamp": {
+            "slot": "lit.server",
+            "baseColor": [
+              0.11444,
+              0.27468,
+              0.69387
+            ],
+            "emissive": [
+              0.103,
+              0.24721,
+              0.62448
+            ],
+            "metallic": 0,
+            "roughness": 0.85
+          }
+        },
+        "vault": {
+          "lit_lamp": {
+            "slot": "lit.vault",
+            "baseColor": [
+              0.27468,
+              0.21223,
+              0.69387
+            ],
+            "emissive": [
+              0.21974,
+              0.16978,
+              0.5551
+            ],
+            "metallic": 0,
+            "roughness": 0.85
+          }
+        },
+        "exit": {
+          "lit_lamp": {
+            "slot": "lit.exit",
+            "baseColor": [
+              0.57758,
+              0.9131,
+              0.64448
+            ],
+            "emissive": [
+              0.51982,
+              0.82179,
+              0.58003
+            ],
+            "metallic": 0,
+            "roughness": 0.85
+          }
+        }
+      },
       "iso": {
         "hide": true,
         "standIn": "pool.light.warm",
-        "note": "Hangs over the play space; in a top-down or iso view draw the floor light pool instead."
+        "stub": "lamp.stub",
+        "note": "Hangs over the play space and would float over the cut walls in front of characters; in a top-down or iso view draw the floor light pool plus the small lamp.stub the engine fades over characters."
       },
       "sockets": [
         {
@@ -6524,24 +7067,144 @@
             0,
             0.707107
           ],
-          "note": "Emitter; the game turns lit.office off when the light is off."
+          "note": "Emitter; the game turns lit.lamp off when the light is off."
         }
       ],
       "palette": "llm-stealth",
       "materials": [
         "metal_edge",
-        "lit_office"
+        "lit_lamp"
       ],
       "tags": [
         "device",
         "light",
         "ceiling"
       ],
-      "sha256": "0d6526b20edecb572e0a6564996b1d1eeb71c30e0c35e22d64cfcd6877dbf483",
+      "sha256": "1d213a7fb0113742cb606c72d09867de8d805169c7dad88e98d1e685e1582f2c",
       "specVersion": 2,
       "inputs": {
-        "spec": "1ff0e4c31d2a6090db09a0e56184d2c2eb169488cb981cba05036df9257ce0e6",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "spec": "14fe42f84d6db87f4d79d7f591100111496d2425f4b925e17ae19a0f7af72d69",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
+        "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
+      },
+      "engine": {
+        "forge": "0.1.0",
+        "node": "v22.24.0"
+      }
+    },
+    {
+      "id": "lamp.stub",
+      "label": "Lamp stub: the iso-view stand-in for a ceiling lamp. A dark 0.22 m housing ring round a small amber lens, hung on a short dark drop rod at the lamp light's height (2.4 m) so the pool under it has a visible source. The lens stands just proud of the ring top: at the 50 degree camera its top face is the glow the player sees. Loop 2 (art #1): darker amber lens at emissive 0.55 (lemon came from clipping), a smaller disc and a dark ring plus rod, so it reads as a hanging fitting and not a floor pickup. The scene merges every stub into lamp-stub nodes the engine fades over characters (README, Scenes: Lamp stubs).",
+      "class": "prop",
+      "file": "lamp.stub.glb",
+      "footprint": {
+        "w": 0.22,
+        "d": 0.22,
+        "h": 2.72
+      },
+      "bounds": {
+        "min": [
+          -0.11,
+          2.415,
+          -0.10462
+        ],
+        "max": [
+          0.11,
+          2.715,
+          0.10462
+        ]
+      },
+      "triangles": 132,
+      "snap": {
+        "grid": 1,
+        "pivot": "tile"
+      },
+      "materialStates": {
+        "server": {
+          "lit_lamp": {
+            "slot": "lit.server",
+            "baseColor": [
+              0.11444,
+              0.27468,
+              0.69387
+            ],
+            "emissive": [
+              0.103,
+              0.24721,
+              0.62448
+            ],
+            "metallic": 0,
+            "roughness": 0.85
+          }
+        },
+        "vault": {
+          "lit_lamp": {
+            "slot": "lit.vault",
+            "baseColor": [
+              0.27468,
+              0.21223,
+              0.69387
+            ],
+            "emissive": [
+              0.21974,
+              0.16978,
+              0.5551
+            ],
+            "metallic": 0,
+            "roughness": 0.85
+          }
+        },
+        "exit": {
+          "lit_lamp": {
+            "slot": "lit.exit",
+            "baseColor": [
+              0.57758,
+              0.9131,
+              0.64448
+            ],
+            "emissive": [
+              0.51982,
+              0.82179,
+              0.58003
+            ],
+            "metallic": 0,
+            "roughness": 0.85
+          }
+        }
+      },
+      "sockets": [
+        {
+          "name": "light",
+          "node": "socket_light",
+          "translation": [
+            0,
+            2.4,
+            0
+          ],
+          "rotation": [
+            0.707107,
+            0,
+            0,
+            0.707107
+          ],
+          "note": "Where the scene's point light sits."
+        }
+      ],
+      "palette": "llm-stealth",
+      "materials": [
+        "metal_dark",
+        "lit_lamp"
+      ],
+      "tags": [
+        "device",
+        "light",
+        "ceiling"
+      ],
+      "sha256": "a5196d07cc3523e63b0512636dc7af16af9f544446d7495d8c8fb67fa16c6ba6",
+      "specVersion": 2,
+      "inputs": {
+        "spec": "5e061538e13da5cbfabe2070e7161a8c88b68c1a45192919005aec614c61ca6a",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -7142,11 +7805,11 @@
         "floor-change",
         "structure"
       ],
-      "sha256": "1c8d8d149b1ea1a2b63d3b5017d8e3b2637ede0eedd40e51ae0304922a683308",
+      "sha256": "23cbf50811c31a025d04b41ee1337a0a4a69a168c4d09eb0f74e1187f62ec7c9",
       "specVersion": 2,
       "inputs": {
         "spec": "937364bc6d82625af6543c95d8c638b765470d8839d2dc6c72d41aa305dd0ec6",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -7485,7 +8148,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "8bf9d2e6c72189bdcfc6a3f0719447d998107f186dd347a798d91c74e6dbda2c",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -7550,7 +8213,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "834fa0e8b247e95124243db064eff643828b5811f4d78a2dcd5246daaa25ace8",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -7880,11 +8543,11 @@
         "interactive",
         "blocks-sight"
       ],
-      "sha256": "a1d8c01d0bdad61091a4dda81a6e37735e2be36f71813c7c437e9eee6889a999",
+      "sha256": "44bebb57b96e5e7e39d480e55df806ac10a64e1843be5d800f908980eb50010b",
       "specVersion": 2,
       "inputs": {
         "spec": "91728bb9efd05446c1f9cf6c1039616c829ffa1809f2f280fe58c1312e40ed5b",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -7985,7 +8648,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "10bf3054c736fc5d0a7d218fb4678e8be629b623bf16d2a062208284f87943b6",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -8317,7 +8980,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "243e69a2e2fc70620d3ffa9350879192843df2c4a6647b5da94ca3a2b8f04e43",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -8367,7 +9030,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "949ca50766427572bd68e1db36f694941aac06d4ba1395c95719500de3ba54a0",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -8420,7 +9083,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "c5445bf344d19b6fac3776e696622de9116703465cbf71ed21cf567835190782",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -8520,7 +9183,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "851f8ea4cac082093003461b193f2313f13f661f4d03434fc3f22dfc63060f79",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -8623,7 +9286,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "2c12d99f961aa18c0d8e1493495bb990bcee9cfbf3445774216fd713cb3298b4",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -8710,7 +9373,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "6ec260aa9d8584c47f225f8095b246f38c0fe4de515ebbecd217e4a5c61da96b",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -8797,7 +9460,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "f6d2acf94287d432df47871cebaa8021b161925d497576592dc3a385b66caeb9",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -8850,7 +9513,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "618d5688d5fa2c488dbbaa6cb14461abf4083e37500c954c46adecd413179901",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -8902,7 +9565,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "b96d3354bb7fb989591bb1af5128b0240b1ee9296871a390a940136fca3a7618",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -8955,7 +9618,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "5bcd5057aaefc68677352cb2cd8bf42620e66a4a648751f04ca9819b586a925b",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -9115,7 +9778,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "b9df9c3430b7906538c0157ee55d2cd4e96243fb31850e7503dd1c036f9afd31",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -9274,7 +9937,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "3ba3dddcf7bfab5298a92e763c5444c2aa1a6f8b83fedccdc9bd5d3ee730c1bd",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -9411,7 +10074,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "6b3d4fb9c255088387339c03e5397bbe51abfcfe69d02d6920aaa9cb68707212",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -9699,7 +10362,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "560262818a56e49c22c81b742943daae23e1b1f2cfbc302b9fd5d823e6aee4e9",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "5b86c1968ae10cf5e159185ff5eb1433738a32eecca35b1868e3452fd32d87e5"
       },
       "engine": {
@@ -9773,6 +10436,7 @@
         "cap": "own",
         "stub": [
           "cardboard",
+          "cardboard.dark",
           "metal",
           "metal.edge",
           "paper"
@@ -9823,7 +10487,9 @@
         "metal_edge",
         "metal",
         "cardboard",
+        "cardboard_dark",
         "paper",
+        "cardboard_grey",
         "fabric_teal"
       ],
       "tags": [
@@ -9832,11 +10498,11 @@
         "cover",
         "blocks-sight"
       ],
-      "sha256": "9e4155983b4d93e0f85e821695e8aa10e49d890ec0d84eca699584b82277f673",
+      "sha256": "4fecbfcf07c1908f083a3adcf6cb33bda0c56aaf4e8040c01d4ca8c7c6719a22",
       "specVersion": 2,
       "inputs": {
-        "spec": "67e8d4a2acb06ae7c0ce81fe3e72f7dcd7b0840151e9039e4ac5029aa2b4468e",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "spec": "78519bde49495ced1d3a0f55e7532f30ee87275909977be3b5517c14b3d2bc6f",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -9977,7 +10643,9 @@
         "metal_dark",
         "cardboard",
         "paper",
+        "cardboard_grey",
         "fabric",
+        "cardboard_dark",
         "cardboard_edge"
       ],
       "tags": [
@@ -9986,11 +10654,11 @@
         "records",
         "blocks-sight"
       ],
-      "sha256": "b5e9b72686136bfb408f27b29c11ac6391519edf59867d6e22228ce05b340ab0",
+      "sha256": "198694058f1d8d9b9ab8f73c10ba563bc07fc9309761dfb2101a43626d1a20f7",
       "specVersion": 2,
       "inputs": {
-        "spec": "b29115026f9369cb63bcf5dd0558e5476a988fdac9244926cd61f7abb643ec44",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "spec": "27ccf8b92e88e2d0f7bcbce6ba9c3948307c54e23196a85719bf73e4eaf9fd94",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -10317,7 +10985,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "746fb1938dfae33eb3e2b8a339d4b2b3b003e2bf5febcc0158fcfc0af8999554",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -10453,7 +11121,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "91cae1777ef03b540ad430ffbf224af21b9b19b7bb1f2ed0b6208042d523c09b",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -10502,7 +11170,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "ba64b6ac90fb81355dbd7a240e8551b9d2fdeaa741d9817f4d18a36abeef6356",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -10571,7 +11239,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "ea99764e10876e01418e281e8045198dc85bd4ef47118f5f778a27dda93ff7c8",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -10655,7 +11323,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "97302aa8beb14c09b4a4197a79395b94aefc1a1b26c55ce3eb7bf0a9377f0efe",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -10743,7 +11411,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "e3322cd3e87e06bf40a0b97692e580803574e19e4d0e9a02236d0ef39645f10e",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -10844,7 +11512,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "198f0f438a186f8b5e62a9b2c5da776c5d9c920675164119245c5b5a27a4f89e",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -10929,11 +11597,11 @@
         "hackable",
         "low"
       ],
-      "sha256": "e4b66eb8512d6433bc1e06c95bbad273896e1a0f0f400586a957f7c42a44b81e",
+      "sha256": "b68f02b3e07677de1470097a1ba3835086da049ab839bb3c4be5688298536b33",
       "specVersion": 2,
       "inputs": {
         "spec": "675087c0f8ee1aac28880b654d4594422e8c5cb5d47c67d755ec2c97988558a7",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -11036,11 +11704,11 @@
         "readable",
         "low"
       ],
-      "sha256": "ba12a6c5e42f33664639a96f2feddacdb621d8005a9f2238f76f882fc06a804d",
+      "sha256": "1793ca1b6accc2a5f927bad606acd2f56ed7cefc76db4905394118338153153a",
       "specVersion": 2,
       "inputs": {
         "spec": "632b47d956e3a7cb34850f5352d016402d27eb56759a4c0e798fb0203d98eebc",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -11050,24 +11718,24 @@
     },
     {
       "id": "van.doors",
-      "label": "Van rear doors: two putty leaves (pivot nodes leaf_l, leaf_r; states closed, open); the back (-Z) meets the van's rear",
+      "label": "Van rear doors for the 2.1 m-wide van: two putty leaves (pivot nodes leaf_l, leaf_r; states closed, open); the back (-Z) meets the van's rear",
       "class": "structure",
       "state": "closed",
       "file": "van.doors.glb",
       "footprint": {
-        "w": 2.4,
+        "w": 2,
         "d": 1,
-        "h": 2.1
+        "h": 2.3
       },
       "bounds": {
         "min": [
-          -1.12,
+          -0.93,
           0.008,
           -0.495
         ],
         "max": [
-          1.12,
-          2.05,
+          0.93,
+          2.22,
           0.34
         ]
       },
@@ -11080,7 +11748,7 @@
         {
           "name": "leaf_l",
           "translation": [
-            -1.12,
+            -0.93,
             0,
             -0.42
           ],
@@ -11124,7 +11792,7 @@
         {
           "name": "leaf_r",
           "translation": [
-            1.12,
+            0.93,
             0,
             -0.42
           ],
@@ -11199,7 +11867,7 @@
         "closed": {
           "leaf_l": {
             "translation": [
-              -1.12,
+              -0.93,
               0,
               -0.42
             ],
@@ -11238,7 +11906,7 @@
           },
           "leaf_r": {
             "translation": [
-              1.12,
+              0.93,
               0,
               -0.42
             ],
@@ -11305,7 +11973,7 @@
         "open": {
           "leaf_l": {
             "translation": [
-              -1.12,
+              -0.93,
               0,
               -0.42
             ],
@@ -11344,7 +12012,7 @@
           },
           "leaf_r": {
             "translation": [
-              1.12,
+              0.93,
               0,
               -0.42
             ],
@@ -11435,7 +12103,7 @@
           "name": "hinge_l",
           "node": "socket_hinge_l",
           "translation": [
-            -1.12,
+            -0.93,
             0,
             -0.42
           ],
@@ -11450,7 +12118,7 @@
           "name": "hinge_r",
           "node": "socket_hinge_r",
           "translation": [
-            1.12,
+            0.93,
             0,
             -0.42
           ],
@@ -11493,11 +12161,11 @@
         "vehicle",
         "interactive"
       ],
-      "sha256": "1347968041d9b4bda28b61c60eb8cac121d0300c80280502af7b3db1dd4ba1e7",
+      "sha256": "b4e6efdec418044ee2bc989705456eb5a6aff6f45c4d9df7eee7e1df7e3fde26",
       "specVersion": 2,
       "inputs": {
-        "spec": "44390a5fcbd2ca8871b5493cec591509a7a978f9eb7cf3509aa13fd8618d6a19",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "spec": "52e3262869ce0002e3f1fd8409d5a08a9946071cd2c4c9ea80493277ab69c601",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -11507,24 +12175,24 @@
     },
     {
       "id": "vehicle.van",
-      "label": "Delivery van. Hero: proud wheels with hubcaps.",
+      "label": "Delivery van, 5.0 x 2.1 x 2.45 m (a long-wheelbase panel van; scale fix 2026-12-18), authored for a 5x2-tile footprint. Hero: proud wheels with hubcaps.",
       "class": "vehicle",
       "file": "vehicle.van.glb",
       "footprint": {
-        "w": 3,
-        "d": 4,
-        "h": 2.4
+        "w": 2.1,
+        "d": 5,
+        "h": 2.45
       },
       "bounds": {
         "min": [
-          -1.35,
+          -1.05,
           0,
-          -1.97
+          -2.5
         ],
         "max": [
-          1.35,
-          2.18,
-          1.97
+          1.05,
+          2.45,
+          2.5
         ]
       },
       "triangles": 590,
@@ -11536,7 +12204,7 @@
           "translation": [
             0,
             0,
-            -1.9
+            -2.45
           ],
           "rotation": [
             0,
@@ -11550,9 +12218,9 @@
           "name": "cab",
           "node": "socket_cab",
           "translation": [
-            1.15,
+            0.95,
             0,
-            0.6
+            1
           ],
           "rotation": [
             0,
@@ -11566,9 +12234,9 @@
           "name": "exhaust",
           "node": "socket_exhaust",
           "translation": [
-            0.6,
+            0.5,
             0.28,
-            -1.95
+            -2.45
           ],
           "rotation": [
             0,
@@ -11582,8 +12250,8 @@
           "node": "socket_hide",
           "translation": [
             0,
-            0.45,
-            -0.9
+            0.5,
+            -1.3
           ],
           "rotation": [
             0,
@@ -11612,11 +12280,11 @@
         "hide",
         "exit"
       ],
-      "sha256": "8d176876575ce25db1af48075dabdea54003a6bd280dc199156d5014662c18c3",
+      "sha256": "7e31c8a4c3fc3caf7fd32e1506da2f47d489f2cdd3509fb03ee45dfd9955d91d",
       "specVersion": 1,
       "inputs": {
-        "spec": "7e21d68e92936ed01da06131e7f31cfb0ccc931359926a804a85bdf3be1b9e86",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "spec": "de6ed63e8e46c64d7c42f68275e71d8c0ad5a6ae69a1b8e9e877e0bae73027c4",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -11760,7 +12428,7 @@
       "specVersion": 2,
       "inputs": {
         "spec": "64172c6f2366f0bc68beebe0b7bff964a7ad61e4918d5b44e6d5ed1ed9f884d5",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -11856,11 +12524,11 @@
         "wall",
         "structure"
       ],
-      "sha256": "bf6ab5a4c506a01dce254ba190e2a6c183ba933d74e67c8022a931bbe6c9f7a6",
+      "sha256": "1fdd33f6406e4e938cbbe74c3b0df33105b38311551c3e0da501e2ebf1162177",
       "specVersion": 2,
       "inputs": {
         "spec": "1c2c84cecee9f8b19c7cba5870d4254a7d62d601d5c9f477b8f13362a4c6a27a",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -11958,11 +12626,11 @@
         "wall",
         "structure"
       ],
-      "sha256": "3b417756ad3259435b77d49708c01d2dfe6522640804252a6622b00ce6599bc3",
+      "sha256": "94c0c858ca7c79aff6b98e69e2bc62113fe0bb4c6d26cc2fdadaecc01561ab0e",
       "specVersion": 2,
       "inputs": {
         "spec": "bee8ae9650a2a7e70f2571dd9ca6105875860e971e6c83aa84e681f104be1fd0",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -12060,11 +12728,11 @@
         "wall",
         "structure"
       ],
-      "sha256": "bec1ad1354101fa6dfe395a7adaa3efdaeb06faea901c011211dc59433368300",
+      "sha256": "9237252c41a6e19ffe19107c0d0cf10ed7e070c6fb8d800563d6e8a6b80157d1",
       "specVersion": 2,
       "inputs": {
         "spec": "bb311ebfdf9b053e27015069a80c446bd476ffcecefe2687d7181e86c695e0e3",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -12162,11 +12830,113 @@
         "wall",
         "structure"
       ],
-      "sha256": "5779fe113bc290f822b5bc56dfe83770b9047047134e21ab5707aff2aaa671c1",
+      "sha256": "dbcc29a28d5581a08ccf40a696cd866a1745660dc30780b0e09557de63fdf490",
       "specVersion": 2,
       "inputs": {
         "spec": "6b7cf1cd064c76aeed80537fdf98ad9c856c1d4d8c1bb7f6f47a61fa59ba260c",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
+        "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
+      },
+      "engine": {
+        "forge": "0.1.0",
+        "node": "v22.24.0"
+      }
+    },
+    {
+      "id": "wall.end.door",
+      "label": "Wall run end at a door gap: arm +X, flush at the grid point with a dark jamb face, so a 1 m gap holds a door frame with a 0.90 m leaf (scale fix 2026-12-18; wall.end stays for free ends).",
+      "class": "kit",
+      "file": "wall.end.door.glb",
+      "footprint": {
+        "w": 1,
+        "d": 0.2,
+        "h": 2.8
+      },
+      "bounds": {
+        "min": [
+          -0.002,
+          0,
+          -0.0975
+        ],
+        "max": [
+          0.5,
+          2.8,
+          0.0975
+        ]
+      },
+      "triangles": 420,
+      "snap": {
+        "grid": 1,
+        "pivot": "vertex"
+      },
+      "nodes": [
+        {
+          "name": "upper",
+          "translation": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "upper_low",
+          "parent": "upper",
+          "translation": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "cut": {
+        "at": 0.3,
+        "nodes": [
+          "upper"
+        ],
+        "cap": "wall.cap",
+        "stub": [
+          "wall.cap",
+          "wall.edge",
+          "wall.face",
+          "wall.panel"
+        ],
+        "low": {
+          "at": 0.9,
+          "nodes": [
+            "upper_low"
+          ]
+        }
+      },
+      "sockets": [],
+      "palette": "llm-stealth",
+      "materials": [
+        "wall_face",
+        "wall_edge",
+        "wall_panel",
+        "wall_cap"
+      ],
+      "tags": [
+        "kit",
+        "wall",
+        "structure"
+      ],
+      "sha256": "7855553c21c97481936ddd7525e38572f1c844dd67ea60f043a8549eaabe22ad",
+      "specVersion": 2,
+      "inputs": {
+        "spec": "996f89385391b9928f89d8ce701c68d8cc93837390c62d51ee9456b3b24a32b5",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -12264,11 +13034,11 @@
         "glass",
         "structure"
       ],
-      "sha256": "3a02d228b756b501af5159774717a6670189ef3fac2651e5ca046c11f6291cd4",
+      "sha256": "540983288ce43999f9213e9c7227c65978f9e60cb9d9d0ed219d6b8c6ac4a757",
       "specVersion": 2,
       "inputs": {
         "spec": "8ffcd1d13cd01f6309ba289021dbe5cfc3a9255bf01f92e17b1de579f4374698",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -12278,7 +13048,7 @@
     },
     {
       "id": "wall.straight",
-      "label": "Wall, straight run (1 m, on a grid point or an edge midpoint; may be scaled along X for diagonal or arc chords). Skirting, two-tone wainscot, chair rail, overhanging coping and a mid panel seam; the cut stub is capped in wall.cap, one step darker than the wall face (the coping tone).",
+      "label": "Wall, straight run (1 m, on a grid point or an edge midpoint; may be scaled along X for diagonal or arc chords). Skirting, two-tone wainscot, chair rail, overhanging coping and a mid panel seam; the cut stub is capped in wall.cap, one step lighter than the wall face (the coping tone, loop-1 art #6).",
       "class": "kit",
       "file": "wall.straight.glb",
       "footprint": {
@@ -12366,11 +13136,11 @@
         "wall",
         "structure"
       ],
-      "sha256": "f96060858b919e2015bd226468ebcf53f2d0ee86624a800619babe1bc837391f",
+      "sha256": "68ccdfd6c05faf2c9fc6bff4860bb9fb8584a8a0cae8caeb3d9605e3905c5067",
       "specVersion": 2,
       "inputs": {
-        "spec": "e0a504f1a7b6dc1b2ee3f1840f132423583927dec012b5655fbfdba9e4e3a7f2",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "spec": "b7d47706d2d5b92f119e76a85d5fb1af52e95c0973d4ca3ece43b4f9fc501c6b",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -12468,11 +13238,11 @@
         "wall",
         "structure"
       ],
-      "sha256": "fbc92c37896f9b2329875d7cf5760ad9c807c58a53b7da8fac69f5d080f6ce53",
+      "sha256": "4d24cadb8b83cbda41775706c5ccbcbdd62f9e280808f208dc316f5e23dd354b",
       "specVersion": 2,
       "inputs": {
         "spec": "e9c4be70556663b2a5de8ace45e319fbfeccf50714a6083e0ac61a6a02b22f07",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -12572,11 +13342,11 @@
         "window",
         "structure"
       ],
-      "sha256": "f0888641b9ed9244ca639f01631374cbd3bf53feb6075f77004bf021a9f8384c",
+      "sha256": "096bfa22b799b488b974d455e1fc90ba1596eea6f0abf3ff24dfb49881481564",
       "specVersion": 2,
       "inputs": {
         "spec": "22fa5b969a1d18a1eee84c9ad723c80c26caf8633a0c96133413da82eb7ac1fe",
-        "palette": "1c997f60562617a8b7311fc11cdbecc356e57a268e1993f36f4b83f4aee8b01c",
+        "palette": "8eb88ce488476a110fd390f3e75a766aa5a84f32d49e2f6330dcd29d110e9533",
         "style": "eebf4a806cb439a85e45bd751cedb11097b9c26e8bb2769330d80fdf176dbdea"
       },
       "engine": {
@@ -12659,20 +13429,20 @@
         "rightFoot"
       ],
       "footprint": {
-        "w": 2.1,
-        "d": 0.6,
-        "h": 1.95
+        "w": 1.8669,
+        "d": 0.5334,
+        "h": 1.73355
       },
       "bounds": {
         "min": [
-          -0.94961,
+          -0.8442,
           0,
-          -0.25802
+          -0.22938
         ],
         "max": [
-          0.94961,
-          1.91773,
-          0.24343
+          0.8442,
+          1.67373,
+          0.19418
         ]
       },
       "triangles": 3578,
@@ -12739,25 +13509,11 @@
           },
           "note": "Play these imported clips with these overlays for this role; validate/pose.test.mjs checks the civilian satchel over them."
         },
-        "proposed": {
-          "player.walk": {
-            "speed": 2,
-            "clip": "walk_player",
-            "rate": 1,
-            "turnRate": 120,
-            "cornerRadius": 0.95,
-            "stop": {
-              "left": "walk_player_stop_L",
-              "right": "walk_player_stop_R"
-            }
-          },
-          "note": "OPEN OWNER QUESTION (loco polish 2026-12-17): the game walk is 2.81 m/s, above the human walk-run transition (about 2.0 m/s, Froude 0.5), so gaits[player.walk] plays the jog and walk and run read alike. walk_player is a real walk authored at 2.0 m/s (always one foot down, straight arms swinging wide). The viewer walk mode plays this entry; the game keeps gaits[player.walk] until the owner sets the walk speed (about 2.0 m/s recommended), then make-targets maps player.walk to walk_player."
-        },
         "gaits": {
           "player.crouch": {
             "speed": 0.7813,
             "clip": "crouch_walk",
-            "rate": 0.868,
+            "rate": 0.977,
             "turnRate": 120,
             "cornerRadius": 0.4,
             "stop": {
@@ -12766,21 +13522,21 @@
             }
           },
           "player.sneak": {
-            "speed": 2.3438,
+            "speed": 1.4063,
             "clip": "sneak_fast",
-            "rate": 1.002,
+            "rate": 1,
             "turnRate": 120,
-            "cornerRadius": 1.12
+            "cornerRadius": 0.67
           },
           "player.walk": {
-            "speed": 2.8125,
-            "clip": "jog",
-            "rate": 0.928,
+            "speed": 1.7188,
+            "clip": "walk_player",
+            "rate": 1,
             "turnRate": 120,
-            "cornerRadius": 1.34,
+            "cornerRadius": 0.82,
             "stop": {
-              "left": "jog_stop_L",
-              "right": "jog_stop_R"
+              "left": "walk_player_stop_L",
+              "right": "walk_player_stop_R"
             }
           },
           "player.run": {
@@ -12795,11 +13551,11 @@
             }
           },
           "guard.walk": {
-            "speed": 1.875,
+            "speed": 0.9375,
             "clip": "walk_guard",
             "rate": 1,
             "turnRate": 120,
-            "cornerRadius": 0.9,
+            "cornerRadius": 0.45,
             "overlays": [
               "hold_torch_R",
               "hand_belt_L"
@@ -12810,9 +13566,9 @@
             }
           },
           "guard.cautious": {
-            "speed": 0.9375,
+            "speed": 0.4688,
             "clip": "walk_cautious",
-            "rate": 0.999,
+            "rate": 1,
             "turnRate": 180,
             "cornerRadius": 0.4,
             "overlays": [
@@ -12840,7 +13596,7 @@
           "civilian.walk": {
             "speed": 1.5625,
             "clip": "walk",
-            "rate": 1.157,
+            "rate": 1,
             "turnRate": 120,
             "cornerRadius": 0.75,
             "overlays": [
@@ -12854,7 +13610,7 @@
           "civilian.run": {
             "speed": 3.125,
             "clip": "jog",
-            "rate": 1.031,
+            "rate": 1.096,
             "turnRate": 180,
             "cornerRadius": 0.99,
             "stop": {
@@ -12875,69 +13631,69 @@
             "left": {
               "clip": "crouch_walk_stop_L",
               "fromFrame": 0,
-              "distance": 0.2564,
+              "distance": 0.22794,
               "duration": 1.0667
             },
             "right": {
               "clip": "crouch_walk_stop_R",
               "fromFrame": 18,
-              "distance": 0.4564,
+              "distance": 0.40574,
               "duration": 1.1
             }
           },
-          "jog": {
+          "walk_player": {
             "left": {
-              "clip": "jog_stop_L",
-              "fromFrame": 21,
-              "distance": 0.67648,
+              "clip": "walk_player_stop_L",
+              "fromFrame": 0,
+              "distance": 0.388973,
               "duration": 0.8667
             },
             "right": {
-              "clip": "jog_stop_R",
-              "fromFrame": 9,
-              "distance": 0.74241,
-              "duration": 0.9333
+              "clip": "walk_player_stop_R",
+              "fromFrame": 13,
+              "distance": 0.308964,
+              "duration": 0.7333
             }
           },
           "run": {
             "left": {
               "clip": "run_stop_L",
-              "fromFrame": 21,
-              "distance": 0.703881,
-              "duration": 0.8
+              "fromFrame": 20,
+              "distance": 0.645149,
+              "duration": 0.7667
             },
             "right": {
               "clip": "run_stop_R",
               "fromFrame": 9,
-              "distance": 0.824824,
-              "duration": 0.9333
+              "distance": 0.708175,
+              "duration": 0.8333
             }
           },
           "walk_guard": {
             "left": {
               "clip": "walk_guard_stop_L",
               "fromFrame": 0,
-              "distance": 0.506251,
-              "duration": 1
+              "distance": 0.339065,
+              "duration": 1.1
             },
             "right": {
               "clip": "walk_guard_stop_R",
-              "fromFrame": 14,
-              "distance": 0.385002,
-              "duration": 0.8
+              "fromFrame": 18,
+              "distance": 0.24343,
+              "duration": 0.9667
             }
           },
           "walk_cautious": {
             "left": {
               "clip": "walk_cautious_stop_L",
-              "fromFrame": 34,
-              "distance": 0.317042,
+              "fromFrame": 37,
+              "distance": 0.208709,
               "duration": 1.1
             },
             "right": {
               "clip": "walk_cautious_stop_R",
-              "fromFrame": 15,
-              "distance": 0.402612,
+              "fromFrame": 16,
+              "distance": 0.268323,
               "duration": 1.1
             }
           },
@@ -12945,28 +13701,28 @@
             "left": {
               "clip": "walk_stop_L",
               "fromFrame": 0,
-              "distance": 0.402001,
-              "duration": 1.1
+              "distance": 0.410832,
+              "duration": 1
             },
             "right": {
               "clip": "walk_stop_R",
-              "fromFrame": 16,
-              "distance": 0.312001,
-              "duration": 0.9
+              "fromFrame": 14,
+              "distance": 0.330822,
+              "duration": 0.8333
             }
           },
-          "walk_player": {
+          "jog": {
             "left": {
-              "clip": "walk_player_stop_L",
-              "fromFrame": 0,
-              "distance": 0.454002,
-              "duration": 0.8667
+              "clip": "jog_stop_L",
+              "fromFrame": 21,
+              "distance": 0.617499,
+              "duration": 0.8333
             },
             "right": {
-              "clip": "walk_player_stop_R",
-              "fromFrame": 13,
-              "distance": 0.364003,
-              "duration": 0.7333
+              "clip": "jog_stop_R",
+              "fromFrame": 9,
+              "distance": 0.674902,
+              "duration": 0.9
             }
           },
           "note": "Stop clips (critic round 4, N4-2): when a gait ends, play the stop of the foot whose heel strike comes next (manifest `contacts`) from that gait frame (its `from` event), at rate 1, and move the entity by the clip root (rootMotion delta; the root carries the stopping distance and the feet stay planted). Then idle. No speed blend into idle is needed."
@@ -12994,7 +13750,7 @@
             "left": [
               [
                 0,
-                12
+                15
               ]
             ],
             "right": [
@@ -13003,8 +13759,102 @@
                 1
               ],
               [
-                11,
-                21
+                14,
+                27
+              ]
+            ]
+          },
+          "walk_player": {
+            "left": [
+              [
+                0,
+                15
+              ]
+            ],
+            "right": [
+              [
+                0,
+                2
+              ],
+              [
+                13,
+                25
+              ]
+            ]
+          },
+          "run": {
+            "left": [
+              [
+                0,
+                4
+              ],
+              [
+                20,
+                20
+              ]
+            ],
+            "right": [
+              [
+                9,
+                14
+              ]
+            ]
+          },
+          "walk_guard": {
+            "left": [
+              [
+                0,
+                22
+              ]
+            ],
+            "right": [
+              [
+                0,
+                4
+              ],
+              [
+                17,
+                34
+              ]
+            ]
+          },
+          "walk_cautious": {
+            "left": [
+              [
+                0,
+                17
+              ],
+              [
+                37,
+                39
+              ]
+            ],
+            "right": [
+              [
+                0,
+                4
+              ],
+              [
+                16,
+                39
+              ]
+            ]
+          },
+          "walk": {
+            "left": [
+              [
+                0,
+                17
+              ]
+            ],
+            "right": [
+              [
+                0,
+                3
+              ],
+              [
+                14,
+                27
               ]
             ]
           },
@@ -13023,86 +13873,6 @@
               [
                 9,
                 17
-              ]
-            ]
-          },
-          "run": {
-            "left": [
-              [
-                0,
-                5
-              ],
-              [
-                21,
-                21
-              ]
-            ],
-            "right": [
-              [
-                9,
-                15
-              ]
-            ]
-          },
-          "walk_guard": {
-            "left": [
-              [
-                0,
-                16
-              ]
-            ],
-            "right": [
-              [
-                0,
-                3
-              ],
-              [
-                14,
-                26
-              ]
-            ]
-          },
-          "walk_cautious": {
-            "left": [
-              [
-                0,
-                15
-              ],
-              [
-                34,
-                35
-              ]
-            ],
-            "right": [
-              [
-                0,
-                3
-              ],
-              [
-                15,
-                31
-              ],
-              [
-                33,
-                35
-              ]
-            ]
-          },
-          "walk": {
-            "left": [
-              [
-                0,
-                19
-              ]
-            ],
-            "right": [
-              [
-                0,
-                3
-              ],
-              [
-                16,
-                31
               ]
             ]
           },
@@ -13125,24 +13895,6 @@
               [
                 23,
                 28
-              ]
-            ]
-          },
-          "walk_player": {
-            "left": [
-              [
-                0,
-                15
-              ]
-            ],
-            "right": [
-              [
-                0,
-                2
-              ],
-              [
-                13,
-                25
               ]
             ]
           },
@@ -13277,7 +14029,7 @@
                 2
               ],
               [
-                15,
+                14,
                 23
               ],
               [
@@ -13321,7 +14073,7 @@
                 2
               ],
               [
-                15,
+                14,
                 23
               ],
               [
@@ -13340,9 +14092,9 @@
           "node": "socket_hand_r",
           "bone": "rightHand",
           "translation": [
-            -0.09,
+            -0.08001,
             0,
-            0.01
+            0.00889
           ],
           "rotation": [
             0,
@@ -13357,9 +14109,9 @@
           "node": "socket_hand_l",
           "bone": "leftHand",
           "translation": [
-            0.09,
+            0.08001,
             0,
-            0.01
+            0.00889
           ],
           "rotation": [
             0,
@@ -13375,8 +14127,8 @@
           "bone": "head",
           "translation": [
             0,
-            0.4398,
-            0.0524
+            0.35453,
+            0.04169
           ],
           "rotation": [
             -0.707107,
@@ -13391,9 +14143,9 @@
           "node": "socket_bag",
           "bone": "hips",
           "translation": [
-            0.25,
-            -0.08,
-            -0.13
+            0.22225,
+            -0.07112,
+            -0.11557
           ],
           "rotation": [
             0,
@@ -13408,9 +14160,9 @@
           "node": "socket_strap_grip",
           "bone": "chest",
           "translation": [
-            0.11,
+            0.09779,
             0,
-            0.21
+            0.18669
           ],
           "rotation": [
             0,
@@ -13426,8 +14178,8 @@
           "bone": "head",
           "translation": [
             0,
-            0.145,
-            0.131
+            0.12002,
+            0.10419
           ],
           "rotation": [
             0,
@@ -13440,15 +14192,7 @@
       ],
       "palette": "llm-stealth",
       "materials": [
-        "hair",
-        "skin",
-        "civ_shoes",
-        "civ_trousers",
-        "char_civ_shirt",
-        "plastic_dark",
-        "char_sole",
-        "role_civilian",
-        "char_toon_eye",
+        "char_body",
         "char_toon_glint"
       ],
       "slots": [
@@ -13463,6 +14207,7 @@
         "char.toon.eye",
         "char.toon.glint"
       ],
+      "primitives": 2,
       "tags": [
         "character",
         "civilian",
@@ -13492,12 +14237,12 @@
       ],
       "backend": "blender",
       "generator": "Khronos glTF Blender I/O v5.3.43",
-      "sha256": "51793102f417838dcfe33bfa25dead2a9b1e709b956643bca14bc04a98492e52",
-      "structureHash": "3c20d2bbe0a61b9b982a043303aac4b1cca99f03b264ce27b72df6e469965641"
+      "sha256": "afbb556bae81ac6514bc56935ca1dab1e135332b7af13e8dc876b204e4a75b82",
+      "structureHash": "0b60780b61fbc3bc620629deb02197fa0e43e94c38447b06727ece5b11663f10"
     },
     {
       "id": "guard.basic",
-      "label": "Night guard, chunky cartoon build on the Quaternius CC0 base (big head and hands, stocky body): uniform jacket with rose shoulder yoke, trousers, rose peaked cap, rounded boots, torch in the right hand, radio on the belt",
+      "label": "Night guard, chunky cartoon build on the Quaternius CC0 base (big head and hands, stocky body): lighter warm-grey uniform jacket, trousers, dark navy peaked cap with a red band and a long forward brim, rounded boots, torch in the right hand, radio on the belt",
       "file": "guard.basic.glb",
       "node": "guard_basic_mesh",
       "kind": "character",
@@ -13574,23 +14319,23 @@
         "rightFoot"
       ],
       "footprint": {
-        "w": 2.1,
-        "d": 0.84,
-        "h": 1.98
+        "w": 1.8669,
+        "d": 0.74676,
+        "h": 1.76022
       },
       "bounds": {
         "min": [
-          -0.94961,
+          -0.8442,
           0,
-          -0.1882
+          -0.14971
         ],
         "max": [
-          0.94961,
-          1.918,
-          0.39944
+          0.8442,
+          1.6739,
+          0.38201
         ]
       },
-      "triangles": 3724,
+      "triangles": 3496,
       "locomotion": {
         "turnRate": {
           "relaxed": 120,
@@ -13654,25 +14399,11 @@
           },
           "note": "Play these imported clips with these overlays for this role; validate/pose.test.mjs checks the civilian satchel over them."
         },
-        "proposed": {
-          "player.walk": {
-            "speed": 2,
-            "clip": "walk_player",
-            "rate": 1,
-            "turnRate": 120,
-            "cornerRadius": 0.95,
-            "stop": {
-              "left": "walk_player_stop_L",
-              "right": "walk_player_stop_R"
-            }
-          },
-          "note": "OPEN OWNER QUESTION (loco polish 2026-12-17): the game walk is 2.81 m/s, above the human walk-run transition (about 2.0 m/s, Froude 0.5), so gaits[player.walk] plays the jog and walk and run read alike. walk_player is a real walk authored at 2.0 m/s (always one foot down, straight arms swinging wide). The viewer walk mode plays this entry; the game keeps gaits[player.walk] until the owner sets the walk speed (about 2.0 m/s recommended), then make-targets maps player.walk to walk_player."
-        },
         "gaits": {
           "player.crouch": {
             "speed": 0.7813,
             "clip": "crouch_walk",
-            "rate": 0.868,
+            "rate": 0.977,
             "turnRate": 120,
             "cornerRadius": 0.4,
             "stop": {
@@ -13681,21 +14412,21 @@
             }
           },
           "player.sneak": {
-            "speed": 2.3438,
+            "speed": 1.4063,
             "clip": "sneak_fast",
-            "rate": 1.002,
+            "rate": 1,
             "turnRate": 120,
-            "cornerRadius": 1.12
+            "cornerRadius": 0.67
           },
           "player.walk": {
-            "speed": 2.8125,
-            "clip": "jog",
-            "rate": 0.928,
+            "speed": 1.7188,
+            "clip": "walk_player",
+            "rate": 1,
             "turnRate": 120,
-            "cornerRadius": 1.34,
+            "cornerRadius": 0.82,
             "stop": {
-              "left": "jog_stop_L",
-              "right": "jog_stop_R"
+              "left": "walk_player_stop_L",
+              "right": "walk_player_stop_R"
             }
           },
           "player.run": {
@@ -13710,11 +14441,11 @@
             }
           },
           "guard.walk": {
-            "speed": 1.875,
+            "speed": 0.9375,
             "clip": "walk_guard",
             "rate": 1,
             "turnRate": 120,
-            "cornerRadius": 0.9,
+            "cornerRadius": 0.45,
             "overlays": [
               "hold_torch_R",
               "hand_belt_L"
@@ -13725,9 +14456,9 @@
             }
           },
           "guard.cautious": {
-            "speed": 0.9375,
+            "speed": 0.4688,
             "clip": "walk_cautious",
-            "rate": 0.999,
+            "rate": 1,
             "turnRate": 180,
             "cornerRadius": 0.4,
             "overlays": [
@@ -13755,7 +14486,7 @@
           "civilian.walk": {
             "speed": 1.5625,
             "clip": "walk",
-            "rate": 1.157,
+            "rate": 1,
             "turnRate": 120,
             "cornerRadius": 0.75,
             "overlays": [
@@ -13769,7 +14500,7 @@
           "civilian.run": {
             "speed": 3.125,
             "clip": "jog",
-            "rate": 1.031,
+            "rate": 1.096,
             "turnRate": 180,
             "cornerRadius": 0.99,
             "stop": {
@@ -13790,69 +14521,69 @@
             "left": {
               "clip": "crouch_walk_stop_L",
               "fromFrame": 0,
-              "distance": 0.2564,
+              "distance": 0.22794,
               "duration": 1.0667
             },
             "right": {
               "clip": "crouch_walk_stop_R",
               "fromFrame": 18,
-              "distance": 0.4564,
+              "distance": 0.40574,
               "duration": 1.1
             }
           },
-          "jog": {
+          "walk_player": {
             "left": {
-              "clip": "jog_stop_L",
-              "fromFrame": 21,
-              "distance": 0.67648,
+              "clip": "walk_player_stop_L",
+              "fromFrame": 0,
+              "distance": 0.388973,
               "duration": 0.8667
             },
             "right": {
-              "clip": "jog_stop_R",
-              "fromFrame": 9,
-              "distance": 0.74241,
-              "duration": 0.9333
+              "clip": "walk_player_stop_R",
+              "fromFrame": 13,
+              "distance": 0.308964,
+              "duration": 0.7333
             }
           },
           "run": {
             "left": {
               "clip": "run_stop_L",
-              "fromFrame": 21,
-              "distance": 0.703881,
-              "duration": 0.8
+              "fromFrame": 20,
+              "distance": 0.645149,
+              "duration": 0.7667
             },
             "right": {
               "clip": "run_stop_R",
               "fromFrame": 9,
-              "distance": 0.824824,
-              "duration": 0.9333
+              "distance": 0.708175,
+              "duration": 0.8333
             }
           },
           "walk_guard": {
             "left": {
               "clip": "walk_guard_stop_L",
               "fromFrame": 0,
-              "distance": 0.506251,
-              "duration": 1
+              "distance": 0.339065,
+              "duration": 1.1
             },
             "right": {
               "clip": "walk_guard_stop_R",
-              "fromFrame": 14,
-              "distance": 0.385002,
-              "duration": 0.8
+              "fromFrame": 18,
+              "distance": 0.24343,
+              "duration": 0.9667
             }
           },
           "walk_cautious": {
             "left": {
               "clip": "walk_cautious_stop_L",
-              "fromFrame": 34,
-              "distance": 0.317042,
+              "fromFrame": 37,
+              "distance": 0.208709,
               "duration": 1.1
             },
             "right": {
               "clip": "walk_cautious_stop_R",
-              "fromFrame": 15,
-              "distance": 0.402612,
+              "fromFrame": 16,
+              "distance": 0.268323,
               "duration": 1.1
             }
           },
@@ -13860,28 +14591,28 @@
             "left": {
               "clip": "walk_stop_L",
               "fromFrame": 0,
-              "distance": 0.402001,
-              "duration": 1.1
+              "distance": 0.410832,
+              "duration": 1
             },
             "right": {
               "clip": "walk_stop_R",
-              "fromFrame": 16,
-              "distance": 0.312001,
-              "duration": 0.9
+              "fromFrame": 14,
+              "distance": 0.330822,
+              "duration": 0.8333
             }
           },
-          "walk_player": {
+          "jog": {
             "left": {
-              "clip": "walk_player_stop_L",
-              "fromFrame": 0,
-              "distance": 0.454002,
-              "duration": 0.8667
+              "clip": "jog_stop_L",
+              "fromFrame": 21,
+              "distance": 0.617499,
+              "duration": 0.8333
             },
             "right": {
-              "clip": "walk_player_stop_R",
-              "fromFrame": 13,
-              "distance": 0.364003,
-              "duration": 0.7333
+              "clip": "jog_stop_R",
+              "fromFrame": 9,
+              "distance": 0.674902,
+              "duration": 0.9
             }
           },
           "note": "Stop clips (critic round 4, N4-2): when a gait ends, play the stop of the foot whose heel strike comes next (manifest `contacts`) from that gait frame (its `from` event), at rate 1, and move the entity by the clip root (rootMotion delta; the root carries the stopping distance and the feet stay planted). Then idle. No speed blend into idle is needed."
@@ -13909,7 +14640,7 @@
             "left": [
               [
                 0,
-                12
+                15
               ]
             ],
             "right": [
@@ -13918,8 +14649,102 @@
                 1
               ],
               [
-                11,
-                21
+                14,
+                27
+              ]
+            ]
+          },
+          "walk_player": {
+            "left": [
+              [
+                0,
+                15
+              ]
+            ],
+            "right": [
+              [
+                0,
+                2
+              ],
+              [
+                13,
+                25
+              ]
+            ]
+          },
+          "run": {
+            "left": [
+              [
+                0,
+                4
+              ],
+              [
+                20,
+                20
+              ]
+            ],
+            "right": [
+              [
+                9,
+                14
+              ]
+            ]
+          },
+          "walk_guard": {
+            "left": [
+              [
+                0,
+                22
+              ]
+            ],
+            "right": [
+              [
+                0,
+                4
+              ],
+              [
+                17,
+                34
+              ]
+            ]
+          },
+          "walk_cautious": {
+            "left": [
+              [
+                0,
+                17
+              ],
+              [
+                37,
+                39
+              ]
+            ],
+            "right": [
+              [
+                0,
+                4
+              ],
+              [
+                16,
+                39
+              ]
+            ]
+          },
+          "walk": {
+            "left": [
+              [
+                0,
+                17
+              ]
+            ],
+            "right": [
+              [
+                0,
+                3
+              ],
+              [
+                14,
+                27
               ]
             ]
           },
@@ -13938,86 +14763,6 @@
               [
                 9,
                 17
-              ]
-            ]
-          },
-          "run": {
-            "left": [
-              [
-                0,
-                5
-              ],
-              [
-                21,
-                21
-              ]
-            ],
-            "right": [
-              [
-                9,
-                15
-              ]
-            ]
-          },
-          "walk_guard": {
-            "left": [
-              [
-                0,
-                16
-              ]
-            ],
-            "right": [
-              [
-                0,
-                3
-              ],
-              [
-                14,
-                26
-              ]
-            ]
-          },
-          "walk_cautious": {
-            "left": [
-              [
-                0,
-                15
-              ],
-              [
-                34,
-                35
-              ]
-            ],
-            "right": [
-              [
-                0,
-                3
-              ],
-              [
-                15,
-                31
-              ],
-              [
-                33,
-                35
-              ]
-            ]
-          },
-          "walk": {
-            "left": [
-              [
-                0,
-                19
-              ]
-            ],
-            "right": [
-              [
-                0,
-                3
-              ],
-              [
-                16,
-                31
               ]
             ]
           },
@@ -14040,24 +14785,6 @@
               [
                 23,
                 28
-              ]
-            ]
-          },
-          "walk_player": {
-            "left": [
-              [
-                0,
-                15
-              ]
-            ],
-            "right": [
-              [
-                0,
-                2
-              ],
-              [
-                13,
-                25
               ]
             ]
           },
@@ -14192,7 +14919,7 @@
                 2
               ],
               [
-                15,
+                14,
                 23
               ],
               [
@@ -14236,7 +14963,7 @@
                 2
               ],
               [
-                15,
+                14,
                 23
               ],
               [
@@ -14255,8 +14982,8 @@
           "node": "socket_torch_grip",
           "bone": "rightHand",
           "translation": [
-            -0.098,
-            -0.045,
+            -0.08712,
+            -0.04,
             0
           ],
           "rotation": [
@@ -14272,9 +14999,9 @@
           "node": "socket_torch_beam",
           "bone": "rightHand",
           "translation": [
-            -0.098,
-            -0.045,
-            0.145
+            -0.08712,
+            -0.04,
+            0.12891
           ],
           "rotation": [
             0,
@@ -14289,9 +15016,9 @@
           "node": "socket_hand_l",
           "bone": "leftHand",
           "translation": [
-            0.09,
+            0.08001,
             0,
-            0.01
+            0.00889
           ],
           "rotation": [
             0,
@@ -14307,8 +15034,8 @@
           "bone": "head",
           "translation": [
             0,
-            0.4529,
-            0.0524
+            0.36493,
+            0.04169
           ],
           "rotation": [
             -0.707107,
@@ -14323,7 +15050,7 @@
           "node": "socket_belt_radio",
           "bone": "hips",
           "translation": [
-            0.245,
+            0.21781,
             0,
             0
           ],
@@ -14340,9 +15067,9 @@
           "node": "socket_belt_thumb",
           "bone": "hips",
           "translation": [
-            0.18,
-            0.02,
-            0.13
+            0.16002,
+            0.01778,
+            0.11557
           ],
           "rotation": [
             0,
@@ -14357,9 +15084,9 @@
           "node": "socket_torch_carry",
           "bone": "chest",
           "translation": [
-            -0.1,
-            -0.07,
-            0.26
+            -0.0889,
+            -0.06223,
+            0.23114
           ],
           "rotation": [
             0,
@@ -14375,8 +15102,8 @@
           "bone": "head",
           "translation": [
             0,
-            0.145,
-            0.131
+            0.12002,
+            0.10419
           ],
           "rotation": [
             0,
@@ -14389,37 +15116,27 @@
       ],
       "palette": "llm-stealth",
       "materials": [
-        "skin",
-        "char_toon_boot",
-        "char_guard_trousers",
-        "char_guard_uniform",
-        "char_guard_rose",
-        "char_toon_belt",
-        "char_sole",
-        "char_guard_brim",
-        "plastic_dark",
-        "lit_torch",
-        "role_guard",
-        "char_toon_eye",
+        "char_body",
         "char_toon_glint",
-        "hair"
+        "lit_torch"
       ],
       "slots": [
         "skin",
         "char.toon.boot",
         "char.guard.trousers",
         "char.guard.uniform",
-        "char.guard.rose",
         "char.toon.belt",
         "char.sole",
+        "char.guard.cap",
+        "char.guard.band",
         "char.guard.brim",
         "plastic.dark",
         "lit.torch",
-        "role.guard",
         "char.toon.eye",
         "char.toon.glint",
         "hair"
       ],
+      "primitives": 3,
       "tags": [
         "character",
         "guard",
@@ -14441,8 +15158,8 @@
       ],
       "backend": "blender",
       "generator": "Khronos glTF Blender I/O v5.3.43",
-      "sha256": "cd2b871b9d78ce8dfc33379b2cfbe8b7133f57b14a6ce27d9ab83082404af35f",
-      "structureHash": "7ef7ea2df14d683c44d3a90ecaaec4a1922c4a9da0d6e5ce810a807eb4cb0a5c"
+      "sha256": "d1905ec972f04ebddb4e66a3ac5c4df39942353361c8b5166d92cf351af8d5bd",
+      "structureHash": "384c99df2c9a1e4be040e2d4bf471dfd61962129efd308f052751425fd130dce"
     },
     {
       "id": "guard.blocky",
@@ -14505,20 +15222,20 @@
         "rightFoot"
       ],
       "footprint": {
-        "w": 2.1,
-        "d": 0.5,
-        "h": 1.9
+        "w": 1.8669,
+        "d": 0.4445,
+        "h": 1.6891
       },
       "bounds": {
         "min": [
-          -0.955,
+          -0.84899,
           0,
-          -0.125
+          -0.11112
         ],
         "max": [
-          0.815,
-          1.745,
-          0.18
+          0.72453,
+          1.55131,
+          0.16002
         ]
       },
       "triangles": 1314,
@@ -14585,25 +15302,11 @@
           },
           "note": "Play these imported clips with these overlays for this role; validate/pose.test.mjs checks the civilian satchel over them."
         },
-        "proposed": {
-          "player.walk": {
-            "speed": 2,
-            "clip": "walk_player",
-            "rate": 1,
-            "turnRate": 120,
-            "cornerRadius": 0.95,
-            "stop": {
-              "left": "walk_player_stop_L",
-              "right": "walk_player_stop_R"
-            }
-          },
-          "note": "OPEN OWNER QUESTION (loco polish 2026-12-17): the game walk is 2.81 m/s, above the human walk-run transition (about 2.0 m/s, Froude 0.5), so gaits[player.walk] plays the jog and walk and run read alike. walk_player is a real walk authored at 2.0 m/s (always one foot down, straight arms swinging wide). The viewer walk mode plays this entry; the game keeps gaits[player.walk] until the owner sets the walk speed (about 2.0 m/s recommended), then make-targets maps player.walk to walk_player."
-        },
         "gaits": {
           "player.crouch": {
             "speed": 0.7813,
             "clip": "crouch_walk",
-            "rate": 0.868,
+            "rate": 0.977,
             "turnRate": 120,
             "cornerRadius": 0.4,
             "stop": {
@@ -14612,21 +15315,21 @@
             }
           },
           "player.sneak": {
-            "speed": 2.3438,
+            "speed": 1.4063,
             "clip": "sneak_fast",
-            "rate": 1.002,
+            "rate": 1,
             "turnRate": 120,
-            "cornerRadius": 1.12
+            "cornerRadius": 0.67
           },
           "player.walk": {
-            "speed": 2.8125,
-            "clip": "jog",
-            "rate": 0.928,
+            "speed": 1.7188,
+            "clip": "walk_player",
+            "rate": 1,
             "turnRate": 120,
-            "cornerRadius": 1.34,
+            "cornerRadius": 0.82,
             "stop": {
-              "left": "jog_stop_L",
-              "right": "jog_stop_R"
+              "left": "walk_player_stop_L",
+              "right": "walk_player_stop_R"
             }
           },
           "player.run": {
@@ -14641,11 +15344,11 @@
             }
           },
           "guard.walk": {
-            "speed": 1.875,
+            "speed": 0.9375,
             "clip": "walk_guard",
             "rate": 1,
             "turnRate": 120,
-            "cornerRadius": 0.9,
+            "cornerRadius": 0.45,
             "overlays": [
               "hold_torch_R",
               "hand_belt_L"
@@ -14656,9 +15359,9 @@
             }
           },
           "guard.cautious": {
-            "speed": 0.9375,
+            "speed": 0.4688,
             "clip": "walk_cautious",
-            "rate": 0.999,
+            "rate": 1,
             "turnRate": 180,
             "cornerRadius": 0.4,
             "overlays": [
@@ -14686,7 +15389,7 @@
           "civilian.walk": {
             "speed": 1.5625,
             "clip": "walk",
-            "rate": 1.157,
+            "rate": 1,
             "turnRate": 120,
             "cornerRadius": 0.75,
             "overlays": [
@@ -14700,7 +15403,7 @@
           "civilian.run": {
             "speed": 3.125,
             "clip": "jog",
-            "rate": 1.031,
+            "rate": 1.096,
             "turnRate": 180,
             "cornerRadius": 0.99,
             "stop": {
@@ -14721,69 +15424,69 @@
             "left": {
               "clip": "crouch_walk_stop_L",
               "fromFrame": 0,
-              "distance": 0.2564,
+              "distance": 0.22794,
               "duration": 1.0667
             },
             "right": {
               "clip": "crouch_walk_stop_R",
               "fromFrame": 18,
-              "distance": 0.4564,
+              "distance": 0.40574,
               "duration": 1.1
             }
           },
-          "jog": {
+          "walk_player": {
             "left": {
-              "clip": "jog_stop_L",
-              "fromFrame": 21,
-              "distance": 0.67648,
+              "clip": "walk_player_stop_L",
+              "fromFrame": 0,
+              "distance": 0.388973,
               "duration": 0.8667
             },
             "right": {
-              "clip": "jog_stop_R",
-              "fromFrame": 9,
-              "distance": 0.74241,
-              "duration": 0.9333
+              "clip": "walk_player_stop_R",
+              "fromFrame": 13,
+              "distance": 0.308964,
+              "duration": 0.7333
             }
           },
           "run": {
             "left": {
               "clip": "run_stop_L",
-              "fromFrame": 21,
-              "distance": 0.703881,
-              "duration": 0.8
+              "fromFrame": 20,
+              "distance": 0.645149,
+              "duration": 0.7667
             },
             "right": {
               "clip": "run_stop_R",
               "fromFrame": 9,
-              "distance": 0.824824,
-              "duration": 0.9333
+              "distance": 0.708175,
+              "duration": 0.8333
             }
           },
           "walk_guard": {
             "left": {
               "clip": "walk_guard_stop_L",
               "fromFrame": 0,
-              "distance": 0.506251,
-              "duration": 1
+              "distance": 0.339065,
+              "duration": 1.1
             },
             "right": {
               "clip": "walk_guard_stop_R",
-              "fromFrame": 14,
-              "distance": 0.385002,
-              "duration": 0.8
+              "fromFrame": 18,
+              "distance": 0.24343,
+              "duration": 0.9667
             }
           },
           "walk_cautious": {
             "left": {
               "clip": "walk_cautious_stop_L",
-              "fromFrame": 34,
-              "distance": 0.317042,
+              "fromFrame": 37,
+              "distance": 0.208709,
               "duration": 1.1
             },
             "right": {
               "clip": "walk_cautious_stop_R",
-              "fromFrame": 15,
-              "distance": 0.402612,
+              "fromFrame": 16,
+              "distance": 0.268323,
               "duration": 1.1
             }
           },
@@ -14791,28 +15494,28 @@
             "left": {
               "clip": "walk_stop_L",
               "fromFrame": 0,
-              "distance": 0.402001,
-              "duration": 1.1
+              "distance": 0.410832,
+              "duration": 1
             },
             "right": {
               "clip": "walk_stop_R",
-              "fromFrame": 16,
-              "distance": 0.312001,
-              "duration": 0.9
+              "fromFrame": 14,
+              "distance": 0.330822,
+              "duration": 0.8333
             }
           },
-          "walk_player": {
+          "jog": {
             "left": {
-              "clip": "walk_player_stop_L",
-              "fromFrame": 0,
-              "distance": 0.454002,
-              "duration": 0.8667
+              "clip": "jog_stop_L",
+              "fromFrame": 21,
+              "distance": 0.617499,
+              "duration": 0.8333
             },
             "right": {
-              "clip": "walk_player_stop_R",
-              "fromFrame": 13,
-              "distance": 0.364003,
-              "duration": 0.7333
+              "clip": "jog_stop_R",
+              "fromFrame": 9,
+              "distance": 0.674902,
+              "duration": 0.9
             }
           },
           "note": "Stop clips (critic round 4, N4-2): when a gait ends, play the stop of the foot whose heel strike comes next (manifest `contacts`) from that gait frame (its `from` event), at rate 1, and move the entity by the clip root (rootMotion delta; the root carries the stopping distance and the feet stay planted). Then idle. No speed blend into idle is needed."
@@ -14840,7 +15543,7 @@
             "left": [
               [
                 0,
-                12
+                15
               ]
             ],
             "right": [
@@ -14849,8 +15552,102 @@
                 1
               ],
               [
-                11,
-                21
+                14,
+                27
+              ]
+            ]
+          },
+          "walk_player": {
+            "left": [
+              [
+                0,
+                15
+              ]
+            ],
+            "right": [
+              [
+                0,
+                2
+              ],
+              [
+                13,
+                25
+              ]
+            ]
+          },
+          "run": {
+            "left": [
+              [
+                0,
+                4
+              ],
+              [
+                20,
+                20
+              ]
+            ],
+            "right": [
+              [
+                9,
+                14
+              ]
+            ]
+          },
+          "walk_guard": {
+            "left": [
+              [
+                0,
+                22
+              ]
+            ],
+            "right": [
+              [
+                0,
+                4
+              ],
+              [
+                17,
+                34
+              ]
+            ]
+          },
+          "walk_cautious": {
+            "left": [
+              [
+                0,
+                17
+              ],
+              [
+                37,
+                39
+              ]
+            ],
+            "right": [
+              [
+                0,
+                4
+              ],
+              [
+                16,
+                39
+              ]
+            ]
+          },
+          "walk": {
+            "left": [
+              [
+                0,
+                17
+              ]
+            ],
+            "right": [
+              [
+                0,
+                3
+              ],
+              [
+                14,
+                27
               ]
             ]
           },
@@ -14869,86 +15666,6 @@
               [
                 9,
                 17
-              ]
-            ]
-          },
-          "run": {
-            "left": [
-              [
-                0,
-                5
-              ],
-              [
-                21,
-                21
-              ]
-            ],
-            "right": [
-              [
-                9,
-                15
-              ]
-            ]
-          },
-          "walk_guard": {
-            "left": [
-              [
-                0,
-                16
-              ]
-            ],
-            "right": [
-              [
-                0,
-                3
-              ],
-              [
-                14,
-                26
-              ]
-            ]
-          },
-          "walk_cautious": {
-            "left": [
-              [
-                0,
-                15
-              ],
-              [
-                34,
-                35
-              ]
-            ],
-            "right": [
-              [
-                0,
-                3
-              ],
-              [
-                15,
-                31
-              ],
-              [
-                33,
-                35
-              ]
-            ]
-          },
-          "walk": {
-            "left": [
-              [
-                0,
-                19
-              ]
-            ],
-            "right": [
-              [
-                0,
-                3
-              ],
-              [
-                16,
-                31
               ]
             ]
           },
@@ -14971,24 +15688,6 @@
               [
                 23,
                 28
-              ]
-            ]
-          },
-          "walk_player": {
-            "left": [
-              [
-                0,
-                15
-              ]
-            ],
-            "right": [
-              [
-                0,
-                2
-              ],
-              [
-                13,
-                25
               ]
             ]
           },
@@ -15123,7 +15822,7 @@
                 2
               ],
               [
-                15,
+                14,
                 23
               ],
               [
@@ -15167,7 +15866,7 @@
                 2
               ],
               [
-                15,
+                14,
                 23
               ],
               [
@@ -15185,9 +15884,9 @@
           "node": "socket_torch_grip",
           "bone": "rightHand",
           "translation": [
-            -0.06,
+            -0.05334,
             0,
-            0.005
+            0.00445
           ],
           "rotation": [
             0,
@@ -15202,9 +15901,9 @@
           "node": "socket_torch_beam",
           "bone": "rightHand",
           "translation": [
-            -0.26,
+            -0.23114,
             0,
-            0.005
+            0.00445
           ],
           "rotation": [
             0,
@@ -15219,9 +15918,9 @@
           "node": "socket_hand_l",
           "bone": "leftHand",
           "translation": [
-            0.07,
+            0.06223,
             0,
-            0.01
+            0.00889
           ],
           "rotation": [
             0,
@@ -15237,7 +15936,7 @@
           "bone": "head",
           "translation": [
             0,
-            0.215,
+            0.19114,
             0
           ],
           "rotation": [
@@ -15253,9 +15952,9 @@
           "node": "socket_belt_radio",
           "bone": "hips",
           "translation": [
-            0.205,
+            0.18225,
             0,
-            -0.03
+            -0.02667
           ],
           "rotation": [
             0,
@@ -15268,14 +15967,8 @@
       ],
       "palette": "llm-stealth",
       "materials": [
-        "uniform_dark",
-        "rubber",
+        "char_body",
         "steel_edge",
-        "uniform",
-        "role_guard",
-        "char_brim",
-        "skin",
-        "plastic_dark",
         "lit_torch"
       ],
       "slots": [
@@ -15289,6 +15982,7 @@
         "plastic.dark",
         "lit.torch"
       ],
+      "primitives": 3,
       "tags": [
         "character",
         "guard",
@@ -15302,12 +15996,12 @@
       ],
       "backend": "blender",
       "generator": "Khronos glTF Blender I/O v5.3.43",
-      "sha256": "00f26dab88f1ff1bf55966825dde01da252326ff0ec2d598102eabdc4d0fe7e6",
-      "structureHash": "f49aeb89ff3c7808d697abdf7ba3268dcf3ec5a739a71d5fc79fa0773148d4a1"
+      "sha256": "f490d70dc24a85bae1905365fa904465286c2c93b9c5e80386aba044df129859",
+      "structureHash": "8ed94609d74aab817809e3565b3d75c4cc86d99d34966b02f2bf29d4b95857c7"
     },
     {
       "id": "player.basic",
-      "label": "The thief, chunky cartoon build on the Quaternius CC0 base: dark hoodie and trousers, a soft green hood draped onto the shoulders with a bright green edge, button eyes above a dark cloth mask, dark belt with green piping, tool pouch at the back",
+      "label": "The thief, chunky cartoon build on the Quaternius CC0 base: dark hoodie and trousers, a soft near-black hood draped onto the shoulders with a 4 cm bright green edge, button eyes above a dark cloth mask, dark belt with wide green piping, tool pouch at the back",
       "file": "player.basic.glb",
       "node": "player_basic_mesh",
       "kind": "character",
@@ -15398,23 +16092,23 @@
         "rightFoot"
       ],
       "footprint": {
-        "w": 2.1,
-        "d": 0.6,
-        "h": 1.98
+        "w": 1.8669,
+        "d": 0.5334,
+        "h": 1.76022
       },
       "bounds": {
         "min": [
-          -0.94961,
+          -0.8442,
           0,
-          -0.21
+          -0.18669
         ],
         "max": [
-          0.94961,
-          1.91157,
-          0.25049
+          0.8442,
+          1.67168,
+          0.2226
         ]
       },
-      "triangles": 3389,
+      "triangles": 3395,
       "locomotion": {
         "turnRate": {
           "relaxed": 120,
@@ -15478,25 +16172,11 @@
           },
           "note": "Play these imported clips with these overlays for this role; validate/pose.test.mjs checks the civilian satchel over them."
         },
-        "proposed": {
-          "player.walk": {
-            "speed": 2,
-            "clip": "walk_player",
-            "rate": 1,
-            "turnRate": 120,
-            "cornerRadius": 0.95,
-            "stop": {
-              "left": "walk_player_stop_L",
-              "right": "walk_player_stop_R"
-            }
-          },
-          "note": "OPEN OWNER QUESTION (loco polish 2026-12-17): the game walk is 2.81 m/s, above the human walk-run transition (about 2.0 m/s, Froude 0.5), so gaits[player.walk] plays the jog and walk and run read alike. walk_player is a real walk authored at 2.0 m/s (always one foot down, straight arms swinging wide). The viewer walk mode plays this entry; the game keeps gaits[player.walk] until the owner sets the walk speed (about 2.0 m/s recommended), then make-targets maps player.walk to walk_player."
-        },
         "gaits": {
           "player.crouch": {
             "speed": 0.7813,
             "clip": "crouch_walk",
-            "rate": 0.868,
+            "rate": 0.977,
             "turnRate": 120,
             "cornerRadius": 0.4,
             "stop": {
@@ -15505,21 +16185,21 @@
             }
           },
           "player.sneak": {
-            "speed": 2.3438,
+            "speed": 1.4063,
             "clip": "sneak_fast",
-            "rate": 1.002,
+            "rate": 1,
             "turnRate": 120,
-            "cornerRadius": 1.12
+            "cornerRadius": 0.67
           },
           "player.walk": {
-            "speed": 2.8125,
-            "clip": "jog",
-            "rate": 0.928,
+            "speed": 1.7188,
+            "clip": "walk_player",
+            "rate": 1,
             "turnRate": 120,
-            "cornerRadius": 1.34,
+            "cornerRadius": 0.82,
             "stop": {
-              "left": "jog_stop_L",
-              "right": "jog_stop_R"
+              "left": "walk_player_stop_L",
+              "right": "walk_player_stop_R"
             }
           },
           "player.run": {
@@ -15534,11 +16214,11 @@
             }
           },
           "guard.walk": {
-            "speed": 1.875,
+            "speed": 0.9375,
             "clip": "walk_guard",
             "rate": 1,
             "turnRate": 120,
-            "cornerRadius": 0.9,
+            "cornerRadius": 0.45,
             "overlays": [
               "hold_torch_R",
               "hand_belt_L"
@@ -15549,9 +16229,9 @@
             }
           },
           "guard.cautious": {
-            "speed": 0.9375,
+            "speed": 0.4688,
             "clip": "walk_cautious",
-            "rate": 0.999,
+            "rate": 1,
             "turnRate": 180,
             "cornerRadius": 0.4,
             "overlays": [
@@ -15579,7 +16259,7 @@
           "civilian.walk": {
             "speed": 1.5625,
             "clip": "walk",
-            "rate": 1.157,
+            "rate": 1,
             "turnRate": 120,
             "cornerRadius": 0.75,
             "overlays": [
@@ -15593,7 +16273,7 @@
           "civilian.run": {
             "speed": 3.125,
             "clip": "jog",
-            "rate": 1.031,
+            "rate": 1.096,
             "turnRate": 180,
             "cornerRadius": 0.99,
             "stop": {
@@ -15614,69 +16294,69 @@
             "left": {
               "clip": "crouch_walk_stop_L",
               "fromFrame": 0,
-              "distance": 0.2564,
+              "distance": 0.22794,
               "duration": 1.0667
             },
             "right": {
               "clip": "crouch_walk_stop_R",
               "fromFrame": 18,
-              "distance": 0.4564,
+              "distance": 0.40574,
               "duration": 1.1
             }
           },
-          "jog": {
+          "walk_player": {
             "left": {
-              "clip": "jog_stop_L",
-              "fromFrame": 21,
-              "distance": 0.67648,
+              "clip": "walk_player_stop_L",
+              "fromFrame": 0,
+              "distance": 0.388973,
               "duration": 0.8667
             },
             "right": {
-              "clip": "jog_stop_R",
-              "fromFrame": 9,
-              "distance": 0.74241,
-              "duration": 0.9333
+              "clip": "walk_player_stop_R",
+              "fromFrame": 13,
+              "distance": 0.308964,
+              "duration": 0.7333
             }
           },
           "run": {
             "left": {
               "clip": "run_stop_L",
-              "fromFrame": 21,
-              "distance": 0.703881,
-              "duration": 0.8
+              "fromFrame": 20,
+              "distance": 0.645149,
+              "duration": 0.7667
             },
             "right": {
               "clip": "run_stop_R",
               "fromFrame": 9,
-              "distance": 0.824824,
-              "duration": 0.9333
+              "distance": 0.708175,
+              "duration": 0.8333
             }
           },
           "walk_guard": {
             "left": {
               "clip": "walk_guard_stop_L",
               "fromFrame": 0,
-              "distance": 0.506251,
-              "duration": 1
+              "distance": 0.339065,
+              "duration": 1.1
             },
             "right": {
               "clip": "walk_guard_stop_R",
-              "fromFrame": 14,
-              "distance": 0.385002,
-              "duration": 0.8
+              "fromFrame": 18,
+              "distance": 0.24343,
+              "duration": 0.9667
             }
           },
           "walk_cautious": {
             "left": {
               "clip": "walk_cautious_stop_L",
-              "fromFrame": 34,
-              "distance": 0.317042,
+              "fromFrame": 37,
+              "distance": 0.208709,
               "duration": 1.1
             },
             "right": {
               "clip": "walk_cautious_stop_R",
-              "fromFrame": 15,
-              "distance": 0.402612,
+              "fromFrame": 16,
+              "distance": 0.268323,
               "duration": 1.1
             }
           },
@@ -15684,28 +16364,28 @@
             "left": {
               "clip": "walk_stop_L",
               "fromFrame": 0,
-              "distance": 0.402001,
-              "duration": 1.1
+              "distance": 0.410832,
+              "duration": 1
             },
             "right": {
               "clip": "walk_stop_R",
-              "fromFrame": 16,
-              "distance": 0.312001,
-              "duration": 0.9
+              "fromFrame": 14,
+              "distance": 0.330822,
+              "duration": 0.8333
             }
           },
-          "walk_player": {
+          "jog": {
             "left": {
-              "clip": "walk_player_stop_L",
-              "fromFrame": 0,
-              "distance": 0.454002,
-              "duration": 0.8667
+              "clip": "jog_stop_L",
+              "fromFrame": 21,
+              "distance": 0.617499,
+              "duration": 0.8333
             },
             "right": {
-              "clip": "walk_player_stop_R",
-              "fromFrame": 13,
-              "distance": 0.364003,
-              "duration": 0.7333
+              "clip": "jog_stop_R",
+              "fromFrame": 9,
+              "distance": 0.674902,
+              "duration": 0.9
             }
           },
           "note": "Stop clips (critic round 4, N4-2): when a gait ends, play the stop of the foot whose heel strike comes next (manifest `contacts`) from that gait frame (its `from` event), at rate 1, and move the entity by the clip root (rootMotion delta; the root carries the stopping distance and the feet stay planted). Then idle. No speed blend into idle is needed."
@@ -15733,7 +16413,7 @@
             "left": [
               [
                 0,
-                12
+                15
               ]
             ],
             "right": [
@@ -15742,8 +16422,102 @@
                 1
               ],
               [
-                11,
-                21
+                14,
+                27
+              ]
+            ]
+          },
+          "walk_player": {
+            "left": [
+              [
+                0,
+                15
+              ]
+            ],
+            "right": [
+              [
+                0,
+                2
+              ],
+              [
+                13,
+                25
+              ]
+            ]
+          },
+          "run": {
+            "left": [
+              [
+                0,
+                4
+              ],
+              [
+                20,
+                20
+              ]
+            ],
+            "right": [
+              [
+                9,
+                14
+              ]
+            ]
+          },
+          "walk_guard": {
+            "left": [
+              [
+                0,
+                22
+              ]
+            ],
+            "right": [
+              [
+                0,
+                4
+              ],
+              [
+                17,
+                34
+              ]
+            ]
+          },
+          "walk_cautious": {
+            "left": [
+              [
+                0,
+                17
+              ],
+              [
+                37,
+                39
+              ]
+            ],
+            "right": [
+              [
+                0,
+                4
+              ],
+              [
+                16,
+                39
+              ]
+            ]
+          },
+          "walk": {
+            "left": [
+              [
+                0,
+                17
+              ]
+            ],
+            "right": [
+              [
+                0,
+                3
+              ],
+              [
+                14,
+                27
               ]
             ]
           },
@@ -15762,86 +16536,6 @@
               [
                 9,
                 17
-              ]
-            ]
-          },
-          "run": {
-            "left": [
-              [
-                0,
-                5
-              ],
-              [
-                21,
-                21
-              ]
-            ],
-            "right": [
-              [
-                9,
-                15
-              ]
-            ]
-          },
-          "walk_guard": {
-            "left": [
-              [
-                0,
-                16
-              ]
-            ],
-            "right": [
-              [
-                0,
-                3
-              ],
-              [
-                14,
-                26
-              ]
-            ]
-          },
-          "walk_cautious": {
-            "left": [
-              [
-                0,
-                15
-              ],
-              [
-                34,
-                35
-              ]
-            ],
-            "right": [
-              [
-                0,
-                3
-              ],
-              [
-                15,
-                31
-              ],
-              [
-                33,
-                35
-              ]
-            ]
-          },
-          "walk": {
-            "left": [
-              [
-                0,
-                19
-              ]
-            ],
-            "right": [
-              [
-                0,
-                3
-              ],
-              [
-                16,
-                31
               ]
             ]
           },
@@ -15864,24 +16558,6 @@
               [
                 23,
                 28
-              ]
-            ]
-          },
-          "walk_player": {
-            "left": [
-              [
-                0,
-                15
-              ]
-            ],
-            "right": [
-              [
-                0,
-                2
-              ],
-              [
-                13,
-                25
               ]
             ]
           },
@@ -16016,7 +16692,7 @@
                 2
               ],
               [
-                15,
+                14,
                 23
               ],
               [
@@ -16060,7 +16736,7 @@
                 2
               ],
               [
-                15,
+                14,
                 23
               ],
               [
@@ -16079,9 +16755,9 @@
           "node": "socket_hand_r",
           "bone": "rightHand",
           "translation": [
-            -0.09,
+            -0.08001,
             0,
-            0.01
+            0.00889
           ],
           "rotation": [
             0,
@@ -16096,9 +16772,9 @@
           "node": "socket_hand_l",
           "bone": "leftHand",
           "translation": [
-            0.09,
+            0.08001,
             0,
-            0.01
+            0.00889
           ],
           "rotation": [
             0,
@@ -16114,8 +16790,8 @@
           "bone": "head",
           "translation": [
             0,
-            0.5053,
-            0.0393
+            0.40663,
+            0.03129
           ],
           "rotation": [
             -0.707107,
@@ -16132,7 +16808,7 @@
           "translation": [
             0,
             0,
-            -0.21
+            -0.18669
           ],
           "rotation": [
             0,
@@ -16148,8 +16824,8 @@
           "bone": "head",
           "translation": [
             0,
-            0.145,
-            0.131
+            0.12002,
+            0.10419
           ],
           "rotation": [
             0,
@@ -16162,18 +16838,8 @@
       ],
       "palette": "llm-stealth",
       "materials": [
-        "skin",
-        "char_thief_dark",
-        "char_toon_boot",
-        "char_thief",
-        "char_toon_hood",
-        "rubber",
-        "role_player",
-        "char_toon_belt",
-        "char_sole",
-        "char_toon_eye",
-        "char_toon_glint",
-        "hair"
+        "char_body",
+        "char_toon_glint"
       ],
       "slots": [
         "skin",
@@ -16189,6 +16855,7 @@
         "char.toon.glint",
         "hair"
       ],
+      "primitives": 2,
       "tags": [
         "character",
         "player",
@@ -16210,8 +16877,8 @@
       ],
       "backend": "blender",
       "generator": "Khronos glTF Blender I/O v5.3.43",
-      "sha256": "007d9c15f291bea411df463677f4d955ec932ade8e5b3c1f29acd56050225eb1",
-      "structureHash": "06f088e5c4de885afc41af0fc1788a53e01d1d2b8af736ea4a5cf61ddbae0417"
+      "sha256": "fe10ea1740a76dca42a6c3d2a4e7e8fe771aba21df8541caf9ddf2f3f6547521",
+      "structureHash": "8ebb21a78e24dfd6a3b8d7a88c42219513498d359c216acabf11be244c79b18d"
     }
   ],
   "animationLibraries": [
@@ -16277,9 +16944,9 @@
           "speed": 0,
           "rootMotion": "root",
           "delta": [
-            -0.02,
+            -0.01778,
             0,
-            0.317189
+            0.317187
           ],
           "events": [
             {
@@ -16307,9 +16974,9 @@
           "speed": 0,
           "rootMotion": "root",
           "delta": [
-            0.02,
+            0.01778,
             0,
-            -0.317189
+            -0.317187
           ],
           "events": [
             {
@@ -16366,9 +17033,9 @@
           "speed": 0,
           "rootMotion": "root",
           "delta": [
-            -0.04,
+            -0.03556,
             0,
-            -0.100001
+            -0.088901
           ],
           "provenance": {
             "origin": "forge"
@@ -16385,9 +17052,9 @@
           "speed": 0,
           "rootMotion": "root",
           "delta": [
-            0.04,
+            0.03556,
             0,
-            0.100001
+            0.088901
           ],
           "provenance": {
             "origin": "forge"
@@ -16395,13 +17062,13 @@
         },
         {
           "name": "crouch_walk",
-          "label": "Crouch walk: low, leaning, slowest (0.9 m/s)",
+          "label": "Crouch walk: low, leaning, slowest (0.8 m/s)",
           "frames": 36,
           "fps": 30,
           "duration": 1.2,
           "loop": true,
           "layer": "base",
-          "speed": 0.9,
+          "speed": 0.8001,
           "contacts": {
             "left": [
               0
@@ -16416,7 +17083,7 @@
         },
         {
           "name": "crouch_walk_stop_L",
-          "label": "Stop from crouch_walk (0.9 m/s) on the left heel strike (gait frame 0): the trailing foot steps up beside it, ends in crouch_idle 0.2564 m on",
+          "label": "Stop from crouch_walk (0.8 m/s) on the left heel strike (gait frame 0): the trailing foot steps up beside it, ends in crouch_idle 0.2279 m on",
           "frames": 32,
           "fps": 30,
           "duration": 1.06667,
@@ -16425,9 +17092,9 @@
           "speed": 0,
           "rootMotion": "root",
           "delta": [
-            -0.02,
+            -0.01778,
             0,
-            0.2564
+            0.22794
           ],
           "events": [
             {
@@ -16445,7 +17112,7 @@
         },
         {
           "name": "crouch_walk_stop_R",
-          "label": "Stop from crouch_walk (0.9 m/s) on the right heel strike (gait frame 18): the trailing foot steps up beside it, ends in crouch_idle 0.4564 m on",
+          "label": "Stop from crouch_walk (0.8 m/s) on the right heel strike (gait frame 18): the trailing foot steps up beside it, ends in crouch_idle 0.4057 m on",
           "frames": 33,
           "fps": 30,
           "duration": 1.1,
@@ -16454,9 +17121,9 @@
           "speed": 0,
           "rootMotion": "root",
           "delta": [
-            0.02,
+            0.01778,
             0,
-            0.4564
+            0.40574
           ],
           "events": [
             {
@@ -16530,7 +17197,7 @@
         },
         {
           "name": "hide_in",
-          "label": "Hide in (a locker or cabinet, 1.2 s): step in 0.6 m, turn 180° to face out, ends in idle; close the door on the end event",
+          "label": "Hide in (a locker or cabinet, 1.2 s): step in 0.53 m, turn 180° to face out, ends in idle; close the door on the end event",
           "frames": 36,
           "fps": 30,
           "duration": 1.2,
@@ -16541,7 +17208,7 @@
           "delta": [
             0,
             0,
-            0.6
+            0.5334
           ],
           "turn": 180,
           "events": [
@@ -16557,7 +17224,7 @@
         },
         {
           "name": "hide_out",
-          "label": "Hide out (1.0 s): open the door on the start event, two steps forward 0.6 m out of the hiding spot, ends in idle",
+          "label": "Hide out (1.0 s): open the door on the start event, two steps forward 0.53 m out of the hiding spot, ends in idle",
           "frames": 30,
           "fps": 30,
           "duration": 1,
@@ -16568,7 +17235,7 @@
           "delta": [
             0,
             0,
-            0.6
+            0.5334
           ],
           "events": [
             {
@@ -16658,7 +17325,7 @@
         },
         {
           "name": "jog",
-          "label": "Jog: CMU mocap 35_17, upright and easy (3.03 m/s)",
+          "label": "Jog: CMU mocap 35_17, upright and easy (2.85 m/s; the civilian run plays it at 1.10)",
           "frames": 23,
           "fps": 30,
           "duration": 0.76667,
@@ -16668,7 +17335,7 @@
             "left": "relaxed",
             "right": "relaxed"
           },
-          "speed": 3.031,
+          "speed": 2.85,
           "contacts": {
             "left": [
               21
@@ -16688,10 +17355,10 @@
         },
         {
           "name": "jog_stop_L",
-          "label": "Stop from jog (3.031 m/s) on the left heel strike (gait frame 21): a braking step, then the feet close, ends in idle 0.6765 m on",
-          "frames": 26,
+          "label": "Stop from jog (2.85 m/s) on the left heel strike (gait frame 21): a braking step, then the feet close, ends in idle 0.6175 m on",
+          "frames": 25,
           "fps": 30,
-          "duration": 0.86667,
+          "duration": 0.83333,
           "loop": false,
           "layer": "base",
           "speed": 0,
@@ -16699,7 +17366,7 @@
           "delta": [
             0,
             0,
-            0.67648
+            0.617499
           ],
           "events": [
             {
@@ -16717,10 +17384,10 @@
         },
         {
           "name": "jog_stop_R",
-          "label": "Stop from jog (3.031 m/s) on the right heel strike (gait frame 9): a braking step, then the feet close, ends in idle 0.7424 m on",
-          "frames": 28,
+          "label": "Stop from jog (2.85 m/s) on the right heel strike (gait frame 9): a braking step, then the feet close, ends in idle 0.6749 m on",
+          "frames": 27,
           "fps": 30,
-          "duration": 0.93333,
+          "duration": 0.9,
           "loop": false,
           "layer": "base",
           "speed": 0,
@@ -16728,7 +17395,7 @@
           "delta": [
             0,
             0,
-            0.74241
+            0.674902
           ],
           "events": [
             {
@@ -16850,20 +17517,20 @@
         },
         {
           "name": "run",
-          "label": "Run: the CMU jog driven harder, 164 steps/min and a 1.26 m step, leaning, arms pumping (3.44 m/s)",
-          "frames": 22,
+          "label": "Run: the CMU jog driven harder, 171 steps/min and a 1.20 m step, leaning, arms pumping (3.44 m/s)",
+          "frames": 21,
           "fps": 30,
-          "duration": 0.73333,
+          "duration": 0.7,
           "loop": true,
           "layer": "base",
           "hands": {
             "left": "fist",
             "right": "fist"
           },
-          "speed": 3.438,
+          "speed": 3.4375,
           "contacts": {
             "left": [
-              21
+              20
             ],
             "right": [
               9
@@ -16880,10 +17547,10 @@
         },
         {
           "name": "run_stop_L",
-          "label": "Stop from run (3.438 m/s) on the left heel strike (gait frame 21): a braking step, then the feet close, ends in idle 0.7039 m on",
-          "frames": 24,
+          "label": "Stop from run (3.4375 m/s) on the left heel strike (gait frame 20): a braking step, then the feet close, ends in idle 0.6451 m on",
+          "frames": 23,
           "fps": 30,
-          "duration": 0.8,
+          "duration": 0.76667,
           "loop": false,
           "layer": "base",
           "speed": 0,
@@ -16891,16 +17558,16 @@
           "delta": [
             0,
             0,
-            0.703881
+            0.645149
           ],
           "events": [
             {
               "name": "from",
               "frame": 0,
               "gait": "run",
-              "gaitFrame": 21,
+              "gaitFrame": 20,
               "foot": "left",
-              "note": "start this clip at run frame 21 (the left heel strike), rate 1, with the entity's speed handed to the root"
+              "note": "start this clip at run frame 20 (the left heel strike), rate 1, with the entity's speed handed to the root"
             }
           ],
           "provenance": {
@@ -16909,10 +17576,10 @@
         },
         {
           "name": "run_stop_R",
-          "label": "Stop from run (3.438 m/s) on the right heel strike (gait frame 9): a braking step, then the feet close, ends in idle 0.8248 m on",
-          "frames": 28,
+          "label": "Stop from run (3.4375 m/s) on the right heel strike (gait frame 9): a braking step, then the feet close, ends in idle 0.7082 m on",
+          "frames": 25,
           "fps": 30,
-          "duration": 0.93333,
+          "duration": 0.83333,
           "loop": false,
           "layer": "base",
           "speed": 0,
@@ -16920,7 +17587,7 @@
           "delta": [
             0,
             0,
-            0.824824
+            0.708175
           ],
           "events": [
             {
@@ -16938,19 +17605,19 @@
         },
         {
           "name": "sneak",
-          "label": "Sneak: CMU mocap 139_29, hunched, hands forward, careful placement (0.6 m/s)",
+          "label": "Sneak: CMU mocap 139_29, hunched, hands forward, careful placement (0.53 m/s)",
           "frames": 52,
           "fps": 30,
           "duration": 1.73333,
           "loop": true,
           "layer": "base",
-          "speed": 0.601,
+          "speed": 0.534289,
           "contacts": {
             "left": [
               50
             ],
             "right": [
-              38
+              37
             ]
           },
           "provenance": {
@@ -16964,23 +17631,23 @@
         },
         {
           "name": "sneak_fast",
-          "label": "Quiet stride: a grounded low run with no flight phase, always one foot down (2.34 m/s)",
-          "frames": 22,
+          "label": "Quiet stride: a grounded low stride with no flight phase, always one foot down (1.41 m/s)",
+          "frames": 28,
           "fps": 30,
-          "duration": 0.73333,
+          "duration": 0.93333,
           "loop": true,
           "layer": "base",
           "hands": {
             "left": "fist",
             "right": "fist"
           },
-          "speed": 2.34,
+          "speed": 1.40625,
           "contacts": {
             "left": [
               0
             ],
             "right": [
-              11
+              14
             ]
           },
           "provenance": {
@@ -17003,7 +17670,7 @@
           "delta": [
             0,
             0,
-            0.32
+            0.28448
           ],
           "events": [
             {
@@ -17013,7 +17680,7 @@
               "victimOffset": [
                 0,
                 0,
-                0.7
+                0.6223
               ],
               "note": "start the victim's fall clip (imported knocked_down or death_a) on this frame, the victim 0.7 m ahead facing away"
             }
@@ -17144,7 +17811,7 @@
         },
         {
           "name": "use_high",
-          "label": "Use high: the right hand reaches to about 1.75 m ahead (a shelf, a switch, a vent), works it, comes back (1.3 s)",
+          "label": "Use high: the right hand reaches to about 1.56 m ahead (a shelf, a switch, a vent), works it, comes back (1.3 s)",
           "frames": 40,
           "fps": 30,
           "duration": 1.33333,
@@ -17165,19 +17832,19 @@
         },
         {
           "name": "walk",
-          "label": "Walk: natural pace",
-          "frames": 32,
+          "label": "Walk: natural pace, the civilian walk (1.56 m/s)",
+          "frames": 28,
           "fps": 30,
-          "duration": 1.06667,
+          "duration": 0.93333,
           "loop": true,
           "layer": "base",
-          "speed": 1.35,
+          "speed": 1.5625,
           "contacts": {
             "left": [
               0
             ],
             "right": [
-              16
+              14
             ]
           },
           "provenance": {
@@ -17186,13 +17853,13 @@
         },
         {
           "name": "walk_brisk",
-          "label": "Brisk walk: long quick steps, strong arm drive (2.1 m/s)",
+          "label": "Brisk walk: long quick steps, strong arm drive (1.87 m/s)",
           "frames": 26,
           "fps": 30,
           "duration": 0.86667,
           "loop": true,
           "layer": "base",
-          "speed": 2.1,
+          "speed": 1.8669,
           "contacts": {
             "left": [
               0
@@ -17207,20 +17874,19 @@
         },
         {
           "name": "walk_cautious",
-          "label": "Cautious walk: CMU 91_18 careful walk (window 18-26 s), 100 steps/min, eyes level and ahead (0.94 m/s)",
-          "frames": 36,
+          "label": "Cautious walk: CMU 91_18 careful walk (window 18-26 s), 90 steps/min, eyes level and ahead (0.47 m/s)",
+          "frames": 40,
           "fps": 30,
-          "duration": 1.2,
+          "duration": 1.33333,
           "loop": true,
           "layer": "base",
-          "speed": 0.938,
+          "speed": 0.46875,
           "contacts": {
             "left": [
-              34
+              37
             ],
             "right": [
-              15,
-              34
+              16
             ]
           },
           "provenance": {
@@ -17234,7 +17900,7 @@
         },
         {
           "name": "walk_cautious_stop_L",
-          "label": "Stop from walk_cautious (0.938 m/s) on the left heel strike (gait frame 34): a braking step, then the feet close, ends in idle 0.317 m on",
+          "label": "Stop from walk_cautious (0.46875 m/s) on the left heel strike (gait frame 37): a braking step, then the feet close, ends in idle 0.2087 m on",
           "frames": 33,
           "fps": 30,
           "duration": 1.1,
@@ -17245,16 +17911,16 @@
           "delta": [
             0,
             0,
-            0.317042
+            0.208709
           ],
           "events": [
             {
               "name": "from",
               "frame": 0,
               "gait": "walk_cautious",
-              "gaitFrame": 34,
+              "gaitFrame": 37,
               "foot": "left",
-              "note": "start this clip at walk_cautious frame 34 (the left heel strike), rate 1, with the entity's speed handed to the root"
+              "note": "start this clip at walk_cautious frame 37 (the left heel strike), rate 1, with the entity's speed handed to the root"
             }
           ],
           "provenance": {
@@ -17263,7 +17929,7 @@
         },
         {
           "name": "walk_cautious_stop_R",
-          "label": "Stop from walk_cautious (0.938 m/s) on the right heel strike (gait frame 15): a braking step, then the feet close, ends in idle 0.4026 m on",
+          "label": "Stop from walk_cautious (0.46875 m/s) on the right heel strike (gait frame 16): a braking step, then the feet close, ends in idle 0.2683 m on",
           "frames": 33,
           "fps": 30,
           "duration": 1.1,
@@ -17274,16 +17940,16 @@
           "delta": [
             0,
             0,
-            0.402612
+            0.268323
           ],
           "events": [
             {
               "name": "from",
               "frame": 0,
               "gait": "walk_cautious",
-              "gaitFrame": 15,
+              "gaitFrame": 16,
               "foot": "right",
-              "note": "start this clip at walk_cautious frame 15 (the right heel strike), rate 1, with the entity's speed handed to the root"
+              "note": "start this clip at walk_cautious frame 16 (the right heel strike), rate 1, with the entity's speed handed to the root"
             }
           ],
           "provenance": {
@@ -17292,19 +17958,19 @@
         },
         {
           "name": "walk_guard",
-          "label": "Guard patrol walk: heavy heel, square upright torso, little sway (1.875 m/s)",
-          "frames": 27,
+          "label": "Guard patrol walk: heavy heel, square upright torso, little sway (0.94 m/s)",
+          "frames": 35,
           "fps": 30,
-          "duration": 0.9,
+          "duration": 1.16667,
           "loop": true,
           "layer": "base",
-          "speed": 1.875,
+          "speed": 0.9375,
           "contacts": {
             "left": [
               0
             ],
             "right": [
-              14
+              17
             ]
           },
           "provenance": {
@@ -17313,18 +17979,18 @@
         },
         {
           "name": "walk_guard_stop_L",
-          "label": "Stop from walk_guard (1.875 m/s) on the left heel strike (gait frame 0): the trailing foot steps up beside it, ends in idle 0.5063 m on",
-          "frames": 30,
+          "label": "Stop from walk_guard (0.9375 m/s) on the left heel strike (gait frame 0): the trailing foot steps up beside it, ends in idle 0.3391 m on",
+          "frames": 33,
           "fps": 30,
-          "duration": 1,
+          "duration": 1.1,
           "loop": false,
           "layer": "base",
           "speed": 0,
           "rootMotion": "root",
           "delta": [
-            0.000001,
             0,
-            0.506251
+            0,
+            0.339065
           ],
           "events": [
             {
@@ -17342,27 +18008,27 @@
         },
         {
           "name": "walk_guard_stop_R",
-          "label": "Stop from walk_guard (1.875 m/s) on the right heel strike (gait frame 14): the trailing foot steps up beside it, ends in idle 0.385 m on",
-          "frames": 24,
+          "label": "Stop from walk_guard (0.9375 m/s) on the right heel strike (gait frame 18): the trailing foot steps up beside it, ends in idle 0.2434 m on",
+          "frames": 29,
           "fps": 30,
-          "duration": 0.8,
+          "duration": 0.96667,
           "loop": false,
           "layer": "base",
           "speed": 0,
           "rootMotion": "root",
           "delta": [
-            0.029998,
+            0.026669,
             0,
-            0.385002
+            0.24343
           ],
           "events": [
             {
               "name": "from",
               "frame": 0,
               "gait": "walk_guard",
-              "gaitFrame": 14,
+              "gaitFrame": 18,
               "foot": "right",
-              "note": "start this clip at walk_guard frame 14 (the right heel strike), rate 1, with the entity's speed handed to the root"
+              "note": "start this clip at walk_guard frame 18 (the right heel strike), rate 1, with the entity's speed handed to the root"
             }
           ],
           "provenance": {
@@ -17371,13 +18037,13 @@
         },
         {
           "name": "walk_player",
-          "label": "Player walk: brisk, bouncy, arms swinging wide and loose (2.0 m/s)",
+          "label": "Player walk: brisk, bouncy, arms swinging wide and loose (1.72 m/s)",
           "frames": 26,
           "fps": 30,
           "duration": 0.86667,
           "loop": true,
           "layer": "base",
-          "speed": 2,
+          "speed": 1.71875,
           "contacts": {
             "left": [
               0
@@ -17392,7 +18058,7 @@
         },
         {
           "name": "walk_player_stop_L",
-          "label": "Stop from walk_player (2 m/s) on the left heel strike (gait frame 0): the trailing foot steps up beside it, ends in idle 0.454 m on",
+          "label": "Stop from walk_player (1.71875 m/s) on the left heel strike (gait frame 0): the trailing foot steps up beside it, ends in idle 0.3889 m on",
           "frames": 26,
           "fps": 30,
           "duration": 0.86667,
@@ -17401,9 +18067,9 @@
           "speed": 0,
           "rootMotion": "root",
           "delta": [
-            -0.019999,
+            -0.017779,
             0,
-            0.454002
+            0.388973
           ],
           "events": [
             {
@@ -17421,7 +18087,7 @@
         },
         {
           "name": "walk_player_stop_R",
-          "label": "Stop from walk_player (2 m/s) on the right heel strike (gait frame 13): the trailing foot steps up beside it, ends in idle 0.364 m on",
+          "label": "Stop from walk_player (1.71875 m/s) on the right heel strike (gait frame 13): the trailing foot steps up beside it, ends in idle 0.3089 m on",
           "frames": 22,
           "fps": 30,
           "duration": 0.73333,
@@ -17430,9 +18096,9 @@
           "speed": 0,
           "rootMotion": "root",
           "delta": [
-            0.049998,
+            0.044449,
             0,
-            0.364003
+            0.308964
           ],
           "events": [
             {
@@ -17450,18 +18116,18 @@
         },
         {
           "name": "walk_stop_L",
-          "label": "Stop from walk (1.35 m/s) on the left heel strike (gait frame 0): the trailing foot steps up beside it, ends in idle 0.402 m on",
-          "frames": 33,
+          "label": "Stop from walk (1.5625 m/s) on the left heel strike (gait frame 0): the trailing foot steps up beside it, ends in idle 0.4108 m on",
+          "frames": 30,
           "fps": 30,
-          "duration": 1.1,
+          "duration": 1,
           "loop": false,
           "layer": "base",
           "speed": 0,
           "rootMotion": "root",
           "delta": [
-            -0.019999,
+            -0.01778,
             0,
-            0.402001
+            0.410832
           ],
           "events": [
             {
@@ -17479,27 +18145,27 @@
         },
         {
           "name": "walk_stop_R",
-          "label": "Stop from walk (1.35 m/s) on the right heel strike (gait frame 16): the trailing foot steps up beside it, ends in idle 0.312 m on",
-          "frames": 27,
+          "label": "Stop from walk (1.5625 m/s) on the right heel strike (gait frame 14): the trailing foot steps up beside it, ends in idle 0.3308 m on",
+          "frames": 25,
           "fps": 30,
-          "duration": 0.9,
+          "duration": 0.83333,
           "loop": false,
           "layer": "base",
           "speed": 0,
           "rootMotion": "root",
           "delta": [
-            0.049999,
+            0.044449,
             0,
-            0.312001
+            0.330822
           ],
           "events": [
             {
               "name": "from",
               "frame": 0,
               "gait": "walk",
-              "gaitFrame": 16,
+              "gaitFrame": 14,
               "foot": "right",
-              "note": "start this clip at walk frame 16 (the right heel strike), rate 1, with the entity's speed handed to the root"
+              "note": "start this clip at walk frame 14 (the right heel strike), rate 1, with the entity's speed handed to the root"
             }
           ],
           "provenance": {
@@ -17512,8 +18178,8 @@
       ],
       "backend": "blender",
       "generator": "Khronos glTF Blender I/O v5.3.43",
-      "sha256": "3cd5b723e87540389d112232243d0140053d533b7b95221d7f64f0c1d7e43858",
-      "structureHash": "c9d5f39799bd43f663ea2a5923fd5b9f2a034927160e8eb16e4763c9f0a723d8"
+      "sha256": "d4da0e9bac2c1ee02a844e094a880d9af63ba1b98d38518c769ab70cf4413cb7",
+      "structureHash": "835ae5beb031d2afce2c2e24f693b271eac8f10b0dbaa5a0c17ae2cd0f5b95e9"
     },
     {
       "rig": "humanoid-v2",
@@ -17571,7 +18237,7 @@
           "duration": 2.13333,
           "loop": true,
           "layer": "base",
-          "speed": 0.556,
+          "speed": 0.494284,
           "contacts": {
             "left": [
               61
@@ -17598,7 +18264,7 @@
           "duration": 1.83333,
           "loop": true,
           "layer": "base",
-          "speed": 0.576,
+          "speed": 0.512064,
           "contacts": {
             "left": [
               54
@@ -17664,9 +18330,9 @@
           "speed": 0,
           "rootMotion": "root",
           "delta": [
-            0.075229,
+            0.066879,
             0,
-            -0.869121
+            -0.772649
           ],
           "provenance": {
             "origin": "third-party",
@@ -17688,9 +18354,9 @@
           "speed": 0,
           "rootMotion": "root",
           "delta": [
-            -0.036441,
+            -0.032396,
             0,
-            0.570195
+            0.506903
           ],
           "provenance": {
             "origin": "third-party",
@@ -17730,9 +18396,9 @@
           "speed": 0,
           "rootMotion": "root",
           "delta": [
-            -0.007211,
+            -0.006411,
             0,
-            0.083303
+            0.074056
           ],
           "provenance": {
             "origin": "third-party",
@@ -17754,9 +18420,9 @@
           "speed": 0,
           "rootMotion": "root",
           "delta": [
-            -0.008857,
+            -0.007874,
             0,
-            0.102326
+            0.090968
           ],
           "provenance": {
             "origin": "third-party",
@@ -17778,9 +18444,9 @@
           "speed": 0,
           "rootMotion": "root",
           "delta": [
-            -0.004266,
+            -0.003792,
             0,
-            -0.019033
+            -0.01692
           ],
           "provenance": {
             "origin": "third-party",
@@ -17838,9 +18504,9 @@
           "speed": 0,
           "rootMotion": "root",
           "delta": [
-            -0.006395,
+            -0.005685,
             0,
-            0.001719
+            0.001528
           ],
           "provenance": {
             "origin": "third-party",
@@ -17859,7 +18525,7 @@
           "duration": 0.76667,
           "loop": true,
           "layer": "base",
-          "speed": 3.031,
+          "speed": 2.694559,
           "contacts": {
             "left": [
               22
@@ -17906,9 +18572,9 @@
           "speed": 0,
           "rootMotion": "root",
           "delta": [
-            -0.248422,
+            -0.220847,
             0,
-            -1.049716
+            -0.933198
           ],
           "provenance": {
             "origin": "third-party",
@@ -17930,9 +18596,9 @@
           "speed": 0,
           "rootMotion": "root",
           "delta": [
-            -0.049595,
+            -0.04409,
             0,
-            0.304054
+            0.270304
           ],
           "provenance": {
             "origin": "third-party",
@@ -17972,9 +18638,9 @@
           "speed": 0,
           "rootMotion": "root",
           "delta": [
-            0.278399,
+            0.247497,
             0,
-            0.023777
+            0.021138
           ],
           "provenance": {
             "origin": "third-party",
@@ -18038,9 +18704,9 @@
           "speed": 0,
           "rootMotion": "root",
           "delta": [
-            0.141852,
+            0.126106,
             0,
-            0.2037
+            0.181089
           ],
           "provenance": {
             "origin": "third-party",
@@ -18062,9 +18728,9 @@
           "speed": 0,
           "rootMotion": "root",
           "delta": [
-            -0.020569,
+            -0.018286,
             0,
-            -0.099046
+            -0.088052
           ],
           "provenance": {
             "origin": "third-party",
@@ -18086,9 +18752,9 @@
           "speed": 0,
           "rootMotion": "root",
           "delta": [
-            -0.005868,
+            -0.005217,
             0,
-            -0.004372
+            -0.003887
           ],
           "provenance": {
             "origin": "third-party",
@@ -18110,9 +18776,9 @@
           "speed": 0,
           "rootMotion": "root",
           "delta": [
-            0.001353,
+            0.001203,
             0,
-            0.003547
+            0.003153
           ],
           "provenance": {
             "origin": "third-party",
@@ -18229,9 +18895,9 @@
           "speed": 0,
           "rootMotion": "root",
           "delta": [
-            -0.340865,
+            -0.303029,
             0,
-            0.789013
+            0.701433
           ],
           "provenance": {
             "origin": "third-party",
@@ -18253,9 +18919,9 @@
           "speed": 0,
           "rootMotion": "root",
           "delta": [
-            0.072941,
+            0.064845,
             0,
-            -0.842688
+            -0.74915
           ],
           "provenance": {
             "origin": "third-party",
@@ -18295,9 +18961,9 @@
           "speed": 0,
           "rootMotion": "root",
           "delta": [
-            -0.001977,
+            -0.001758,
             0,
-            0.813287
+            0.723012
           ],
           "provenance": {
             "origin": "third-party",
@@ -18319,9 +18985,9 @@
           "speed": 0,
           "rootMotion": "root",
           "delta": [
-            -0.059146,
+            -0.052581,
             0,
-            -0.23834
+            -0.211884
           ],
           "provenance": {
             "origin": "third-party",
@@ -18343,9 +19009,9 @@
           "speed": 0,
           "rootMotion": "root",
           "delta": [
-            0.00254,
+            0.002258,
             0,
-            0.249419
+            0.221733
           ],
           "provenance": {
             "origin": "third-party",
@@ -18382,7 +19048,7 @@
           "duration": 1.73333,
           "loop": true,
           "layer": "base",
-          "speed": 0.601,
+          "speed": 0.534289,
           "contacts": {
             "left": [
               51
@@ -18408,7 +19074,7 @@
           "duration": 1.36667,
           "loop": true,
           "layer": "base",
-          "speed": 0.529,
+          "speed": 0.470281,
           "contacts": {
             "left": [
               0
@@ -18434,7 +19100,7 @@
           "duration": 1.63333,
           "loop": true,
           "layer": "base",
-          "speed": 0.342,
+          "speed": 0.304038,
           "contacts": {
             "left": [
               0,
@@ -18464,9 +19130,9 @@
           "speed": 0,
           "rootMotion": "root",
           "delta": [
-            0.02689,
+            0.023905,
             0,
-            0.06132
+            0.054513
           ],
           "provenance": {
             "origin": "third-party",
@@ -18503,7 +19169,7 @@
           "duration": 1.2,
           "loop": true,
           "layer": "base",
-          "speed": 0.668,
+          "speed": 0.593852,
           "contacts": {
             "left": [
               35
@@ -18547,7 +19213,7 @@
           "duration": 1.53333,
           "loop": true,
           "layer": "base",
-          "speed": 0.527,
+          "speed": 0.468503,
           "contacts": {
             "left": [
               45
@@ -18594,9 +19260,9 @@
           "speed": 0,
           "rootMotion": "root",
           "delta": [
-            -0.00229,
+            -0.002036,
             0,
-            0.026458
+            0.023521
           ],
           "provenance": {
             "origin": "third-party",
@@ -18639,7 +19305,7 @@
           "duration": 1.33333,
           "loop": true,
           "layer": "base",
-          "speed": 0.977,
+          "speed": 0.868553,
           "contacts": {
             "left": [
               38
@@ -18666,8 +19332,8 @@
       ],
       "backend": "blender",
       "generator": "Khronos glTF Blender I/O v5.3.43",
-      "sha256": "2eda9b58e5c46988bd93d9998241632310cd862e793504f83b87fc91678e5b0d",
-      "structureHash": "2d37dbc4f5bb9ecd749ca8d840339132574c0025a48da8592afd700c45f802ed"
+      "sha256": "40dad3c97e27e87814dddc2173cd26a2839421218a4a1d1b9a2a1964f2778c0a",
+      "structureHash": "3f9c1b8b2f09d96fb1eaa19fae90720f233477ed9f3ebb8b26d964a15c827dcd"
     }
   ]
 }

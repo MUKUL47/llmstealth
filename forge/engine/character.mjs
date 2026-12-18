@@ -8,7 +8,7 @@ import { registerSchema } from './schema-check.mjs';
 import { buildPart } from './parts.mjs';
 import { toPrimitives, transformFaces } from './mesh.mjs';
 import { mirror, round5, round6 } from './math.mjs';
-import { qEuler, qNorm, qRotate, loadRig, handPose, forward, v3 } from './skeleton.mjs';
+import { qEuler, qNorm, qRotate, loadRig, authoringRig, bodyScale, handPose, forward, v3 } from './skeleton.mjs';
 
 const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'));
 registerSchema('spec.schema.json', readJson(join(ROOT, 'schema', 'spec.schema.json')));
@@ -83,7 +83,10 @@ function srgbToLinear(hex) {
 }
 
 export function characterJob(spec, root = ROOT) {
-  const rig = loadCheckedRig(spec.rig, root);
+  // Bodies, role props and sockets are fitted at the authoring size; Blender scales the finished character (job.scale).
+  const shipped = loadCheckedRig(spec.rig, root);
+  const scale = bodyScale(shipped);
+  const rig = authoringRig(root, spec.rig);
   const palette = loadPalette(spec.palette, root);
   const style = loadStyle(spec.style ?? 'lowpoly-flat', root);
   const outfit = spec.outfit ?? {};
@@ -156,11 +159,13 @@ export function characterJob(spec, root = ROOT) {
   }
 
   return {
-    rig,
+    rig: shipped,
+    scale,
     triangles,
     job: {
       name: nodeName(spec.id),
       fps: 30,
+      scale,
       extras: { id: spec.id, rig: rig.name, palette: palette.name, kind: 'character' },
       bones: rig.bones.map((b) => ({ name: b.name, parent: b.parent, head: b.head })),
       materials,

@@ -361,6 +361,10 @@
                 "type": "string",
                 "description": "VFX id (out/vfx-manifest.json) to draw on the floor instead."
               },
+              "stub": {
+                "type": "string",
+                "description": "Asset id drawn in the iso view as the fixture's small visible source (README, Scenes: Lamp stubs)."
+              },
               "note": {
                 "type": "string"
               }
@@ -591,14 +595,19 @@
             "items": {
               "type": "string"
             },
-            "description": "glTF material names: the palette slots with dots turned into underscores."
+            "description": "glTF material names, one per primitive. char_body is the merged vertex-coloured body (base colour in COLOR_0, mean colour in extras.forge.tint, slot index ranges in extras.forge.slots); any other is a single palette slot with dots turned into underscores."
           },
           "slots": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "Palette slot of each material, same order."
+            "description": "Every palette slot the character uses, before the draw merge."
+          },
+          "primitives": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Primitives (draw calls per pass) in the skinned mesh after the draw merge (engine/char-merge.mjs)."
           },
           "tags": {
             "type": "array",

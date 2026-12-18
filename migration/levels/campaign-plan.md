@@ -4,6 +4,8 @@ Source: `team/missions/CAMPAIGN-BIBLE.md` (owner approved all 10 recommendations
 
 Status: 4 built (prologue, c1-l1, c1-l2, c1-l3 Records Vault; see levels/c1-l3-records-vault.md), 3 written without maps (c2-l1..l3), 10 planned (chapters 3-5, including the plan-only revisit c5-l3 Day Rate). No separate critic round 4: the Records Vault (c1-l3) build gets its own 6-critic loop, stricter again, which also re-checks the built levels.
 
+Difficulty (CAMPAIGN-BIBLE 3a, 2026-12-17): from c2-l1 every mission has one forced opening that timing alone cannot pass, with a minimum count of opening-makers on the ghost route (1-2 in chapter 2 rising to 4-6 in chapter 5). The per-mission table, the 32-entry opener catalogue and the measures are in systems/difficulty.md.
+
 Owner rules:
 - Every mission is unique (hook, setting, structure, cast, opening, exit). "Unique" lives in the space, cast, structure and twist, not in a fresh mechanic every time.
 - Round 3: each mission teaches at most one new system and hands over at most one new tool; every system returns in at least 2 later missions with a named twist (only the last chapter's escort and hunter are exempt). At most one safe preview per mission.

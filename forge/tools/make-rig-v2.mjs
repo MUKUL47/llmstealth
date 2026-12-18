@@ -9,6 +9,11 @@ import { join } from 'node:path';
 const ROOT = new URL('..', import.meta.url).pathname;
 const r4 = (v) => { const x = Math.round(v * 1e4) / 1e4; return x === 0 ? 0 : x; };
 export const HAND_SCALE = 1.3;
+// Scale fix 2026-12-18 (critique/scale-fix.md): characters stand 1.70 m (were 1.91). Every number below is the
+// authoring size; the file is written at BODY_SCALE, and the generators author at 1 / BODY_SCALE (authoringRig).
+export const BODY_SCALE = 0.889;
+const r6 = (v) => { const x = Math.round(v * 1e6) / 1e6; return x === 0 ? 0 : x; };
+const sc = (p) => p.map((v) => r6(v * BODY_SCALE));
 const ARM_Y = 1.4;
 const WRIST = [0.695, ARM_Y, 0];
 // Source joints (glTF axes) of the Quaternius Superhero_Male left hand, read in Blender 5.3; the source wrist is
@@ -63,17 +68,20 @@ for (const side of ['left', 'right']) {
   );
 }
 
+for (const b of bones) { b.head = sc(b.head); b.tail = sc(b.tail); }
+
 const rig = {
   $schema: '../schema/rig.schema.json',
   rigVersion: 2,
   name: 'humanoid-v2',
-  description: 'Shared humanoid skeleton for the chunky cartoon characters (owner decision 2026-12-17). VRM 1.0 humanBone names plus a non-humanoid `root` on the floor; rest pose the VRM T-pose (on y = 0, facing +Z, arms along X, palms down, the character\'s left at +X); every joint\'s rest rotation is identity. Against humanoid-v1: the legs, feet and foot contacts are identical (so every gait keeps its stride, speed and 0 mm foot lock); the torso is 5 cm shorter and the arms 5 cm lower and 3 cm shorter, for a big-headed stocky build; VRM leftShoulder/rightShoulder sit between chest and upper arm (Godot SkeletonProfileHumanoid requires them); each finger has two joints (proximal and intermediate, the thumb metacarpal and proximal) so hand poses travel as bone keys in every clip. `curl` is the axis a finger joint turns about to close towards the palm; `hands.poses` give the angles per finger joint.',
-  height: 1.84,
+  description: 'Shared humanoid skeleton for the chunky cartoon characters (owner decision 2026-12-17). VRM 1.0 humanBone names plus a non-humanoid `root` on the floor; rest pose the VRM T-pose (on y = 0, facing +Z, arms along X, palms down, the character\'s left at +X); every joint\'s rest rotation is identity. Against humanoid-v1: the legs, feet and foot contacts are identical (so every gait keeps its stride, speed and 0 mm foot lock); the torso is 5 cm shorter and the arms 5 cm lower and 3 cm shorter, for a big-headed stocky build; VRM leftShoulder/rightShoulder sit between chest and upper arm (Godot SkeletonProfileHumanoid requires them); each finger has two joints (proximal and intermediate, the thumb metacarpal and proximal) so hand poses travel as bone keys in every clip. Scale fix 2026-12-18: every position is the authoring rig times `bodyScale` (0.889), so the characters stand 1.70 m; clips and bodies are authored at the old size and scaled uniformly on write. `curl` is the axis a finger joint turns about to close towards the palm; `hands.poses` give the angles per finger joint.',
+  height: r6(1.84 * BODY_SCALE),
+  bodyScale: BODY_SCALE,
   humanoid: 'vrm-1.0',
-  footContacts: { heel: [0, -0.09, -0.085], toe: [0, -0.09, 0.175], note: 'Sole points relative to each foot joint at rest, unchanged from humanoid-v1. Characters on this rig put their soles here; clips roll the foot about them and the foot-slide check measures them.' },
+  footContacts: { heel: sc([0, -0.09, -0.085]), toe: sc([0, -0.09, 0.175]), note: 'Sole points relative to each foot joint at rest (humanoid-v1\'s, times bodyScale). Characters on this rig put their soles here; clips roll the foot about them and the foot-slide check measures them.' },
   hands: {
     default: 'relaxed',
-    grip: [0.098, -0.045, 0],
+    grip: sc([0.098, -0.045, 0]),
     note: 'Degrees about each finger joint\'s `curl` axis, [first joint, second joint]. The second joint carries the source finger\'s last two segments, so its angle is about their sum. `grip` is the left hand\'s grip point in the hand bone\'s rest frame (mirror x for the right): where a held object sits and where role overlays put the hand.',
     // Mitten hands (round 4): the four fingers are squeezed into one block, so they curl by the same angles. A
     // staggered curl (index least, little most) splits the block into claw-like spikes; loco polish 2026-12-17.

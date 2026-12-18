@@ -60,6 +60,8 @@ export function parseCharacter(THREE, buf) {
       g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(Array.from(acc(p.attributes.JOINTS_0)), 4));
       g.setAttribute('skinWeight', new THREE.BufferAttribute(acc(p.attributes.WEIGHTS_0), 4));
       g.setIndex(new THREE.BufferAttribute(acc(p.indices), 1));
+      // The merged body's slot colours (engine/char-merge.mjs), multiplied by the white base colour.
+      if (p.attributes.COLOR_0 !== undefined) g.setAttribute('color', new THREE.BufferAttribute(acc(p.attributes.COLOR_0), gltf.accessors[p.attributes.COLOR_0].type === 'VEC4' ? 4 : 3));
       if (p.targets) {
         // glTF morph targets are deltas; hand poses live here (handL_grip...), defaults in mesh.weights.
         g.morphTargetsRelative = true;
@@ -69,7 +71,7 @@ export function parseCharacter(THREE, buf) {
       const m = gltf.materials[p.material], pbr = m.pbrMetallicRoughness;
       const mat = new THREE.MeshStandardMaterial({
         color: new THREE.Color().setRGB(...pbr.baseColorFactor.slice(0, 3), THREE.LinearSRGBColorSpace),
-        metalness: pbr.metallicFactor ?? 1, roughness: pbr.roughnessFactor ?? 1,
+        metalness: pbr.metallicFactor ?? 1, roughness: pbr.roughnessFactor ?? 1, vertexColors: p.attributes.COLOR_0 !== undefined,
       });
       if (m.emissiveFactor) mat.emissive = new THREE.Color().setRGB(...m.emissiveFactor, THREE.LinearSRGBColorSpace);
       mat.name = m.name;

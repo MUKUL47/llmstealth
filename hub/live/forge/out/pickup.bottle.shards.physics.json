@@ -1,0 +1,6 @@
+{
+ "id": "pickup.bottle.shards",
+ "units": "metres",
+ "vocabulary": "OMI_physics_shape",
+ "shapes": []
+}

@@ -99,7 +99,8 @@ export function defaultSettings(): Settings {
       reducedMotion: false,
       textScale: 1,
       highContrastHud: false,
-      crouchMode: "hold",
+      // Toggle by default: DESIGN, demo bug-fix pass 2026-12-17.
+      crouchMode: "toggle",
       runMode: "hold",
       detectPalette: "default",
       sneakMode: "hold",

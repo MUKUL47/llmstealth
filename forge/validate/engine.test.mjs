@@ -20,9 +20,9 @@ const smoothStyle = loadStyle('detailed-smooth');
 // the chunky style and palette, two-sided vault cues, van wheels. These outputs must not move without a reason.
 // Re-pinned in round 4 (tech fixes T4-12): COLOR_0 ships as normalized UNSIGNED_BYTE/SHORT VEC4.
 const GOLDEN = {
-  'door.vault': '26d777c02ba845710b1c7b71e1d96015d862b71246d26f0691b219a21f010d28',
+  'door.vault': '3b0e3df14301c92eb029ddea6551277f16fb7696d60556c3eaf0eac565922223', // re-pinned: lighter wall.cap header (loop-1 art #6)
   'locker.taped': '103293b93f53b6e6bec1447a4dccf6ad399965b12979948bb70b8224acb0a276',
-  'vehicle.van': '8d176876575ce25db1af48075dabdea54003a6bd280dc199156d5014662c18c3',
+  'vehicle.van': '7e31c8a4c3fc3caf7fd32e1506da2f47d489f2cdd3509fb03ee45dfd9955d91d', // re-pinned: 5.0 x 2.1 x 2.45 m (scale fix 2026-12-18)
 };
 
 const spec = (parts, extra = {}) => ({

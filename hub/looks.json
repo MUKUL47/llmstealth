@@ -239,16 +239,28 @@
         "label": "Chapter-2 distraction props and states (amber = active lure): printer jam, phone ringing, lift called, lamp turned, chair turned, floor sign, kettle, blinds, bottle, radio"
       },
       {
-        "file": "game3d-step2-guards.png",
-        "label": "Game 3D step 2: animated forge guards patrolling c1-l3 in the real game (software GL capture)"
-      },
-      {
         "file": "game3d-route-ghost.png",
         "label": "Game 3D: hold Z for the route ghost (known guards' next 6 s, time slowed)"
       },
       {
         "file": "game3d-hidden-traces.png",
         "label": "Game 3D: a guard you can't see shows only as traces, even with walls cut away"
+      },
+      {
+        "file": "forge-scale-after-van.png",
+        "label": "Scale after: characters 1.70 m, real-size van 5.0 x 2.1 x 2.45 m"
+      },
+      {
+        "file": "3d-r2-mock-1-camera.png",
+        "label": "Bold move 1 (critic round 2): steeper camera at about 50° vs today's 35°"
+      },
+      {
+        "file": "3d-r2-mock-2-lighting.png",
+        "label": "Bold move 2: two-value night, where lit is warm and dark is one flat blue"
+      },
+      {
+        "file": "3d-r2-mock-3-blueprint.png",
+        "label": "Bold move 3: unseen rooms drawn as a hatched blueprint instead of black pits"
       }
     ]
   },

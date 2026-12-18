@@ -66,7 +66,9 @@ Murmur voice: buzz plus breath through two vowel formants, one syllable per word
 | bark.alarm | alarm raised |
 | bark.flee | civilian flees |
 
-No guard barks twice within 1 s. Barks have priorities (caught 4, reactions 3, check-in and state 2, chatter 1): a higher bark cuts a lower one. Thought barks (curious, investigate, stand-down) are closed-mouth hums, not fitted to words. The cabinet lightly muffles guard voices (voice bus lowpass 1.8 kHz while hidden). Alarm tiers raise pitch and rate (alert +1.5 semitones x1.15; lockdown +3 x1.3). Named characters have their own voice (Marrow -6, Kestle -5, Sable -2 clipped x1.08, Teague -6 slow and breathy, Pike +5, Lowell +4 quick, Osgood -10 with formant 0.84, rate 0.82 and a rasp via the optional `breath` field, Merrin +6, Noor +7, Mags +6, Bell +4, Quill +8), at least 4 semitones apart within a level; generic NPCs use 5 profiles.
+No guard barks twice within 1 s.
+
+**Bark gate (3D client, loop 2, 2026-12-18; `bark-gate.ts`).** The player reads a guard's words at the moment he needs to know whether he was seen, so the words must never contradict the stage. Per guard, barks are classed calm / wary (curious to searching) / alert (spotted, chase, detain). His first bark passes; within 3 s of his last, a bark passes only if it escalates to a higher class. Below alert any sentence that claims sight ("I can see you", "there you are", "got you") is cut; a line with one sentence that claims sight and one that denies it keeps neither; a line with nothing left is not shown. The source line that broke this (Lowell, suspicious: "Who's there? I can see you. I can't see you.") was also rewritten to "Who's there? Come out where I can see you." Barks have priorities (caught 4, reactions 3, check-in and state 2, chatter 1): a higher bark cuts a lower one. Thought barks (curious, investigate, stand-down) are closed-mouth hums, not fitted to words. The cabinet lightly muffles guard voices (voice bus lowpass 1.8 kHz while hidden). Alarm tiers raise pitch and rate (alert +1.5 semitones x1.15; lockdown +3 x1.3). Named characters have their own voice (Marrow -6, Kestle -5, Sable -2 clipped x1.08, Teague -6 slow and breathy, Pike +5, Lowell +4 quick, Osgood -10 with formant 0.84, rate 0.82 and a rasp via the optional `breath` field, Merrin +6, Noor +7, Mags +6, Bell +4, Quill +8), at least 4 semitones apart within a level; generic NPCs use 5 profiles.
 
 ## Ambience
 
@@ -113,7 +115,7 @@ Stinger rules: only the highest stage plays; each step up cuts the lower one; th
 - Occlusion from the sim's own hearing damping: open door no filter; closed door lowpass 2 kHz; wall 1.2 kHz; two walls 500 Hz; -6 dB per wall's worth. A walled guard step keeps a 200-600 Hz thud and dips the bed 6 dB within 6 m. Room reverb is sent after distance, wall filter and pan, so a far or walled sound's reverb is as far and muffled.
 - Sound captions only for sounds that reach the player at gain 0.05 or more.
 - Below the player on screen: up to -6 dB above 2.5 kHz. Headphones setting: HRTF panning.
-- Sound captions for non-speech sounds with a direction, on by default; bark subtitles off by default.
+- Sound captions for non-speech sounds with a direction: on by default in the packages' settings, but the 3D client turns them off once per browser on first boot since loop 2 (2026-12-18); bark subtitles off by default.
 
 ## 3D translation
 

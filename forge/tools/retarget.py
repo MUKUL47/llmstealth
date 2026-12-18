@@ -15,6 +15,11 @@ FORGE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__))
 FPS = 30
 
 rig = json.load(open(os.path.join(FORGE, 'rigs', 'humanoid-v2.json')))
+# Raw takes stay at the authoring size (tools/retarget-clean.mjs scales on write): undo the rig's bodyScale.
+_S = rig.get('bodyScale', 1.0)
+for _b in rig['bones']:
+    _b['head'] = [v / _S for v in _b['head']]
+    _b['tail'] = [v / _S for v in _b['tail']]
 # Finger joints are not retargeted: the libraries key them from the clip's hand pose (rig `hands`).
 BONES = [b for b in rig['bones'] if 'curl' not in b]
 BY = {b['name']: b for b in BONES}

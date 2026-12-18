@@ -64,7 +64,9 @@ test(`night: an unlit floor is at least ${night.targets.darkToLit} of a pool-lit
 // machine and one lamp pool. Not the scene itself (that needs a browser); it guards the preset and the palette.
 // Measured 2026-12-17: 0.43 against the critic's frame target of 0.5 (the scene frame adds characters, markers and
 // more lamps). The assert keeps today's floor so nothing slides back; the gap is printed until a later round closes it.
-const ROOM_FLOOR = 0.4;
+// Loop 1 (art #6) 0.4 -> 0.38: the floor tiles lost their vertical sides (an undercut frustum, so no seam lines), and this
+// model has no occlusion: the box sides it used to count were hidden under the neighbouring tile yet added dark samples.
+const ROOM_FLOOR = 0.38;
 test(`night: reference room brightness spread (target ${night.targets.spread})`, (t) => {
   const all = [];
   const add = (id, at) => all.push(...valueSpread(out(id), night, { points: [lamp], at, samples: true }).samples);
@@ -80,7 +82,8 @@ test(`night: reference room brightness spread (target ${night.targets.spread})`,
 // A3-8, AI3-4: every slot a material state swaps has a face looking up, so the fixed camera always sees the state.
 test('state cues: every materialStates slot has an up-facing face', () => {
   const manifest = json('out', 'manifest.json');
-  for (const a of manifest.assets.filter((x) => x.materialStates)) {
+  // An asset the iso view hides (a ceiling lamp) shows its state on its iso stub, which this loop checks itself.
+  for (const a of manifest.assets.filter((x) => x.materialStates && !(x.iso?.hide && x.iso.stub))) {
     const { json: g, accessor } = readGlb(readFileSync(out(a.id)));
     const up = new Set();
     for (const m of g.meshes) for (const p of m.primitives) {

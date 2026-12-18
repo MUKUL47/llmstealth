@@ -39,7 +39,7 @@ Out of sight = no fill, and the drain rules apply.
 
 ## Stance and vantage (owner rule, 2026-12-16)
 
-**Gaits** (`stance.*`, critic round 3 G3-5: each gait has a job): crouch 10 u/t (0.8 tiles/s), silent and under low cover; sneak 18 u/t (1.4 tiles/s), upright and quiet enough to stalk into take-down reach; walk 22 u/t (1.7 tiles/s), normal noise; run 44 u/t (3.4 tiles/s), loud, the guard chase speed, so a runner never outruns a chase.
+**Gaits** (`stance.*`, critic round 3 G3-5: each gait has a job): crouch 10 u/t (0.8 tiles/s), silent and under low cover; sneak 18 u/t (1.4 tiles/s), upright and quiet enough to stalk into take-down reach; walk 22 u/t (1.7 tiles/s), normal noise; run 44 u/t (3.4 tiles/s), loud. A guard chases at 40 u/t (about 90% of the run, npc `GUARD_SPEC.chaseSpeed`, loop 2 S1), so a fleeing runner opens a gap of about 0.3 tiles/s and can break line of sight; a hurried order still runs at 44.
 
 **Crouch.** A held button (key C, pad left bumper or left stick press). Crouched = slow movement (`stance.crouchSpeed`) and a low profile. Release = stand. Crouched you cannot run: crouch wins over run and over sneak.
 
@@ -168,7 +168,7 @@ Numbers in `detection.json` `hearing`; the validator recomputes `hearing.example
 
 **Damping.** The straight line from the noise to the observer is walked over the grid like a sight ray; each crossing subtracts from the reach: wall edge 2 tiles, block tile 2 tiles (per tile), window 1 tile, curtain (sight-only edge) 0.5 tile, closed door 1.5 tiles, open door 0.25 tile. Through an exact corner the cheaper way counts.
 
-**Who hears.** `hr = radius * rangePermille / 1000` per kind: guard and captain 1.0, civilian 0.8, drone 0.5, camera 0 (cameras never hear). Footstep reach is then scaled by the floor under the player (`surfaces`: carpet 0.6, tile 1.0, raised and metal 1.4; offices and lounges are carpet, server rooms raised, stairwells metal). Heard when `d <= hr - damping`. Heard level = `max(1, level * (reach - d) / hr)`. Noises made by NPCs are ignored unless the source has `fromNpc` (gunshots, alarm). The observer must be active, on the same floor and not down.
+**Who hears.** `hr = radius * rangePermille / 1000` per kind: guard and captain 1.0, civilian 0.8, drone 0.5, camera 0 (cameras never hear). Footstep reach is then scaled by the floor under the player (`surfaces`: carpet 0.6, tile 1.0, raised and metal 1.4; offices and lounges are carpet, server rooms raised, stairwells metal). A footstep source may set `minRadius`, a floor on its reach after the surface factor: the walk has 320 (1.25 tiles, the take-down reach), so a standing walk is heard at take-down reach on carpet too (loop 2 S2), while a sneak stays under it on every floor. Heard when `d <= hr - damping`. Heard level = `max(1, level * (reach - d) / hr)`. Noises made by NPCs are ignored unless the source has `fromNpc` (gunshots, alarm). The observer must be active, on the same floor and not down.
 
 **Meter.** Heard level >= the kind's `investigateLevel` (guard 10, captain 8, drone 10, civilian 15), or a source with `investigateAlways`, raises the meter straight to suspicious (`maxStage`) and the `heard` event carries `investigate: true`. A fainter sound adds `level * meterPerLevel` (4000 = 0.4% per level), capped at suspicious; reaching the cap also sets `investigate`. Each heard sound restarts the observer's hold, then the normal drain applies. A latched (full) meter is left alone. Hearing never spots.
 

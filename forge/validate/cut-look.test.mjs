@@ -28,8 +28,8 @@ test('cut caps: no asset caps its cut in the background colour', () => {
   }
 });
 
-test('coping: wall.cap is one step darker than the wall face, and lighter than the background', () => {
-  assert.ok(luminance(S['wall.cap'].color) < luminance(S['wall.face'].color));
+test('coping: wall.cap is one step lighter than the wall face (loop-1 art #6), and lighter than the background', () => {
+  assert.ok(luminance(S['wall.cap'].color) > luminance(S['wall.face'].color));
   assert.ok(luminance(S['wall.cap'].color) > luminance(S['cut.cap'].color));
 });
 

@@ -24,6 +24,9 @@ export interface ObserverConfig {
   drainPerTick: number;
   loseTrackTicks: number;
   afterLoseTrack: number;
+  // While latched (spotted), the target stays in sight within this many units with any clear ray, ignoring light and
+  // cone; absent or 0 = no tracking.
+  trackUnits?: number;
   motionOverride: Table | null;
   lowCover: boolean;
   disguise: { nearUnits: number; near: number };
@@ -46,6 +49,9 @@ export interface HearingSource {
   // Footsteps only: on a floor whose surface factor is at least this, any step heard sends the guard to look (critic
   // round 3 G3-2: a run on tile is never just a faint sound).
   investigateFromSurface?: number;
+  // Footsteps only: the reach never drops below this after the floor's factor (loop 2 S2: a standing walk is heard at
+  // take-down reach even on carpet).
+  minRadius?: number;
 }
 
 export interface HearingConfig {
@@ -106,6 +112,9 @@ export function checkDetectionConfig(raw: unknown): string[] {
     if (!c.stages?.some((s) => s.id === h.maxStage)) errors.push("hearing.maxStage must name a stage");
     if (!(Number.isInteger(h.strideUnits) && h.strideUnits > 0)) errors.push("hearing.strideUnits must be a positive integer");
     for (const [g, v] of Object.entries(h.strideByGait ?? {})) if (!(Number.isInteger(v) && v > 0)) errors.push(`hearing.strideByGait.${g} must be a positive integer`);
+    for (const [id, src] of Object.entries(h.sources ?? {})) {
+      if (src.minRadius !== undefined && !(Number.isInteger(src.minRadius) && src.minRadius >= 0 && src.minRadius <= src.radius)) errors.push(`hearing.sources.${id}.minRadius must be an integer 0..radius`);
+    }
     if (h.surfaces) {
       const sf = h.surfaces;
       for (const [k, v] of Object.entries(sf.factor ?? {})) if (!(Number.isInteger(v) && v >= 0 && v <= 4000)) errors.push(`hearing.surfaces.factor.${k} must be an integer 0..4000`);

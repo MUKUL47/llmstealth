@@ -1,0 +1,17 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "decal.drain",
+  "label": "Floor drain: a 0.3 m pale steel rim with four dark grate slots.",
+  "tags": ["kit", "decal", "floor-mark"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "kit",
+  "snap": { "grid": 1, "pivot": "tile" },
+  "footprint": { "w": 0.35, "d": 0.35, "h": 0.02, "fill": 0.01 },
+  "budget": { "triangles": 60 },
+  "parts": [
+    { "name": "rim", "type": "decal", "shape": "circle", "segments": 12, "size": [0.3, 0.3], "at": [0, 0, 0], "rot": [-90, 0, 0], "slot": "mark.drain.rim" },
+    { "name": "slots", "type": "decal", "size": [0.2, 0.035], "at": [0, 0, -0.0825], "rot": [-90, 0, 0], "layer": 1, "repeat": { "count": 4, "step": [0, 0, 0.055] }, "slot": "mark.drain" }
+  ]
+}

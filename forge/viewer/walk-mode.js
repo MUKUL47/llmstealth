@@ -4,7 +4,7 @@
 //   Collision: a circle against the physics sidecars' boxes (out/<asset>.physics.json), sliding along walls.
 //   The cut-away follows the room the player stands in (scene player setFocus).
 
-import { BODY_LIFT, roleMaterial } from './scene-player.js';
+import { BODY_LIFT, roleMaterial, liftBody } from './scene-player.js';
 
 const RADIUS = 0.28;
 // A shape blocks the body when it spans the band a person walks through: floors and skirting sit below it,
@@ -61,7 +61,7 @@ export async function startWalk(THREE, { sv, canvas, out, assets, character, loa
   const outline = forge(baked).outline?.color;
   if (outline) {
     for (const m of char.view.meshes) {
-      for (const mat of [m.material].flat()) if (mat.emissive) mat.emissive.copy(mat.color).multiplyScalar(BODY_LIFT);
+      for (const mat of [m.material].flat()) { liftBody(THREE, mat, BODY_LIFT); sv.lightMask?.patch(mat); }
       for (const [kind, order] of [['hull', 2], ['rim', 1]]) {
         const extra = new THREE.SkinnedMesh(m.geometry, roleMaterial(THREE, outline, kind));
         extra.bind(m.skeleton, m.bindMatrix);
@@ -75,15 +75,9 @@ export async function startWalk(THREE, { sv, canvas, out, assets, character, loa
   root.add(char.object);
 
   // Gaits: the game's gait table (locomotion.gaits, player.*) gives speed, clip, playback rate and turn rate.
-  // A forge proposal (locomotion.proposed) wins over it: the game walk is a 2.81 m/s jog that reads like the run, so
-  // walk mode plays the 2.0 m/s walk_player until the owner sets the game's walk speed.
   // C steps the posture stand -> sneak -> crouch; Shift runs from any posture.
   const table = loco.gaits ?? {};
-  const proposed = loco.proposed ?? {};
-  const gameWalkNote = ` (proposed walk; game walk ${table['player.walk']?.speed?.toFixed(2) ?? '?'} m/s on ${table['player.walk']?.clip ?? '?'})`;
   const gaitOf = (key, clip) => {
-    const p = proposed[`player.${key}`];
-    if (p && has(p.clip)) return { key, ...p, proposed: true, turnRate: THREE.MathUtils.degToRad(p.turnRate ?? 120) };
     const g = table[`player.${key}`];
     if (g && has(g.clip)) return { key, ...g, turnRate: THREE.MathUtils.degToRad(g.turnRate ?? 120) };
     return { key, clip, speed: speedOf(clip), rate: 1, turnRate: key === 'run' ? turnAlerted : turnRelaxed };
@@ -591,7 +585,7 @@ export async function startWalk(THREE, { sv, canvas, out, assets, character, loa
     cam.position.set(follow.x, 0.9, follow.z).add(cam.isOrthographicCamera ? offset : offset.clone().multiplyScalar(1 / zoom.now));
     if (cam.isOrthographicCamera) cam.zoom = zoom.now;
     const g = st.hidden ? 'hidden' : st.gait;
-    hud.textContent = `WALK · ${st.speed.toFixed(2)} m/s · ${g}${moving?.proposed ? gameWalkNote : ''} · ${keys.has('shift') ? 'run' : st.posture} · ${room?.label ?? room?.id ?? '-'}${st.note ? ' · ' + st.note : ''}   WASD/click move · Shift run · C stand/sneak/crouch · E use · wheel zoom · Esc exit`;
+    hud.textContent = `WALK · ${st.speed.toFixed(2)} m/s · ${g} · ${keys.has('shift') ? 'run' : st.posture} · ${room?.label ?? room?.id ?? '-'}${st.note ? ' · ' + st.note : ''}   WASD/click move · Shift run · C stand/sneak/crouch · E use · wheel zoom · Esc exit`;
   }
   placeBody();
   camera(1);
@@ -606,6 +600,15 @@ export async function startWalk(THREE, { sv, canvas, out, assets, character, loa
     hipsPos() { const h = char.object.getObjectByName('hips'); if (!h) return undefined; h.updateWorldMatrix(true, false); return h.getWorldPosition(new THREE.Vector3()).toArray(); },
     hipsYaw() { const h = char.object.getObjectByName('hips'); if (!h) return undefined; h.updateWorldMatrix(true, false); const e = h.matrixWorld.elements; return Math.atan2(e[8], e[10]); },
     update,
+    // For scripted stills (renderers/scale-shots): stand the player at x, z facing yawDeg, the camera snapped onto it.
+    teleport(x, z, yawDeg = 0, zoomTo = null) {
+      if (zoomTo) zoom.now = zoom.want = zoomTo;
+      pos.set(x, 0, z);
+      yaw = THREE.MathUtils.degToRad(yawDeg);
+      placeBody();
+      Object.assign(follow, { ax: 0, az: 0, x: bodyAt.x, z: bodyAt.z });
+      camera(1 / 60);
+    },
     camera(aspect) {
       if (cam.isOrthographicCamera) Object.assign(cam, { left: -halfH * aspect, right: halfH * aspect, top: halfH, bottom: -halfH });
       else cam.aspect = aspect;

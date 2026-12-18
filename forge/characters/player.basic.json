@@ -3,7 +3,7 @@
   "kind": "character",
   "characterVersion": 1,
   "id": "player.basic",
-  "label": "The thief, chunky cartoon build on the Quaternius CC0 base: dark hoodie and trousers, a soft green hood draped onto the shoulders with a bright green edge, button eyes above a dark cloth mask, dark belt with green piping, tool pouch at the back",
+  "label": "The thief, chunky cartoon build on the Quaternius CC0 base: dark hoodie and trousers, a soft near-black hood draped onto the shoulders with a 4 cm bright green edge, button eyes above a dark cloth mask, dark belt with wide green piping, tool pouch at the back",
   "tags": [
     "character",
     "player",
@@ -229,8 +229,8 @@
             "bones": [
               "head"
             ],
-            "zMin": 0.07,
-            "yMax": 1.648,
+            "zMin": 0.0626,
+            "yMax": 1.6414,
             "note": "nose down, its sides tucked under the hood"
           }
         ],
@@ -241,8 +241,8 @@
       "slot": "hood",
       "centre": [
         0.0,
-        1.6472,
-        0.0262
+        1.6407,
+        0.0234
       ],
       "offset": 0.03,
       "rows": 11,
@@ -267,30 +267,30 @@
         {
           "at": [
             0.0,
-            1.9945,
-            -0.1179
+            1.9514,
+            -0.1055
           ],
-          "radius": 0.1441,
+          "radius": 0.1289,
           "move": [
             0.0,
-            0.0655,
-            -0.1048
+            0.0586,
+            -0.0938
           ],
           "note": "soft peak, up and back"
         },
         {
           "at": [
             0.0,
-            1.8634,
-            0.2228
+            1.8341,
+            0.1993
           ],
-          "radius": 0.0917,
+          "radius": 0.105,
           "move": [
             0.0,
-            -0.0105,
-            0.021
+            -0.012,
+            0.062
           ],
-          "note": "brow edge forward, shading the eyes"
+          "note": "brow peak pushed forward into a short visor: the facing cue from the 50° camera (loop-1 art #10)"
         }
       ],
       "lining": {
@@ -298,9 +298,9 @@
       },
       "trim": {
         "slot": "accent",
-        "width": 0.014
+        "width": 0.04
       },
-      "note": "The whole hood is the role green (one flat block, no beanie read), the opening lined dark and edged in bright green."
+      "note": "Near-black hood over the brown hoodie (loop-1 art #3: the old all-green hood read as a mint head blob when lit). Loop 2 art #2: the hood is dark enough to stay darker than the hoodie after the game's lit-body floor lifts both, and the green trim round the opening is 4 cm so it reads at zoom 1; it is the only role colour on the head."
     },
     "straps": [
       {
@@ -329,21 +329,21 @@
         "slot": "accent",
         "from": [
           -0.2,
-          0.991,
+          0.972,
           0
         ],
         "to": [
           0.2,
-          0.991,
+          0.972,
           0
         ],
-        "width": 0.01,
+        "width": 0.03,
         "offset": 0.016,
         "segments": 24,
         "bones": [
           "hips"
         ],
-        "note": "Thin green piping along the belt's top edge (critic V3-9: the old wide green belt read as briefs)."
+        "note": "Green piping on the belt, 3 cm so it reads at zoom 1 (loop 2 art #2), set just under the hoodie hem with a dark band of belt left below it (critic V3-9: an all-green belt read as briefs)."
       }
     ],
     "drop": [
@@ -527,15 +527,15 @@
       "parts": [
         {
           "type": "cylinder",
-          "radius": 0.034,
-          "height": 0.018,
+          "radius": 0.0304,
+          "height": 0.0161,
           "axis": "z",
           "segments": 12,
           "shading": "smooth",
           "at": [
-            0.0734,
-            0.1411,
-            0.219
+            0.0657,
+            0.1315,
+            0.1959
           ],
           "rot": [
             0,
@@ -547,14 +547,14 @@
         },
         {
           "type": "cylinder",
-          "radius": 0.01,
-          "height": 0.004,
+          "radius": 0.0089,
+          "height": 0.0036,
           "axis": "z",
           "segments": 6,
           "at": [
-            0.0839,
-            0.1542,
-            0.229
+            0.0751,
+            0.1432,
+            0.2049
           ],
           "rot": [
             0,
@@ -573,14 +573,14 @@
         {
           "type": "box",
           "size": [
-            0.05,
-            0.012,
-            0.012
+            0.0447,
+            0.0107,
+            0.0107
           ],
           "at": [
-            0.076,
-            0.198,
-            0.214
+            0.068,
+            0.1824,
+            0.1915
           ],
           "rot": [
             0,
@@ -624,8 +624,8 @@
       "bone": "head",
       "at": [
         0.0,
-        0.5053,
-        0.0393
+        0.4574,
+        0.0352
       ],
       "rot": [
         -90,
@@ -649,13 +649,54 @@
       "bone": "head",
       "at": [
         0.0,
-        0.145,
-        0.131
+        0.135,
+        0.1172
       ],
       "note": "Between the eyes. Hang the view cone here and keep only its yaw (flatten pitch and roll), so the cone turns with the head."
     }
   ],
-  "clips": ["idle", "walk", "sneak", "sneak_fast", "jog", "run", "crouch_idle", "crouch_walk", "look_around", "drag_body", "turn_90_L", "turn_90_R", "turn_180", "turn_180_R", "turn_135_L", "turn_135_R", "crouch_walk_stop_L", "crouch_walk_stop_R", "jog_stop_L", "jog_stop_R", "run_stop_L", "run_stop_R", "crouch_in", "crouch_out", "peek_L_in", "peek_L_hold", "peek_L_out", "peek_R_in", "peek_R_hold", "peek_R_out", "hide_in", "hide_out", "body_pickup", "body_drop", "strike", "caught", "use_high", "walk_player", "walk_player_stop_L", "walk_player_stop_R"],
+  "clips": [
+    "idle",
+    "walk",
+    "sneak",
+    "sneak_fast",
+    "jog",
+    "run",
+    "crouch_idle",
+    "crouch_walk",
+    "look_around",
+    "drag_body",
+    "turn_90_L",
+    "turn_90_R",
+    "turn_180",
+    "turn_180_R",
+    "turn_135_L",
+    "turn_135_R",
+    "crouch_walk_stop_L",
+    "crouch_walk_stop_R",
+    "jog_stop_L",
+    "jog_stop_R",
+    "run_stop_L",
+    "run_stop_R",
+    "crouch_in",
+    "crouch_out",
+    "peek_L_in",
+    "peek_L_hold",
+    "peek_L_out",
+    "peek_R_in",
+    "peek_R_hold",
+    "peek_R_out",
+    "hide_in",
+    "hide_out",
+    "body_pickup",
+    "body_drop",
+    "strike",
+    "caught",
+    "use_high",
+    "walk_player",
+    "walk_player_stop_L",
+    "walk_player_stop_R"
+  ],
   "collider": {
     "radius": 0.27,
     "height": 1.84

@@ -110,7 +110,8 @@ const entities = [
   A("cabinet.hide", 29, 3, 0, "cabinet-ante"),
   // security desk: Lowell's post, the override console, the blocked service lift
   A("desk.security", 14, 9, 0),
-  chair(16, 10, 90),
+  // Beside his post, not under it: no clip seats a guard, so a chair on his tile read as him standing on it (3D critic).
+  chair(17, 10, 90),
   A("console.override", 18, 9, 0, "console-vault"),
   A("lift.basic", 18, 11, 0, "lift-service"),
   // Sable's cage: his desk, the clipboard and the memo
@@ -118,7 +119,7 @@ const entities = [
   A("note.readable", 23, 10, 0, "roll-call"),
   A("document.basic", 24, 12, 0, "memo", { "pickup.item": "memo" }),
   // anteroom and vault
-  chair(28, 7, 180),
+  chair(28, 8, 180),
   A("note.readable", 29, 6, 0, "time-lock"),
   // Tall records stacks in the vault (art A4-17), inside the old low shelves' footprint so no walk changes.
   A("shelf.tall", 31, 1, 0), A("shelf.tall", 31, 8, 0),
@@ -158,7 +159,7 @@ const routes = [
   // Early: a slow stacks loop and a full facility minute (400 ticks) at vending machine 2, the note's window.
   { id: "r-teague-early", mode: "loop", waypoints: [wp(12, 11, 400, 90), wp(12, 8), wp(12, 4), wp(1, 4), wp(1, 8), wp(7, 8)] },
   // Late: he sweeps the aisles with no machine stop, and looks down the dark passage from its archway.
-  { id: "r-teague-late", mode: "loop", waypoints: [wp(12, 8), wp(13, 0, 120, 0), wp(12, 4), wp(6, 4), wp(6, 1, 60, 270), wp(6, 4), wp(1, 4), wp(1, 1, 30, 270), wp(1, 8)] },
+  { id: "r-teague-late", mode: "loop", waypoints: [wp(6, 1, 60, 270), wp(6, 4), wp(1, 4), wp(1, 1, 30, 270), wp(1, 0), wp(13, 0, 40, 0), wp(12, 4), wp(6, 4)] },
   // At the ramp end of the desk: a runner for the dock passes within a tile of him (soak: reckless 17.5% -> 10%).
   // His chair: 12 s down the lit ramp, 8 s toward the vending corner. The ramp top is 3 tiles off, so the ramp is a
   // timed dash on his turn, not a one-tile catch (critic round 4 L4-5).
@@ -169,7 +170,7 @@ const routes = [
   { id: "r-teague-breaker", mode: "loop", waypoints: [wp(12, 1, 400, 180), wp(12, 1, 300, 90)], leash: 3 },
   // His chair by the vault faces the corridor, then the vault door; never the passage door's corner, so the crawl
   // space by the vault is reachable from the passage while he sits.
-  { id: "r-lowell-ante", mode: "loop", waypoints: [wp(28, 7, 600, 180), wp(28, 7, 200, 0)], leash: 3 },
+  { id: "r-lowell-ante", mode: "loop", waypoints: [wp(28, 7, 400, 180), wp(28, 7, 400, 0)], leash: 3 },
   // One cigarette at the back of his van: he watches the rear doors and the stair mouth, then turns to the gate. Until
   // he is in the cab (04:05) the walk from the stair to the van is timed on him.
   { id: "r-driver", mode: "loop", waypoints: [wp(7, 23, 300, 0), wp(7, 23, 500, 270)] },

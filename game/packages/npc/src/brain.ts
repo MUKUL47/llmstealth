@@ -28,6 +28,8 @@ import { STIMULUS_LISTENS, routeStimuli, type NpcStimulusDef } from "./stimulus.
 export const NPC_EVENTS = {
   state: "state",
   caught: "caught",
+  grab: "grab",
+  grabMissed: "grab_missed",
   doorRequest: "door_request",
   use: "npc_use",
   bodyFound: "body_found",
@@ -54,6 +56,18 @@ export interface StateEvent {
   tick: number;
 }
 export interface CaughtEvent {
+  npc: EntityId;
+  target: EntityId;
+  tick: number;
+}
+// A chaser starts its grab: it lands at tick + ticks if the target is still within reach (the client's tell).
+export interface GrabEvent {
+  npc: EntityId;
+  target: EntityId;
+  ticks: number;
+  tick: number;
+}
+export interface GrabMissedEvent {
   npc: EntityId;
   target: EntityId;
   tick: number;
@@ -137,6 +151,9 @@ export interface Brain {
   orderStep: number;
   // Tick the reaction beat that opens a chase ends; before it, no moving and no catching.
   react: number;
+  // Grab (spec.grab): ticks the target has stayed within reach, and the tick a started wind-up ends (0 = none).
+  near: number;
+  grabAt: number;
   // Radio check-in: tick the next one is due (0 = not scheduled yet), whether the last one was missed, and whether
   // a partner already reported this guard missing.
   checkAt: number;
@@ -159,7 +176,7 @@ export const Brain: ComponentType<Brain> = {
     task: "", taskTarget: 0, taskVerb: "", taskNext: "", taskTicks: 0, working: false, wary: false, approached: false,
     hunted: false, pull: 0, plan: [], nextSearch: 0, memo: [], clues: [], looked: false,
     order: "", orderStatus: "idle", orderPts: [], orderIds: [], orderFace: 0, orderStep: 0,
-    react: 0, checkAt: 0, missed: false, reported: false, errandAt: 0, errand: false, via: 0,
+    react: 0, near: 0, grabAt: 0, checkAt: 0, missed: false, reported: false, errandAt: 0, errand: false, via: 0,
   }),
   schema: {
     state: { kind: "string", enum: GUARD_STATES },
@@ -177,7 +194,7 @@ export const Brain: ComponentType<Brain> = {
     looked: { kind: "bool" }, order: { kind: "string", enum: ["", ...ORDER_KINDS] }, orderStatus: { kind: "string", enum: ORDER_STATUSES },
     orderPts: { kind: "list", of: int, maxLength: 256 }, orderIds: { kind: "list", of: { ...int, min: 0 }, maxLength: 64 },
     orderFace: { ...int, min: 0, max: 15 }, orderHurry: { kind: "bool", optional: true }, orderStep: { ...int, min: -1 },
-    react: { ...int, min: 0 }, checkAt: { ...int, min: 0 }, missed: { kind: "bool" }, reported: { kind: "bool" },
+    react: { ...int, min: 0 }, near: { ...int, min: 0 }, grabAt: { ...int, min: 0 }, checkAt: { ...int, min: 0 }, missed: { kind: "bool" }, reported: { kind: "bool" },
     errandAt: { ...int, min: 0 }, errand: { kind: "bool" }, via: { ...int, min: 0 },
   },
 };
@@ -347,6 +364,8 @@ export function enter(c: Ctx, e: EntityId, b: Brain, to: GuardState, parent?: Ga
   b.approached = false;
   b.plan = [];
   b.react = 0;
+  b.near = 0;
+  b.grabAt = 0;
   b.via = 0;
   if (to !== "patrol" && to !== "return" && b.errand) {
     b.errand = false;
@@ -553,8 +572,8 @@ function think(c: Ctx, e: EntityId, events: readonly GameEvent[]): void {
       b.px = tileToUnits(tt.x);
       b.py = tileToUnits(tt.y);
     }
-    // Touch only (owner, critic round 1): seeing from afar never catches, so breaking line of sight can save a run.
-    if (touching(c, e, b.target)) catchTarget(c, e, b);
+    // Close range only (owner, critic round 1): seeing from afar never catches, so breaking line of sight can save a run.
+    grabStep(c, e, b);
   } else if (b.state !== "detain" && c.player !== undefined && touching(c, e, c.player, c.spec.bumpMarginUnits)) {
     // Owner (critic round 2, G1): a guard that has not spotted cannot catch; contact makes it spot instead.
     bumped(c, e, b, m, t, c.player);
@@ -619,6 +638,37 @@ function beatFor(c: Ctx, e: EntityId, target: EntityId): number {
   if (!tt || !t || tt.floor !== t.floor) return r.beatTicks;
   const close = sq(tileToUnits(tt.x) - tileToUnits(t.x)) + sq(tileToUnits(tt.y) - tileToUnits(t.y)) <= sq(r.closeUnits);
   return r.beatTicks + (close ? r.closeStaggerTicks : 0);
+}
+
+function grabStep(c: Ctx, e: EntityId, b: Brain): void {
+  const g = c.spec.grab;
+  // Sight stands in for a clear line, so a target one tile away through a wall is out of reach; touch needs no line.
+  const reach = (b.seen && within(c, e, b.target, g.reachUnits)) || touching(c, e, b.target);
+  if (b.grabAt > 0) {
+    if (c.tick < b.grabAt) return;
+    b.grabAt = 0;
+    b.near = 0;
+    if (reach) return catchTarget(c, e, b);
+    c.bus.emit(NPC_EVENTS.grabMissed, { npc: e, target: b.target, tick: c.tick } satisfies GrabMissedEvent);
+    return;
+  }
+  if (!reach) {
+    b.near = 0;
+    return;
+  }
+  if (++b.near < g.closeTicks) return;
+  b.grabAt = c.tick + g.windupTicks;
+  c.bus.emit(NPC_EVENTS.grab, { npc: e, target: b.target, ticks: g.windupTicks, tick: c.tick } satisfies GrabEvent);
+}
+
+function within(c: Ctx, e: EntityId, target: EntityId, units: number): boolean {
+  const { world } = c;
+  const hidden = world.componentType("hidden");
+  if (!world.isAlive(target) || (hidden && world.has(target, hidden))) return false;
+  const tt = world.get(target, Transform);
+  const t = world.get(e, Transform)!;
+  if (!tt || tt.floor !== t.floor) return false;
+  return sq(tileToUnits(tt.x) - tileToUnits(t.x)) + sq(tileToUnits(tt.y) - tileToUnits(t.y)) <= sq(units);
 }
 
 function catchTarget(c: Ctx, e: EntityId, b: Brain): void {
@@ -745,6 +795,16 @@ function pickGoal(c: Ctx, e: EntityId, b: Brain, t: Transform): boolean {
     arrive(c, e, b, c.world.get(e, Mover)!);
     return false;
   }
+  // A chase re-plans mid-stride, and a path starts at the chaser's own tile. Already past that tile's centre, walking
+  // back to it first made him rock in place while the target ran off (loop 2 S1). The next tile is a neighbour whose
+  // step is open, so the straight line to it stays on open floor.
+  if (b.state === "chase" && b.path.length >= 4) {
+    const ux = tileToUnits(t.x);
+    const uy = tileToUnits(t.y);
+    const cx = tileCentre(b.path[0]!);
+    const cy = tileCentre(b.path[1]!);
+    if ((ux - cx) * (tileCentre(b.path[2]!) - cx) + (uy - cy) * (tileCentre(b.path[3]!) - cy) > 0) b.path.splice(0, 2);
+  }
   return true;
 }
 
@@ -789,22 +849,25 @@ function follow(c: Ctx, e: EntityId, b: Brain, m: Mover, t: Transform): void {
     return;
   }
   while (b.path.length >= 2 && sq(tileCentre(b.path[0]!) - ux) + sq(tileCentre(b.path[1]!) - uy) <= sq(ARRIVE_UNITS)) b.path.splice(0, 2);
-  if (b.path.length < 2) {
-    // Path ends a tile short of a player pressed against a desk: close the last stretch straight at him.
-    if (b.state === "chase" && b.seen && sq(b.px - ux) + sq(b.py - uy) <= sq(2 * UNITS_PER_TILE)) {
-      const dx = b.px - ux;
-      const dy = b.py - uy;
-      const len = Math.max(1, isqrt(dx * dx + dy * dy));
-      m.speed = Math.min(spec.runSpeed, len);
-      m.ix = scale(dx, INTENT_MAX, len);
-      m.iy = scale(dy, INTENT_MAX, len);
-      m.moving = true;
-      m.heading = headingOf(dx, dy);
-      t.rot = headingToRot(m.heading);
-      return;
-    }
-    return arrive(c, e, b, m);
+  // A chaser that would stop short on a tile centre this tick aims at the next one instead: clamping each step to the
+  // centre cost a partial tick per tile, about 9% of the chase speed (loop 3 S5).
+  if (b.state === "chase" && b.path.length >= 4 && sq(tileCentre(b.path[0]!) - ux) + sq(tileCentre(b.path[1]!) - uy) < sq(spec.chaseSpeed)) b.path.splice(0, 2);
+  // Within two tiles of a seen target the chaser runs straight at him. Steering via tile centres, re-planned to the
+  // target's tile every few ticks, left him trailing a walker one step behind (loop 3 S4); a path that ends a tile
+  // short of a player pressed against a desk needs the same last stretch.
+  if (b.state === "chase" && b.seen && b.path.length <= 4 && sq(b.px - ux) + sq(b.py - uy) <= sq(2 * UNITS_PER_TILE)) {
+    const dx = b.px - ux;
+    const dy = b.py - uy;
+    const len = Math.max(1, isqrt(dx * dx + dy * dy));
+    m.speed = Math.min(spec.chaseSpeed, len);
+    m.ix = scale(dx, INTENT_MAX, len);
+    m.iy = scale(dy, INTENT_MAX, len);
+    m.moving = true;
+    m.heading = headingOf(dx, dy);
+    t.rot = headingToRot(m.heading);
+    return;
   }
+  if (b.path.length < 2) return arrive(c, e, b, m);
 
   const nx = b.path[0]!;
   const ny = b.path[1]!;
@@ -847,7 +910,7 @@ function follow(c: Ctx, e: EntityId, b: Brain, m: Mover, t: Transform): void {
   const r = isqrt(n);
   const len = r * r < n ? r + 1 : r;
   const pace = spec.states[b.state].speed;
-  const want = pace === "run" || (b.order && b.orderHurry) ? spec.runSpeed : pace === "cautious" && !b.task ? spec.cautiousSpeed : spec.walkSpeed;
+  const want = b.state === "chase" ? spec.chaseSpeed : pace === "run" || (b.order && b.orderHurry) ? spec.runSpeed : pace === "cautious" && !b.task ? spec.cautiousSpeed : spec.walkSpeed;
   m.speed = Math.min(want, len);
   m.ix = scale(dx, INTENT_MAX, len);
   m.iy = scale(dy, INTENT_MAX, len);

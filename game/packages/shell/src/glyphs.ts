@@ -24,7 +24,7 @@ const KEY_NAMES: Record<string, string> = {
   Space: "Space", Escape: "Esc", Enter: "Enter", Tab: "Tab", Backspace: "Bksp",
   ShiftLeft: "L Shift", ShiftRight: "R Shift", ControlLeft: "L Ctrl", ControlRight: "R Ctrl", AltLeft: "L Alt", AltRight: "R Alt",
   ArrowUp: "↑", ArrowDown: "↓", ArrowLeft: "←", ArrowRight: "→",
-  "mouse.left": "Left click", "mouse.right": "Right mouse", "mouse.middle": "Middle click", "mouse.move": "Mouse",
+  "mouse.left": "Left click", "mouse.right": "Right mouse", "mouse.middle": "Middle click", "mouse.move": "Mouse", "mouse.wheel": "Wheel",
 };
 
 export function keyLabel(code: string): string {

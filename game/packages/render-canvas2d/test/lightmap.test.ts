@@ -53,13 +53,16 @@ describe("C04.L3 light polygons", () => {
       const cache = new LightPolyCache();
       const lit = cache.lights(worldOf(map, views()), floor, art);
       expect(lit.length).toBeGreaterThan(10);
+      // Plain checks with one expect at the end: an expect per vertex and segment ran past the 5 s timeout under load.
+      const bad: string[] = [];
       for (const { poly, light, entity } of lit) {
         for (let i = 0; i < poly.length; i += 2) {
           const j = (i + 2) % poly.length;
-          expect(Math.hypot(poly[i]! - entity.x, poly[i + 1]! - entity.y)).toBeLessThanOrEqual(light.radius + 1e-9);
-          for (const s of cache.segments) expect(crosses(poly[i]!, poly[i + 1]!, poly[j]!, poly[j + 1]!, s), `light #${entity.id}`).toBe(false);
+          if (Math.hypot(poly[i]! - entity.x, poly[i + 1]! - entity.y) > light.radius + 1e-9) bad.push(`light #${entity.id} vertex ${i / 2} past its radius`);
+          for (const s of cache.segments) if (crosses(poly[i]!, poly[i + 1]!, poly[j]!, poly[j + 1]!, s)) bad.push(`light #${entity.id} edge ${i / 2} crosses (${s.x1},${s.y1})-(${s.x2},${s.y2})`);
         }
       }
+      expect(bad).toEqual([]);
     };
     check();
     for (const d of ["door-manager-side", "door-server", "door-open-plan-w"]) solid(d).active = !solid(d).active;

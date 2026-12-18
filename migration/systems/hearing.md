@@ -1,8 +1,10 @@
 # Hearing (noise, surfaces, occlusion)
 
-Source: `content/design/DETECTION.md` (Hearing), `detection.json` `hearing`, `game/packages/senses/src/hearing.ts`, `game/packages/npc/src/footsteps.ts`. Owner rules: DESIGN.md 2026-12-16 freeze ruling, 2026-12-17 surfaces, noise rings and gameplay round 3 (walk 36, runs on hard floors).
+Source: `content/design/DETECTION.md` (Hearing), `detection.json` `hearing`, `game/packages/senses/src/hearing.ts`, `game/packages/npc/src/footsteps.ts`. Owner rules: DESIGN.md 2026-12-16 freeze ruling, 2026-12-17 surfaces, noise rings and gameplay round 3 (walk 36, runs on hard floors); 2026-12-18 "Loop 2 sim fix" (walk reach floor, `speed-set-b-retune.md` §10.2) and "Loop 2 fixer C" (noise ring, `loop2-fixC.md`).
 
 ## Noise
+
+**Speed set B (applied 2026-12-18):** footstep noise is classed by the player's speed against the stance bands, and set B lowered sneak and walk (systems/movement-stances.md). The bands moved with the speeds (sneak 18, walk 22 u/t in `detection.json` `stance`, plus the fallback bands in `senses/src/hearing.ts`); the footstep reaches and levels below are unchanged.
 
 Any system can emit a noise at a point with a reach (radius) and a level (0..100). If it leaves them out, the source table fills them in.
 
@@ -10,7 +12,7 @@ Any system can emit a noise at a point with a reach (radius) and a level (0..100
 |---|---|---|---|
 | footstep, crouch | 0 | 0 | silent |
 | footstep, sneak | 0.6 m | 8 | one step per 1.25 m |
-| footstep, walk | 1.56 m (0.94 m on carpet) | 10 | one step per 0.75 m; since critic round 3 it carries past takedown reach (1.25 m), so stalking a guard is the sneak's job |
+| footstep, walk | 1.56 m; floor 1.25 m after the surface factor (carpet 1.25, was 0.94) | 10 | one step per 0.75 m; since critic round 3 it carries past takedown reach (1.25 m), so stalking a guard is the sneak's job; since loop 2 that holds on **every** floor |
 | footstep, run | 4 m | 33 | one step per 1.0 m; on a hard floor (tile, raised, metal) a heard run step always sends the guard to look, however faint, and breaks any director order he is on |
 | door open / close | 2.5 m / 3 m | 15 / 20 | from the middle of the door |
 | subdue / kill | 1.5 m / 2 m | 20 / 30 | |
@@ -23,6 +25,10 @@ Any system can emit a noise at a point with a reach (radius) and a level (0..100
 | distractions | see lures-distractions.md | | |
 
 Each step's level is scaled by stride / 0.75 m so noise per metre travelled stays constant.
+
+**Hearing floor (loop 2, 2026-12-18).** A noise source may carry a `minRadius`: a floor on its reach applied **after** the surface factor (reach = max(radius x surface factor, minRadius); validated as 0..radius). Only the walk step has one: 1.25 m, the take-down reach. Why: on carpet (x0.6) a standing walk reached only 0.94 m, so a walking player could stalk a guard to take-down reach unheard, which made sneak pointless there. Raising the carpet factor instead was rejected: it would also stretch every carpet run (2.4 -> 3.2 m) and shift the reckless soak bands. The design check (`validate-detection.mjs`) fails if a walk falls below take-down reach on any surface, or a sneak reaches it on any surface (sneak peaks at 0.84 m on raised and metal; crouch is silent). The noise event carries the final reach, so anything drawn from it (the noise ring) needs no extra rule.
+
+**Noise ring (3D view, loop 2).** Each player footstep draws a faint floor ring at the reach a guard would hear it: the event's final reach (surface factor and floor applied) times the listener's range, before walls. Walk 1.56 m on hard floor and 1.25 m on carpet; run 4 m. A ring is honest by construction because it reads the sim's own number. Hidden on hard (numbers.md "Light and art scale").
 
 ## Surfaces (footstep reach multiplier)
 

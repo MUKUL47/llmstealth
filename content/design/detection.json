@@ -7,7 +7,7 @@
     "dirScale": 1024,
     "factor": "permille: 1000 = x1.0",
     "light": "permille 0..1000 at the player's centre, mood lights excluded",
-    "speed": "player displacement in units per tick (crouch 0.8 tiles/s = 10, sneak 2.3 tiles/s = 30, walk 2.8 tiles/s = 36, run 3.4 tiles/s = 44, the guard chase speed: a runner never outruns a chase. Critic round 3 G3-5: each gait has a job: crouch silent and under low cover, sneak quiet enough to stalk into take-down reach, walk fast with normal noise (heard at take-down reach on hard floors), run loud)"
+    "speed": "player displacement in units per tick (crouch 0.8 tiles/s = 10, sneak 2.3 tiles/s = 30, walk 2.8 tiles/s = 36, run 3.4 tiles/s = 44. A guard chases at 40 (about 90% of the run, loop 2 S1: npc GUARD_SPEC.chaseSpeed), so a fleeing runner slowly opens a gap and can break line of sight. Critic round 3 G3-5: each gait has a job: crouch silent and under low cover, sneak quiet enough to stalk into take-down reach, walk fast with normal noise (heard at take-down reach on hard floors), run loud)"
   },
   "stages": [
     { "id": "unaware", "from": 0, "pips": 0, "icon": "none" },
@@ -41,20 +41,20 @@
     "graceTicks": { "easy": 60, "normal": 30, "hard": 0 },
     "sightGapResetTicks": 10,
     "touchOnly": true,
-    "note": "F2 escape window (owner, 2026-12-17): after spotted only a guard's touch catches; graceTicks is kept for the off switch. Out of sight for loseTrackTicks (guard 1 s) emits lost_track and the guard searches the last seen point. Hiding in a container while hunted works unless an observer had the player in sight on the tick they hid (hide_seen)."
+    "note": "F2 escape window (owner, 2026-12-17): after spotted only a guard at close range catches, by a grab with a 0.5 s tell (loop 3 S4: npc GUARD_SPEC.grab, within 1 tile for 0.5 s, then the wind-up); graceTicks is kept for the off switch. While spotted, a guard or captain keeps the player in sight within trackUnits (6 tiles) whatever the light or facing; only walls break it (loop 3 S5). Out of sight for loseTrackTicks (guard and captain 2 s) emits lost_track and the guard searches the last seen point. Hiding in a container while hunted works unless an observer had the player in sight on the tick they hid (hide_seen)."
   },
   "spotMergeTicks": 100,
   "observers": {
     "guard": {
       "vantage": "ground", "rangeUnits": 1536, "cosHalf": 853, "baseFill": 83333, "angleEdge": 400,
-      "holdTicks": 40, "drainPerTick": 17500, "loseTrackTicks": 20, "afterLoseTrack": 666666,
+      "holdTicks": 40, "drainPerTick": 17500, "loseTrackTicks": 40, "afterLoseTrack": 666666, "trackUnits": 1536,
       "motionOverride": null, "lowCover": true,
       "disguise": { "nearUnits": 512, "near": 130 },
       "onFull": "spot", "canCatch": true
     },
     "captain": {
       "vantage": "ground", "rangeUnits": 1664, "cosHalf": 825, "baseFill": 95833, "angleEdge": 450,
-      "holdTicks": 60, "drainPerTick": 12500, "loseTrackTicks": 30, "afterLoseTrack": 666666,
+      "holdTicks": 60, "drainPerTick": 12500, "loseTrackTicks": 40, "afterLoseTrack": 666666, "trackUnits": 1536,
       "motionOverride": null, "lowCover": true,
       "disguise": { "nearUnits": 1024, "near": 300 },
       "onFull": "spot", "canCatch": true
@@ -85,12 +85,12 @@
     "note": "C09 hearing. A noise reaches radius units (its own reach before damping); every wall, door or window the straight line crosses subtracts its damping. Heard when distance <= reach. Hearing never spots: it raises the observer's meter at most to maxStage.",
     "strideUnits": 192,
     "strideByGait": { "crouch": 320, "sneak": 320, "walk": 192, "run": 256 },
-    "walkNote": "Critic round 3 G3-5: a walk step is heard to 1.56 tiles on tile (0.94 on carpet), past the 1.25-tile take-down reach, so stalking is a sneak's job; sneak (0.6 tile) stays silent at reach. investigateFromSurface (G3-2): a run step heard on a floor whose surface factor is at least this (tile, raised, metal) always sends the guard to look, however faint.",
+    "walkNote": "Critic round 3 G3-5: a walk step is heard to 1.56 tiles on tile, past the 1.25-tile take-down reach, so stalking is a sneak's job. Loop 2 S2: minRadius 320 (1.25 tiles) is a floor on the walk's reach after the surface factor, so carpet (0.94 tiles by factor) still hears a walk at take-down reach; sneak (0.6 tile) stays silent at reach. investigateFromSurface (G3-2): a run step heard on a floor whose surface factor is at least this (tile, raised, metal) always sends the guard to look, however faint.",
     "strideNote": "S14: steps per gait at their own stride; each step's level is scaled by stride / 192 so noise per tile travelled stays as it was (sneak 5 -> 8, run 25 -> 33).",
     "sources": {
       "footstep.crouch": { "radius": 0, "level": 0, "fromNpc": false, "investigateAlways": false },
       "footstep.sneak": { "radius": 154, "level": 8, "fromNpc": false, "investigateAlways": false },
-      "footstep.walk": { "radius": 400, "level": 10, "fromNpc": false, "investigateAlways": false },
+      "footstep.walk": { "radius": 400, "minRadius": 320, "level": 10, "fromNpc": false, "investigateAlways": false },
       "footstep.run": { "radius": 1024, "level": 33, "fromNpc": false, "investigateAlways": false, "investigateFromSurface": 1000 },
       "door.open": { "radius": 640, "level": 15, "fromNpc": false, "investigateAlways": false },
       "door.close": { "radius": 768, "level": 20, "fromNpc": false, "investigateAlways": false },

@@ -3,7 +3,7 @@
   "kind": "character",
   "characterVersion": 1,
   "id": "guard.basic",
-  "label": "Night guard, chunky cartoon build on the Quaternius CC0 base (big head and hands, stocky body): uniform jacket with rose shoulder yoke, trousers, rose peaked cap, rounded boots, torch in the right hand, radio on the belt",
+  "label": "Night guard, chunky cartoon build on the Quaternius CC0 base (big head and hands, stocky body): lighter warm-grey uniform jacket, trousers, dark navy peaked cap with a red band and a long forward brim, rounded boots, torch in the right hand, radio on the belt",
   "tags": [
     "character",
     "guard",
@@ -23,12 +23,11 @@
   "outfit": {
     "cloth": "char.guard.uniform",
     "cloth.dark": "char.guard.trousers",
-    "yoke": "char.guard.rose",
-    "crown": "char.guard.rose",
-    "band": "char.guard.brim",
+    "crown": "char.guard.cap",
+    "band": "char.guard.band",
     "sole": "char.sole",
     "skin": "skin",
-    "trim": "role.guard",
+    "trim": "char.guard.band",
     "glove": "char.toon.boot",
     "boots": "char.toon.boot",
     "belt": "char.toon.belt",
@@ -180,20 +179,6 @@
         "offset": 0.022,
         "hem": 0.01,
         "smooth": 36,
-        "regions": [
-          {
-            "slot": "yoke",
-            "bones": [
-              "chest",
-              "Shoulder",
-              "UpperArm",
-              "neck"
-            ],
-            "yMin": 1.425,
-            "absXMax": 0.34,
-            "note": "rose shoulder yoke, cut straight (replaces the plank epaulettes): the role read from above"
-          }
-        ],
         "loosen": [
           {
             "at": [
@@ -455,42 +440,42 @@
           "shading": "smooth",
           "at": [
             0.0,
-            0.2348,
-            0.055
+            0.2153,
+            0.0492
           ],
           "slot": "crown",
           "profile": [
             [
-              0.207,
+              0.1852,
               0.0
             ],
             [
-              0.2128,
-              0.0342
+              0.1904,
+              0.0306
             ],
             [
-              0.228,
-              0.076
+              0.204,
+              0.068
             ],
             [
-              0.2432,
-              0.1064
+              0.2176,
+              0.0952
             ],
             [
-              0.2356,
-              0.1254
+              0.2108,
+              0.1122
             ],
             [
-              0.1976,
-              0.1386
+              0.1768,
+              0.124
             ],
             [
-              0.1046,
-              0.1462
+              0.0936,
+              0.1308
             ],
             [
               0.0,
-              0.1482
+              0.1326
             ]
           ]
         },
@@ -500,32 +485,32 @@
           "shading": "smooth",
           "at": [
             0.0,
-            0.212,
-            0.055
+            0.1949,
+            0.0492
           ],
           "slot": "band",
           "profile": [
             [
-              0.2128,
+              0.1904,
               0.0
             ],
             [
-              0.2166,
-              0.0304
+              0.1938,
+              0.0272
             ],
             [
-              0.2128,
-              0.0608
+              0.1904,
+              0.0544
             ]
           ]
         },
         {
           "type": "extrude",
-          "depth": 0.014,
+          "depth": 0.0125,
           "at": [
             0.0,
-            0.2196,
-            0.2635
+            0.2017,
+            0.2358
           ],
           "rot": [
             100,
@@ -535,39 +520,39 @@
           "slot": "brim",
           "profile": [
             [
-              -0.19,
+              -0.17,
               0.0
             ],
             [
-              -0.1786,
-              0.0474
+              -0.1598,
+              0.0678
             ],
             [
-              -0.1444,
-              0.0912
+              -0.1292,
+              0.1306
             ],
             [
-              -0.0912,
-              0.1216
+              -0.0816,
+              0.1741
             ],
             [
               0.0,
-              0.1368
+              0.1958
             ],
             [
-              0.0912,
-              0.1216
+              0.0816,
+              0.1741
             ],
             [
-              0.1444,
-              0.0912
+              0.1292,
+              0.1306
             ],
             [
-              0.1786,
-              0.0474
+              0.1598,
+              0.0678
             ],
             [
-              0.19,
+              0.17,
               0.0
             ]
           ]
@@ -682,15 +667,15 @@
       "parts": [
         {
           "type": "cylinder",
-          "radius": 0.034,
-          "height": 0.018,
+          "radius": 0.0304,
+          "height": 0.0161,
           "axis": "z",
           "segments": 12,
           "shading": "smooth",
           "at": [
-            0.0734,
-            0.1411,
-            0.219
+            0.0657,
+            0.1315,
+            0.1959
           ],
           "rot": [
             0,
@@ -702,14 +687,14 @@
         },
         {
           "type": "cylinder",
-          "radius": 0.01,
-          "height": 0.004,
+          "radius": 0.0089,
+          "height": 0.0036,
           "axis": "z",
           "segments": 6,
           "at": [
-            0.0839,
-            0.1542,
-            0.229
+            0.0751,
+            0.1432,
+            0.2049
           ],
           "rot": [
             0,
@@ -731,63 +716,63 @@
           "segments": 10,
           "shading": "smooth",
           "at": [
-            0,
-            0.075,
-            0.214
+            0.0,
+            0.0724,
+            0.1915
           ],
           "slot": "skin",
           "profile": [
             [
-              0,
-              0
+              0.0,
+              0.0
             ],
             [
-              0.016,
-              0.002
+              0.0143,
+              0.0018
             ],
             [
-              0.022,
-              0.01
+              0.0197,
+              0.0089
             ],
             [
-              0.02,
-              0.019
+              0.0179,
+              0.017
             ],
             [
-              0.011,
-              0.026
+              0.0098,
+              0.0233
             ],
             [
-              0,
-              0.028
+              0.0,
+              0.0251
             ]
           ]
         },
         {
           "type": "box",
           "size": [
-            0.052,
-            0.008,
-            0.008
+            0.0465,
+            0.0072,
+            0.0072
           ],
           "at": [
-            0,
-            0.008,
-            0.208
+            0.0,
+            0.0124,
+            0.1861
           ],
           "slot": "mouth"
         },
         {
           "type": "box",
           "size": [
-            0.05,
-            0.012,
-            0.012
+            0.0447,
+            0.0107,
+            0.0107
           ],
           "at": [
-            0.076,
-            0.198,
-            0.214
+            0.068,
+            0.1824,
+            0.1915
           ],
           "rot": [
             0,
@@ -836,8 +821,8 @@
       "bone": "head",
       "at": [
         0.0,
-        0.4529,
-        0.0524
+        0.4105,
+        0.0469
       ],
       "rot": [
         -90,
@@ -881,8 +866,8 @@
       "bone": "head",
       "at": [
         0.0,
-        0.145,
-        0.131
+        0.135,
+        0.1172
       ],
       "note": "Between the eyes. Hang the view cone here and keep only its yaw (flatten pitch and roll), so the cone turns with the head in look_around and turns."
     }

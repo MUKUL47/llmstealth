@@ -63,3 +63,18 @@ export function projectFloor(cam: IsoCam, p: { x: number; y: number }, w: number
   const ny = (rel[0] * up[0] + rel[1] * up[1] + rel[2] * up[2]) / cam.halfH;
   return { x: ((nx + 1) / 2) * w, y: ((1 - ny) / 2) * h };
 }
+
+// A click on a wall top or a prop's side lands, on the floor plane, inside the solid (or behind it). What the player
+// pointed at is the floor in front of it, toward the camera: walk the pick ray back up until it is over an open tile
+// (loop 2 ux 2). `maxTiles` covers the tallest solid at this camera angle.
+export function frontFloor(p: { x: number; y: number }, open: (tx: number, ty: number) => boolean, maxTiles = 4, yawDeg = ISO_YAW_DEG): { x: number; y: number } | undefined {
+  if (open(Math.floor(p.x), Math.floor(p.y))) return p;
+  const y = (yawDeg * Math.PI) / 180;
+  const dx = Math.sin(y);
+  const dy = Math.cos(y);
+  for (let s = 0.1; s <= maxTiles; s += 0.1) {
+    const q = { x: p.x + dx * s, y: p.y + dy * s };
+    if (open(Math.floor(q.x), Math.floor(q.y))) return q;
+  }
+  return undefined;
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "decal.patch",
+  "label": "Worn floor patch: an irregular pale blob about 0.9 x 0.6 m where feet wear the finish, with an off-centre paler core; lopsided so it never reads as a regular oval. The map converter recolours both slots from the floor under it (dressing.decals.relative).",
+  "tags": ["kit", "decal", "floor-mark"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "kit",
+  "snap": { "grid": 1, "pivot": "tile" },
+  "footprint": { "w": 0.95, "d": 0.65, "h": 0.02, "fill": 0.01 },
+  "budget": { "triangles": 30 },
+  "parts": [
+    { "name": "wear", "type": "decal", "shape": "blob", "size": [0.86, 0.56], "radii": [0.96, 0.8, 1.0, 0.86, 0.7, 0.92, 1.04, 0.84, 0.74, 0.9, 0.98], "at": [0, 0, 0], "rot": [-90, 0, 0], "slot": "mark.worn" },
+    { "name": "core", "type": "decal", "shape": "blob", "size": [0.4, 0.24], "radii": [1.0, 0.76, 0.9, 1.04, 0.7, 0.86, 0.95, 0.66], "at": [-0.1, 0, 0.05], "rot": [-90, -12, 0], "layer": 1, "slot": "mark.worn.core" }
+  ]
+}

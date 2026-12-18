@@ -278,10 +278,10 @@
             "until": {
               "npc": "cleaner",
               "in": [
-                12,
+                16,
                 5,
-                20,
-                10
+                18,
+                7
               ]
             },
             "max": 1600,
@@ -413,8 +413,8 @@
     }
   ],
   "par": {
-    "seconds": 35,
-    "note": "median ghost win 26.15 s x 1.2 (soak 2026-12-17)"
+    "seconds": 55,
+    "note": "median ghost win 42.65 s x 1.2 (soak 2026-12-18)"
   },
   "purposeByAsset": {
     "player.spawn": [
@@ -599,6 +599,7 @@
       "note": "pauses 4-5 s at each stop facing the desks, the manager glass and the meeting door; harmless: no guard to report to"
     }
   ],
+  "breather": "campaign bible 3 (play order): Open Plan is the chapter's low-threat breather before the test level, so the 1.2x ghost-time chain skips it (loop 2 S3, migration contradiction 14)",
   "band": {
     "ghost": [
       80,
@@ -607,7 +608,8 @@
     "normal": [
       80,
       100
-    ]
+    ],
+    "reckless": "n/a: exempt (campaign bible 3c, c1-l1): a tutorial breather with no real threat, so even reckless play soaks 100%; the stake is the unseen and left-as-found stars, not the win"
   },
   "bandNote": "Tutorial-easy (owner): ghost and normal must keep winning; reckless exempt. Test: packages/bots/test/soak-band-c1-l1.test.ts, seeds 1-10.",
   "soak": {
@@ -616,9 +618,9 @@
     "ghost": "100.0%",
     "normal": "100.0%",
     "reckless": "100.0%",
-    "ghostMedianWinSeconds": 26.15,
+    "ghostMedianWinSeconds": 42.65,
     "tool": "node tools/maps/c1-soak.mjs c1-l1 40 --write",
-    "date": "2026-12-17"
+    "date": "2026-12-18"
   },
   "changes": [
     "2026-12-17 critic round 3: late evening (owner mission plan): warm office lamps, manager and meeting lamps on, zones lighter; records and supply stay dark. Mags' loop crosses the golden path (LI-16): a 5 s stop by the keycard desk at (5,4) facing it, then the corridor past the records door with a 4 s stop facing it; 'the cleaner never saw you' is now ghost 20/20, normal 13/20, reckless 1/20 (was reckless 20/20, L3-8). Scripted routes wait for her to go down the corridor first."

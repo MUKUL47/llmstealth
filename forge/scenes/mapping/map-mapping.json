@@ -38,6 +38,7 @@
     "t": "wall.t",
     "cross": "wall.cross",
     "end": "wall.end",
+    "endDoor": "wall.end.door",
     "seeThrough": "wall.glass",
     "arms": {
       "wall.straight": [
@@ -202,6 +203,7 @@
     },
     "door.basic": {
       "kind": "edge",
+      "merge": false,
       "forge": "door.basic",
       "footprint": [
         1,
@@ -228,6 +230,7 @@
     },
     "door.vault": {
       "kind": "edge",
+      "merge": false,
       "forge": "door.vault",
       "footprint": [
         2,
@@ -276,6 +279,7 @@
     },
     "gate.chain": {
       "kind": "edge",
+      "merge": false,
       "forge": "gate.chain",
       "footprint": [
         3,
@@ -531,6 +535,7 @@
     },
     "shutter.roll": {
       "kind": "edge",
+      "merge": false,
       "forge": "shutter.roll",
       "footprint": [
         4,
@@ -605,6 +610,7 @@
     },
     "van.doors": {
       "kind": "prop",
+      "merge": false,
       "forge": "van.doors",
       "footprint": [
         1,
@@ -632,6 +638,7 @@
     },
     "vehicle.van": {
       "kind": "prop",
+      "merge": false,
       "forge": "vehicle.van",
       "footprint": [
         4,
@@ -732,19 +739,26 @@
     "intensityScale": 0.5,
     "rangeScale": 2,
     "minRange": 4,
+    "rangeFrom": "simRadius",
+    "rangeNote": "rangeFrom simRadius (2026-12-18): range = slant distance from the lamp to the sim radius ring on the floor; rangeScale and minRange only set the old range the intensity is matched to, so the floor under the lamp keeps its brightness.",
     "colors": {
-      "light.office": "#efc58a",
-      "light.corridor": "#e6dcc4",
-      "light.storage": "#d8c7a4",
+      "light.office": "#f0b860",
+      "light.corridor": "#f2c27a",
+      "light.storage": "#eeb868",
       "light.server": "#8ea2c2",
       "light.vault": "#8f7fd9",
-      "light.stairwell": "#b8c0cc",
+      "light.stairwell": "#ecc088",
       "exit": "#c8f5d2"
     },
-    "defaultColor": "#e6dcc4",
-    "note": "Colours from the game tokens (packs/art/tokens.json), with corridor, storage and stairwell warmed to the night preset look (warm lamp pools, scenes/records-vault-night). Round 4: server light desaturated and at 0.6x (V4-6); lamps on a wall tile move half a tile off the wall (A4-4).",
+    "defaultColor": "#f2c27a",
+    "note": "Colours from the game tokens (packs/art/tokens.json), with corridor, storage and stairwell warmed to the night preset look (warm lamp pools, scenes/records-vault-night). Round 4: server light desaturated and at 0.6x (V4-6); lamps on a wall tile move half a tile off the wall (A4-4). Loop 1 (art #7): the pale corridor, khaki storage and cool stairwell lamps read as muddy khaki pools once the night grade pulled them warm; every plain lamp is now a clean sodium amber around #f0b860 (server, vault and exit keep their meaning colours).",
     "intensityByColor": {
       "light.server": 0.6
+    },
+    "materialStates": {
+      "light.server": "server",
+      "light.vault": "vault",
+      "exit": "exit"
     },
     "wallOffset": 0.5
   },
@@ -790,7 +804,9 @@
         "shelf": [
           "dress.binder.row",
           "dress.box.archive",
-          "dress.paper.stack"
+          "dress.paper.stack",
+          "dress.box.archive.grey",
+          "dress.box.archive.dark"
         ]
       },
       "fill": 0.85
@@ -824,7 +840,8 @@
       "pool": [
         "dress.box.stack",
         "dress.box.archive",
-        "dress.cable.run"
+        "dress.cable.run",
+        "dress.box.archive.grey"
       ],
       "density": {
         "storage": 0.5,
@@ -838,6 +855,92 @@
         "stairwell": 0.15
       },
       "inset": 0.25
+    },
+    "decals": {
+      "$comment": "Loop 2 art #4: floor marks. contact: a dark band on every walled tile side (side: the east and west one, a decal layer up) and a pad under props at least minHeight tall (footprint plus margin). pools/density: decals per zone kind on free tiles; line: bay lines run on up to maxTiles, offset across their tiles.",
+      "contact": {
+        "edge": "decal.contact.edge",
+        "pad": "decal.contact.pad",
+        "margin": 0.12,
+        "minHeight": 0.5,
+        "side": "decal.contact.side"
+      },
+      "line": {
+        "run": "decal.tape.run",
+        "end": "decal.tape",
+        "maxTiles": 4,
+        "offset": 0.3
+      },
+      "freeTurn": [
+        "decal.scuff",
+        "decal.patch"
+      ],
+      "pools": {
+        "office": [
+          "decal.scuff",
+          "decal.patch"
+        ],
+        "lounge": [
+          "decal.scuff",
+          "decal.patch"
+        ],
+        "lobby": [
+          "decal.scuff",
+          "decal.patch"
+        ],
+        "corridor": [
+          "decal.scuff",
+          "decal.patch",
+          "decal.tape"
+        ],
+        "stairwell": [
+          "decal.scuff",
+          "decal.tape"
+        ],
+        "stacks": [
+          "decal.scuff",
+          "decal.tape",
+          "decal.patch",
+          "decal.tape"
+        ],
+        "storage": [
+          "decal.scuff",
+          "decal.tape",
+          "decal.drain"
+        ],
+        "server": [
+          "decal.tape",
+          "decal.scuff"
+        ],
+        "restroom": [
+          "decal.drain",
+          "decal.scuff"
+        ],
+        "vault": [
+          "decal.drain",
+          "decal.scuff",
+          "decal.tape"
+        ],
+        "yard": [
+          "decal.drain",
+          "decal.scuff",
+          "decal.patch",
+          "decal.tape"
+        ]
+      },
+      "density": {
+        "office": 0.12,
+        "lounge": 0.12,
+        "lobby": 0.12,
+        "corridor": 0.12,
+        "stairwell": 0.12,
+        "stacks": 0.2,
+        "storage": 0.18,
+        "server": 0.15,
+        "restroom": 0.15,
+        "vault": 0.2,
+        "yard": 0.12
+      }
     }
   },
   "cameras": {

@@ -95,7 +95,7 @@
         {"asset": "stairs.basic", "at": {"x": 27, "y": 2}, "rot": 0, "id": "exit-service"},
         {"asset": "stairs.basic", "at": {"x": 0, "y": 14}, "rot": 0, "id": "exit-main"},
         {"asset": "guard.basic", "at": {"x": 17, "y": 7}, "rot": 180, "id": "guard-marrow", "overrides": {"routine.route": "r-marrow", "traits.vigilance": 70, "traits.discipline": 85}},
-        {"asset": "guard.basic", "at": {"x": 12, "y": 16}, "rot": 180, "id": "guard-pike", "overrides": {"routine.route": "r-pike", "traits.vigilance": 65, "traits.discipline": 35}},
+        {"asset": "guard.basic", "at": {"x": 16, "y": 16}, "rot": 180, "id": "guard-pike", "overrides": {"routine.route": "r-pike", "traits.vigilance": 65, "traits.discipline": 35}},
         {"asset": "door.basic", "at": {"x": 6, "y": 3}, "rot": 90, "id": "door-lockers"},
         {"asset": "door.basic", "at": {"x": 6, "y": 8}, "rot": 90, "id": "door-electrical"},
         {"asset": "door.basic", "at": {"x": 3, "y": 11}, "rot": 0, "id": "door-landing-electrical"},

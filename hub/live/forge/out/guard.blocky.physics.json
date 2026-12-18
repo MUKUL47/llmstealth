@@ -6,11 +6,11 @@
   {
    "node": "root",
    "shape": "capsule",
-   "radius": 0.25,
-   "height": 1.84,
+   "radius": 0.22225,
+   "height": 1.63576,
    "translation": [
     0,
-    0.92,
+    0.81788,
     0
    ],
    "rotation": [

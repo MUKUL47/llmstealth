@@ -27,13 +27,13 @@
    "node": "leaf_l_upper",
    "shape": "box",
    "size": [
-    1.1,
-    0.55,
+    0.92,
+    0.48,
     0.08
    ],
    "translation": [
-    0.55,
-    0.625,
+    0.46,
+    0.66,
     0.015
    ],
    "rotation": [
@@ -47,13 +47,13 @@
    "node": "leaf_l_upper_low",
    "shape": "box",
    "size": [
-    1.1,
-    1.15,
+    0.92,
+    1.32,
     0.08
    ],
    "translation": [
-    0.55,
-    1.475,
+    0.46,
+    1.56,
     0.015
    ],
    "rotation": [
@@ -67,13 +67,13 @@
    "node": "leaf_r_upper",
    "shape": "box",
    "size": [
-    1.1,
-    0.55,
+    0.92,
+    0.48,
     0.08
    ],
    "translation": [
-    -0.55,
-    0.625,
+    -0.46,
+    0.66,
     0.015
    ],
    "rotation": [
@@ -87,13 +87,13 @@
    "node": "leaf_r_upper_low",
    "shape": "box",
    "size": [
-    1.1,
-    1.15,
+    0.92,
+    1.32,
     0.08
    ],
    "translation": [
-    -0.55,
-    1.475,
+    -0.46,
+    1.56,
     0.015
    ],
    "rotation": [
@@ -107,7 +107,7 @@
    "node": "upper",
    "shape": "box",
    "size": [
-    2.1,
+    1.8,
     0.56,
     0.25
    ],
@@ -127,13 +127,13 @@
    "node": "upper_low",
    "shape": "box",
    "size": [
-    2.1,
-    1.125,
+    1.8,
+    1.295,
     0.01
    ],
    "translation": [
     0,
-    1.4625,
+    1.5475,
     -0.493
    ],
    "rotation": [

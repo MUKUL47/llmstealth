@@ -55,7 +55,7 @@ Lobby-office door; washroom door; manager door; kitchen door (open); meeting doo
 
 ## Soak and par
 
-40 runs, Normal: 100% for every bot style (no guards: a breather). Ghost median 26.15 s, par 35 s. Since round 3 the stake is the "unseen" star: "the cleaner never saw you" holds for ghost 20/20, normal 13/20, reckless 1/20 (reckless was 20/20). Band test: ghost and normal 80-100%, reckless exempt. The bible's band (90-100 / 70-90 / reckless under 30) is not met for reckless (100%).
+40 runs, Normal, re-soaked at speed set B (loop 2, 2026-12-18; `speed-set-b-retune.md` §10.4): 100% for every bot style (no guards: a breather). Ghost median 42.65 s (was 26.15 s at the old speeds), par 55 s (was 35 s; median x1.2 rounded up to 5 s). The sidecar now carries `"breather": "campaign bible 3 (play order): ..."`. Since round 3 the stake is the "unseen" star: "the cleaner never saw you" holds for ghost 20/20, normal 13/20, reckless 1/20 (reckless was 20/20). Band test: ghost and normal 80-100%, reckless written as "n/a: exempt (campaign bible 3c, c1-l1): a tutorial breather ..." (added 2026-12-18; the band test requires every style named). As a breather it is skipped by the 1.2x ghost-time chain (it no longer counts as the first link). Bands hold, so `bandNote` is unchanged. Re-timed for set B: the scripted 3-star run adds a second "cleaner in [12,5,20,10]" watch after chip 1; route-loud's first watch is "cleaner in [16,5,18,7]". The bible's band (90-100 / 70-90 / reckless under 30) is not met for reckless (100%).
 
 ## Stars and fee
 

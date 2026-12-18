@@ -123,7 +123,8 @@ export async function createScenePlayer(THREE, buf) {
     if (f.outline) {
       // Bodies sit one value step above the night floors (A4-6): a self-lit share of their own colour, so a dark
       // uniform still separates from a dark floor where no lamp reaches it.
-      for (const m of [o.material].flat()) if (m.emissive && !m.userData.lifted) { m.emissive.copy(m.color).multiplyScalar(BODY_LIFT); m.userData.lifted = true; }
+      // A merged body is white with its colour in COLOR_0, so the lift reads the vertex colour (engine/char-merge.mjs).
+      for (const m of [o.material].flat()) liftBody(THREE, m, BODY_LIFT);
       // Visible body: a thin role-colour hull, so characters read against floors darker or lighter than them (A4-6).
       const hull = new THREE.SkinnedMesh(o.geometry, roleMaterial(THREE, f.outline.color, 'hull'));
       hull.bind(o.skeleton, o.bindMatrix);
@@ -146,6 +147,11 @@ export async function createScenePlayer(THREE, buf) {
       if (hips) { sil.boundingSphere = o.boundingSphere; characters.push({ mesh: sil, hips, shared: true }); } else sil.frustumCulled = false;
     }
   }
+
+  // Lamp occlusion baked at scene build (extras.forge.lightMask): the shadow the lamps don't cast in real time.
+  const lightMask = extras.lightMask ? await createLightMask(THREE, gltf, extras.lightMask) : null;
+  lightMask?.patchTree(root);
+  const top = () => { let t = root; while (t.parent) t = t.parent; return t; };
 
   // View cones: the effect's own meshes give way to a fan rebuilt each frame against the occluders.
   const occluders = extras.occluders ?? [];
@@ -178,6 +184,7 @@ export async function createScenePlayer(THREE, buf) {
   const v = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3();
   function afterPose() {
     root.updateMatrixWorld(true);
+    lightMask?.update(top());
     for (const c of characters) {
       if (c.shared) continue;
       c.hips.getWorldPosition(c.mesh.boundingSphere.center);
@@ -252,7 +259,7 @@ export async function createScenePlayer(THREE, buf) {
       ranked.forEach(([o], k) => { o.visible = k < LIGHT_POOL; });
     }
   }
-  function setFocus(id) { state.focus = id ?? null; applyCut(); fitPlayArea(); }
+  function setFocus(id) { state.focus = id ?? null; applyCut(); fitPlayArea(); lightMask?.update(top()); }
   // 'walls-down' (the default) or 'walls-up' (focus cut only, for photo mode).
   function setCutMode(mode) { state.cutMode = mode; applyCut(); }
   setFocus(extras.focus ?? null);
@@ -269,6 +276,7 @@ export async function createScenePlayer(THREE, buf) {
     object: root,
     extras,
     lighting,
+    lightMask,
     rooms,
     duration: clip?.duration ?? 0,
     cameras,
@@ -294,5 +302,89 @@ export async function createScenePlayer(THREE, buf) {
       for (const o of lights) o.shadow?.map?.dispose();
       mixer.stopAllAction();
     },
+  };
+}
+
+// Baked lamp occlusion in Three (the reference for engines; the contract is extras.forge.lightMask, README "Lamp
+// occlusion"). Set lamps cast no real-time shadow, so each lit material multiplies every point light's direct term by
+// that light's channel of the scene's mask texture, sampled at the shaded point's world XZ. Ambient, the moon and the
+// torches are untouched.
+//
+// Three numbers its point lights per frame: the visible ones in scene order, shadow casters first (WebGLLights). The
+// shader loop only knows that index, so update() recomputes which mask channel each index reads, every frame.
+const MAX_LIGHTS = 16;
+
+// Composable onBeforeCompile: several forge patches on one material, one program per patch set.
+export function addPatch(material, key, fn) {
+  const p = (material.userData.forgePatches ??= {});
+  if (p[key]) return;
+  p[key] = fn;
+  material.onBeforeCompile = (sh, r) => { for (const f of Object.values(p)) f(sh, r); };
+  material.customProgramCacheKey = () => Object.keys(p).sort().join('+');
+  material.needsUpdate = true;
+}
+
+// Body value lift on a vertex-coloured body (engine/char-merge.mjs): emissive = COLOR_0 x lift, per vertex. On a
+// single-colour material it is the old emissive = colour x lift.
+export function liftBody(THREE, material, lift) {
+  if (!material.emissive || material.userData.lifted) return;
+  material.userData.lifted = true;
+  if (!material.vertexColors) { material.emissive.copy(material.color).multiplyScalar(lift); return; }
+  material.emissive.setScalar(lift);
+  addPatch(material, 'lift-vc', (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace('vec3 totalEmissiveRadiance = emissive;', 'vec3 totalEmissiveRadiance = emissive * vColor.rgb;');
+  });
+}
+
+export async function createLightMask(THREE, gltf, info) {
+  const texture = await gltf.parser.getDependency('texture', info.texture);
+  texture.flipY = false;
+  texture.colorSpace = THREE.NoColorSpace;
+  texture.needsUpdate = true;
+  const uniforms = {
+    lmTex: { value: texture },
+    lmRect: { value: new THREE.Vector4(info.origin[0], info.origin[1], info.size[0], info.size[1]) },
+    lmLayers: { value: info.layers },
+    lmSel: { value: Array.from({ length: MAX_LIGHTS }, () => new THREE.Vector4(0, 0, 0, 1)) },
+    lmLayer: { value: new Array(MAX_LIGHTS).fill(0) },
+  };
+  const patch = (material) => {
+    if (!(material.isMeshStandardMaterial || material.isMeshLambertMaterial || material.isMeshPhongMaterial)) return;
+    addPatch(material, 'lamp-mask', (sh) => {
+      Object.assign(sh.uniforms, uniforms);
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <lights_pars_begin>', `#include <lights_pars_begin>
+uniform sampler2D lmTex; uniform vec4 lmRect; uniform float lmLayers; uniform vec4 lmSel[ ${MAX_LIGHTS} ]; uniform float lmLayer[ ${MAX_LIGHTS} ];
+float forgeLampMask( const in vec4 sel, const in float layer, const in vec3 world ) {
+	if ( sel.w > 0.5 ) return 1.0;
+	vec2 uv = ( world.xz - lmRect.xy ) / lmRect.zw;
+	if ( any( lessThan( uv, vec2( 0.0 ) ) ) || any( greaterThan( uv, vec2( 1.0 ) ) ) ) return 1.0;
+	uv.y = ( uv.y + layer ) / lmLayers;
+	return dot( texture2D( lmTex, uv ).rgb, sel.rgb );
+}`)
+        .replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin
+          .replace('vec3 geometryPosition = - vViewPosition;', 'vec3 geometryPosition = - vViewPosition;\nvec3 lmWorld = ( ( vec4( geometryPosition, 1.0 ) - viewMatrix[ 3 ] ) * viewMatrix ).xyz;')
+          .replace('getPointLightInfo( pointLight, geometryPosition, directLight );', `getPointLightInfo( pointLight, geometryPosition, directLight );
+		#if ( UNROLLED_LOOP_INDEX < ${MAX_LIGHTS} )
+		directLight.color *= forgeLampMask( lmSel[ i ], lmLayer[ i ], lmWorld );
+		#endif`));
+    });
+  };
+  const order = [];
+  return {
+    patch,
+    patchTree(root) { root.traverse((o) => { if (o.isMesh) for (const m of [o.material].flat()) patch(m); }); },
+    // `scene`: the object the renderer draws (the top of the tree), so the light order matches Three's.
+    update(scene) {
+      order.length = 0;
+      scene.traverseVisible((o) => { if (o.isPointLight) order.push(o); });
+      order.sort((a, b) => (b.castShadow ? 1 : 0) - (a.castShadow ? 1 : 0));
+      for (let k = 0; k < MAX_LIGHTS; k++) {
+        const m = order[k] ? forge(order[k]).lightMask : null;
+        const sel = uniforms.lmSel.value[k];
+        if (m) { sel.set(m.channel === 'r' ? 1 : 0, m.channel === 'g' ? 1 : 0, m.channel === 'b' ? 1 : 0, 0); uniforms.lmLayer.value[k] = m.layer; } else sel.set(0, 0, 0, 1);
+      }
+    },
+    uniforms,
   };
 }

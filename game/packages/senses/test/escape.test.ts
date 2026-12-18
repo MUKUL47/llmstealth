@@ -100,20 +100,54 @@ describe("escape window (F2)", () => {
     r.sched.step();
     expect(r.of<LostTrackEvent>("lost_track")).toEqual([{ observer: r.obs, target: r.player, ...seenAt, tick: expect.any(Number) }]);
     expect(detectionOf(cfg, r.w, r.obs)!.meter).toBe(g.afterLoseTrack);
-    // The data: a guard gives up the hunt after 1 s out of sight.
-    expect(g.loseTrackTicks).toBe(20);
+    // The data: a guard gives up the hunt after 2 s out of sight (loop 3 S5; was 1 s).
+    expect(g.loseTrackTicks).toBe(40);
   });
 
   it("hiding unseen while hunted works: no hide_seen, and the hunt ends in lost_track", () => {
     const r = facing();
     r.sched.run(40);
-    // Out of sight first (behind the guard), then into a container.
-    r.w.get(r.player, Transform)!.x = 8.5;
+    // Out of sight first (behind the guard, past his 6-tile track), then into a container.
+    r.w.get(r.player, Transform)!.x = 2.5;
     r.sched.step();
     r.w.add(r.player, Hidden, { container: 99 });
     r.sched.run(cfg.observers.guard.loseTrackTicks);
     expect(r.of("hide_seen")).toEqual([]);
     expect(r.of("lost_track")).toHaveLength(1);
+  });
+
+  // Loop 3 S5: a chased runner lost the guard at 3-4 tiles only by reaching a dark yard.
+  it("a spotted target stays in sight within trackUnits in the dark and behind his back, until a wall breaks the line", () => {
+    const r = facing();
+    r.sched.run(40);
+    expect(r.of("spot")).toHaveLength(1);
+    const g = cfg.observers.guard;
+    expect(g.trackUnits).toBe(6 * U);
+    // 5 tiles behind him, far from the lamp: out of his cone and past his dark range.
+    r.w.get(r.player, Transform)!.x = 5.5;
+    r.sched.run(g.loseTrackTicks + 5);
+    expect(r.of("lost_sight")).toEqual([]);
+    expect(detectionOf(cfg, r.w, r.obs)!.inSight).toBe(true);
+    // Past the track: the line is not enough.
+    r.w.get(r.player, Transform)!.x = 3.5;
+    r.sched.run(g.loseTrackTicks);
+    expect(r.of("lost_track")).toHaveLength(1);
+  });
+
+  it("a wall breaks the track at any distance", () => {
+    const r = rig();
+    const obs = addObserver(r.w, "guard", centre(10), centre(12), 0);
+    const player = addPlayer(r.w, centre(11), centre(12));
+    const lamp = r.w.create();
+    r.w.add(lamp, Transform, { x: 12, y: 12, floor: 0, rot: 0 });
+    r.w.add(lamp, Light, { radius: 768, intensity: 90 });
+    bindOccupancy(r.w, { size: { w: 40, h: 24 }, floors: [{ id: 0, blocks: [{ x: 12, y: 10, w: 1, h: 5 }] }] });
+    r.sched.run(40);
+    expect(r.of("spot")).toHaveLength(1);
+    // Two tiles away, behind the wall column.
+    r.w.get(player, Transform)!.x = 13.5;
+    r.sched.run(cfg.observers.guard.loseTrackTicks + 1);
+    expect(r.of<LostTrackEvent>("lost_track").map((e) => e.observer)).toEqual([obs]);
   });
 
   it("hiding in sight of an observer emits hide_seen with the spot and the container", () => {
@@ -157,13 +191,16 @@ describe("gaits against a walking guard (F3a)", () => {
     expect(s.heard).toEqual([]);
   });
 
-  // Critic round 3 G3-5: stalking into reach is a sneak's job; a walk on a hard floor is heard there, on carpet not.
-  it("at the takedown reach a walk on tile is heard, a walk on carpet and a sneak on any surface are not", () => {
+  // Critic round 3 G3-5 and loop 2 S2: stalking into reach is a sneak's job, so a walk is heard there on every floor.
+  it("at the takedown reach a walk is heard on every surface, a sneak on none", () => {
     const reach = DEFAULT_COMBAT_CONFIG.takedown.reach;
-    expect(h.sources["footstep.walk"]!.radius).toBeGreaterThan(reach);
-    expect(Math.trunc((h.sources["footstep.walk"]!.radius * h.surfaces!.factor.carpet!) / 1000)).toBeLessThan(reach);
+    const on = (id: string, surface: string) => {
+      const s = h.sources[id]!;
+      return Math.max(Math.trunc((s.radius * h.surfaces!.factor[surface]!) / 1000), s.minRadius ?? 0);
+    };
     for (const surface of Object.keys(h.surfaces!.factor)) {
-      expect(Math.trunc((h.sources["footstep.sneak"]!.radius * h.surfaces!.factor[surface]!) / 1000)).toBeLessThan(reach);
+      expect(on("footstep.walk", surface), `walk on ${surface}`).toBeGreaterThanOrEqual(reach);
+      expect(on("footstep.sneak", surface), `sneak on ${surface}`).toBeLessThan(reach);
     }
   });
 });
@@ -195,7 +232,9 @@ describe("surfaces", () => {
     };
     const walk = h.sources["footstep.walk"]!.radius;
     expect(radii(undefined)).toEqual([walk]);
-    expect(radii("office")).toEqual([Math.trunc((walk * 600) / 1000)]);
+    // Carpet alone would cut a walk to 0.94 tiles; the walk's minRadius holds it at take-down reach.
+    expect(radii("office")).toEqual([Math.max(Math.trunc((walk * 600) / 1000), h.sources["footstep.walk"]!.minRadius!)]);
+    expect(radii("office")).toEqual([DEFAULT_COMBAT_CONFIG.takedown.reach]);
     expect(radii("metal")).toEqual([Math.trunc((walk * 1400) / 1000)]);
   });
 });
@@ -215,7 +254,7 @@ it("is deterministic with the escape rules: same script, same events and hash", 
     const r = facing();
     r.sched.run(40);
     r.w.get(r.player, Transform)!.x = 2.5;
-    r.sched.run(30);
+    r.sched.run(50);
     return { hash: stateHash(r.w), ev: r.events.map((e) => `${e.tick}:${e.type}:${JSON.stringify(e.payload)}`) };
   };
   const a = run();

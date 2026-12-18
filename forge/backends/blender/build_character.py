@@ -923,6 +923,15 @@ def bl(v):
     return Vector((v[0], -v[2], v[1]))
 
 
+# Scale fix 2026-12-18: bodies are fitted at the authoring size and the whole character (joints, skin, sockets)
+# shipped at job["scale"]; rotations are untouched by a uniform scale about the origin.
+S = float(job.get("scale", 1.0))
+
+
+def bls(v):
+    return bl(v) * S
+
+
 def bl_quat(q):
     x, y, z, w = q
     return Quaternion((w, x, -z, y))
@@ -938,7 +947,7 @@ bpy.context.view_layer.objects.active = rig_ob
 bpy.ops.object.mode_set(mode="EDIT")
 for b in job["bones"]:
     eb = arm.edit_bones.new(b["name"])
-    eb.head = bl(b["head"])
+    eb.head = bls(b["head"])
     eb.tail = eb.head + Vector((0, 0, 0.08))
     eb.roll = 0
     if b["parent"] is not None:
@@ -965,7 +974,7 @@ for m in job["materials"]:
 
 verts, faces, mat_index, groups = [], [], [], {}
 if base_geo:
-    verts.extend(bl(p) for p in base_geo["positions"])
+    verts.extend(bls(p) for p in base_geo["positions"])
     faces.extend(tuple(t) for t in base_geo["triangles"])
     mat_index.extend(base_geo["materials"])
     for i, ws in enumerate(base_geo["weights"]):
@@ -974,7 +983,7 @@ if base_geo:
 for piece in job["pieces"]:
     base = len(verts)
     p = piece["positions"]
-    verts.extend(bl(p[i:i + 3]) for i in range(0, len(p), 3))
+    verts.extend(bls(p[i:i + 3]) for i in range(0, len(p), 3))
     idx = piece["indices"]
     faces.extend((base + idx[i], base + idx[i + 1], base + idx[i + 2]) for i in range(0, len(idx), 3))
     mat_index.extend([piece["material"]] * (len(idx) // 3))
@@ -1005,7 +1014,7 @@ if faces:
         for name in sorted(morphs):
             sk = mesh_ob.shape_key_add(name=name, from_mix=False)
             for i, d in morphs[name].items():
-                sk.data[i].co = sk.data[i].co + bl(d)
+                sk.data[i].co = sk.data[i].co + bls(d)
             sk.value = job.get("morphDefaults", {}).get(name, 0.0)
 
 bpy.context.view_layer.update()
@@ -1021,7 +1030,7 @@ for s in job["sockets"]:
     # Set location and rotation, not matrix_world: decomposing a world matrix leaves scale 1.0000006 noise.
     bone = arm.bones[s["bone"]]
     parent_world = rig_ob.matrix_world @ bone.matrix_local @ Matrix.Translation((0, bone.length, 0))
-    local = parent_world.inverted() @ (Matrix.Translation(bl(s["position"])) @ bl_quat(s["rotation"]).to_matrix().to_4x4())
+    local = parent_world.inverted() @ (Matrix.Translation(bls(s["position"])) @ bl_quat(s["rotation"]).to_matrix().to_4x4())
     empty.rotation_mode = "QUATERNION"
     empty.location = [round(v, 6) for v in local.to_translation()]
     empty.rotation_quaternion = local.to_quaternion().normalized()

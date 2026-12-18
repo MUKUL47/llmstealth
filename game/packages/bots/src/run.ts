@@ -4,6 +4,8 @@ import { Bot, EV, type BotCounters, type BotOptions, type BotSession } from "./b
 import { unitsOf } from "./grid.js";
 import type { BotStyle } from "./style.js";
 
+const EXIT_SETTLE_TICKS = 3;
+
 export type Outcome = "win" | "caught" | "timeout" | "stuck";
 
 export interface GuardStat {
@@ -65,9 +67,9 @@ export function runBot(s: BotSession, o: RunOptions): RunResult {
   // Every guard gets a row, so one that never notices the player shows up as useless instead of missing.
   for (const e of w.query(Role)) if (["guard", "captain"].includes(w.get(e, Role)!.kind)) stat(e);
   const t0 = w.tick;
-  // With a mission, only its win counts: an exit reached without the objective is refused (objective_blocked) and
-  // play goes on, as in the game.
-  let withMission = s.events.some((e) => e.type === EV.missionStarted);
+  // An exit the mission refuses (objective_blocked: the objective is not carried yet) is no win, and play goes on as in
+  // the game; the refusal lands a tick or two after exit_reached, so a reached exit waits that long before it counts.
+  let exitAt = -1;
   let seen = s.events.length;
   let outcome: Outcome | undefined;
   let spots = 0;
@@ -81,7 +83,9 @@ export function runBot(s: BotSession, o: RunOptions): RunResult {
     return [floorDiv(u.x, UNITS_PER_TILE), floorDiv(u.y, UNITS_PER_TILE)];
   };
   while (outcome === undefined) {
-    bot.tick();
+    // The bot has used the exit: let the world run while the refusal may still come, so its last status stays.
+    if (exitAt >= 0) s.sched.step();
+    else bot.tick();
     if (detType) {
       for (const e of w.query(detType)) {
         const d = w.get(e, detType) as { meter: number; target?: EntityId; inSight: boolean };
@@ -106,14 +110,16 @@ export function runBot(s: BotSession, o: RunOptions): RunResult {
         caughtBy = stat(p.npc as EntityId).name;
         catchTile = tileOfPlayer();
         catchLight = bot.grid.lightAt(catchTile[0], catchTile[1]);
-      } else if (e.type === EV.missionStarted) {
-        withMission = true;
       } else if (e.type === EV.missionWon && outcome === undefined) {
-        outcome = "win";
-      } else if (e.type === EV.exitReached && p.actor === s.player && outcome === undefined && !withMission) {
-        outcome = "win";
+        // Ends on the same tick as an exit without a mission's answer, so a run's world hash does not hang on it.
+        if (exitAt < 0) exitAt = w.tick;
+      } else if (e.type === EV.exitReached && p.actor === s.player && outcome === undefined) {
+        exitAt = w.tick;
+      } else if (e.type === EV.objectiveBlocked) {
+        exitAt = -1;
       }
     }
+    if (outcome === undefined && exitAt >= 0 && w.tick - exitAt >= EXIT_SETTLE_TICKS) outcome = "win";
     if (outcome === undefined && w.tick - t0 >= o.maxTicks) outcome = "timeout";
     if (outcome === undefined && bot.gaveUp) outcome = "stuck";
   }
@@ -122,7 +128,8 @@ export function runBot(s: BotSession, o: RunOptions): RunResult {
     style: o.style.id,
     seed: o.seed,
     outcome,
-    ticks: w.tick - t0,
+    // A win is timed at the exit, however the mission's answer came.
+    ticks: (outcome === "win" && exitAt >= 0 ? exitAt : w.tick) - t0,
     spots,
     maxMeter,
     catchTile,

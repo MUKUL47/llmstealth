@@ -32,7 +32,7 @@ Total floored at 0, times difficulty (Easy x0.8, Normal x1.0, Hard x1.25), round
 
 ## Par
 
-Par = median ghost bot win time x 1.2 (soak). Built levels (soak 2026-12-17): prologue 130 s, Open Plan 35 s, Dead Hours 110 s (its ghost median rose from about 40 s to 90 s after the round 3 retune). Par is hidden in the debrief until the level has been cleared once ("/ par m:ss" after that). Why the time row needs an unspotted run: in round 3 a 15 s spotted sprint through Dead Hours maxed it.
+Par = median ghost bot win time x 1.2 (soak). Built levels at speed set B (soak 2026-12-18): prologue 150 s, Open Plan 55 s (set B re-soak in loop 2, ghost median 42.65 s; was 35 s), Dead Hours 125 s (the sidecar takes it from the lever median 103.8 s, not the ghost median 109.45 s), Records Vault 340 s. Before set B: 130 / 35 / 110 / 370 s. Par is hidden in the debrief until the level has been cleared once ("/ par m:ss" after that). Why the time row needs an unspotted run: in round 3 a 15 s spotted sprint through Dead Hours maxed it.
 
 ## Contract fees (story layer)
 

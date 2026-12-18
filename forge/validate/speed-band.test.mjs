@@ -75,7 +75,8 @@ test('targets: every gait clip and overlay is in its character\'s clip list', ()
 const BANDS = { walk: { spm: [90, 140], step: 0.5 }, crouch: { spm: [70, 130], step: 0.4 }, jog: { spm: [140, 175], step: 0.75 }, run: { spm: [155, 185], step: 0.75 } };
 test('targets: every game gait is natural at its game speed (cadence, step length, no flight on quiet gaits)', async () => {
   const { metrics } = await import('./pose-metrics.mjs');
-  const height = 1.8;
+  // The shipped standing height (scale fix 2026-12-18: 1.70 m).
+  const height = 1.7;
   const rows = [];
   for (const [gait, g] of Object.entries(targets.gaits)) {
     const c = clip(g.clip);

@@ -1,8 +1,14 @@
 import type { EntityId } from "@llmstealth/core";
 import { conePolygon, sightSegments, type ArtPack, type EntityView, type Frame, type GhostView, type HeardView, type ObserverView, type WorldView } from "@llmstealth/render-canvas2d";
 import * as THREE from "./vendor/three.module.js";
+import { clearSpot, outlineColor, pickLabel, type OverlayKind } from "./overlay-rules.js";
 import { pathAhead, type RouteForecast } from "./route-ghost.js";
 import { Pool, STEALTH_VFX, VfxLib, fade, plainVfx } from "./vfx.js";
+import { ghostLook } from "./ghost-look.js";
+import { alertReach, coneMaterial, safeTexture, setConeLook, type ConeLook } from "./cone-look.js";
+import { ISO_DEV } from "./dev-toggles.js";
+import { safeGrid, type SafeGrid } from "./crouch-safe.js";
+import { DynGeo } from "./dyn-geo.js";
 
 type T = any;
 // What the view needs from IsoRenderer; structural, so tests never load the renderer and its Vite-only imports.
@@ -11,6 +17,14 @@ export interface StealthHost {
   characterNodes(): Map<EntityId, T>;
   addUpdater(fn: (u: { frame: Frame }) => void): () => void;
   setOwnOverlays(on: boolean): void;
+  // A tall occluder between the camera and tile (x, y); undefined when the host cannot tell (no set bound).
+  occluded?(x: number, y: number): boolean | undefined;
+  // Floor metres per CSS px at the current zoom, for lines of a constant screen width.
+  metresPerPx?(): number | undefined;
+  // The visible outline: a screen-space line round this mesh this frame (set-post.ts); absent, no outline.
+  outline?(src: T, color: string): void;
+  // Load-time shader warm-up (iso-renderer.ts maybeWarm).
+  addWarmer?(name: string, fn: () => { objects?: T[]; skinned?: T[]; plain?: T[]; textures?: T[] } | undefined): void;
 }
 type Torch = { x: number; y: number; rot: number; floor: number };
 
@@ -55,32 +69,166 @@ export function gateNodes(nodes: ReadonlyMap<EntityId, { visible: boolean }>, la
   for (const [id, n] of nodes) n.visible = !layers.hidden.has(id) && (!k.character(id) || k.known(id));
 }
 
-// ---------- outlines (ported from forge/viewer/scene-player.js roleMaterial) ----------
+// ---------- cone geometry (critic 3D round 1 W3: WebGL lines are 1 px, so rims and arcs are flat ribbons) ----------
+
+// Triangles (x, y, z per vertex, not indexed) of a flat band `width` wide centred on the polyline `pts` (x, y pairs).
+export function ribbon(pts: readonly number[], width: number, y: number, closed: boolean): number[] {
+  const out: number[] = [];
+  ribbonInto(out, 0, pts, width, y, closed);
+  return out;
+}
+
+// Vertices a ribbon of `pts` can take at most, for reserving a buffer.
+export const ribbonMaxVerts = (pts: readonly number[], closed: boolean) => (closed ? pts.length / 2 : pts.length / 2 - 1) * 6;
+
+// The same band written into `out` from float `at`; returns the float index after it.
+export function ribbonInto(out: { [i: number]: number }, at: number, pts: readonly number[], width: number, y: number, closed: boolean): number {
+  const n = pts.length / 2;
+  const h = width / 2;
+  const segs = closed ? n : n - 1;
+  for (let i = 0; i < segs; i++) {
+    const ax = pts[i * 2]!;
+    const ay = pts[i * 2 + 1]!;
+    const bx = pts[((i + 1) % n) * 2]!;
+    const by = pts[((i + 1) % n) * 2 + 1]!;
+    const len = Math.hypot(bx - ax, by - ay);
+    if (len < 1e-6) continue;
+    // Each piece overshoots by half the width, so corners close without a miter.
+    const ux = (bx - ax) / len;
+    const uy = (by - ay) / len;
+    const nx = -uy * h;
+    const ny = ux * h;
+    const sx = ax - ux * h;
+    const sy = ay - uy * h;
+    const ex = bx + ux * h;
+    const ey = by + uy * h;
+    const v = [sx + nx, y, sy + ny, ex + nx, y, ey + ny, ex - nx, y, ey - ny, sx + nx, y, sy + ny, ex - nx, y, ey - ny, sx - nx, y, sy - ny];
+    for (let k = 0; k < 18; k++) out[at++] = v[k]!;
+  }
+  return at;
+}
+
+// The stretches of a cone polygon (eye first, then ray ends) that reach the full range R: walls cut the rest.
+export function arcRuns(poly: readonly number[], R: number, tol = 0.02): number[][] {
+  const ex = poly[0]!;
+  const ey = poly[1]!;
+  const runs: number[][] = [];
+  let cur: number[] = [];
+  for (let i = 2; i < poly.length; i += 2) {
+    const x = poly[i]!;
+    const y = poly[i + 1]!;
+    if (Math.hypot(x - ex, y - ey) >= R - tol) cur.push(x, y);
+    else if (cur.length) (cur.length >= 4 && runs.push(cur), (cur = []));
+  }
+  if (cur.length >= 4) runs.push(cur);
+  return runs;
+}
+
+// A polyline cut into dash pieces of `dash` length with `gap` between, each a polyline of its own.
+export function dashes(pts: readonly number[], dash: number, gap: number): number[][] {
+  const out: number[][] = [];
+  let on = true;
+  let left = dash;
+  let cur: number[] = [pts[0]!, pts[1]!];
+  for (let i = 2; i < pts.length; i += 2) {
+    let ax = pts[i - 2]!;
+    let ay = pts[i - 1]!;
+    const bx = pts[i]!;
+    const by = pts[i + 1]!;
+    let len = Math.hypot(bx - ax, by - ay);
+    while (len > 1e-9) {
+      const step = Math.min(len, left);
+      const u = step / len;
+      ax += (bx - ax) * u;
+      ay += (by - ay) * u;
+      len -= step;
+      left -= step;
+      if (on) cur.push(ax, ay);
+      if (left <= 1e-9) {
+        if (on && cur.length >= 4) out.push(cur);
+        on = !on;
+        left = on ? dash : gap;
+        cur = on ? [ax, ay] : [];
+      }
+    }
+  }
+  if (on && cur.length >= 4) out.push(cur);
+  return out;
+}
+
+// Chaikin corner cutting on a cone polygon (eye first, then the rim in angle order), the eye and both rim ends kept:
+// the ray fan's far arc and the light cut's 1/8-tile steps read as a sawtooth at max zoom (art loop 2, issue 3).
+export function smoothCone(poly: readonly number[], passes = 2): number[] {
+  const ex = poly[0]!;
+  const ey = poly[1]!;
+  let rim = poly.slice(2);
+  // The light cut moves the reach ray by ray in 1/8-tile steps: average each rim point's distance from the eye over
+  // its neighbours (direction kept) so the far edge reads as a curve. Ends stay where the sim put them.
+  const n0 = rim.length / 2;
+  if (n0 > 4) {
+    const d = Array.from({ length: n0 }, (_, i) => Math.hypot(rim[i * 2]! - ex, rim[i * 2 + 1]! - ey));
+    const out = rim.slice();
+    for (let i = 1; i < n0 - 1; i++) {
+      let sum = 0;
+      let w = 0;
+      for (let k = -2; k <= 2; k++) {
+        const j = i + k;
+        if (j < 0 || j >= n0) continue;
+        const wk = 3 - Math.abs(k);
+        sum += d[j]! * wk;
+        w += wk;
+      }
+      const r = d[i]! > 1e-6 ? sum / w / d[i]! : 1;
+      out[i * 2] = ex + (rim[i * 2]! - ex) * r;
+      out[i * 2 + 1] = ey + (rim[i * 2 + 1]! - ey) * r;
+    }
+    rim = out;
+  }
+  for (let p = 0; p < passes; p++) {
+    const n = rim.length / 2;
+    if (n < 3) break;
+    const out = [rim[0]!, rim[1]!];
+    for (let i = 0; i < n - 1; i++) {
+      const ax = rim[i * 2]!;
+      const ay = rim[i * 2 + 1]!;
+      const bx = rim[i * 2 + 2]!;
+      const by = rim[i * 2 + 3]!;
+      out.push(0.75 * ax + 0.25 * bx, 0.75 * ay + 0.25 * by, 0.25 * ax + 0.75 * bx, 0.25 * ay + 0.75 * by);
+    }
+    out.push(rim[(n - 1) * 2]!, rim[(n - 1) * 2 + 1]!);
+    rim = out;
+  }
+  return [ex, ey, ...rim];
+}
+
+// Rays across a cone: at least 48, so the far arc is a curve and not a fan of chords.
+export const coneRays = (o: { cosHalf: number; range: number }) => Math.max(48, Math.ceil(Math.acos(Math.min(1, Math.max(-1, o.cosHalf))) * o.range * 12));
+
+// ---------- outlines ----------
 
 const srgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.replace("#", "").padStart(6, "0").slice(i - 1, i + 1), 16) / 255);
 
-// 'rim': the x-ray, drawn only where something is nearer (GreaterDepth), as a fresnel rim plus a sparse 1-in-4 dither;
-// 'hull': an inverted hull pushed out along the normal, the visible outline. MeshNormalMaterial keeps skinning.
-function roleMaterial(hex: string, kind: "rim" | "hull", thickness: number): T {
-  const m =
-    kind === "rim"
-      ? // Opaque with discard: a transparent rim would sort after the bodies and rim their own far side too.
-        new THREE.MeshNormalMaterial({ depthFunc: THREE.GreaterDepth, depthWrite: false })
-      : new THREE.MeshNormalMaterial({ side: THREE.BackSide });
+export { outlineColor };
+
+// Every role a character node can carry: the warm-up compiles each one's x-ray rim before play.
+export const OUTLINE_ROLES = ["player", "guard", "captain", "civilian", "vip", "operator", "drone"] as const;
+
+// The x-ray, drawn only where something is nearer (GreaterDepth), as a fresnel rim plus a sparse 1-in-4 dither.
+// MeshNormalMaterial keeps skinning. The visible outline is screen-space now (set-post.ts): the inverted hull it
+// replaced had whiskers at mesh seams and a width that grew with zoom.
+function rimMaterial(hex: string): T {
+  // Opaque with discard: a transparent rim would sort after the bodies and rim their own far side too.
+  const m = new THREE.MeshNormalMaterial({ depthFunc: THREE.GreaterDepth, depthWrite: false });
   m.onBeforeCompile = (sh: T) => {
     sh.uniforms.uRole = { value: new THREE.Vector3(...srgb(hex)) };
-    sh.uniforms.uThick = { value: thickness };
     sh.fragmentShader = sh.fragmentShader
       .replace("uniform float opacity;", "uniform float opacity;\nuniform vec3 uRole;")
       .replace(
         "gl_FragColor = vec4( normalize( normal ) * 0.5 + 0.5, diffuseColor.a );",
-        kind === "rim"
-          ? "float rim = smoothstep( 0.35, 0.8, 1.0 - abs( normalize( normal ).z ) );\n\tbool dither = mod( floor( gl_FragCoord.x ) + floor( gl_FragCoord.y ) * 2.0, 4.0 ) < 1.0;\n\tif ( rim < 0.5 && !dither ) discard;\n\tgl_FragColor = vec4( uRole * ( rim < 0.5 ? 0.8 : 1.0 ), 1.0 );"
-          : "gl_FragColor = vec4( uRole, 1.0 );",
+        "float rim = smoothstep( 0.35, 0.8, 1.0 - abs( normalize( normal ).z ) );\n\tbool dither = mod( floor( gl_FragCoord.x ) + floor( gl_FragCoord.y ) * 2.0, 4.0 ) < 1.0;\n\tif ( rim < 0.5 && !dither ) discard;\n\tgl_FragColor = vec4( uRole * ( rim < 0.5 ? 0.8 : 1.0 ), 1.0 );",
       );
-    if (kind === "hull") sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform float uThick;").replace("#include <begin_vertex>", "#include <begin_vertex>\n\ttransformed += normalize( normal ) * uThick;");
   };
-  m.customProgramCacheKey = () => `stealth-role-${kind}-${hex}`;
+  m.customProgramCacheKey = () => `stealth-role-rim-${hex}`;
   return m;
 }
 
@@ -90,6 +238,13 @@ interface Outline {
   parts: T[];
   // Skinned parts sit beside their source, so they need its visibility copied each frame.
   sibling: boolean;
+  color: string;
+}
+
+// Visible all the way up: a model the anim driver hid, or a stand-in body under a forge model, draws nothing.
+function shownInScene(o: T): boolean {
+  for (let p = o; p; p = p.parent) if (!p.visible) return false;
+  return true;
 }
 
 // ---------- the view ----------
@@ -102,6 +257,13 @@ export interface StealthOptions {
   lastSeen?: () => { x: number; y: number } | undefined;
   // The route ghost while held, the live tick it is drawn against, and whether a forecast is still being made.
   routes?: () => { forecast: RouteForecast | undefined; tick: number; pending: boolean } | undefined;
+  // The sim's crouch rule for one observer (sim-rules.ts crouchSafeTest): true where a crouched player is out of its
+  // sight. Undefined: no hatched zone.
+  crouchSafe?: (o: ObserverView) => ((x: number, y: number) => boolean) | undefined;
+  // Scale for a guard's stage icon (1 at rest), so a stage up pops it.
+  pop?: (id: EntityId) => number;
+  // Who has a speech bubble up right now: each already carries his one label.
+  speaking?: () => Iterable<EntityId>;
 }
 
 const PLAYER_VIEW = -1;
@@ -113,8 +275,46 @@ const FOOT_STEP = 1.3;
 const GHOST_PEAK = 2.2;
 const NOISE_LIFE = 0.9;
 const CONE_Y = 0.035;
+// Premultiplied fill (cone-look.ts): how much cone colour goes on, and how much of the floor under it goes dark. Loop 2
+// (art 3, "hazard tape"): a softer fill that fades out over the far half, so the rim alone marks the reach.
+const CONE_TINT = 0.17;
+const CONE_DARK = 0.42;
+// A cone's crouch-safe zone is re-sampled when its eye moves or turns, at most this often (s), and one cone a frame.
+const SAFE_EVERY = 0.12;
+// The rim and the dashed range arc in CSS px, one colour (no dark under-band); metres when the host cannot say.
+const CONE_RIM_PX = 2;
+const CONE_ARC_PX = 1.5;
+const CONE_RIM = 0.045;
 const DOT_MAX = 600;
 const DOT_SPACING = 0.32;
+const LEADER_SPACING = 0.16;
+// Metres: under this the label, raised 0.9 m, still lands on the player's head on screen.
+const LABEL_CLEAR = 3;
+// Route tints, one per guard in sight, chosen away from the player green, the cone amber and the role red.
+const ROUTE_TINTS = ["#5cc8ff", "#ffd84a", "#ff7ad9", "#b48cff", "#7ef2e0", "#ffffff"];
+
+// A stable tint per guard: by id order, so the same three guards keep their colours while Z is held.
+export function routeTints(ids: Iterable<EntityId>): Map<EntityId, string> {
+  return new Map([...ids].sort((a, b) => a - b).map((id, i) => [id, ROUTE_TINTS[i % ROUTE_TINTS.length]!]));
+}
+
+// With Z held and no known guard in sight there is no path to caption, so the label says why (3D critic round 2).
+export function routeLabel(pending: boolean, drawn: number): string {
+  if (pending) return "reading routines...";
+  return drawn ? "ROUTINE  next 6 s, if nothing changes" : "no guards in view";
+}
+
+// The path end nearest the player that is still at least LABEL_CLEAR from him, so the label stays on screen and off his head.
+export function labelSpot(ends: readonly { x: number; y: number }[], player: { x: number; y: number } | undefined): { x: number; y: number } | undefined {
+  if (!player) return ends[0];
+  let best: { x: number; y: number } | undefined;
+  let bd = Infinity;
+  for (const e of ends) {
+    const d = Math.hypot(e.x - player.x, e.y - player.y);
+    if (d >= LABEL_CLEAR && d < bd) (bd = d), (best = e);
+  }
+  return best;
+}
 // What each detection stage shows over the guard.
 const STAGE_ICON: Record<string, { glyph: string; color: string } | undefined> = {
   curious: { glyph: "?", color: "state.curious" },
@@ -141,7 +341,8 @@ export class StealthView {
   private label: T;
   private labelText = "";
   // Read by tests and the shot script: what the last frame drew.
-  last: { figures: EntityId[]; hidden: EntityId[]; cones: EntityId[]; ghosts: number; heard: number; torches: number; routes: number } | undefined;
+  last: { figures: EntityId[]; hidden: EntityId[]; cones: EntityId[]; ghosts: number; heard: number; torches: number; routes: number; xray: EntityId[]; safe: [EntityId, number][] } | undefined;
+  private xray: EntityId[] = [];
 
   constructor(
     base: string,
@@ -179,10 +380,15 @@ export class StealthView {
       pulse: pool("ring.sound.pulse", () => plainVfx("ring", C("state.calm", "#7f8a99"), 0.6)),
       noise: pool("ring.sound.pulse", () => plainVfx("ring", "#dfe6f0", 0.6)),
       foot: pool("decal.footprints.guard", () => plainVfx("disc", C("role.guard", "#d9677a"), 0.55)),
-      ghost: pool("ghost.guard.hidden", () => plainVfx("figure", C("state.hidden", "#8fb4d9"), 0.25)),
+      ghost: new Pool(this.group, () => ghostLook(this.vfx.make("ghost.guard.hidden") ?? plainVfx("figure", C("state.hidden", "#8fb4d9"), 0.25), GHOST_PEAK)),
       lkp: pool("marker.last_seen", () => plainVfx("ring", C("state.alert", "#ec5b6f"), 0.85)),
       exit: pool("glow.exit", () => plainVfx("disc", C("exit", "#c8f5d2"), 0.3)),
       crack: pool("light.door_crack", () => plainVfx("disc", C("torch", "#fff3d6"), 0.5)),
+      start: new Pool(this.group, () => {
+        const g = plainVfx("ring", "#ffffff", 0.95);
+        g.scale.set(0.45, 1, 0.45);
+        return g;
+      }),
       tick: new Pool(this.group, () => {
         const m = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.32, 3).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.9, depthWrite: false, depthTest: false, toneMapped: false }));
         m.renderOrder = 5;
@@ -193,6 +399,7 @@ export class StealthView {
     };
     r.sceneRoot().add(this.group);
     r.setOwnOverlays(false);
+    r.addWarmer?.("stealth", () => this.warmList());
     this.remove = r.addUpdater(({ frame }) => this.update(r, frame));
   }
 
@@ -235,30 +442,53 @@ export class StealthView {
     this.syncOutlines(nodes, view, L);
     for (const p of [...Object.values(this.pools), this.icons]) p.begin();
     if (!frame.photo) {
-      this.drawCones(view, floor, L.cones);
+      this.drawCones(view, floor, L.cones, frame.time, r.metresPerPx?.());
       this.drawIcons(view, L.cones, nodes);
       this.drawHeard(L.heard, frame);
       this.drawGhosts(L.ghosts);
       this.drawTorches(view, floor, L.torches);
       this.drawNoise(view, frame);
       this.drawExits(view, floor, frame);
-      this.drawLastSeen(frame);
-    } else this.clearCones();
+    }
+    if (frame.photo) this.clearCones();
+    const lkpLabel = !frame.photo && this.drawLastSeen(frame);
     const routes = frame.photo ? undefined : this.opts.routes?.();
-    const nRoutes = this.drawRoutes(routes, L.figures, view);
+    this.busy.length = 0;
+    for (const o of L.cones) if (STAGE_ICON[o.stage]) this.busy.push({ x: o.x, y: o.y });
+    for (const id of this.opts.speaking?.() ?? []) {
+      const e = view.entities.find((v) => v.id === id);
+      if (e) this.busy.push({ x: e.x, y: e.y });
+    }
+    const nRoutes = this.drawRoutes(routes, L.figures, view, lkpLabel);
     for (const p of [...Object.values(this.pools), this.icons]) p.end();
-    this.last = { figures: [...L.figures], hidden: [...L.hidden], cones: L.cones.map((o) => o.id), ghosts: L.ghosts.length, heard: L.heard.length, torches: L.torches.length, routes: nRoutes };
+    this.last = { figures: [...L.figures], hidden: [...L.hidden], cones: L.cones.map((o) => o.id), ghosts: L.ghosts.length, heard: L.heard.length, torches: L.torches.length, routes: nRoutes, xray: this.xray, safe: [...this.safe].filter(([, c]) => c.grid).map(([id, c]) => [id, c.grid!.data.reduce((a, v) => a + v, 0)] as [EntityId, number]) };
     (window as unknown as { __isoStealth?: object }).__isoStealth = this.last;
   }
 
   // ---------- outlines ----------
 
-  private roleMat(hex: string, kind: "rim" | "hull", thick: number): T {
-    const key = `${kind}|${hex}|${thick}`;
-    let m = this.mats.get(key);
-    if (!m) this.mats.set(key, (m = roleMaterial(hex, kind, thick)));
+  private rimMat(hex: string): T {
+    let m = this.mats.get(hex);
+    if (!m) this.mats.set(hex, (m = rimMaterial(hex)));
     return m;
   }
+
+  // Everything this view can show, made once up front: one of each pooled look (hidden, in the scene, so the scene's
+  // own compile covers it), a cone, every stage glyph, and the x-ray rims for the skinned bodies.
+  private warmList(): { skinned: T[]; textures: T[] } {
+    for (const p of [...Object.values(this.pools), this.icons]) (p.begin(), p.next(), p.end());
+    const cm = this.coneMesh(-999);
+    cm.fill.material = this.fillMat(-999, { color: "#ffffff", tint: CONE_TINT, dark: CONE_DARK, eye: { x: 0, y: 0 }, range: 5, alertR: 0, alertColor: "#ffffff" });
+    this.clearCones();
+    this.dropConeLater = -999;
+    const art = this.opts.art();
+    for (const role of OUTLINE_ROLES) this.rimMat(art.tokens.colors[`role.${role}`] ?? this.color("role.guard", "#d9677a"));
+    const textures = Object.values(STAGE_ICON).map((i) => this.glyph(i!.glyph, this.color(i!.color)));
+    textures.push(this.lastSeenTex());
+    return { skinned: [...this.mats.values()], textures };
+  }
+  // The warm-up cone is dropped on the first real frame; the materials and program stay with the other cones.
+  private dropConeLater: number | undefined;
 
   private syncOutlines(nodes: Map<EntityId, T>, view: WorldView, L: StealthLayers): void {
     const alpha = new Map(view.entities.map((e) => [e.id, e.alpha ?? 1]));
@@ -270,11 +500,9 @@ export class StealthView {
         if (!o.isMesh || o.userData.outline || this.outlined.has(o) || o.material?.isMeshBasicMaterial) return;
         this.outlined.add(o);
         const skinned = !!o.isSkinnedMesh;
-        // Skinned forge bodies are about 1.8 m tall; the capsule stand-ins about 1 m.
-        const thick = skinned ? 0.025 : 0.02;
         const parts: T[] = [];
-        for (const kind of ["hull", "rim"] as const) {
-          const mat = this.roleMat(hex, kind, thick);
+        {
+          const mat = this.rimMat(hex);
           let p: T;
           if (skinned) {
             p = new THREE.SkinnedMesh(o.geometry, mat);
@@ -288,15 +516,16 @@ export class StealthView {
             o.add(p);
           }
           p.userData.outline = true;
+          p.userData.rim = true;
           p.userData.shared = true;
           p.castShadow = p.receiveShadow = false;
           p.frustumCulled = false;
           // The rim draws after the set and before the bodies, so it only shows where the set is nearer.
-          p.renderOrder = kind === "rim" ? 1 : 2;
+          p.renderOrder = 1;
           parts.push(p);
         }
         o.renderOrder = 2;
-        this.outlines.push({ id, src: o, parts, sibling: skinned });
+        this.outlines.push({ id, src: o, parts, sibling: skinned, color: outlineColor(hex) });
       });
     }
     this.outlines = this.outlines.filter((o) => {
@@ -304,72 +533,170 @@ export class StealthView {
       if (!alive) for (const p of o.parts) p.parent?.remove(p);
       return alive;
     });
+    const occ = new Map<EntityId, boolean>();
+    const occluded = (id: EntityId) => {
+      let v = occ.get(id);
+      if (v === undefined) {
+        const n = nodes.get(id);
+        v = !n || (this.r?.occluded?.(n.position.x, n.position.z) ?? true);
+        occ.set(id, v);
+      }
+      return v;
+    };
     for (const o of this.outlines) {
       const on = L.figures.has(o.id) || (o.id === PLAYER_VIEW && !L.hidden.has(o.id));
       // A figure fading in or out loses its outline first, like the 2D cone.
       const show = on && (alpha.get(o.id) ?? 1) >= 0.5 && (!o.sibling || o.src.visible);
-      for (const p of o.parts) p.visible = show;
+      // The x-ray rim only behind a tall occluder (critic 3D round 1 B3): its depth test alone also fires behind cut
+      // walls and desks, which tinted a plainly visible player.
+      for (const p of o.parts) p.visible = ISO_DEV.outline && show && occluded(o.id);
+      if (ISO_DEV.outline && show && shownInScene(o.src)) this.r?.outline?.(o.src, o.color);
     }
+    this.xray = [...occ].filter(([, v]) => v).map(([id]) => id);
   }
 
   // ---------- cones and the detection wedge ----------
 
+  // Each cone keeps its own meshes and buffers, rewritten in place every frame (dyn-geo.ts); materials are cached too
+  // (fills per cone, bands per opacity), because disposing a material whose program nothing else uses makes Three
+  // recompile that shader on the next frame.
+  private fillMats = new Map<number, T>();
+  private bandMats = new Map<string, T>();
+  private coneMeshes = new Map<number, { fill: T; fillGeo: DynGeo; band: T; bandGeo: DynGeo; arc: T; arcGeo: DynGeo }>();
   private clearCones(): void {
-    for (const ch of [...this.cones.children]) {
-      this.cones.remove(ch);
-      ch.geometry.dispose();
-      ch.material.dispose();
-    }
+    for (const c of this.coneMeshes.values()) c.fill.visible = c.band.visible = c.arc.visible = false;
   }
 
-  private drawCones(view: WorldView, floorId: number, obs: readonly ObserverView[]): void {
+  private fillMat(id: number, c: ConeLook): T {
+    let m = this.fillMats.get(id);
+    if (!m) this.fillMats.set(id, (m = coneMaterial(c)));
+    else setConeLook(m, c);
+    return m;
+  }
+
+  private bandMat(opacity: number): T {
+    let mat = this.bandMats.get(String(opacity));
+    if (!mat) this.bandMats.set(String(opacity), (mat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })));
+    return mat;
+  }
+
+  private coneMesh(id: number): { fill: T; fillGeo: DynGeo; band: T; bandGeo: DynGeo; arc: T; arcGeo: DynGeo } {
+    let c = this.coneMeshes.get(id);
+    if (c) return c;
+    const fillGeo = new DynGeo(false, true);
+    const bandGeo = new DynGeo(true, false);
+    const arcGeo = new DynGeo(true, false);
+    const mk = (g: DynGeo, order: number, mat: T) => {
+      const m = new THREE.Mesh(g.reserve(64, 192).geo, mat);
+      m.renderOrder = order;
+      m.frustumCulled = false;
+      this.cones.add(m);
+      return m;
+    };
+    c = { fill: mk(fillGeo, 3, this.bandMat(0.95)), fillGeo, band: mk(bandGeo, 4, this.bandMat(1)), bandGeo, arc: mk(arcGeo, 4, this.bandMat(0.75)), arcGeo };
+    this.coneMeshes.set(id, c);
+    return c;
+  }
+
+  private drawCones(view: WorldView, floorId: number, obs: readonly ObserverView[], now: number, mpp: number | undefined): void {
     this.clearCones();
-    if (!obs.length) return;
+    if (!obs.length) return this.dropCones(obs);
     const art = this.opts.art();
     const floor = view.map.floors.find((f) => f.id === floorId);
     if (!floor) return;
     const segs = sightSegments(view.map, floor, view.entities, art);
+    const player = view.entities.find((e) => e.id === PLAYER_VIEW);
+    const budget = { left: 1 };
     for (const o of obs) {
-      const poly = conePolygon(o, segs, view.detect?.lightField);
-      if (poly.length < 6) continue;
+      const raw = conePolygon(o, segs, view.detect?.lightField, { rays: coneRays(o) });
+      if (raw.length < 6) continue;
+      const poly = smoothCone(raw);
       const n = poly.length / 2;
       const ex = poly[0]!;
       const ey = poly[1]!;
       const key = o.stage === "spotted" ? "cone.alert" : `cone.${o.kind}`;
       const col = this.color(key, this.color("cone.guard", "#e0a24a"));
-      const fan = (scale: number, y: number) => {
-        const pos: number[] = [];
-        for (let i = 0; i < n; i++) {
-          const x = i === 0 ? ex : ex + (poly[i * 2]! - ex) * scale;
-          const z = i === 0 ? ey : ey + (poly[i * 2 + 1]! - ey) * scale;
-          pos.push(x, y, z);
+      const cm = this.coneMesh(o.id);
+      const fg = cm.fillGeo.reserve(n, (n - 2) * 3);
+      for (let i = 0; i < n; i++) {
+        fg.pos[i * 3] = poly[i * 2]!;
+        fg.pos[i * 3 + 1] = CONE_Y;
+        fg.pos[i * 3 + 2] = poly[i * 2 + 1]!;
+      }
+      let k = 0;
+      for (let i = 1; i < n - 1; i++) (fg.idx![k++] = 0), (fg.idx![k++] = i + 1), (fg.idx![k++] = i);
+      fg.commit(k, n);
+      const witness = o.kind === "civilian";
+      const reach = alertReach(o.meter, { x: ex, y: ey }, player, o.range);
+      const alertCol = "#" + this.tmpA.set(this.color("state.suspicious", "#e0a24a")).lerp(this.tmpB.set(this.color("state.alert", "#ec5b6f")), Math.min(1, o.meter) ** 2).getHexString();
+      // Critic W3: the old 0.3-0.42 alpha fill washed out on warm lit floors. A civilian stays fainter, a witness and
+      // not a hunter (2D A3-4).
+      cm.fill.material = this.fillMat(o.id, { color: col, tint: witness ? 0.13 : CONE_TINT, dark: witness ? 0.18 : CONE_DARK, eye: { x: ex, y: ey }, range: o.range, alertR: reach, alertColor: alertCol, safe: witness ? undefined : this.safeFor(o, raw, now, budget) });
+      cm.fill.visible = true;
+      // One thin line in the stage colour, a constant width on screen.
+      const outline = poly.slice(0, n * 2);
+      const bg = cm.bandGeo.reserve(ribbonMaxVerts(outline, true));
+      const end = ribbonInto(bg.pos, 0, outline, mpp ? CONE_RIM_PX * mpp : CONE_RIM, CONE_Y + 0.006, true);
+      this.paint(bg.col!, 0, end, this.tmpA.set(col));
+      bg.commit(end / 3, end / 3);
+      cm.band.visible = true;
+      // The range arc (2D reach line): where the cone could see if it were lit, cut only by walls, so a cone shortened
+      // by the dark still shows how far it reaches into light.
+      if (!witness) {
+        const full = conePolygon(o, segs, undefined, { rays: coneRays(o) });
+        const pieces: number[][] = [];
+        let verts = 0;
+        for (const run of arcRuns(full, o.range)) for (const d of dashes(run, 0.28, 0.16)) (pieces.push(d), (verts += ribbonMaxVerts(d, false)));
+        if (verts) {
+          const ag = cm.arcGeo.reserve(verts);
+          let at = 0;
+          for (const d of pieces) at = ribbonInto(ag.pos, at, d, mpp ? CONE_ARC_PX * mpp : CONE_RIM * 0.75, CONE_Y + 0.008, false);
+          this.paint(ag.col!, 0, at, this.tmpA.set(col));
+          ag.commit(at / 3, at / 3);
+          cm.arc.visible = true;
         }
-        const g = new THREE.BufferGeometry();
-        g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-        return g;
-      };
-      const idx: number[] = [];
-      for (let i = 1; i < n - 1; i++) idx.push(0, i + 1, i);
-      const fill = fan(1, CONE_Y);
-      fill.setIndex(idx);
-      const fm = new THREE.Mesh(fill, new THREE.MeshBasicMaterial({ color: new THREE.Color(col), transparent: true, opacity: 0.3 + 0.15 * o.meter, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
-      fm.renderOrder = 3;
-      // Shares the fan's vertices without its index: an indexed line would draw every spoke.
-      const rim = new THREE.BufferGeometry();
-      rim.setAttribute("position", fill.attributes.position);
-      const lm = new THREE.LineLoop(rim, new THREE.LineBasicMaterial({ color: new THREE.Color(col), transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false }));
-      lm.renderOrder = 3;
-      this.cones.add(fm, lm);
-      // The wedge: the cone filled out from the eye as far as his meter, so a rising meter reads in the cone itself.
-      if (o.meter > 0.02) {
-        const w = fan(Math.min(1, o.meter), CONE_Y + 0.004);
-        w.setIndex(idx);
-        const wc = o.meter >= 1 ? this.color("state.alert", "#ec5b6f") : this.color("state.suspicious", "#e0a24a");
-        const wm = new THREE.Mesh(w, new THREE.MeshBasicMaterial({ color: new THREE.Color(wc), transparent: true, opacity: 0.45, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
-        wm.renderOrder = 3;
-        this.cones.add(wm);
       }
     }
+    this.dropCones(obs);
+  }
+
+  private busy: { x: number; y: number }[] = [];
+  private tmpA = new THREE.Color();
+  private tmpB = new THREE.Color();
+  private paint(out: Float32Array, from: number, to: number, c: T): void {
+    for (let i = from; i < to; i += 3) (out[i] = c.r), (out[i + 1] = c.g), (out[i + 2] = c.b);
+  }
+
+  // Cones of observers gone from view free their meshes, materials and crouch-safe textures.
+  private dropCones(obs: readonly ObserverView[]): void {
+    const live = new Set(obs.map((o) => o.id));
+    for (const [id, c] of this.safe) if (!live.has(id)) (c.tex?.dispose(), this.safe.delete(id));
+    // The warm-up cone's material stays alive, so the cone program is never released between guards.
+    for (const [id, m] of this.fillMats) if (!live.has(id) && id !== this.dropConeLater) (m.dispose(), this.fillMats.delete(id));
+    for (const [id, c] of this.coneMeshes) {
+      if (live.has(id)) continue;
+      for (const m of [c.fill, c.band, c.arc]) this.cones.remove(m);
+      c.fillGeo.dispose();
+      c.bandGeo.dispose();
+      c.arcGeo.dispose();
+      this.coneMeshes.delete(id);
+    }
+  }
+
+  // The hatched zone's grid and texture for one cone, re-sampled from the sim rule when the eye moved or turned.
+  private safe = new Map<number, { key: string; at: number; grid?: SafeGrid; tex?: T }>();
+  private safeFor(o: ObserverView, poly: readonly number[], now: number, budget: { left: number }): { grid: SafeGrid; tex: T } | undefined {
+    const key = `${o.x.toFixed(2)},${o.y.toFixed(2)},${o.rot.toFixed(1)},${poly.length}`;
+    let c = this.safe.get(o.id);
+    if ((!c || (c.key !== key && now - c.at >= SAFE_EVERY)) && budget.left > 0) {
+      budget.left--;
+      const test = this.opts.crouchSafe?.(o);
+      const grid = test ? safeGrid(poly, test) : undefined;
+      c?.tex?.dispose();
+      c = { key, at: now, grid, tex: grid ? safeTexture(grid) : undefined };
+      this.safe.set(o.id, c);
+    }
+    return c?.grid && c.tex ? { grid: c.grid, tex: c.tex } : undefined;
   }
 
   private glyph(glyph: string, color: string): T {
@@ -402,13 +729,18 @@ export class StealthView {
       const icon = STAGE_ICON[o.stage];
       if (!icon) continue;
       const s = this.icons.next();
-      s.material.map = this.glyph(icon.glyph, this.color(icon.color));
-      s.material.needsUpdate = true;
+      // "!" reads at a glance (3D critic round 2: the old 0.5 m icon was lost at game zoom); a stage up pops it.
+      const size = (icon.glyph === "!" ? 0.85 : 0.6) * (this.opts.pop?.(o.id) ?? 1);
+      s.scale.set(size, size, 1);
+      const map = this.glyph(icon.glyph, this.color(icon.color));
+      // Only on a real change: needsUpdate re-derives the program key every time it is set.
+      if (s.material.map !== map) (s.material.map = map), (s.material.needsUpdate = true);
       const node = nodes.get(o.id);
-      // Over the skinned body once it replaced the stand-in.
-      const top = node?.userData.body && node.userData.body.visible === false ? 2.15 : 1.3;
+      // Over the skinned body (1.70 m since the forge rescale) once it replaced the stand-in.
+      const top = node?.userData.body && node.userData.body.visible === false ? 2.0 : 1.3;
       const e = view.entities.find((v) => v.id === o.id);
-      s.position.set(e?.x ?? o.x, top, e?.y ?? o.y);
+      // Grows upward from where the 0.5 m icon sat, clear of the head.
+      s.position.set(e?.x ?? o.x, top + (size - 0.5) / 2, e?.y ?? o.y);
     }
   }
 
@@ -513,13 +845,41 @@ export class StealthView {
     }
   }
 
-  private drawLastSeen(frame: Frame): void {
+  // True when its text label is up.
+  private drawLastSeen(frame: Frame): boolean {
     const p = this.opts.lastSeen?.();
-    if (!p) return;
+    if (!p) return false;
     const o = this.pools.lkp!.next();
     o.position.set(p.x, 0, p.y);
     o.rotation.y = frame.reducedMotion ? 0 : frame.time * 0.8;
     fade(o, 1);
+    // The 2D mark carries its name; a bare ring on a 3D floor read as decoration.
+    const l = this.icons.next();
+    const map = this.lastSeenTex();
+    if (l.material.map !== map) (l.material.map = map), (l.material.needsUpdate = true);
+    l.scale.set(1.5, 0.375, 1);
+    l.position.set(p.x, 0.5, p.y);
+    return true;
+  }
+
+  private lkpTex: T;
+  private lastSeenTex(): T {
+    if (this.lkpTex) return this.lkpTex;
+    const c = document.createElement("canvas");
+    c.width = 256;
+    c.height = 64;
+    const g = c.getContext("2d")!;
+    g.font = "800 34px system-ui, sans-serif";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.lineWidth = 8;
+    g.strokeStyle = "rgba(11,14,20,0.9)";
+    g.strokeText("LAST SEEN", 128, 34);
+    g.fillStyle = this.color("state.alert", "#ec5b6f");
+    g.fillText("LAST SEEN", 128, 34);
+    this.lkpTex = new THREE.CanvasTexture(c);
+    this.lkpTex.colorSpace = THREE.SRGBColorSpace;
+    return this.lkpTex;
   }
 
   // ---------- route ghost ----------
@@ -527,10 +887,20 @@ export class StealthView {
   private textLabel(text: string): void {
     if (text === this.labelText) return;
     this.labelText = text;
-    const c = document.createElement("canvas");
-    c.width = 1024;
-    c.height = 64;
+    // One canvas and texture, redrawn: a new texture per text change was a fresh GPU upload and allocation.
+    let t = this.label.material.map;
+    if (!t) {
+      const cv = document.createElement("canvas");
+      cv.width = 1024;
+      cv.height = 64;
+      t = new THREE.CanvasTexture(cv);
+      t.colorSpace = THREE.SRGBColorSpace;
+      this.label.material.map = t;
+      this.label.material.needsUpdate = true;
+    }
+    const c = t.image as HTMLCanvasElement;
     const g = c.getContext("2d")!;
+    g.clearRect(0, 0, c.width, c.height);
     g.font = "700 30px system-ui, sans-serif";
     g.textAlign = "center";
     g.textBaseline = "middle";
@@ -539,64 +909,85 @@ export class StealthView {
     g.strokeText(text, 512, 32);
     g.fillStyle = "#e9eef5";
     g.fillText(text, 512, 32);
-    const t = new THREE.CanvasTexture(c);
-    t.colorSpace = THREE.SRGBColorSpace;
-    this.label.material.map?.dispose();
-    this.label.material.map = t;
-    this.label.material.needsUpdate = true;
-    this.label.scale.set(8, 0.5, 1);
+    t.needsUpdate = true;
+    this.label.scale.set(6, 0.375, 1);
   }
 
-  // Dotted floor paths of the known guards' next seconds of routine, each with a facing tick at its end.
-  private drawRoutes(routes: ReturnType<NonNullable<StealthOptions["routes"]>>, figures: ReadonlySet<EntityId>, view: WorldView): number {
+  // Dotted floor paths of the known guards' next seconds of routine, each in its guard's own tint (critic W5): a ring
+  // at his feet, a leader from him to where the path picks up, and a facing tick at its end.
+  private drawRoutes(routes: ReturnType<NonNullable<StealthOptions["routes"]>>, figures: ReadonlySet<EntityId>, view: WorldView, lkpLabel = false): number {
     this.dots.count = 0;
     this.label.visible = false;
     if (!routes) return 0;
     const player = view.entities.find((e) => e.id === PLAYER_VIEW);
-    if (player) {
-      this.textLabel(routes.pending ? "reading routines..." : "ROUTINE  next 6 s, if nothing changes");
-      this.label.position.set(player.x, 2.6, player.y);
-      this.label.visible = true;
-    }
     const f = routes.forecast;
-    if (!f) return 0;
-    const m = new THREE.Matrix4();
-    const col = new THREE.Color();
-    const span = Math.max(1, f.toTick - f.fromTick);
+    const ends: { x: number; y: number }[] = [];
     let drawn = 0;
-    for (const [id, path] of f.paths) {
-      // Owner rule 1: a guard who went out of sight since the forecast drops out of it too.
-      if (!figures.has(id)) continue;
-      const ahead = pathAhead(path, routes.tick);
-      if (ahead.length < 2) continue;
-      drawn++;
-      let carry = 0;
-      for (let i = 1; i < ahead.length && this.dots.count < DOT_MAX; i++) {
-        const a = ahead[i - 1]!;
-        const b = ahead[i]!;
-        const len = Math.hypot(b.x - a.x, b.y - a.y);
-        let t = DOT_SPACING - carry;
-        while (t <= len && this.dots.count < DOT_MAX) {
-          const u = t / len;
-          const tick = a.tick + (b.tick - a.tick) * u;
-          m.makeTranslation(a.x + (b.x - a.x) * u, 0.05, a.y + (b.y - a.y) * u);
-          this.dots.setMatrixAt(this.dots.count, m);
-          // Brighter near now, fainter toward the end of the forecast.
-          col.set(this.color("role.guard", "#d9677a")).multiplyScalar(1.3 - 0.8 * ((tick - f.fromTick) / span));
-          this.dots.setColorAt(this.dots.count, col);
-          this.dots.count++;
-          t += DOT_SPACING;
+    if (f) {
+      const m = new THREE.Matrix4();
+      const col = new THREE.Color();
+      const span = Math.max(1, f.toTick - f.fromTick);
+      const tints = routeTints([...f.paths.keys()].filter((id) => figures.has(id)));
+      const put = (x: number, y: number, c: T) => {
+        m.makeTranslation(x, 0.05, y);
+        this.dots.setMatrixAt(this.dots.count, m);
+        this.dots.setColorAt(this.dots.count, c);
+        this.dots.count++;
+      };
+      for (const [id, path] of f.paths) {
+        // Owner rule 1: a guard who went out of sight since the forecast drops out of it too.
+        const tint = tints.get(id);
+        if (!tint) continue;
+        const ahead = pathAhead(path, routes.tick);
+        if (ahead.length < 2) continue;
+        drawn++;
+        const guard = view.entities.find((e) => e.id === id);
+        if (guard) {
+          const ring = this.pools.start!.next();
+          ring.position.set(guard.x, 0.045, guard.y);
+          for (const mt of ring.userData.mats) mt.color.set(tint);
+          // The leader: the forecast was made a moment ago, so the guard has moved on from its first sample.
+          const a = ahead[0]!;
+          const d = Math.hypot(a.x - guard.x, a.y - guard.y);
+          for (let t = LEADER_SPACING; t < d && this.dots.count < DOT_MAX; t += LEADER_SPACING) put(guard.x + ((a.x - guard.x) * t) / d, guard.y + ((a.y - guard.y) * t) / d, col.set(tint).multiplyScalar(1.3));
         }
-        carry = len - (t - DOT_SPACING);
+        let carry = 0;
+        for (let i = 1; i < ahead.length && this.dots.count < DOT_MAX; i++) {
+          const a = ahead[i - 1]!;
+          const b = ahead[i]!;
+          const len = Math.hypot(b.x - a.x, b.y - a.y);
+          let t = DOT_SPACING - carry;
+          while (t <= len && this.dots.count < DOT_MAX) {
+            const u = t / len;
+            const tick = a.tick + (b.tick - a.tick) * u;
+            // Brighter near now, fainter toward the end of the forecast.
+            put(a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u, col.set(tint).multiplyScalar(1.3 - 0.7 * ((tick - f.fromTick) / span)));
+            t += DOT_SPACING;
+          }
+          carry = len - (t - DOT_SPACING);
+        }
+        const end = ahead[ahead.length - 1]!;
+        ends.push(end);
+        const tk = this.pools.tick!.next();
+        tk.material.color.set(tint);
+        tk.position.set(end.x, 0.06, end.y);
+        tk.rotation.y = modelYaw(end.rot);
       }
-      const end = ahead[ahead.length - 1]!;
-      const tk = this.pools.tick!.next();
-      tk.material.color.set(this.color("role.guard", "#d9677a"));
-      tk.position.set(end.x, 0.06, end.y);
-      tk.rotation.y = modelYaw(end.rot);
     }
     this.dots.instanceMatrix.needsUpdate = true;
     if (this.dots.instanceColor) this.dots.instanceColor.needsUpdate = true;
+    // One label, at a path's end away from the player, never over his head (critic W5), nor on a guard who already
+    // shows a stage icon or speech (one label per entity).
+    const near = player ? ends.filter((e) => Math.hypot(e.x - player.x, e.y - player.y) >= LABEL_CLEAR).sort((a, b) => Math.hypot(a.x - player.x, a.y - player.y) - Math.hypot(b.x - player.x, b.y - player.y)) : ends;
+    const first = labelSpot(ends, player);
+    const at = clearSpot([...(first ? [first] : []), ...near, ...(player ? [{ x: player.x + 1.2, y: player.y + 1.2 }] : [])], this.busy);
+    const cands: { kind: OverlayKind }[] = [{ kind: "route" }];
+    if (lkpLabel) cands.push({ kind: "lastSeen" });
+    if (at && pickLabel(cands)?.kind === "route") {
+      this.textLabel(routeLabel(routes.pending, drawn));
+      this.label.position.set(at.x, 0.9, at.y);
+      this.label.visible = true;
+    }
     return drawn;
   }
 }

@@ -110,10 +110,13 @@ export function sceneBudget(g, budget = {}) {
   const draws = [];
   const lights = [];
   const L = g.extensions?.KHR_lights_punctual?.lights ?? [];
-  const walk = (i, parent, vfx) => {
+  const walk = (i, parent, vfx, cutIn = null, castIn = true) => {
     const n = nodes[i];
     const m = mul(parent, trs(n));
     const f = fx(n.extras);
+    const cut = f.cutFor ? { rooms: f.cutFor, band: f.cutBand ?? null } : cutIn;
+    // castShadow inherits down the tree, as the viewer and the game read it.
+    const cast = 'castShadow' in f ? f.castShadow : castIn;
     const isFx = vfx || f.vfx !== undefined;
     if (n.mesh !== undefined) for (const p of meshes[n.mesh].primitives) {
       let corners;
@@ -127,7 +130,7 @@ export function sceneBudget(g, budget = {}) {
         corners = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => apply(n.skin !== undefined ? trs({}) : m, [k & 1 ? hi[0] : lo[0], k & 2 ? hi[1] : lo[1], k & 4 ? hi[2] : lo[2]]));
       }
       const mat = g.materials?.[p.material];
-      draws.push({ name: n.name, tris: tris(p), corners, caster: !isFx && mat?.alphaMode !== 'BLEND' && f.castShadow !== false, culled: n.skin === undefined || Boolean(f.bounds) });
+      draws.push({ name: n.name, tris: tris(p), corners, caster: !isFx && mat?.alphaMode !== 'BLEND' && cast !== false, culled: n.skin === undefined || Boolean(f.bounds), cut });
     }
     const li = n.extensions?.KHR_lights_punctual?.light;
     if (li !== undefined) {
@@ -136,7 +139,7 @@ export function sceneBudget(g, budget = {}) {
       const fwd = apply(m, [0, 0, -1]).map((v, k) => v - pos[k]);
       lights.push({ name: d.name ?? n.name, type: d.type, range: d.range ?? Infinity, pos, fwd, outer: d.spot?.outerConeAngle ?? Math.PI / 4, shadow: Boolean(fx(d.extras).shadow ?? f.shadow) });
     }
-    for (const c of n.children ?? []) walk(c, m, isFx);
+    for (const c of n.children ?? []) walk(c, m, isFx, cut, cast);
   };
   for (const r of g.scenes[g.scene ?? 0].nodes) walk(r, trs({}), false);
   const sphere = (c) => { const ctr = [0, 1, 2].map((k) => (Math.min(...c.map((q) => q[k])) + Math.max(...c.map((q) => q[k]))) / 2); return { ctr, r: Math.max(...c.map((q) => Math.hypot(...q.map((x, k) => x - ctr[k])))) }; };
@@ -146,9 +149,9 @@ export function sceneBudget(g, budget = {}) {
   const mainDraws = draws.length, mainTris = draws.reduce((s, d) => s + d.tris, 0);
   const AX = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
   // One light's shadow pass: draws and triangles. `inBox` narrows a directional light to a fitted box.
-  const pass = (l, inBox = null) => {
+  const pass = (l, inBox = null, hidden = () => false) => {
     let ld = 0, lt = 0;
-    const casters = draws.filter((d) => d.caster && (!d.culled || Math.hypot(...sub(d.s.ctr, l.pos)) - d.s.r <= l.range));
+    const casters = draws.filter((d) => d.caster && !hidden(d) && (!d.culled || Math.hypot(...sub(d.s.ctr, l.pos)) - d.s.r <= l.range));
     if (l.type === 'point') {
       for (const d of casters) {
         const v = sub(d.s.ctr, l.pos);
@@ -187,7 +190,11 @@ export function sceneBudget(g, budget = {}) {
       const depth = -dot(d, z);
       return Math.abs(dot(d, x)) <= v.xmag + s.r && Math.abs(dot(d, y)) <= v.ymag + s.r && depth >= v.znear - s.r && depth <= v.zfar + s.r;
     };
-    const vis = draws.filter((d) => !d.culled || seen(d.s));
+    // The default cut policy (walls-down, scale fix 2026-12-18): the low band hides level-wide and the focus room's cut
+    // nodes hide, in the main pass and in every shadow map, as viewer/scene-player.js applyCut does.
+    const focus = v.id.startsWith('room:') ? v.id.slice(5) : null;
+    const hidden = (d) => Boolean(d.cut && (d.cut.band === 'low' || (focus && d.cut.rooms.includes(focus))));
+    const vis = draws.filter((d) => !hidden(d) && (!d.culled || seen(d.s)));
     let vd = vis.length, vt = vis.reduce((s, d) => s + d.tris, 0);
     let sd = 0, st = 0;
     const foot = areaFootprint(v.area, top);
@@ -199,7 +206,7 @@ export function sceneBudget(g, budget = {}) {
         const lo = [Math.min(...u.map((q) => q[0])), Math.min(...u.map((q) => q[1]))], hi = [Math.max(...u.map((q) => q[0])), Math.max(...u.map((q) => q[1]))];
         inBox = (s) => { const a = dot(s.ctr, b.x), c = dot(s.ctr, b.y); return a + s.r >= lo[0] && a - s.r <= hi[0] && c + s.r >= lo[1] && c - s.r <= hi[1]; };
       }
-      const p = pass(l, inBox);
+      const p = pass(l, inBox, hidden);
       sd += p.draws; st += p.triangles;
     }
     // A light lights the view when its range sphere meets the view's box (the frustum test above, on the sphere).

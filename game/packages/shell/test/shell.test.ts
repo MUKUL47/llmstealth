@@ -66,7 +66,7 @@ describe("save migration", () => {
     const s = migrate({ version: SAVE_VERSION, settings: { audio: { master: "loud" }, access: { textScale: 1.28, crouchMode: "sideways" } }, progress: { a1: { stars: [true, "yes", true], bestTimeS: -4 } } });
     expect(s.settings.audio.master).toBe(defaultSave().settings.audio.master);
     expect(s.settings.access.textScale).toBe(1.3);
-    expect(s.settings.access.crouchMode).toBe("hold");
+    expect(s.settings.access.crouchMode).toBe("toggle");
     expect(s.progress.a1).toEqual({ cleared: true, stars: [true, false, true], bestTimeS: null, gadgets: [] });
   });
 });

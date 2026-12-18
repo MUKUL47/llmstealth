@@ -31,7 +31,7 @@ Per tick: base fill x light x distance x angle x motion x cover x disguise x vig
 | Light | 0.25 in full dark rising linearly to 1.0 at full light. Screens and LEDs never count. |
 | Distance | The larger of two curves. Close: x3.0 at contact, x2.6 at 1 m, x2.2 at 2 m, x0.65 at 3 m, gone by 4 m. Range: x1.0 up to 30% of the light-shortened reach, falling to x0.25 at the edge. |
 | Angle | x1.0 at the cone centre, down to x0.4 at the edge (camera 0.7, drone 0.6, captain 0.45). |
-| Motion | By player speed: still or crouch (0 to 0.78 m/s) x0.255, sneak (2.34 m/s) x0.70, walk (2.81 m/s) x1.15, run (3.44 m/s) x1.6, linear between. Cameras: still x0.15, sneak x0.65, walk x1.0, run x1.5 (freezing works against cameras). |
+| Motion | By player speed: still or crouch (0 to 0.78 m/s) x0.255, sneak (1.41 m/s) x0.42, walk (1.72 m/s) x0.703, run (3.44 m/s) x1.6, linear between. Speed set B (2026-12-18) scaled the sneak and walk factors by new speed / old speed (were x0.70 at 2.34, x1.15 at 2.81), so fill per tile travelled is unchanged: per tick a walker fills more slowly, but he also covers fewer tiles. Cameras: still x0.15, sneak x0.39, walk x0.611, run x1.5 (freezing works against cameras). |
 | Cover | Clear rays 1/2/3 = x0.45/0.75/1.0. A low prop on the centre ray within 1.5 m of the player, not running, ground observer: x0.7. |
 | Disguise | No disguise x1.0. Valid outfit: 0 beyond the check distance, x0.13 within 2 m of a guard, x0.3 within 4 m of a captain. A suspicious act (running, wrong zone, dragging a body, gadget use, a seen takedown) ignores the disguise. Disguises play from chapter 2. |
 | Vigilance | 0.7 + 0.006 x trait (trait 0..100, default 50 = x1.0). |

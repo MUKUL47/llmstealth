@@ -12,6 +12,8 @@ const err = (m) => errors.push(m);
 const isInt = (v) => Number.isInteger(v);
 const trunc = (a, b) => (a - (a % b)) / b;
 const mul = (rate, f) => trunc(rate * f, 1000);
+// Mirrors DEFAULT_COMBAT_CONFIG.takedown.reach in game/packages/combat/src/config.ts (1.25 tiles).
+const TAKEDOWN_REACH = 320;
 const lerp = (a, b, t) => a + trunc((b - a) * t, 1000);
 
 function isqrt(n) {
@@ -112,6 +114,8 @@ for (const k of ["guard", "captain", "camera", "drone", "civilian"]) {
   const o = cfg.observers[k];
   if (!o) { err(`observer ${k} missing`); continue; }
   for (const f of OBS_INT) if (!isInt(o[f]) || o[f] < 0) err(`observer ${k}.${f} must be a non-negative integer`);
+  if (o.trackUnits !== undefined && (!isInt(o.trackUnits) || o.trackUnits < 0)) err(`observer ${k}.trackUnits must be a non-negative integer`);
+  if (o.trackUnits && !o.canCatch) err(`observer ${k}.trackUnits: only an observer that can catch hunts a spotted target`);
   if (o.cosHalf >= 1000) err(`observer ${k}.cosHalf must be < 1000`);
   if (o.afterLoseTrack >= M) err(`observer ${k}.afterLoseTrack must be below meterMax`);
   if (o.motionOverride) checkTable(o.motionOverride, `observer ${k}.motionOverride`, { rising: true });
@@ -212,6 +216,12 @@ else {
     // Owner (2026-12-16): guards do not hear walking from far; that is the design.
     if (fs[2].radius > 2 * cfg.units.unitsPerTile) err("footstep.walk must reach at most 2 tiles");
     if (fs[3].radius > 3 * h.damping.wall) err("footstep.run must not carry through 3 walls");
+    // Loop 2 S2: the walk's floor keeps it heard at take-down reach on carpet, while a sneak on the loudest floor stays under it.
+    const reachOn = (s, f) => Math.max(trunc(s.radius * f, 1000), s.minRadius ?? 0);
+    const factors = Object.values(h.surfaces?.factor ?? { tile: 1000 });
+    for (const [id, s] of Object.entries(h.sources)) if (s.minRadius !== undefined && !(isInt(s.minRadius) && s.minRadius >= 0 && s.minRadius <= s.radius)) err(`hearing.sources.${id}.minRadius must be an integer 0..radius`);
+    if (Math.min(...factors.map((f) => reachOn(fs[2], f))) < TAKEDOWN_REACH) err(`footstep.walk must reach take-down reach (${TAKEDOWN_REACH} units) on every surface`);
+    if (Math.max(...factors.map((f) => reachOn(fs[1], f))) >= TAKEDOWN_REACH) err(`footstep.sneak must stay under take-down reach (${TAKEDOWN_REACH} units) on every surface`);
   }
   const dk = ["wall", "block", "window", "curtain", "closedDoor", "openDoor"];
   for (const k of dk) if (!isInt(h.damping[k]) || h.damping[k] < 0) err(`hearing.damping.${k} must be a non-negative integer`);

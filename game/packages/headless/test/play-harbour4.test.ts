@@ -20,7 +20,8 @@ import { PROLOGUE_MAP_URL, PROLOGUE_WALKTHROUGH } from "../src/walkthrough.ts";
 // Re-pinned 2026-12-17 (actions, critic round 2 G2/G6): sneak 30, item and switch reach 320, aim-line targeting.
 // Re-pinned 2026-12-17 (levels, critic round 3): side door locked, bin off Kestle's step, peek wait 112, chase closes on a
 // player pressed against a desk, restore orders work the box.
-const GOLDEN_PLAY = "b2c9d0e5324d6ff2";
+// Re-pinned 2026-12-18 (speed set B: walk 22, sneak 18, guards 12 / 6; the corridor guard starts at (10,10); storage wait 140).
+const GOLDEN_PLAY = "e1b9c514a920a6af";
 
 const rawMap = () => JSON.parse(readFileSync(PROLOGUE_MAP_URL, "utf8"));
 const data = loadDemoData();
@@ -82,9 +83,12 @@ describe("the prologue (harbour-4b) on the play profile, driven by commands", ()
 
   it("a thrown coin sends the nearest guard to pocket it, then back to its post", () => {
     const upToCard = PROLOGUE_WALKTHROUGH.slice(0, PROLOGUE_WALKTHROUGH.findIndex((st) => "use" in st && st.use === "keycard-manager") + 1);
-    const upToThrow: PlayStep[] = [...upToCard, { throw: [11.5, 0.8] }];
-    // 240 ticks: the guard walks to the far corner, looks round there before pocketing (F15), then walks back.
-    const { s, result } = play([...upToThrow, { wait: 240, mode: "crouch" }]);
+    // The 4 s wait (speed set B): Kestle's slower round has him on his far stop as the card is taken, past his leash
+    // from the coin; he is back at his desk 2 s later.
+    const upToThrow: PlayStep[] = [...upToCard, { wait: 80, mode: "crouch" }, { throw: [11.5, 0.8] }];
+    // 480 ticks: the guard walks to the far corner, looks round there before pocketing (F15), then walks back (at speed
+    // set B's 0.94 m/s the walks take twice the old 240).
+    const { s, result } = play([...upToThrow, { wait: 480, mode: "crouch" }]);
     expect(result).toMatchObject({ ok: true });
     const guard = s.byName("guard-post")!;
     const types = s.events.filter((e) => ["stimulus", "npc_use", "item_pocketed"].includes(e.type) || (e.type === "state" && (e.payload as { npc: number }).npc === guard));
@@ -125,13 +129,14 @@ describe("the prologue (harbour-4b) on the play profile, driven by commands", ()
     s.world.destroy(s.player);
     const g = s.byName("guard-patrol")!;
     const tiles: string[] = [];
-    for (let i = 0; i < 700; i++) {
+    // 1400 ticks: the loop is twice as long at speed set B's 0.94 m/s.
+    for (let i = 0; i < 1400; i++) {
       s.sched.step();
       const t = s.world.get(g, Transform)!;
       const k = `${Math.floor(t.x)},${Math.floor(t.y)}`;
       if (tiles.at(-1) !== k) tiles.push(k);
     }
-    // Waypoints (2,10) -> (16,9), two pauses there, back; it spawns at (12,10) and heads for the nearest one first.
+    // Waypoints (2,10) -> (16,9), two pauses there, back; it spawns at (10,10) and heads for the nearest one first.
     const ends = tiles.filter((k) => k === "16,9" || k === "2,10");
     expect(ends.slice(0, 3)).toEqual(["16,9", "2,10", "16,9"]);
     expect(tiles).toContain("10,10");

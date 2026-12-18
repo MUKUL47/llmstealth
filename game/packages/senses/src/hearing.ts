@@ -172,7 +172,7 @@ function stepFootsteps(world: World, cfg: DetectionConfig, emit: (p: NoiseEvent)
     const s = h.sources[source];
     if (!s || s.radius <= 0 || s.level <= 0) continue;
     const factor = surfaceFactor(h.surfaces, surfaceLookups.get(world)?.(t.floor, x, y));
-    const radius = truncDiv(s.radius * factor, 1000);
+    const radius = Math.max(truncDiv(s.radius * factor, 1000), s.minRadius ?? 0);
     if (radius <= 0) continue;
     const alerting = s.investigateFromSurface !== undefined && factor >= s.investigateFromSurface;
     emit({ x, y, level: s.level, radius, source, actor: e, floor: t.floor, ...(alerting ? { alerting } : {}), tick });

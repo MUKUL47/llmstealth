@@ -48,7 +48,7 @@
     ],
     "suspicious": [
       "Did the stacks go dark? Tell me they didn't.",
-      "Who's there? I can see you. I can't see you.",
+      "Who's there? Come out where I can see you.",
       {
         "text": "Breaker. It's just a breaker. Breakers don't bite.",
         "when": {

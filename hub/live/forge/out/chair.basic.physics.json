@@ -4,7 +4,7 @@
  "vocabulary": "OMI_physics_shape",
  "shapes": [
   {
-   "node": "root",
+   "node": "body",
    "shape": "box",
    "size": [
     0.44,

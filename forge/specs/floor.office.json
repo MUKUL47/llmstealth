@@ -2,15 +2,15 @@
   "$schema": "../schema/spec.schema.json",
   "specVersion": 2,
   "id": "floor.office",
-  "label": "Floor tile, office (carpet), 1 x 1 m: 2 x 2 carpet tiles of 0.5 m, each a slightly different value. The top is the floor surface at y = 0; the slab lies below it.",
+  "label": "Floor tile, office (carpet), 1 x 1 m: one seamless slab. The top is the floor surface at y = 0; the slab lies below it.",
   "tags": ["kit", "floor", "office", "carpet"],
   "palette": "llm-stealth",
   "style": "chunky",
   "class": "kit",
   "snap": { "grid": 1, "pivot": "tile" },
   "footprint": { "w": 1, "d": 1, "h": 0.025 },
-  "budget": { "triangles": 260 },
+  "budget": { "triangles": 60 },
   "parts": [
-    { "name": "tiles", "type": "box", "size": [0.5, 0.02, 0.5], "at": [-0.25, -0.01, -0.25], "slot": "floor.office", "bevel": 0, "chunk": false, "repeat": { "count": 2, "step": [0.5, 0, 0] }, "mirror": "z" }
+    { "name": "slab", "type": "lathe", "segments": 4, "rot": [0, 45, 0], "at": [0, 0, 0], "slot": "floor.office", "profile": [[0, -0.02], [0.68, -0.02], [0.70711, 0], [0, 0]] }
   ]
 }

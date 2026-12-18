@@ -348,3 +348,48 @@ Written by the main agent only. Newest at the bottom.
     - a steam VFX;
     - 5 lure rows in distractions.json (kettle_boil, lift_bell, sign_crooked, lamp_moved, chair_moved);
     - clock.alarm, bell.desk and tv.wall (chapter 3 and later).
+- 2026-12-18, scale fix (3D critic round 1: the player reads too big). Details: critique/scale-fix.md.
+  - **Characters 1.70 m** (bodyScale 0.889, uniform). The head stays at 23% of height (about 4.4 heads), within the stylised band for small on-screen figures. The next knob, if needed, is the base head proportion 1.45 → 1.35.
+  - **Gaits are re-authored at the game's speed set B,** all at rate about 1.0:
+    - player walk 1.719, sneak 1.406, run 3.4375, guard walk 0.9375, cautious 0.469, drag 0.9375, civilian walk 1.5625;
+    - the civilian jog stays at 2.85 (rate 1.096), because its stops can't reach at 3.125.
+  - **Door leaf 0.90 x 2.20 m;** a new flush `wall.end.door` gives 0.92 m between casings. Door-to-character ratio 1.08 → 1.29.
+  - **Van 5.0 x 2.1 x 2.45 m,** footprint 5x2 tiles. The c1-l3 map still has a 4x3 slot, so it needs a map pass.
+  - Props under 0.45 m no longer cast the moon shadow.
+  - Next real draw cut: merge each character's materials into 2-3 primitives. Blocked because the body brightness lift reads the material colour.
+- 2026-12-18, lamp occlusion and character merge. Details: critique/light-merge.md.
+  - **Lamp occlusion is a baked shadowmask:** one texture channel per lamp, shared by lamps whose ranges don't overlap, laid out top-down in world XZ because the sim's light rule is 2D. Each lamp also carries its visibility polygon.
+    - Contract: `extras.forge.lightMask` on scenes and lights (README, "Lamp occlusion"). Reference code: createLightMask in viewer/scene-player.js.
+    - It adds no real-time shadow light. c1-l3 uses 15 lamps in 4 channels in a 5.5 KB PNG.
+  - **Characters are merged** (engine/char-merge.mjs) into one vertex-coloured `char_body` plus the glint, steel and lens: player 12→2 primitives, guard 14→3, civilian 10→2. The c1-l3 desk room goes from about 575 to 352 draws.
+    - Engines must multiply the body lift by the vertex colour (liftBody); `extras.forge.tint` is the mean colour.
+  - Lamp `range` isn't set from the sim radius yet; the game's fitLight stays.
+- 2026-12-18, lamp range from the sim radius (integration 1). Closes the open item in critique/light-merge.md.
+  - **Map lamps author `range` = slant distance to the sim radius ring on the floor**, hypot(radius, 2.4 m), with `lamps.rangeFrom: "simRadius"` in scenes/mapping/map-mapping.json. The intensity is rescaled by the KHR window ratio so the floor under the lamp keeps the brightness the old `max(4, 2 x radius)` range gave. This is the game's ForgeSet.fitLight formula, so fitLight is now a no-op on these sets and can go.
+  - c1-l3 lamps: range 4.0 → 2.7-4.0 m, intensity up to about 6x where the radius is about 1.2 tiles. Shorter ranges mean fewer overlapping lamps, so fewer mask channels.
+  - validate/lightmask.test.mjs: a "dark behind the lift" point that lies past the lamp's range now passes on range alone, because its texel belongs to whichever lamp shares the channel.
+- 2026-12-18, loop-1 art fixes (critique/loop1-art-fixes.md; team/critique/loop1/art.md #3, #4, #6, #7, #9, #10).
+  - **Player:** charcoal hood (no role token) with a thin green edge trim, warm dark-brown cloth; role green only in trims.
+  - **Guard:** navy cap with one red band (`char.guard.cap`, `char.guard.band`), the rose yoke removed, a lighter less-blue uniform, a 1.6x deeper brim as the facing cue.
+  - **Head 1.9 → 1.70** (the critic's 1.45 → 1.30 ratio; the README's 1.45 was stale); every head-tied part, socket and `headShape` scaled with it. The player hood gets a short forward visor.
+  - **Floors are seamless** undercut slabs: the baked grid is removed, not split out as `floor.grid`.
+  - **Coping one step lighter** than the wall face (reverses round 4), darker skirting, lighter `metal`.
+  - **Plain lamps are sodium amber (~#f0b860)**; `pool.light.warm` too, at 25 cd.
+  - **Movers** (van, van doors, doors, vault door, shutter, gate) carry `merge: false` from the map mapping.
+  - Open: no ceiling fixture shows in iso (`lamp.ceiling` `iso.hide`); options in the fix note.
+
+## 2026-12-18: Lamp stubs make pool lamps visible in iso
+- Decision: each pool lamp gets a `lamp.stub`, a 0.32 m ring with a glowing lens at about 2.45 m. Stubs are merged per material and per scene: one `lamp-stubs-<material>` node with `role: "lamp.stubs"`, `fadeOverCharacters: true`, no shadow, and `merged.instances` index ranges per lamp. There is also a mesh-less `lamp-stub-<lamp>` anchor per lamp, using `entity`, not `entityId`, so stubs stay out of the set's entity list.
+- Why: the full ceiling lamp is hidden in iso because it floats over the cut walls, so the pools had no visible source (loop 1 art critique). A small stub reads as the source. The engine fades it to about 25% over about 0.15 s where its screen disc covers a character; the rule is stated in the scene's `extras.forge.lampStubs`. Per-lamp draws would have been +24 in records-vault-full; merged, it is +4.
+- Plain lamps use the new palette slot `lit.lamp` #f0b860. Server, vault and exit lamps keep their colours through `lamps.materialStates` in map-mapping.json.
+
+## 2026-12-18: Loop 2 art fixes (critique/loop2-art-fixes.md; team/critique/loop2/art.md #1, #2, #4)
+- **Lamp stub:** 0.32 → 0.22 m, the ring is `metal.dark` instead of `metal.edge`, and a 0.24 m dark drop rod is added. `lit.lamp` #f0b860 at emissive 1 → #c89048 at 0.55, so the lens emits about 3x less light (linear luminance 0.54 → 0.18). The lemon colour came from clipping, so the fix is less light, not a new hue. The node contract is unchanged; the anchor `radius` is now 0.11.
+- **Player:** the hood `char.toon.hood` goes #2a2827 → #161413, the hood trim 1.4 → 4 cm, and the belt piping 1 → 3 cm, moved under the hoodie hem. The hood has to be this dark because the game's lit-body floor (`charMinLum` 0.12, lift capped at 3x) lifts any cloth darker than about lum 0.046 to the same value. Only cloth whose 3x-lifted value stays under that floor stays darker than the hoodie.
+- **Floors:**
+  - a smooth value field (±8%, 2.5 m value noise per vertex) on the merged floor tiles at scene build. A per-slab step was tried first and drew a 2 m checker;
+  - contact bands at wall feet and pads under standing props;
+  - seeded decals per zone kind (scuff, patch, drain, bay lines);
+  - three cardboard tones on shelves.
+  - Decals are `kit` pieces tagged `decal`, not `floor`. They merge into the floor's vertex-colour buckets: +2 main draws on records-vault-full, +4 on c1-l2-full.
+- **Game grade limit:** in the dark, NightLook keeps only 0.7 + 0.6·sqrt(albedo luminance) of a floor's value. A ±10% albedo change moves the dark frame by about 2-3%. Floor material reads mostly in the pools until the game weights the albedo more.

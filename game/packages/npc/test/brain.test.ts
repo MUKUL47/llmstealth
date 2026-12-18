@@ -125,7 +125,7 @@ describe("guard reactions", () => {
     expect(sim.world.tick - start).toBeGreaterThan(31);
     const gt = pos(sim, g);
     const pt = pos(sim, p);
-    expect(((gt.x - pt.x) ** 2 + (gt.y - pt.y) ** 2) ** 0.5 * U).toBeLessThanOrEqual(REACH + GUARD_SPEC.runSpeed);
+    expect(((gt.x - pt.x) ** 2 + (gt.y - pt.y) ** 2) ** 0.5 * U).toBeLessThanOrEqual(REACH + GUARD_SPEC.chaseSpeed);
   });
 
   it("a lost player decays chase -> search -> return -> patrol with no catch", () => {
@@ -142,7 +142,7 @@ describe("guard reactions", () => {
 describe("catch reach and timing", () => {
   // A guard that cannot move, so the distance to the player stays exactly where the test puts it.
   function frozen(dx: number): { sim: Sim; g: EntityId; p: EntityId } {
-    const sim = makeSim(1, { ...GUARD_SPEC, runSpeed: 0 });
+    const sim = makeSim(1, { ...GUARD_SPEC, runSpeed: 0, chaseSpeed: 0 });
     const g = character(sim.world, "guard", 5.5, 5.5);
     const p = character(sim.world, "player", 5.5 + dx / U, 5.5);
     bind(sim, OPEN_MAP);
@@ -157,10 +157,36 @@ describe("catch reach and timing", () => {
   const chaseTick = (sim: Sim, g: EntityId) =>
     sim.log.find((e) => e.type === "state" && (e.payload as { npc: number; to: string }).npc === g && (e.payload as { to: string }).to === "chase")!.tick;
 
-  it("contact with a guard that has not spotted starts a chase, and the touch catches only after the reaction beat", () => {
+  const grabTick = (sim: Sim) => sim.log.find((e) => e.type === "grab")?.tick;
+  const { closeTicks, windupTicks, reachUnits } = GUARD_SPEC.grab;
+
+  it("contact with a guard that has not spotted starts a chase; after the reaction beat he holds reach, winds up, then catches", () => {
     const { sim, g } = frozen(REACH - GUARD_SPEC.touchMarginUnits + GUARD_SPEC.bumpMarginUnits);
-    runUntil(sim, 40, () => caughtTick(sim) !== undefined);
-    expect(caughtTick(sim)! - chaseTick(sim, g)).toBe(GUARD_SPEC.reaction.beatTicks + GUARD_SPEC.reaction.closeStaggerTicks);
+    runUntil(sim, 80, () => caughtTick(sim) !== undefined);
+    // The beat's last tick is the first counted in reach.
+    expect(grabTick(sim)! - chaseTick(sim, g)).toBe(GUARD_SPEC.reaction.beatTicks + GUARD_SPEC.reaction.closeStaggerTicks + closeTicks - 1);
+    expect(caughtTick(sim)! - grabTick(sim)!).toBe(windupTicks);
+    expect(sim.log.find((e) => e.type === "grab")!.payload).toMatchObject({ npc: g, ticks: windupTicks });
+  });
+
+  it("a seen target within the grab reach is caught without contact; a 0.4-0.6 s tell comes first", () => {
+    expect(windupTicks).toBeGreaterThanOrEqual(8);
+    expect(windupTicks).toBeLessThanOrEqual(12);
+    const { sim, g, p } = frozen(reachUnits - 8);
+    sim.emit("spot", { observer: g, target: p, x: 5 * U + 128 + reachUnits - 8, y: 5 * U + 128, tick: sim.world.tick });
+    runUntil(sim, 80, () => caughtTick(sim) !== undefined);
+    expect(caughtTick(sim)! - grabTick(sim)!).toBe(windupTicks);
+  });
+
+  it("a target that steps out of reach during the wind-up is missed, and the count starts again", () => {
+    const { sim, g, p } = frozen(reachUnits - 8);
+    sim.emit("spot", { observer: g, target: p, x: 5 * U + 128 + reachUnits - 8, y: 5 * U + 128, tick: sim.world.tick });
+    runUntil(sim, 80, () => grabTick(sim) !== undefined);
+    sim.world.get(p, Transform)!.x += 64 / U;
+    sim.step(windupTicks + 2);
+    expect(sim.log.filter((e) => e.type === "grab_missed")).toHaveLength(1);
+    expect(caughtTick(sim)).toBeUndefined();
+    expect(sim.world.get(g, Brain)!.state).toBe("chase");
   });
 
   it("in sight but out of reach is never a catch", () => {
@@ -173,7 +199,8 @@ describe("catch reach and timing", () => {
   it("touch catches at contact distance plus the margin", () => {
     const { sim, g, p } = frozen(REACH);
     spotAndLose(sim, g, p);
-    runUntil(sim, GUARD_SPEC.reaction.beatTicks + GUARD_SPEC.reaction.closeStaggerTicks + 3, () => caughtTick(sim) !== undefined);
+    runUntil(sim, GUARD_SPEC.reaction.beatTicks + GUARD_SPEC.reaction.closeStaggerTicks + closeTicks + windupTicks + 3, () => caughtTick(sim) !== undefined);
+    expect(caughtTick(sim)).toBeDefined();
   });
 
   it("brushing past within the catch margin but out of contact is no bump", () => {

@@ -1,6 +1,6 @@
 # Critic history
 
-Source: `team/critique/round1.md`, `round2-*.md`, `round3-*.md`, `ROUND2-BRIEF.md`, `ROUND3-BRIEF.md`, DESIGN.md critique and round 3 fix entries (2026-12-17), `team/inbox/*.md` Done sections. Owner rule: an independent critic reviews, the team fixes, the critic reviews again, each round stricter; the team goes with the critics' recommendations and reports after.
+Source: `team/critique/round1.md`, `round2-*.md`, `round3-*.md`, `ROUND2-BRIEF.md`, `ROUND3-BRIEF.md`, DESIGN.md critique and round 3 fix entries (2026-12-17), `team/inbox/*.md` Done sections, DESIGN.md "Owner's first 3D play" (2026-12-17). Forge critic rounds 1-4 (art, visual, animation, tech) are in `forge/DECISIONS.md` and summarised in 2d-to-3d.md and asset-inventory.md. Owner rule: an independent critic reviews, the team fixes, the critic reviews again, each round stricter; the team goes with the critics' recommendations and reports after.
 
 ## Rounds
 
@@ -9,6 +9,11 @@ Source: `team/critique/round1.md`, `round2-*.md`, `round3-*.md`, `ROUND2-BRIEF.m
 | 1 | 1 general critic | 34 (F1-F34) | none given; verdict "not fun yet, a tidy systems demo" | 30 of 34 fixed |
 | 2 | 6 specialists: gameplay, levels, art, UX, audio, story | 163 | gameplay 4, levels 3, art 3, UX 4, audio 4, story 5; average 3.8 | fixes applied 2026-12-17 |
 | 3 | same 6, stricter, plus improvement proposals inspired by named games | 6 reports (prefixes G3/GI, L3/LI, A3/AI, U3/UI, S3/SI, W3/WI) | levels 4, UX 5.5, story 6, audio 5, gameplay 5, art 5; average 5.1 (round 2: 3.8) | recommendations applied 2026-12-17 |
+| 3D round 1 (2026-12-18) | demo-checkpoint 3D critic after the owner's first 3D play ("the amount of improvement it needs is massive"); scale first, then the whole game (`team/critique/3d-r1/REPORT.md`) | scale diagnosis (5 causes) and a ranked fix list | readability 4, camera and controls 6, animation 5, HUD 6, the 4 rules 6, level look 6, lost from 2D 4, perf 5 | fix rounds 1-2 done |
+| 3D round 2 (2026-12-18) | same areas plus player-facing areas (`team/critique/3d-r2/REPORT.md`) | 10 top fixes, 3 bold moves (all approved) | readability 5, camera 6, animation 6, HUD 6, the 4 rules 7, level look 6, lost from 2D 7, perf 5; look 5, framing 5, movement feel 5, threat readability 5, HUD 6, first minute 4, feedback 4 | fix rounds 3-4 and the look direction done |
+| Owner's verdict (2026-12-18) | the owner played after round 2's fixes: slow turns, ugly, no feel, blurry blocky outlines, movement "absolutely garbage", click-to-move the wrong way, too much on screen | | | ordered a 3-4 round critic and fix loop |
+| 3D loop 1 (2026-12-18) | 4 scoped critics on one shared capture on the real 780M (UX, Art, Performance, Gameplay and feel; `team/critique/loop1/FIXLIST.md`) | fixer A (feel and controls, A1-A7), fixer B (render, clarity, perf, B1-B12), forge art fix (6 issues) | | done; loops 2-4 to come |
+| 3D loop 2 (2026-12-18) | same 4 scoped critics on a new 780M capture (`team/critique/loop2/FIXLIST.md`) | sim fix S1-S3 (chase speed, walk hearing floor, breathers), fixer C (click-to-move, feedback, controls, C1-C11), forge art fix (#1, #2, #4), fixer D (grade and render) | gameplay 4 (loop 1: 3), UX 4 (3), art 5 (4), perf 5 (4) | sim fix, fixer C and forge art done; fixer D running at this sync; owner: c1-l3 map pass after critic round 4 |
 | next | the Records Vault (c1-l3) build gets its own 6-critic loop, stricter again, which also re-checks the built levels (owner: no separate round 4) | | | planned |
 
 ## Round 1: main lessons
@@ -53,4 +58,9 @@ Deferred from round 3: a guard who finds a body revives it (M); bots using the l
 - Sound found by ear (occlusion, idle sounds, footsteps) is what made hidden guards fair; in first person it is essential.
 - Teaching in context (first-time prompts, peek teach at the first door) transfers directly.
 - Round 3: every system's exploit is found by bots and critics (sprints, takedowns through walls); a 3D rebuild should keep the soak-band and route-slack tests from day one, which needs the deterministic sim.
+- 3D loop 1: feel problems were measurable (turn latency, walking backwards, clip blips) only on the real GPU and from recordings; stills and software rendering hid them. Measure feel in milliseconds against targets.
+- 3D loop 1: "too many things going on" was fixed by an explicit overlay priority and one-label rule, not by removing systems.
+- 3D loop 2: once click-to-move stopped walking into guards (danger-weighted routes), every free-play catch was by sight in one lit room: a level-design problem that control fixes uncover, not solve.
+- 3D loop 2: a chase exactly as fast as the player's run left no escape and hid a re-plan bug; lowering the chase 9% exposed it. Measure escape windows in seconds, not speed ratios.
+- 3D loop 2: forge colour fixes can be flattened by the game's grade (lit-body floor, dark albedo weight); judge art in the game grade, not the forge viewer.
 - Round 3: the hidden-guard view (option B) became the art critic's "visual signature" through tracks and torchlight; in 3D torchlight under doors is free, footprints through walls are not.

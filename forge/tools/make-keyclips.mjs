@@ -8,13 +8,15 @@
 // Reads clips/*.json written by tools/make-clips.mjs and tools/derive-clips.mjs; run it after them.
 import { writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { loadRig, solveLeg, solveArm, forward, qAxis, qMul, qInv, qNorm, qRotate, qFromBasis, handPose, v3 } from '../engine/skeleton.mjs';
+import { authoringRig, bodyScale, scaleClip, solveLeg, solveArm, forward, qAxis, qMul, qInv, qNorm, qRotate, qFromBasis, handPose, v3 } from '../engine/skeleton.mjs';
 import { clipPose, footContacts } from '../engine/character.mjs';
 import { clearArms } from './arm-tidy.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const FPS = 30;
-const rig = loadRig(ROOT, 'humanoid-v2');
+// Authored at the pre-scale size: source clips are scaled down on read, results up on write (scale fix 2026-12-18).
+const rig = authoringRig(ROOT, 'humanoid-v2');
+const SCALE = bodyScale(rig);
 const HIPS_Y = rig.byName.get('hips').head[1];
 const HIP_OFFSET = rig.byName.get('leftUpperLeg').offset;
 const LEG = v3.len(rig.byName.get('leftLowerLeg').offset) + v3.len(rig.byName.get('leftFoot').offset);
@@ -40,7 +42,7 @@ function nlerp(a, b, s) {
   const bb = d < 0 ? b.map((v) => -v) : b;
   return qNorm(a.map((v, k) => lerp(v, bb[k], s)));
 }
-const clip = (name) => JSON.parse(readFileSync(join(ROOT, 'clips', `${name}.json`), 'utf8'));
+const clip = (name) => scaleClip(JSON.parse(readFileSync(join(ROOT, 'clips', `${name}.json`), 'utf8')), 1 / SCALE);
 const deg = (rad) => (rad * 180) / Math.PI;
 
 // A clip frame as a full pose, finger joints included, so a key blends the hand pose too.
@@ -227,14 +229,15 @@ function writeClip(name, { label, loop = false, poses, references, rootMotion, h
   });
   const c = {
     $schema: '../schema/clip.schema.json', clipVersion: 1, name, label, rig: rig.name, fps: FPS, frames: poses.length, loop, layer: 'base',
-    ...(hands ? { hands } : {}), ...(events ? { events } : {}), ...(prop ? { prop } : {}),
-    references, rootMotion, source: 'tools/make-keyclips.mjs', tracks,
+    ...(hands ? { hands } : {}), ...(events ? { events: structuredClone(events) } : {}), ...(prop ? { prop } : {}),
+    references, rootMotion: structuredClone(rootMotion), source: 'tools/make-keyclips.mjs', tracks,
   };
+  scaleClip(c, SCALE);
   // Stops blend gait arms into idle arms; the in-betweens can still graze the body (tools/arm-tidy.mjs).
   if (clear) clearArms(c);
   const text = JSON.stringify(c, null, 1).replace(/\[\n\s+([^[\]{}]*?)\n\s*\]/g, (m, inner) => `[${inner.replace(/\s*\n\s*/g, ' ')}]`);
   writeFileSync(join(ROOT, 'clips', `${name}.json`), text + '\n');
-  const d = rootMotion.delta ? ` delta ${rootMotion.delta.map((v) => v.toFixed(2)).join(',')}` : '';
+  const d = c.rootMotion.delta ? ` delta ${c.rootMotion.delta.map((v) => v.toFixed(2)).join(',')}` : '';
   console.log(`${name.padEnd(20)} ${String(poses.length).padStart(3)} frames${d}`);
 }
 const rootTrack = (poses) => {

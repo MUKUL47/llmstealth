@@ -10,13 +10,18 @@
   "snap": { "grid": 1, "pivot": "tile" },
   "footprint": { "w": 0.6, "d": 0.6, "h": 2.8, "fill": 0.04 },
   "budget": { "triangles": 150 },
-  "iso": { "hide": true, "standIn": "pool.light.warm", "note": "Hangs over the play space; in a top-down or iso view draw the floor light pool instead." },
+  "iso": { "hide": true, "standIn": "pool.light.warm", "stub": "lamp.stub", "note": "Hangs over the play space and would float over the cut walls in front of characters; in a top-down or iso view draw the floor light pool plus the small lamp.stub the engine fades over characters." },
+  "materialStates": {
+    "server": { "lit.lamp": "lit.server" },
+    "vault": { "lit.lamp": "lit.vault" },
+    "exit": { "lit.lamp": "lit.exit" }
+  },
   "sockets": [
-    { "name": "light", "at": [0, 2.64, 0], "facing": "-y", "note": "Emitter; the game turns lit.office off when the light is off." }
+    { "name": "light", "at": [0, 2.64, 0], "facing": "-y", "note": "Emitter; the game turns lit.lamp off when the light is off." }
   ],
   "parts": [
     { "name": "rods", "type": "box", "size": [0.012, 0.1, 0.012], "at": [-0.22, 2.75, 0], "slot": "metal.edge", "mirror": "x" },
     { "name": "housing", "type": "bevelBox", "size": [0.58, 0.05, 0.58], "bevel": 0.01, "at": [0, 2.675, 0], "slot": "metal.edge" },
-    { "name": "diffuser", "type": "decal", "size": [0.5, 0.5], "at": [0, 2.648, 0], "slot": "lit.office", "rot": [90, 0, 0] }
+    { "name": "diffuser", "type": "decal", "size": [0.5, 0.5], "at": [0, 2.648, 0], "slot": "lit.lamp", "rot": [90, 0, 0] }
   ]
 }

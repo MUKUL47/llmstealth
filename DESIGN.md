@@ -380,13 +380,13 @@ Four tracks run next to the engine chapters: art and visual style (`packs/art`),
 - Angled walls slice 2 (2026-12-17): NPC paths on floors with segments use a disc fit plus an exact disc sweep and string-pulling with clearance; render floors flood from untouched room tiles. Guards don't open doors by default, so a door on a patrol route must start open. Map rules: tiles wholly outside a shaped room are blocks; each shaped room needs an inner rect that carries its label; arc ends need wall stubs to join grid walls. Arcs are circles only (one radius); true ovals would need a schema change.
 - Demo shell wired (2026-12-17): demo path Prologue then Dead Hours; Open Plan and Shape test are extras; demo.html?level=<id> starts any level. Level loader mergeLevel/loadLevel merges the story level file with the design sidecar. New plugin rules.zones emits read and zone_entered.
 - Noise rings (2026-12-17): rings are gameplay-honest; they are drawn at the gameplay hearing radius (onCue.hearTiles), not the audio reach. Guard footsteps get no ring (guards don't hear each other; the player hears them by sound), only an off-screen edge ping.
-- Power cut (2026-12-17): power_cut reset.ticks = 500 (25 s), about half a patrol cycle, long enough to cross the server hall and out. The Dead Hours target rack has a violet status light off the fuse circuit (F24). Balance rule: the guard chase speed must be at least the player run speed, or running must carry a real cost.
+- Power cut (2026-12-17): power_cut reset.ticks = 500 (25 s), about half a patrol cycle, long enough to cross the server hall and out. The Dead Hours target rack has a violet status light off the fuse circuit (F24). Balance rule: the guard chase speed must be at least the player run speed, or running must carry a real cost. **[Superseded 2026-12-18: guard chase speed is now 40 u/t, 91% of the run, so a fleeing player gains about 0.3 tiles/s. See the loop 2 sim entry.]**
 - Fix round 1, combat/senses (2026-12-17): KO'd or carried observers are blind (meter cleared). Walk footstep radius 230 (0.9 tile), below the takedown reach 320; sneak radius 154; sneak speed 26 u/t, just above the guard walk 24, so the player can close in from behind (crouch can't). Interact: ±60° front cone wins, else a ±100° wide cone, then nearest. Escape: loseTrackTicks 20 (1 s), emits lost_track, the meter drops to alerting; hide_seen when hiding in view; caught is touch-only. Takedown grab freezes the target by restoring its facing every tick (combat-side, not trusting npc). Surface factors: carpet 0.6, tile 1.0, raised and metal 1.4. Door peek is a 2 s action. Open: the player run (51) is faster than the guard run (44); being retuned.
 - Owner (2026-12-17): critique loop plan. When fix round 1 is fully landed, run critic round 2, fix, critic round 3, fix (2-3 more loops), then report to the owner. Each new critic round is stricter and blunter than the last (round 2 stricter than round 1, round 3 stricter than round 2), judging against a higher bar. The team applies polish fixes; owner-class items still come as yes/no questions.
 - Render round 1 (2026-12-17): cones are drawn as reach runs only where d <= range x (floor + (1-floor) x light at d), so dark stretches are undrawn (the cone shows what the guard really sees). The HUD stage and meter show only guards seeing, latched on, or recently seeing the player; noise-raised meters count as 'investigating'. The light grid is 2x2 per tile and the single source for the light mask, cones and fog (lamp shadows match the sim). Camera lean and idle zoom are opt-in through update options. Open owner question for round 2: should cones and guards behind closed doors be hidden (making door peek meaningful)?
 - Owner (2026-12-17): information model = Option B. Guards, cones and bubbles behind closed doors or walls are hidden from the player until a door opens or the player peeks (2 s reveal). A faint 'last seen' ghost marks where a guard was last seen and fades. Sound always passes (footsteps, edge pings, rings). The map layout is always known; only characters hide. Accessibility setting 'Show all guards' (off by default). The prologue teaches peeking. Client/render only; the sim is unchanged.
 - Rewind (2026-12-17): deterministic replay of the command log, not world snapshots (npc, senses, world-rules, zones, occupancy and lookup keep per-world state in WeakMaps outside the ECS, so snapshots would silently lose it). A second run trails live by 15 s and is fed the log each frame; a rewind steps it forward and swaps it in. Easy: rewinds cost nothing. Normal: any rewind loses the ghost star. Hard: no rewind. Difficulty setting Easy/Normal/Hard (default Normal) in the shell. Bubbles: thoughts dashed italic, speech solid, text from the sound caption; the bottom caption line is the subtitles option, off by default.
-- Player run speed (2026-12-17): run 44 u/t (3.4 tiles/s), equal to the guard chase speed. Reckless outcomes are sensitive here (c1-l2 reckless wins: run 40 = 50%, 43 = 10%, 44 = 0%, 48 = 70%). If guard runSpeed ever drops, the player run drops with it. Standing within half a tile of a target always counts for interact, whatever the facing.
+- Player run speed (2026-12-17): run 44 u/t (3.4 tiles/s), equal to the guard chase speed. Reckless outcomes are sensitive here (c1-l2 reckless wins: run 40 = 50%, 43 = 10%, 44 = 0%, 48 = 70%). If guard runSpeed ever drops, the player run drops with it. Standing within half a tile of a target always counts for interact, whatever the facing. **[Superseded 2026-12-18: guard chase speed is now 40 u/t, 91% of the run, so a fleeing player gains about 0.3 tiles/s. See the loop 2 sim entry.]**
 - NPC round 1 (2026-12-17): catch is touch only. lost_track turns chase into search: hide_seen container first, then the last-seen tile, then nearby hiding spots and corners with look-arounds; back to patrol after 400 ticks, staying wary. Only a guard that saw the hide (or a director 'check' order) opens a container. Memory: a door left open, lights off, a missing or moved pickup make the guard wary for the mission, with one 160-tick check the first time. Woken civilians run and report to the nearest guard; woken guards radio and search. Coin: the guard looks around 70 ticks before pocketing, and pockets only within 1 tile. NPC footsteps are noise for the player only (audience player). Fix errands never time out. NpcOrderPort is ready for the director.
 - Art round 1 (2026-12-17): interactables are a cool colour family, split by purpose with a shape plus a hue: objective (near-white diamond, the only thing that glows), optional (outlined diamond), exit (pale green door with an arrow), key (cyan card), tech (blue toggle), lure (mint waves), document (paper grey, quiet). Amber and red mean danger only; locked doors are magenta. Under colour blindness, shape carries the class and hue only keeps it off the danger colours. The alert cone has an outline plus a hatch so it reads without colour. Floors get carpet, tile, raised-floor and concrete patterns capped at 0.09 alpha, plus wear and trim. Characters are 15% and items 25% bigger at overview zoom.
 - Player view (2026-12-17): who is visible is computed client-side with senses' clearRays from the player (walls, closed doors and tall props block; light ignored), plus from just past the door during a peek. Ghosts fade over 20 s. Cameras stay visible. The HUD meter still uses every observer (computed before filtering).
@@ -564,3 +564,230 @@ Four tracks run next to the engine chapters: art and visual style (`packs/art`),
     - a pad button and the shell setting for the lure forecast;
     - the x-ray limited to tall occluders, torch beam meshes, off-screen markers;
     - forge: VFX sha in the manifest, a brighter ghost, a dashed path material, a thicker cone rim.
+- **Owner's first 3D play (2026-12-17):** "the amount of improvement it needs is massive because the whole game is changed; also the player models are relatively bigger than the rest." A demo-checkpoint 3D critic (round 1) measures scale first, then does a whole-game critique and a ranked fix list (team/critique/3d-r1/).
+  - Note: the game runs at `demo.html`. The root `index.html` is the old map viewer.
+- **`cat.unlockAll = true` stays (owner, 2026-12-18):** every level stays unlocked during development and playtesting. Revisit before any public build.
+- **3D critic round 1 (2026-12-18).** Report: team/critique/3d-r1/REPORT.md.
+  - Scores out of 10: readability 4, camera and controls 6, animation 5, HUD 6, the 4 rules 6, level look 6, lost from 2D 4, perf 5.
+  - **Scale diagnosis:** the world is 1 m per tile everywhere; the old 1.25 note is superseded. The player reads big for four reasons:
+    - characters are 1.92 m (the head is 1.9x real);
+    - walls are cut to 0.9 m and desks are 0.77 m;
+    - the van is squeezed to its 4x3-tile 2D footprint;
+    - 2D-era passages are about 0.81 m clear, with 0.77 m door leaves (door/character ratio 1.08, against 1.28-1.5 in game guides);
+    - and the 35° camera makes height read 1.43x.
+  - **Decisions:**
+    - characters 1.70 m (forge; gait speeds scale with them);
+    - door leaf 0.90 x 2.20 m;
+    - van 5.0 x 2.1 x 2.45 m on a 5x2 footprint;
+    - main corridors at least 2 tiles wide (a map pass after the speed retune);
+    - a side-by-side trial of walls cut to 1.1 m and a 45° camera for the owner to pick.
+  - **Fix round 1 (game, S):**
+    - the double-drawn player;
+    - the x-ray outline only when occluded;
+    - the guard standing on a chair at the security counter, plus a level check;
+    - hints for Z, click and zoom;
+    - the light meter reading DARK inside a lamp pool;
+    - crouch as a toggle.
+  - **Then:** thicker cones with a range arc; bring back the 2D room labels, item icons and door locks; a route ghost tied to its guard; the desk room's 669 draws over the 600 limit.
+- **Speed set B applied; c1-l3 retuned (2026-12-18).** Details: team/handoff/speed-set-b-retune.md.
+  - Speeds: walk 22 (1.72 m/s), sneak 18, guard walk 12 (0.94), cautious 6; run unchanged. Hearing bands follow.
+  - **The sight-by-motion table is scaled with the speeds,** so spotting per tile travelled is unchanged.
+  - Forge: the player walk plays walk_player at 0.86; guard walk, guard cautious and sneak clips are re-authored at the new speeds.
+  - Bugs:
+    - the 1.95 s lever win was a bot bug (lever now 30%);
+    - c1-l3's 60/30 record was stale;
+    - prologue normal at 72.5% comes from the corridor route that skips the peek.
+  - c1-l3 retuned:
+    - ghost 82.5, normal 25, reckless 0, lever 30; par 340 s;
+    - the passage check is at 03:57:40 for 50 s;
+    - Sable signs at 04:00:08 at 1 of 3 spots;
+    - Lowell's chairs moved off his post tiles.
+  - New check post-tiles.test.ts: no guard post or patrol stop on a prop tile (all 4 levels pass).
+  - Open:
+    - retune the prologue, c1-l1 and c1-l2;
+    - about 15 scripted-route tests timed for the old speeds;
+    - Teague's late loop vs the passage check;
+    - the Lowell-returns test;
+    - owner question: should the prologue force the peek?
+- **3D fix round 1, game side, done (2026-12-18).** Details: team/handoff/3d-fix1.md.
+  - The player is drawn once (frame-entities.ts).
+  - The x-ray rim shows only when a blocker 1.2 m or taller is between the camera and the body.
+  - Hints: Z, left-click and wheel for the first 60 s, each dropping once used.
+  - Lamp 3D reach is cut to the sim radius (ForgeSet.fitLight). Still open: lamps cast no shadow behind tall blockers (a forge bake or one more shadow light).
+  - **Crouch defaults to toggle;** old saves keep hold.
+  - Dev toggles `?walls=1.1` (+160 draws), `?cam=45` and `?charscale=0.885`, for the owner to compare.
+  - Open: full `pnpm typecheck` fails TS2823 in content-base (import attributes, untouched files); forge-sync waits for the forge rebuild.
+- **3D fix round 2 done (2026-12-18).** Details: team/handoff/3d-fix2.md.
+  - 2D info is back in 3D:
+    - room labels flat on each room's north edge, fading with zoom;
+    - item and objective badges;
+    - padlocks on locked doors;
+    - a "LAST SEEN" label.
+  - Left out on purpose: door swing arcs, facing dot, halos, seen-by arcs, peek cones, exit chevrons.
+  - Cones: a 0.075 m rim band, a dashed range arc, fill 0.42 plus the meter.
+  - The route ghost is per-guard coloured, with a foot ring and a leader line.
+  - Speech bubbles sit beside the head, on the side away from where the speaker looks.
+  - The forge rescale is synced (characters 1.70 m, rates about 1.0). The `?charscale` toggle is removed.
+  - Open: the camera clamp; the desk room still at about 630 draws (the forge character merge is running).
+- **3D critic round 2 (2026-12-18).** Report: team/critique/3d-r2/REPORT.md.
+  - Scores R1 → R2: readability 4→5, camera 6, animation 5→6, HUD 6, the 4 rules 6→7, level look 6, lost from 2D 4→7, perf 5.
+  - Player-facing areas: look 5, framing 5, movement feel 5, threat readability 5, HUD 6, first minute 4, feedback 4.
+  - **Top fixes, in order:**
+    1. clamp the camera to the map;
+    2. trustworthy cones (flat hard fill, a hatched crouch-safe zone, an alert fill growing from the eyes);
+    3. the player's value and silhouette showing light vs dark;
+    4. spotted feedback (slow-down, focus on the spotter, an edge cue, a big "!");
+    5. replace black unlit rooms;
+    6. the first D press walks into the van's hide spot, and a hologram shows on the hood;
+    7. the torch beam draws as a dark rod;
+    8. a trimmed start HUD;
+    9. last-seen ghosts look like real people;
+    10. the floor grid everywhere, and a route label with no path.
+  - **Bold moves for the owner:** a camera at about 50° (the 1.1 m wall cut does nothing, so drop it); a two-value night; unseen rooms as a hatched blueprint.
+- **Owner approves all 3 bold moves (2026-12-18):** camera at about 50° (drop the 1.1 m wall-cut idea); a two-value night (lit is warm, dark is one flat blue); unseen rooms drawn as a hatched blueprint instead of black pits. They are built after the lamp-mask integration lands, together with trustworthy cones and the player's lit/dark read.
+- **Owner working rule (2026-12-18):** keep developing; after any major implementation, run 1-2 critic and fix loops, then continue development.
+- **Lamp mask and merged characters are integrated in the game (2026-12-18).** Details: team/handoff/3d-fix3.md.
+  - Desk-room draws are 444-450, under the 600 limit with shadows.
+  - liftBody multiplies by the vertex colour; light-mask.ts covers set, door and character materials.
+  - Behind the lift now reads dark, mostly through fitLight for now. The mask takes over once the forge sets lamp range from the sim radius.
+  - Caveat: the navy player under a strong lamp reads pale grey. The two-value night and the player's value read address this.
+- **Speed set B retune, slice 2 done (2026-12-18).** Details: team/handoff/speed-set-b-retune.md §8. Full run: 6 failed / 1852 passed (2 fixed since).
+  - Scripted routes are re-timed with no weaker checks; the play golden is re-pinned.
+  - Soaks (ghost/normal/reckless):
+    - prologue 70/45/2.5 (the corridor guard starts at 10,10);
+    - c1-l2 82.5/20/5 (Pike starts at 16,16);
+    - c1-l3 75/22.5/0, after Teague's late loop moved to start at the nook (passage check 03:58:15 for 43 s);
+    - c1-l1's reckless band is "exempt", with a reason.
+  - Open owner calls:
+    - c1-l3's loud route: a subdued Teague is reported missing, and the alert holds the 04:00 vault lock;
+    - the 1.2x ghost-time rule is broken (prologue 124 s, c1-l2 109 s, c1-l3 280 s).
+  - Also open: TS2823 in content-base breaks `pnpm typecheck`; forge scenes need a rebuild for the new starts and routes.
+- **3D fix round 4 done (2026-12-18).** Details: team/handoff/3d-fix4.md.
+  - Camera clamp with a 0.75-tile margin.
+  - Spotted beat: 0.25 s at 0.3x, a camera nudge, an edge "!", a 0.85 m "!".
+  - The van "hologram" was the x-ray behind the 2.45 m van, not a hide. The van now cuts to a 0.9 m stub (merged-cut.ts), which also fixed its broken drive-off.
+  - The "torch rod" was the roll-shutter curtain floating over cut walls; such parts are hidden now.
+  - Start HUD 360x57 px.
+  - Unreal ghost look (grey-blue, dotted).
+  - Z with no guard in view says "no guards in view".
+  - Forge needs: moving props `merge: false`; a separate `floor.grid` (or none).
+  - Map option: spawn at about (7,22).
+  - Owner's state of mind (2026-12-18): "not going great at all". Reset proposed: performance first, one agent on iso at a time, a stable test build, and a one-room vertical slice.
+- **Owner's verdict after playing (2026-12-18):**
+  - characters take forever to rotate and turn;
+  - it looks ugly;
+  - the feel is missing;
+  - outlines are blurry and blocky;
+  - movement is "absolutely garbage";
+  - click-to-move goes the opposite way (the cursor is on top, the player walks down);
+  - too many things going on.
+  - **Order:** run a critic and fix loop **4-5 rounds** on the 3D experience before any new development; the owner reviews after that, then development resumes.
+  - Rules for the loop:
+    - one agent on iso at a time;
+    - the owner's list is mandatory;
+    - critics use the real GPU if headless allows, and judge motion from recordings, not stills.
+- **The owner delegated the open calls (2026-12-18: "I have no decisions, go ahead"). Main agent's decisions:**
+  - **c1-l3 loud route, option (b):** the vault time lock opens at 04:00 regardless of alerts. A timer is a machine; alerts change guard behaviour, not the clock.
+  - **1.2x ghost-time rule:** the prologue is exempt (a tutorial, slow by nature). The rule applies from c1-l1 onward.
+  - **The loop is 3-4 critic+fix rounds** (the owner's final number), run while the owner is away.
+- **Loop format (owner, 2026-12-18):** 3-4 rounds of critic → fixes → critic of the fixes. Each round has scoped critics: **UX, Art, Performance, Gameplay and feel**.
+  - Implementation, to keep the CPU sane: one capture pass per round (videos, shots, GPU stats); the 4 critics then work in parallel on those captures.
+  - Their lists are merged into one ranked fix list. Game iso fixers run one at a time; a forge fixer may run alongside on forge/.
+- **3D look direction landed (2026-12-18).** Details: team/handoff/3d-look.md.
+  - Two-value night split at the meter's dark band (150 permille, from the sim light field). Dark is a slate #2b3a57 with shading inside it; warm pools stay.
+  - Blueprint unseen rooms (from the sim's sight rule) with sparse, faint hatching.
+  - Cones: a flat fill with a hard rim, a crouch-safe hatch from the sim's senses rule, and an alert fill growing from the eye.
+  - The cone shader was being recompiled every frame (now cached).
+  - Camera at 50° (`?cam=35` for the old view).
+  - Per-pass flags: `?look=0 ?bp=0 ?mask=0 ?outline=0 ?shadows=0`.
+  - Measured: none of the look passes is measurable in SwiftShader. Shadows are the biggest cost (146 draws, 158k triangles).
+- **3D performance measured on the owner's 780M (2026-12-18).** Details: team/handoff/3d-perf.md.
+  - Headless Chromium can use the real 780M: `--headless=new --use-angle=gl --ignore-gpu-blocklist` with Playwright `ignoreDefaultArgs: ["--headless"]`. Vulkan picks the RX 6700 XT, which is wrong for owner numbers. Script: team/tools/perf/.
+  - c1-l3 yard at 1440x900, dpr 1.5: high 15.8 ms (46 fps), **medium (new default, dpr cap 1.25) 11.5 ms (59 fps)**, low 7.7 ms.
+  - The cost scales with pixels (the level's own surfaces). The night-look shading and the lamp mask each cost about 5 ms at high (next wins). Shadows, overlays and characters are small.
+  - `?perf` overlay, `?gfx=`, `?dpr=`, `?skip=`; Shift+F3 cycles the tiers.
+- **Loop 1 forge art fix landed (2026-12-18).** Details: forge/critique/loop1-art-fixes.md.
+  - Player: charcoal hood with a thin green trim, warm dark-brown cloth.
+  - Guard: navy cap with a red band, lighter, warmer uniform, pink removed.
+  - Head size 1.9 → 1.70, plus a brim and visor.
+  - Floor grid removed (floors 16 triangles).
+  - Wall coping now a step lighter; more room colour spread.
+  - Clean amber pools (#f0b860).
+  - Moving props are no longer merged.
+  - Decided: the pool lamps get a small glowing ceiling stub that fades over characters (forge, round 2).
+- **Loop 1 fixer A (feel and controls) landed (2026-12-18).** Details: team/handoff/loop1-fixA.md. Measured on the real 780M.
+  - Turns: 180° 1,581 → 139 ms; 90° 731 → 106 ms.
+  - The mouse never sets facing while moving (walking backwards 1,567 → 83 ms).
+  - Taps land on the heading, with turn clips when standing.
+  - The walk clip comes from the sim gait (no sneak blip); run_stop plays.
+  - A* click-to-move with a ring, a dotted path and a "Can't reach" cue; double-click runs.
+  - One spotted slow-mo per real spot.
+  - The camera leads; zoom 0.7-2.6.
+  - Facing and TURN_STEP are client-side in the web app; the sim is untouched.
+  - Choices: no true turn in place (a tap steps about 0.1 tile, to avoid a 100 ms reversal delay); a new client A* using the sim's walk rules (the npc PathFinder is not a web dependency).
+- **c1-l3 loud route and the ghost-time rule landed (2026-12-18).** Details: team/handoff/speed-set-b-retune.md §9.
+  - Rule: only guard clock steps may wait out an alert. A door, device, spawn or light step marked to hold fails to load (schema clock.ts). The vault opens at 04:00 through any alert, but Sable does not walk in to sign under an alert.
+  - New loud route: Teague is taken from behind at the vending corner and hidden in the nook. He goes missing at roll call, the alert starts, and the vault still opens. Lowell is taken at the vault; the exit is the yard gate after 04:10. 19/20 seeds win.
+  - c1-l3 soak unchanged: ghost 75, normal 22.5, reckless 2.5. The bots never raise an alert before 04:00, so the soak does not exercise the lock.
+  - The 1.2x ghost-time rule now has a test (ghost-time.test.ts) from c1-l1 on. The prologue's exemption is in harbour-4b.design.json and CAMPAIGN-BIBLE §3a/§3c.
+  - The full test run fails only on the scratch file zz-clockdbg.test.ts (owner cleanup).
+- **Loop 1 fixer B (render, clarity and performance) landed (2026-12-18).** Details: team/handoff/loop1-fixB.md. Measured on the 780M at native 2160x1350, median of 3.
+  - **Picture:** tiers are only low (dpr 1) and native (default); medium was a placebo that caused the blur. FXAA is always on the set path (0.46 ms). The outline is screen-space: 2 CSS px, the role colour darkened, no inner rim (0.06 ms).
+  - **Hitches:** all 75 shaders are warmed at load (about 470 ms), giving 0 frames over 25 ms.
+  - **Set pass:** dark pixels skip lamp light, unseen pixels are dropped first, and 4 nearest lamps replace 8. Set 9.6 → 5.0 ms (yard), 9.6 → 6.3 ms (desk).
+  - **Frame total:** yard 6.55 ms, desk 8.16 ms (were about 10.7).
+  - **Declutter:** small faint room names (the current room's is hidden); badges only within 3 tiles (all with Tab); one label at a time; fps box only with ?isostats/?perf; the alarm chip uses stage words and is hidden when calm; the prompt card avoids the player and stage-icon guards.
+  - **Lit player:** warmer, with light sampled at the feet.
+  - **Van:** cut as its own node.
+  - **Click marker:** depth-tested floor meshes.
+  - **Open:** desk set pass 6.33 ms (next: a per-tile lamp list); HUD and FX canvases add 3-5 textures early on; merged props have no interactable outline; lamp-stub fade (B13).
+  - The forge lamp stubs were synced after fixer B.
+- **Migration contradictions settled by the main agent (owner delegated, 2026-12-18).** Source: migration/README #11-20.
+  - #11: no "medium" tier any more. The tiers are low (dpr 1) and native (the default) per quality.ts; the 3D perf entry's "medium default" is superseded. Fixer B's numbers: old medium cost 9.39 ms against 10.65 ms native, but the critics ruled it was the cause of the blur, so the saving is not worth it.
+  - #13: c1-l3 bandNote updated to the set B soak (75/22.5/2.5).
+  - #14: the 1.2x ghost-time rule runs between non-breather missions, as the bible says. Breathers are skipped by the chain, not counted as a link. The ghost-time test must change to match (queued; c1-l1 re-soak at set B speeds goes with it).
+  - #17: the "one flat blue" dark was superseded by the owner's own screenshot feedback ("why blueish"), giving a slate hue with shading inside it.
+  - #18: the player walk clip rate is about 1.0 (forge scale fix, clips re-authored); the 0.86 set B figure is superseded.
+  - #20: already fixed (demo.ts comment).
+  - Still open: #12 c1-l2 par (lever vs ghost median); #15 the prologue peek skip (owner); #16 the c1-l3 lamp count (12/15/13: check against the map); #19 cue and raise_tier as allowed hold steps (minor).
+- **Loop 2 forge art fix landed (2026-12-18).** Details: forge/critique/loop2-art-fixes.md.
+  - Lamp stubs: 0.22 m dark-ringed amber pendants on a rod (lens #c89048 at 0.55 emissive).
+  - Player: hood #161413 (1.62:1 vs the pool body), 4 cm green trim, 3 cm belt piping.
+  - Floors: smooth ±8% value noise, a contact band at walls, prop pads, decals per room type, 3 cardboard tones in the stacks. +2-5 draws.
+  - The game grade and lit-body clamp still flatten these (fixer D items D2/D11).
+- **Loop 2 sim fix landed (2026-12-18; main agent decision, owner delegated).** Details: team/handoff/speed-set-b-retune.md §10.
+  - **Guard chase speed** is 40 u/t (`GUARD_SPEC.chaseSpeed`, 91% of the player run 44). On open floor a fleeing player gains about 0.3 tiles/s and loses the guard after 4.5-6.2 s; a dead end gives 2.25 s.
+  - **Chase re-plan bug fixed** (brain.ts pickGoal): the guard no longer walks back to his own tile centre on each re-plan.
+  - **Walk hearing:** a standing walk is heard at ≥1.25 tiles (the take-down reach) on every floor (`footstep.walk` minRadius 320). Sneak and crouch stay quiet.
+  - **The ghost-time chain** skips breathers (c1-l1 has a "breather" field). c1-l1 re-soaked at set B: 100/100/100, ghost median 42.65 s, par 55 s.
+  - **Soaks hold:** prologue 70/45/0; c1-l2 82.5/17.5/2.5 (normal still under its 25-40 aim); c1-l3 75/25/5.
+  - **Still open:** a player who freezes when spotted at 2 tiles has 0.85 s. A grab wind-up with a tell is a separate design call, not built.
+- **Loop 2 fixer C (click-to-move, feedback, controls) landed (2026-12-18).** Details: team/handoff/loop2-fixC.md. Measured on the 780M.
+  - **Click routes** cost guard danger (guards and a ring ×20, cones ×10, light a little), re-plan every 0.5 s, and stop with "Guard in the way". Guard contact in the 5 free-play tries 4 → 0 (4 of 5 still caught by sight in Lowell's lit room).
+  - **Fallback** only within 2 tiles and 1.5× the straight line. A click past a locked door stops at the door with "Locked: opens 03:55" when the open detour is over 8 tiles and over 2.5× longer.
+  - **Noise ring** sized from the sim's hearing rule, plus a "Close call" cue.
+  - **Camera:** settles in 217 ms after a stop; moves only along the travel line; no idle zoom in 3D.
+  - **Tap and turns:** a 130 ms tap turns in place with turn clips; turns of 75° or more snap.
+  - **Controls:** F1, the shell and the first-minute strip are fed from one binding table (6 basics, then "More"). Right mouse stops; steer is 2D only. Sneak stays a separate gait (merging it into crouch would need a sim change; not done).
+  - **Barks:** one per stage change per guard, 3 s apart. Lowell's contradicting line was rewritten by the main agent ("Who's there? Come out where I can see you.").
+  - **Arrow and HUD:** the objective arrow follows the weighted route. No Subdue on alert guards. Captions off by default (client side; the packages default is still true). The timeline is one row.
+- **Owner (2026-12-18): yes to the c1-l3 map pass right after critic round 4, before new features.** Scope: fair first-time routes (the ramp no longer opens face-on into Lowell's cone; the lit desk room not the only way), a 5x2 van slot, 2-tile corridors, spawn at about (7,22). Also weigh the guard grab wind-up with a tell (0.85 s for a frozen player). Then the 3D critic scores are re-checked.
+- **Migration contradictions #21-24 settled (main agent, owner delegated, 2026-12-18):**
+  - **#21 captions:** the accessibility rule wins. Captions stay on by default; remove the 3D client's first-boot override and instead make captions quieter (smaller, faded, near the source). Round 3 UX item.
+  - **#22:** the code wins. A carpet walk ring is 1.25 tiles (the walk hearing floor); fixC's 0.94 figure predates it.
+  - **#23:** the code's bark gate is right: gate by class (calm, wary, alert), and let an escalating bark through inside 3 s. This entry supersedes the fixer C wording "one per stage change, 3 s apart".
+  - **#24:** one angle for the whole tap/turn gesture, 75°: hold the step, snap and play the turn clip all from 75°. Round 3 feel item.
+- **Owner feedback (2026-12-18): the blueprint unseen rooms read as "graphics gone".** Decision (main agent, owner delegated): unseen rooms show the real geometry, dimmed and desaturated, under the blueprint lines (a remembered plan), with no live info. This revises the approved bold move's look, not its rule. Round 3 top item.
+- **Loop 2 fixer D (picture and performance) landed (2026-12-18).** Details: team/handoff/loop2-fixD.md.
+  - **Lit player:** body light taken from the meter value; vs the pool 1.15:1 → 5.85:1 standing, 2.86:1 crouched. Outline is the role colour lightened; warm rim when lit.
+  - **Lamp stubs:** fade to 25% over characters in about 0.15 s.
+  - **Cones:** a 2 px single-colour rim, ≥48 smoothed rays, a soft fill fading over the far half; stage colours kept.
+  - **Pools:** round, with an amber plateau and a soft edge (light field upsampled 4x).
+  - **Night grade:** new dark curve `0.45 + 1.6·sqrt(min(al, 0.3))`; the night still reads as two values.
+  - **Blueprint hatch:** only inside rooms, fainter.
+  - **One-label rule:** via `clearSpot`.
+  - **Memory:** the post chain is built only for set-less levels (GL memory 243 → 130 MB).
+  - **Flags:** the grade is split from the early-out and lamp gate (?look=0 is honest now). The moon shadow cache and static merge were measured as no win on the 780M and kept opt-in (?moonc=1, ?merge=1).
+  - **Freezes:** none reproduce headless (0 over 25 ms in 8x60 s, the probe on or off). The round 2 hitches were most likely GPU or desktop contention. A headed trace run is pending, for when the desktop is idle.
+  - **GPU uncapped:** yard 2.39, desk 3.42 ms. Capped: 5.91 / 8.41 ms.
+  - **Open:** the desk set pass is 6.43 ms (the per-tile lamp list is not built); a DIM ring at pool edges.

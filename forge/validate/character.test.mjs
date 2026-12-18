@@ -271,10 +271,26 @@ for (const entry of manifest.characters ?? []) {
     const meshNode = g.nodes.find((n) => n.skin === 0);
     for (const prim of g.meshes[meshNode.mesh].primitives) {
       const mat = g.materials[prim.material];
-      assert.ok(palette.slots[mat.extras?.forge?.slot], `material ${mat.name} has no palette slot in extras.forge`);
       assert.equal(mat.pbrMetallicRoughness.metallicFactor, 0, `${mat.name}: metallicFactor must be 0`);
-      assert.equal(mat.name, mat.extras.forge.slot.replace(/\./g, '_'));
       const p = accessor(prim.attributes.POSITION).data;
+      if (prim.attributes.COLOR_0 !== undefined) {
+        // The merged body (engine/char-merge.mjs): white base, each slot's linear colour in COLOR_0 over its range.
+        assert.deepEqual(mat.pbrMetallicRoughness.baseColorFactor, [1, 1, 1, 1], `${mat.name}: a vertex-coloured material is white`);
+        assert.equal(mat.extras?.forge?.tint?.length, 3, `${mat.name}: extras.forge.tint missing`);
+        const C = accessor(prim.attributes.COLOR_0).data, I = accessor(prim.indices).data;
+        let covered = 0;
+        for (const r of mat.extras.forge.slots) {
+          const slot = palette.slots[r.slot];
+          assert.ok(slot, `${mat.name}: slot ${r.slot} not in the palette`);
+          const want = slot.linear ?? [1, 3, 5].map((k) => { const c = parseInt(slot.color.slice(k, k + 2), 16) / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
+          for (const k of [r.first, r.first + r.count - 1]) want.forEach((w, c) => assert.ok(Math.abs(C[I[k] * 3 + c] - w) < 2e-3, `${mat.name}: ${r.slot} colour ${C[I[k] * 3 + c]} not ${w}`));
+          covered += r.count;
+        }
+        assert.equal(covered, I.length, `${mat.name}: slot ranges do not cover the indices`);
+      } else {
+        assert.ok(palette.slots[mat.extras?.forge?.slot], `material ${mat.name} has no palette slot in extras.forge`);
+        assert.equal(mat.name, mat.extras.forge.slot.replace(/\./g, '_'));
+      }
       assert.equal(prim.attributes.JOINTS_1, undefined, 'at most 4 influences (JOINTS_0 only)');
       assert.equal(prim.attributes.WEIGHTS_1, undefined, 'at most 4 influences (WEIGHTS_0 only)');
       const J = accessor(prim.attributes.JOINTS_0).data, W = accessor(prim.attributes.WEIGHTS_0).data;
@@ -294,6 +310,9 @@ for (const entry of manifest.characters ?? []) {
       }
       triangles += accessor(prim.indices).data.length / 3;
     }
+    // Draw budget (light-merge fix): each primitive is drawn as body, hull, rim and shadow.
+    assert.ok(g.meshes[meshNode.mesh].primitives.length <= 3, `${g.meshes[meshNode.mesh].primitives.length} primitives: the draw merge did not run`);
+    assert.equal(entry.primitives, g.meshes[meshNode.mesh].primitives.length, 'manifest primitives');
     if (spec.base) assert.ok(blended > 100, `only ${blended} vertices blend bones: the body does not deform smoothly`);
     assert.equal(triangles, entry.triangles, 'manifest triangle count');
     assert.ok(triangles <= spec.budget.triangles, `${triangles} triangles over budget ${spec.budget.triangles}`);
@@ -308,7 +327,7 @@ for (const entry of manifest.characters ?? []) {
       assert.ok(i >= 0, `socket ${s.name} missing`);
       assert.equal(g.nodes[i].extras?.forge?.socket, s.name);
       assert.equal(g.nodes[parent.get(i)].name, s.bone, `socket ${s.name} is not a child of ${s.bone}`);
-      g.nodes[i].translation.forEach((v, k) => assert.ok(Math.abs(v - s.at[k]) < 1e-4, `socket ${s.name} moved`));
+      g.nodes[i].translation.forEach((v, k) => assert.ok(Math.abs(v - s.at[k] * (rig.bodyScale ?? 1)) < 1e-4, `socket ${s.name} moved`));
     }
     for (const c of spec.clips) assert.ok(clips.some((x) => x.name === c && x.rig === spec.rig), `clip ${c} not in the ${spec.rig} library`);
   });

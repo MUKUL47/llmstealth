@@ -17,6 +17,8 @@ import { check } from './schema-check.mjs';
 import { FORGE_VERSION, quantColour } from './gltf.mjs';
 import { sceneBudget, DEFAULT_BUDGET, PLAY_MARGIN } from './scene-budget.mjs';
 import { bakeSceneAO } from './scene-ao.mjs';
+import { floorShade } from './scene-floor.mjs';
+import { bakeLightMask } from './scene-lightmask.mjs';
 import { validateGlb, format } from '../validate/gltf-validate.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
@@ -34,6 +36,7 @@ const ACCEL_TIME = 0.4;
 const DECEL_TIME = 0.45;
 const MIN_CORNER_RADIUS = 0.4;
 const MERGE_CELL = 4;
+const SMALL_CASTER_H = 0.45;
 const readJson = (...p) => JSON.parse(readFileSync(join(...p), 'utf8'));
 const safe = (s) => s.replace(/\./g, '_');
 const deg = Math.PI / 180;
@@ -456,6 +459,8 @@ function buildSceneInner(id, spec, specPath, { allowOver, variant }) {
   };
   // Bakes primitives into one: positions and normals through each part's world matrix (identity when absent),
   // base colour tints multiplied into COLOR_0, indices offset. `ranges` gives each instance's index range.
+  // Floor tiles (not decals) take a smooth value field read at each vertex (engine/scene-floor.mjs).
+  const floorTileFiles = new Set([...assets.values()].filter((a) => a.class === 'kit' && a.tags?.includes('floor') && !a.tags.includes('decal')).map((a) => a.file));
   const bakeArrays = (parts) => {
     let vCount = 0, iCount = 0, colour = false;
     for (const part of parts) {
@@ -471,6 +476,7 @@ function buildSceneInner(id, spec, specPath, { allowOver, variant }) {
       const { g, prim } = part;
       const world = part.world ?? trsMatrix();
       const tint = part.tint ?? [1, 1, 1];
+      const field = part.tint && floorTileFiles.has(g.file);
       const P = g.readFloat(prim.attributes.POSITION);
       const N = prim.attributes.NORMAL !== undefined ? g.readFloat(prim.attributes.NORMAL) : null;
       const C = prim.attributes.COLOR_0 !== undefined ? g.readFloat(prim.attributes.COLOR_0) : null;
@@ -482,6 +488,7 @@ function buildSceneInner(id, spec, specPath, { allowOver, variant }) {
         pos.set(m4Point(world, [P[k * 3], P[k * 3 + 1], P[k * 3 + 2]]).map(r6), (vo + k) * 3);
         nor.set(N ? norm3(n3(nm, [N[k * 3], N[k * 3 + 1], N[k * 3 + 2]])) : [0, 1, 0], (vo + k) * 3);
         if (col) col.set(C ? [C[k * cw] * tint[0], C[k * cw + 1] * tint[1], C[k * cw + 2] * tint[2]] : tint, (vo + k) * 3);
+        if (field) { const f = floorShade(pos[(vo + k) * 3], pos[(vo + k) * 3 + 2]); for (let c = 0; c < 3; c++) col[(vo + k) * 3 + c] *= f; }
       }
       for (let k = 0; k < I.length; k++) idx[io + k] = I[k] + vo;
       const r = ranges[part.inst];
@@ -641,6 +648,7 @@ function buildSceneInner(id, spec, specPath, { allowOver, variant }) {
   const blockers = [];
   const footprints = [];
   const placementTop = new Map();
+  const stubsWanted = [];
   for (const p of spec.placements) {
     let a = assets.get(p.asset) ?? fail(`placement ${p.id}: asset "${p.asset}" is not in out/manifest.json`);
     const form = formOf(p);
@@ -718,6 +726,7 @@ function buildSceneInner(id, spec, specPath, { allowOver, variant }) {
           roots.push(v.root);
           vfxAnimated.push(v);
         }
+        if (a.iso.stub) stubsWanted.push({ inst, p, at: c.at, rotY: c.rotY, asset: a.iso.stub });
         return;
       }
       used.assets.add(a.id);
@@ -733,20 +742,35 @@ function buildSceneInner(id, spec, specPath, { allowOver, variant }) {
             ...(s.emissive ? { emissiveFactor: s.emissive } : {}), extras: { ...m.extras, forge: { ...fxRead(m.extras), slot: s.slot } } };
         } };
       }
+      if (p.recolor) {
+        // Per-placement base colours (floor-relative decals): merged pieces bake it into COLOR_0 like any finish.
+        const prev = matVariant;
+        const rc = Object.fromEntries(Object.entries(p.recolor).map(([slot, hex]) => [slot, hexLinear(hex)]));
+        const tag = Object.values(p.recolor).join('').replace(/#/g, '');
+        matVariant = { key: `${prev?.key ?? ''}rc${tag}`, fn: (m) => {
+          const mm = prev ? prev.fn(m) : m;
+          const slot = fxRead(mm.extras).slot ?? mm.name;
+          const c = rc[slot] ?? rc[mm.name];
+          return c ? { ...mm, name: `${mm.name}-${tag}`, pbrMetallicRoughness: { ...mm.pbrMetallicRoughness, baseColorFactor: [...c, 1] } } : mm;
+        } };
+      }
       if (p.cut && !a.cut) fail(`placement ${p.id}: ${a.id} has no cut`);
       const skip = new Set(p.cut ? a.cut.nodes : []);
       // Cut by the room in focus (round-3 art A3-2, A3-9, AI3-1): a piece's cut nodes name the rooms whose floor it hides.
       const cutFor = !p.cut && a.cut && rooms.length
         ? cutRooms(footprintPoints(ab, c.at, c.rotY), ab.max[1], rooms, gameCam, tags.has('kit') || tags.has('wall') || tags.has('structure') ? 0.02 : 1.0)
         : [];
+      // Shadow-caster cull (scale fix 2026-12-18): props under SMALL_CASTER_H (papers, mugs, notes, binders) cast a moon
+      // shadow of a few pixels at the game camera; each still cost a draw in every shadow pass.
+      const noCast = p.castShadow === false || tags.has('floor') || ab.max[1] - ab.min[1] < SMALL_CASTER_H;
       const merge = mergeable ? {
         movers,
         cell: [Math.floor(c.at[0] / mergeCell), Math.floor(c.at[2] / mergeCell)],
-        cast: !tags.has('floor') && p.castShadow !== false,
+        cast: !noCast,
         keepSlots: (name, slot) => swapSlots.has(name) || /^sig[._]/.test(slot) || /^sig[._]/.test(name),
         dropEmptyRoot: a.class === 'kit',
       } : null;
-      const rootExtras = { instance: inst, id: a.id, ...(p.ref ? { entityId: p.ref } : {}), ...(p.state ? { state: p.state } : {}), ...(p.materialState ? { materialState: p.materialState } : {}), ...(p.cut ? { cut: { at: a.cut.at, removed: a.cut.nodes } } : {}), ...(cutFor.length ? { cutRooms: cutFor } : {}), ...(a.id !== p.asset ? { proxyFor: p.asset } : {}), ...(p.castShadow === false || tags.has('floor') ? { castShadow: false } : {}) };
+      const rootExtras = { instance: inst, id: a.id, ...(p.ref ? { entityId: p.ref } : {}), ...(p.state ? { state: p.state } : {}), ...(p.materialState ? { materialState: p.materialState } : {}), ...(p.cut ? { cut: { at: a.cut.at, removed: a.cut.nodes } } : {}), ...(cutFor.length ? { cutRooms: cutFor } : {}), ...(a.id !== p.asset ? { proxyFor: p.asset } : {}), ...(noCast ? { castShadow: false } : {}) };
       const t = copyTree(g, inst, safe(a.id), { skip, state: p.state ? a.states[p.state] : null, matVariant, at: c.at, rotY: c.rotY, scale: p.scale, merge,
         extras: rootExtras, cut: cutFor.length ? { nodes: new Set(a.cut.nodes), low: new Set(a.cut.low?.nodes ?? []), rooms: cutFor } : null,
         collapse: mergeOn ? (src, mat, prim) => (swapSlots.has(src.name) || /^sig[._]/.test(fxRead(src.extras).slot ?? src.name) || prim.targets || (prim.mode ?? 4) !== 4 ? null : plainFinish(mat)) : null });
@@ -773,6 +797,50 @@ function buildSceneInner(id, spec, specPath, { allowOver, variant }) {
     roots.push(addNode({ name, mesh: json.meshes.length - 1, extras: { forge: { merged: { cell: b.cell, size: mergeCell, instances: ranges }, ...(b.cutFor.length ? { cutFor: b.cutFor } : {}), ...(b.band ? { cutBand: b.band } : {}), ...(b.cast ? {} : { castShadow: false }) } } }));
     mergedInfo.push({ name, parts: b.parts.length, instances: Object.keys(ranges).length, triangles: iCount / 3 });
   }
+
+  // ---- lamp stubs (README "Lamp stubs") ----
+  // They never move, so every stub shares one node per material (a few draws per scene, not two per lamp); the
+  // per-lamp index ranges let the engine fade one lamp where it covers a character. Kept out of the AO bake: a
+  // lamp hanging at 2.4 m would darken the floor under its own pool.
+  const stubBuckets = new Map();
+  const stubAnchors = [];
+  for (const s of stubsWanted) {
+    const a = assets.get(s.asset) ?? fail(`placement ${s.p.id}: lamp stub "${s.asset}" is not in out/manifest.json`);
+    used.assets.add(a.id);
+    const g = loadGlb(a.file);
+    const state = s.p.materialState;
+    const swaps = state ? (a.materialStates?.[state] ?? fail(`placement ${s.p.id}: ${a.id} has no materialState "${state}"`)) : null;
+    const light = (spec.lights ?? []).find((l) => l.for === s.inst || l.for === s.p.id);
+    const walkStub = (si, M) => {
+      const n = g.json.nodes[si];
+      const W = m4Mul(M, trsMatrix(n.translation, n.rotation, n.scale));
+      if (n.mesh !== undefined) for (const prim of g.json.meshes[n.mesh].primitives) {
+        let mat = g.json.materials[prim.material];
+        const sw = swaps?.[mat.name];
+        if (sw) mat = { ...mat, name: safe(sw.slot), pbrMetallicRoughness: { ...mat.pbrMetallicRoughness, baseColorFactor: [...sw.baseColor, 1], metallicFactor: sw.metallic, roughnessFactor: sw.roughness },
+          ...(sw.emissive ? { emissiveFactor: sw.emissive } : {}), extras: { ...mat.extras, forge: { ...fxRead(mat.extras), slot: sw.slot } } };
+        const fin = plainFinish(mat);
+        const mi = fin ? addMaterial(fin.material, 'vc') : addMaterial(mat, safe(a.id));
+        if (!stubBuckets.has(mi)) stubBuckets.set(mi, []);
+        stubBuckets.get(mi).push({ g, prim, world: W, inst: s.inst, tint: fin?.tint ?? null });
+      }
+      for (const c of n.children ?? []) walkStub(c, W);
+    };
+    for (const r of g.json.scenes[g.json.scene ?? 0].nodes) walkStub(r, trsMatrix(s.at, qYaw(s.rotY)));
+    const b = a.bounds;
+    stubAnchors.push({ name: `lamp-stub-${s.inst}`, translation: [s.at[0] + (b.min[0] + b.max[0]) / 2, s.at[1] + (b.min[1] + b.max[1]) / 2, s.at[2] + (b.min[2] + b.max[2]) / 2].map(r6),
+      extras: { forge: { role: 'lamp.stub', lamp: s.inst, asset: a.id, ...(s.p.ref ? { entity: s.p.ref } : {}), ...(light ? { light: light.id } : {}), ...(state ? { materialState: state } : {}),
+        fadeOverCharacters: true, radius: r6(Math.max(b.max[0] - b.min[0], b.max[2] - b.min[2]) / 2), castShadow: false } } });
+  }
+  const stubMeshNodes = [];
+  for (const [material, parts] of [...stubBuckets.entries()].sort(([x], [y]) => x - y)) {
+    const { attributes, indices, ranges } = bakeParts(parts);
+    const name = `lamp-stubs-${json.materials[material].name}`;
+    json.meshes.push({ name, primitives: [{ attributes, indices, material, mode: 4 }] });
+    roots.push(addNode({ name, mesh: json.meshes.length - 1, extras: { forge: { role: 'lamp.stubs', fadeOverCharacters: true, castShadow: false, merged: { cell: ['lamp.stub'], size: 0, instances: ranges } } } }));
+    stubMeshNodes.push(name);
+  }
+  for (const n of stubAnchors) roots.push(addNode({ ...n, extras: { forge: { ...n.extras.forge, meshes: stubMeshNodes } } }));
 
   // ---- characters ----
   const actors = [];
@@ -878,6 +946,17 @@ function buildSceneInner(id, spec, specPath, { allowOver, variant }) {
     vfxAnimated.push(placed);
   }
 
+  // ---- baked lamp occlusion (engine/scene-lightmask.mjs): a top-down mask texture plus a polygon per lamp ----
+  const lightMask = bakeLightMask(spec, manifest, OUT);
+  let lightMaskTexture = null;
+  if (lightMask) {
+    json.images = [{ name: `${safe(id)}-lightmask`, mimeType: 'image/png', bufferView: doc.view(new Uint8Array(lightMask.png)) }];
+    // Linear filter for a soft edge; clamp so texels past the baked area never wrap onto the far side of the level.
+    json.samplers = [{ magFilter: 9729, minFilter: 9729, wrapS: 33071, wrapT: 33071 }];
+    json.textures = [{ name: `${safe(id)}-lightmask`, sampler: 0, source: 0 }];
+    lightMaskTexture = 0;
+  }
+
   // ---- lights (KHR_lights_punctual); only lights marked castShadow cast (T3-3) ----
   const lightDefs = [];
   const addLight = (l, source) => {
@@ -892,7 +971,8 @@ function buildSceneInner(id, spec, specPath, { allowOver, variant }) {
     }
     if (l.castShadow) def.extras = { forge: { shadow: true } };
     lightDefs.push(def);
-    const n = { name: `light-${l.id}`, extensions: { KHR_lights_punctual: { light: lightDefs.length - 1 } }, extras: { forge: { light: l.id, unit: l.type === 'directional' ? 'lx' : 'cd', source, shadow: Boolean(l.castShadow), ...(l.for ? { for: l.for } : {}) } } };
+    const n = { name: `light-${l.id}`, extensions: { KHR_lights_punctual: { light: lightDefs.length - 1 } }, extras: { forge: { light: l.id, unit: l.type === 'directional' ? 'lx' : 'cd', source, shadow: Boolean(l.castShadow), ...(l.for ? { for: l.for } : {}),
+      ...(lightMask?.perLight.has(l.id) ? { lightMask: lightMask.perLight.get(l.id) } : {}) } } };
     if (l.attach) {
       // A socket's +Z is its facing; the light shines down -Z, so turn it half way round.
       n.rotation = [0, 1, 0, 0];
@@ -1051,10 +1131,14 @@ function buildSceneInner(id, spec, specPath, { allowOver, variant }) {
     occluders,
     xray: { what: 'characters behind any occluder draw as a flat silhouette in their extras.forge.outline colour', depthFunc: 'greater', depthWrite: false, order: 'after the set, before the characters' },
     cut: 'Nodes with extras.forge.cutFor hide while one of those rooms is in focus (the game camera cut-away).',
+    ...(stubAnchors.length ? { lampStubs: { meshes: stubMeshNodes, lamps: stubAnchors.length, contract: 'README.md, Scenes: Lamp stubs',
+      rule: 'Each lamp-stub-<lamp> node (role lamp.stub) marks one lamp\'s visible source; its geometry is the index range merged.instances[<lamp>] in every lamp-stubs-* node (role lamp.stubs). Where a stub\'s screen disc (centre, radius) covers a character, fade that lamp\'s ranges toward about 25% over about 0.15 s; restore when clear.' } } : {}),
     // Runtime rules the per-view budget assumes (round-4 tech T4-3, T4-5); viewer/scene-player.js applies both.
     lightPool: { size: DEFAULT_BUDGET.viewLights, rule: 'Keep at most `size` non-shadow punctual lights visible: the ones nearest the focus room. The count never changes, so no shader recompiles; the rest show only their emissive lamp stand-ins.' },
     shadowFit: { margin: PLAY_MARGIN, rule: 'Fit the directional light\'s orthographic shadow box to the focus room plus `margin` metres, floor to wall top, each time the focus changes; not to the whole level.' },
     ...(aoStats ? { ao: { baked: 'COLOR_0 of the merged statics', radius: aoStats.radius, strength: aoStats.strength, meanAO: aoStats.meanAO } } : {}),
+    ...(lightMask ? { lightMask: { texture: lightMaskTexture, ...lightMask.info,
+      rule: 'Lamps cast no real-time shadow; this is their baked occlusion. Texel (u, v) covers world x = origin[0] + u * size[0], z = origin[1] + (v * layers - layer) * size[1] (v from the top row; layer k is the k-th band of rows). A light node with extras.forge.lightMask {layer, channel} multiplies its direct light by that layer\'s channel sampled at the shaded point\'s world XZ, on every surface; lights without it are unmasked. Lamps whose ranges overlap never share a channel. extras.forge.lightMask.polygon is the same visibility as a world-XZ polygon (lit inside).' } } : {}),
     cutPolicy: { default: 'walls-down', 'walls-down': 'Nodes with cutBand "low" hide always (camera-side walls and tall props stand at cut.low, about 0.9 m); nodes with cutFor hide while one of those rooms is in focus.', 'walls-up': 'Only the focus rule.' },
   } } }];
   json.extensionsUsed = ['KHR_lights_punctual'];
@@ -1072,7 +1156,7 @@ function buildSceneInner(id, spec, specPath, { allowOver, variant }) {
   if (budget.over.length && !allowOver) report.errors.push({ code: 'FORGE_SCENE_BUDGET', message: `over the performance budget: ${budget.over.join('; ')} (engine/scene-budget.mjs; --allow-over to debug)` });
   const triangles = countTriangles(json);
   const rel = (p) => p.slice(ROOT.length);
-  const code = ['engine/scene-cli.mjs', 'engine/scene-budget.mjs', 'engine/gltf.mjs', 'engine/scene-ao.mjs', 'schema/scene.schema.json', 'validate/gltf-validate.mjs', `palettes/${paletteName}.json`];
+  const code = ['engine/scene-cli.mjs', 'engine/scene-budget.mjs', 'engine/gltf.mjs', 'engine/scene-ao.mjs', 'engine/scene-lightmask.mjs', 'schema/scene.schema.json', 'validate/gltf-validate.mjs', `palettes/${paletteName}.json`];
   const entry = {
     id, label: spec.label, file: `scenes/${id}.glb`, sha256: sha(bytes), bytes: bytes.length, triangles,
     nodes: json.nodes.length, meshes: json.meshes.length, materials: json.materials?.length ?? 0,
@@ -1081,6 +1165,7 @@ function buildSceneInner(id, spec, specPath, { allowOver, variant }) {
     animation: channels.length ? { name: animName, duration, channels: channels.length } : null,
     characters: actors.map((a) => ({ id: a.spec.id, character: a.entry.id, clips: [...a.clipsUsed], rate: a.rate ?? null })),
     instances: instances.length, extensionsUsed: ['KHR_lights_punctual'],
+    ...(lightMask ? { lightMask: { ...lightMask.info, lights: Object.fromEntries([...lightMask.perLight].map(([k, v]) => [k, { layer: v.layer, channel: v.channel, darkShare: v.darkShare }])), contract: 'README.md, Scenes: Lamp occlusion' } } : {}),
     rooms: rooms.map((r) => r.id), focus,
     budget: { figures: budget.figures, limits: budget.budget, shadowPasses: budget.perLight, views: budget.views, merged: { cell: mergeCell, nodes: mergedInfo.length, parts: mergedInfo.reduce((s, m) => s + m.parts, 0) } },
     motion,
@@ -1091,6 +1176,7 @@ function buildSceneInner(id, spec, specPath, { allowOver, variant }) {
       [rel(specPath), sha(readFileSync(specPath))], [rel(presetPath), sha(readFileSync(presetPath))],
       ...code.map((f) => [f, sha(readFileSync(join(ROOT, f)))]),
       ...[...read].map((g) => [`out/${g.file}`, g.sha256]),
+      ...(lightMask?.files ?? []).map((f) => [rel(f), sha(readFileSync(f))]),
       // A generated spec: the converter and its mapping table made it (the game's own files are pinned by
       // source.sha256 inside the spec and checked by validate/map-to-scene.test.mjs).
       ...(spec.source?.generator ? [spec.source.generator, 'scenes/mapping/map-mapping.json'].filter((f) => existsSync(join(ROOT, f))).map((f) => [f, sha(readFileSync(join(ROOT, f)))]) : []),

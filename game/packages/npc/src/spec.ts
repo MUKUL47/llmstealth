@@ -18,7 +18,9 @@ export interface StateSpec {
 export interface BrainSpec {
   roles: readonly RoleKind[];
   walkSpeed: number;
+  // Hurried orders. The chase has its own, lower speed: a fleeing runner must be able to open a gap.
   runSpeed: number;
+  chaseSpeed: number;
   states: Record<GuardState, StateSpec>;
   // Senses event type -> state it asks for.
   on: Readonly<Record<string, GuardState>>;
@@ -54,6 +56,11 @@ export interface BrainSpec {
   // target adds closeStaggerTicks to the beat: the push-off, so a touch-range spot is about 1 s, not 0.45 s (critic
   // round 4 G4-6, round 3 G3-6). Spots from further off keep the plain beat.
   reaction: { beatTicks: number; closeUnits: number; closeStaggerTicks: number };
+  // The catch is a grab with a tell (loop 3 S4): the chaser holds the target within reachUnits (centre to centre, with
+  // a clear line) for closeTicks, then winds up for windupTicks, emitting `grab` so the client can draw the reach. The
+  // grab lands only if the target is still in reach when the wind-up ends; a miss starts the count again. A plain
+  // touch could be dodged forever by a walker the guard trailed one step behind (q3: 0.74 tiles for 6.5 s).
+  grab: { reachUnits: number; closeTicks: number; windupTicks: number };
   checkIn: CheckInSpec;
   alarm: AlarmTierSpec;
 }
@@ -174,6 +181,8 @@ export const GUARD_SPEC: BrainSpec = {
   roles: ["guard", "captain"],
   walkSpeed: 12,
   runSpeed: 44,
+  // About 90% of the player's run (44), so a runner gains about 0.3 tiles/s (loop 2 S1).
+  chaseSpeed: 40,
   states: {
     patrol: { speed: "walk", ticks: 0, next: "patrol", rank: 0 },
     return: { speed: "walk", ticks: 0, next: "patrol", rank: 0 },
@@ -206,6 +215,8 @@ export const GUARD_SPEC: BrainSpec = {
   resetLook: { pickup: { lookTicks: 70, reachUnits: 256 } },
   routine: { pauseJitterPermille: 300, startPhaseTicks: 40 },
   reaction: { beatTicks: 8, closeUnits: 384, closeStaggerTicks: 12 },
+  // 0.5 s wind-up: over the ~340 ms a readable attack tell needs (perceive, decide, act plus input lag).
+  grab: { reachUnits: 256, closeTicks: 10, windupTicks: 10 },
   // One roll call every 45-90 s (audio SI-10: a 35 s per-guard timer made the net chatter).
   checkIn: { everyTicks: 1350, jitterTicks: 450, graceTicks: 100, alertPermille: 500 },
   alarm: { awareness: { calm: "calm", alert: "wary", lockdown: "searching" }, postExitOn: ["lockdown"] },

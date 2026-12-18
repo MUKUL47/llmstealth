@@ -7,7 +7,7 @@
    "node": "root",
    "shape": "box",
    "size": [
-    0.77,
+    0.9,
     0.29,
     0.044
    ],
@@ -27,7 +27,7 @@
    "node": "upper",
    "shape": "box",
    "size": [
-    0.77,
+    0.9,
     0.6,
     0.04
    ],
@@ -47,13 +47,13 @@
    "node": "upper_low",
    "shape": "box",
    "size": [
-    0.77,
-    1.18,
+    0.9,
+    1.31,
     0.13
    ],
    "translation": [
     0,
-    1.49,
+    1.555,
     0
    ],
    "rotation": [

@@ -50,3 +50,7 @@ prototype/style-3d/vendor/
 *.gif
 *.webp
 *.bmp
+
+# Critic-loop capture evidence (screenshots, telemetry, perf runs): large, regenerated each round
+team/critique/*/capture/
+team/critique/*/fix*/

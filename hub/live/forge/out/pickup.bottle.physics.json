@@ -1,0 +1,25 @@
+{
+ "id": "pickup.bottle",
+ "units": "metres",
+ "vocabulary": "OMI_physics_shape",
+ "shapes": [
+  {
+   "node": "root",
+   "name": "bottle",
+   "shape": "cylinder",
+   "radius": 0.04,
+   "height": 0.29,
+   "translation": [
+    0,
+    0.145,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+{
+ "id": "kettle.office",
+ "units": "metres",
+ "vocabulary": "OMI_physics_shape",
+ "shapes": [
+  {
+   "node": "root",
+   "name": "jug",
+   "shape": "cylinder",
+   "radius": 0.11,
+   "height": 0.3,
+   "translation": [
+    0,
+    0.15,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ ]
+}

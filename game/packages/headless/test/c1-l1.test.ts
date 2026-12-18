@@ -86,6 +86,8 @@ describe("maps/c1-l1.json (Open Plan)", () => {
       { raw: { until: { npc: "cleaner", in: [12, 5, 20, 10] }, max: 1600, mode: "walk" } } as unknown as Plan,
       { to: "keycard-records" },
       { to: "chip-1", keys: ["key.records"] },
+      // Speed set B: the walk is slower than the cleaner's round, so let her pass east again before the hall.
+      { raw: { until: { npc: "cleaner", in: [12, 5, 20, 10] }, max: 1600, mode: "walk" } } as unknown as Plan,
       { to: "chip-2" },
       { to: "data-drive" },
       { to: "chip-3" },

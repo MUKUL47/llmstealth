@@ -165,7 +165,8 @@ test('pose: torch carry tucks the elbow at the ribs, holds the fist at the stern
   const tilt = Math.atan2(fore[1], Math.hypot(fore[0], fore[2])) * 180 / Math.PI;
   assert.ok(Math.abs(tilt) <= 25, `forearm ${tilt.toFixed(1)}° from level`);
   const grip = v3.add(w.rightHand.p, qRotate(w.rightHand.q, GRIP('right')));
-  assert.ok(grip[2] >= 0.2 && grip[2] <= 0.32 && grip[1] > 1.05 && grip[1] < 1.3, `fist at ${grip.map((v) => v.toFixed(2))}`);
+  const K = rig.bodyScale ?? 1; // heights set on the 1.92 m body (scale fix 2026-12-18)
+  assert.ok(grip[2] >= 0.2 * K && grip[2] <= 0.32 * K && grip[1] > 1.05 * K && grip[1] < 1.3 * K, `fist at ${grip.map((v) => v.toFixed(2))}`);
   // The torch runs along the hand's +Z (thumb side), lens forward.
   const beam = qRotate(w.rightHand.q, [0, 0, 1]);
   const down = Math.asin(-beam[1]) * 180 / Math.PI;

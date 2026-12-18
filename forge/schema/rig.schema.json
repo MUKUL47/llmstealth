@@ -174,6 +174,12 @@
           "description": "Left hand grip point in the hand bone's rest frame (mirror x for the right)."
         }
       }
+    },
+    "bodyScale": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 2,
+      "description": "Uniform scale from the authoring size to the shipped size. Bones, contacts and height here are already shipped size; generators that author in metres divide by it first (engine/skeleton.mjs authoringRig) and scale their output (scaleClip)."
     }
   },
   "$defs": {

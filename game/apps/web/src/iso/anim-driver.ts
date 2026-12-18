@@ -60,6 +60,10 @@ export interface AnimFlags {
   caught?: boolean;
   listening?: boolean;
   interact?: AnimInteract | null;
+  // The sim's move intent and gait (player): the clip follows what the player asked for, not the smoothed speed,
+  // which passes through the sneak band on every start and the walk band on every run stop.
+  moveIntent?: boolean;
+  simGait?: "sneak" | "walk" | "run" | "crouch";
 }
 
 export interface AnimInput {
@@ -101,6 +105,14 @@ export interface AnimDriverOptions {
   moveStop?: number;
   // Fraction of the gait speed the body must have held for a halt to play a stop clip (walk-mode.js: 0.6).
   stopMinShare?: number;
+  // Visual turn cap in degrees per second, overriding the manifest's turn rates (the player: about 1,440).
+  turnRateDegS?: number;
+  // Longest a standing turn clip or a stop clip may take; faster clips play at their own rate.
+  turnClipMaxS?: number;
+  stopClipMaxS?: number;
+  // A move shorter than this (tiles) ends without a stop clip: a 416 ms stop after a 150 ms step read as a stumble
+  // (loop 2 gameplay 11).
+  stopMinTiles?: number;
   clipNames?: Partial<typeof DEFAULT_CLIPS>;
 }
 
@@ -131,6 +143,12 @@ const RATE_MIN = 0.25;
 const RATE_MAX = 2.5;
 // A gait switch needs the other gait nearer by this much (m/s), so speed noise at a boundary does not flicker.
 const GAIT_HYSTERESIS = 0.1;
+// With a move intent held, the body keeps its gait through a still spell this short (a hit-stop, a one-tick snag);
+// longer, it is pushing into a wall and idles.
+const INTENT_STILL_S = 0.3;
+// Fast turns run at full rate until this many degrees short, then close exponentially, so they land without a snap.
+const TURN_EASE_DEG = 15;
+const SIM_GAIT: Record<NonNullable<AnimFlags["simGait"]>, string> = { sneak: "player.sneak", walk: "player.walk", run: "player.run", crouch: "player.crouch" };
 
 const ROLE_GAITS: Record<AnimRole, string[]> = {
   player: ["player.sneak", "player.walk", "player.run"],
@@ -214,6 +232,22 @@ export function gaitRate(g: GaitEntry, speed: number): number {
   return Math.min(RATE_MAX, Math.max(RATE_MIN, (speed / g.speed) * g.rate));
 }
 
+// A fast turn: full `capDegPerS` until TURN_EASE_DEG short of the target, then an exponential close at the same
+// time constant, so 180 degrees at 1,440 deg/s lands within 5 degrees in about 0.13 s.
+export function turnFacing(from: number, to: number, capDegPerS: number, dt: number): number {
+  const d = wrapDeg(to - from);
+  const a = Math.abs(d);
+  const k = capDegPerS / TURN_EASE_DEG;
+  let step: number;
+  if (a <= TURN_EASE_DEG) step = a < 0.05 ? a : a * (1 - Math.exp(-k * dt));
+  else if (a - capDegPerS * dt >= TURN_EASE_DEG) step = capDegPerS * dt;
+  else {
+    const rest = dt - (a - TURN_EASE_DEG) / capDegPerS;
+    step = a - TURN_EASE_DEG + TURN_EASE_DEG * (1 - Math.exp(-k * rest));
+  }
+  return wrapDeg(from + Math.sign(d) * step);
+}
+
 // Eases `from` toward `to` (degrees) by at most capDegPerS * dt, slowing over the last few degrees.
 export function easeFacing(from: number, to: number, capDegPerS: number, dt: number): number {
   const d = wrapDeg(to - from);
@@ -251,6 +285,11 @@ export class AnimDriver {
   private readonly moveStart: number;
   private readonly moveStop: number;
   private readonly stopShare: number;
+  private readonly turnRate: number | undefined;
+  private readonly turnClipMaxS: number | undefined;
+  private readonly stopClipMaxS: number | undefined;
+  private readonly stopMinTiles: number;
+  private moveDist = 0;
   private serial = 0;
   private cur: Playing | null = null;
   private facing: number | null = null;
@@ -275,6 +314,15 @@ export class AnimDriver {
     this.moveStart = opts.moveStart ?? 0.25;
     this.moveStop = opts.moveStop ?? 0.1;
     this.stopShare = opts.stopMinShare ?? 0.6;
+    this.turnRate = opts.turnRateDegS;
+    this.turnClipMaxS = opts.turnClipMaxS;
+    this.stopClipMaxS = opts.stopClipMaxS;
+    this.stopMinTiles = opts.stopMinTiles ?? 0;
+  }
+
+  private clipRate(clip: string, base: number, maxS: number | undefined): number {
+    const d = this.t.clips.get(clip)?.duration ?? 0;
+    return maxS && d > 0 ? Math.max(base, d / maxS) : base;
   }
 
   private has(name: string | undefined): name is string {
@@ -314,6 +362,7 @@ export class AnimDriver {
     const ok = (k: string) => !!this.t.gaits[k] && this.has(this.t.gaits[k]!.clip);
     if (this.role === "player" && f.carrying && ok("player.drag")) return "player.drag";
     if (this.role === "player" && f.crouched && ok("player.crouch")) return "player.crouch";
+    if (f.simGait && ok(SIM_GAIT[f.simGait])) return SIM_GAIT[f.simGait];
     const keys = ROLE_GAITS[this.role].filter(ok);
     if (!keys.length) return null;
     let best = keys[0]!;
@@ -355,6 +404,7 @@ export class AnimDriver {
       this.stillFor = v < 1e-3 ? this.stillFor + posDt : 0;
       if (this.stillFor >= STILL_SNAP) this.speedEst = 0;
     }
+    const stepDist = this.last ? Math.hypot(input.x - this.last.x, input.z - this.last.z) : 0;
     this.last = { x: input.x, z: input.z };
     const speed = this.speedEst;
     if (this.facing === null) this.facing = wrapDeg(input.facingDeg);
@@ -400,9 +450,12 @@ export class AnimDriver {
 
     // Movement with hysteresis; a halt from a held gait speed plays that gait's stop.
     const wasMoving = this.moving;
-    this.moving = this.moving ? speed > this.moveStop : speed > this.moveStart;
+    if (f.moveIntent === undefined) this.moving = this.moving ? speed > this.moveStop : speed > this.moveStart;
+    else this.moving = f.moveIntent && (speed > 0.02 || (this.moving && this.stillFor < INTENT_STILL_S));
     const gait = this.moving ? this.pickGait(speed, f) : null;
     if (this.moving) this.moveSpeed = speed;
+    if (this.moving && !wasMoving) this.moveDist = 0;
+    if (this.moving || wasMoving) this.moveDist += stepDist;
 
     let downNow = false;
     const blocked = () => !!this.cur?.once && !this.cur.once.interruptible;
@@ -466,13 +519,13 @@ export class AnimDriver {
         } else {
           const lastGait = this.gait ? this.t.gaits[this.gait] : undefined;
           const diff = wrapDeg(input.facingDeg - this.facing);
-          const stop = wasMoving && lastGait && this.moveSpeed >= lastGait.speed * this.stopShare && this.cur && !this.cur.once && this.cur.clip === lastGait.clip ? pickStopClip(this.t, lastGait.clip, this.cur.time) : undefined;
+          const stop = wasMoving && lastGait && this.moveDist >= this.stopMinTiles && this.moveSpeed >= lastGait.speed * this.stopShare && this.cur && !this.cur.once && this.cur.clip === lastGait.clip ? pickStopClip(this.t, lastGait.clip, this.cur.time) : undefined;
           const turn = !f.crouched && !f.carrying && Math.abs(diff) >= this.turnMin ? pickTurnClip(this.t, diff) : undefined;
           if (stop && this.has(stop)) {
-            this.once(stop, { interruptible: true, fade: FADE_STOP, fadeAfter: FADE_STOP });
+            this.once(stop, { rate: this.clipRate(stop, 1, this.stopClipMaxS), interruptible: true, fade: FADE_STOP, fadeAfter: FADE_STOP });
           } else if (turn && this.has(turn)) {
             // Authored at the relaxed rate; the alerted contract is 1.5x.
-            this.once(turn, { rate: f.alerted ? this.t.turnRate.alerted / this.t.turnRate.relaxed : 1, interruptible: true, turnFrom: this.facing, fadeAfter: 0 });
+            this.once(turn, { rate: this.clipRate(turn, f.alerted ? this.t.turnRate.alerted / this.t.turnRate.relaxed : 1, this.turnClipMaxS), interruptible: true, turnFrom: this.facing, fadeAfter: 0 });
           } else if (f.carrying && this.has(this.t.gaits["player.drag"]?.clip)) {
             // No drag idle clip: hold the drag pose.
             this.loop(this.t.gaits["player.drag"]!.clip, 0, this.fadeNext);
@@ -494,7 +547,7 @@ export class AnimDriver {
       else {
         const g = this.gait ? this.t.gaits[this.gait] : undefined;
         const base = f.alerted ? this.t.turnRate.alerted : this.t.turnRate.relaxed;
-        this.facing = easeFacing(this.facing, input.facingDeg, Math.max(base, g?.turnRate ?? 0), dt);
+        this.facing = this.turnRate ? turnFacing(this.facing, input.facingDeg, this.turnRate, dt) : easeFacing(this.facing, input.facingDeg, Math.max(base, g?.turnRate ?? 0), dt);
       }
     }
     this.prev = { ...f, interact: f.interact ? { ...f.interact } : null };

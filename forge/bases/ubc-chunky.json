@@ -238,8 +238,8 @@
     },
     {
       "bone": "head",
-      "scale": 1.9,
-      "note": "big cartoon head (critic round 4, VI4-2: about 1.9x), scaled about a point 5 cm above the head joint so it grows up more than down and the chin stays clear of the collar; neck vertices shared with the head blend into it",
+      "scale": 1.7,
+      "note": "cartoon head, 1.70x (loop-1 art critic #10: 1.9 read as a hood or cap blob over the shoulders at the 50° camera; was 1.9), scaled about a point 5 cm above the head joint so it grows up more than down and the chin stays clear of the collar; neck vertices shared with the head blend into it",
       "at": [
         0,
         0.05,
@@ -296,18 +296,18 @@
   ],
   "headShape": {
     "centre": [
-      0,
-      0.16,
-      0.03
+      0.0,
+      0.1484,
+      0.0268
     ],
-    "radius": 0.19,
+    "radius": 0.17,
     "round": 0.4,
-    "roundFrom": -0.04,
+    "roundFrom": -0.0358,
     "face": {
-      "below": 0.12,
-      "front": 0.19,
+      "below": 0.1126,
+      "front": 0.17,
       "scale": 0.35,
-      "fade": 0.04
+      "fade": 0.0358
     },
     "note": "Critic round 4 (N4-4, VI4-2): a rounder skull (sphere blend 0.4) and a flat lower face, so the nose and lips stop forming a beak; the characters add a nose nub and a mouth line"
   }

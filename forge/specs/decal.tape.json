@@ -1,0 +1,17 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "decal.tape",
+  "label": "Painted bay line, end piece: a worn 1 m floor stripe, 7 cm wide, with a short T bar at its +X end (aisle and bay markings). Muted cream, so it never competes with a signal colour.",
+  "tags": ["kit", "decal", "floor-mark"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "kit",
+  "snap": { "grid": 1, "pivot": "tile" },
+  "footprint": { "w": 1, "d": 0.4, "h": 0.02, "fill": 0.01 },
+  "budget": { "triangles": 20 },
+  "parts": [
+    { "name": "line", "type": "decal", "size": [1, 0.07], "at": [0, 0, 0], "rot": [-90, 0, 0], "slot": "paint.line" },
+    { "name": "bar", "type": "decal", "size": [0.07, 0.28], "at": [0.465, 0, 0], "rot": [-90, 0, 0], "layer": 1, "slot": "paint.line" }
+  ]
+}

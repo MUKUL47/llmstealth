@@ -222,3 +222,19 @@ test('scene budget: a spec cannot raise the shadow-light or shadow-pass cap', ()
   const { report } = buildScene(id, { specOverride: raised, allowOver: true });
   assert.ok(report.errors.some((e) => e.code === 'FORGE_SCENE_BUDGET' && /shadowLights 9/.test(e.message)), 'a raised shadow cap was accepted');
 });
+
+test('lamp stubs: every iso ceiling lamp has a fadeable stub with its own index range and light', () => {
+  const entry = listed.find((s) => s.id === 'records-vault-full');
+  if (!entry) return;
+  const g = glbJson(readFileSync(join(ROOT, 'out', entry.set.file)));
+  const lamps = json('scenes', 'records-vault-full.json').placements.filter((p) => p.asset === 'lamp.ceiling').map((p) => p.id);
+  const anchors = new Map(g.nodes.filter((n) => n.extras?.forge?.role === 'lamp.stub').map((n) => [n.extras.forge.lamp, n.extras.forge]));
+  const meshes = g.nodes.filter((n) => n.extras?.forge?.role === 'lamp.stubs');
+  assert.ok(meshes.length > 0 && meshes.length <= 6, `${meshes.length} lamp-stubs nodes`);
+  for (const id of lamps) {
+    const a = anchors.get(id);
+    assert.ok(a?.fadeOverCharacters && a.light && a.radius > 0, `${id}: no stub anchor with a light`);
+    assert.ok(a.meshes.some((m) => meshes.find((n) => n.name === m)?.extras.forge.merged.instances[id]), `${id}: no index range`);
+  }
+  assert.equal(anchors.size, lamps.length);
+});

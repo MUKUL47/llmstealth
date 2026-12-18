@@ -534,7 +534,8 @@
     "wall.corner": 31,
     "wall.straight": 178,
     "wall.t": 8,
-    "wall.end": 10,
+    "wall.end.door": 4,
+    "wall.end": 6,
     "wall.glass": 2
   },
   "floors": {
@@ -547,9 +548,11 @@
     "floor.yard": 186
   },
   "dressing": {
-    "dress.box.archive": 15,
-    "dress.binder.row": 9,
-    "dress.paper.stack": 4,
+    "dress.paper.stack": 8,
+    "dress.box.archive": 7,
+    "dress.box.archive.grey": 6,
+    "dress.box.archive.dark": 3,
+    "dress.binder.row": 7,
     "dress.lamp.desk": 1,
     "dress.mug": 1,
     "dress.plant.small": 1,
@@ -557,8 +560,16 @@
     "dress.vent.wall": 6,
     "dress.extinguisher": 4,
     "dress.clock.wall": 5,
-    "dress.cable.run": 6,
-    "dress.box.stack": 7
+    "dress.cable.run": 4,
+    "dress.box.stack": 6,
+    "decal.contact.edge": 146,
+    "decal.contact.side": 100,
+    "decal.contact.pad": 44,
+    "decal.tape": 19,
+    "decal.scuff": 19,
+    "decal.tape.run": 25,
+    "decal.patch": 6,
+    "decal.drain": 5
   },
   "routes": [
     {
@@ -587,7 +598,7 @@
   "counts": {
     "tiles": 936,
     "floorTiles": 534,
-    "placements": 381,
+    "placements": 745,
     "characters": 5,
     "vfx": 9,
     "lights": 18,

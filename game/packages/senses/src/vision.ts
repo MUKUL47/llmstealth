@@ -239,6 +239,13 @@ export function stepObserver(world: World, cfg: DetectionConfig, e: EntityId, ta
       rays = ex.rays;
       disguisedNoFill = inSight && fill === 0 && target.disguised;
     }
+    // A hunter keeps a spotted target within trackUnits whatever the light or his facing (loop 3 S5: a chased runner
+    // lost him at 3-4 tiles by reaching a dark yard). Only walls and closed doors, through the rays, break the track.
+    const track = o.trackUnits ?? 0;
+    if (!inSight && det.latched && track > 0 && base.dx * base.dx + base.dy * base.dy <= track * track) {
+      rays = clearRays(occ, t.floor, eye.x, eye.y, target.x, target.y, target.radius);
+      inSight = rays > 0;
+    }
   }
 
   const wasInSight = det.inSight;

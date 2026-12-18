@@ -3,8 +3,22 @@ import * as THREE from "./vendor/three.module.js";
 import { ForgeLib, SHADOW_LAYER, setFor, type ForgeModel } from "./forge.js";
 import { ForgeSet, bindEntities, collectSetNodes, forgeOf, instanceOf, parseSet, type BindReport, type Bound } from "./set-scene.js";
 import { Post, type Quality } from "./post.js";
+import { clampTarget, minZoom } from "./camera-clamp.js";
+import { MergedInstance } from "./merged-cut.js";
 import { FollowCamera } from "./follow-camera.js";
-import { pickFloor, type FloorPick, type IsoCam } from "./pick.js";
+import { isoBasis, pickFloor, projectFloor, type FloorPick, type IsoCam } from "./pick.js";
+import { OcclusionProbe } from "./occlusion.js";
+import { ISO_DEV } from "./dev-toggles.js";
+import { LampMask, isLifted } from "./light-mask.js";
+import { NightLook } from "./look.js";
+import { PERF_ON, PerfProbe, perfCpu } from "./perf-probe.js";
+import { TIERS, dprOverride, nextTier, outlinePx, pickTier, postAction, renderPixelRatio, type GfxTier } from "./quality.js";
+import { SetPost, type OutlineItem } from "./set-post.js";
+import { MoonShadowCache } from "./shadow-cache.js";
+import { mergeStatics, type MergeResult } from "./set-merge.js";
+import { LampStubs } from "./lamp-stubs.js";
+import { lightAtField } from "@llmstealth/render-api";
+import { Pool } from "./vfx.js";
 import {
   buildFloorGeometry,
   conePolygon,
@@ -21,8 +35,10 @@ import {
   type WorldView,
 } from "@llmstealth/render-canvas2d";
 
-// Fixed isometric-style camera: 35 degrees down, 45 degrees around. Tile x is world x, tile y is world z, up is y.
-const ELEV = (35 * Math.PI) / 180;
+// Fixed isometric-style camera: 35 degrees down (?cam= for the owner's comparison), 45 degrees around. Tile x is world
+// x, tile y is world z, up is y.
+const ELEV_DEG = ISO_DEV.elevDeg;
+const ELEV = (ELEV_DEG * Math.PI) / 180;
 // Keep in step with view.ts, which rotates input without loading Three.js.
 const YAW = (45 * Math.PI) / 180;
 const CAM_DIST = 60;
@@ -35,7 +51,52 @@ const WALL_T = 0.14;
 // A little wider than the 2D zoom: the tilt hides some floor behind walls, so more context helps.
 const ZOOM = 0.85;
 const LAMP_POOL = 8;
+// Height a vehicle drops to while the player stands behind it: under the 1.2 m the occlusion probe tests, so he shows
+// whole and the x-ray stays off.
+const VEHICLE_CUT = 0.9;
+
+// A door part whose lowest point is above this, with the walls cut, floats (hideFloating).
+const FLOAT_Y = 1.5;
+
+// The van as a whole node (loop 1, B9: the forge stopped merging it, so MergedInstance found nothing and the cut never
+// ran). driveBound already moves the node with the sim; this only drops its height about the floor.
+class NodeCut {
+  readonly top: number;
+  private readonly sy: number;
+  constructor(private readonly node: T) {
+    this.sy = node.scale.y;
+    const box = new THREE.Box3().setFromObject(node);
+    this.top = Math.max(0.1, box.max.y - node.position.y);
+  }
+  set(k: number): void {
+    this.node.scale.y = this.sy * k;
+  }
+}
+
+interface Vehicle {
+  merged: Pick<MergedInstance, "top" | "set">;
+  // Floor centre as merged, and half extents on the floor, tiles.
+  x: number;
+  z: number;
+  hw: number;
+  hd: number;
+  dx: number;
+  dz: number;
+  k: number;
+  behind: boolean;
+}
 const TORCH_POOL = 4;
+
+// The model-frame floor box of a node with no forge footprint, from its geometry with its own turn undone.
+function boxFootprint(node: T): { w: number; d: number; h: number } {
+  const q = node.quaternion.clone();
+  node.quaternion.identity();
+  node.updateMatrixWorld(true);
+  const b = new THREE.Box3().setFromObject(node);
+  node.quaternion.copy(q);
+  node.updateMatrixWorld(true);
+  return { w: b.max.x - b.min.x, d: b.max.z - b.min.z, h: b.max.y - b.min.y };
+}
 // Shadow-casting slots at the head of each pool: a point-light shadow redraws the scene six times.
 const LAMP_SHADOWS = 1;
 const TORCH_SHADOWS = 2;
@@ -78,6 +139,10 @@ float floorPattern(vec2 p, float k) {
 
 type T = any;
 
+const FX_CAPSULE = new THREE.CapsuleGeometry(0.2, 0.45, 3, 8);
+const FX_RING = new THREE.RingGeometry(0.85, 1, 32);
+const FX_BALL = new THREE.SphereGeometry(0.08, 8, 6);
+
 const smooth = (a: number, b: number, v: number) => {
   const u = Math.min(1, Math.max(0, (v - a) / (b - a)));
   return u * u * (3 - 2 * u);
@@ -110,6 +175,16 @@ interface StaticScene {
   lastField?: LightField;
 }
 
+// What a module can show in a level, for the load-time shader warm-up.
+export interface WarmList {
+  objects?: T[];
+  // Materials drawn on skinned bodies and on plain meshes.
+  skinned?: T[];
+  plain?: T[];
+  textures?: T[];
+}
+const WARM_BOX = new THREE.BoxGeometry(0.1, 0.1, 0.1);
+
 // What the renderer needs from the running game that the frame does not carry.
 export interface IsoSim {
   level(): string | undefined;
@@ -134,13 +209,19 @@ interface SetState {
   standIns: Map<string, T[]>;
   rings: Map<string, T>;
   seen: Set<string>;
+  // Static meshes merged once, at the first bind.
+  merged?: MergeResult;
+  stubs?: number;
+  // Tall-occluder test for the x-ray rim; built on the first ask, as baking the set's triangles takes a moment.
+  probe?: OcclusionProbe;
 }
 
 // Two shadow casters in all with a set: the moon and the nearest guard's torch.
 const SET_TORCHES = 2;
 const SET_TORCH_SHADOWS = 1;
 const UP = new THREE.Vector3(0, 1, 0);
-const STATS_ON = import.meta.env.DEV || new URLSearchParams(location.search).has("isostats");
+// The fps box is for measuring only (UX critic loop 1: a dev readout on the player's screen), even in dev.
+const STATS_ON = ["isostats", "perf"].some((k) => new URLSearchParams(location.search).has(k));
 
 interface Dyn {
   obj: T;
@@ -169,6 +250,10 @@ export class IsoRenderer {
   private sim: IsoSim | undefined;
   private set: SetState | null = null;
   private setLoading: string | undefined;
+  private readonly lampMask = new LampMask();
+  // Two-value night and the unseen-room blueprint over the set (look.ts); demo.ts feeds it the sim rules.
+  readonly look = new NightLook(ISO_DEV.look, ISO_DEV.blueprint);
+  private simField: LightField | undefined;
   private updaters = new Set<IsoUpdater>();
   private statsEl: HTMLDivElement | null = null;
   private renderMs = 0;
@@ -181,6 +266,27 @@ export class IsoRenderer {
   private fixtures: T = null;
   private post: Post | null = null;
   private quality: Quality = "high";
+  private tier: GfxTier = "native";
+  // The set path's frame: scene target, outline and FXAA (set-post.ts).
+  private setPost: SetPost | null = null;
+  private moonCache: MoonShadowCache | null = null;
+  private readonly stubs = new LampStubs();
+  private readonly stubV = new THREE.Vector3();
+  private moonFit = { left: 0, right: 0, top: 0, bottom: 0, px: 0, py: 0, pz: 0 };
+  private moonNodes: number[] = [];
+  // Meshes to outline this frame, filled by the updaters (stealth view, map info) and cleared at the next draw.
+  private outlines: OutlineItem[] = [];
+  // Load-time shader warm-up (perf critic loop 1, issue 1): each module lists what it can show; undefined means its
+  // assets are still loading. Runs once per bound set, behind the briefing.
+  private warmers = new Map<string, () => WarmList | undefined>();
+  private warmFor: object | undefined;
+  private warmBusy = false;
+  // Kept, never disposed: disposing a warm-up material would release the program it compiled.
+  private warmKeep: T[] = [];
+  warmReport: { at: number; ms: number; programsBefore: number; programsAfter: number; materials: Record<string, number> } | undefined;
+  private probe: PerfProbe | null = null;
+  private readonly dprForce = dprOverride(location.search);
+  private updaterLabels = new Map<IsoUpdater, string>();
   // URL or saved choice: no automatic drop.
   private qualityPinned = false;
   private perf = { since: 0, frames: 0, slow: 0, last: 0, fps: 0 };
@@ -195,6 +301,8 @@ export class IsoRenderer {
   private follow: { x: number; y: number } | undefined;
   // Walk-mode follow (lag, look-ahead, wheel zoom); the camera of the last frame, for picking.
   readonly followCam = new FollowCamera();
+  // A short pull of the view toward a guard that just spotted the player (spot-fx.ts), in tiles; the clamp still holds.
+  nudge = { x: 0, y: 0 };
   private camAt: IsoCam | undefined;
   // False once the stealth view (stealth-view.ts) draws cones, ghosts and pulses instead.
   private ownOverlays = true;
@@ -210,7 +318,9 @@ export class IsoRenderer {
     wrap.style.cssText = "position:absolute;inset:0;z-index:1;display:none";
     // Antialiasing comes from the multisampled scene target, not the canvas.
     const gl = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" });
-    gl.shadowMap.enabled = true;
+    gl.shadowMap.enabled = ISO_DEV.shadows;
+    // Counted over the whole frame (scene, mask, outline, FXAA), not only its last render call.
+    gl.info.autoReset = false;
     gl.shadowMap.type = THREE.PCFShadowMap;
     // Tone mapping and the sRGB encode happen in the post composite.
     gl.toneMapping = THREE.NoToneMapping;
@@ -229,6 +339,8 @@ export class IsoRenderer {
     this.gl = gl;
     this.hud = hud;
     this.hudCtx = hud.getContext("2d");
+    this.setPost = new SetPost(gl);
+    this.look.setCharRim(!ISO_DEV.outline);
     this.setArt(art);
 
     const C = art.tokens.colors;
@@ -266,7 +378,6 @@ export class IsoRenderer {
     this.fixtures.frustumCulled = false;
     this.scene.add(this.cones, this.fx, this.fixtures);
 
-    const q = new URLSearchParams(location.search).get("isoq");
     const saved = (() => {
       try {
         return localStorage.getItem(QUALITY_KEY);
@@ -274,16 +385,25 @@ export class IsoRenderer {
         return null;
       }
     })();
-    const pick = q ?? saved;
-    this.qualityPinned = pick === "high" || pick === "low";
-    this.setQuality(pick === "low" ? "low" : "high");
+    const pick = pickTier(location.search, saved);
+    this.qualityPinned = pick.pinned;
+    this.setTier(pick.tier);
+    if (PERF_ON) {
+      this.probe = new PerfProbe(gl, this.scene, () => ({ tier: this.tier, quality: this.quality, set: !!this.set?.report, stats: (window as unknown as { __isoStats?: object }).__isoStats }));
+      this.probe.tag(this.cones, "overlay");
+      this.probe.tag(this.fx, "overlay");
+      this.probe.tag(this.look.group, "look");
+      this.probe.mount(wrap);
+    }
+    // After the probe, so the cache's own moon passes still bill to shadow:moon.
+    if (ISO_DEV.moonCache) this.moonCache = new MoonShadowCache(gl);
   }
 
   setQuality(q: Quality): void {
     this.quality = q;
+    // Rebuilt at the next set-less draw with the new quality (syncPost).
     this.post?.dispose();
-    this.post = this.gl ? new Post(this.gl, q) : null;
-    this.post?.setFog(this.color("bg", "#0b0e14"));
+    this.post = null;
     const high = q === "high";
     this.key.shadow.mapSize.set(high ? 2048 : 1024, high ? 2048 : 1024);
     this.key.shadow.map?.dispose();
@@ -300,16 +420,26 @@ export class IsoRenderer {
     this.perf = { since: 0, frames: 0, slow: 0, last: 0, fps: 0 };
   }
 
-  // Shift+F3: high, low, and back; the choice is kept for the next visit.
-  cycleQuality(): Quality {
-    const next: Quality = this.quality === "high" ? "low" : "high";
+  // A graphics tier (quality.ts): render scale plus the post quality of set-less levels.
+  setTier(t: GfxTier): void {
+    this.tier = t;
+    this.setQuality(TIERS[t].post);
+  }
+
+  get graphicsTier(): GfxTier {
+    return this.tier;
+  }
+
+  // Shift+F3: native and low in turn; the choice is kept for the next visit.
+  cycleQuality(): GfxTier {
+    const next = nextTier(this.tier);
     this.qualityPinned = true;
     try {
       localStorage.setItem(QUALITY_KEY, next);
     } catch {
       /* private mode: the choice lasts this visit only */
     }
-    this.setQuality(next);
+    this.setTier(next);
     return next;
   }
 
@@ -331,6 +461,7 @@ export class IsoRenderer {
         p.slow = p.fps < 55 ? p.slow + 1 : 0;
         if (p.slow >= 4) {
           console.info("[iso] holding under 55 fps, dropping to low quality (Shift+F3 to change)");
+          this.tier = "low";
           this.setQuality("low");
         }
       }
@@ -356,6 +487,21 @@ export class IsoRenderer {
     if (!this.drawn) return { x: NaN, y: NaN };
     const v = new THREE.Vector3(p.x, h, p.y).project(this.cam);
     return { x: ((v.x + 1) / 2) * this.vp.w, y: ((1 - v.y) / 2) * this.vp.h };
+  }
+
+  // Whether a tall occluder (1.2 m or more) stands between the camera and a body at tile (x, y); undefined with no set
+  // bound, where the caller keeps its old always-on x-ray.
+  occluded(x: number, y: number): boolean | undefined {
+    const S = this.set?.report ? this.set : null;
+    if (!S) return undefined;
+    if (!S.probe) {
+      // VFX (light pools, glows) never hide anyone.
+      S.probe = new OcclusionProbe(S.fs.root, { skip: (m) => !!m.material?.userData?.forge?.vfx });
+    }
+    // The probe keeps the van's triangles as merged; a van cut down to a stub hides no one.
+    for (const v of this.vehicles.values()) if (v.k < 0.6 && this.inVehicleShadow(v, x, y)) return false;
+    const b = isoBasis(ELEV_DEG);
+    return S.probe.occluded(x, y, { x: b.back[0], y: b.back[1], z: b.back[2] });
   }
 
   // The floor point (and its tile) under a CSS px position: the pick ray of the last frame's camera.
@@ -537,6 +683,62 @@ export class IsoRenderer {
   }
 
   // Props only need cutting right in front of the player; a far rack row keeps its height.
+  // The 2.4 m van hid the player right behind it, and the x-ray then drew him as a green figure on its roof (3D critic
+  // round 2): like a wall, it drops to a stub while he stands in its screen shadow. The forge merges it into the static
+  // cells, so the cut (and its drive-off) edits its vertex range.
+  private cutVehicle(S: SetState, b: Bound, dx: number, dz: number, p: { x: number; y: number }, frame: Frame, dt: number): void {
+    let v = this.vehicles.get(b.node);
+    if (!v) {
+      const merged = MergedInstance.find(S.fs.root, instanceOf(b.name)) ?? new NodeCut(b.node);
+      const fp = (forgeOf(b.node).footprint as { w: number; d: number; h: number } | undefined) ?? boxFootprint(b.node);
+      // The footprint is in the model's frame; the van turns by whole quarters, so its floor box swaps w and d.
+      const side = Math.abs(new THREE.Vector3(1, 0, 0).applyQuaternion(b.node.quaternion).z) > 0.5;
+      const hw = (side ? fp.d : fp.w) / 2;
+      const hd = (side ? fp.w : fp.d) / 2;
+      v = { merged, x: b.node.position.x - dx, z: b.node.position.z - dz, hw, hd, dx, dz, k: 1, behind: false };
+      this.vehicles.set(b.node, v);
+    }
+    v.dx = dx;
+    v.dz = dz;
+    const behind = this.inVehicleShadow(v, p.x, p.y);
+    v.behind = behind;
+    const want = behind ? VEHICLE_CUT / v.merged.top : 1;
+    v.k = frame.reducedMotion ? want : v.k + (want - v.k) * Math.min(1, dt * 8);
+    v.merged.set(v.k, dx, dz);
+  }
+
+  // Walls stand cut to 0.9 m, so a door part that ends up well above that floats over the room: the ramp's roll shutter,
+  // rolled up at 2.4 m, read as a thin dark bar across the desk room (3D critic round 2 took it for a torch beam). It
+  // hides while the door's own cut parts are hidden, and comes back with them.
+  private hideFloating(node: T): void {
+    let cut = false;
+    node.traverse((n: T) => {
+      if (forgeOf(n).cutFor && !n.visible) cut = true;
+    });
+    const box = new THREE.Box3();
+    node.traverse((n: T) => {
+      if (!n.isMesh || forgeOf(n).cutFor) return;
+      const mine = n.userData.floatHidden === true;
+      if (!mine && !n.visible) return;
+      const floating = cut && box.setFromObject(n).min.y > FLOAT_Y;
+      if (floating && !mine) (n.visible = false), (n.userData.floatHidden = true);
+      else if (!floating && mine) (n.visible = true), delete n.userData.floatHidden;
+    });
+  }
+
+  // Walking toward the camera: any step inside the van's box (widened a little) puts it between.
+  private inVehicleShadow(v: Vehicle, x: number, y: number): boolean {
+    const reach = v.merged.top / Math.tan(ELEV);
+    // From the line through his waist (0.9 m), not his feet: standing at the van's back corner, as at the spawn, is not
+    // behind it.
+    for (let s = 0.9 / Math.tan(ELEV); s <= reach; s += 0.25) {
+      const rx = x - FWD.x * s - (v.x + v.dx);
+      const rz = y - FWD.y * s - (v.z + v.dz);
+      if (Math.abs(rx) < v.hw + 0.2 && Math.abs(rz) < v.hd + 0.2) return true;
+    }
+    return false;
+  }
+
   private propHeight(x: number, y: number, p: { x: number; y: number }): number {
     const dx = x - p.x;
     const dy = y - p.y;
@@ -591,14 +793,18 @@ export class IsoRenderer {
   draw(frame: Frame): void {
     const { gl, art } = this;
     if (!gl || !art || !this.on) return;
+    const tDraw = performance.now();
     const vp = this.viewport();
     if (vp.w === 0 || vp.h === 0) return;
     if (vp.w !== this.vp.w || vp.h !== this.vp.h || vp.dpr !== this.vp.dpr) {
       // Low caps the backing store at 1x: on a HiDPI laptop that alone is most of the saving.
-      gl.setPixelRatio(Math.min(vp.dpr, this.quality === "high" ? 2 : 1));
+      const ratio = renderPixelRatio(vp.dpr, this.tier, this.dprForce);
+      gl.setPixelRatio(ratio);
       gl.setSize(vp.w, vp.h, false);
       const db = gl.getDrawingBufferSize(new THREE.Vector2());
       this.post?.setSize(db.x, db.y);
+      this.setPost?.setSize(db.x, db.y);
+      if (this.setPost) this.setPost.radius = outlinePx(ratio);
       if (this.hud) {
         this.hud.width = Math.round(vp.w * vp.dpr);
         this.hud.height = Math.round(vp.h * vp.dpr);
@@ -617,6 +823,7 @@ export class IsoRenderer {
     if (!st) return;
     this.ensureSet(view);
     const S = this.set?.report ? this.set : null;
+    this.syncPost(!!S);
     const dt = Math.min(0.1, Math.max(0, frame.time - this.lastTime));
     this.lastTime = frame.time;
 
@@ -625,11 +832,13 @@ export class IsoRenderer {
     if (S) {
       const room = S.fs.roomAt(focus.x, focus.y) ?? S.fs.focusRoom;
       S.fs.setFocus(room, { x: focus.x, z: focus.y });
+      S.fs.rankLamps({ x: focus.x, z: focus.y }, false);
     } else if (Math.hypot(focus.x - this.lastPlayer.x, focus.y - this.lastPlayer.y) > 0.04 || Number.isNaN(this.lastPlayer.x)) {
       this.cutWalls(st, focus);
       this.lastPlayer = { x: focus.x, y: focus.y };
     }
     this.updateField(st, view.detect?.lightField);
+    this.simField = view.detect?.lightField;
 
     // The 2D rig clamps to the map's flat edges, which mean nothing at this angle, so the view follows the player
     // itself; photo mode keeps the rig's free camera.
@@ -637,26 +846,97 @@ export class IsoRenderer {
     if (this.pin) this.follow = this.pin;
     else if (frame.photo || !player) this.follow = { x: frame.camera.x, y: frame.camera.y };
     else {
-      const f = this.followCam.update(player, dt, frame.reducedMotion);
-      this.follow = { x: f.x, y: f.y };
-      zoom = f.zoom;
+      const size = view.map.size;
+      const bounds = { x0: 0, y0: 0, x1: size.w, y1: size.h };
+      const one = { halfW: vp.w / 2 / frame.camera.zoom / ZOOM, halfH: vp.h / 2 / frame.camera.zoom / ZOOM, elevDeg: ELEV_DEG };
+      const z0 = Math.max(this.followCam.zoom, minZoom(one, bounds));
+      const f = this.followCam.update(player, dt, frame.reducedMotion, (t) => clampTarget(t, undefined, { halfW: one.halfW / z0, halfH: one.halfH / z0, elevDeg: ELEV_DEG }, bounds));
+      zoom = Math.max(f.zoom, minZoom(one, bounds));
+      const v = { halfW: one.halfW / zoom, halfH: one.halfH / zoom, elevDeg: ELEV_DEG };
+      this.follow = clampTarget({ x: f.x + this.nudge.x, y: f.y + this.nudge.y }, player, v, bounds);
     }
     this.placeCamera({ ...frame.camera, ...this.follow, zoom: frame.camera.zoom * zoom }, vp);
     this.updateEntities(view, frame, dt, focus);
     this.updateLights(view, focus);
     if (this.ownOverlays) this.updateCones(view);
     this.updateFx(view);
-    for (const u of this.updaters) u({ dt, time: frame.time, frame, renderer: this });
+    this.outlines.length = 0;
+    if (S) this.maybeWarm(S);
+    this.set?.probe?.prepare();
+    perfCpu("iso.scene", performance.now() - tDraw);
+    if (this.probe) {
+      for (const u of this.updaters) {
+        const t = performance.now();
+        u({ dt, time: frame.time, frame, renderer: this });
+        perfCpu(this.updaterLabels.get(u) ?? "updater", performance.now() - t);
+      }
+    } else for (const u of this.updaters) u({ dt, time: frame.time, frame, renderer: this });
+    const tLook = performance.now();
+    this.look.update(frame, art, S ? this.characterNodes() : new Map(), dt, performance.now() / 1000);
+    perfCpu("look", performance.now() - tLook);
+    const mpp = this.metresPerPx();
+    if (S && mpp) {
+      const cam = this.cam;
+      const sv = this.stubV;
+      this.stubs.update((p) => (sv.copy(p).project(cam), { x: ((sv.x + 1) / 2) * vp.w, y: ((1 - sv.y) / 2) * vp.h }), mpp, this.characterNodes().values(), dt);
+    }
 
     const fp = new THREE.Vector3(focus.x, 0.5, focus.y).applyMatrix4(this.cam.matrixWorldInverse);
+    if (S) this.lampMask.update(this.scene);
+    if (S) this.keyMoon(S);
     const t0 = performance.now();
-    // The set carries its own baked AO and grade, as the forge viewer shows it: no post chain over it.
+    gl.info.reset();
+    this.probe?.begin();
+    // The set carries its own baked AO and grade, as the forge viewer shows it: no bloom or AO over it, only the
+    // outline and FXAA.
     if (this.post && !S) this.post.render(this.scene, this.cam, -fp.z);
+    else if (S && this.setPost) this.setPost.render(this.scene, this.cam, this.outlines);
     else gl.render(this.scene, this.cam);
+    this.probe?.end();
     this.renderMs = performance.now() - t0;
+    perfCpu("submit", this.renderMs);
     this.drawn = true;
     this.trackPerf();
     this.drawHud(frame, vp);
+  }
+
+  // The static moon map's key (shadow-cache.ts): the moon's fit, the focus room, and every bound node's pose and state.
+  private keyMoon(S: SetState): void {
+    const mc = this.moonCache;
+    if (!mc) return;
+    const moon = S.fs.shadowLights.find((l: T) => l.isDirectionalLight);
+    if (!moon) return;
+    const c = moon.shadow.camera;
+    const f = this.moonFit;
+    f.left = c.left;
+    f.right = c.right;
+    f.top = c.top;
+    f.bottom = c.bottom;
+    f.px = moon.matrixWorld.elements[12];
+    f.py = moon.matrixWorld.elements[13];
+    f.pz = moon.matrixWorld.elements[14];
+    const n = this.moonNodes;
+    n.length = 0;
+    for (const b of S.byId.values()) {
+      const o = b.node;
+      if (!o) continue;
+      n.push(o.position.x, o.position.z, o.quaternion.y, o.quaternion.w, o.scale.y, o.visible ? 1 : 0, S.open.get(b.name) ?? 0);
+    }
+    for (const v of this.vehicles.values()) n.push(v.k);
+    mc.update(f, S.fs.focusRoom, n);
+  }
+
+  private syncPost(setBound: boolean): void {
+    const a = postAction(setBound, !!this.post);
+    if (a === "drop") {
+      this.post!.dispose();
+      this.post = null;
+    } else if (a === "build" && this.gl) {
+      this.post = new Post(this.gl, this.quality);
+      this.post.setFog(this.color("bg", "#0b0e14"));
+      const db = this.gl.getDrawingBufferSize(new THREE.Vector2());
+      this.post.setSize(db.x, db.y);
+    }
   }
 
   private placeCamera(c: Camera, vp: Viewport): void {
@@ -664,7 +944,7 @@ export class IsoRenderer {
     const halfW = vp.w / 2 / c.zoom / ZOOM;
     const halfH = vp.h / 2 / c.zoom / ZOOM;
     Object.assign(this.cam, { left: -halfW, right: halfW, top: halfH, bottom: -halfH });
-    this.camAt = { x: c.x, y: c.y, halfW, halfH };
+    this.camAt = { x: c.x, y: c.y, halfW, halfH, elevDeg: ELEV_DEG };
     this.cam.updateProjectionMatrix();
     const tx = c.x;
     const tz = c.y;
@@ -843,7 +1123,7 @@ export class IsoRenderer {
       if (S) {
         const b = S.byId.get(e.id);
         if (b) {
-          this.driveBound(S, b, e, frame, dt, current, pulse);
+          this.driveBound(S, b, e, frame, dt, current, pulse, focus);
           continue;
         }
       }
@@ -858,7 +1138,11 @@ export class IsoRenderer {
           d = undefined;
         } else d.forgeVersion = this.forge.version;
       }
-      if (!d) this.dyn.set(k, (d = this.makeObj(e, kind)));
+      if (!d) {
+        this.dyn.set(k, (d = this.makeObj(e, kind)));
+        // Game-drawn props in a set level (the unbound ones) take the same night grade as the set around them.
+        if (S && kind !== "char") this.look.patchTree(d.obj);
+      }
       d.seen = true;
       const o = d.obj;
       const alpha = e.alpha ?? 1;
@@ -868,6 +1152,8 @@ export class IsoRenderer {
         o.traverse((n: T) => {
           if (!n.isMesh || n.layers.mask !== 1 || n === o.userData.ring) return;
           n.material = n.material.clone();
+          // clone() drops onBeforeCompile: the copy takes the same patches, so it reuses their program, no compile.
+          if (S) this.look.patchSet(n.material);
           d!.mats.push(n.material);
         });
       }
@@ -1040,35 +1326,43 @@ export class IsoRenderer {
     }
   }
 
+  // Pooled: shared geometry, one material per instance (each fades on its own), nothing built per frame.
+  private fxPools: { ghost: Pool; heard: Pool; throw: Pool } | undefined;
   private updateFx(view: WorldView): void {
-    for (const ch of [...this.fx.children]) {
-      this.fx.remove(ch);
-      ch.geometry.dispose();
-      ch.material.dispose();
-    }
+    const guard = () => new THREE.Color(this.color("role.guard"));
+    const P = (this.fxPools ??= {
+      ghost: new Pool(this.fx, () => new THREE.Mesh(FX_CAPSULE, new THREE.MeshBasicMaterial({ color: guard(), transparent: true, depthWrite: false }))),
+      heard: new Pool(this.fx, () => {
+        const m = new THREE.Mesh(FX_RING, new THREE.MeshBasicMaterial({ color: guard(), transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+        m.rotation.x = -Math.PI / 2;
+        return m;
+      }),
+      throw: new Pool(this.fx, () => new THREE.Mesh(FX_BALL, new THREE.MeshBasicMaterial({ color: new THREE.Color(this.color("interactive.lure")) }))),
+    });
+    for (const p of Object.values(P)) p.begin();
     const floor = this.st!.floor;
     // Last-seen ghosts: a faint figure where the player last saw a guard.
     for (const gh of this.ownOverlays ? (view.ghosts ?? []) : []) {
       if (gh.floor !== floor) continue;
-      const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.45, 3, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(this.color("role.guard")), transparent: true, opacity: 0.25 * gh.fade, depthWrite: false }));
+      const m = P.ghost.next();
+      m.material.opacity = 0.25 * gh.fade;
       m.position.set(gh.x, 0.43, gh.y);
-      this.fx.add(m);
     }
     for (const h of this.ownOverlays ? (view.heard ?? []) : []) {
       if (h.floor !== floor) continue;
       const u = Math.min(1, h.age / 1.6);
       const r = 0.3 + u * (h.run ? 1.6 : 1.0);
-      const m = new THREE.Mesh(new THREE.RingGeometry(r * 0.85, r, 32), new THREE.MeshBasicMaterial({ color: new THREE.Color(this.color("role.guard")), transparent: true, opacity: 0.6 * (1 - u), depthWrite: false, side: THREE.DoubleSide }));
-      m.rotation.x = -Math.PI / 2;
+      const m = P.heard.next();
+      m.material.opacity = 0.6 * (1 - u);
+      m.scale.set(r, r, 1);
       m.position.set(h.x, 0.04, h.y);
-      this.fx.add(m);
     }
     for (const t of view.throws ?? []) {
       if (t.floor !== floor) continue;
-      const m = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(this.color("interactive.lure")) }));
+      const m = P.throw.next();
       m.position.set(t.x0 + (t.x1 - t.x0) * t.u, 0.1 + Math.sin(t.u * Math.PI) * 1.2, t.y0 + (t.y1 - t.y0) * t.u);
-      this.fx.add(m);
     }
+    for (const p of Object.values(P)) p.end();
   }
 
   private drawHud(frame: Frame, vp: Viewport): void {
@@ -1097,11 +1391,18 @@ export class IsoRenderer {
       fetch(new URL(`forge/${file}`, document.baseURI))
         .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`${file} ${r.status}`))))
         .then(parseSet)
-        .then((gltf) => {
+        .then(async (gltf) => {
           if (this.setLoading !== file) return;
           const fs = new ForgeSet(gltf);
+          // Lamp occlusion baked by the forge: the shadow its lamps don't cast in real time (sim's sightBlocked).
+          await this.lampMask.load(gltf, fs.extras.lightMask);
+          if (this.setLoading !== file) return;
+          if (ISO_DEV.mask) this.lampMask.patchTree(fs.root);
+          this.look.patchTree(fs.root);
+          fs.onMaterial = (m) => (ISO_DEV.mask && this.lampMask.patch(m), this.look.patchSet(m));
           this.set = { file, fs, byId: new Map(), statics: new Set(), base: new Map(), open: new Map(), matKey: new Map(), standIns: new Map(), rings: new Map(), seen: new Set() };
           this.scene.add(fs.root);
+          this.probe?.tag(fs.root, "set");
         })
         .catch((e) => console.info("[iso] forge set off, keeping the map-built level:", String(e)))
         .finally(() => {
@@ -1129,11 +1430,26 @@ export class IsoRenderer {
     S.byId = new Map([...report.bound.values()].map((b) => [b.id, b]));
     S.open.clear();
     S.matKey.clear();
+    const byId = new Map(view.entities.map((e) => [e.id, e]));
     for (const b of report.bound.values()) {
       if (!b.lights.length) continue;
       S.standIns.set(b.name, S.fs.standIns(instanceOf(b.name)));
+      const r = byId.get(b.id)?.light?.radius;
+      if (r) for (const l of b.lights) S.fs.fitLight(l, r);
     }
+    if (!S.merged && ISO_DEV.merge) {
+      const keep = new Set<string>();
+      for (const b of report.bound.values()) {
+        const sp = byId.get(b.id)?.sprite;
+        if (sp && art.entries.get(sp)?.tags.includes("vehicle")) keep.add(instanceOf(b.name));
+      }
+      S.merged = mergeStatics(S.fs.root, { keepInstances: keep });
+    }
+    if (S.stubs === undefined) S.stubs = this.stubs.bind(S.fs.root, (m) => (ISO_DEV.mask && this.lampMask.patch(m), this.look.patchSet(m)));
     this.applyMode(true);
+    this.moonCache?.reset(S.fs.root);
+    this.look.bind(this.scene, S.fs.rooms);
+    for (const d of this.dyn.values()) if (d.kind !== "char") this.look.patchTree(d.obj);
     const chars = view.entities.filter((e) => e.sprite && art.entries.get(e.sprite)?.category === "character").length;
     console.info(`[iso] set ${S.file}: ${report.bound.size} game entities bound, ${report.unbound.length} named unbound (${chars} characters drawn by the game), ${report.orphans.length} set ids with no game entity`);
     (window as unknown as { __isoSet?: object }).__isoSet = { file: S.file, bound: [...report.bound.keys()], unbound: report.unbound, orphans: report.orphans };
@@ -1146,6 +1462,10 @@ export class IsoRenderer {
     this.scene.remove(S.fs.root);
     for (const r of S.rings.values()) (this.scene.remove(r), r.geometry.dispose(), r.material.dispose());
     S.fs.dispose();
+    this.lampMask.clear();
+    this.look.unbind();
+    this.stubs.clear();
+    this.moonCache?.reset(null);
     this.set = null;
     this.applyMode(false);
   }
@@ -1155,6 +1475,11 @@ export class IsoRenderer {
     const gl = this.gl;
     if (this.st) this.st.group.visible = !setOn;
     this.key.visible = this.hemi.visible = this.fixtures.visible = !setOn;
+    // The set brings its own moon; the map-built key's 2048 map (drawn before the set bound) would sit idle.
+    if (setOn && this.key.shadow.map) {
+      this.key.shadow.map.dispose();
+      this.key.shadow.map = null;
+    }
     for (const p of this.lamps) p.visible = !setOn;
     this.torches.forEach((s, i) => {
       s.visible = !setOn || i < SET_TORCHES;
@@ -1168,7 +1493,7 @@ export class IsoRenderer {
     this.scene.background = new THREE.Color(setOn ? (lighting.background ?? "#0b0e14") : this.color("bg", "#0b0e14"));
   }
 
-  private driveBound(S: SetState, b: Bound, e: Readonly<EntityView>, frame: Frame, dt: number, current: Set<EntityId>, pulse: number): void {
+  private driveBound(S: SetState, b: Bound, e: Readonly<EntityView>, frame: Frame, dt: number, current: Set<EntityId>, pulse: number, focus: { x: number; y: number }): void {
     S.seen.add(b.name);
     for (const l of b.lights) S.fs.setLightOn(l, !!e.light?.on && e.light.intensity > 0);
     const lit = !b.lights.length || b.lights.some((l) => l.intensity > 0);
@@ -1181,6 +1506,7 @@ export class IsoRenderer {
     // The set placed the node at the entity's start; a sim move (the van leaving) shifts it by the same amount.
     node.position.set(base.pos.x + e.x - base.x, base.pos.y, base.pos.z + e.y - base.y);
     node.quaternion.setFromAxisAngle(UP, (-(e.rot - base.rot) * Math.PI) / 180).multiply(base.quat);
+    if (e.sprite && this.art?.entries.get(e.sprite)?.tags.includes("vehicle") && !e.edge) this.cutVehicle(S, b, e.x - base.x, e.y - base.y, focus, frame, dt);
     const asset = this.forge.asset(forgeOf(node).id);
     if (e.edge) {
       const want = e.active === false ? 1 : 0;
@@ -1188,6 +1514,7 @@ export class IsoRenderer {
       const u = frame.reducedMotion ? want : was + (want - was) * Math.min(1, dt * 10);
       S.open.set(b.name, u);
       S.fs.setOpen(b, asset, u);
+      this.hideFloating(node);
     }
     const open = (S.open.get(b.name) ?? 0) > 0.5;
     const key = open ? "open" : e.locked ? "locked" : "unlocked";
@@ -1227,13 +1554,26 @@ export class IsoRenderer {
       bound: S?.report?.bound.size,
       unbound: S?.report?.unbound.length,
       focus: S?.fs.focusRoom ?? undefined,
+      maskedLamps: S ? this.lampMask.masked : undefined,
+      moonCache: this.moonCache ? { ...this.moonCache.counts } : undefined,
+      setMeshes: S?.merged,
+      stubs: S ? this.stubs.last : undefined,
+      vehicleCut: [...this.vehicles].map(([n, v]) => ({ name: (n as T).name, k: Math.round(v.k * 100) / 100, x: v.x + v.dx, z: v.z + v.dz, hw: v.hw, hd: v.hd, top: Math.round(v.merged.top * 100) / 100 })),
     };
     (window as unknown as { __isoStats?: object }).__isoStats = stats;
+    (window as unknown as { __isoLampMask?: LampMask }).__isoLampMask = this.lampMask;
+    (window as unknown as { __isoLook?: NightLook }).__isoLook = this.look;
+    (window as unknown as { __isoMoonCache?: unknown }).__isoMoonCache = this.moonCache;
+    // CSS px of a floor point (tiles, lifted `h` m) under the last frame's camera, for screen-space checks.
+    // The sim's light at a floor point, to hold the 3D lighting against.
+    (window as unknown as { __isoSimLight?: unknown }).__isoSimLight = (x: number, y: number) => (this.simField ? lightAtField(this.simField, x, y) : undefined);
+    (window as unknown as { __isoProject?: unknown }).__isoProject = (x: number, y: number, h = 0) => (this.camAt ? projectFloor(this.camAt, { x, y }, this.vp.w, this.vp.h, h) : undefined);
+    (window as unknown as { __isoCam?: unknown }).__isoCam = () => this.camAt && { ...this.camAt, zoom: this.followCam.zoom };
     if (!this.statsEl) return;
     // CPU time of the render call; on a real GPU the frame cost shows in fps, with 11.5 ms the render budget.
     this.statsEl.textContent =
       `${stats.fps} fps  ${stats.draws} draws  ${(stats.triangles / 1000).toFixed(0)}k tris  render ${stats.renderMs.toFixed(1)} ms cpu` +
-      (S ? `\nset ${S.file.replace(/^.*\//, "")}  lit ${stats.lit}/8  shadow ${shadows}/2  bound ${stats.bound}  unbound ${stats.unbound}  room ${stats.focus ?? "-"}` : `\n${this.quality}`);
+      (S ? `\nset ${S.file.replace(/^.*\//, "")}  lit ${stats.lit}/4  shadow ${shadows}/2  bound ${stats.bound}  unbound ${stats.unbound}  room ${stats.focus ?? "-"}` : `\n${this.quality}`);
   }
 
   // ---------- for the next steps (animation driver, stealth view) ----------
@@ -1263,10 +1603,117 @@ export class IsoRenderer {
     return undefined;
   }
 
+  // Character materials get the set's lamp occlusion too, or a body behind a blocker stays lamp-lit.
+  litMaterial(material: T): void {
+    if (ISO_DEV.mask) this.lampMask.patch(material);
+    // An emissive slot (the torch lens) keeps its own glow; a lifted body's emissive is the lift, not a light.
+    if (!material?.emissive || material.emissive.getHex() === 0 || isLifted(material)) this.look.patchChar(material);
+  }
+
   characterNodes(): Map<EntityId, T> {
     const out = new Map<EntityId, T>();
     for (const [k, d] of this.dyn) if (d.kind === "char") out.set(Number(k.split(":")[1]), d.obj);
     return out;
+  }
+
+  zoom(): number {
+    return this.followCam.zoom;
+  }
+
+  metresPerPx(): number | undefined {
+    return this.camAt && this.vp.w ? (2 * this.camAt.halfW) / this.vp.w : undefined;
+  }
+
+  // Measured once per node: props only move as a whole (the van), never change height.
+  private tops = new WeakMap<object, number>();
+  private vehicles = new Map<object, Vehicle>();
+
+  // Floor centre and height (m) of an entity's set model, for HUD cards placed over it; undefined off the set.
+  anchorOf(id: EntityId): { x: number; y: number; h: number } | undefined {
+    const node = this.set?.byId.get(id)?.node;
+    if (!node) return undefined;
+    const p = node.getWorldPosition(new THREE.Vector3());
+    // A merged prop's node holds only sockets, so its own box says nothing; the forge footprint carries the height.
+    const h = (forgeOf(node).footprint as { h?: number } | undefined)?.h ?? this.topOf(id) ?? 1;
+    return { x: p.x, y: p.z, h };
+  }
+
+  topOf(id: EntityId): number | undefined {
+    let node: T = this.set?.byId.get(id)?.node;
+    if (!node) for (const [k, d] of this.dyn) if (d.kind === "prop" && k.startsWith(`prop:${id}:`)) node = d.obj;
+    if (!node) return undefined;
+    let top = this.tops.get(node);
+    if (top === undefined) {
+      top = new THREE.Box3().setFromObject(node).max.y as number;
+      if (!Number.isFinite(top)) return undefined;
+      this.tops.set(node, top);
+    }
+    return top;
+  }
+
+  // `fn` lists objects (not in any scene), materials to compile on a skinned or a plain mesh, and textures to upload.
+  addWarmer(name: string, fn: () => WarmList | undefined): void {
+    this.warmers.set(name, fn);
+    this.warmFor = undefined;
+  }
+
+  private maybeWarm(S: SetState): void {
+    if (this.warmBusy || this.warmFor === S.map || !this.gl) return;
+    const lists = new Map<string, WarmList>();
+    for (const [name, fn] of this.warmers) {
+      const l = fn();
+      if (!l) return;
+      lists.set(name, l);
+    }
+    const gl = this.gl;
+    this.warmBusy = true;
+    this.warmFor = S.map;
+    const t0 = performance.now();
+    const before = gl.info.programs.length;
+    const group = new THREE.Group();
+    let sample: T;
+    const materials: Record<string, number> = {};
+    for (const [name, l] of lists) {
+      for (const o of l.objects ?? []) group.add(o);
+      materials[name] = (l.objects?.length ?? 0) + (l.skinned?.length ?? 0) + (l.plain?.length ?? 0);
+    }
+    group.traverse((o: T) => {
+      if (!sample && o.isSkinnedMesh) sample = o;
+    });
+    for (const l of lists.values()) {
+      for (const m of l.plain ?? []) group.add(new THREE.Mesh(WARM_BOX, m));
+      for (const m of l.skinned ?? []) {
+        if (!sample) continue;
+        const s = new THREE.SkinnedMesh(sample.geometry, m);
+        s.bind(sample.skeleton, sample.bindMatrix);
+        group.add(s);
+      }
+      for (const t of l.textures ?? []) gl.initTexture(t);
+    }
+    // Every set material too, even those outside the first frame's view or in an unseen room.
+    const jobs = [gl.compileAsync(this.scene, this.cam), gl.compileAsync(group, this.cam, this.scene), ...(this.setPost?.warm(sample, this.cam) ?? [])];
+    this.warmKeep.push(group);
+    Promise.all(jobs)
+      .then(() => {
+        this.warmReport = { at: Math.round(t0), ms: Math.round(performance.now() - t0), programsBefore: before, programsAfter: gl.info.programs.length, materials };
+        (window as unknown as { __isoWarm?: object }).__isoWarm = this.warmReport;
+        console.info(`[iso] shaders warmed: ${before} -> ${gl.info.programs.length} programs in ${this.warmReport.ms} ms`);
+      })
+      .finally(() => (this.warmBusy = false));
+  }
+
+  // A mesh to outline this frame (screen-space, constant width); called from updaters, before the render.
+  outline(src: T, color: string): void {
+    if (src) this.outlines.push({ src, color });
+  }
+
+  // Every drawn mesh of an entity's model. A prop merged into the static cells has none of its own and stays unlined.
+  outlineEntity(id: EntityId, color: string): void {
+    let node: T = this.set?.byId.get(id)?.node;
+    if (!node) for (const [k, d] of this.dyn) if (d.kind === "prop" && k.startsWith(`prop:${id}:`)) node = d.obj;
+    node?.traverseVisible((o: T) => {
+      if (o.isMesh && o.geometry) this.outlines.push({ src: o, color });
+    });
   }
 
   // The stealth view takes over cones, last-seen ghosts and heard pulses; true hands them back.
@@ -1277,6 +1724,8 @@ export class IsoRenderer {
 
   // Returns the remover.
   addUpdater(fn: IsoUpdater): () => void {
+    // The updaters are anonymous; the caller's module names its CPU row in the ?perf overlay.
+    if (PERF_ON) this.updaterLabels.set(fn, /\/iso\/([\w-]+)\.ts/.exec((new Error().stack ?? "").split("\n").slice(2).join("\n"))?.[1] ?? "updater");
     this.updaters.add(fn);
     return () => this.updaters.delete(fn);
   }
@@ -1286,6 +1735,9 @@ export class IsoRenderer {
     this.dyn.clear();
     this.post?.dispose();
     this.post = null;
+    this.setPost?.dispose();
+    this.setPost = null;
+    this.moonCache?.dispose();
     this.dropSet();
     this.gl?.dispose();
     this.wrap?.remove();

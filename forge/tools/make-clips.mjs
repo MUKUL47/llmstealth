@@ -6,11 +6,13 @@
 import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { clearArms } from './arm-tidy.mjs';
-import { loadRig, solveLeg, solveArm, forward, qAxis, qMul, qInv, qNorm, qRotate, qFromBasis, v3 } from '../engine/skeleton.mjs';
+import { authoringRig, bodyScale, scaleClip, solveLeg, solveArm, forward, qAxis, qMul, qInv, qNorm, qRotate, qFromBasis, v3 } from '../engine/skeleton.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const FPS = 30;
-const rig = loadRig(ROOT, 'humanoid-v2');
+// Authored at the pre-scale size; writeClip scales to the rig's bodyScale (scale fix 2026-12-18).
+const rig = authoringRig(ROOT, 'humanoid-v2');
+const SCALE = bodyScale(rig);
 const ANKLE_Y = rig.byName.get('leftFoot').head[1];
 const HIP_X = rig.byName.get('leftUpperLeg').head[0];
 const HIPS_Y = rig.byName.get('hips').head[1];
@@ -51,7 +53,7 @@ function armPose(pose, side, { down = 78, swing = 0, elbow = 10, out = 0, hand =
 // grows with speed: Lamoth et al. 2002, Bruijn et al. 2008), dips on the down pose, and the head settles on a spring.
 const GAITS = {
   walk: {
-    label: 'Walk: natural pace', speed: 1.35, frames: 32, stance: 0.6, lift: 0.09, drop: 0.005, bob: 0.02, bobLag: 0.06, sway: 0.02,
+    label: 'Walk: natural pace, the civilian walk (1.56 m/s)', ship: 1.5625, frames: 28, stance: 0.6, lift: 0.09, drop: 0.005, bob: 0.02, bobLag: 0.06, sway: 0.02,
     lean: 3, hipYaw: 6, hipRoll: 3, armSwing: 20, elbow: 12, back: 0.03, toeOut: 5, heel: 18, toe: 30, counter: 4, armLag: 2.5, dip: 1.5,
   },
   // Guard patrol and civilian walk at 1.25 m per tile (2.34 and 1.95 m/s). Near the walk-run transition (about
@@ -66,23 +68,21 @@ const GAITS = {
   // wide from the shoulder, a chunky-cartoon bounce and hip roll. It differs from the run by flight, the bent pumping
   // arms and the lean. Proposed in targets locomotion.proposed until the owner sets the game speed.
   walk_player: {
-    label: 'Player walk: brisk, bouncy, arms swinging wide and loose (2.0 m/s)', speed: 2.0, frames: 26, stance: 0.57, lift: 0.1, drop: 0.045, bob: 0.025, bobLag: 0.06, sway: 0.025,
+    label: 'Player walk: brisk, bouncy, arms swinging wide and loose (1.72 m/s)', ship: 1.71875, frames: 26, stance: 0.57, lift: 0.1, drop: 0.045, bob: 0.025, bobLag: 0.06, sway: 0.025,
     lean: 4, hipYaw: 6, hipRoll: 4, armSwing: 34, elbow: 18, armOut: 6, back: 0.04, toeOut: 5, heel: 20, toe: 34, counter: 4, armLag: 2, dip: 2.5,
   },
-  // Guard-only patrol at the game's 1.875 m/s (owner 2026-12-17: the guard gets their own walk). Authored at the game
-  // speed so it plays at 1.0. At this speed a 110-115 spm cadence would need a 1.0 m step (0.56 x height), so it
-  // takes 133 spm and 0.84 m; the guard reads by a heavy heel strike, a square upright torso and little sway.
-  // Critic round 3: the bob must stay under 5 cm. A lower hip (drop) keeps the stance leg from vaulting the body
-  // over a straight knee, which is where the extra rise came from; 8.8 cm became 3.8 cm.
+  // Guard-only patrol (owner 2026-12-17: the guard gets their own walk), re-authored for speed set B at the game's
+  // 0.94 m/s, a night stroll: 35 frames = 103 spm and 0.55 m steps, so it plays at 1.0. The guard reads by a heavy
+  // heel strike, a square upright torso and little sway. Critic round 3: the bob must stay under 5 cm.
   walk_guard: {
-    label: 'Guard patrol walk: heavy heel, square upright torso, little sway (1.875 m/s)', speed: 1.875, frames: 27, stance: 0.6, lift: 0.085, drop: 0.08, bob: 0.008, bobLag: 0.05, sway: 0.008,
+    label: 'Guard patrol walk: heavy heel, square upright torso, little sway (0.94 m/s)', ship: 0.9375, frames: 35, stance: 0.62, lift: 0.085, drop: 0.08, bob: 0.008, bobLag: 0.05, sway: 0.008,
     lean: 1, hipYaw: 4, hipRoll: 2, armSwing: 14, elbow: 16, back: 0.0, toeOut: 7, heel: 26, toe: 30, counter: 2, armLag: 2, dip: 2.5, stanceWidth: 0.02,
   },
-  // Player sneak (owner 2026-12-17, critic N2-2 option 1): a grounded quiet run at the game's 2.34 m/s. Duty factor
-  // over 0.5 so a foot is always down (no flight, the "Groucho" run), hips low and knees bent through stance, short
-  // foot lift, rolling heel-to-toe, arms tucked and bent. 22 frames = 164 steps a minute, 0.86 m steps.
+  // Player sneak (owner 2026-12-17, critic N2-2 option 1): a grounded quiet stride, re-timed for speed set B at the
+  // game's 1.41 m/s. Duty factor over 0.5 so a foot is always down, hips low and knees bent through stance, short foot
+  // lift, rolling heel-to-toe, arms tucked and bent. 28 frames = 129 steps a minute, 0.65 m steps (a walk cadence now).
   sneak_fast: {
-    label: 'Quiet stride: a grounded low run with no flight phase, always one foot down (2.34 m/s)', speed: 2.34, frames: 22, stance: 0.53, lift: 0.06, drop: 0.195, bob: 0.01, bobLag: 0.05, sway: 0.01,
+    label: 'Quiet stride: a grounded low stride with no flight phase, always one foot down (1.41 m/s)', ship: 1.40625, frames: 28, stance: 0.53, lift: 0.06, drop: 0.195, bob: 0.01, bobLag: 0.05, sway: 0.01,
     lean: 40, hipYaw: 6, hipRoll: 2, armSwing: 16, armSwing0: -10, elbow: 75, armOut: 12, back: 0.03, toeOut: 4, heel: 8, toe: 22, counter: 3, armLag: 2, dip: 1.5, headUp: -2, hands: { left: 'fist', right: 'fist' },
   },
   // Crouch tier: hips ~40% lower and 35-45° of lean (references/02 rule 11; critic N3), so the iso silhouette is
@@ -96,11 +96,15 @@ const GAITS = {
   // where they grip the collar. Authored forward and played reversed (rootMotion.direction -z).
   // Critic N2-2: 0.63 m backward steps read as strolling; 0.45 m at about 124 spm reads as effort. At the game speed.
   drag_body: {
-    label: 'Drag body: short backward steps, leaning back, hands low in front (0.94 m/s, travels -Z)', speed: 0.9375, frames: 29, stance: 0.7, lift: 0.05, drop: 0.09, bob: 0.01, bobLag: 0.08, sway: 0.015,
+    label: 'Drag body: short backward steps, leaning back, hands low in front (0.94 m/s, travels -Z)', ship: 0.9375, frames: 29, stance: 0.7, lift: 0.05, drop: 0.09, bob: 0.01, bobLag: 0.08, sway: 0.015,
     lean: -6, hipYaw: 4, hipRoll: 2, armSwing: 0, armSwing0: -38, elbow: 18, armOut: -12, toeOut: 6, heel: 10, toe: 24, counter: 2, armLag: 2, dip: 1, headUp: 8,
     reverse: true, hands: { left: 'grip', right: 'grip' },
   },
 };
+
+// Scale fix 2026-12-18: `ship` is the shipped speed in m/s, the game gait's own speed so the clip plays at rate 1.0 on
+// the 1.70 m body; the authoring speed is ship / SCALE, a stride about 12% longer for the leg than before.
+for (const p of Object.values(GAITS)) if (p.ship) p.speed = p.ship / SCALE;
 
 const STILL = {
   // Contrapposto (critic N9): weight on the left leg, its knee near straight; the free right leg forward and out with
@@ -497,7 +501,7 @@ function strideMaths(p) {
     stance: p.stance,
     cadence: r4(120 / period),
     maths: `${p.frames} frames ÷ ${FPS} fps = ${r4(period)} s per cycle (two steps). `
-      + `Cycle length = ${p.speed} m/s × ${r4(period)} s = ${r4(cycle)} m, so one step is ${r4(cycle / 2)} m at ${r4(120 / period)} steps/min. `
+      + `Cycle length = ${r4(p.speed)} m/s × ${r4(period)} s = ${r4(cycle)} m, so one step is ${r4(cycle / 2)} m at ${r4(120 / period)} steps/min. `
       + `Each foot is planted for ${Math.round(p.stance * 100)}% of the cycle and slides back ${r4(p.stance * cycle)} m in the clip `
       + `while the entity moves forward the same distance, so it stays still on the floor. The foot rolls heel (${Math.round(HEEL_SHARE * 100)}% of stance) to flat to toe (${Math.round(TOE_SHARE * 100)}%) about fixed sole points.`,
   };
@@ -528,11 +532,13 @@ function writeClip(name, p, poses, extra) {
     source: 'tools/make-clips.mjs',
     tracks,
   };
+  scaleClip(clip, SCALE, { label: !p.ship });
+  if (p.ship) clip.rootMotion.speed = clip.rootMotion.stride.speed = p.ship;
   // Arms off the chunky bodies (tools/arm-tidy.mjs); overlays are solved onto sockets and keep their pose.
   if (clip.layer === 'base') clearArms(clip);
   const text = JSON.stringify(clip, null, 1).replace(/\[\n\s+([^[\]{}]*?)\n\s*\]/g, (m, inner) => `[${inner.replace(/\s*\n\s*/g, ' ')}]`);
   writeFileSync(join(ROOT, 'clips', `${name}.json`), text + '\n');
-  console.log(`${name.padEnd(13)} ${String(p.frames).padStart(3)} frames  ${extra.rootMotion.speed} m/s  ${extra.layer}`);
+  console.log(`${name.padEnd(13)} ${String(p.frames).padStart(3)} frames  ${clip.rootMotion.speed} m/s  ${extra.layer}`);
 }
 
 mkdirSync(join(ROOT, 'clips'), { recursive: true });

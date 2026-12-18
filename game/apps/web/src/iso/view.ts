@@ -74,8 +74,9 @@ export class IsoView {
     return true;
   }
 
-  toScreen(p: { x: number; y: number }): { x: number; y: number } {
-    return this.r!.project(p);
+  // h: metres above the floor (default chest height).
+  toScreen(p: { x: number; y: number }, h?: number): { x: number; y: number } {
+    return this.r!.project(p, h);
   }
 
   // The floor point and its tile under a CSS px position (the iso pick ray).
@@ -83,7 +84,7 @@ export class IsoView {
     return this.r!.unproject(sx, sy);
   }
 
-  // Mouse wheel zoom of the follow camera, 1x to 2.6x.
+  // Mouse wheel zoom of the follow camera, 0.7x to 2.6x.
   zoom(deltaY: number): void {
     this.r?.followCam.wheel(deltaY);
   }

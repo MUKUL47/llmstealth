@@ -2,23 +2,15 @@
   "$schema": "../schema/spec.schema.json",
   "specVersion": 2,
   "id": "floor.lobby",
-  "label": "Floor tile, lobby (plank), 1 x 1 m: 4 rows of planks with staggered butt joints. The top is the floor surface at y = 0; the slab lies below it.",
+  "label": "Floor tile, lobby (plank), 1 x 1 m: one seamless slab. The top is the floor surface at y = 0; the slab lies below it.",
   "tags": ["kit", "floor", "lobby", "carpet"],
   "palette": "llm-stealth",
   "style": "chunky",
   "class": "kit",
   "snap": { "grid": 1, "pivot": "tile" },
   "footprint": { "w": 1, "d": 1, "h": 0.025 },
-  "budget": { "triangles": 400 },
+  "budget": { "triangles": 60 },
   "parts": [
-    { "name": "grout", "type": "box", "size": [1, 0.012, 1], "at": [0, -0.014, 0], "slot": "floor.grid", "bevel": 0, "chunk": false },
-    { "name": "plank-0a", "type": "bevelBox", "size": [0.314, 0.02, 0.242], "bevel": 0.006, "chunk": false, "at": [-0.34, -0.01, -0.375], "slot": "floor.lobby" },
-    { "name": "plank-0b", "type": "bevelBox", "size": [0.674, 0.02, 0.242], "bevel": 0.006, "chunk": false, "at": [0.16, -0.01, -0.375], "slot": "floor.lobby" },
-    { "name": "plank-1a", "type": "bevelBox", "size": [0.704, 0.02, 0.242], "bevel": 0.006, "chunk": false, "at": [-0.145, -0.01, -0.125], "slot": "floor.lobby" },
-    { "name": "plank-1b", "type": "bevelBox", "size": [0.284, 0.02, 0.242], "bevel": 0.006, "chunk": false, "at": [0.355, -0.01, -0.125], "slot": "floor.lobby" },
-    { "name": "plank-2a", "type": "bevelBox", "size": [0.174, 0.02, 0.242], "bevel": 0.006, "chunk": false, "at": [-0.41, -0.01, 0.125], "slot": "floor.lobby" },
-    { "name": "plank-2b", "type": "bevelBox", "size": [0.814, 0.02, 0.242], "bevel": 0.006, "chunk": false, "at": [0.09, -0.01, 0.125], "slot": "floor.lobby" },
-    { "name": "plank-3a", "type": "bevelBox", "size": [0.544, 0.02, 0.242], "bevel": 0.006, "chunk": false, "at": [-0.225, -0.01, 0.375], "slot": "floor.lobby" },
-    { "name": "plank-3b", "type": "bevelBox", "size": [0.444, 0.02, 0.242], "bevel": 0.006, "chunk": false, "at": [0.275, -0.01, 0.375], "slot": "floor.lobby" }
+    { "name": "slab", "type": "lathe", "segments": 4, "rot": [0, 45, 0], "at": [0, 0, 0], "slot": "floor.lobby", "profile": [[0, -0.02], [0.68, -0.02], [0.70711, 0], [0, 0]] }
   ]
 }

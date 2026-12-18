@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ROOT, checkAgainst } from '../../engine/build.mjs';
 import { listCharacters, loadCharacter, characterJob, libraryJob, structureHash, nodeName, footContacts } from '../../engine/character.mjs';
+import { mergeCharacter } from '../../engine/char-merge.mjs';
 import { clipProvenance, characterProvenance, copyrightFor, librariesOf, stampCopyright, writeCredits } from '../../engine/provenance.mjs';
 
 const BLENDER = process.env.FORGE_BLENDER ?? 'blender';
@@ -133,12 +134,13 @@ export function buildLibrary(rigName, outDir = join(ROOT, 'out')) {
 
 export function buildCharacter(id, outDir = join(ROOT, 'out')) {
   const spec = loadCharacter(id);
-  const { job, triangles: planned, sockets, rig } = characterJob(spec);
+  const { job, triangles: planned, sockets, rig, scale } = characterJob(spec);
   if (planned > spec.budget.triangles) throw new Error(`${id}: ${planned} triangles over budget ${spec.budget.triangles}`);
   mkdirSync(outDir, { recursive: true });
   const file = `${id}.glb`;
   runBlender(job, join(outDir, file));
   canonicalize(join(outDir, file));
+  writeFileSync(join(outDir, file), mergeCharacter(readFileSync(join(outDir, file))));
   const provenance = characterProvenance(spec);
   const targetsPath = join(ROOT, 'targets', 'ghost-ledger-characters.json');
   const locomotion = existsSync(targetsPath) ? JSON.parse(readFileSync(targetsPath, 'utf8')).locomotion : null;
@@ -146,10 +148,10 @@ export function buildCharacter(id, outDir = join(ROOT, 'out')) {
   const bytes = readFileSync(join(outDir, file));
   const g = gltfJson(bytes);
   // Same file shape as the props' physics sidecar: one upright capsule on the root bone.
-  const cap = spec.collider ?? { radius: 0.25, height: rig.height };
+  const cap = spec.collider ? { radius: spec.collider.radius * scale, height: spec.collider.height * scale } : { radius: 0.25 * scale, height: rig.height };
   writeFileSync(join(outDir, `${id}.physics.json`), JSON.stringify({
     id, units: 'metres', vocabulary: 'OMI_physics_shape',
-    shapes: [{ node: 'root', shape: 'capsule', radius: cap.radius, height: cap.height, translation: [0, cap.height / 2, 0], rotation: [0, 0, 0, 1] }],
+    shapes: [{ node: 'root', shape: 'capsule', radius: r5(cap.radius), height: r5(cap.height), translation: [0, r5(cap.height / 2), 0], rotation: [0, 0, 0, 1] }],
   }, null, 1) + '\n');
   // A base body's count is known only after Blender decimates it.
   const triangles = g.meshes[0].primitives.reduce((n, p) => n + g.accessors[p.indices].count / 3, 0);
@@ -169,18 +171,19 @@ export function buildCharacter(id, outDir = join(ROOT, 'out')) {
     animations: `anim/${rig.name}.glb`,
     clips: spec.clips,
     bones: rig.bones.map((b) => b.name),
-    footprint: spec.footprint,
+    footprint: Object.fromEntries(Object.entries(spec.footprint).map(([k, v]) => [k, r5(v * scale)])),
     bounds: { min: min.map(r5), max: max.map(r5) },
     triangles,
     ...(locomotion ? { locomotion } : {}),
     ...(sockets.some((s) => s.name === 'gaze') ? { gaze: 'gaze' } : {}),
     sockets: sockets.map((s) => ({
-      name: s.name, node: `socket_${s.name}`, bone: s.bone, translation: s.at.map(r5), rotation: s.rotation,
+      name: s.name, node: `socket_${s.name}`, bone: s.bone, translation: s.at.map((v) => r5(v * scale)), rotation: s.rotation,
       ...(s.note ? { note: s.note } : {}),
     })),
     palette: spec.palette,
-    materials: job.materials.map((m) => m.name),
+    materials: g.materials.map((m) => m.name),
     slots: job.materials.map((m) => m.slot),
+    primitives: g.meshes[0].primitives.length,
     tags: spec.tags ?? [],
     provenance,
     backend: 'blender',

@@ -1,643 +1,649 @@
 {
- "schemaVersion": 1,
- "level": "harbour-4b",
- "status": "SHIPPED: the prologue's map since critic round 2 (owner Q1). The web demo plays it under the level id harbour-4; old harbour-4 is the extra harbour-4-classic.",
- "map": "../../maps/harbour-4b.json",
- "base": "harbour-4 after the round-1 level fixes (F1 spawn pocket, F12 desk-guard sweep and shorter corridor patrol, F28 side door ajar, peek teach at the shut west door)",
- "about": "Same floor and story ids as harbour-4 (mission file content/story/missions/harbour-4.json applies as is). Differences from harbour-4: the north desk chairs are gone, so rows 0-1 are a walkable service lane (a walkability change: the lane is just as dark on both maps, L9); a hiding cabinet closes the pod gap at (8,3), so the keycard is taken from the lane; Kestle holds the side door (13,2) with a short step to (12,5); the side door starts shut; the four open-plan lamps are one switch group whose only switch is on the corridor wall at (5,9) (L10, L11); the fire-stair exit sits nearer its door at (20,12), with a hiding cabinet at (16,14) (L12); the spawn cabinet moved to the lane's west end (0,0). All chairs are walk-through (UX U34).",
- "objective": {
-  "entity": "stub-book",
-  "zone": "manager"
- },
- "entry": "player-start",
- "exits": [
-  "exit-stair"
- ],
- "routes": [
-  {
-   "id": "route-peek-corridor",
-   "kind": "quiet",
-   "to": "objective",
-   "entry": "door-manager",
-   "needs": [
-    "key.manager"
-   ],
-   "summary": "Lane to the keycard, back to the shut west door, peek (hold E) at the corridor guard, slip in behind him, wait in the dark storage room while he walks back, hall door with the card, book, wait in the dark office, fire stair.",
-   "counters": {
-    "guard-post": "the north lane is out of his cone and behind the pod partitions",
-    "guard-patrol": "peek first, follow behind, storage pocket while he passes, dark office while he turns",
-    "civ-break": "not on this route"
-   },
-   "slack": "route-slack test: every variant at least 17/20 (2026-12-17)",
-   "script": [
-    {
-     "go": [
-      1.5,
-      6.5
-     ]
-    },
-    {
-     "go": [
-      1.5,
-      1.5
-     ],
-     "mode": "crouch"
-    },
-    {
-     "go": [
-      3.5,
-      1.5
-     ],
-     "mode": "crouch"
-    },
-    {
-     "go": [
-      3.5,
-      0.5
-     ],
-     "mode": "crouch"
-    },
-    {
-     "go": [
-      7.5,
-      0.5
-     ],
-     "mode": "crouch"
-    },
-    {
-     "use": "keycard-manager"
-    },
-    {
-     "go": [
-      3.5,
-      0.5
-     ],
-     "mode": "crouch"
-    },
-    {
-     "go": [
-      3.5,
-      1.5
-     ],
-     "mode": "crouch"
-    },
-    {
-     "go": [
-      1.5,
-      1.5
-     ],
-     "mode": "crouch"
-    },
-    {
-     "go": [
-      1.5,
-      7.5
-     ],
-     "mode": "crouch"
-    },
-    {
-     "go": [
-      2.5,
-      8.5
-     ],
-     "mode": "crouch"
-    },
-    {
-     "go": [
-      3.5,
-      8.5
-     ],
-     "mode": "crouch"
-    },
-    {
-     "use": "door-open-plan-w",
-     "verb": "peek"
-    },
-    {
-     "wait": 112,
-     "mode": "crouch"
-    },
-    {
-     "use": "door-open-plan-w",
-     "verb": "open"
-    },
-    {
-     "go": [
-      3.5,
-      10.5
-     ]
-    },
-    {
-     "go": [
-      12.5,
-      10.5
-     ]
-    },
-    {
-     "go": [
-      12.5,
-      12.5
-     ]
-    },
-    {
-     "go": [
-      11.5,
-      12.5
-     ]
-    },
-    {
-     "wait": 75,
-     "mode": "crouch"
-    },
-    {
-     "go": [
-      12.5,
-      12.5
-     ]
-    },
-    {
-     "go": [
-      12.5,
-      10.5
-     ]
-    },
-    {
-     "go": [
-      16.5,
-      10.5
-     ]
-    },
-    {
-     "go": [
-      16.5,
-      6.6
-     ]
-    },
-    {
-     "use": "door-manager",
-     "verb": "open"
-    },
-    {
-     "go": [
-      16.5,
-      5.0
-     ]
-    },
-    {
-     "use": "door-manager",
-     "verb": "close"
-    },
-    {
-     "go": [
-      16.5,
-      4.5
-     ]
-    },
-    {
-     "go": [
-      19.62,
-      4.5
-     ]
-    },
-    {
-     "go": [
-      19.62,
-      2.5
-     ]
-    },
-    {
-     "use": "stub-book"
-    },
-    {
-     "go": [
-      19.5,
-      4.5
-     ]
-    },
-    {
-     "go": [
-      16.5,
-      4.5
-     ]
-    },
-    {
-     "go": [
-      16.5,
-      5.0
-     ]
-    },
-    {
-     "wait": 130,
-     "mode": "crouch"
-    },
-    {
-     "use": "door-manager",
-     "verb": "open"
-    },
-    {
-     "go": [
-      16.5,
-      7.5
-     ]
-    },
-    {
-     "go": [
-      17.5,
-      7.5
-     ]
-    },
-    {
-     "go": [
-      17.5,
-      12.5
-     ]
-    },
-    {
-     "go": [
-      19.2,
-      12.5
-     ]
-    },
-    {
-     "use": "exit-stair"
-    }
-   ]
+  "schemaVersion": 1,
+  "level": "harbour-4b",
+  "status": "SHIPPED: the prologue's map since critic round 2 (owner Q1). The web demo plays it under the level id harbour-4; old harbour-4 is the extra harbour-4-classic.",
+  "map": "../../maps/harbour-4b.json",
+  "base": "harbour-4 after the round-1 level fixes (F1 spawn pocket, F12 desk-guard sweep and shorter corridor patrol, F28 side door ajar, peek teach at the shut west door)",
+  "about": "Same floor and story ids as harbour-4 (mission file content/story/missions/harbour-4.json applies as is). Differences from harbour-4: the north desk chairs are gone, so rows 0-1 are a walkable service lane (a walkability change: the lane is just as dark on both maps, L9); a hiding cabinet closes the pod gap at (8,3), so the keycard is taken from the lane; Kestle holds the side door (13,2) with a short step to (12,5); the side door starts shut; the four open-plan lamps are one switch group whose only switch is on the corridor wall at (5,9) (L10, L11); the fire-stair exit sits nearer its door at (20,12), with a hiding cabinet at (16,14) (L12); the spawn cabinet moved to the lane's west end (0,0). All chairs are walk-through (UX U34).",
+  "objective": {
+    "entity": "stub-book",
+    "zone": "manager"
   },
-  {
-   "id": "route-lights-side-door",
-   "kind": "clever",
-   "to": "objective",
-   "entry": "door-manager-side",
-   "needs": [
-    "switch-open-plan"
-   ],
-   "summary": "Peek at the shut west door, wait for the corridor guard to walk east, step out and flip the open-plan switch on the corridor wall, back in and shut the door; Kestle (and often the corridor guard) go to relight. Lane to the keycard, side door while Kestle is out, book, peek the manager door and leave once the corridor guard is at the west end, fire stair.",
-   "counters": {
-    "guard-post": "the corridor switch lures him away (he comes back wary)",
-    "guard-patrol": "peek, follow behind, door peek before the exit"
-   },
-   "slack": "route-slack test: every variant at least 17/20 (2026-12-17)",
-   "script": [
+  "entry": "player-start",
+  "exits": [
+    "exit-stair"
+  ],
+  "routes": [
     {
-     "go": [
-      1.5,
-      7.5
-     ]
-    },
-    {
-     "go": [
-      2.5,
-      8.5
-     ],
-     "mode": "crouch"
-    },
-    {
-     "go": [
-      3.5,
-      8.5
-     ],
-     "mode": "crouch"
-    },
-    {
-     "use": "door-open-plan-w",
-     "verb": "peek"
-    },
-    {
-     "wait": 120,
-     "mode": "crouch"
-    },
-    {
-     "use": "door-open-plan-w",
-     "verb": "open"
-    },
-    {
-     "go": [
-      3.5,
-      9.5
-     ],
-     "mode": "sneak"
-    },
-    {
-     "go": [
-      4.6,
-      9.5
-     ],
-     "mode": "sneak"
-    },
-    {
-     "use": "switch-open-plan"
-    },
-    {
-     "go": [
-      3.5,
-      9.5
-     ],
-     "mode": "sneak"
-    },
-    {
-     "go": [
-      3.5,
-      8.5
-     ],
-     "mode": "sneak"
-    },
-    {
-     "use": "door-open-plan-w",
-     "verb": "close"
-    },
-    {
-     "go": [
-      2.5,
-      8.5
-     ],
-     "mode": "sneak"
-    },
-    {
-     "go": [
-      1.5,
-      7.5
-     ],
-     "mode": "sneak"
-    },
-    {
-     "go": [
-      1.5,
-      1.5
-     ],
-     "mode": "sneak"
-    },
-    {
-     "go": [
-      3.5,
-      1.5
-     ],
-     "mode": "sneak"
-    },
-    {
-     "go": [
-      3.5,
-      0.5
-     ],
-     "mode": "sneak"
-    },
-    {
-     "go": [
-      7.5,
-      0.5
-     ],
-     "mode": "sneak"
-    },
-    {
-     "use": "keycard-manager"
-    },
-    {
-     "go": [
-      13.5,
-      0.5
-     ],
-     "mode": "sneak"
-    },
-    {
-     "go": [
-      13.5,
-      2.5
-     ],
-     "mode": "sneak"
-    },
-    {
-     "go": [
-      15.5,
-      2.5
-     ],
-     "mode": "sneak"
-    },
-    {
-     "go": [
-      15.5,
-      4.5
-     ],
-     "mode": "crouch"
-    },
-    {
-     "go": [
-      19.62,
-      4.5
-     ],
-     "mode": "crouch"
-    },
-    {
-     "go": [
-      19.62,
-      2.5
-     ]
-    },
-    {
-     "use": "stub-book"
-    },
-    {
-     "go": [
-      19.5,
-      4.5
-     ]
-    },
-    {
-     "go": [
-      16.5,
-      4.5
-     ]
-    },
-    {
-     "go": [
-      16.5,
-      5.0
-     ]
-    },
-    {
-     "use": "door-manager",
-     "verb": "peek"
-    },
-    {
-     "until": {
-      "npc": "guard-patrol",
-      "in": [
-       2,
-       9,
-       7,
-       10
+      "id": "route-peek-corridor",
+      "kind": "quiet",
+      "to": "objective",
+      "entry": "door-manager",
+      "needs": [
+        "key.manager"
+      ],
+      "summary": "Lane to the keycard, back to the shut west door, peek (hold E) at the corridor guard, slip in behind him, wait in the dark storage room while he walks back, hall door with the card, book, wait in the dark office, fire stair.",
+      "counters": {
+        "guard-post": "the north lane is out of his cone and behind the pod partitions",
+        "guard-patrol": "peek first, follow behind, storage pocket while he passes, dark office while he turns",
+        "civ-break": "not on this route"
+      },
+      "slack": "route-slack test: every variant at least 17/20 (2026-12-17)",
+      "script": [
+        {
+          "go": [
+            1.5,
+            6.5
+          ]
+        },
+        {
+          "go": [
+            1.5,
+            1.5
+          ],
+          "mode": "crouch"
+        },
+        {
+          "go": [
+            3.5,
+            1.5
+          ],
+          "mode": "crouch"
+        },
+        {
+          "go": [
+            3.5,
+            0.5
+          ],
+          "mode": "crouch"
+        },
+        {
+          "go": [
+            7.5,
+            0.5
+          ],
+          "mode": "crouch"
+        },
+        {
+          "use": "keycard-manager"
+        },
+        {
+          "go": [
+            3.5,
+            0.5
+          ],
+          "mode": "crouch"
+        },
+        {
+          "go": [
+            3.5,
+            1.5
+          ],
+          "mode": "crouch"
+        },
+        {
+          "go": [
+            1.5,
+            1.5
+          ],
+          "mode": "crouch"
+        },
+        {
+          "go": [
+            1.5,
+            7.5
+          ],
+          "mode": "crouch"
+        },
+        {
+          "go": [
+            2.5,
+            8.5
+          ],
+          "mode": "crouch"
+        },
+        {
+          "go": [
+            3.5,
+            8.5
+          ],
+          "mode": "crouch"
+        },
+        {
+          "use": "door-open-plan-w",
+          "verb": "peek"
+        },
+        {
+          "wait": 112,
+          "mode": "crouch"
+        },
+        {
+          "use": "door-open-plan-w",
+          "verb": "open"
+        },
+        {
+          "go": [
+            3.5,
+            10.5
+          ]
+        },
+        {
+          "go": [
+            12.5,
+            10.5
+          ]
+        },
+        {
+          "go": [
+            12.5,
+            12.5
+          ]
+        },
+        {
+          "go": [
+            11.5,
+            12.5
+          ]
+        },
+        {
+          "wait": 140,
+          "mode": "crouch"
+        },
+        {
+          "go": [
+            12.5,
+            12.5
+          ]
+        },
+        {
+          "go": [
+            12.5,
+            10.5
+          ]
+        },
+        {
+          "go": [
+            16.5,
+            10.5
+          ]
+        },
+        {
+          "go": [
+            16.5,
+            6.6
+          ]
+        },
+        {
+          "use": "door-manager",
+          "verb": "open"
+        },
+        {
+          "go": [
+            16.5,
+            5
+          ]
+        },
+        {
+          "use": "door-manager",
+          "verb": "close"
+        },
+        {
+          "go": [
+            16.5,
+            4.5
+          ]
+        },
+        {
+          "go": [
+            19.62,
+            4.5
+          ]
+        },
+        {
+          "go": [
+            19.62,
+            2.5
+          ]
+        },
+        {
+          "use": "stub-book"
+        },
+        {
+          "go": [
+            19.5,
+            4.5
+          ]
+        },
+        {
+          "go": [
+            16.5,
+            4.5
+          ]
+        },
+        {
+          "go": [
+            16.5,
+            5
+          ]
+        },
+        {
+          "wait": 130,
+          "mode": "crouch"
+        },
+        {
+          "use": "door-manager",
+          "verb": "open"
+        },
+        {
+          "go": [
+            16.5,
+            7.5
+          ]
+        },
+        {
+          "go": [
+            17.5,
+            7.5
+          ]
+        },
+        {
+          "go": [
+            17.5,
+            12.5
+          ]
+        },
+        {
+          "go": [
+            19.2,
+            12.5
+          ]
+        },
+        {
+          "use": "exit-stair"
+        }
       ]
-     },
-     "max": 800,
-     "mode": "crouch"
     },
     {
-     "use": "door-manager",
-     "verb": "open"
+      "id": "route-lights-side-door",
+      "kind": "clever",
+      "to": "objective",
+      "entry": "door-manager-side",
+      "needs": [
+        "switch-open-plan"
+      ],
+      "summary": "Peek at the shut west door, wait for the corridor guard to walk east, step out and flip the open-plan switch on the corridor wall, back in and shut the door; Kestle (and often the corridor guard) go to relight. Lane to the keycard, side door while Kestle is out, book, peek the manager door and leave once the corridor guard is at the west end, fire stair.",
+      "counters": {
+        "guard-post": "the corridor switch lures him away (he comes back wary)",
+        "guard-patrol": "peek, follow behind, door peek before the exit"
+      },
+      "slack": "route-slack test: every variant at least 17/20 (2026-12-17)",
+      "script": [
+        {
+          "go": [
+            1.5,
+            7.5
+          ]
+        },
+        {
+          "go": [
+            2.5,
+            8.5
+          ],
+          "mode": "crouch"
+        },
+        {
+          "go": [
+            3.5,
+            8.5
+          ],
+          "mode": "crouch"
+        },
+        {
+          "use": "door-open-plan-w",
+          "verb": "peek"
+        },
+        {
+          "wait": 120,
+          "mode": "crouch"
+        },
+        {
+          "use": "door-open-plan-w",
+          "verb": "open"
+        },
+        {
+          "go": [
+            3.5,
+            9.5
+          ],
+          "mode": "sneak"
+        },
+        {
+          "go": [
+            4.6,
+            9.5
+          ],
+          "mode": "sneak"
+        },
+        {
+          "use": "switch-open-plan"
+        },
+        {
+          "go": [
+            3.5,
+            9.5
+          ],
+          "mode": "sneak"
+        },
+        {
+          "go": [
+            3.5,
+            8.5
+          ],
+          "mode": "sneak"
+        },
+        {
+          "use": "door-open-plan-w",
+          "verb": "close"
+        },
+        {
+          "go": [
+            2.5,
+            8.5
+          ],
+          "mode": "sneak"
+        },
+        {
+          "go": [
+            1.5,
+            7.5
+          ],
+          "mode": "sneak"
+        },
+        {
+          "go": [
+            1.5,
+            1.5
+          ],
+          "mode": "sneak"
+        },
+        {
+          "go": [
+            3.5,
+            1.5
+          ],
+          "mode": "sneak"
+        },
+        {
+          "go": [
+            3.5,
+            0.5
+          ],
+          "mode": "sneak"
+        },
+        {
+          "go": [
+            7.5,
+            0.5
+          ],
+          "mode": "sneak"
+        },
+        {
+          "use": "keycard-manager"
+        },
+        {
+          "go": [
+            13.5,
+            0.5
+          ],
+          "mode": "sneak"
+        },
+        {
+          "go": [
+            13.5,
+            2.5
+          ],
+          "mode": "sneak"
+        },
+        {
+          "go": [
+            15.5,
+            2.5
+          ],
+          "mode": "sneak"
+        },
+        {
+          "go": [
+            15.5,
+            4.5
+          ],
+          "mode": "crouch"
+        },
+        {
+          "go": [
+            19.62,
+            4.5
+          ],
+          "mode": "crouch"
+        },
+        {
+          "go": [
+            19.62,
+            2.5
+          ]
+        },
+        {
+          "use": "stub-book"
+        },
+        {
+          "go": [
+            19.5,
+            4.5
+          ]
+        },
+        {
+          "go": [
+            16.5,
+            4.5
+          ]
+        },
+        {
+          "go": [
+            16.5,
+            5
+          ]
+        },
+        {
+          "use": "door-manager",
+          "verb": "peek"
+        },
+        {
+          "until": {
+            "npc": "guard-patrol",
+            "in": [
+              2,
+              9,
+              7,
+              10
+            ]
+          },
+          "max": 800,
+          "mode": "crouch"
+        },
+        {
+          "use": "door-manager",
+          "verb": "open"
+        },
+        {
+          "go": [
+            16.5,
+            7.5
+          ]
+        },
+        {
+          "go": [
+            17.5,
+            7.5
+          ]
+        },
+        {
+          "go": [
+            17.5,
+            12.5
+          ]
+        },
+        {
+          "go": [
+            19.2,
+            12.5
+          ]
+        },
+        {
+          "use": "exit-stair"
+        }
+      ]
     },
     {
-     "go": [
-      16.5,
-      7.5
-     ]
-    },
-    {
-     "go": [
-      17.5,
-      7.5
-     ]
-    },
-    {
-     "go": [
-      17.5,
-      12.5
-     ]
-    },
-    {
-     "go": [
-      19.2,
-      12.5
-     ]
-    },
-    {
-     "use": "exit-stair"
+      "id": "route-south-loop",
+      "kind": "alternate",
+      "to": "objective",
+      "entry": "door-manager",
+      "needs": [
+        "key.manager"
+      ],
+      "summary": "Unscripted alternative: shut west door, break room past Noor (she faces her laptop), the break-storage and storage-stair doors, into the hall from the fire stair side. Longer, avoids the corridor's long sightline; Noor reports if she turns.",
+      "counters": {
+        "civ-break": "she faces east at the table; crouch along the south wall",
+        "guard-patrol": "the storage-stair door enters the hall behind his east pause"
+      }
     }
-   ]
+  ],
+  "guards": [
+    {
+      "id": "guard-post",
+      "name": "Kestle",
+      "covers": "the side door (stands in it, a 3-tile leash: a glimpse or a coin makes him stare, not walk), the lane's east end and the aisle",
+      "counters": [
+        "corridor light switch lure (the only thing that takes him off post; he props the side door on his way)",
+        "the dark lane",
+        "his step to (12,5)",
+        "the lane glass shows him and the book before you commit"
+      ]
+    },
+    {
+      "id": "guard-patrol",
+      "name": "Brannock",
+      "covers": "the corridor, the hall in front of the manager door (north half the pause, east the other half)",
+      "counters": [
+        "peek at the shut west door",
+        "storage pocket",
+        "cabinet-hall",
+        "dark manager office",
+        "door peek before leaving",
+        "cabinet-stair",
+        "timing (about 21 s loop)"
+      ]
+    },
+    {
+      "id": "civ-break",
+      "name": "Noor",
+      "covers": "the break room (witness, reports)",
+      "counters": [
+        "she faces her laptop",
+        "another route"
+      ]
+    }
+  ],
+  "teaching": [
+    {
+      "beat": "peek",
+      "where": "door-open-plan-w",
+      "how": "first door, shut, with the corridor guard's turnaround right behind it; footsteps are heard before he is seen. Hint line asked of story: 'Listen first. Then look.'"
+    },
+    {
+      "beat": "side door",
+      "where": "door-manager-side",
+      "how": "locked: it opens only when Kestle props it on his way to relight the open plan. The lane glass shows him leave and the door stay propped. Note line: 'Side door sticks. Kestle props it open and sits in it.'"
+    }
+  ],
+  "notes": {
+    "switch-open-plan": "on the corridor wall: one switch for the four open-plan lamps; the nearest guard who sees them dark comes to relight",
+    "door-manager-side": "locked; Kestle props it open when he goes to relight the open plan.",
+    "coin-storage": "a coin on the storage floor: one throw into the break room makes Noor look up and Brannock detour"
   },
-  {
-   "id": "route-south-loop",
-   "kind": "alternate",
-   "to": "objective",
-   "entry": "door-manager",
-   "needs": [
-    "key.manager"
-   ],
-   "summary": "Unscripted alternative: shut west door, break room past Noor (she faces her laptop), the break-storage and storage-stair doors, into the hall from the fire stair side. Longer, avoids the corridor's long sightline; Noor reports if she turns.",
-   "counters": {
-    "civ-break": "she faces east at the table; crouch along the south wall",
-    "guard-patrol": "the storage-stair door enters the hall behind his east pause"
-   }
-  }
- ],
- "guards": [
-  {
-   "id": "guard-post",
-   "name": "Kestle",
-   "covers": "the side door (stands in it, a 3-tile leash: a glimpse or a coin makes him stare, not walk), the lane's east end and the aisle",
-   "counters": [
-    "corridor light switch lure (the only thing that takes him off post; he props the side door on his way)",
-    "the dark lane",
-    "his step to (12,5)",
-    "the lane glass shows him and the book before you commit"
-   ]
+  "purposeById": {
+    "switch-open-plan": [
+      "lure, light: darkens the open plan from the corridor; costs a peek and a crossing behind the corridor guard"
+    ],
+    "cabinet-pod": [
+      "hide, block: closes the pod gap so the keycard is taken from the dark lane"
+    ],
+    "player-start": [
+      "spawn: dark pocket, safe idle for 120 s+"
+    ],
+    "door-open-plan-w": [
+      "route, teach: shut, guard behind it, the peek lesson"
+    ],
+    "door-manager-side": [
+      "route: locked; propped open by Kestle when he leaves to relight (LI-2)"
+    ],
+    "cabinet-open-plan": [
+      "hide: the lane's west end"
+    ],
+    "cabinet-stair": [
+      "hide: the fire stair's dark corner, for a chased player on the exit leg (L12)"
+    ],
+    "exit-stair": [
+      "exit: three tiles from the fire-stair door"
+    ],
+    "coin-storage": [
+      "lure: the prologue's throwable (critic round 3 LI-5)"
+    ]
   },
-  {
-   "id": "guard-patrol",
-   "name": "Brannock",
-   "covers": "the corridor, the hall in front of the manager door (north half the pause, east the other half)",
-   "counters": [
-    "peek at the shut west door",
-    "storage pocket",
-    "cabinet-hall",
-    "dark manager office",
-    "door peek before leaving",
-    "cabinet-stair",
-    "timing (about 21 s loop)"
-   ]
+  "band": {
+    "ghost": [
+      30,
+      90
+    ],
+    "normal": "n/a: owner keeper (campaign bible 3c, P): the tutorial difficulty stays; normal wins about 65-72% by walking the corridor route behind the patroller without peeking (speed set B retune, 2026-12-18)",
+    "reckless": [
+      0,
+      40
+    ]
   },
-  {
-   "id": "civ-break",
-   "name": "Noor",
-   "covers": "the break room (witness, reports)",
-   "counters": [
-    "she faces her laptop",
-    "another route"
-   ]
-  }
- ],
- "teaching": [
-  {
-   "beat": "peek",
-   "where": "door-open-plan-w",
-   "how": "first door, shut, with the corridor guard's turnaround right behind it; footsteps are heard before he is seen. Hint line asked of story: 'Listen first. Then look.'"
+  "bandNote": "Prologue tutorial (critic round 3 Q5): loose band, normal exempt. The normal bot cannot use the lights lure that the locked side door now requires, so it walks the lane into Kestle; ghost waits him out. Test: packages/bots/test/soak-band-harbour-4b.test.ts, seeds 1-10.",
+  "ghostTimeRule": "n/a: exempt (owner call 2026-12-18): the prologue is a tutorial, slow by nature (124 s ghost median at speed set B), so the 1.2x ghost-time rule starts at c1-l1. Test: packages/headless/test/ghost-time.test.ts",
+  "soak": {
+    "date": "2026-12-18",
+    "runs": 40,
+    "ghost": "70.0%",
+    "normal": "45.0%",
+    "reckless": "0.0%",
+    "before": "round-2 critic build: ghost 65.0, normal 20.0, reckless 0.0",
+    "note": "Latest run on the current engine with the side door locked. Bots never peek, flip switches or watch, so both scripted routes are invisible to them.",
+    "difficulty": "normal",
+    "ghostMedianWinSeconds": 124.2,
+    "tool": "node tools/maps/c1-soak.mjs harbour-4b 40 --write"
   },
-  {
-   "beat": "side door",
-   "where": "door-manager-side",
-   "how": "locked: it opens only when Kestle props it on his way to relight the open plan. The lane glass shows him leave and the door stay propped. Note line: 'Side door sticks. Kestle props it open and sits in it.'"
-  }
- ],
- "notes": {
-  "switch-open-plan": "on the corridor wall: one switch for the four open-plan lamps; the nearest guard who sees them dark comes to relight",
-  "door-manager-side": "locked; Kestle props it open when he goes to relight the open plan.",
-  "coin-storage": "a coin on the storage floor: one throw into the break room makes Noor look up and Brannock detour"
- },
- "purposeById": {
-  "switch-open-plan": [
-   "lure, light: darkens the open plan from the corridor; costs a peek and a crossing behind the corridor guard"
+  "changes": [
+    "2026-12-17 critic round 2 L11: switch-open-plan moved from (0,6), one tile from the spawn, to the corridor wall (5,9). The relighting guard walks the aisle, the east door and the corridor, never the spawn pocket.",
+    "2026-12-17 L10: the lure now costs a peek and a corridor crossing behind the corridor guard; the open west door draws him (he shuts it, wary), and Kestle comes back wary. Lights route about 48-54 s against the peek route's 77 s (ratio about 1.5).",
+    "2026-12-17 L12: corridor guard loop (2,10) 24 west, (16,9) 20 north, (16,9) 40 east (was a pingpong with one 40-tick north pause); exit stairs moved to (20,12); cabinet-stair (16,14).",
+    "2026-12-17 L6 (4b): Kestle's walk is the relight trip (aisle, east door, corridor) plus his step to (12,5); he holds the side door otherwise.",
+    "2026-12-17 side door shut (was ajar): with walk-through chairs the lane made the side door a free walk-in for bots.",
+    "2026-12-17 U34: chairs solid.active false.",
+    "2026-12-17 critic round 3: bin moved off Kestle's step tile (12,5) to (12,8) (L3-3: he never moved); Kestle's route has a 3-tile leash (LI-1: a glimpse or a coin makes him stare, only the lights lure moves him); the side door is locked and Kestle props it when he leaves to relight (LI-2); the lane's east wall v14,0-1 is glass onto the manager office (LI-3); a coin in storage at (10,14) (LI-5).",
+    "2026-12-18 speed set B retune: the corridor guard starts at (10,10), was (12,10). With guards at 0.94 m/s his loop runs about 34 s, not 19 s, and from (12,10) a runner reached the corridor while he was at the far end (reckless 65%). From (10,10) he is back on the corridor when a runner crosses it: ghost 70, normal 45, reckless 2.5 (40 seeds)."
   ],
-  "cabinet-pod": [
-   "hide, block: closes the pod gap so the keycard is taken from the dark lane"
-  ],
-  "player-start": [
-   "spawn: dark pocket, safe idle for 120 s+"
-  ],
-  "door-open-plan-w": [
-   "route, teach: shut, guard behind it, the peek lesson"
-  ],
-  "door-manager-side": [
-   "route: locked; propped open by Kestle when he leaves to relight (LI-2)"
-  ],
-  "cabinet-open-plan": [
-   "hide: the lane's west end"
-  ],
-  "cabinet-stair": [
-   "hide: the fire stair's dark corner, for a chased player on the exit leg (L12)"
-  ],
-  "exit-stair": [
-   "exit: three tiles from the fire-stair door"
-  ],
-  "coin-storage": [
-   "lure: the prologue's throwable (critic round 3 LI-5)"
+  "par": {
+    "seconds": 150,
+    "note": "median ghost win 124.2 s x 1.2 (soak 2026-12-18)"
+  },
+  "props": [
+    {
+      "guard": "guard-post",
+      "door": "door-manager-side",
+      "tiles": 3,
+      "note": "the side door is locked (lockable.locked, no key); Kestle props it open when he leaves to relight the open plan (critic round 3 LI-2), so the note, the system and the route agree. There is no other way through it."
+    }
   ]
- },
- "band": {
-  "ghost": [
-   30,
-   90
-  ],
-  "reckless": [
-   0,
-   40
-  ]
- },
- "bandNote": "Prologue tutorial (critic round 3 Q5): loose band, normal exempt. The normal bot cannot use the lights lure that the locked side door now requires, so it walks the lane into Kestle; ghost waits him out. Test: packages/bots/test/soak-band-harbour-4b.test.ts, seeds 1-10.",
- "soak": {
-  "date": "2026-12-17",
-  "runs": 40,
-  "ghost": 67.5,
-  "normal": 7.5,
-  "reckless": 0.0,
-  "before": "round-2 critic build: ghost 65.0, normal 20.0, reckless 0.0",
-  "note": "Latest run on the current engine with the side door locked. Bots never peek, flip switches or watch, so both scripted routes are invisible to them."
- },
- "changes": [
-  "2026-12-17 critic round 2 L11: switch-open-plan moved from (0,6), one tile from the spawn, to the corridor wall (5,9). The relighting guard walks the aisle, the east door and the corridor, never the spawn pocket.",
-  "2026-12-17 L10: the lure now costs a peek and a corridor crossing behind the corridor guard; the open west door draws him (he shuts it, wary), and Kestle comes back wary. Lights route about 48-54 s against the peek route's 77 s (ratio about 1.5).",
-  "2026-12-17 L12: corridor guard loop (2,10) 24 west, (16,9) 20 north, (16,9) 40 east (was a pingpong with one 40-tick north pause); exit stairs moved to (20,12); cabinet-stair (16,14).",
-  "2026-12-17 L6 (4b): Kestle's walk is the relight trip (aisle, east door, corridor) plus his step to (12,5); he holds the side door otherwise.",
-  "2026-12-17 side door shut (was ajar): with walk-through chairs the lane made the side door a free walk-in for bots.",
-  "2026-12-17 U34: chairs solid.active false.",
-  "2026-12-17 critic round 3: bin moved off Kestle's step tile (12,5) to (12,8) (L3-3: he never moved); Kestle's route has a 3-tile leash (LI-1: a glimpse or a coin makes him stare, only the lights lure moves him); the side door is locked and Kestle props it when he leaves to relight (LI-2); the lane's east wall v14,0-1 is glass onto the manager office (LI-3); a coin in storage at (10,14) (LI-5)."
- ],
- "par": {
-  "seconds": 130,
-  "note": "median ghost win 108 s x 1.2 (soak 2026-12-17); the mission file's parTimeSeconds is story-owned (asked in team/inbox/story.md)"
- },
- "props": [
-  {
-   "guard": "guard-post",
-   "door": "door-manager-side",
-   "tiles": 3,
-   "note": "the side door is locked (lockable.locked, no key); Kestle props it open when he leaves to relight the open plan (critic round 3 LI-2), so the note, the system and the route agree. There is no other way through it."
-  }
- ]
 }

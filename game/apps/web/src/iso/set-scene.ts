@@ -110,6 +110,12 @@ interface MatSlot {
 
 const lin = (c: number[]) => new THREE.Color().setRGB(c[0]!, c[1]!, c[2]!, THREE.LinearSRGBColorSpace);
 
+// Lamps every set fragment loops over (perf critic loop 1, issue 4b: 8 cost about 1 ms more at native). The 4 nearest
+// the player cover the pools on screen at the default zoom; farther pools keep their warm grade from the sim field.
+export const SET_LAMP_POOL = 4;
+// Re-rank the pool once the player has moved this far (tiles) since the last ranking, not only on a room change.
+export const LAMP_RERANK = 1.5;
+
 export class ForgeSet {
   readonly root: T;
   readonly extras: Record<string, any>;
@@ -124,6 +130,8 @@ export class ForgeSet {
   private cutMode: string;
   private pivots = new Map<string, Pivots | null>();
   private matSlots = new Map<string, Map<string, MatSlot>>();
+  // Called with each material copy made after load (material states), so shader patches reach the copy too.
+  onMaterial: ((material: T) => void) | undefined;
 
   constructor(gltf: T) {
     const root = gltf.scene;
@@ -158,7 +166,7 @@ export class ForgeSet {
       o.shadow.normalBias = 0.03;
       o.shadow.mapSize.set(o.isDirectionalLight ? 2048 : 512, o.isDirectionalLight ? 2048 : 512);
     }
-    this.poolSize = this.extras.lightPool?.size ?? 8;
+    this.poolSize = Math.min(this.extras.lightPool?.size ?? SET_LAMP_POOL, SET_LAMP_POOL);
     this.pool = this.lights.filter((o) => !o.castShadow && !o.isDirectionalLight);
     root.updateMatrixWorld(true);
     this.setFocus(this.extras.focus ?? null, undefined);
@@ -235,10 +243,34 @@ export class ForgeSet {
       Object.assign(o.shadow.camera, { left: l, right: rr, top: t, bottom: b, near: 1, far: 80 });
       o.shadow.camera.updateProjectionMatrix();
     }
-    // A fixed number of visible lamps, so Three never recompiles a shader when the focus moves.
-    const c = at ?? mid;
+    this.rankLamps(at ?? mid);
+  }
+
+  private rankedAt: { x: number; z: number } | undefined;
+  // A fixed number of visible lamps, so Three never recompiles a shader when the focus moves.
+  rankLamps(c: { x: number; z: number }, force = true): void {
+    if (!force && this.rankedAt && Math.hypot(c.x - this.rankedAt.x, c.z - this.rankedAt.z) < LAMP_RERANK) return;
+    this.rankedAt = { x: c.x, z: c.z };
+    const w = new THREE.Vector3();
     const ranked = this.pool.map((o) => [o, o.getWorldPosition(w).setY(0).distanceTo(new THREE.Vector3(c.x, 0, c.z))] as const).sort((p, q) => p[1] - q[1]);
     ranked.forEach(([o], k) => (o.visible = k < this.poolSize));
+  }
+
+  // Fits a set lamp to its sim light (critic 3D round 1 B6): the forge authored range reached about twice the sim
+  // radius, so floor the sim scores DARK was visibly lit. Three's punctual window reaches zero at `distance`, the sim's
+  // falloff at `radius` tiles on the floor, so the range is the slant distance to that floor ring. Intensity is scaled
+  // so the floor right under the lamp keeps the forge's brightness.
+  fitLight(light: T, radiusTiles: number): void {
+    if (!light.isPointLight && !light.isSpotLight) return;
+    if (!(radiusTiles > 0) || !(light.distance > 0)) return;
+    const h = Math.max(0.1, light.getWorldPosition(new THREE.Vector3()).y);
+    const range = Math.hypot(radiusTiles, h);
+    const win = (d: number, r: number) => Math.max(0, 1 - (d / r) ** 4) ** 2;
+    const k = win(h, light.distance) / Math.max(1e-3, win(h, range));
+    light.distance = range;
+    const base = (this.baseIntensity.get(light) ?? light.intensity) * k;
+    this.baseIntensity.set(light, base);
+    if (light.intensity > 0) light.intensity = base;
   }
 
   // A lamp the sim switched off keeps its pool slot at zero, so the lit count never changes.
@@ -303,6 +335,7 @@ export class ForgeSet {
         let s = slots!.get(o.material.name);
         if (!s) {
           const mat = o.material.clone();
+          this.onMaterial?.(mat);
           s = { mat, base: { color: mat.color.clone(), emissive: mat.emissive.clone(), metalness: mat.metalness, roughness: mat.roughness } };
           slots!.set(o.material.name, s);
         }

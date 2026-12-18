@@ -16,15 +16,17 @@ No behaviour trees, GOAP or HTN: the later LLM director is the planner (see dire
 
 | State | Speed | Ends after | Then | Rank |
 |---|---|---|---|---|
-| patrol | walk 1.875 m/s | never (route) | patrol | 0 |
+| patrol | walk 0.94 m/s (speed set B; was 1.875) | never (route) | patrol | 0 |
 | return | walk | arrival | patrol | 0 |
 | curious | stop | 3 s | return | 1 |
-| investigate | cautious 0.94 m/s | 30 s | search | 2 |
+| investigate | cautious 0.47 m/s (set B; was 0.94) | 30 s | search | 2 |
 | search | walk | 20 s | return | 2 |
-| chase | run 3.44 m/s | 5 s fallback (lost_track usually ends it after 1 s out of sight) | search | 3 |
+| chase | chase 3.12 m/s (40 u/t, loop 2; was the run 3.44) | 5 s fallback (lost_track usually ends it after 1 s out of sight) | search | 3 |
 | detain | stop | 10 s | return | 4 |
 
 Senses events map to states: sight to curious, notice to investigate, spot to chase. An event only moves the brain to a state of the same or higher rank (a glimpse never cancels a chase).
+
+**Chase speed and re-plan (loop 2, 2026-12-18; `speed-set-b-retune.md` §10.1).** The chase and the close-range lunge run at 3.12 m/s, about 91% of the player run (3.44); hurried director orders still use the full run. A runner on open floor gains about 0.3 m/s and is lost after 4.5-6.2 s; a player who freezes after a spot at 2 m is caught in 0.85 s (numbers.md). A chase re-plans every 0.25 s and each path starts at the chaser's own tile: when he is already past that tile's centre, heading for the next, the start tile is dropped, or he walks back to it. At 3.12 m/s that back-step lined up so he rocked in place for 1 s, lost sight and dropped the chase. Any rebuild that re-paths from a grid cell must not send a mover back to a cell centre he has passed.
 
 ## Key behaviours and numbers
 

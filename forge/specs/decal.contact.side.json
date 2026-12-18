@@ -1,0 +1,16 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "decal.contact.side",
+  "label": "Floor contact band for east and west walls: decal.contact.edge one decal layer higher, so where two bands cross at a corner they never share a plane.",
+  "tags": ["kit", "decal", "floor-mark"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "kit",
+  "snap": { "grid": 1, "pivot": "tile" },
+  "footprint": { "w": 1, "d": 1, "h": 0.02, "fill": 0.01 },
+  "budget": { "triangles": 8 },
+  "parts": [
+    { "name": "band", "type": "decal", "size": [1, 0.25], "at": [0, 0, -0.375], "rot": [-90, 0, 0], "slot": "mark.contact", "layer": 1 }
+  ]
+}

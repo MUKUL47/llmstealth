@@ -11,6 +11,8 @@ export const CLOCK_DOS = [
   "cue",
 ] as const;
 export type ClockDo = (typeof CLOCK_DOS)[number];
+// Doors, devices, spawns and lights: what the timer itself does, with no guard in the loop.
+export const MACHINE_DOS = ["open", "close", "lock", "unlock", "enable", "disable", "spawn", "remove", "light_ramp", "cut_zone", "light_pulse"] as const satisfies readonly ClockDo[];
 
 export const CLOCK_TRIGGERS = ["guard_missing", "alarm_raised", "objective_done", "body_found", "power_cut", "interact", "witness", "alarm_level"] as const;
 export type ClockTrigger = (typeof CLOCK_TRIGGERS)[number];
@@ -87,7 +89,8 @@ export interface ClockStepDef extends ClockConsequence {
   // Fires only when this holds; a conditional step with once fires a single time.
   if?: ClockCondition;
   // Waits while the facility is on alert or in lockdown and fires once it is calm again (critic round 4 G4-3: a
-  // supervisor a man short does not sign the vault open).
+  // supervisor a man short does not sign the vault open). Guard steps only: a time lock or a lamp timer fires on
+  // time whatever the alert (owner call 2026-12-18), so MACHINE_DOS reject it.
   holdOnAlert?: boolean;
 }
 
@@ -268,6 +271,8 @@ export function validateClock(raw: unknown): ClockResult {
       } else if (every > 0) until = 86399;
       if (s.once !== undefined && typeof s.once !== "boolean") err(`${p}.once`, "must be true or false");
       if (s.holdOnAlert !== undefined && typeof s.holdOnAlert !== "boolean") err(`${p}.holdOnAlert`, "must be true or false");
+      if (s.holdOnAlert === true && (MACHINE_DOS as readonly string[]).includes(s.do as string))
+        err(`${p}.holdOnAlert`, `"${String(s.do)}" is a machine step and cannot hold on alert: alerts change guards, not the timer`);
       if (s.label !== undefined && (typeof s.label !== "string" || s.label === "")) err(`${p}.label`, "must be a strings key");
       const warnAt = s.warnAt === undefined ? undefined : parseClockTime(s.warnAt);
       if (s.warnAt !== undefined && (warnAt === undefined || at === undefined || warnAt > at)) err(`${p}.warnAt`, "must be a time on an at step, not after it");

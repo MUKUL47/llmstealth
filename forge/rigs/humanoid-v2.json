@@ -2,17 +2,18 @@
  "$schema": "../schema/rig.schema.json",
  "rigVersion": 2,
  "name": "humanoid-v2",
- "description": "Shared humanoid skeleton for the chunky cartoon characters (owner decision 2026-12-17). VRM 1.0 humanBone names plus a non-humanoid `root` on the floor; rest pose the VRM T-pose (on y = 0, facing +Z, arms along X, palms down, the character's left at +X); every joint's rest rotation is identity. Against humanoid-v1: the legs, feet and foot contacts are identical (so every gait keeps its stride, speed and 0 mm foot lock); the torso is 5 cm shorter and the arms 5 cm lower and 3 cm shorter, for a big-headed stocky build; VRM leftShoulder/rightShoulder sit between chest and upper arm (Godot SkeletonProfileHumanoid requires them); each finger has two joints (proximal and intermediate, the thumb metacarpal and proximal) so hand poses travel as bone keys in every clip. `curl` is the axis a finger joint turns about to close towards the palm; `hands.poses` give the angles per finger joint.",
- "height": 1.84,
+ "description": "Shared humanoid skeleton for the chunky cartoon characters (owner decision 2026-12-17). VRM 1.0 humanBone names plus a non-humanoid `root` on the floor; rest pose the VRM T-pose (on y = 0, facing +Z, arms along X, palms down, the character's left at +X); every joint's rest rotation is identity. Against humanoid-v1: the legs, feet and foot contacts are identical (so every gait keeps its stride, speed and 0 mm foot lock); the torso is 5 cm shorter and the arms 5 cm lower and 3 cm shorter, for a big-headed stocky build; VRM leftShoulder/rightShoulder sit between chest and upper arm (Godot SkeletonProfileHumanoid requires them); each finger has two joints (proximal and intermediate, the thumb metacarpal and proximal) so hand poses travel as bone keys in every clip. Scale fix 2026-12-18: every position is the authoring rig times `bodyScale` (0.889), so the characters stand 1.70 m; clips and bodies are authored at the old size and scaled uniformly on write. `curl` is the axis a finger joint turns about to close towards the palm; `hands.poses` give the angles per finger joint.",
+ "height": 1.63576,
+ "bodyScale": 0.889,
  "humanoid": "vrm-1.0",
  "footContacts": {
-  "heel": [0, -0.09, -0.085],
-  "toe": [0, -0.09, 0.175],
-  "note": "Sole points relative to each foot joint at rest, unchanged from humanoid-v1. Characters on this rig put their soles here; clips roll the foot about them and the foot-slide check measures them."
+  "heel": [0, -0.08001, -0.075565],
+  "toe": [0, -0.08001, 0.155575],
+  "note": "Sole points relative to each foot joint at rest (humanoid-v1's, times bodyScale). Characters on this rig put their soles here; clips roll the foot about them and the foot-slide check measures them."
  },
  "hands": {
   "default": "relaxed",
-  "grip": [0.098, -0.045, 0],
+  "grip": [0.087122, -0.040005, 0],
   "note": "Degrees about each finger joint's `curl` axis, [first joint, second joint]. The second joint carries the source finger's last two segments, so its angle is about their sum. `grip` is the left hand's grip point in the hand bone's rest frame (mirror x for the right): where a held object sits and where role overlays put the hand.",
   "poses": {
    "relaxed": {
@@ -50,261 +51,261 @@
    "name": "root",
    "parent": null,
    "head": [0, 0, 0],
-   "tail": [0, 0, 0.25]
+   "tail": [0, 0, 0.22225]
   },
   {
    "name": "hips",
    "parent": "root",
-   "head": [0, 0.95, 0],
-   "tail": [0, 1.04, 0]
+   "head": [0, 0.84455, 0],
+   "tail": [0, 0.92456, 0]
   },
   {
    "name": "spine",
    "parent": "hips",
-   "head": [0, 1.04, 0],
-   "tail": [0, 1.22, 0]
+   "head": [0, 0.92456, 0],
+   "tail": [0, 1.08458, 0]
   },
   {
    "name": "chest",
    "parent": "spine",
-   "head": [0, 1.22, 0],
-   "tail": [0, 1.47, 0]
+   "head": [0, 1.08458, 0],
+   "tail": [0, 1.30683, 0]
   },
   {
    "name": "neck",
    "parent": "chest",
-   "head": [0, 1.47, 0],
-   "tail": [0, 1.535, 0]
+   "head": [0, 1.30683, 0],
+   "tail": [0, 1.364615, 0]
   },
   {
    "name": "head",
    "parent": "neck",
-   "head": [0, 1.535, 0],
-   "tail": [0, 1.84, 0]
+   "head": [0, 1.364615, 0],
+   "tail": [0, 1.63576, 0]
   },
   {
    "name": "leftShoulder",
    "parent": "chest",
-   "head": [0.045, 1.4, 0],
-   "tail": [0.21, 1.4, 0]
+   "head": [0.040005, 1.2446, 0],
+   "tail": [0.18669, 1.2446, 0]
   },
   {
    "name": "leftUpperArm",
    "parent": "leftShoulder",
-   "head": [0.21, 1.4, 0],
-   "tail": [0.46, 1.4, 0]
+   "head": [0.18669, 1.2446, 0],
+   "tail": [0.40894, 1.2446, 0]
   },
   {
    "name": "leftLowerArm",
    "parent": "leftUpperArm",
-   "head": [0.46, 1.4, 0],
-   "tail": [0.695, 1.4, 0]
+   "head": [0.40894, 1.2446, 0],
+   "tail": [0.617855, 1.2446, 0]
   },
   {
    "name": "leftHand",
    "parent": "leftLowerArm",
-   "head": [0.695, 1.4, 0],
-   "tail": [0.84, 1.4, 0]
+   "head": [0.617855, 1.2446, 0],
+   "tail": [0.74676, 1.2446, 0]
   },
   {
    "name": "leftThumbMetacarpal",
    "parent": "leftHand",
-   "head": [0.7389, 1.3642, 0.0534],
-   "tail": [0.7794, 1.3393, 0.0729],
+   "head": [0.656882, 1.212774, 0.047473],
+   "tail": [0.692887, 1.190638, 0.064808],
    "curl": [0.4368, 0.874, 0.213]
   },
   {
    "name": "leftThumbProximal",
    "parent": "leftThumbMetacarpal",
-   "head": [0.7794, 1.3393, 0.0729],
-   "tail": [0.8864, 1.2733, 0.1245],
+   "head": [0.692887, 1.190638, 0.064808],
+   "tail": [0.78801, 1.131964, 0.110681],
    "curl": [0.4368, 0.874, 0.213]
   },
   {
    "name": "leftIndexProximal",
    "parent": "leftHand",
-   "head": [0.8476, 1.3906, 0.0528],
-   "tail": [0.89, 1.3891, 0.0523],
+   "head": [0.753516, 1.236243, 0.046939],
+   "tail": [0.79121, 1.23491, 0.046495],
    "curl": [-0.0142, 0, -0.9999]
   },
   {
    "name": "leftIndexIntermediate",
    "parent": "leftIndexProximal",
-   "head": [0.89, 1.3891, 0.0523],
-   "tail": [0.9888, 1.3853, 0.0507],
+   "head": [0.79121, 1.23491, 0.046495],
+   "tail": [0.879043, 1.231532, 0.045072],
    "curl": [-0.0142, 0, -0.9999]
   },
   {
    "name": "leftMiddleProximal",
    "parent": "leftHand",
-   "head": [0.845, 1.3939, 0.0196],
-   "tail": [0.8938, 1.3921, 0.0185],
+   "head": [0.751205, 1.239177, 0.017424],
+   "tail": [0.794588, 1.237577, 0.016447],
    "curl": [-0.0239, 0, -0.9997]
   },
   {
    "name": "leftMiddleIntermediate",
    "parent": "leftMiddleProximal",
-   "head": [0.8938, 1.3921, 0.0185],
-   "tail": [1.0122, 1.3875, 0.0159],
+   "head": [0.794588, 1.237577, 0.016447],
+   "tail": [0.899846, 1.233488, 0.014135],
    "curl": [-0.0239, 0, -0.9997]
   },
   {
    "name": "leftRingProximal",
    "parent": "leftHand",
-   "head": [0.8372, 1.3938, -0.0161],
-   "tail": [0.884, 1.3921, -0.0159],
+   "head": [0.744271, 1.239088, -0.014313],
+   "tail": [0.785876, 1.237577, -0.014135],
    "curl": [0.0051, 0, -1]
   },
   {
    "name": "leftRingIntermediate",
    "parent": "leftRingProximal",
-   "head": [0.884, 1.3921, -0.0159],
-   "tail": [0.9963, 1.3878, -0.0152],
+   "head": [0.785876, 1.237577, -0.014135],
+   "tail": [0.885711, 1.233754, -0.013513],
    "curl": [0.0051, 0, -1]
   },
   {
    "name": "leftLittleProximal",
    "parent": "leftHand",
-   "head": [0.8231, 1.3922, -0.045],
-   "tail": [0.8641, 1.3906, -0.0463],
+   "head": [0.731736, 1.237666, -0.040005],
+   "tail": [0.768185, 1.236243, -0.041161],
    "curl": [-0.0309, 0, -0.9995]
   },
   {
    "name": "leftLittleIntermediate",
    "parent": "leftLittleProximal",
-   "head": [0.8641, 1.3906, -0.0463],
-   "tail": [0.9557, 1.3871, -0.0493],
+   "head": [0.768185, 1.236243, -0.041161],
+   "tail": [0.849617, 1.233132, -0.043828],
    "curl": [-0.0309, 0, -0.9995]
   },
   {
    "name": "rightShoulder",
    "parent": "chest",
-   "head": [-0.045, 1.4, 0],
-   "tail": [-0.21, 1.4, 0]
+   "head": [-0.040005, 1.2446, 0],
+   "tail": [-0.18669, 1.2446, 0]
   },
   {
    "name": "rightUpperArm",
    "parent": "rightShoulder",
-   "head": [-0.21, 1.4, 0],
-   "tail": [-0.46, 1.4, 0]
+   "head": [-0.18669, 1.2446, 0],
+   "tail": [-0.40894, 1.2446, 0]
   },
   {
    "name": "rightLowerArm",
    "parent": "rightUpperArm",
-   "head": [-0.46, 1.4, 0],
-   "tail": [-0.695, 1.4, 0]
+   "head": [-0.40894, 1.2446, 0],
+   "tail": [-0.617855, 1.2446, 0]
   },
   {
    "name": "rightHand",
    "parent": "rightLowerArm",
-   "head": [-0.695, 1.4, 0],
-   "tail": [-0.84, 1.4, 0]
+   "head": [-0.617855, 1.2446, 0],
+   "tail": [-0.74676, 1.2446, 0]
   },
   {
    "name": "rightThumbMetacarpal",
    "parent": "rightHand",
-   "head": [-0.7389, 1.3642, 0.0534],
-   "tail": [-0.7794, 1.3393, 0.0729],
+   "head": [-0.656882, 1.212774, 0.047473],
+   "tail": [-0.692887, 1.190638, 0.064808],
    "curl": [0.4368, -0.874, -0.213]
   },
   {
    "name": "rightThumbProximal",
    "parent": "rightThumbMetacarpal",
-   "head": [-0.7794, 1.3393, 0.0729],
-   "tail": [-0.8864, 1.2733, 0.1245],
+   "head": [-0.692887, 1.190638, 0.064808],
+   "tail": [-0.78801, 1.131964, 0.110681],
    "curl": [0.4368, -0.874, -0.213]
   },
   {
    "name": "rightIndexProximal",
    "parent": "rightHand",
-   "head": [-0.8476, 1.3906, 0.0528],
-   "tail": [-0.89, 1.3891, 0.0523],
+   "head": [-0.753516, 1.236243, 0.046939],
+   "tail": [-0.79121, 1.23491, 0.046495],
    "curl": [-0.0142, 0, 0.9999]
   },
   {
    "name": "rightIndexIntermediate",
    "parent": "rightIndexProximal",
-   "head": [-0.89, 1.3891, 0.0523],
-   "tail": [-0.9888, 1.3853, 0.0507],
+   "head": [-0.79121, 1.23491, 0.046495],
+   "tail": [-0.879043, 1.231532, 0.045072],
    "curl": [-0.0142, 0, 0.9999]
   },
   {
    "name": "rightMiddleProximal",
    "parent": "rightHand",
-   "head": [-0.845, 1.3939, 0.0196],
-   "tail": [-0.8938, 1.3921, 0.0185],
+   "head": [-0.751205, 1.239177, 0.017424],
+   "tail": [-0.794588, 1.237577, 0.016447],
    "curl": [-0.0239, 0, 0.9997]
   },
   {
    "name": "rightMiddleIntermediate",
    "parent": "rightMiddleProximal",
-   "head": [-0.8938, 1.3921, 0.0185],
-   "tail": [-1.0122, 1.3875, 0.0159],
+   "head": [-0.794588, 1.237577, 0.016447],
+   "tail": [-0.899846, 1.233488, 0.014135],
    "curl": [-0.0239, 0, 0.9997]
   },
   {
    "name": "rightRingProximal",
    "parent": "rightHand",
-   "head": [-0.8372, 1.3938, -0.0161],
-   "tail": [-0.884, 1.3921, -0.0159],
+   "head": [-0.744271, 1.239088, -0.014313],
+   "tail": [-0.785876, 1.237577, -0.014135],
    "curl": [0.0051, 0, 1]
   },
   {
    "name": "rightRingIntermediate",
    "parent": "rightRingProximal",
-   "head": [-0.884, 1.3921, -0.0159],
-   "tail": [-0.9963, 1.3878, -0.0152],
+   "head": [-0.785876, 1.237577, -0.014135],
+   "tail": [-0.885711, 1.233754, -0.013513],
    "curl": [0.0051, 0, 1]
   },
   {
    "name": "rightLittleProximal",
    "parent": "rightHand",
-   "head": [-0.8231, 1.3922, -0.045],
-   "tail": [-0.8641, 1.3906, -0.0463],
+   "head": [-0.731736, 1.237666, -0.040005],
+   "tail": [-0.768185, 1.236243, -0.041161],
    "curl": [-0.0309, 0, 0.9995]
   },
   {
    "name": "rightLittleIntermediate",
    "parent": "rightLittleProximal",
-   "head": [-0.8641, 1.3906, -0.0463],
-   "tail": [-0.9557, 1.3871, -0.0493],
+   "head": [-0.768185, 1.236243, -0.041161],
+   "tail": [-0.849617, 1.233132, -0.043828],
    "curl": [-0.0309, 0, 0.9995]
   },
   {
    "name": "leftUpperLeg",
    "parent": "hips",
-   "head": [0.1, 0.92, 0],
-   "tail": [0.1, 0.5, 0]
+   "head": [0.0889, 0.81788, 0],
+   "tail": [0.0889, 0.4445, 0]
   },
   {
    "name": "leftLowerLeg",
    "parent": "leftUpperLeg",
-   "head": [0.1, 0.5, 0],
-   "tail": [0.1, 0.09, 0]
+   "head": [0.0889, 0.4445, 0],
+   "tail": [0.0889, 0.08001, 0]
   },
   {
    "name": "leftFoot",
    "parent": "leftLowerLeg",
-   "head": [0.1, 0.09, 0],
-   "tail": [0.1, 0, 0.2]
+   "head": [0.0889, 0.08001, 0],
+   "tail": [0.0889, 0, 0.1778]
   },
   {
    "name": "rightUpperLeg",
    "parent": "hips",
-   "head": [-0.1, 0.92, 0],
-   "tail": [-0.1, 0.5, 0]
+   "head": [-0.0889, 0.81788, 0],
+   "tail": [-0.0889, 0.4445, 0]
   },
   {
    "name": "rightLowerLeg",
    "parent": "rightUpperLeg",
-   "head": [-0.1, 0.5, 0],
-   "tail": [-0.1, 0.09, 0]
+   "head": [-0.0889, 0.4445, 0],
+   "tail": [-0.0889, 0.08001, 0]
   },
   {
    "name": "rightFoot",
    "parent": "rightLowerLeg",
-   "head": [-0.1, 0.09, 0],
-   "tail": [-0.1, 0, 0.2]
+   "head": [-0.0889, 0.08001, 0],
+   "tail": [-0.0889, 0, 0.1778]
   }
  ]
 }

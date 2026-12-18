@@ -265,7 +265,7 @@ Semi-exponential: the minimum count of distinct makers on a ghost route goes 0, 
 
 Notes:
 - Ghost, normal and reckless win bands stay as in 3c. They are measured with the full kit, so making openings is part of the ghost band, not an extra.
-- The ghost win time rule (each non-breather level at least 1.2 times the last) stays. Openings add time on purpose: a lure has a wind-up, a walk and a reset.
+- The ghost win time rule (each non-breather level at least 1.2 times the last, from c1-l1 on; the prologue is exempt) stays. Openings add time on purpose: a lure has a wind-up, a walk and a reset.
 - Breathers (c2-l1, c4-l1) take one fewer maker than the chapter's other missions. From chapter 4 a breather is still never timing-only.
 
 #### 3a.3 Forced opening per mission (chapters 2-5)
@@ -423,7 +423,11 @@ Cut tools:
 | ch4 | 60-75 | 25-40 | under 5 | c4-l1 is the breather |
 | ch5 | 60-70 | 25-35 | under 3 | c5-l3 sits a little lower: it is mastery, not a new test |
 
-Ghost win time: each non-breather level should take at least 1.2 times the ghost win time of the last non-breather level before it. Dead Hours wins in 93 s today, the same as the prologue, against a goal of about 112 s. The 112 s is a stated goal for a later layout change: put the log on the side of Marrow's printer window, so a careful run has to wait for that window. The tests don't enforce it.
+Ghost win time: from c1-l1 on, each non-breather level should take at least 1.2 times the ghost win time of the last non-breather level before it.
+- **The prologue is exempt (owner call, 2026-12-18).** It is a tutorial and slow by nature: 124 s ghost median at speed set B, more than c1-l2's 109 s. The rule applies from c1-l1 on; c1-l1 is a breather, so the first counted level is c1-l2.
+- A level opts out only with a written `"ghostTimeRule": "n/a: ..."` in its design sidecar. Today only the prologue (harbour-4b) does.
+- Breathers are left out of the chain. A breather's design sidecar says so in a written `"breather": "..."` reason; today c1-l1 (Open Plan) has one. c2-l1 and c4-l1 get one when they are built.
+- Test: `game/packages/headless/test/ghost-time.test.ts`, reading each sidecar's 40-seed `soak.ghostMedianWinSeconds`. At speed set B (loop 2 re-soak, 2026-12-18): c1-l1 43 s (breather, not chained; was 26 s at the old speeds), c1-l2 109 s, c1-l3 280 s, so the chain is c1-l2 → c1-l3 (2.6x).
 
 **Checkpoints (owner Q8, critic LI-24):**
 - A mission over 6 minutes gets 1 checkpoint; 10 minutes or more gets 2.

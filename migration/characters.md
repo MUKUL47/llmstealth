@@ -30,7 +30,7 @@ Source: `content/story/characters/*.json` (c1-l3 added civ-osgood; round 3: each
 | g-lowell | Lowell | guard, desk | c1-l3 | nervous, new, afraid of the dark | +4, quick | desk, then a chair by the vault; retreats to the lit desk when the anteroom goes dark |
 | civ-osgood | Osgood | civilian, van driver (witness) | c1-l3 | punctual, smoker, incurious; never says "sorry", "please" | -10, formant 0.84, rate 0.82, with a rasp (breath 0.3) | one cigarette a stop, turns between the ramp and the gate, into the cab at 04:05, wheels at ten past; never asks what he carries |
 
-Each named character has calm, suspicious and alert lines (up to 70 characters), picked 2 in 3 from their own voice, the rest from shared pools; no repeats until exhausted.
+Each named character has calm, suspicious and alert lines (up to 70 characters), picked 2 in 3 from their own voice, the rest from shared pools; no repeats until exhausted. A suspicious line may never claim sight (the guard has not seen the player yet); since loop 2 (2026-12-18) the 3D client also cuts such claims below alert (audio.md "Bark gate"). Lowell's suspicious line "Who's there? I can see you. I can't see you." was rewritten to "Who's there? Come out where I can see you."
 
 ## Written (chapter 2, no map yet)
 

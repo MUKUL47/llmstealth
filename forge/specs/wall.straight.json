@@ -2,7 +2,7 @@
   "$schema": "../schema/spec.schema.json",
   "specVersion": 2,
   "id": "wall.straight",
-  "label": "Wall, straight run (1 m, on a grid point or an edge midpoint; may be scaled along X for diagonal or arc chords). Skirting, two-tone wainscot, chair rail, overhanging coping and a mid panel seam; the cut stub is capped in wall.cap, one step darker than the wall face (the coping tone).",
+  "label": "Wall, straight run (1 m, on a grid point or an edge midpoint; may be scaled along X for diagonal or arc chords). Skirting, two-tone wainscot, chair rail, overhanging coping and a mid panel seam; the cut stub is capped in wall.cap, one step lighter than the wall face (the coping tone, loop-1 art #6).",
   "tags": ["kit", "wall", "structure"],
   "palette": "llm-stealth",
   "style": "chunky",

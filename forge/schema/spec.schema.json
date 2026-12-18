@@ -283,6 +283,10 @@
           "type": "string",
           "description": "VFX id (out/vfx-manifest.json) to draw on the floor instead."
         },
+        "stub": {
+          "type": "string",
+          "description": "Asset id drawn in the iso view at the fixture's light height as a small visible source; the scene merges stubs into lamp-stub nodes that engines fade over characters."
+        },
         "note": {
           "type": "string"
         }
@@ -581,9 +585,17 @@
         "shape": {
           "enum": [
             "rect",
-            "circle"
+            "circle",
+            "blob"
           ],
-          "description": "decal: rect (default) or an ellipse with `segments` sides."
+          "description": "decal: rect (default), an ellipse with `segments` sides, or a blob (an outline from `radii`)."
+        },
+        "radii": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 32,
+          "items": { "type": "number", "exclusiveMinimum": 0, "maximum": 1.5 },
+          "description": "decal blob: the outline's radius at evenly spaced angles, as a fraction of size/2 on each axis."
         },
         "rounded": {
           "type": "boolean",

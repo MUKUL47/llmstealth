@@ -141,7 +141,8 @@ for (const { spec } of specs) {
     const fill = fp.fill ?? 0.7;
     assert.ok(max[0] - min[0] >= fill * fp.w, `width ${max[0] - min[0]} fills under ${fill} of ${fp.w}`);
     assert.ok(max[2] - min[2] >= fill * fp.d, `depth ${max[2] - min[2]} fills under ${fill} of ${fp.d}`);
-    assert.ok(max[1] - min[1] >= fill * fp.h, `height ${max[1] - min[1]} fills under ${fill} of ${fp.h}`);
+    // A floor decal (loop 2 floor marks) is one flat layer: it has no height to fill.
+    if (!(spec.tags ?? []).includes('decal')) assert.ok(max[1] - min[1] >= fill * fp.h, `height ${max[1] - min[1]} fills under ${fill} of ${fp.h}`);
 
     assert.equal(triangles, entry.triangles, 'manifest triangle count is wrong');
     assert.ok(triangles <= spec.budget.triangles, `${triangles} triangles over budget ${spec.budget.triangles}`);

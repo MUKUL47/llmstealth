@@ -226,7 +226,10 @@ function sweep(path, section, closed, caps) {
   return faces;
 }
 
-function decal([w, h], z, shape, segments) {
+function decal([w, h], z, shape, segments, radii) {
+  // A blob is a star-shaped outline (one radius per evenly spaced angle) for marks that must not read as a regular
+  // shape; the face is ear-clipped, so concave dents are fine.
+  if (shape === 'blob') return [radii.map((r, k) => { const t = (2 * Math.PI * k) / radii.length; return [Math.cos(t) * r * w / 2, Math.sin(t) * r * h / 2, z]; })];
   if (shape === 'circle') return [circle(1, segments).map(([x, y]) => [x * w / 2, y * h / 2, z])];
   return [[[-w / 2, -h / 2, z], [w / 2, -h / 2, z], [w / 2, h / 2, z], [-w / 2, h / 2, z]]];
 }
@@ -299,7 +302,9 @@ function primitiveFaces(part, slot, style, ctx) {
       const section = part.profile ?? circle(part.radius, seg);
       return withSlot(sweep(path, section, closed, part.caps ?? true), slot);
     }
-    case 'decal': return withSlot(decal(part.size, decalZ, part.shape, seg), slot);
+    case 'decal':
+      if (part.shape === 'blob' && !(part.radii?.length >= 5)) throw new Error(`decal ${part.name ?? ''}: a blob needs at least 5 radii`);
+      return withSlot(decal(part.size, decalZ, part.shape, seg, part.radii), slot);
     case 'digits': return withSlot(digits(part.text, part.height, part.stroke ?? part.height * 0.16, decalZ), slot);
     case 'bolt':
       return withSlot(cylinder(part.radius, part.length, segs(part.segments ?? 6, ctx), part.axis ?? 'z'), slot);

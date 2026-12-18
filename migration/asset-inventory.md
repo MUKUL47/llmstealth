@@ -17,10 +17,58 @@ Source: `forge/out/manifest.json` and `forge/out/vfx-manifest.json` (counted 202
 |---|---|---|---|
 | Props and kit pieces | 86 manifest assets: about 45 props, 26 kit pieces (8 wall, 11 floor, 2 partition, stair, stairs, skirting, ground, marking) and 15 `dress.*` set-dressing items | about 79 prop kinds and 8 kits for the built scope; about 182 and 22 in all | the rest of the built-scope props; angle and arc wall pieces are mapped as stretched wall pieces for c1-l2 (a real arc piece is still wanted); every planned kit for chapters 2-5 |
 | VFX | 13 (alarm beacon, takedown burst, torch beam, guard view cone, guard footprints, dust fall, hidden-guard ghost, exit glow, light under a door, last-seen marker, objective marker, warm light pool, sound pulse ring) | about 32 built scope, about 43 in all | about 19 for the built scope |
-| Characters | 3 game characters on rig humanoid-v2: `guard.basic`, `civilian.basic`, `player.basic` (plus `guard.blocky`, kept only to compare). Chunky by proportion: head 1.9x, mitten hands, thicker limbs, legs unchanged, about 4.7 heads tall, 3.4-3.7k triangles | 16 built scope (L1, M2, S13), 72 in all | the named variants (outfit, head, hair, accessory) for every named character |
+| Characters | 3 game characters on rig humanoid-v2 (in the game since 3D step 2): `guard.basic`, `civilian.basic`, `player.basic` (plus `guard.blocky`, kept only to compare). Chunky by proportion: mitten hands, thicker limbs, legs unchanged, 3.4-3.7k triangles. Since 2026-12-18: 1.70 m tall, head proportion 1.70 (was 1.9x, about 4.7 heads), merged into 2-3 primitives (below) | 16 built scope (L1, M2, S13), 72 in all | the named variants (outfit, head, hair, accessory) for every named character |
 | Rig | humanoid-v2: 40 bones, VRM names, shoulders and two-joint fingers; v1 retired | one shared skeleton | none |
 | Clips, main library | 50 clips in `anim/humanoid-v2.glb`: procedural and mocap-derived locomotion (walk, walk_guard, walk_brisk, walk_cautious, sneak, sneak_fast, jog, run, crouch_walk, drag_body), idles, 3 role overlays, the turn table (L/R at 90, 135, 180), **12 stop clips** (L/R per gait, feet planted at 0.00 m/s) and **18 simple single-character clips** (crouch in and out, peek L/R, hide in and out, body pick-up and drop, strike with an impact event, caught, listen, use high) | see section 2 | see section 2 |
 | Clips, imported | 49 clips in `anim/humanoid-v2.imported.glb`, retargeted from free libraries (CC0, CMU, 100STYLE CC BY 4.0, credited) | | |
+
+**Chapter-2 openers, first slice (`forge/DECISIONS.md`, 2026-12-17; request in CAMPAIGN-BIBLE 3a.5, catalogue in systems/difficulty.md):**
+
+| Asset | State | Status |
+|---|---|---|
+| `sign.floor` (straight, crooked), `kettle.office` (idle, boiling; steam socket), `blinds.window` (open, shut), `pickup.bottle` and its shards, `radio.portable` (off, on) | new assets | built |
+| `printer.basic` jammed; `dress.phone.desk` ringing and off-hook; `lift.basic` called plus a bell socket; `dress.lamp.desk` off and turned; office and basic chairs turned | new states on existing specs | built |
+| steam VFX for the kettle | | to do |
+| 5 lure rows in distractions.json (`kettle_boil`, `lift_bell`, `sign_crooked`, `lamp_moved`, `chair_moved`) | game data | to do |
+| `clock.alarm`, `bell.desk`, `tv.wall` and the other 11 new assets of the request (chapters 3-5) | | to do |
+
+- **Amber marks an active-lure state** on props (red clashes with the guard colour).
+- Game-side needs: a sound ring or icon for the ringing phone (its key is 2-3 px at game zoom), switching the light off for the desk lamp, applying the state scale for the blinds.
+
+**Asset gaps found by the 3D steps (`team/handoff/3d-step*.md`):**
+
+- Sets: the c1-l3 vault lamps (`lamp-vault-1`, `-2`) have no light in `records-vault-full`; lamp placements need an entity id; c1-l2's set exists but is not wired to the game yet (untested).
+- Clips: in-place stop clips (the sim owns position, so stops slide 0.2-0.8 m); crouch turns and crouch peeks; a drag idle; a standing player idle in the manifest idle table.
+- VFX: sha256 per VFX in the manifest; a brighter hidden-guard ghost for night floors; a dashed route-path material; a thicker cone rim.
+- Locomotion polish done (owner walk-mode feedback): wrist caps on every CMU-derived clip, an even mitten curl, a skin-clearance pass (hands 2 cm off the torso, 1 cm off the thighs), run elbow fold +40 to +10 deg, and a new `walk_player` clip at 2.0 m/s with stops (proposed in the manifest, not yet the game's gait table).
+
+**Forge changes 2026-12-18 (scale fix, light-merge, lamp range, loop 1 art fixes, lamp stubs; `forge/DECISIONS.md`, `forge/critique/scale-fix.md`, `light-merge.md`, `loop1-art-fixes.md`):**
+
+| Change | What a rebuild must keep |
+|---|---|
+| Characters 1.70 m, head 1.70 (was 1.92 m, head 1.9) | the scale and head rule; door leaf 0.90 x 2.20 m with a flush `wall.end.door` (0.92 m between casings); van 5.0 x 2.1 x 2.45 m on a 5x2 footprint |
+| Gaits re-authored at speed set B, rates about 1.0 | `walk_guard` 0.9375 m/s (103 steps a minute, 0.55 m steps), `sneak_fast` 1.406 m/s (gait kind walk, never leaves the floor), `walk_cautious` 0.469 m/s (a searching creep), with regenerated stops; every gait at a rate in 0.8-1.25 or the feet slide |
+| Characters merged | one vertex-coloured `char_body` plus glint, steel and lens (player 12 to 2 primitives, guard 14 to 3, civilian 10 to 2); an engine must multiply the body lift by the vertex colour; `char.guard.cap` and `char.guard.band` slots replace `char.guard.rose` |
+| Movers are not merged | **`merge: false`** on `vehicle.van`, `van.doors`, `door.basic`, `door.vault`, `shutter.roll`, `gate.chain` in the map mapping: anything the sim moves or cuts stays its own node |
+| Lamp `range` from the sim radius | hypot(radius, 2.4 m), intensity rescaled; `lamps.rangeFrom: "simRadius"` |
+| Lamp occlusion mask | `extras.forge.lightMask` on scenes and lights: top-down per-lamp channels plus visibility polygons |
+| **`lamp.stubs` contract** | per scene, `lamp-stubs-<material>` mesh nodes (`role: "lamp.stubs"`, `fadeOverCharacters`, `castShadow: false`, `merged.instances = { <lamp>: [firstIndex, indexCount] }`); per lamp a mesh-less `lamp-stub-<lamp>` anchor (`role: "lamp.stub"`, `lamp`, `entity` (not `entityId`, so it stays out of the set's entities), `light`, `materialState`, `radius: 0.11` (0.16 before loop 2; the anchor centre sits about 0.12 m higher since the rod), `fadeOverCharacters: true`, `meshes`); the scene's `extras.forge.lampStubs` states the fade rule (about 25% over about 0.15 s where the stub's screen disc covers a character). Stub material states server, vault and exit come from `lamps.materialStates`. Cost: +4 main draws in records-vault-full (12 lamps), 0 shadow draws |
+| Floor grid removed | floors are one seamless undercut slab per tile; no separate `floor.grid` |
+| Props under 0.45 m | cast no moon shadow |
+
+**Forge changes 2026-12-18, loop 2 art fix (`forge/critique/loop2-art-fixes.md`, `forge/DECISIONS.md`):**
+
+| Change | What a rebuild must keep |
+|---|---|
+| `lamp.stub` geometry | a 0.22 m disc (was 0.32) with a `metal.dark` ring and a 0.24 m dark drop rod above it, so it reads as hanging from the ceiling; lens `lit.lamp` #c89048 at emissive 0.55; 132 triangles (was 140); node contract unchanged (`lamp.stubs` merged nodes, `fadeOverCharacters`, `merged.instances`); anchor radius 0.11 m |
+| Floor decals (new specs) | `decal.contact.edge` (0.25 m band at a wall foot), `decal.contact.side` (the east and west one, one decal layer up), `decal.contact.pad` (under props 0.5 m or taller, footprint + 0.12 m), `decal.scuff`, `decal.patch` (worn patch), `decal.drain`, `decal.tape` (bay-line T end) and `decal.tape.run` (bay-line run, 1-4 tiles, offset 0.3 across its tiles). Tagged `kit, decal, floor-mark`, never `floor` (a flat decal has no height, so it is exempt from the footprint-height check). Placed by the map converter: seeded per zone kind on free tiles (`dressing.decals` in the map mapping: pools per kind, contact rules, line rules). They merge into the floor's vertex-colour buckets, so they cost about +2 main draws per scene |
+| Floor value variation | not an asset: a smooth +-8% value field (2.5 m value-noise cells, per vertex) applied to merged floor tiles at scene build (`engine/scene-floor.mjs`) |
+| Box tones | 3 cardboard tones (base, `cardboard.grey`, `cardboard.dark`) built into `shelf.basic` and `shelf.tall` and as scatter props `dress.box.archive.grey` and `dress.box.archive.dark` |
+| Player | hood #161413, 4 cm hood trim, 3 cm belt piping (art-direction.md) |
+
+Marks placed: records-vault-full 246 contact bands, 44 pads, 19 scuffs, 6 patches, 5 drains, 44 bay-line pieces (main draws 457 -> 459; worst game view 263 -> 267, 409 -> 413 with shadows; +1.2k triangles). c1-l2-full 332 / 69 / 25 / 8 / 9 / 36 (main 656 -> 660; worst view 381 -> 386; +1.6k triangles).
+
+Gaps above now closed: in-scale characters; the van as its own node. Not confirmed in the sources this round: whether the c1-l3 vault lamps and lamp entity ids are now in the set (the stub anchors carry `entity`). Still wanted: an optional blueprint tag on walls and props (so plan lines need not be rebuilt from art boxes); in-place stop clips; crouch turns and peeks; a drag idle; the steam VFX.
 
 Other forge facts a rebuild needs: every output is standard glTF with forge data under `extras.forge`; the hub ships embedded `.gltf`; each scene also ships a static `<id>.set.glb` carrying the game's entity ids for the loader; hand poses are finger bone keys inside clips, not morph weights (`forge/DECISIONS.md`).
 
@@ -90,7 +138,7 @@ Clips needed for the built game. "Lib" marks clips that a free library already i
 
 | Clip | Lib | Notes |
 |---|---|---|
-| sneak (upright, fast, quiet) | | 2.34 m/s |
+| sneak (upright, fast, quiet) | | 1.41 m/s (speed set B; was 2.34) |
 | crouch idle, crouch walk | yes | |
 | stand to crouch, crouch to stand | | |
 | crouch turn | | |
@@ -153,8 +201,8 @@ Rough days, built scope: 15 library x 0.25 + 68 custom x 1-2 = about 72-140 (the
 - Simple scope: about 63 humanoid clips (animation critic round 4). Before the round-4 fixer, about 37 of them (about 59%) were covered.
 - The critic's plan for the gap: about 20 small clips, about 4-5 agent-days. The round-4 fixer then made 18 simple clips and 12 stop clips and completed the turn table (section 0).
 - Still to make (character fixer round 4): crouch peeks and crouch turns, door close, point and shout, cower, seated typing and phone, the dragged victim pose. The c1-l3 behaviour clips above (clipboard, vending machine, smoking, van cab) and the planned ch2-5 additions still need a simple-scope recount.
-- Owner feedback on the walk mode (DESIGN.md, 2026-12-17): walk and run need improvement and the hand movement looks weird; a locomotion polish pass is running.
-- Open, waits for the game unfreeze: drop the player walk to about 2 m/s (recommended by the animation critic, so walk and run read apart at game zoom; today 2.81 m/s).
+- Owner feedback on the walk mode (DESIGN.md, 2026-12-17): walk and run need improvement and the hand movement looks weird; the locomotion polish pass has landed (section 0).
+- Decided 2026-12-17: speed set B drops the player walk to 1.72 m/s (systems/movement-stances.md); a level retune is in progress. The 18 simple clips are wired in the game's animation driver (systems/animation-driver.md); peek, listen and use high still wait for the sim view to expose them.
 
 ## 3. Props
 

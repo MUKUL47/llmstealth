@@ -46,6 +46,8 @@
          collapses to one short line (F1 opens it again), so it never stacks over the caption or the map. */
       #keys { right:var(--m); bottom:var(--m); max-width:min(52rem, calc(100vw - 22rem)); color:var(--ink-dim); font-size:1rem; line-height:1.6; }
       #keys.short { max-width:none; width:max-content; }
+      /* 3D start strip: short rows that wrap in a narrow box, clear of the player who never sits this low (camera clamp). */
+      #keys.short.iso { max-width:24rem; width:max-content; font-size:.92rem; line-height:1.5; }
       @media (max-aspect-ratio: 4/3) { #keys { display:none; } }
       /* Pad glyphs a readable size (U3-14). */
       #keys .k.pad svg, #prompt .k.pad svg, #tip .k.pad svg { width:1.4em !important; height:1.4em !important; }
@@ -154,6 +156,14 @@
       #pin-arrow .a svg { width:100%; height:100%; display:block; }
       #pin-arrow .d { margin-top:2px; text-align:center; font-size:.85rem; color:var(--c-interactive-objective, #ffd166); text-shadow:0 0 3px #000, 0 0 3px #000; white-space:nowrap; }
       body:not(.in-level) #pin-arrow { visibility:hidden; }
+      /* Off-screen spotter cue (3D critic round 2): an arrow on the edge toward a guard who just saw you. */
+      .spot-cue { position:fixed; left:0; top:0; width:2.4rem; height:2.4rem; display:none; pointer-events:none; z-index:6; color:var(--amber); filter:drop-shadow(0 0 3px #000) drop-shadow(0 0 2px #000); }
+      .spot-cue.hot { color:var(--bad); }
+      /* A disc with "!" and a pointer on its rim: the objective arrow is a bare chevron, so the two never read alike. */
+      .spot-cue .p { position:absolute; inset:0; }
+      .spot-cue .p svg { width:100%; height:100%; display:block; fill:currentColor; stroke:#0b0e14; stroke-width:1; stroke-linejoin:round; }
+      .spot-cue b { position:absolute; inset:0; display:grid; place-items:center; font:800 1.15rem/1 system-ui, sans-serif; color:#0b0e14; }
+      body.photo .spot-cue, body.tab-view .spot-cue { visibility:hidden; }
       /* Shell toasts in a level: top right, clear of the keys strip and caption. */
       /* Tab: the zoomed-out level with nothing over it (owner Q5, art critic round 3); pins and names are in the world. */
       /* Photo mode (art critic round 3 A3-21): the world alone, every HUD box hidden. */
@@ -193,6 +203,9 @@
       .bubble .arrow { color:#a04a10; font-weight:700; margin-right:.3em; }
       .bubble.fade { opacity:0; }
       .bubble.below::after { bottom:auto; top:-.55rem; border-top:0; border-bottom:.55rem solid #11161f; }
+      .bubble.side-l::after, .bubble.side-r::after { bottom:auto; top:50%; margin:-.4rem 0 0 0; border:.4rem solid transparent; }
+      .bubble.side-l::after { left:auto; right:-.55rem; border-right:0; border-left:.55rem solid #11161f; }
+      .bubble.side-r::after { left:-.55rem; border-left:0; border-right:.55rem solid #11161f; }
       .bubble.think.below::after { top:-.7rem; border:0; }
       /* Rewind beat: a short desaturated backwards wipe over the stage while the run holds for 1 s. */
       #rewind { position:fixed; inset:0; display:none; align-items:center; justify-content:center; pointer-events:none; }

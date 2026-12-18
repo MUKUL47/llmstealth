@@ -8,13 +8,14 @@
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { relaxWrists } from './arm-tidy.mjs';
-import { loadRig, forward, solveLeg, qMul, qInv, qNorm, qRotate, qAxis, v3, REACH } from '../engine/skeleton.mjs';
+import { authoringRig, bodyScale, scaleClip, forward, solveLeg, qMul, qInv, qNorm, qRotate, qAxis, v3, REACH } from '../engine/skeleton.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const OUT = join(ROOT, 'clips-imported');
 const FPS = 30;
 const jobs = JSON.parse(readFileSync(join(ROOT, 'tools', 'retarget-jobs.json'), 'utf8')).clips;
-const rig = loadRig(ROOT, 'humanoid-v2');
+// Raw retargets and the lock run at the pre-scale size; clips are written at the rig's bodyScale (scale fix 2026-12-18).
+const rig = authoringRig(ROOT, 'humanoid-v2');
 // Finger joints come from the hand pose at library build time, never from the source.
 const BODY = rig.bones.filter((b) => !b.curl);
 const HIPS_REST = rig.byName.get('hips').head;
@@ -523,6 +524,8 @@ for (const job of jobs) {
   const { clip, provenance } = toClip(job, res);
   provenance.gate = gate(job, clip, res);
   if (!provenance.gate.ok) provenance.excluded = provenance.gate.reasons.join('; ');
+  scaleClip(clip, bodyScale(rig));
+  provenance.speed = clip.rootMotion.speed;
   writeFileSync(join(OUT, `${job.name}.json`), JSON.stringify(clip) + '\n');
   index.clips = index.clips.filter((c) => c.name !== job.name).concat(provenance).sort((a, b) => a.name.localeCompare(b.name));
   console.log(`${job.name.padEnd(15)} ${String(clip.frames).padStart(4)} f  ${clip.rootMotion.speed.toFixed(3)} m/s  slide L ${res.after.left} mm R ${res.after.right} mm (before lock ${res.before.left}/${res.before.right})${res.note ? '  ' + res.note : ''}${provenance.excluded ? '  EXCLUDED: ' + provenance.excluded : ''}`);

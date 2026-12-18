@@ -3,7 +3,7 @@
 // trim recipe, so every piece carries the same skirting, wainscot, rail, coping and panel seams.
 // Trim learned from Kenney Building Kit (coping that overhangs, stepped plinth, proud frames) and KayKit Dungeon
 // (timber trims, tile and plank variants). Usage: node tools/make-room-kit.mjs
-import { writeFileSync, readFileSync } from 'node:fs';
+import { writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { formatSpec } from './format-spec.mjs';
 
@@ -52,9 +52,11 @@ const WALL_CUT = { cut: { at: 0.3, low: 0.9, cap: 'wall.cap' } };
 const half = 0.5, post = T / 2;
 
 const walls = {
-  'wall.straight': header('wall.straight', 'Wall, straight run (1 m, on a grid point or an edge midpoint; may be scaled along X for diagonal or arc chords). Skirting, two-tone wainscot, chair rail, overhanging coping and a mid panel seam; the cut stub is capped in wall.cap, one step darker than the wall face (the coping tone).',
+  'wall.straight': header('wall.straight', 'Wall, straight run (1 m, on a grid point or an edge midpoint; may be scaled along X for diagonal or arc chords). Skirting, two-tone wainscot, chair rail, overhanging coping and a mid panel seam; the cut stub is capped in wall.cap, one step lighter than the wall face (the coping tone, loop-1 art #6).',
     ['kit', 'wall', 'structure'], { w: 1, d: 0.2, h: H }, 420, { snap: { grid: 1, pivot: 'edge' }, ...WALL_CUT }),
   'wall.end': header('wall.end', 'Wall run end (free end or door gap): arm +X, extended 0.0625 m past the point with a dark jamb face, as the 2D walls end.',
+    ['kit', 'wall', 'structure'], { w: 1, d: 0.2, h: H, fill: 0.5 }, 420, { snap: { grid: 1, pivot: 'vertex' }, ...WALL_CUT }),
+  'wall.end.door': header('wall.end.door', 'Wall run end at a door gap: arm +X, flush at the grid point with a dark jamb face, so a 1 m gap holds a door frame with a 0.90 m leaf (scale fix 2026-12-18; wall.end stays for free ends).',
     ['kit', 'wall', 'structure'], { w: 1, d: 0.2, h: H, fill: 0.5 }, 420, { snap: { grid: 1, pivot: 'vertex' }, ...WALL_CUT }),
   'wall.corner': header('wall.corner', 'Wall corner: arms +X and +Z. Vertex pieces: placed on a grid point; arms reach the edge midpoints, so pieces of neighbouring points meet half way.',
     ['kit', 'wall', 'structure'], { w: 1, d: 1, h: H, fill: 0.5 }, 1000, { snap: { grid: 1, pivot: 'vertex' }, ...WALL_CUT }),
@@ -65,7 +67,9 @@ const walls = {
 };
 // Keep each piece's existing snap and label where the spec already had them.
 for (const [id, spec] of Object.entries(walls)) {
-  const old = JSON.parse(readFileSync(join(ROOT, 'specs', `${id}.json`), 'utf8'));
+  const path = join(ROOT, 'specs', `${id}.json`);
+  if (!existsSync(path)) continue;
+  const old = JSON.parse(readFileSync(path, 'utf8'));
   if (old.snap) spec.snap = old.snap;
   if (id !== 'wall.straight') spec.label = old.label;
 }
@@ -73,6 +77,10 @@ walls['wall.straight'].parts = arm('run', 'x', -half, half, { seam: true });
 walls['wall.end'].parts = [
   ...arm('run', 'x', -post, half),
   { name: 'jamb', type: 'decal', size: [T, H - 0.1], at: [-post, r4((H - 0.1) / 2), 0], slot: 'wall.edge', rot: [0, -90, 0] },
+];
+walls['wall.end.door'].parts = [
+  ...arm('run', 'x', 0, half),
+  { name: 'jamb', type: 'decal', size: [T, H - 0.1], at: [0, r4((H - 0.1) / 2), 0], slot: 'wall.edge', rot: [0, -90, 0] },
 ];
 walls['wall.corner'].parts = [
   { name: 'post', type: 'box', size: [T, H - 0.1, T], at: [0, r4((H - 0.1) / 2), 0], slot: 'wall.face' },
@@ -93,45 +101,30 @@ for (const p of walls['wall.cross'].parts) {
   p.size[2] = r4(to - from); p.at[2] = r4((from + to) / 2);
 }
 
-// Floors: the slab ends at y = 0 (conventions.floorTop); per-tile value jitter comes from the baked shading.
+// Floors: the slab ends at y = 0 (conventions.floorTop).
 const floorKinds = {
   corridor: 'tile', lounge: 'tile', restroom: 'tile', vault: 'tile',
   office: 'carpet', lobby: 'plank', server: 'raised',
   stacks: 'concrete', stairwell: 'concrete', storage: 'concrete', yard: 'concrete',
 };
-const floorLabel = {
-  tile: '2 x 2 bevelled tiles of 0.5 m over dark grout',
-  carpet: '2 x 2 carpet tiles of 0.5 m, each a slightly different value',
-  plank: '4 rows of planks with staggered butt joints',
-  raised: '2 x 2 raised access panels with corner pins over a dark grid',
-  concrete: 'two poured bays with a saw-cut joint and a few pits',
-};
+const floorLabel = { tile: 'one seamless slab', carpet: 'one seamless slab', plank: 'one seamless slab', raised: 'one seamless slab', concrete: 'one seamless slab' };
 const floors = {};
 for (const [kind, type] of Object.entries(floorKinds)) {
   const id = `floor.${kind}`, slot = `floor.${kind}`;
-  const old = JSON.parse(readFileSync(join(ROOT, 'specs', `${id}.json`), 'utf8'));
-  const parts = [];
-  const grout = { name: 'grout', type: 'box', size: [1, 0.012, 1], at: [0, -0.014, 0], slot: 'floor.grid', bevel: 0, chunk: false };
-  if (type === 'tile' || type === 'raised') {
-    parts.push(grout, { name: 'tiles', type: 'bevelBox', size: [0.49, 0.02, 0.49], bevel: 0.01, chunk: false, at: [-0.25, -0.01, -0.25], slot, repeat: { count: 2, step: [0.5, 0, 0] }, mirror: 'z' });
-    if (type === 'raised') parts.push({ name: 'pins', type: 'decal', size: [0.02, 0.02], at: [-0.48, 0, -0.48], rot: [-90, 0, 0], shape: 'circle', segments: 6, slot: 'metal', repeat: { count: 3, step: [0.48, 0, 0] }, mirror: 'z' });
-  } else if (type === 'carpet') {
-    parts.push({ name: 'tiles', type: 'box', size: [0.5, 0.02, 0.5], at: [-0.25, -0.01, -0.25], slot, bevel: 0, chunk: false, repeat: { count: 2, step: [0.5, 0, 0] }, mirror: 'z' });
-  } else if (type === 'plank') {
-    parts.push(grout);
-    const joints = [0.32, 0.71, 0.18, 0.55];
-    joints.forEach((j, row) => {
-      const z = -0.375 + row * 0.25, xj = -0.5 + j;
-      parts.push({ name: `plank-${row}a`, type: 'bevelBox', size: [r4(j - 0.006), 0.02, 0.242], bevel: 0.006, chunk: false, at: [r4(-0.5 + j / 2), -0.01, z], slot });
-      parts.push({ name: `plank-${row}b`, type: 'bevelBox', size: [r4(1 - j - 0.006), 0.02, 0.242], bevel: 0.006, chunk: false, at: [r4(xj + (1 - j) / 2), -0.01, z], slot });
-    });
-  } else {
-    parts.push(grout, { name: 'bay', type: 'bevelBox', size: [0.49, 0.02, 1], bevel: 0.008, chunk: false, at: [-0.25, -0.01, 0], slot, mirror: 'x' });
-    parts.push({ name: 'pits', type: 'decal', size: [0.04, 0.03], at: [0.21, 0, -0.17], slot: 'floor.grid', rot: [-90, 0, 0], shape: 'circle', segments: 5, radial: { count: 3, axis: 'y', startDeg: 20 } });
-  }
+  const path = join(ROOT, 'specs', `${id}.json`);
+  if (!existsSync(path)) continue;
+  const old = JSON.parse(readFileSync(path, 'utf8'));
+  // Loop-1 art #6: one seamless slab per tile. Grout, joints and pits drew a 1 m (or 0.5 m) grid across every merged
+  // floor that fought the cones and plan lines at the game camera; the room reads by its floor colour alone.
+  // A square frustum (4-sided lathe turned 45°), top 1 x 1 m, sides undercut 2 cm: the sides face down and are culled
+  // from above. Plain boxes drew 1 px dark seams where each tile's vertical side met the neighbour's top at equal depth,
+  // visible once the grout no longer hid them.
+  const parts = [{ name: 'slab', type: 'lathe', segments: 4, rot: [0, 45, 0], at: [0, 0, 0], slot,
+    profile: [[0, -0.02], [0.68, -0.02], [0.70711, 0], [0, 0]] }];
+  void type;
   floors[id] = {
     ...header(id, `Floor tile, ${kind} (${type}), 1 x 1 m: ${floorLabel[type]}. The top is the floor surface at y = 0; the slab lies below it.`,
-      old.tags, { w: 1, d: 1, h: 0.025 }, type === 'plank' ? 400 : 260, { snap: old.snap }),
+      old.tags, { w: 1, d: 1, h: 0.025 }, 60, { snap: old.snap }),
     parts,
   };
 }

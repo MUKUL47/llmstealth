@@ -5,17 +5,17 @@ import { chatterClock, mapExits, mountShell, storyCatalog, storyChatter, storyDo
 import { leadBook, ledgerColumn, lanternCards, overheardCaption, rewindLabel, type Lead } from "@llmstealth/shell";
 import { ClockTalk, CountLog, clockLabel, countSheet, vaultLog, type DocumentView } from "@llmstealth/shell";
 import { evaluateBadges, parShown, type BadgeDef } from "@llmstealth/missions";
-import { CLOCK_STEP_DONE, clockSeconds, clockStampText, clockStrip, clockStripHtml, countdownText, facilityClockText, scheduleRail, scheduleRailHtml, type ScheduleRow } from "@llmstealth/shell";
+import { CLOCK_STEP_DONE, loadSave, writeSave, clockSeconds, clockStampText, clockStrip, clockStripHtml, countdownText, facilityClockText, scheduleRail, scheduleRailHtml, type ScheduleRow } from "@llmstealth/shell";
 import { ClockLights, DepartedVehicles, clockCountdowns } from "./clock-fx.js";
 import { PromptLatch, alarmFull, alarmStrip, assistDetection, coldOpen, isAssisted, peekMatchesCard, textBudget, tipAllowed, type AlarmStripView } from "@llmstealth/shell";
 import { attachEventChecks } from "@llmstealth/plugins";
-import { ACTIONS, BrowserInput, CLIENT_BINDINGS, DEFAULT_BINDINGS, controlRows, glyphId, moveIntent, steerIntent, type MovePayload } from "@llmstealth/input";
+import { ACTIONS, BrowserInput, CLIENT_BINDINGS, DEFAULT_BINDINGS, glyphId, moveIntent, steerIntent, type MovePayload } from "@llmstealth/input";
 import { ActorAction, CANCEL_COMMAND, DEFAULT_ACTIONS_CONFIG, FORCE_ACTION, INTERACT_ACTION, PEEK_ACTION, Stance, centreOf, degToVec, doorUse, inReach, peekSide, peekTarget } from "@llmstealth/actions";
 import { AMBUSH_VERB, REFLEX_VERB, Body, Carrying, combatOptions, mergeCombatConfig, takedownTicks, type CombatOption } from "@llmstealth/combat";
 import { Health, Interactable, Inventory, Lockable, Pickup, Role, Solid, Transform, lookupOf } from "@llmstealth/gameplay-base";
 import { Alarm, CLOCK_STEP_EVENT, Fuse, Hidden, clockRunOf, clockStateOf, clockUpcoming, facilitySeconds, reached, type ClockRunStep } from "@llmstealth/world-rules";
 import { Projectile } from "@llmstealth/distractions";
-import { FixedStepper, LightFieldCache, PlayerView, applyPlayerView, degOf, detectView, entityView, isCharacter, peekViewOf, stickDeg, turnToward, viewInfoOf, type ViewInfo } from "@llmstealth/client";
+import { FixedStepper, LightFieldCache, PlayerView, applyPlayerView, degOf, detectView, entityView, isCharacter, peekViewOf, stickDeg, viewInfoOf, type ViewInfo } from "@llmstealth/client";
 import { CameraRig, Canvas2DRenderer, cameraTransform, interactClass, keepInSafe, withPalette, worldToScreen as worldToScreen2d, zoomForViewport, type Canvas2DOverlay, type EntityView, type MissionView, type ThrowView } from "@llmstealth/render-canvas2d";
 import type { EntityId, EventBus, GameEvent } from "@llmstealth/core";
 import type { DetectionConfig } from "@llmstealth/senses";
@@ -42,6 +42,8 @@ import verbsJson from "../../../../packs/ui/data/verbs.json?raw";
 import lanternTipsJson from "../../../../packs/ui/data/lantern-tips.json?raw";
 import { loadArtPack } from "./art.js";
 import { IsoView } from "./iso/view.js";
+import { perfCpu } from "./iso/perf-probe.js";
+import { crouchSafeTest, roomSightTest } from "./iso/sim-rules.js";
 import { LureForecastHook, ReplayFork, RouteGhost, lureForecastEnabled, type RouteForecast } from "./iso/route-ghost.js";
 // The HUD's CSS colours (--c-hud-*) come from the art pack.
 import "../../../../packs/art/tokens.css";
@@ -51,6 +53,20 @@ import { occupancyOf, solidEdges } from "@llmstealth/gameplay-base";
 import type { ComponentType } from "@llmstealth/core";
 import soundsJson from "../../../../content/audio/sounds.json?raw";
 import { runScript, zoneAt, type PlayStep } from "@llmstealth/headless/play";
+import { drawnSpawned } from "./frame-entities.js";
+import { pressToggles } from "./gait-toggles.js";
+import { SpotFx, edgeCue, stageLevel } from "./iso/spot-fx.js";
+import { placeCard } from "./hud-place.js";
+import { alertLabel } from "./iso/overlay-rules.js";
+import { TapTurn, nextFacing, wantedFacing } from "./facing-rule.js";
+import { doorOnStep, lineClear, lineMaxCost, occupancyNav, pathLength, planRoute, type Nav, type Pt, type Route } from "./iso/click-path.js";
+import { MoveMarker } from "./iso/move-marker.js";
+import { CONE_COST, bodyAhead, dangerGrid, type Watcher } from "./iso/route-danger.js";
+import { NearMissTracker, NoiseRings, hearingReachTiles } from "./iso/noise-ring.js";
+import { frontFloor } from "./iso/pick.js";
+import { BarkGate, barkRank, stageSafeLine } from "./bark-gate.js";
+import { FIRST_MINUTE, FIRST_MINUTE_MS, controlsTable } from "./controls-table.js";
+import type { AnimFlags } from "./iso/anim-driver.js";
 
 const $ = (id: string) => document.getElementById(id)!;
 const esc = (s: unknown) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
@@ -237,6 +253,7 @@ function boot(levelId: string): void {
   routeGhost = new RouteGhost({ fork: new ReplayFork(start, () => rewinder?.commands ?? []) });
   lureForecast.reset();
   walkTarget = undefined;
+  moveMarker?.clear();
   level = m.level;
   checkpoints = new CheckpointTracker(m.level.map as { floors: [] }, m.level.parTimeSeconds, m.level.checkpoints);
   lastCheckpoint = undefined;
@@ -315,6 +332,12 @@ function attachRun(): void {
   witness = null;
   npcState.clear();
   npcStage.clear();
+  spotFx.clear();
+  barkGate.reset();
+  nearMiss2.reset();
+  noiseRings?.reset();
+  tapTurn.reset();
+  arrowRoute = undefined;
   if (!rewinding) everSeen.clear();
   chatClock.reset();
   talk = undefined;
@@ -441,7 +464,7 @@ function checkpointLabel(cp: RunCheckpoint): string {
 // Set once any assist was on during the run, for the receipt's stamp.
 let assistUsed = false;
 // Route ghost (owner answer 2): hold Z in the iso view to read the known guards' next 6 s; time slows while held.
-const ROUTE_KEY = "KeyZ";
+const ROUTE_KEY = CLIENT_BINDINGS.routeGhost.keys[0] ?? "KeyZ";
 let routeKey = false;
 let routeGhost: RouteGhost<Demo> | undefined;
 let routeView: { forecast: RouteForecast | undefined; tick: number; pending: boolean } | undefined;
@@ -449,15 +472,24 @@ let routeView: { forecast: RouteForecast | undefined; tick: number; pending: boo
 // a setting. Using it voids the ghost star.
 const lureForecast = new LureForecastHook(() => lureForecastEnabled(difficulty, q.has("lureforecast") ? q.get("lureforecast") !== "0" : undefined));
 // Click-to-move in the iso view: a left click on the floor walks there with the same intent as steering.
-let walkTarget: { x: number; y: number; until: number } | undefined;
+let walkTarget: { waypoints: Pt[]; i: number; until: number; run: boolean; best: number; stall: number; nav: Nav; goal: Pt; replan: number } | undefined;
+let moveMarker: MoveMarker | undefined;
+let markerFloor: import("./iso/move-marker.js").MarkerFloor | undefined;
+let lastClick = { at: -Infinity, x: NaN, y: NaN };
+// A second click this soon (and this near, CSS px) runs there, as in Shadow Tactics.
+const DOUBLE_CLICK_MS = 320;
+const DOUBLE_CLICK_PX = 24;
 
 // Everything a run owns goes, so a restart is the same as a fresh load: the world, scheduler, bus and plugins are
 // only reachable through `demo`, and the sound engine holds the AudioContext, loops, timer and page listeners.
 function teardown(): void {
+  noiseRings?.reset();
+  for (const el of lockNoteEls) el.style.display = "none";
   rewinder = undefined;
   routeGhost = undefined;
   routeView = undefined;
   walkTarget = undefined;
+  moveMarker?.clear();
   checkpoints = undefined;
   lastCheckpoint = undefined;
   waiting = false;
@@ -617,7 +649,10 @@ function startSound(bus: EventBus): GameAudio {
       // Reaction barks (startle, lost track, radio) have no story line: the bubble names the murmur heard.
       onBark: (b) => {
         if (!demo) return;
-        const line = `${speakerOf(b.entity as EntityId)}: ${b.text}`;
+        const rank = barkRank(guardState(npcState.get(b.entity as EntityId) ?? "patrol"));
+        const said = stageSafeLine(`${speakerOf(b.entity as EntityId)}: ${b.text}`, rank);
+        if (!said || !barkGate.allow(b.entity as number, rank, fxNow())) return;
+        const line = said;
         bubble(b.entity as EntityId, line, "say");
         caption(line, posOfEntity(b.entity));
       },
@@ -644,16 +679,10 @@ let paused = false;
 let swallowHeld = false;
 // Last heading sent with a face command; the sim turns only through those, so replays turn the same way.
 let faceDeg: number | undefined;
-// Degrees per 20 Hz tick: about a half turn in 0.4 s, quick enough to aim, slow enough to read as turning.
-const TURN_STEP = 24;
 const mouse = { x: NaN, y: NaN };
-// F11: a cursor left alone for a second stops steering the facing, so walking turns the player again.
-const MOUSE_STILL_TICKS = 20;
-let mouseStill = 0;
 $("stage").addEventListener("mousemove", (e) => {
   mouse.x = e.clientX;
   mouse.y = e.clientY;
-  mouseStill = 0;
 });
 // Tab holds the where-to-go overview (the browser would move focus); F1 shows or hides the full controls list.
 // The start shows only the four basics this long; every other verb is taught by its tip (owner, critic round 3 Q1).
@@ -706,6 +735,11 @@ $("stage").addEventListener("contextmenu", (e) => e.preventDefault());
 // tab and Tab moves focus). Within STEER_STOP tiles of the cursor it stops, so it never jitters on the spot.
 const STEER_KEYS = ["Space"];
 const STEER_MOUSE = 2;
+// The latest fresh move-key press, for the tap-turn window (keys only; the stick has no press time and uses the tick).
+const MOVE_KEYS = new Set(["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]);
+let moveKeyAt = Infinity;
+window.addEventListener("keydown", (e) => void (MOVE_KEYS.has(e.code) && !e.repeat && (moveKeyAt = performance.now())));
+const tapTurn = new TapTurn();
 const STEER_STOP = 0.5;
 // A touchpad pinch arrives as ctrl+wheel and zooms the page, which crops the canvas and every HUD panel.
 window.addEventListener("wheel", (e) => e.ctrlKey && e.preventDefault(), { passive: false });
@@ -728,7 +762,6 @@ const CONTROLS = {
   wait: fromClient("wait"),
 };
 type Control = keyof typeof CONTROLS;
-const CONTROL_ROWS = controlRows();
 const RIGHT_STICK = { x: 2, y: 3, deadzone: 0.35 };
 // Crouch and run are hold or toggle per the shell's settings. Toggle mode reads those inputs as presses, so the move
 // intent is taken from bindings without them.
@@ -754,7 +787,7 @@ let bindingsNow = moveBindings();
 
 const KEY_WORD: Record<string, string> = {
   Escape: "Esc", Enter: "Enter", Backspace: "Backspace", Space: "Space", Tab: "Tab", ShiftLeft: "Shift", ShiftRight: "R Shift", AltLeft: "Alt",
-  "mouse.right": "Right mouse", "mouse.left": "Left click", "mouse.move": "Mouse",
+  "mouse.right": "Right mouse", "mouse.left": "Left click", "mouse.move": "Mouse", "mouse.wheel": "Wheel",
 };
 const keyWord = (code: string) => KEY_WORD[code] ?? code.replace(/^Key|^Digit/, "");
 // Shapes and positions only, never a console brand's letters (bindings.ts glyph ids).
@@ -793,32 +826,48 @@ function glyph(c: Control): string {
 }
 let hintMode = "";
 const BASICS = new Set(["move", "crouch", "interact", "overview"]);
+// The 3D view's first minute shows one fixed strip, never rotated (loop 2 FIXLIST C8): click, run, crouch, use.
+let isoHintsUntil = 0;
+const isoLearned = new Set<string>();
+const FIRST_WORDS: Record<(typeof FIRST_MINUTE)[number], string> = { walkTo: "move", run: "run", crouch: "crouch", interact: "use" };
 function renderHints(): void {
   const mode = usingPad() ? "pad" : "keys";
   const killUp = !!demo && active && latch.shown?.secondary?.verb === "kill";
-  const basics = !keysPinned && performance.now() < keysUntil && keysAllowed;
   const open = keysPinned;
-  const key = `${mode}|${crouchToggle}|${runToggle}|${sneakToggle}|${killUp}|${open}|${basics}`;
+  if (iso.active && active && !isoHintsUntil) isoHintsUntil = performance.now() + FIRST_MINUTE_MS;
+  const first = iso.active && mode === "keys" && !open && keysAllowed && performance.now() < isoHintsUntil;
+  const basics = !open && !first && performance.now() < keysUntil && keysAllowed;
+  const key = `${mode}|${crouchToggle}|${runToggle}|${sneakToggle}|${killUp}|${open}|${basics}|${first}|${iso.active}`;
   if (key === hintMode) return;
   hintMode = key;
   const b = (s: string) => `<b>${s}</b>`;
   const toggled: Record<string, boolean> = { crouch: crouchToggle, run: runToggle, sneak: sneakToggle };
-  // The strip shows the same rows and words as the Settings table (input controlRows); a row with no glyph on this device is left out.
-  const cell = (r: (typeof CONTROL_ROWS)[number]) => {
+  // F1, the strip and the Settings table all read controls-table.ts, built from the real bindings.
+  const table = controlsTable(DEFAULT_BINDINGS, CLIENT_BINDINGS, iso.active ? "3d" : "2d").filter((r) => (r.id !== "kill" || killUp) && !(mode === "pad" && r.id === "help"));
+  const cell = (r: (typeof table)[number]) => {
     if (mode === "pad") return r.pad.length ? r.pad.map(padGlyph).join("/") : "";
     if (r.id === "move") return b("WASD");
+    if (r.id === "walkTo") return b("Click");
     return r.keys.length ? b(r.keys.map(keyWord).join(" / ")) : "";
   };
-  const rows = CONTROL_ROWS.filter((r) => open || BASICS.has(r.id))
-    .filter((r) => r.id !== "kill" || killUp)
-    .filter((r) => !(mode === "pad" && r.id === "help"))
-    .map((r) => [cell(r), `${r.label.toLowerCase()}${toggled[r.id] ? " (toggle)" : ""}`] as const)
-    .filter(([g]) => g !== "")
-    .map(([g, l]) => `${g} ${l}`);
-  // No permanent strip: four basics at the start, the full list on F1, nothing otherwise (UI-11).
+  const line = (rows: typeof table, word: (r: (typeof table)[number]) => string) =>
+    rows
+      .map((r) => [cell(r), `${word(r)}${toggled[r.id] ? " (toggle)" : ""}`] as const)
+      .filter(([g]) => g !== "")
+      .map(([g, l]) => `${g} ${l}`)
+      .join(" &middot; ");
+  let html = "";
+  if (open) {
+    const sec = (id: string) => table.filter((r) => r.section === id);
+    html = `${line(sec("basic"), (r) => r.label.toLowerCase())}<br><small>More:</small> ${line(sec("more"), (r) => r.label.toLowerCase())}`;
+    if (sec("2d").length) html += `<br><small>2D view:</small> ${line(sec("2d"), (r) => r.label.toLowerCase())}`;
+  } else if (first) html = line(FIRST_MINUTE.flatMap((id) => table.filter((r) => r.id === id).map((r) => ({ ...r, keys: r.keys.slice(0, 1) }))), (r) => FIRST_WORDS[r.id as keyof typeof FIRST_WORDS]);
+  else if (basics) html = line(table.filter((r) => BASICS.has(r.id)), (r) => r.label.toLowerCase().replace(" (hold: peek, subdue)", ""));
+  // No permanent strip: the first minute's basics, the full list on F1, nothing otherwise (UI-11).
   $("keys").classList.toggle("short", !open);
-  $("keys").style.display = open || basics ? "block" : "none";
-  $("keys").innerHTML = rows.join(" &middot; ");
+  $("keys").classList.toggle("iso", iso.active && !open);
+  $("keys").style.display = html ? "block" : "none";
+  $("keys").innerHTML = html;
   const go = mode === "pad" ? glyph("restart") : "<b>Enter</b>";
   for (const id of ["again-caught", "again-won"]) {
     const el = document.getElementById(id);
@@ -1003,6 +1052,8 @@ function heldTakedown(guard: EntityId): Prompt | undefined {
   const g = w.isAlive(guard) ? w.get(guard, Transform) : undefined;
   const pt = w.get(player(), Transform);
   if (!g || !pt || g.floor !== pt.floor || w.get(guard, Health)?.state !== "alive" || w.has(player(), Carrying)) return undefined;
+  // A guard who is after you or has you in sight is not someone to "get behind" (loop 2 ux 8).
+  if (guardState(npcState.get(guard) ?? "patrol") === "alert" || ["alerting", "spotted"].includes(npcStage.get(guard) ?? "")) return undefined;
   if (Math.hypot(g.x - pt.x, g.y - pt.y) * UNITS > combatCfg.takedown.reach) return undefined;
   return { target: guard, name: displayName(guard), primary: { verb: "subdue", type: "subdue", payload: { target: guard }, enabled: false, why: "Get behind them" } };
 }
@@ -1138,25 +1189,15 @@ function run(c: Choice | undefined, key: string): void {
   if (HOLD.has(c.verb)) holding = { key, action: c.type };
 }
 
-// Where the player wants to face this tick, before the turn rate: the right stick on a pad, the cursor on keyboard
-// and mouse, else the walking direction; undefined keeps the current heading (standing still).
-function wantedFacing(f: ReturnType<typeof input.frame>, mv: MovePayload): number | undefined {
+// The facing rule lives in facing-rule.ts; this reads the pad's right stick for it (and for the aim marker).
+function standingStick(f: ReturnType<typeof input.frame>): number | undefined {
   padStick = undefined;
-  if (usingPad() && f.pad) {
-    const ax = f.pad.axes[RIGHT_STICK.x] ?? 0;
-    const ay = f.pad.axes[RIGHT_STICK.y] ?? 0;
-    if (Math.hypot(ax, ay) > RIGHT_STICK.deadzone) padStick = { x: ax, y: ay };
-    const r = stickDeg(f.pad.axes, RIGHT_STICK.x, RIGHT_STICK.y, RIGHT_STICK.deadzone);
-    if (r !== undefined) return iso.face(r);
-  } else if (Number.isFinite(mouse.x) && mouseStill < MOUSE_STILL_TICKS) {
-    const pt = world().get(player(), Transform);
-    const m = screenToWorld(mouse.x, mouse.y);
-    if (pt && m) {
-      // The cursor right on the player gives a jittery angle; keep the heading instead.
-      return Math.hypot(m.x - pt.x, m.y - pt.y) > 0.3 ? degOf(m.x - pt.x, m.y - pt.y) : undefined;
-    }
-  }
-  return degOf(mv.ix, mv.iy);
+  if (!usingPad() || !f.pad) return undefined;
+  const ax = f.pad.axes[RIGHT_STICK.x] ?? 0;
+  const ay = f.pad.axes[RIGHT_STICK.y] ?? 0;
+  if (Math.hypot(ax, ay) > RIGHT_STICK.deadzone) padStick = { x: ax, y: ay };
+  const r = stickDeg(f.pad.axes, RIGHT_STICK.x, RIGHT_STICK.y, RIGHT_STICK.deadzone);
+  return r === undefined ? undefined : iso.face(r);
 }
 
 // WASD wins when both are used. The direction goes through the face table (whole degrees), the same integer path the
@@ -1173,25 +1214,86 @@ function steer(f: ReturnType<typeof input.frame>, mv: MovePayload): MovePayload 
   return steerIntent(v.fx, v.fy, mv.gait);
 }
 
+// Within BEND of a bend the route turns to the next point, but only if the body has a clear line to it from here
+// (turning early otherwise clips the corner and grinds along it); within PASS it turns anyway.
+const BEND_TILES = 0.6;
+const PASS_TILES = 0.12;
+const ARRIVE_TILES = 0.15;
+// Less than STALL_TILES closer to the next point over STALL_TICKS (a guard or a closed door in the way, or sliding
+// along a wall) ends the order; even a crouched walk covers about 0.9 tiles in that time.
+const STALL_TICKS = 24;
+const STALL_TILES = 0.3;
+// Stuck this close to the end counts as there.
+const NEAR_TILES = 0.6;
+// Every half second a running order is planned again on the danger of the moment, so a guard who walks into the path
+// is walked round (loop 2 FIXLIST C1). If the next stretch would still bring him into a guard's reach, he stops.
+// The first check runs on the order's first tick: re-clicking every half second used to walk him a step closer each time.
+const REPLAN_TICKS = 10;
+const BODY_AHEAD_TILES = 1.2;
+const BODY_REACH_TILES = 1.0;
+
 function walkToward(mv: MovePayload): MovePayload {
   const pt = world().get(player(), Transform);
-  const t = walkTarget;
-  if (!pt || !t || performance.now() > t.until || Math.hypot(t.x - pt.x, t.y - pt.y) < STEER_STOP) {
-    walkTarget = undefined;
-    return mv;
+  const r = walkTarget;
+  if (!pt || !r || performance.now() > r.until) return endWalk(false), mv;
+  let next = r.waypoints[r.i]!;
+  let d = Math.hypot(next.x - pt.x, next.y - pt.y);
+  while (r.i < r.waypoints.length - 1 && (d < PASS_TILES || (d < BEND_TILES && lineClear(r.nav, pt, r.waypoints[r.i + 1]!)))) {
+    next = r.waypoints[++r.i]!;
+    d = Math.hypot(next.x - pt.x, next.y - pt.y);
+    r.best = d;
+    r.stall = 0;
   }
-  const deg = degOf(t.x - pt.x, t.y - pt.y);
+  if (--r.replan <= 0) {
+    r.replan = REPLAN_TICKS;
+    const nav = routeNav(pt.floor);
+    const rest = [{ x: pt.x, y: pt.y }, ...r.waypoints.slice(r.i)];
+    if (nav && rest.some((q, k) => k > 0 && lineMaxCost(nav, rest[k - 1]!, q) >= CONE_COST)) {
+      const again = planRoute(nav, pt, r.goal);
+      if (again?.waypoints.length && !again.door) {
+        r.waypoints = again.waypoints;
+        r.i = 0;
+        r.nav = nav;
+        r.best = Math.hypot(again.waypoints[0]!.x - pt.x, again.waypoints[0]!.y - pt.y);
+        r.stall = 0;
+        moveMarker?.set({ dest: again.waypoints.at(-1)!, path: again.waypoints, at: fxNow() - 1, run: r.run, ...(again.reached ? {} : { near: true }) });
+        next = r.waypoints[0]!;
+        d = r.best;
+      }
+    }
+    // A guard the click itself is next to is the player's own call; anyone else in the way stops the walk.
+    const body = bodyAhead(pt, r.waypoints.slice(r.i), watchersNow, BODY_AHEAD_TILES, BODY_REACH_TILES);
+    if (body && Math.hypot(body.x - r.goal.x, body.y - r.goal.y) > BODY_REACH_TILES) {
+      endWalk(false);
+      moveMarker?.note({ x: pt.x, y: pt.y }, fxNow(), "Guard in the way", true);
+      return mv;
+    }
+  }
+  const last = r.i === r.waypoints.length - 1;
+  if (last && d < ARRIVE_TILES) return endWalk(false), mv;
+  if (++r.stall >= STALL_TICKS) {
+    if (r.best - d < STALL_TILES) return endWalk(!(last && d < NEAR_TILES)), mv;
+    r.best = d;
+    r.stall = 0;
+  }
+  const deg = degOf(next.x - pt.x, next.y - pt.y);
   if (deg === undefined) return mv;
   const v = degToVec(deg);
-  return steerIntent(v.fx, v.fy, mv.gait);
+  return steerIntent(v.fx, v.fy, r.run && mv.gait === "walk" ? "run" : mv.gait);
+}
+
+function endWalk(stuck: boolean): void {
+  const r = walkTarget;
+  walkTarget = undefined;
+  if (!r) return;
+  if (stuck) moveMarker?.missOnly(r.waypoints[r.waypoints.length - 1]!, fxNow());
+  else moveMarker?.clear();
 }
 
 function updateFacing(f: ReturnType<typeof input.frame>, mv: MovePayload): void {
-  const want = wantedFacing(f, mv);
-  if (want === undefined) return;
   const cur = faceDeg ?? world().get(player(), Transform)?.rot ?? 0;
-  const next = turnToward(((Math.round(cur) % 360) + 360) % 360, want, TURN_STEP);
-  if (next !== faceDeg) {
+  const next = nextFacing(cur, wantedFacing(mv, standingStick(f)), faceDeg);
+  if (next !== undefined) {
     demo!.session.command("face", { deg: next });
     faceDeg = next;
   }
@@ -1236,23 +1338,24 @@ function readInput(): void {
   }
   if (paused || performance.now() < rewindHoldUntil) return;
   let mv = iso.move(moveIntent(f, bindingsNow));
-  if (mv.ix === 0 && mv.iy === 0) mv = steer(f, mv);
-  // Any key or steer move takes over from a click target.
-  if (mv.ix !== 0 || mv.iy !== 0 || !iso.active || pressed("cancel")) walkTarget = undefined;
+  const keyMove = mv.ix !== 0 || mv.iy !== 0;
+  // Steer (walk to the cursor) is the 2D view's mouse move; the 3D view moves by click (loop 2 FIXLIST C7).
+  if (!keyMove && !iso.active) mv = steer(f, mv);
+  // Any key move takes over from a click target; Q or the right button stops it.
+  if (walkTarget && (keyMove || !iso.active || pressed("cancel") || f.mouse.includes(STEER_MOUSE))) endWalk(false);
   else if (walkTarget) mv = walkToward(mv);
+  // A tap from a standstill turns in place; the step waits TAP_TURN_MS (facing-rule.ts).
+  const standing = !lastMove || (lastMove.ix === 0 && lastMove.iy === 0);
+  const want = keyMove ? degOf(mv.ix, mv.iy) : undefined;
+  const faceNow = faceDeg ?? world().get(player(), Transform)?.rot ?? 0;
+  const err = want === undefined ? 0 : ((((want - faceNow) % 360) + 540) % 360) - 180;
+  const stepOk = tapTurn.allow(keyMove && !walkTarget, standing, err, moveKeyAt, performance.now());
   const fresh = (keys: string[]) => keys.some((k) => down.has(k) && !before.has(k));
-  if (runToggle && fresh(RUN_KEYS)) {
-    runOn = !runOn;
-    if (runOn) crouchOn = false;
-  }
-  if (crouchToggle && fresh(CROUCH_KEYS)) {
-    crouchOn = !crouchOn;
-    if (crouchOn) (runOn = false), (sneakOn = false);
-  }
-  if (sneakToggle && fresh(SNEAK_KEYS)) {
-    sneakOn = !sneakOn;
-    if (sneakOn) (runOn = false), (crouchOn = false);
-  }
+  ({ run: runOn, crouch: crouchOn, sneak: sneakOn } = pressToggles(
+    { run: runOn, crouch: crouchOn, sneak: sneakOn },
+    { run: runToggle, crouch: crouchToggle, sneak: sneakToggle },
+    { run: fresh(RUN_KEYS), crouch: fresh(CROUCH_KEYS), sneak: fresh(SNEAK_KEYS) },
+  ));
   if (sneakOn && mv.gait === "walk") mv = { ...mv, gait: "sneak" };
   // Starting to run stands up, as crouched you cannot run.
   if (mv.gait === "run") crouchOn = false;
@@ -1260,11 +1363,11 @@ function readInput(): void {
   if (crouchOn) mv = { ...mv, gait: "crouch" };
   // A toggled run ends when the player stops.
   if (runOn && mv.ix === 0 && mv.iy === 0) runOn = false;
-  if (!lastMove || mv.ix !== lastMove.ix || mv.iy !== lastMove.iy || mv.gait !== lastMove.gait) {
-    demo!.session.command("move", mv);
-    lastMove = mv;
+  const send = stepOk ? mv : { ...mv, ix: 0, iy: 0 };
+  if (!lastMove || send.ix !== lastMove.ix || send.iy !== lastMove.iy || send.gait !== lastMove.gait) {
+    demo!.session.command("move", send);
+    lastMove = send;
   }
-  mouseStill++;
   updateFacing(f, mv);
   if (moving0(mv)) movedAt = performance.now();
   const p = latch.shown;
@@ -1464,6 +1567,7 @@ function pumpEvents(): void {
 // ---------- captions ----------
 // One line, newest wins, with an arrow toward where it came from (screen up = north).
 let captionUntil = 0;
+const CAPTIONS_OFF_KEY = "ghost-ledger.captions-default-off";
 const ARROWS = ["\u2192", "\u2198", "\u2193", "\u2199", "\u2190", "\u2196", "\u2191", "\u2197"];
 let subtitles = true;
 let soundCaptions = true;
@@ -1500,11 +1604,31 @@ function barkFor(type: string, pl: Record<string, unknown>): { text: string; sou
 // Inner reactions read as thoughts; shouts, searches and the radio are said aloud.
 // The sound marks them (sounds.json `thought`): a thought hums with a closed mouth, speech murmurs syllables.
 const isThought = (sound: string) => soundsData.sounds[sound]?.thought === true;
+// Stealth feedback (loop 2 FIXLIST C4): the player's own noises as floor rings at a guard's hearing reach.
+let noiseRings: NoiseRings | undefined;
+const nearMiss2 = new NearMissTracker();
+const GUARD_EAR = detection.hearing!.observers.guard.rangePermille;
+function noiseRing(pl: Record<string, unknown>): void {
+  if (!iso.active || rewinding || pl.actor !== player() || typeof pl.x !== "number" || typeof pl.y !== "number") return;
+  const radius = typeof pl.radius === "number" ? pl.radius : (detection.hearing!.sources[String(pl.source)]?.radius ?? 0);
+  const reach = hearingReachTiles(radius, GUARD_EAR, UNITS);
+  if (reach > 0) (noiseRings ??= new NoiseRings()).step({ x: pl.x / UNITS, y: pl.y / UNITS }, reach, fxNow(), pl.alerting === true);
+}
+const barkGate = new BarkGate();
 function captionFor(e: GameEvent): void {
   const pl = e.payload as Record<string, unknown>;
   switch (e.type) {
+    case "noise":
+      noiseRing(pl);
+      break;
     case "stage":
-      if (typeof pl.observer === "number") npcStage.set(pl.observer as EntityId, String(pl.to));
+      if (typeof pl.observer === "number") {
+        const id = pl.observer as EntityId;
+        const t = world().get(id, Transform);
+        if (iso.active && t && caughtAt < 0) spotFx.stage(id, npcStage.get(id), String(pl.to), fxNow(), t);
+        npcStage.set(id, String(pl.to));
+        if (pl.to === "suspicious") sneakTipArmed = true;
+      }
       break;
     case "state": {
       if (typeof pl.npc !== "number") break;
@@ -1519,7 +1643,10 @@ function captionFor(e: GameEvent): void {
       // The sound engine already picked the line to fit the murmur to it; the bubble shows that same line.
       const said = pendingLines.get(npc) ?? chatLine(npc, String(pl.to), e.tick - lightsOutTick < 30 * 20 ? "lightsOut" : undefined);
       pendingLines.delete(npc);
-      const line = said ?? `${speakerOf(npc)}: ${b.text}`;
+      // One bark per stage change, never one that takes back the last within 3 s (loop 2 FIXLIST C9).
+      const rank = barkRank(guardState(String(pl.to)));
+      const line = stageSafeLine(said ?? `${speakerOf(npc)}: ${b.text}`, rank);
+      if (!line || !barkGate.allow(npc, rank, fxNow())) break;
       bubble(npc, line, isThought(b.sound) ? "think" : "say");
       caption(line, posOfEntity(npc));
       break;
@@ -1550,6 +1677,10 @@ function soundCaption(c: SoundCaption): void {
 const npcState = new Map<EntityId, string>();
 // Detection stage per observer from senses' stage events: a guard past curious on you is not making small talk.
 const npcStage = new Map<EntityId, string>();
+const spotFx = new SpotFx();
+// The spotted beat runs on real time; the screenshot harness can stop that clock to catch a 0.25 s moment.
+let fxHold: number | undefined;
+const fxNow = () => fxHold ?? performance.now() / 1000;
 const PAST_CURIOUS = new Set(["suspicious", "alerting", "spotted"]);
 // First line 8-12 s after a calm NPC is in earshot, then every 15-25 s (critic round 2 W12).
 const chatClock = chatterClock({ tickRate: 20, seed: 7 });
@@ -2055,6 +2186,80 @@ function withoutHud<T extends { hud?: unknown }>(d: T): T {
   return rest as T;
 }
 
+// The objective arrow follows the route, not the crow (loop 2 FIXLIST C10): A* with C1's danger weights (doors on the
+// way end it, as a click would), planned again every half second. The arrow points where that route leaves the
+// screen and its number is the route's length.
+let arrowRoute: { at: number; to: Pt; from: Pt; pts: Pt[]; len: number } | undefined;
+const ARROW_REPLAN_MS = 500;
+function routeToPin(p: { x: number; y: number }): { pts: Pt[]; len: number } | undefined {
+  const pt = world().get(player(), Transform);
+  if (!iso.active || !pt) return undefined;
+  const now = performance.now();
+  const r = arrowRoute;
+  if (r && now - r.at < ARROW_REPLAN_MS && r.to.x === p.x && r.to.y === p.y && Math.hypot(r.from.x - pt.x, r.from.y - pt.y) < 1.5) return r;
+  const nav = routeNav(pt.floor);
+  // The pin sits on its item, often on a desk or in a doorway: the route ends at the floor beside it.
+  const route = nav && planRoute(nav, pt, p);
+  arrowRoute = route?.waypoints.length ? { at: now, to: { x: p.x, y: p.y }, from: { x: pt.x, y: pt.y }, pts: [{ x: pt.x, y: pt.y }, ...route.waypoints], len: pathLength(pt, route.waypoints) } : undefined;
+  return arrowRoute;
+}
+
+// The padlock on a door the clock opens says when (loop 2 FIXLIST C10): a small tag over each such door in view.
+const LOCK_NOTE_TILES = 10;
+const lockNoteEls: HTMLElement[] = [];
+function renderLockNotes(show: boolean): void {
+  const w = world();
+  const run = clockRunOf(w);
+  const pt = w.get(player(), Transform);
+  let n = 0;
+  if (show && run && pt && iso.active) {
+    const doors = new Set<EntityId>();
+    for (const step of run.steps) for (const f of step.fx) if ((f.do === "unlock" || f.do === "open") && f.target !== 0) doors.add(f.target);
+    const vp = renderer.viewport();
+    for (const d of doors) {
+      const t = w.isAlive(d) ? w.get(d, Transform) : undefined;
+      const c = t && t.floor === pt.floor ? centreOf(w, d) : undefined;
+      if (!c || w.get(d, Lockable)?.locked !== true) continue;
+      const at = { x: c.x / UNITS, y: c.y / UNITS };
+      if (Math.hypot(at.x - pt.x, at.y - pt.y) > LOCK_NOTE_TILES) continue;
+      const opens = doorOpensAt(d);
+      if (opens === undefined) continue;
+      const sp = iso.toScreen(at, 1.5);
+      if (sp.x < 0 || sp.y < 0 || sp.x > vp.w || sp.y > vp.h) continue;
+      let el = lockNoteEls[n];
+      if (!el) {
+        el = document.createElement("div");
+        el.className = "lock-note";
+        el.setAttribute("aria-hidden", "true");
+        Object.assign(el.style, { position: "fixed", left: "0", top: "0", zIndex: "3", pointerEvents: "none", font: "600 12px system-ui, sans-serif", color: "#f2d9ff", background: "rgba(20,12,28,0.72)", padding: "1px 6px", borderRadius: "3px", whiteSpace: "nowrap" });
+        document.body.append(el);
+        lockNoteEls.push(el);
+      }
+      const txt = `opens ${facilityClockText(opens)}`;
+      if (el.textContent !== txt) el.textContent = txt;
+      el.style.transform = `translate(${Math.round(sp.x)}px, ${Math.round(sp.y)}px) translate(-50%, -100%)`;
+      el.style.display = "block";
+      n++;
+    }
+  }
+  for (let i = n; i < lockNoteEls.length; i++) lockNoteEls[i]!.style.display = "none";
+}
+
+// Where a world polyline first leaves the screen rect (CSS px), projected; undefined when it never does.
+function exitPoint(pts: readonly Pt[], vp: { w: number; h: number }, edge: number): Pt | undefined {
+  const inside = (q: { x: number; y: number }) => q.x >= edge && q.x <= vp.w - edge && q.y >= edge && q.y <= vp.h - edge;
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1]!;
+    const b = pts[i]!;
+    const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 0.25));
+    for (let k = 1; k <= n; k++) {
+      const q = { x: a.x + ((b.x - a.x) * k) / n, y: a.y + ((b.y - a.y) * k) / n };
+      if (!inside(iso.toScreen(q))) return q;
+    }
+  }
+  return undefined;
+}
+
 function renderPinArrow(): void {
   const el = $("pin-arrow");
   const cam = rig.camera;
@@ -2075,10 +2280,16 @@ function renderPinArrow(): void {
   const onScreen = at.x >= edge && at.x <= vp.w - edge && at.y >= edge && at.y <= vp.h - edge;
   fade(new Set(onScreen ? rects.filter((r) => at.x >= r.left && at.x <= r.right && at.y >= r.top && at.y <= r.bottom).map((r) => r.id) : []));
   if (onScreen) return void (el.style.display = "none");
+  const route = routeToPin(p);
+  const exit = route && exitPoint(route.pts, vp, edge);
+  // A route that stays on screen ends at a door the clock opens: point there, unless that is where he already stands.
+  const end = route?.pts[route.pts.length - 1];
+  const byRoute = !!exit || (!!end && Math.hypot(end.x - route!.pts[0]!.x, end.y - route!.pts[0]!.y) > 2);
+  const aim = exit ? worldToScreen(cam, vp, exit) : byRoute ? worldToScreen(cam, vp, end!) : at;
   const cx = vp.w / 2;
   const cy = vp.h / 2;
-  const dx = at.x - cx;
-  const dy = at.y - cy;
+  const dx = aim.x - cx;
+  const dy = aim.y - cy;
   const k = Math.min(dx !== 0 ? (dx > 0 ? vp.w - edge - cx : edge - cx) / dx : Infinity, dy !== 0 ? (dy > 0 ? vp.h - edge - cy : edge - cy) / dy : Infinity);
   let x = cx + dx * k;
   let y = cy + dy * k;
@@ -2099,7 +2310,8 @@ function renderPinArrow(): void {
   }
   const deg = (Math.atan2(dy, dx) * 180) / Math.PI;
   (el.firstElementChild as HTMLElement).style.transform = `rotate(${Math.round(deg)}deg)`;
-  (el.lastElementChild as HTMLElement).textContent = `${Math.round(distTo(p))} m`;
+  // Standing at the locked door the route stops at, the route's 1 m says nothing: the straight distance does.
+  (el.lastElementChild as HTMLElement).textContent = `${Math.round(route && byRoute ? route.len : distTo(p))} m`;
   // The distance sits on the screen side of the arrow, never after its point (art critic A3-10: "7 20 m").
   const dl = Math.hypot(dx, dy) || 1;
   (el.lastElementChild as HTMLElement).style.transform = `translate(${Math.round((-dx / dl) * 34)}px, ${Math.round((-dy / dl) * 34 - 26)}px)`;
@@ -2380,6 +2592,40 @@ function renderPrompt(p: Prompt | undefined, playerAt?: { x: number; y: number }
   const cls = interactClass(art, sprite ? art.entries.get(sprite) : undefined, p.target, missionView);
   const nameCol = cls ? art.tokens.colors[cls.color] : undefined;
   el.innerHTML = `<div class="name"${nameCol ? ` style="color:${nameCol}"` : ""}>${esc(p.name)}</div>${row(glyph("primary"), p.primary, !!busy && busy.current !== PEEK_ACTION)}${peekRow}${row(glyph("secondary"), p.secondary)}${p.note ? `<div class="note">${esc(p.note)}</div>` : ""}${bar}`;
+  if (iso.active) {
+    // 3D: over the model's top, or beside it, never on the player (3D critic round 2: the van card sat on his feet).
+    const a = iso.renderer?.anchorOf(p.target) ?? { x: v?.x ?? t.x, y: v?.y ?? t.y, h: iso.renderer?.topOf(p.target) ?? 1 };
+    const pt = w.get(player(), Transform);
+    const feet = pt && !w.has(player(), Hidden) ? iso.toScreen(pt, 0) : undefined;
+    const head = pt ? iso.toScreen(pt, 1.9) : undefined;
+    const avoid: { l: number; r: number; t: number; b: number }[] = feet && head ? [{ l: feet.x - 36, r: feet.x + 36, t: head.y - 8, b: feet.y + 8 }] : [];
+    for (const [id, stage] of npcStage) {
+      const gt = stage !== "unaware" && visibleNow.has(id) ? w.get(id, Transform) : undefined;
+      if (!gt) continue;
+      const gf = iso.toScreen(gt, 0);
+      const icon = iso.toScreen(gt, 2.6);
+      avoid.push({ l: gf.x - 36, r: gf.x + 36, t: icon.y - 24, b: gf.y + 8 });
+      // His cone's near half too (art loop 2, issue 8: the card sat on the cone of the guard it named).
+      const a = (gt.rot * Math.PI) / 180;
+      const tip = iso.toScreen({ x: gt.x + Math.cos(a) * 2.5, y: gt.y + Math.sin(a) * 2.5 }, 0);
+      avoid.push({ l: Math.min(gf.x, tip.x) - 30, r: Math.max(gf.x, tip.x) + 30, t: Math.min(gf.y, tip.y) - 30, b: Math.max(gf.y, tip.y) + 30 });
+    }
+    // A speech bubble is a label too: the card keeps off it.
+    for (const id of speakers()) {
+      const st = w.get(id, Transform);
+      if (!st) continue;
+      const hd = iso.toScreen(st, ISO_HEAD_M);
+      avoid.push({ l: hd.x - 90, r: hd.x + 90, t: hd.y - 70, b: hd.y + 4 });
+    }
+    el.style.display = "block";
+    const spot = placeCard({ w: el.offsetWidth, h: el.offsetHeight }, iso.toScreen(a, a.h + 0.15), iso.toScreen(a, 0), avoid, { w: innerWidth, h: innerHeight });
+    el.classList.remove("below");
+    el.style.transform = "none";
+    el.style.left = `${spot.x}px`;
+    el.style.top = `${spot.y}px`;
+    return;
+  }
+  el.style.transform = "";
   // The card sits on the far side of the target from the player, so it covers neither (art critic round 3 A3-8):
   // above unless the player stands above the target, then as far below it as it sat above.
   const tile = rig.camera?.zoom ?? 64;
@@ -2452,12 +2698,18 @@ function withinTiles(e: EntityId, at: { x: number; y: number }, tiles: number): 
   const t = world().get(e, Transform);
   return !!t && Math.hypot(t.x - at.x, t.y - at.y) <= tiles;
 }
+// Who has a bubble up now (the one-label rule in the 3D overlays).
+function speakers(): EntityId[] {
+  const now = performance.now();
+  return bubbles.filter((b) => b.until > now).map((b) => b.npc);
+}
 function clearBubbles(): void {
   for (const b of bubbles) b.el.remove();
   bubbles = [];
 }
 // Each frame: anchored over the speaker's head, stacked upward so two never overlap, clamped inside the screen with
 // an arrow toward a speaker who is off it.
+const ISO_HEAD_M = 1.6;
 function placeBubbles(now: number, posOf: (e: EntityId) => { x: number; y: number } | undefined): void {
   const cam = rig.camera;
   if (!cam) return;
@@ -2476,19 +2728,35 @@ function placeBubbles(now: number, posOf: (e: EntityId) => { x: number; y: numbe
   });
   // A guard facing up would have his bubble over his own cone, so it goes below him instead (U30).
   const facingUp = (e: EntityId) => Math.sin(((world().get(e, Transform)?.rot ?? 90) * Math.PI) / 180) < -0.5;
+  // Iso (critic 3D round 1 P5): over a 1.7 m figure a bubble covers the body and its cone, so it sits beside the
+  // head, on the side away from where he looks.
+  const isoSide = (e: EntityId, p: { x: number; y: number }): "l" | "r" | undefined => {
+    if (!iso.active) return undefined;
+    const r = ((world().get(e, Transform)?.rot ?? 0) * Math.PI) / 180;
+    const a = iso.toScreen(p, ISO_HEAD_M);
+    const f = iso.toScreen({ x: p.x + Math.cos(r), y: p.y + Math.sin(r) }, ISO_HEAD_M);
+    return f.x > a.x ? "l" : "r";
+  };
   const rows = bubbles
     .map((b) => {
-      const below = facingUp(b.npc);
-      return { b, below, at: worldToScreen(cam, vp, { x: posOf(b.npc)!.x, y: posOf(b.npc)!.y + (below ? 0.7 : -0.95) }) };
+      const p = posOf(b.npc)!;
+      const side = isoSide(b.npc, p);
+      const below = !side && facingUp(b.npc);
+      const at = side ? iso.toScreen(p, ISO_HEAD_M) : worldToScreen(cam, vp, { x: p.x, y: p.y + (below ? 0.7 : -0.95) });
+      return { b, below, side, at };
     })
     .sort((u, v) => v.at.y - u.at.y);
-  for (const { b, at, below } of rows) {
+  for (const { b, at, below, side } of rows) {
     const w = b.el.offsetWidth;
     const h = b.el.offsetHeight;
     const off = at.x < 0 || at.x > vp.w || at.y < 0 || at.y > vp.h + h;
     b.el.classList.toggle("below", below && !off);
-    let l = Math.min(Math.max(at.x - w / 2, margin), vp.w - w - margin);
-    let t = Math.min(Math.max(below ? at.y + 10 : at.y - h - 10, margin), vp.h - h - margin);
+    b.el.classList.toggle("side-l", side === "l" && !off);
+    b.el.classList.toggle("side-r", side === "r" && !off);
+    const x0 = side === "l" ? at.x - w - 16 : side === "r" ? at.x + 16 : at.x - w / 2;
+    const y0 = side ? at.y - h / 2 : below ? at.y + 10 : at.y - h - 10;
+    let l = Math.min(Math.max(x0, margin), vp.w - w - margin);
+    let t = Math.min(Math.max(y0, margin), vp.h - h - margin);
     for (let guard = 0; guard < 8; guard++) {
       const hit = placed.find((q) => l < q.r && l + w > q.l && t < q.b && t + h > q.t);
       if (!hit) break;
@@ -2644,9 +2912,11 @@ function updateTips(now: number, p: Prompt | undefined, band: string | undefined
     const t = w.get(e, Transform);
     if (t) guardNear = Math.min(guardNear, Math.hypot(t.x - pt.x, t.y - pt.y));
   }
-  if (guardNear < 7 && showTip("sneak")) return;
+  if (sneakTipArmed && guardNear < 9 && showTip("sneak")) return;
   if (guardNear < 9 && w.get(player(), Inventory)?.items.some((i) => THROWABLES.has(i))) showTip("coin");
 }
+// The sneak tip waits for the first guard to turn SUSPICIOUS; at CURIOUS it was noise (loop 2 ux 4).
+let sneakTipArmed = false;
 // Calm this frame: no observer past curious, calm alarm, nobody hunting.
 let calmNow = true;
 
@@ -2720,13 +2990,15 @@ function renderClockStrip(): void {
     const done = opens && reached(w, fx) ? "open early" : undefined;
     // The override only unlocks: the door still swings at its time, but the sheet no longer matches (U4-4).
     const unlocked = opens && !done && fx.target !== 0 && w.isAlive(fx.target) && w.get(fx.target, Lockable)?.locked === false;
-    // G4-3: a holdOnAlert step waits out the alert (the vault stays shut while the count is short).
+    // G4-3: a holdOnAlert step waits out the alert (only guard steps hold now; doors and devices such as the vault lock run on time).
     const cost = u.held ? "held: on alert" : fx?.do === "roll_call" && down > 0 ? `${down} won't answer` : unlocked ? "unlocked early" : undefined;
     return { step: u.step, label: u.label, at: facilitySeconds(run, u.tick), warn: u.warn, inSeconds: u.inTicks / 20, ...(done ? { done } : {}), ...(cost ? { cost } : {}) };
   });
   const now = performance.now();
   if (clockStamp && now >= clockStamp.until) clockStamp = undefined;
-  const html = clockStripHtml(clockStrip({ now: facilitySeconds(run, w.tick), upcoming, chips: clockChips(), stamp: clockStamp?.text ?? null }, text));
+  // One row (loop 2 ux 6): the clock, then only the next step as a countdown; the full schedule is on Tab.
+  const view = clockStrip({ now: facilitySeconds(run, w.tick), upcoming: upcoming.slice(0, 1), chips: [], stamp: clockStamp?.text ?? null }, text);
+  const html = clockStripHtml({ ...view, items: view.items.map((i, k) => ({ ...i, at: i.done ? i.at : countdownText(upcoming[k]!.inSeconds), countdown: null })) });
   // The stamp's seconds sweep (art A4-7, look only): 12 segments over each facility minute.
   const sweep = String((Math.floor((facilitySeconds(run, w.tick) % 60) / 5) + 1) / 12);
   if (el.style.getPropertyValue("--sweep") !== sweep) el.style.setProperty("--sweep", sweep);
@@ -2848,12 +3120,18 @@ function renderSchedule(): void {
 }
 function renderAlarm(): void {
   const v = alarmNow;
-  const key = `${v.tier}|${v.clock}|${v.note}|${Math.round(v.frac * 50)}`;
+  // The chip speaks the meter's stage words (overlay-rules.ts); calm and unaware says nothing at all.
+  const label = alertLabel(v.tier, v.label === "HUNTED", topStage());
+  const key = `${v.tier}|${label}|${v.clock}|${v.note}|${Math.round(v.frac * 50)}`;
   if (key === alarmShown) return;
   alarmShown = key;
   const el = $("alarm");
+  if (!label && !v.note) {
+    el.style.display = "none";
+    return;
+  }
   el.className = `panel tier-${v.tier}`;
-  el.innerHTML = `<span class="lv">${v.label}</span>${v.clock ? `<span class="clk">${v.clock}</span>` : ""}${v.tier !== "calm" ? `<span class="bar"><i style="width:${Math.round(v.frac * 100)}%"></i></span>` : ""}${v.note ? `<span class="note">${esc(v.note)}</span>` : ""}`;
+  el.innerHTML = `${label ? `<span class="lv">${label}</span>` : ""}${v.clock ? `<span class="clk">${v.clock}</span>` : ""}${v.tier !== "calm" ? `<span class="bar"><i style="width:${Math.round(v.frac * 100)}%"></i></span>` : ""}${v.note ? `<span class="note">${esc(v.note)}</span>` : ""}`;
   el.style.display = "block";
 }
 const lkpOverlay: Canvas2DOverlay = {
@@ -2959,7 +3237,7 @@ void iso
   .then((r) =>
     import("./iso/anim-chars.js").then((m) =>
       new m.CharacterAnimation(new URL("forge/", document.baseURI).href, {
-        extra: (_id, role) => (role === "player" && caughtAt >= 0 ? { caught: true } : {}),
+        extra: (_id, role) => (role === "player" ? playerAnimFlags() : {}),
       }).attach(r),
     ),
   )
@@ -2979,14 +3257,38 @@ void iso
         },
         lastSeen: () => (showLkp && lkp && !ended && difficulty !== "hard" ? lkp : undefined),
         routes: () => routeView,
+        crouchSafe: (o) => (demo && !ended ? crouchSafeTest(demo.session.world, demo.session.player)(o) : undefined),
+        pop: (id) => spotFx.pop(id, fxNow()),
+        speaking: () => speakers(),
       }).attach(r),
     ),
   )
   .catch((err) => console.info("[iso] stealth view off, keeping the plain overlays:", String(err)));
+void iso
+  .whenReady()
+  .then((r) =>
+    import("./iso/marker-floor.js").then((m) => {
+      const f = new m.MarkerFloorMeshes();
+      r.sceneRoot().add(f.group);
+      r.addWarmer("marker", () => ({ plain: f.materials() }));
+      markerFloor = f;
+    }),
+  )
+  .catch((err) => console.info("[iso] floor marker off, keeping the SVG one:", String(err)));
+void iso
+  .whenReady()
+  .then((r) => import("./iso/map-info.js").then((m) => new m.MapInfoView(() => art, { planView: () => tabHeld }).attach(r)))
+  .catch((err) => console.info("[iso] map info off:", String(err)));
+// The iso look reads the sim's own rules: the meter's dark band, and the player's sight for the unseen-room plan.
+void iso.whenReady().then((r) => {
+  r.look.setDark(detection.light.bands.dark / 1000);
+  r.look.setSight(() => (demo ? roomSightTest(demo.session.world, demo.session.player) : undefined));
+});
 window.addEventListener("keydown", (e) => {
   if (e.code !== ROUTE_KEY || !active || shell.isOpen || !iso.active) return;
   e.preventDefault();
   routeKey = true;
+  isoLearned.add("routeGhost");
 });
 window.addEventListener("keyup", (e) => e.code === ROUTE_KEY && (routeKey = false));
 window.addEventListener("blur", () => (routeKey = false));
@@ -2996,14 +3298,114 @@ window.addEventListener(
     if (photo || !active || shell.isOpen || !iso.active) return;
     e.preventDefault();
     iso.zoom(e.deltaY);
+    isoLearned.add("zoom");
   },
   { passive: false },
 );
 $("stage").addEventListener("mousedown", (e) => {
   if (e.button !== 0 || !active || shell.isOpen || paused || ended || !iso.active) return;
   const p = iso.toWorld(e.clientX, e.clientY);
-  if (p) walkTarget = { x: p.x, y: p.y, until: performance.now() + 10_000 };
+  if (p) {
+    const now = performance.now();
+    const run = now - lastClick.at < DOUBLE_CLICK_MS && Math.hypot(e.clientX - lastClick.x, e.clientY - lastClick.y) < DOUBLE_CLICK_PX;
+    lastClick = { at: now, x: e.clientX, y: e.clientY };
+    orderWalk(p, run);
+    isoLearned.add("walkTo");
+  }
 });
+
+// The player's clip follows the sim's move intent and gait (loop 1, gameplay critic 4), not the smoothed speed.
+function playerAnimFlags(): AnimFlags {
+  const a = demo ? world().get(player(), ActorAction) : undefined;
+  const moving = a?.current === "move" && (a.ix !== 0 || a.iy !== 0);
+  return { ...(caughtAt >= 0 ? { caught: true } : {}), moveIntent: !!moving, ...(moving ? { simGait: a.mode } : {}) };
+}
+
+// What the player knows of who is watching, for route costs (loop 2 FIXLIST C1): every guard, captain and civilian
+// in view, and cameras (fixed and drawn). Their sim cone, as detect-view reads it.
+let watchersNow: Watcher[] = [];
+function updateWatchers(observers: ReturnType<typeof detectView>["observers"], floor: number): void {
+  const w = world();
+  watchersNow = observers
+    .filter((o) => o.active && !o.down && o.floor === floor && (visibleNow.has(o.id) || o.kind === "camera"))
+    .map((o) => ({ x: o.x, y: o.y, rot: o.rot, cosHalf: o.cosHalf, range: o.range, body: o.kind !== "camera" && w.has(o.id, Role) }));
+}
+
+// The walkable grid with the danger costs of this moment: guards' bodies, their cones (through the sim's sight rules)
+// and lit floor (the meter's dim band, from the same light field the HUD reads).
+function routeNav(floor: number): Nav | undefined {
+  const w = world();
+  const occ = occupancyOf(w);
+  if (!occ) return undefined;
+  const size = demo!.session.map.size;
+  const field = lightField.get(w, demo!.session.map, floor);
+  const dim = detection.light.bands.dim / 1000;
+  const sub = field.sub ?? 1;
+  const lit = (x: number, y: number) => {
+    let sum = 0;
+    for (let j = 0; j < sub; j++) for (let i = 0; i < sub; i++) sum += field.values[(y * sub + j) * field.w * sub + x * sub + i] ?? 0;
+    return sum / (sub * sub) >= dim;
+  };
+  const grid = dangerGrid({ w: size.w, h: size.h, watchers: watchersNow, lit, sightStep: (x, y, dx, dy) => occ.canStep(floor, x, y, dx, dy, "sight") });
+  return occupancyNav(occ, floor, size.w, size.h, (x, y) => (x < 0 || y < 0 || x >= size.w || y >= size.h ? 1 : grid[y * size.w + x]!));
+}
+
+// "Locked: opens 03:55" for a door a clock step unlocks or opens; "Locked" without one; undefined when not locked.
+function doorLockNote(door: EntityId): string | undefined {
+  const w = world();
+  if (!w.isAlive(door) || w.get(door, Lockable)?.locked !== true) return undefined;
+  const t = doorOpensAt(door);
+  return t === undefined ? "Locked" : `Locked: opens ${facilityClockText(t)}`;
+}
+// Facility seconds of the next clock step that unlocks or opens this door.
+function doorOpensAt(door: EntityId): number | undefined {
+  const w = world();
+  const run = clockRunOf(w);
+  const st = run && clockStateOf(w);
+  if (!run || !st) return undefined;
+  let best: number | undefined;
+  run.steps.forEach((step, i) => {
+    if (!step.fx.some((f) => (f.do === "unlock" || f.do === "open") && f.target === door)) return;
+    const tick = (st.next[i] ?? -1) >= 0 ? st.next[i]! : step.at;
+    if (tick < w.tick) return;
+    const at = facilitySeconds(run, tick);
+    if (best === undefined || at < best) best = at;
+  });
+  return best;
+}
+const doorOf = (floor: number, d: NonNullable<Route["door"]>) => {
+  const occ = occupancyOf(world());
+  return occ ? doorOnStep(occ, floor, d.x, d.y, d.dx, d.dy) : undefined;
+};
+
+// A* from the player to the click, weighted by danger (loop 2 FIXLIST C1-C3). A click on a wall top or a prop picks
+// the floor in front of it; a click behind a closed door walks to the door and says when a locked one opens; a click
+// nothing reaches nearby does not move him and shows the cross.
+function orderWalk(click: Pt, run: boolean): void {
+  const w = world();
+  const pt = w.get(player(), Transform);
+  moveMarker ??= new MoveMarker();
+  const now = fxNow();
+  if (!pt) return;
+  const nav = routeNav(pt.floor);
+  if (!nav) return;
+  const p = frontFloor(click, nav.open) ?? click;
+  const route = planRoute(nav, pt, p);
+  const doorId = route?.door ? doorOf(pt.floor, route.door) : undefined;
+  const note = doorId !== undefined ? doorLockNote(doorId) : undefined;
+  if (!route || !route.waypoints.length) {
+    walkTarget = undefined;
+    if (route?.door) moveMarker.note(route.waypoints.at(-1) ?? { x: pt.x, y: pt.y }, now, note ?? "Closed door");
+    else moveMarker.missOnly(click, now);
+    return;
+  }
+  const end = route.waypoints[route.waypoints.length - 1]!;
+  const len = pathLength(pt, route.waypoints);
+  // Generous: a crouched walk is 0.78 tiles/s.
+  walkTarget = { waypoints: route.waypoints, i: 0, until: performance.now() + 3000 + (len / 0.6) * 1000, run, best: Math.hypot(route.waypoints[0]!.x - pt.x, route.waypoints[0]!.y - pt.y), stall: 0, nav, goal: route.reached ? p : end, replan: 1 };
+  moveMarker.set({ dest: end, path: route.waypoints, at: now, run, ...(route.reached ? {} : { near: true }) });
+  if (route.door) moveMarker.note(end, now, note ?? "Closed door");
+}
 // The route ghost's clock: 1 normally, easing to its slow scale while Z is held in the iso view.
 function routeFrame(now: number): number {
   const rg = routeGhost;
@@ -3050,6 +3452,8 @@ function useArt(next: typeof art): void {
 const rig = new CameraRig({ zoom: art.tokens.scale.tilePx, tokens: (art.tokens as unknown as { camera?: ConstructorParameters<typeof CameraRig>[0]["tokens"] }).camera });
 // Owner Q3 (critic A18): play zoom from the screen height, so every resolution sees the same number of tiles.
 const playZoom = (h: number) => zoomForViewport({ h }, rig.tokens.tilesTall ?? 12, rig.tokens.minTilePx ?? 40);
+// The rig's zoom factor in the 3D view: the Tab overview's, easing back to 1, never the 2D idle zoom-out.
+let isoZoomK = 1;
 // Right stick reach for the camera lean on a pad: the stick at full tilt aims this many tiles from the player.
 const PAD_AIM_TILES = 5.7;
 let padStick: { x: number; y: number } | undefined;
@@ -3223,13 +3627,42 @@ function dodgePlayer(id: string, at: { x: number; y: number } | undefined): void
 }
 let keysAllowed = true;
 
+// Off-screen spotters (3D critic round 2, Desperados III's off-screen markers): an arrow on the screen edge toward each
+// guard that just stepped up, fading over two seconds; red once he has you, amber while he is only wondering.
+const spotCueEls: HTMLDivElement[] = [];
+function renderSpotCues(observers: readonly { id: EntityId; x: number; y: number }[], replaying: boolean): void {
+  for (const o of observers) spotFx.track(o.id, o.x, o.y);
+  const cues = iso.active && !replaying && !ended && !shell.isOpen ? spotFx.cues(fxNow()) : [];
+  let n = 0;
+  for (const c of cues) {
+    const at = edgeCue(iso.toScreen(c, 1.2), innerWidth, innerHeight, 36);
+    if (!at) continue;
+    let el = spotCueEls[n];
+    if (!el) {
+      el = document.createElement("div");
+      el.className = "spot-cue";
+      el.setAttribute("aria-hidden", "true");
+      el.innerHTML = '<div class="p"><svg viewBox="0 0 24 24"><circle cx="11" cy="12" r="8"/><path d="M17 7L24 12L17 17Z"/></svg></div><b>!</b>';
+      document.body.append(el);
+      spotCueEls.push(el);
+    }
+    n++;
+    el.style.display = "block";
+    el.style.opacity = String(Math.min(1, c.fade * 1.6));
+    el.style.transform = `translate(${at.x}px, ${at.y}px) translate(-50%, -50%)`;
+    (el.firstElementChild as HTMLElement).style.transform = `rotate(${at.angle}rad)`;
+    el.classList.toggle("hot", c.level >= stageLevel("alerting"));
+  }
+  for (let i = n; i < spotCueEls.length; i++) spotCueEls[i]!.style.display = "none";
+}
+
 // Render-time origin; photo mode shifts it, so a frozen shot freezes every animation too (a mid-swing vault stays mid-swing).
 let t0 = performance.now();
 let last = t0;
 
 function frame(now: number): void {
   const dt = Math.min(0.1, (now - last) / 1000);
-  const { steps, alpha } = stepper.advance((now - last) * routeFrame(now));
+  const { steps, alpha } = stepper.advance((now - last) * routeFrame(now) * (iso.active ? spotFx.timeScale(fxNow()) : 1));
   if (photo && paused) t0 += now - last;
   last = now;
   requestAnimationFrame(frame);
@@ -3242,6 +3675,7 @@ function frame(now: number): void {
   const s = demo.session;
   renderHints();
   if (rewindHoldUntil && now >= rewindHoldUntil) endRewindBeat();
+  const simT0 = performance.now();
   for (let i = 0; i < steps; i++) {
     if (!heroLive) readInput();
     // A key may have restarted the run (new session) or left it (none); this frame belongs to the old one.
@@ -3260,6 +3694,7 @@ function frame(now: number): void {
     }
   }
   renderWaitTag();
+  perfCpu("sim", performance.now() - simT0);
   rewinder?.pump();
   if (!ended && caughtAt < 0 && !shell.isOpen && !paused) {
     idleChatter();
@@ -3288,7 +3723,9 @@ function frame(now: number): void {
     if (!p || paused || ended) return rot;
     const d = ((((rot - p.rot) % 360) + 540) % 360) - 180;
     // A reversal in one tick snaps: easing it drew a figure facing sideways mid-run (critic A5).
-    if (Math.abs(d) > 120) return alpha < 0.5 ? p.rot : rot;
+    // Loop 2: from 75 degrees, so a player's 90-degree tap reaches the anim driver whole and plays its turn clip;
+    // guards turn a few degrees a tick and never reach it.
+    if (Math.abs(d) >= 75) return alpha < 0.5 ? p.rot : rot;
     return p.rot + d * alpha;
   };
   const detect = detectView(w, detection, s.map, { floor, player: s.player, lightField });
@@ -3298,7 +3735,7 @@ function frame(now: number): void {
   const half = new Set(detect.observers.filter((o) => o.meter >= 0.34 && o.meter < 1).map((o) => o.id));
   const entities: EntityView[] = [];
   const countdowns = clockCountdowns(w);
-  for (const e of spawned) {
+  for (const e of drawnSpawned(spawned, s.player)) {
     if (!w.isAlive(e)) continue;
     if (w.has(e, Hidden) || w.get(e, Body)?.hidden) continue;
     const v = entityView(w, e, infos.get(e));
@@ -3375,7 +3812,11 @@ function frame(now: number): void {
   // when the player would end up under a panel.
   // Holding Tab eases the camera out to the whole level (gameplay critic); the UX map overlay draws on top.
   const camOpts = { ...(aim && !tabHeld ? { aim } : {}), reducedMotion, overview: tabHeld && !ended };
-  const camera = photo ? photoCamera(dt, vpReal) : band > 0 && !camOpts.overview ? keepInSafe(rig.update(focus, dt, s.map.size, vpReal, camOpts), vpReal, focus, { l: safe.l, t: safe.t + 24, r: safe.r, b: safe.b - 24 }) : rig.update(focus, dt, s.map.size, vpReal, camOpts);
+  const camera2d = photo ? photoCamera(dt, vpReal) : band > 0 && !camOpts.overview ? keepInSafe(rig.update(focus, dt, s.map.size, vpReal, camOpts), vpReal, focus, { l: safe.l, t: safe.t + 24, r: safe.r, b: safe.b - 24 }) : rig.update(focus, dt, s.map.size, vpReal, camOpts);
+  // The 2D rig eases out to 0.9x after 1.5 s standing; in the 3D view that read as the camera moving on after a stop
+  // (loop 2 gameplay 8), and the wheel zoom is the player's there.
+  isoZoomK = camOpts.overview ? rig.zoomK : isoZoomK + (1 - isoZoomK) * (1 - Math.exp((-3 / rig.tokens.zoomS) * dt));
+  const camera = iso.active && !photo ? { ...camera2d, zoom: rig.zoom * isoZoomK } : camera2d;
   updatePins();
   document.body.classList.toggle("tab-view", tabHeld && !ended);
   const peekView = lastPeek ? peekViewOf(lastPeek, w.tick, 20, alpha) : undefined;
@@ -3384,6 +3825,14 @@ function frame(now: number): void {
   // and arcs and leave a fading ghost; the HUD meter above was computed from every observer first.
   // Tick plus the frame's fraction: a game clock that stops on pause, smooth enough for the fades.
   visibleNow = pv.update(w, s.player, peeks, (w.tick + alpha) / 20);
+  updateWatchers(detect.observers, floor);
+  if (iso.active && caughtAt < 0 && !ended) {
+    for (const id of nearMiss2.update(detect.observers.filter((o) => !o.down && o.kind !== "camera"))) {
+      const g = visibleNow.has(id) ? w.get(id, Transform) : undefined;
+      const at = g ?? w.get(s.player, Transform);
+      if (at) (noiseRings ??= new NoiseRings()).nearMiss({ x: at.x, y: at.y }, fxNow());
+    }
+  }
   for (const e of visibleNow) everSeen.add(e);
   const isChar = (id: EntityId) => id >= 0 && isCharacter(w, id, s.player);
   const seen = applyPlayerView(entities, detect, visibleNow, isChar);
@@ -3414,6 +3863,8 @@ function frame(now: number): void {
       textScale,
     });
   } else {
+    const ir = iso.active ? iso.renderer : undefined;
+    if (ir) ir.nudge = spotFx.nudge(fxNow(), focus, reducedMotion);
     drawWorld({
       view: { tick: w.tick, map: s.map, floor, entities: seen.entities, detect: (shell.isOpen || tabHeld) && seen.detect ? withoutHud(seen.detect) : seen.detect, ghosts, heard, peek: peeks, mission: missionView, throws: flying.throws, torches, clockLights: clockLights.views((now - t0) / 1000) },
       camera,
@@ -3436,6 +3887,18 @@ function frame(now: number): void {
   renderClockStrip();
   renderSchedule();
   renderPinArrow();
+  renderLockNotes(!rp && !ended && !shell.isOpen && caughtAt < 0);
+  renderSpotCues(detect.observers, !!rp);
+  if (noiseRings) {
+    if (iso.active && !rp && !ended && !shell.isOpen && caughtAt < 0) noiseRings.draw((q) => iso.toScreen(q, 0.02), fxNow(), reducedMotion);
+    else noiseRings.hide();
+  }
+  if (moveMarker) {
+    if (iso.active && !rp && !ended && !shell.isOpen && caughtAt < 0) {
+      const pt = w.get(s.player, Transform);
+      moveMarker.draw((q) => iso.toScreen(q, 0.02), pt && walkTarget ? { x: pt.x, y: pt.y } : undefined, fxNow(), markerFloor);
+    } else (moveMarker.hide(), markerFloor?.hide());
+  }
   const promptNow = shell.isOpen ? undefined : currentPrompt();
   const playerAt = pt ? worldToScreen(camera, vpReal, lerp(s.player, pt.x, pt.y)) : undefined;
   renderPrompt(promptNow, playerAt);
@@ -3477,11 +3940,23 @@ function frame(now: number): void {
 }
 
 // ---------- shell (title, level select, settings, pause) ----------
+// Loop 2 ux 7: sound captions start off (an accessibility option, not a default). The shell's default is still on, so
+// once per browser, before the shell reads it, the stored "on" is switched off; a player who turns them on keeps them.
+try {
+  if (!localStorage.getItem(CAPTIONS_OFF_KEY)) {
+    localStorage.setItem(CAPTIONS_OFF_KEY, "1");
+    const { save } = loadSave(localStorage);
+    if (save.settings.access.soundCaptions) writeSave(localStorage, { ...save, settings: { ...save.settings, access: { ...save.settings.access, soundCaptions: false } } }, false);
+  }
+} catch {
+  // No storage (private mode): the shell default stands.
+}
 const shell = mountShell(document.body, {
   catalog: buildCatalog(),
   bindings: DEFAULT_BINDINGS,
   actions: ACTIONS.map((a) => ({ id: a.id, label: a.label })),
-  controls: CONTROL_ROWS,
+  // The Settings and pause tables show the same rows as F1 (loop 2 FIXLIST C7).
+  controls: controlsTable().map(({ section: _s, ...r }) => r),
   version: "0.14",
   // Save stamps; the shell package itself stays free of wall-clock reads.
   now: () => new Date().toISOString(),
@@ -3534,6 +4009,7 @@ try {
   // Clocks that count play time start when the briefing closes, not while it is read.
   shell.on("begin", () => {
     keysUntil = performance.now() + KEYS_OPEN_MS;
+    isoHintsUntil = 0;
     swallowHeld = true;
     showHandoff();
     const hero = q.get("hero");
@@ -3600,6 +4076,9 @@ if (dev || q.has("harness")) {
       return cam ? worldToScreen(cam, renderer.viewport(), { x, y }) : undefined;
     },
     ended: () => ended,
+    spot: () => ({ cues: spotFx.cues(fxNow()), scale: spotFx.timeScale(fxNow()), nudge: iso.renderer?.nudge }),
+    // Stops the spotted beat's clock where it is, so a screenshot catches the cue and the "!" pop; false lets it run.
+    holdFx: (on: boolean) => (fxHold = on ? performance.now() / 1000 : undefined),
     // Runs a headless play script on the live run through the logged command path, then lets the page see its events.
     script(steps: PlayStep[]) {
       const r = runScript(demo!.session, steps);
@@ -3622,6 +4101,8 @@ if (dev || q.has("harness")) {
       paused = on;
     },
     action: () => world().get(player(), ActorAction)?.current ?? "",
+    // The click-to-move order being walked, for automated checks.
+    route: () => walkTarget && { waypoints: walkTarget.waypoints, i: walkTarget.i, run: walkTarget.run },
     visible: () => [...visibleNow],
     hud: () => hudRects(),
     ghosts: () => pv.ghostViews(world().tick, () => undefined).map((g) => g.id),

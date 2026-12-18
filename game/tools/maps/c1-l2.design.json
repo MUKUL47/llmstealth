@@ -231,7 +231,8 @@
     "note-rota": "Night rota: Pike - ring rounds, stop at tech and electrical. Marrow - hall. Keep the ops printer fed.",
     "note-ops": "Access log: end of rack row A, by the glass. The rack with the violet status light.",
     "fuse-box": "Labelled 'Do not touch'. Naturally.",
-    "breaker-ups": "Breaker B3. Server hall and UPS."
+    "breaker-ups": "Breaker B3. Server hall and UPS.",
+    "speedSetB": "Speed set B retune (2026-12-18): Pike starts on the south ring at (16,16), was (12,16). At 0.94 m/s his ring takes twice as long, and from (12,16) he was at the far west corner when the log went, so his run to the service door tied with a runner (reckless 50%). From (16,16) he runs up the east ring and meets the runner: ghost 82.5, normal 20, reckless 5 (40 seeds)."
   },
   "routes": [
     {
@@ -352,7 +353,7 @@
               "in": [
                 12,
                 6,
-                14,
+                13,
                 8
               ]
             },
@@ -1036,8 +1037,8 @@
     }
   ],
   "par": {
-    "seconds": 110,
-    "note": "median ghost win 90.15 s x 1.2 (soak 2026-12-17)"
+    "seconds": 125,
+    "note": "median lever win 103.8 s x 1.2 (soak 2026-12-18)"
   },
   "band": {
     "ghost": [
@@ -1057,13 +1058,15 @@
   "soak": {
     "runs": 40,
     "difficulty": "normal",
-    "ghost": "72.5%",
-    "normal": "37.5%",
+    "ghost": "82.5%",
+    "normal": "17.5%",
     "reckless": "2.5%",
     "tool": "node tools/maps/c1-soak.mjs c1-l2 40 --write",
-    "date": "2026-12-17",
+    "date": "2026-12-18",
     "note": "critic round 2: landing night-locked, service door off the stair, lit aisles and west junction, aisle pod, east door shut, UPS door open, glass vantages, diagonal ops glass, ring arcs, Pike's west pause faces the doors, non-solid chairs. Before: ghost 87.5 / normal 32.5 / reckless 82.5.",
-    "ghostMedianWinSeconds": 90.15
+    "ghostMedianWinSeconds": 109.45,
+    "lever": "92.5%",
+    "leverMedianWinSeconds": 103.8
   },
   "purposeByAsset": {
     "player.spawn": [

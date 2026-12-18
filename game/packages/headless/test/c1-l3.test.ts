@@ -219,7 +219,8 @@ describe("c1-l3 facility clock", () => {
     const s = demo.session;
     runTo(s, cut - 1);
     expect(routeOf(s, "guard-lowell")).toBe("r-lowell-ante");
-    runTo(s, cut + 200);
+    // 400 ticks: at 0.94 m/s (speed set B) the 9-tile walk back takes him about 10 s.
+    runTo(s, cut + 400);
     expect(routeOf(s, "guard-lowell")).toBe("r-lowell-desk");
     expect(tileOf(s, "guard-lowell")[0]).toBeLessThan(20);
     // Teague fixes it (the late fixer), and Lowell goes back to his chair.

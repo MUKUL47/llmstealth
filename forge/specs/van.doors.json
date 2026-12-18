@@ -2,7 +2,7 @@
   "$schema": "../schema/spec.schema.json",
   "specVersion": 2,
   "id": "van.doors",
-  "label": "Van rear doors: two putty leaves (pivot nodes leaf_l, leaf_r; states closed, open); the back (-Z) meets the van's rear",
+  "label": "Van rear doors for the 2.1 m-wide van: two putty leaves (pivot nodes leaf_l, leaf_r; states closed, open); the back (-Z) meets the van's rear",
   "tags": ["exit", "vehicle", "interactive"],
   "palette": "llm-stealth",
   "style": "chunky",
@@ -10,29 +10,29 @@
   "state": "closed",
   "states": { "closed": {}, "open": { "leaf_l": { "rot": [0, -95, 0] }, "leaf_r": { "rot": [0, 95, 0] } } },
   "snap": { "grid": 1, "pivot": "tile" },
-  "footprint": { "w": 2.4, "d": 1, "h": 2.1, "fill": 0.1 },
+  "footprint": { "w": 2, "d": 1, "h": 2.3, "fill": 0.1 },
   "budget": { "triangles": 400 },
   "cut": { "at": 0.3, "low": 0.9 },
   "signal": "exit",
   "sockets": [
-    { "name": "hinge_l", "at": [-1.12, 0, -0.42], "facing": "+z" },
-    { "name": "hinge_r", "at": [1.12, 0, -0.42], "facing": "+z" },
+    { "name": "hinge_l", "at": [-0.93, 0, -0.42], "facing": "+z" },
+    { "name": "hinge_r", "at": [0.93, 0, -0.42], "facing": "+z" },
     { "name": "use", "at": [0, 0, 0.6], "facing": "-z", "note": "Climb-in spot; the exit." }
   ],
   "parts": [
-    { "name": "step", "type": "box", "size": [2, 0.12, 0.25], "at": [0, 0.4, -0.37], "slot": "metal.dark" },
-    { "name": "cargo", "type": "decal", "size": [2.1, 1.65], "at": [0, 1.2, -0.495], "slot": "plastic.dark" },
-    { "name": "leaf-l", "type": "group", "at": [-1.12, 0, -0.42], "pivot": "leaf_l", "parts": [
-      { "name": "leaf", "type": "bevelBox", "size": [1.1, 1.7, 0.05], "bevel": 0.01, "at": [0.55, 1.2, 0], "slot": "putty" },
-      { "name": "window", "type": "decal", "size": [0.6, 0.35], "at": [0.55, 1.75, 0.026], "slot": "glass" },
-      { "name": "lamp", "type": "decal", "size": [0.08, 0.2], "at": [0.12, 0.6, 0.026], "slot": "lamp.rear" },
-      { "name": "bar", "type": "box", "size": [0.03, 1.2, 0.03], "at": [1, 1.15, 0.04], "slot": "metal.edge" }
+    { "name": "step", "type": "box", "size": [1.7, 0.12, 0.25], "at": [0, 0.4, -0.37], "slot": "metal.dark" },
+    { "name": "cargo", "type": "decal", "size": [1.8, 1.75], "at": [0, 1.32, -0.495], "slot": "plastic.dark" },
+    { "name": "leaf-l", "type": "group", "at": [-0.93, 0, -0.42], "pivot": "leaf_l", "parts": [
+      { "name": "leaf", "type": "bevelBox", "size": [0.92, 1.8, 0.05], "bevel": 0.01, "at": [0.46, 1.32, 0], "slot": "putty" },
+      { "name": "window", "type": "decal", "size": [0.55, 0.35], "at": [0.46, 1.92, 0.026], "slot": "glass" },
+      { "name": "lamp", "type": "decal", "size": [0.08, 0.2], "at": [0.1, 0.7, 0.026], "slot": "lamp.rear" },
+      { "name": "bar", "type": "box", "size": [0.03, 1.25, 0.03], "at": [0.83, 1.3, 0.04], "slot": "metal.edge" }
     ] },
-    { "name": "leaf-r", "type": "group", "at": [1.12, 0, -0.42], "pivot": "leaf_r", "parts": [
-      { "name": "leaf", "type": "bevelBox", "size": [1.1, 1.7, 0.05], "bevel": 0.01, "at": [-0.55, 1.2, 0], "slot": "putty" },
-      { "name": "window", "type": "decal", "size": [0.6, 0.35], "at": [-0.55, 1.75, 0.026], "slot": "glass" },
-      { "name": "lamp", "type": "decal", "size": [0.08, 0.2], "at": [-0.12, 0.6, 0.026], "slot": "lamp.rear" },
-      { "name": "bar", "type": "box", "size": [0.03, 1.2, 0.03], "at": [-1, 1.15, 0.04], "slot": "metal.edge" }
+    { "name": "leaf-r", "type": "group", "at": [0.93, 0, -0.42], "pivot": "leaf_r", "parts": [
+      { "name": "leaf", "type": "bevelBox", "size": [0.92, 1.8, 0.05], "bevel": 0.01, "at": [-0.46, 1.32, 0], "slot": "putty" },
+      { "name": "window", "type": "decal", "size": [0.55, 0.35], "at": [-0.46, 1.92, 0.026], "slot": "glass" },
+      { "name": "lamp", "type": "decal", "size": [0.08, 0.2], "at": [-0.1, 0.7, 0.026], "slot": "lamp.rear" },
+      { "name": "bar", "type": "box", "size": [0.03, 1.25, 0.03], "at": [-0.83, 1.3, 0.04], "slot": "metal.edge" }
     ] },
     { "name": "badge", "type": "decal", "size": [1.6, 0.08], "at": [0, 0.006, 0.3], "rot": [-90, 0, 0], "slot": "sig.exit" }
   ]

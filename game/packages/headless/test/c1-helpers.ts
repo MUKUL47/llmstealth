@@ -244,7 +244,11 @@ export function wireCircuits(
 // only where the level gives a view of that rect from where the player stands; the route-slack test shifts it by
 // growing the rect one tile (going about 0.5 s early) and by a 10-tick late start.
 // `face` also waits for the NPC to face that way (Transform.rot, 0 = east), for a guard who sits still and turns.
-export interface WatchStep { until: { npc: string; in: [number, number, number, number]; face?: number }; max: number; mode?: "walk" | "crouch" | "sneak" | "run" }
+// `and` adds more conditions that must all hold on the same tick: another guard in his rect (two loops that must line
+// up), or `gone`, an entity the clock has removed (the van that has driven off).
+export interface WatchCond { npc: string; in: [number, number, number, number]; face?: number }
+export interface GoneCond { gone: string }
+export interface WatchStep { until: WatchCond & { and?: Array<WatchCond | GoneCond> }; max: number; mode?: "walk" | "crouch" | "sneak" | "run" }
 export type RouteStep = PlayStep | WatchStep;
 export const isWatch = (s: RouteStep): s is WatchStep => "until" in s;
 
@@ -267,23 +271,36 @@ export function runRoute(
     }
     const r = flush();
     if (!r.ok) return r;
-    const npc = s.byName(st.until.npc);
-    if (npc === undefined) return { ok: false, error: `no npc ${st.until.npc}` };
-    const [x0, y0, x1, y1] = st.until.in;
+    const conds = [st.until, ...(st.until.and ?? []).filter((c): c is WatchCond => "npc" in c)];
+    const gone = (st.until.and ?? []).flatMap((c) => ("gone" in c ? [c.gone] : []));
+    const npcs: number[] = [];
+    for (const c of conds) {
+      const npc = s.byName(c.npc);
+      if (npc === undefined) return { ok: false, error: `no npc ${c.npc}` };
+      npcs.push(npc);
+    }
+    const isGone = (id: string) => {
+      const e = s.byName(id);
+      return e === undefined || !s.world.isAlive(e);
+    };
+    const inside = (c: WatchCond, npc: number) => {
+      const t = (s.world as unknown as { get(e: number, t: unknown): { x: number; y: number; rot: number } }).get(npc, types.Transform);
+      const [x0, y0, x1, y1] = c.in;
+      const tx = Math.floor(t.x);
+      const ty = Math.floor(t.y);
+      return tx >= x0 && tx <= x1 && ty >= y0 && ty <= y1 && (c.face === undefined || t.rot === c.face);
+    };
     const from = s.events.length;
     let met = false;
     for (let i = 0; i < st.max && !met; i++) {
-      const t = (s.world as unknown as { get(e: number, t: unknown): { x: number; y: number; rot: number } }).get(npc, types.Transform);
-      const tx = Math.floor(t.x);
-      const ty = Math.floor(t.y);
-      if (tx >= x0 && tx <= x1 && ty >= y0 && ty <= y1 && (st.until.face === undefined || t.rot === st.until.face)) met = true;
+      if (conds.every((c, k) => inside(c, npcs[k]!)) && gone.every(isGone)) met = true;
       else {
         s.command("move", { ix: 0, iy: 0, mode: st.mode ?? "crouch" });
         s.sched.step();
       }
       if (s.events.slice(from).some((e) => e.type === "caught" && (e.payload as { target?: number }).target === s.player)) return { ok: false, error: "caught while watching" };
     }
-    if (!met) return { ok: false, error: `${st.until.npc} never entered ${st.until.in.join(",")}` };
+    if (!met) return { ok: false, error: [...conds.map((c) => `${c.npc} in ${c.in.join(",")}`), ...gone.map((g) => `${g} gone`)].join(" and ") + " never held" };
   }
   return flush();
 }

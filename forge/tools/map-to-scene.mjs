@@ -173,7 +173,7 @@ export function convertMap({ design, map, mapping, manifest, vfxManifest, id, la
       if ((m.faceAwayFrom ?? []).includes(fk)) rotY = norm(rotY + 180);
       const state = stateOf();
       const pid = uid(ref);
-      placements.push({ id: pid, ...(e.id ? { ref: e.id } : {}), asset: m.forge, at: [r3(cx), 0, r3(cz)], ...(rotY ? { rotY } : {}), ...(state ? { state } : {}) });
+      placements.push({ id: pid, ...(e.id ? { ref: e.id } : {}), asset: m.forge, at: [r3(cx), 0, r3(cz)], ...(rotY ? { rotY } : {}), ...(state ? { state } : {}), ...(m.merge === false ? { merge: false } : {}) });
       const open = ov(e, 'solidActive') === false || ['open', 'propped'].includes(state);
       for (let k = 0; k < span; k++) {
         const key = vertical ? `v:${e.at.x},${e.at.y + k}` : `h:${e.at.x + k},${e.at.y}`;
@@ -203,11 +203,24 @@ export function convertMap({ design, map, mapping, manifest, vfxManifest, id, la
         if (walls.has(edgeOf(tx, tz, d)) && !walls.has(edgeOf(tx, tz, opp))) { lx -= DIR[d][0] * (L.wallOffset ?? 0.5); lz -= DIR[d][1] * (L.wallOffset ?? 0.5); }
       }
       if (lx !== cx || lz !== cz) report.adjusted.push({ ref, note: `lamp moved ${r3(lx - cx)}, ${r3(lz - cz)} off the wall` });
-      placements.push({ id: pid, ...(e.id ? { ref: e.id } : {}), asset: m.forge, at: [r3(lx), 0, r3(lz)] });
-      const radius = (ov(e, 'lightRadius') ?? 512) / mapping.units.unitsPerTile;
       const colorKey = ov(e, 'lightColor');
-      lights.push({ id: uid(`${pid}_light`), type: 'point', color: L.colors[colorKey] ?? L.defaultColor, intensity: r3((ov(e, 'lightIntensity') ?? 80) * L.intensityScale * (L.intensityByColor?.[colorKey] ?? 1)),
-        range: r3(Math.max(L.minRange, radius * L.rangeScale)), at: [r3(lx), L.height, r3(lz)], for: pid });
+      // Meaning lamps (server, vault, exit) keep their colour on the fixture and its iso stub; plain lamps are amber.
+      const lampState = L.materialStates?.[colorKey];
+      placements.push({ id: pid, ...(e.id ? { ref: e.id } : {}), asset: m.forge, at: [r3(lx), 0, r3(lz)], ...(lampState ? { materialState: lampState } : {}) });
+      const radius = (ov(e, 'lightRadius') ?? 512) / mapping.units.unitsPerTile;
+      let intensity = (ov(e, 'lightIntensity') ?? 80) * L.intensityScale * (L.intensityByColor?.[colorKey] ?? 1);
+      let range = Math.max(L.minRange, radius * L.rangeScale);
+      if (L.rangeFrom === 'simRadius') {
+        // The KHR punctual window reaches zero at `range`; the sim's light reaches zero at `radius` tiles on the floor, so
+        // range is the slant distance to that floor ring. Intensity is rescaled so the floor under the lamp keeps the
+        // brightness the old range gave. This is what the game's ForgeSet.fitLight did at load; authored here it is a no-op.
+        const win = (d, r) => Math.max(0, 1 - (d / r) ** 4) ** 2;
+        const fitted = Math.hypot(radius, L.height);
+        intensity *= win(L.height, range) / Math.max(1e-3, win(L.height, fitted));
+        range = fitted;
+      }
+      lights.push({ id: uid(`${pid}_light`), type: 'point', color: L.colors[colorKey] ?? L.defaultColor, intensity: r3(intensity),
+        range: r3(range), at: [r3(lx), L.height, r3(lz)], for: pid });
       placed.set(ref, { placement: pid, centre: [cx, cz], rotY: 0 });
       report.mapped.push({ ref, asset: e.asset, as: `${m.forge} + point light`, placement: pid });
       return;
@@ -223,7 +236,7 @@ export function convertMap({ design, map, mapping, manifest, vfxManifest, id, la
     }
     const state = m.states ? stateOf() : undefined;
     const pid = uid(ref);
-    placements.push({ id: pid, ...(e.id ? { ref: e.id } : {}), asset: m.forge, at: [r3(cx), 0, r3(cz)], ...(rotY ? { rotY } : {}), ...(state ? { state } : {}) });
+    placements.push({ id: pid, ...(e.id ? { ref: e.id } : {}), asset: m.forge, at: [r3(cx), 0, r3(cz)], ...(rotY ? { rotY } : {}), ...(state ? { state } : {}), ...(m.merge === false ? { merge: false } : {}) });
     const pa = proxyOf(a);
     const tall = pa.bounds.max[1] - Math.max(0, pa.bounds.min[1]) > 0.3 && pa.bounds.min[1] < 1;
     const blocks = m.blocks !== 'none' && ov(e, 'solidActive') !== false;
@@ -390,7 +403,7 @@ export function convertMap({ design, map, mapping, manifest, vfxManifest, id, la
   // ---- walls: one vertex piece per grid point, arms meeting half way ----
   const pieceFor = (arms) => {
     for (const [role, fid] of Object.entries(mapping.walls)) {
-      if (['seeThrough', 'arms'].includes(role)) continue;
+      if (['seeThrough', 'arms', 'endDoor'].includes(role)) continue;
       const base = mapping.walls.arms[fid];
       if (!base || base.length !== arms.length) continue;
       for (let k = 0; k < 4; k++) {
@@ -409,6 +422,11 @@ export function convertMap({ design, map, mapping, manifest, vfxManifest, id, la
     if (!arms.length) continue;
     const pc = pieceFor(arms);
     if (!pc) { unmapped('wall vertex', `${x},${y}`, `no piece for arms ${arms.join('')}`); continue; }
+    // An end facing a door edge stops flush at the grid point, so the door gets the whole metre (scale fix 2026-12-18).
+    if (pc.asset === mapping.walls.end && mapping.walls.endDoor) {
+      const across = { E: `h:${x - 1},${y}`, W: `h:${x},${y}`, S: `v:${x},${y - 1}`, N: `v:${x},${y}` }[arms[0]];
+      if (doorEdges.has(across)) pc.asset = mapping.walls.endDoor;
+    }
     placements.push({ id: uid(`wall_${x}_${y}`), asset: pc.asset, at: [x, 0, y], ...(pc.rotY ? { rotY: pc.rotY } : {}) });
     report.walls[pc.asset] = (report.walls[pc.asset] ?? 0) + 1;
   }
@@ -503,6 +521,68 @@ export function convertMap({ design, map, mapping, manifest, vfxManifest, id, la
     count(fid);
   }
   placements.push(...dressed);
+
+  // ---- floor marks (loop 2 art #4): contact shade at wall feet and under tall props, then seeded decals ----
+  const M = D.decals;
+  if (M) {
+    const marks = [];
+    const mark = (base, asset, at, extra = {}) => { marks.push({ id: uid(base), asset, at: at.map(r3), ...extra }); count(asset); };
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      if (!isFloor(x, y)) continue;
+      for (const side of ['N', 'E', 'S', 'W']) {
+        const k = edgeOf(x, y, side);
+        if (!walls.has(k) || doorEdges.has(k)) continue;
+        const rotY = { N: 0, E: 270, S: 180, W: 90 }[side];
+        // E and W bands are one decal layer up, so two bands crossing at a corner never share a plane.
+        mark(`mark_wall_${x}_${y}_${side}`, side === 'E' || side === 'W' ? M.contact.side : M.contact.edge, [x + 0.5, 0, y + 0.5], rotY ? { rotY } : {});
+      }
+    }
+    // A pad the prop's footprint plus a margin, centred under its bounds.
+    for (const p of [...placements]) {
+      if (!p.at || p.on || p.mount || p.merge === false || p.at[1] !== 0) continue;
+      const a = proxyOf(forgeAsset(p.asset));
+      const tags = new Set(a?.tags ?? []);
+      if (!a || ['wall', 'door', 'kit', 'floor', 'structure', 'vehicle'].some((t) => tags.has(t))) continue;
+      const b = a.bounds;
+      if (b.max[1] - b.min[1] < M.contact.minHeight || b.min[1] > 0.05) continue;
+      const w = b.max[0] - b.min[0] + 2 * M.contact.margin, d = b.max[2] - b.min[2] + 2 * M.contact.margin;
+      const t = ((p.rotY ?? 0) * Math.PI) / 180, cx = (b.min[0] + b.max[0]) / 2, cz = (b.min[2] + b.max[2]) / 2;
+      mark(`mark_pad_${p.id}`, M.contact.pad, [p.at[0] + cx * Math.cos(t) + cz * Math.sin(t), 0, p.at[2] - cx * Math.sin(t) + cz * Math.cos(t)], { ...(p.rotY ? { rotY: p.rotY } : {}), scale: [r3(w), 1, r3(d)] });
+    }
+    // Decals per zone kind on free tiles. A bay line runs on for a few tiles along its axis while the floor stays free.
+    const taken = new Set([...occupied.keys()]);
+    for (const p of dressed) taken.add(`${Math.floor(p.at[0])},${Math.floor(p.at[2])}`);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const kind = kindAt(x, y);
+      if (!isFloor(x, y) || taken.has(`${x},${y}`) || !M.pools[kind]) continue;
+      const rng = rngFor(D.seed, `mark:${x},${y}`);
+      const roll = rng(), pick = rng(), turn = rng(), jx = rng(), jz = rng();
+      if (roll >= (M.density[kind] ?? 0)) continue;
+      const fid = M.pools[kind][Math.floor(pick * M.pools[kind].length)];
+      const a = forgeAsset(fid);
+      if (fid === M.line.end) {
+        const [dx, dz] = turn < 0.5 ? [1, 0] : [0, 1];
+        const along = dx ? 0 : 90;
+        let n = 1;
+        while (n < M.line.maxTiles && isFloor(x + dx * n, y + dz * n) && !taken.has(`${x + dx * n},${y + dz * n}`) && kindAt(x + dx * n, y + dz * n) === kind && !walls.has(dx ? edgeOf(x + n - 1, y, 'E') : edgeOf(x, y + n - 1, 'S'))) n++;
+        // Offset across the line so it hugs one side of its tiles, like a bay or aisle edge.
+        const off = M.line.offset * (jx < 0.5 ? -1 : 1);
+        for (let i = 0; i < n; i++) {
+          const tx = x + dx * i, tz = y + dz * i;
+          const last = i === n - 1;
+          mark(`mark_line_${tx}_${tz}`, last ? M.line.end : M.line.run, [tx + 0.5 + (dz ? off : 0), 0, tz + 0.5 + (dx ? off : 0)], { ...(along || (last && off > 0) ? { rotY: along + (last && off > 0 ? 180 : 0) } : {}) });
+          taken.add(`${tx},${tz}`);
+        }
+        continue;
+      }
+      const half = Math.hypot(a.bounds.max[0] - a.bounds.min[0], a.bounds.max[2] - a.bounds.min[2]) / 2;
+      const j = Math.max(0, 0.48 - half);
+      const rotY = M.freeTurn.includes(fid) ? Math.round(turn * 72) * 5 : Math.floor(turn * 4) * 90;
+      mark(`mark_${fid.split('.').pop()}_${x}_${y}`, fid, [x + 0.5 + (jx * 2 - 1) * j, 0, y + 0.5 + (jz * 2 - 1) * j], rotY ? { rotY } : {});
+      taken.add(`${x},${y}`);
+    }
+    placements.push(...marks);
+  }
 
   // ---- rooms and cameras ----
   const rooms = (floor.rooms ?? []).map((r) => ({ id: r.id.toLowerCase().replace(/[^a-z0-9_]+/g, '_'), label: r.label ?? r.id, rects: [{ x: r.rect.x, z: r.rect.y, w: r.rect.w, d: r.rect.h }] }));

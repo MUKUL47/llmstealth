@@ -22,7 +22,7 @@ Source: DESIGN.md "Owner: information model = Option B" and "Player view" (2026-
 
 Top-down, follows the player, zoom shows about 12 m of height (follows screen height). Leans up to 2 m toward the cursor and zooms out slightly when still (opt-in). Tab (UX and art round 3) is a full-screen zoomed-out level with in-world labels and pins and nothing over it: every HUD panel hides; the map panel lives in the pause menu's Map tab. Photo mode (F2) freezes the run, hides HUD and arcs, and pans and zooms freely.
 
-## 3D iso view (decided 2026-12-17)
+## 3D iso view (decided and built 2026-12-17)
 
 Source: DESIGN.md iso occlusion entry and owner answers (2026-12-17), `team/research/iso-occlusion.md`. 2D is retired; the target is a fixed iso camera. Full camera, occlusion and walk-mode camera values are in 2d-to-3d.md ("Camera and occlusion rules", "Camera spike").
 
@@ -30,6 +30,7 @@ Source: DESIGN.md iso occlusion entry and owner answers (2026-12-17), `team/rese
 - All known guards' cones show at once, with detection wedges; off-screen markers for known guards.
 - Route ghost: hold a key to see known guards' next 6 s; time slows while held. Previews obey the known rule (no wall hack).
 - Lure forecast from chapter 2: an assist (Easy and Normal on, Hard off) that costs the ghost star.
+- Built (3D steps 3-4, c1-l3): "known" = this file's existing visibility set (or Show all guards); unknown guards are both dropped from the frame and their nodes gated; Z holds the route ghost at 0.3x; all known cones clipped by walls with a filling wedge. Off-screen markers in 3D are not built (the 2D arrows still show). Details in 2d-to-3d.md "Built in the game".
 
 ## 3D translation
 

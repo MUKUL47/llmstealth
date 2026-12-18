@@ -1,6 +1,6 @@
 # Facility clock (E1)
 
-Source: DESIGN.md "Records Vault (c1-l3), owner confirmed" and "Facility clock (E1) built" (2026-12-17); `team/missions/c1-l3-records-vault.md` section 3; `team/inbox/tech.md` (E1 done note); `game/packages/schema/src/clock.ts` (validateClock), `game/packages/world-rules/src/clock.ts` (wireClock), `game/packages/headless` (wireLevel), `game/packages/shell/src/clock-strip.ts`; `game/tools/maps/c1-l3.design.json` (the first clock); `game/docs/EVENTS.md` (`clock_step`, `clock_warn`).
+Source: DESIGN.md "Records Vault (c1-l3), owner confirmed" and "Facility clock (E1) built" (2026-12-17); `team/missions/c1-l3-records-vault.md` section 3; `team/inbox/tech.md` (E1 done note); `game/packages/schema/src/clock.ts` (validateClock), `game/packages/world-rules/src/clock.ts` (wireClock), `game/packages/headless` (wireLevel), `game/packages/shell/src/clock-strip.ts`; `game/tools/maps/c1-l3.design.json` (the first clock); `game/docs/EVENTS.md` (`clock_step`, `clock_warn`); DESIGN.md "c1-l3 loud route and the ghost-time rule landed" (2026-12-18) and `team/handoff/speed-set-b-retune.md` §9.1 (the machine-step rule).
 
 ## What it is
 
@@ -24,7 +24,7 @@ Each step:
 |---|---|
 | `id` | unique; audio, art and story key on it, so ids stay stable |
 | `at` or `on` | exactly one: a facility time "HH:MM[:SS]", or a trigger `{event, filters}` |
-| `on.event` | one of `guard_missing` (filter `missing`), `alarm_raised` (filter `minTier`), `objective_done` (filter `objective`), `body_found`, `power_cut`, `interact` (filter `target`); entity filters match by map name |
+| `on.event` | one of `guard_missing` (filter `missing`), `alarm_raised` (filter `minTier`), `objective_done` (filter `objective`), `body_found`, `power_cut`, `interact` (filter `target`), `witness` (filter `observer`), `alarm_level` (filters `level`, `cause`: spots, npc or clock); entity filters match by map name |
 | `delay` | facility time after the trigger ("HH:MM:SS") |
 | `every` + `until` | repeat |
 | `once` | default true for `on` steps |
@@ -33,9 +33,15 @@ Each step:
 | `label` | strings key; a labelled step shows on the HUD strip before it fires, an unlabelled step stays hidden. The story validator fails if a label is missing from strings |
 | `lights` | a circuit turned on with the step |
 | `exchange` | `{id, at}`: a cued two-person chatter exchange played at a named place |
+| `if` | `{fired: <step id>}` (or not fired): the step fires only while the condition holds; an unmet timed step skips that firing |
+| `holdOnAlert` | **guard steps only**: the step waits while the facility is on alert or in lockdown and fires once it is calm again (critic round 4 G4-3: a supervisor a man short does not sign the vault open). Rejected at load on a machine step (below) |
+| `options` (guard_post) | a list of spots; one is picked per run from the seed (c1-l3: Sable signs at one of 3) |
+| `hurry` (guard_post) | the guard runs to the post |
 | `spot` | `{x, y, face}` tile for `guard_post` and `spawn` |
 
-Closed action list (the schema rejects anything else): `open`, `close`, `lock`, `unlock`, `enable`, `disable` (doors and exits); `swap_routes` (`set`, optional `guards`), `guard_post` (guard, spot, seconds); `spawn`, `remove`; `roll_call`, `raise_tier`; `light_ramp`, `cut_zone` (a fuse box `target`, optional `restore`), `light_pulse`; `cue` (audio only).
+Closed action list (the schema rejects anything else): `open`, `close`, `lock`, `unlock`, `enable`, `disable` (doors and exits); `swap_routes` (`set`, optional `guards`), `guard_post` (guard, spot, seconds, optional `options`, `hurry`); `check` (guard, `targets` such as cabinets, seconds: the guard walks there and opens them; the seconds count from the step, walk included); `spawn`, `remove`; `roll_call`, `raise_tier`; `light_ramp`, `cut_zone` (a fuse box `target`, optional `restore`), `light_pulse`; `cue` (audio only).
+
+**Machine steps vs guard steps (owner call 2026-12-18, set in the schema, not per level):** `open`, `close`, `lock`, `unlock`, `enable`, `disable`, `spawn`, `remove`, `light_ramp`, `cut_zone` and `light_pulse` are machine steps. A time lock or a lamp timer fires on time whatever the alert: "alerts change guards, not the timer". `holdOnAlert` on a machine step is a load error. Guard steps (`guard_post`, `swap_routes`, `roll_call`, `check`, `cue`, `raise_tier`) may hold.
 
 ## Rules
 
@@ -44,6 +50,8 @@ Closed action list (the schema rejects anything else): `open`, `close`, `lock`, 
 - Guards never path through closed doors on routes, so a route set must be reachable; a step opens the door in its own `then` if needed.
 - A `roll_call` step turns off the level's automatic radio check-ins; the clock owns the roll-call timing. The roll call itself is unchanged (call and answer, a missed answer at a downed guard's body, `guard_missing` after the grace; see npc-brain.md).
 - `swap_routes` switches each named guard's active route through the NPC order port on the tick. A fuse box's fixer can swap with the set (`fixerBySet`, c1-l3: Lowell before the shift change, Teague after).
+- **Clock hold rule:** only guard steps may wait out an alert (`holdOnAlert`); machine steps always fire on time. c1-l3: the vault opens at 04:00 through any alert, but Sable does not walk in to sign under an alert (his sign and sign-out steps hold). Tested in `facility-clock.test.ts` (the lock fires on time through an alert; the schema rejects `holdOnAlert` on open, unlock and light_pulse).
+- **Seconds include the walk:** a `check` or `guard_post` step's seconds count from the step, so slower guards (set B halved guard walk) eat into the stay; c1-l3's passage check moved earlier and longer for that reason.
 - A step whose main consequence is already in place fires with `skipped: true` (c1-l3: the 04:00 lock after the vault was opened early by the override console).
 - The step that disables the van exit never fails the mission: a level can offer a second exit that a later step enables (escape objectives accept a list of targets).
 - The override console (E5) is a hold on a console plus a step `on: {event: "interact", target: "console-vault"}`.

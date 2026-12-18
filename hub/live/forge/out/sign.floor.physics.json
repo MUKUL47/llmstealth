@@ -1,0 +1,28 @@
+{
+ "id": "sign.floor",
+ "units": "metres",
+ "vocabulary": "OMI_physics_shape",
+ "shapes": [
+  {
+   "node": "sign",
+   "name": "frame",
+   "shape": "box",
+   "size": [
+    0.34,
+    0.66,
+    0.3
+   ],
+   "translation": [
+    0,
+    0.33,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ ]
+}

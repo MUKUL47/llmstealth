@@ -20,7 +20,7 @@ const TYPE_FIELDS = {
   extrude: ['profile', 'depth', 'creaseDeg'],
   lathe: ['profile', 'segments', 'axis', 'closed', 'creaseDeg'],
   sweep: ['path', 'radius', 'profile', 'segments', 'pathSegments', 'closed', 'caps', 'creaseDeg'],
-  decal: ['size', 'layer', 'shape', 'segments'],
+  decal: ['size', 'layer', 'shape', 'segments', 'radii'],
   digits: ['text', 'height', 'stroke', 'layer'],
   bolt: ['radius', 'length', 'axis', 'segments', 'creaseDeg'],
   handle: ['length', 'thickness', 'standoff', 'rounded', 'segments', 'creaseDeg'],
@@ -187,6 +187,8 @@ export function checkContract(spec, entry, refs) {
   const errors = [];
   const standIn = spec.iso?.standIn;
   if (standIn && !refs.vfxIds.has(standIn)) errors.push(`iso.standIn "${standIn}" is not an effect in vfx/`);
+  const stub = spec.iso?.stub;
+  if (stub && (stub === spec.id || !refs.assetIds.has(stub))) errors.push(`iso.stub "${stub}" is not another asset in specs/`);
   const proxy = spec.proxy?.id;
   if (proxy === spec.id) errors.push(`proxy.id "${proxy}" is the asset itself`);
   else if (proxy && !refs.assetIds.has(proxy)) errors.push(`proxy.id "${proxy}" is not an asset in specs/`);

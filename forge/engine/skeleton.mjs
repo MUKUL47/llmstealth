@@ -88,6 +88,55 @@ export function loadRig(root, name) {
   return rig;
 }
 
+// Body scale (scale fix 2026-12-18): rigs/*.json, clips/ and clips-imported/ hold the shipped size. The generators
+// author at the pre-scale size (every metre in their tables, the base fit, the role props) and scale on write, because
+// a uniform scale about the floor origin leaves every rotation unchanged: foot locks, arm IK and the gait maths hold.
+export const bodyScale = (rig) => rig.bodyScale ?? 1;
+
+/** The rig at authoring size: positions divided by bodyScale, the same object shape as loadRig. */
+export function authoringRig(root, name) {
+  const rig = loadRig(root, name);
+  const s = bodyScale(rig);
+  if (s === 1) return rig;
+  const k = (p) => p.map((v) => v / s);
+  const out = {
+    ...rig,
+    height: rig.height / s,
+    footContacts: { ...rig.footContacts, heel: k(rig.footContacts.heel), toe: k(rig.footContacts.toe) },
+    ...(rig.hands ? { hands: { ...rig.hands, grip: k(rig.hands.grip) } } : {}),
+    bones: rig.bones.map((b) => ({ ...b, head: k(b.head), tail: k(b.tail), offset: k(b.offset) })),
+  };
+  out.byName = new Map(out.bones.map((b) => [b.name, b]));
+  return out;
+}
+
+const r6s = (v) => { const r = Math.round(v * 1e6) / 1e6; return r === 0 ? 0 : r; };
+// Metres in a label or the stride maths ("2.0 m/s", "0.6 m", "1.75 m ahead"); not mm, min or references.
+const scaleText = (text, s) => text.replace(/(\d+(?:\.\d+)?)(\s?m)(?![a-z])/g, (all, n, unit) => {
+  const d = Math.max(2, (n.split('.')[1] ?? '').length);
+  return `${(Number(n) * s).toFixed(d).replace(/(\.\d*?[1-9])0+$|\.0+$/, '$1')}${unit}`;
+});
+
+/** A clip scaled about the floor origin by s, in place: root and hips travel, speeds, strides, deltas, offsets. */
+export function scaleClip(clip, s, { label = true } = {}) {
+  if (s === 1) return clip;
+  for (const bone of ['root', 'hips']) {
+    const t = clip.tracks[bone]?.translation;
+    if (t) for (const key of t) for (let i = 1; i < key.length; i++) key[i] = r6s(key[i] * s);
+  }
+  const rm = clip.rootMotion;
+  rm.speed = r6s(rm.speed * s);
+  if (rm.delta) rm.delta = rm.delta.map((v) => r6s(v * s));
+  if (rm.stride) {
+    for (const k of ['cycle', 'step']) if (typeof rm.stride[k] === 'number') rm.stride[k] = Math.round(rm.stride[k] * s * 1e4) / 1e4;
+    if (typeof rm.stride.speed === 'number') rm.stride.speed = rm.speed;
+    if (rm.stride.maths) rm.stride.maths = scaleText(rm.stride.maths, s);
+  }
+  for (const e of clip.events ?? []) if (e.victimOffset) e.victimOffset = e.victimOffset.map((v) => r6s(v * s));
+  if (label && clip.label) clip.label = scaleText(clip.label, s);
+  return clip;
+}
+
 // pose: { [bone]: { r: quat, t: [dx,dy,dz] offset from rest } } -> { [bone]: { p: world pos, q: world rot } }
 export function forward(rig, pose) {
   const world = {};

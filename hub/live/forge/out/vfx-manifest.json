@@ -1888,7 +1888,7 @@
       "materials": [
         {
           "name": "pool",
-          "color": "#f3d9a4",
+          "color": "#f0b860",
           "opacity": 0.3,
           "emissive": 1,
           "blend": "additive",
@@ -1904,8 +1904,8 @@
         "depthWrite": false,
         "light": {
           "type": "point",
-          "color": "#f3d9a4",
-          "intensity": 30,
+          "color": "#f0b860",
+          "intensity": 25,
           "range": 5,
           "at": [
             0,
@@ -1946,7 +1946,7 @@
         "reducedMotion": "static",
         "notes": "Curve is the buzz preset; steady = no curve. Drive the point light intensity with the same curve."
       },
-      "sha256": "bea079a2e82e76fc53e1ba4eb38fcc14d6d9ef93ae4383f54d1c217c301dd1d2"
+      "sha256": "3ac84816dc9091a0edf021391f6dd9a894c6a4c4ffa658a0e6e2b8846ec0c6fa"
     },
     {
       "id": "ring.sound.pulse",

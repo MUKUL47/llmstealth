@@ -36,9 +36,12 @@ All 17 missions need about 22 environment kits and 72 character assets (asset-in
 
 ## 6. World scale and speeds
 
-1 tile = 1 m makes walk 2.8 m/s (brisk) and rooms small for 3D cameras. Scale the world (1.2-1.3 m per tile) or slow all speeds by one factor, keeping ratios. Third-person cameras also need wider corridors than the 2 m standard.
+**Answered for speeds (2026-12-17, speed set B):** the world stays 1 m per tile and the speeds come down (walk 1.72 m/s; systems/movement-stances.md); the level soak retune is in progress. **Answered for character scale (3D critic round 1, 2026-12-18):** characters 1.70 m, door leaf 0.90 x 2.20 m, van 5x2 tiles, main corridors at least 2 tiles (map pass still to do), camera 50 deg (2d-to-3d.md). Third-person cameras also need wider corridors than the 2 m standard.
 
 ## 7. How much information does the player get?
+
+**Answered for the iso game (owner, 2026-12-17):** hidden guards as traces only, all known cones, route ghost (6 s, time slows), lure forecast as an assist (2d-to-3d.md). The paragraph below stays for a first- or third-person rebuild.
+
 
 The 2D game hides guards behind walls but always shows the map and passes sound (option B, plus an optional Show all guards). In 3D: is there a map with guard markers, a see-through outline ("instinct"-style) assist, cones as an assist, camera-feed terminals? Each assist changes the difficulty curve and the level design.
 
@@ -48,6 +51,9 @@ Real line-of-sight rays will see over 0.75 m desks. Keep the tag rule (low prop 
 
 ## 9. Gameplay light vs rendered light
 
+**Answered for the iso game (2026-12-18):** keep the gameplay light grid and drive the render from it: lamp ranges from the sim radius, a baked top-down occlusion mask, and a two-value night grade split at the meter's dark band (systems/power-lights.md). For a first- or third-person rebuild the question below still stands.
+
+
 Keep the gameplay light grid and drive rendered lights from it (exact parity, limited mood) or measure light from the renderer (pretty, but harder to keep fair and deterministic).
 
 ## 10. Crowds (chapter 4)
@@ -55,6 +61,14 @@ Keep the gameplay light grid and drive rendered lights from it (exact parity, li
 20+ guests with group behaviour, social stations and disguises. Options: cut crowd size, use cheaper LODs and shared animation, or redesign chapter 4 as small receptions.
 
 ## 11. Movement model
+
+**Partly answered for the iso game (loop 1, 2026-12-18):** the body faces travel, the mouse never sets facing, the player's turn is a fast snap with measured latency targets, and click-to-move uses A* on the sim's walk rules (systems/movement-stances.md). Still open for a rebuild: analog heading input in the sim, and lean, vault, climb or mantle.
+
+**Loop 2 (2026-12-18):** click routes cost danger and stop for guards; a 130 ms tap turns in place; the chase is escapable on open floor (systems/movement-stances.md). New open points:
+- **Grab wind-up with a tell.** A player who freezes when spotted at 2 m is caught in 0.85 s; speed cannot fix that. The critic proposed a 0.6 s grab wind-up with a readable tell; the owner asked to weigh it with the c1-l3 map pass. In 3D it needs a guard reach/grab animation with a clear anticipation pose.
+- **Sneak vs crouch.** The critics asked to merge sneak into crouch; sneak is a gait with its own speed and noise, crouch a stance, so merging is a sim change (sim owner's call). Sneak now sits under "More" in F1.
+- **Hold latency.** A held reversal first moves at about 157 ms (target 150) because of the 130 ms tap window. Owner call on feel.
+
 
 Analog, camera-relative movement and free aim need the sim to take a heading and speed rather than 8 directions; sneak by half-tilt already exists for pads. Also: does the player get lean, vault, climb, mantle? Each adds animations and level rules.
 

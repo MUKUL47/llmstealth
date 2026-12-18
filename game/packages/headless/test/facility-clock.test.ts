@@ -186,8 +186,8 @@ describe("facility clock (E1)", () => {
     run(s, T.shift + 1);
     expect(s.world.get(marrow, Routine)!.route).toBe("r-pike");
     expect(s.world.get(pike, Routine)!.route).toBe("r-marrow");
-    // Two loops of the longer route (r-marrow, about 44 s) plus the walk over.
-    watch(T.shift, T.shift + 2 * 900 + 300, CLOCK.routeSets.late);
+    // Two loops of the longer route (r-marrow, about 90 s at speed set B's 0.94 m/s) plus the walk over.
+    watch(T.shift, T.shift + 2 * 1800 + 600, CLOCK.routeSets.late);
   }, 120_000);
 
   it("6. with the clock's roll calls, the only roll calls are the clock's", () => {
@@ -257,23 +257,35 @@ describe("facility clock (E1)", () => {
     expect(plain.world.get(plain.byName("door-ops")!, Solid)!.active).toBe(false);
   }, 60_000);
 
-  it("critic round 4 G4-3: a holdOnAlert step waits out the alert, shows as held, and fires on the first calm tick", () => {
-    const held = validateClock({ ...CLOCK, steps: CLOCK.steps.map((st) => (st.id === "lock" ? { ...st, holdOnAlert: true } : st)) });
+  it("critic round 4 G4-3: a holdOnAlert guard step waits out the alert, shows as held, and fires on the first calm tick; the time lock does not wait", () => {
+    const held = validateClock({ ...CLOCK, steps: CLOCK.steps.map((st) => (st.id === "watch" ? { ...st, holdOnAlert: true, label: "clock.watch" } : st)) });
     if (!held.ok) throw new Error(held.errors.join("\n"));
-    const s = start(1, [{ tick: 3900, type: "alarm_raised", payload: () => ({ npc: 0 }) }], { ...level, clock: held.clock });
-    const door = s.byName("door-ops")!;
+    const s = start(1, [{ tick: 3700, type: "alarm_raised", payload: () => ({ npc: 0 }) }], { ...level, clock: held.clock });
     run(s, T.lock + 5);
     expect(alarmOf(s.world).level).toBe("alert");
-    expect(steps(s, "lock")).toEqual([]);
-    expect(s.events.filter((e) => e.type === "clock_held").map((e) => e.tick)).toEqual([T.lock]);
-    expect(s.world.get(door, Lockable)!.locked).toBe(true);
+    expect(steps(s, "watch")).toEqual([]);
+    expect(s.events.filter((e) => e.type === "clock_held").map((e) => e.tick)).toEqual([T.watch]);
+    // Owner call 2026-12-18: the time lock is a machine and opens on time through the alert.
+    expect(steps(s, "lock").map((e) => e.tick)).toEqual([T.lock]);
+    expect(s.world.get(s.byName("door-ops")!, Lockable)!.locked).toBe(false);
     const up = clockUpcoming(clockRunOf(s.world)!, clockStateOf(s.world)!, s.world.tick, 4, s.world);
-    expect(up.find((u) => u.step === "lock")).toMatchObject({ held: true, inTicks: 0 });
+    expect(up.find((u) => u.step === "watch")).toMatchObject({ held: true, inTicks: 0 });
     while (alarmOf(s.world).level !== "calm" && s.world.tick < 9000) s.sched.step();
     const calmAt = s.events.filter((e) => e.type === "alarm_level" && (e.payload as { level: string }).level === "calm").at(-1)!.tick;
-    expect(steps(s, "lock").map((e) => e.tick)).toEqual([calmAt]);
-    expect(s.world.get(door, Lockable)!.locked).toBe(false);
+    expect(steps(s, "watch").map((e) => e.tick)).toEqual([calmAt]);
   }, 60_000);
+
+  it("owner call 2026-12-18: the schema rejects holdOnAlert on a machine step (doors, devices, lights)", () => {
+    for (const st of [
+      { id: "x", at: "04:00", do: "open", target: "door-ops", holdOnAlert: true },
+      { id: "x", at: "04:00", do: "unlock", target: "door-ops", holdOnAlert: true },
+      { id: "x", at: "04:00", do: "light_pulse", circuit: "server-wing", holdOnAlert: true },
+    ]) {
+      const r = validateClock({ ...CLOCK, steps: [st] });
+      expect(r.ok ? [] : r.errors.join()).toMatch(/machine step and cannot hold on alert/);
+    }
+    expect(validateClock({ ...CLOCK, steps: [{ id: "x", at: "04:00", do: "guard_post", guard: "guard-marrow", spot: { x: 21, y: 7, face: 0 }, seconds: 5, holdOnAlert: true }] }).ok).toBe(true);
+  });
 
   it("changes nothing on a level without a clock block", () => {
     const plain = start(1, [], { ...level, clock: undefined });

@@ -441,6 +441,17 @@ export function validateGlb(bytes, { label = 'glb', palette } = {}) {
     const count = m.primitives?.[0]?.targets?.length ?? 0;
     if (names !== undefined && (!Array.isArray(names) || names.length !== count)) E('FORGE_EXTRAS_RESERVED', `mesh "${m.name}" extras.targetNames has ${Array.isArray(names) ? names.length : 'no list of'} names for ${count} morph targets`, `/meshes/${i}/extras/targetNames`);
   });
+  arr('images').forEach((im, i) => {
+    const p = `/images/${i}`;
+    if (im.bufferView !== undefined) {
+      ref('bufferViews', im.bufferView, `${p}/bufferView`);
+      if (!['image/png', 'image/jpeg'].includes(im.mimeType)) E('IMAGE_MIME_TYPE_INVALID', `image ${i}: a bufferView image needs mimeType image/png or image/jpeg`, p);
+    } else if (im.uri === undefined) E('UNDEFINED_PROPERTY', `image ${i} has neither uri nor bufferView`, p);
+  });
+  arr('textures').forEach((t, i) => {
+    if (t.source !== undefined) ref('images', t.source, `/textures/${i}/source`);
+    if (t.sampler !== undefined) ref('samplers', t.sampler, `/textures/${i}/sampler`);
+  });
   arr('materials').forEach((m, i) => {
     const p = `/materials/${i}`;
     const pbr = m.pbrMetallicRoughness ?? {};

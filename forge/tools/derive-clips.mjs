@@ -7,13 +7,15 @@
 // two-bone IK as tools/retarget-clean.mjs. Clip speeds stay m/s; targets/<game>-characters.json maps game gaits.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { loadRig, forward, qMul, qInv, qNorm, qRotate, qAxis, qFromBasis, v3 } from '../engine/skeleton.mjs';
+import { authoringRig, bodyScale, scaleClip, forward, qMul, qInv, qNorm, qRotate, qAxis, qFromBasis, v3 } from '../engine/skeleton.mjs';
 import { fk, applyIk, lockFeet, slide, slerp } from './retarget-clean.mjs';
 import { clearArms, clampClipWrists } from './arm-tidy.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const FPS = 30;
-const rig = loadRig(ROOT, 'humanoid-v2');
+// Authored at the pre-scale size: imported clips are scaled down to it on load and back up on write (scale fix 2026-12-18).
+const rig = authoringRig(ROOT, 'humanoid-v2');
+const SCALE = bodyScale(rig);
 const BODY = rig.bones.filter((b) => !b.curl);
 const HIPS_REST = rig.byName.get('hips').head;
 const FEET = ['left', 'right'];
@@ -21,7 +23,7 @@ const r6 = (v) => { const r = Math.round(v * 1e6) / 1e6; return r === 0 ? 0 : r;
 const q = qAxis;
 
 function load(name) {
-  const clip = JSON.parse(readFileSync(join(ROOT, 'clips-imported', `${name}.json`), 'utf8'));
+  const clip = scaleClip(JSON.parse(readFileSync(join(ROOT, 'clips-imported', `${name}.json`), 'utf8')), 1 / SCALE);
   const prov = JSON.parse(readFileSync(join(ROOT, 'clips-imported', 'index.json'), 'utf8')).clips.find((c) => c.name === name);
   const frames = [];
   for (let f = 0; f < clip.frames; f++) {
@@ -114,7 +116,7 @@ function derive(name, spec) {
   let frames = spec.frames && spec.frames !== base.length ? retime(base, spec.frames) : base;
   const n = frames.length;
   const retimedSpeed = (src.rootMotion.speed * base.length) / n;
-  const speed = spec.speed ?? retimedSpeed;
+  const speed = spec.ship ? spec.ship / SCALE : spec.speed ?? retimedSpeed;
   const k = speed / retimedSpeed;
   let shaped = shape(frames, spec);
   if (spec.headLevel !== undefined) shaped = levelHead(shaped, spec.headLevel);
@@ -135,7 +137,7 @@ function derive(name, spec) {
   }
   const period = n / FPS, cycle = speed * period;
   const stance = Math.round(((locked.stance.left + locked.stance.right) / 2) * 100) / 100;
-  const sp = Math.round(speed * 1000) / 1000;
+  const sp = spec.ship ? speed : Math.round(speed * 1000) / 1000;
   const clip = {
     $schema: '../schema/clip.schema.json',
     clipVersion: 1,
@@ -159,39 +161,43 @@ function derive(name, spec) {
       stride: {
         speed: sp, period: Math.round(period * 1e4) / 1e4, cycle: Math.round(sp * period * 1e4) / 1e4, step: Math.round((sp * period / 2) * 1e4) / 1e4,
         stance, cadence: Math.round((120 / period) * 10) / 10,
-        maths: `${n} frames ÷ 30 fps = ${period.toFixed(4)} s per cycle (two steps); ${sp} m/s × ${period.toFixed(4)} s = ${cycle.toFixed(4)} m per cycle, ${(cycle / 2).toFixed(4)} m per step. Mocap cycle retimed and stride-warped to this speed; planted feet re-locked.`,
+        maths: `${n} frames ÷ 30 fps = ${period.toFixed(4)} s per cycle (two steps); ${sp.toFixed(4)} m/s × ${period.toFixed(4)} s = ${cycle.toFixed(4)} m per cycle, ${(cycle / 2).toFixed(4)} m per step. Mocap cycle retimed and stride-warped to this speed; planted feet re-locked.`,
       },
     },
     tracks,
   };
+  scaleClip(clip, SCALE, { label: !spec.ship });
+  if (spec.ship) clip.rootMotion.speed = clip.rootMotion.stride.speed = spec.ship;
   clampClipWrists(clip);
   clearArms(clip);
   writeFileSync(join(ROOT, 'clips', `${name}.json`), JSON.stringify(clip) + '\n');
-  console.log(`${name.padEnd(14)} ${String(n).padStart(3)} f  ${sp} m/s  from ${spec.from} (stride × ${k.toFixed(3)})  slide L ${after.left} mm R ${after.right} mm`);
+  console.log(`${name.padEnd(14)} ${String(n).padStart(3)} f  ${clip.rootMotion.speed} m/s  from ${spec.from} (stride × ${k.toFixed(3)})  slide L ${after.left} mm R ${after.right} mm`);
 }
 
+// `ship`: the shipped m/s, the game gait's speed, so the clip plays at rate 1.0 on the 1.70 m body (scale fix
+// 2026-12-18). The run takes 21 frames (171 spm, was 22 and 164) so its step stays 1.2 m on the shorter legs.
 const SPECS = {
   jog: {
-    from: 'jog', label: 'Jog: CMU mocap 35_17, upright and easy (3.03 m/s)', hands: { left: 'relaxed', right: 'relaxed' },
+    from: 'jog', ship: 2.85, label: 'Jog: CMU mocap 35_17, upright and easy (2.85 m/s; the civilian run plays it at 1.10)', hands: { left: 'relaxed', right: 'relaxed' },
   },
   // Critic N2-3 / N3-7: the run must not be the jog a frame apart at 55 px. Authored at the game run (3.44 m/s, rate 1.0)
   // at 164 spm and a 1.26 m step; round 3 pushes the shape: about 20° trunk lean, arms pumped near 90° at the elbow with a
   // bigger swing, and a higher knee lift (validate/silhouette.mjs gates the walk/run overlap). Loco polish: elbow +10, not
   // +40: the take already bends 96-118°, and 127-151° folded the fists into the chunky chest.
   run: {
-    from: 'jog', frames: 22, speed: 3.4375, lean: 20, armSwing: 1.4, elbow: 10, armForward: 4, armIn: -20, lift: 1.6, headKeep: 0.25, hands: { left: 'fist', right: 'fist' },
-    label: 'Run: the CMU jog driven harder, 164 steps/min and a 1.26 m step, leaning, arms pumping (3.44 m/s)',
+    from: 'jog', frames: 21, ship: 3.4375, lean: 20, armSwing: 1.4, elbow: 10, armForward: 4, armIn: -20, lift: 1.6, headKeep: 0.25, hands: { left: 'fist', right: 'fist' },
+    label: 'Run: the CMU jog driven harder, 171 steps/min and a 1.20 m step, leaning, arms pumping (3.44 m/s)',
     references: ['Running cadence about 160-170 steps/min with 1.2-1.3 m steps at 3.4 m/s (critic round 2, N2-2); stride frequency ≈ 75 + 3.0 × speed strides/min (wearable-data study, PubMed 31079578).'],
   },
   sneak: {
     from: 'sneak', label: 'Sneak: CMU mocap 139_29, hunched, hands forward, careful placement (0.6 m/s)',
   },
-  // Critic N2-2/N2-8: CMU 91_18 "careful walk, looking around" retimed to 100 spm at the game's cautious speed
-  // (0.94 m/s, rate 1.0, 0.56 m steps), the head brought level so the eyes look ahead rather than at the floor. The
+  // Critic N2-2/N2-8: CMU 91_18 "careful walk, looking around" retimed for speed set B to 90 spm at the game's
+  // cautious speed (0.47 m/s, rate 1.0, 0.31 m steps: a searching creep), the head brought level so the eyes look ahead rather than at the floor. The
   // take's lunge is flattened (bobScale 0); the leg IK then puts back about 5 cm of bob where the feet need reach.
   walk_cautious: {
-    from: 'careful_walk', frames: 36, speed: 0.9375, headLevel: 0, armSwing: 0.8, bobScale: 0,
-    label: 'Cautious walk: CMU 91_18 careful walk (window 18-26 s), 100 steps/min, eyes level and ahead (0.94 m/s)',
+    from: 'careful_walk', frames: 40, ship: 0.46875, headLevel: 0, armSwing: 0.8, bobScale: 0,
+    label: 'Cautious walk: CMU 91_18 careful walk (window 18-26 s), 90 steps/min, eyes level and ahead (0.47 m/s)',
   },
 };
 

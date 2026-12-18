@@ -1,0 +1,18 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "specVersion": 2,
+  "id": "decal.scuff",
+  "label": "Floor scuff: one irregular, low-contrast smudge about 0.9 x 0.6 m, a lopsided outer blob with an off-centre darker core and a small bulge on one side, so it has no symmetry and no pair of strokes. Loop 3 art #9: the old two-lens scuff read as a pair of dark leaves. The map converter recolours both slots from the floor under it (dressing.decals.relative), so it is a shade of that floor, not a fixed stain.",
+  "tags": ["kit", "decal", "floor-mark"],
+  "palette": "llm-stealth",
+  "style": "chunky",
+  "class": "kit",
+  "snap": { "grid": 1, "pivot": "tile" },
+  "footprint": { "w": 0.95, "d": 0.7, "h": 0.02, "fill": 0.01 },
+  "budget": { "triangles": 40 },
+  "parts": [
+    { "name": "smudge", "type": "decal", "shape": "blob", "size": [0.8, 0.56], "radii": [1.0, 0.86, 0.93, 0.72, 0.8, 1.06, 0.9, 0.64, 0.76, 0.98, 0.7, 0.88], "at": [-0.04, 0, 0.02], "rot": [-90, 0, 0], "slot": "mark.scuff" },
+    { "name": "bulge", "type": "decal", "shape": "blob", "size": [0.3, 0.24], "radii": [1.0, 0.78, 0.92, 0.66, 0.85, 1.05, 0.8], "at": [0.29, 0, -0.14], "rot": [-90, 0, 0], "slot": "mark.scuff" },
+    { "name": "core", "type": "decal", "shape": "blob", "size": [0.4, 0.26], "radii": [1.0, 0.72, 0.9, 0.62, 0.84, 1.08, 0.74, 0.8, 0.95], "at": [0.06, 0, -0.04], "rot": [-90, 17, 0], "layer": 1, "slot": "mark.scuff.core" }
+  ]
+}

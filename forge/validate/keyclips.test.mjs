@@ -72,7 +72,7 @@ test('targets: every gait with a stop names both stop clips, the gait table and 
       assert.ok(json('out', 'manifest.json').animationLibraries.some((l) => l.clips.some((x) => x.name === st[side].clip && x.events)), `${st[side].clip} not in a library with its events`);
     }
   }
-  assert.equal(loco.gaits['guard.walk'].speed, 1.875);
+  assert.equal(loco.gaits['guard.walk'].speed, 0.9375);
   assert.equal(loco.gaits['guard.walk'].clip, 'walk_guard');
   for (const r of Object.values(loco.footLock).filter((x) => typeof x === 'object')) for (const side of ['left', 'right']) assert.ok(r[side].length >= 1, 'a foot-lock entry without ranges');
   for (const ch of json('out', 'manifest.json').characters.filter((c) => c.locomotion)) assert.deepEqual(ch.locomotion.gaits, loco.gaits, `${ch.id}: manifest locomotion is stale`);
@@ -121,18 +121,20 @@ test('peeks: in, hold and out join up, and R is the mirror of L', () => {
   assert.ok(Math.abs(dl + dr) < 0.03, 'L and R leans differ by more than 3 cm');
 });
 
-test('strike: the right hand reaches the victim\'s neck on the impact frame; caught raises both hands; use_high reaches 1.6-1.8 m', () => {
+// Heights were set on the 1.92 m body; K scales them to the shipped one (rig bodyScale, scale fix 2026-12-18).
+const K = rig.bodyScale ?? 1;
+test('strike: the right hand reaches the victim\'s neck on the impact frame; caught raises both hands; use_high reaches 1.6-1.8 m (x bodyScale)', () => {
   const c = clip('strike');
   const ev = c.events.find((e) => e.name === 'impact');
   const w = world(c, ev.frame);
   const grip = v3.add(w.rightHand.p, qRotate(w.rightHand.q, [-rig.hands.grip[0], rig.hands.grip[1], rig.hands.grip[2]]));
   // Victim 0.7 m ahead of the striker's start, neck about 1.3-1.45 m up.
-  assert.ok(Math.abs(grip[2] - ev.victimOffset[2]) < 0.15 && grip[1] > 1.15 && grip[1] < 1.5, `hand at ${grip.map((v) => v.toFixed(2))} on impact`);
+  assert.ok(Math.abs(grip[2] - ev.victimOffset[2]) < 0.15 && grip[1] > 1.15 * K && grip[1] < 1.5 * K, `hand at ${grip.map((v) => v.toFixed(2))} on impact`);
   const k = clip('caught'), wk = world(k, k.frames - 1);
-  assert.ok(wk.leftHand.p[1] > 1.4 && wk.rightHand.p[1] > 1.4, 'caught: hands not up');
+  assert.ok(wk.leftHand.p[1] > 1.4 * K && wk.rightHand.p[1] > 1.4 * K, 'caught: hands not up');
   const u = clip('use_high'), wu = world(u, u.events[0].frame);
   const reach = v3.add(wu.rightHand.p, qRotate(wu.rightHand.q, [-rig.hands.grip[0], rig.hands.grip[1], rig.hands.grip[2]]));
-  assert.ok(reach[1] >= 1.55 && reach[1] <= 1.85, `use_high reaches ${reach[1].toFixed(2)} m`);
+  assert.ok(reach[1] >= 1.55 * K && reach[1] <= 1.85 * K, `use_high reaches ${reach[1].toFixed(2)} m`);
 });
 
 test('body pick up: both hands low in front on the grab frame (a body lying 0.4-0.7 m ahead)', () => {
@@ -140,7 +142,7 @@ test('body pick up: both hands low in front on the grab frame (a body lying 0.4-
   const w = world(c, c.events.find((e) => e.name === 'grab').frame);
   for (const side of ['left', 'right']) {
     const p = v3.sub(w[`${side}Hand`].p, w.root.p);
-    assert.ok(p[1] < 0.6 && p[2] > 0.25, `${side} hand at ${p.map((v) => v.toFixed(2))} from the root`);
+    assert.ok(p[1] < 0.6 * K && p[2] > 0.25 * K, `${side} hand at ${p.map((v) => v.toFixed(2))} from the root`);
   }
 });
 
@@ -149,7 +151,7 @@ test('imported: lying poses lie flat; read_document carries its paper prop', () 
   for (const [n, f] of [['dead_b', 0], ['lie_idle', 0]]) {
     const c = imported(n);
     const w = world(c, f);
-    for (const b of ['leftLowerLeg', 'rightLowerLeg', 'leftFoot', 'rightFoot']) assert.ok(w[b].p[1] <= 0.25, `${n}: ${b} ${w[b].p[1].toFixed(2)} m off the floor`);
+    for (const b of ['leftLowerLeg', 'rightLowerLeg', 'leftFoot', 'rightFoot']) assert.ok(w[b].p[1] <= 0.25 * K, `${n}: ${b} ${w[b].p[1].toFixed(2)} m off the floor`);
   }
   const rd = imported('read_document');
   assert.equal(rd.prop?.asset, 'document.basic');

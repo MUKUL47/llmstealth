@@ -293,6 +293,14 @@
           "type": "string",
           "description": "A manifest `materialStates` key: colour swaps."
         },
+        "recolor": {
+          "type": "object",
+          "description": "Palette slot -> #rrggbb base colour for this placement only (floor-relative decals). Static: merged pieces bake it into the vertex colour.",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          }
+        },
         "cut": {
           "type": "boolean",
           "description": "Drop the asset's `cut.nodes` (the camera-side cut-away): only the stub and its cap stay."

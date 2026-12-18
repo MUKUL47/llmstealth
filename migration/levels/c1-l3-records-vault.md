@@ -1,6 +1,6 @@
 # c1-l3 Records Vault (HO-0103)
 
-Source: map `game/maps/c1-l3.json` (generator `game/tools/maps/c1-l3-gen.mjs`), sidecar `game/tools/maps/c1-l3.design.json` (clock, route sets, fuseBoxes with fixerBySet, darkRetreat, holds, lures, routes, bot, band, soak, par), build spec `team/missions/c1-l3-records-vault.md`, story `content/story/levels/c1-l3.json`, `content/story/documents.json` (c1-l3), `content/story/chatter/ch1-server-vault.json`, `content/story/LEDGER.md` (HO-0103); DESIGN.md "Records Vault (c1-l3), owner confirmed", "Facility clock (E1) built", "Records Vault story / audio / art / level" (2026-12-17); `team/inbox/tech.md`, `story.md`, `levels.md`.
+Source: map `game/maps/c1-l3.json` (generator `game/tools/maps/c1-l3-gen.mjs`), sidecar `game/tools/maps/c1-l3.design.json` (clock, route sets, fuseBoxes with fixerBySet, darkRetreat, holds, lures, routes, bot, band, soak, par), build spec `team/missions/c1-l3-records-vault.md`, story `content/story/levels/c1-l3.json`, `content/story/documents.json` (c1-l3), `content/story/chatter/ch1-server-vault.json`, `content/story/LEDGER.md` (HO-0103); DESIGN.md "Records Vault (c1-l3), owner confirmed", "Facility clock (E1) built", "Records Vault story / audio / art / level" (2026-12-17), "Speed set B applied; c1-l3 retuned", "Speed set B retune, slice 2", "c1-l3 loud route and the ghost-time rule landed" (2026-12-18); `team/handoff/speed-set-b-retune.md` §4, §6, §8.2, §9.1; `team/inbox/tech.md`, `story.md`, `levels.md`.
 
 Coordinates: metres from the north-west corner, x east, y south.
 
@@ -34,31 +34,38 @@ Circuits: `circuit-stacks` (3 cross-aisle lamps, the corridor lamp, the anteroom
 
 | Who | Character | Role | Behaviour |
 |---|---|---|---|
-| Sable | g-sable | supervisor (cage loop) | cage (radio, 19 s), desk, cage, an anteroom check facing the vault door; the same route early and late. 03:59:30 posts at the vault door watching the dial (10 s); 04:00:06 signs inside the vault for 13 s; back on his loop about 04:00:45. Anything off his sheet makes him suspicious |
-| Teague | g-teague | rover (stacks) | early: a slow stacks loop with a full facility minute (20 s) at vending machine 2 (the note's window). Late (03:55): sweeps all three aisles, looks down the passage from the archway, 3 s at the nook, no machine stop; the breaker's fixer after 03:55. A coin near the machines makes him look for "his" coin |
-| Lowell | g-lowell | desk (post, leash 3 m) | early: the ramp end of the desk; the breaker's fixer before 03:55. Late: the anteroom chair facing the corridor. Afraid of the dark: if the anteroom goes dark he walks back to the lit desk until the lights return (`darkRetreat`). 04:00:15: sent back to the desk. Posted at the ramp end (moved there to bring reckless wins down) |
+| Sable | g-sable | supervisor (cage loop) | cage (radio, 7.5 s; was 19 s, cut at set B so his loop keeps its rhythm at 0.94 m/s), desk, cage, an anteroom check facing the vault door; the same route early and late. 03:59:30 posts at the vault door watching the dial (10 s); 04:00:08 signs inside the vault for 10 s at one of 3 seeded spots: the dial wall (32,5), the ledger shelf end (33,4) or the south shelf (31,7) facing away; walks out on the 04:00:45 sign-out beat. Under an alert he does not sign. If the override was used, he reads it on the sheet at the next roll call and hurries to the vault door. Anything off his sheet makes him suspicious |
+| Teague | g-teague | rover (stacks) | early: a slow stacks loop with a full facility minute (20 s) at vending machine 2 (the note's window). 03:55: takes his torch from the nook (a 20 s check; the nook stops being a hiding place), then the late loop, which starts at the nook (set B, slice 2): `wp(6,1,60,270), wp(6,4), wp(1,4), wp(1,1,30,270), wp(1,0), wp(13,0,40,0), wp(12,4), wp(6,4)`, sweeping the aisles and looking down the passage; 03:58:15 the passage check (opens the passage cabinet, there by about 03:59:30, walks back about 04:00:30); the breaker's fixer after 03:55. A coin near the machines makes him look for "his" coin |
+| Lowell | g-lowell | desk (post, leash 3 m) | early: the ramp end of the desk; the breaker's fixer before 03:55. Late: the anteroom chair, 20 s facing the corridor then 20 s facing the vault door (was 30 / 10 s). His chairs moved off his post tiles (desk chair to (17,10), anteroom chair to (28,8)): no clip seats a guard, so in 3D he stood on the chair. Afraid of the dark: if the anteroom goes dark he walks back to the lit desk until the lights return (`darkRetreat`). 04:00:15: sent back to the desk. Posted at the ramp end (moved there to bring reckless wins down) |
 | Osgood | civ-osgood | van driver (civilian witness) | behind the van smoking, watching the rear doors and the stair mouth, then turning to the gate; into the cab at 04:05; removed with the van at 04:10. Reports what he sees |
 
 ## Clock timeline (facility time; real time from the start at 3x)
 
-| Facility | Real | Step id | What happens | Shown on HUD |
+From the sidecar as of 2026-12-18 (speed set B retune and the owner's loud-route call). "Holds" marks a guard step that waits out an alert (systems/facility-clock.md "Clock hold rule"); every other step fires on time.
+
+| Facility | Real | Step id | What happens | HUD label |
 |---|---|---|---|---|
 | 03:50 | 0:00 | (start) | spawn in the van | |
-| 03:51:30, then every 3:00 until 04:09:30 | 0:30, then every 60 s | `roll` | radio roll call (call and answer; a downed guard's radio goes unanswered at his body) | Roll call |
-| 03:55 | 1:40 | `shift` | route sets swap early to late; handover exchange at the desk (Sable and Teague); the breaker's fixer becomes Teague | Shift change |
-| 03:59:30 | 3:10 | `sable-watch` | Sable posts at the vault door 10 s (exchange `vault-watch`) | hidden |
-| 03:59:30 | 3:10 | (`lock` warn) | the vault dial starts filling; dial whirr | |
-| 04:00 | 3:20 | `lock` | vault unlocks and opens, vault lights strike on; skipped if already open | Vault opens |
-| 04:00:06 | 3:22 | `sable-sign` | Sable signs inside the vault 13 s | hidden |
-| 04:00:15 | 3:25 | `lowell-desk` | Lowell back to the desk (exchange `lowell-desk`) | hidden |
-| 04:05 | 5:00 | `cab` | Osgood into the cab (exchange `driver-cab`, on the radio to Sable); his watch on the yard ends | hidden |
+| 03:52:15, then every 3:00 until 04:09:30 | 0:45, then every 60 s | `roll` | radio roll call (call and answer; a downed guard's radio goes unanswered at his body) | Roll call |
+| 03:52:15, then every 3:00 until 04:01:15, only if `override` fired | | `sheet` | Sable reads the override on his sheet: alert (a counted alarm), and he hurries to the vault door (15 s) | Sheet |
+| 03:55 | 1:40 | `shift` | route sets early to late; the passage door opens; Teague takes his torch from the nook (check, 20 s); the breaker's fixer becomes Teague | Shift change |
+| 03:58:15 | 2:45 | `passage-check` | Teague checks the passage cabinet, 43 s including the walk (was 03:58:30 for 40 s before set B) | Check |
+| 03:59:30 | 3:10 | `sable-watch` | Sable posts at the vault door 10 s; the `lock` warning starts (dial fills) | Watch |
+| 04:00 | 3:20 | `lock` | vault opens with its lights; the override console is disabled. **A machine step: opens through any alert** | Vault opens |
+| 04:00:08 | 3:23 | `sable-sign` | Sable signs inside the vault 10 s at one of 3 seeded spots. Holds | hidden |
+| 04:00:15 | 3:25 | `lowell-desk` | Lowell back to the desk. Holds | hidden |
+| 04:00:45 | 3:35 | `sign-out` | a time-card mark as Sable walks out (cue only). Holds | Sign-out |
+| 04:05 | 5:00 | `cab` | Osgood into the cab | Cab |
 | 04:09:30 | 6:30 | (`van` warn) | van engine starts and idles | |
-| 04:10 | 6:40 | `van` | van exit disabled; the gate unlocks and opens; gate exit enabled; driver and van removed (the van drives off over about 4 s) | Van leaves |
-| guard_missing + 0:30 | +10 s | `dock` | the ramp's roll shutter locks down (once) | Dock shutter |
+| 04:10 | 6:40 | `van` | van exit disabled; the gate unlocks and opens; gate exit enabled; driver and van removed | Van leaves |
+| guard_missing + 0:30 | +10 s | `stair` | the staff stair locks; Lowell is posted at the vault (alert route set) | Stair |
+| body_found + 0:30 | +10 s | `stair-body` | the same (a body found before its roll call never goes missing) | Stair |
+| alert from spots, or from an NPC report, + 0:30 | +10 s | `stair-alert`, `stair-radio` | the staff stair locks (an alert from the override sheet does not) | Stair |
 | guard_missing of Sable | | `sable-missing` | alarm tier up one (once) | hidden |
-| console interact | | `override` | a 4 s hold on the desk console opens the vault early, with its lights (once) | hidden |
+| the driver witnesses the player | | `driver-report` | alarm tier up one (a counted alarm) | hidden |
+| console interact | | `override` | a 4 s hold on the desk console unlocks the vault early (the player swings it; a guard who sees it open treats it as tampering) | hidden |
 
-Roll calls fall at 03:51:30, 03:54:30, 03:57:30, 04:00:30, 04:03:30, 04:06:30, 04:09:30. The level's automatic check-ins are off.
+Roll calls fall at 03:52:15, 03:55:15, 03:58:15, 04:01:15, 04:04:15, 04:07:15. The level's automatic check-ins are off. Since critic round 4 no clock step drops the ramp's roll shutter; a missed roll call locks the staff stair instead (the older `dock` step is gone).
 
 ## Holds and interactables
 
@@ -76,17 +83,25 @@ Ledger: 1.5 s hold to unlatch it from the back shelf. Override console: 4 s hold
 
 | Route | Kind | Wins | Path |
 |---|---|---|---|
-| Golden | quiet | 20/20 | van, staff stair, locker room, stacks during Teague's vending minute, the north wall to the passage cabinet; wait out the 04:00 lock and Sable's signing; the ledger; back by the passage and the stacks on Teague's sweep, the lockers and the stair; into the van once Osgood is in the cab (04:05). About 6:00-6:40; ghost possible |
-| Clever | clever | 19/20 | before 03:55 to the passage archway; after Sable's anteroom check, cut the stacks breaker (Lowell leaves the desk); through the dark passage, anteroom and corridor while Sable sits in his cage; hold the console 4 s (vault opens early); the ledger before four; back to the passage cabinet until Lowell is at his desk and Teague's late sweep has looked into the nook; stacks, lockers, stair, van |
-| Loud | loud | 20/20 | to the nook cabinet before the shift change; when Teague's late sweep stops in front of it, knock him out from inside and stow him; the next roll call misses him (`guard_missing`, the shutter drops) and the stacks are empty; the passage cabinet through the 04:00 lock; the ledger; out by the stacks, lockers and stair to the van |
+| Golden | quiet | 20/20 at set B (17/20 needed) | the van while the driver faces the gate; the stair and locker 12 until 03:55; when Teague goes to check the nook, the stacks' east aisle and the unlocked passage door to the passage cabinet; after Sable's anteroom check, the open anteroom door to the crawl space by the vault (before Teague's 03:59 passage check); the 04:00 lock (checkpoint) and Sable's signing; the ledger; back by the passage on Teague's sweep, the stacks, the lockers and the stair; into the van once the driver is in his cab (04:05). Ghost possible |
+| Clever | clever | 19/20 | the stair and locker 12 until 03:55; when Teague goes to check the nook (Lowell has left for his anteroom chair), the vending corner to the empty desk and, with Sable in his cage, a 4 s hold on the override console (the vault unlocks early); cut the stacks breaker (the anteroom goes dark, Lowell walks back to the lit desk, Teague comes to fix it); the passage to the dark anteroom, the vault door opened by hand, the ledger before four; back to the passage until Teague has fixed the breaker; out by the stacks, lockers and stair before the next roll call reads the override (alert, the stair locks 30 s later); into the van at 04:05. Two stars: the alert costs the ghost star, the Before four badge pays it back |
+| Loud (re-planned 2026-12-18) | loud | base 19/20 | the stair and the stacks to the nook cabinet; follow Teague to the vending corner and, while he stands his (12,11) post facing south and Lowell at the desk also faces south, take him from behind; drag him along the dark north row y=8 (out of the desk's sight through the glass) and stow him in the nook; the passage once the shift opens it, its cabinet; the next roll call misses Teague (the stair locks, Lowell is posted at the vault, nobody checks the cabinets); the vault opens at 04:00 through the alert, but Sable does not sign; take Lowell from behind when he faces the vault while Sable is in his cage, stow him in the anteroom cabinet; the ledger; wait behind the vault's south wall while Sable looks in; out by the passage, the stacks and, after 04:10, the lit ramp past the empty desk to the yard gate |
 
-The build spec's loud route knocks out Sable in his cage; the built and proven loud route takes Teague from the nook. migration/ follows the built route.
+Why the loud route changed: at set B the old nook ambush could not win, because a missing guard holds the alert and the 04:00 lock then held too, so the vault never opened. The owner delegated the call; the main agent chose option (b), the time lock ignores alerts (systems/facility-clock.md). The old ambush also lost every seed where Teague came along row 0 and opened the cabinet from (7,0), outside its ambush reach.
+
+The build spec's loud route knocks out Sable in his cage; the built and proven loud route takes Teague at the vending corner and Lowell at the vault. migration/ follows the built route.
 
 ## Soak and par
 
-Soak (40 runs, Normal, 2026-12-17): ghost 60%, normal 30%, reckless 10%. Bible aim for chapter 1 at 40 runs: 60-75 / 25-40 / under 8; reckless is 2 points over (the few reckless bots that slip past Lowell at the ramp top outrun him to the van). Test band at 10 seeds: ghost 50-90 (the spec said 50-85; seeds 1-10 give 90), normal 15-50, reckless 0-10. Soak bots hide by the vault until the lock opens and 30 s after, avoid the desk, and never peek, cut the breaker or use the console, so the clever and loud routes are invisible to them.
+Speed set B soak after the loop 2 sim fix (40 runs per style, Normal, 2026-12-18; `speed-set-b-retune.md` §10.3): ghost 75%, normal 25%, reckless 5%, lever 27.5%. Before the sim fix (set B slice 2): 75 / 22.5 / 2.5, lever 22.5% (median 350.85 s). Bible aim for chapter 1 at 40 runs: 60-75 / 25-40 / under 8: ghost sits at the top of the aim and normal is now inside it. The sidecar's `bandNote` was updated to the set B soak (README #13, settled 2026-12-18). Test band at 10 seeds: ghost 50-90 (the spec said 50-85), normal 15-50, reckless 0-10. No soak bot raises an alert before 04:00, so the soak does not exercise the alert-proof lock.
 
-Ghost median win 306 s; par 370 s (x1.2; the spec expected 380-430 capped at 400). Par is over 360 s, so the stack-aisles checkpoint is on. The time row counts only on unspotted runs; par is shown after the first clear.
+History: before set B the record was 60 / 30 / 10 (stale: with the old speeds restored the engine gave ghost 35%); first set B retune 82.5 / 25 / 0 / lever 30; slice 2 moved Teague's late loop and the passage check and gave the figures above. The 1.95 s lever "win" was a bot bug (an empty path read as arrived; an exit counted as a win though the mission refused it), not level wiring.
+
+The difficulty lever is Sable's signing: one facility second either side of 04:00:08 swings ghost between 52.5% and 97.5%; with one spot at 04:00:06 for 13 s every careless run met him at the ledger (normal 0%). The 3 seeded spots give the per-run variety timing alone cannot.
+
+Ghost median win 279.9 s; par 340 s (x1.2). Checkpoints are forced on (critic round 4): at the 04:00 lock if hidden and unseen, and on entering the passage. The time row counts only on unspotted runs; par is shown after the first clear.
+
+New level check `post-tiles.test.ts`: no guard post, patrol stop or clock spot (including seeded options) on a prop, device or structure tile (all 4 built levels pass; the c1-l3 chairs were the only hits).
 
 ## Stars, fee, badges
 
@@ -104,5 +119,12 @@ Story: the ledger shows Pellam & Strand a/c ...0417 paying Tern Works three time
 - Engine asks: the schema edge check ignores a `solid.w` override; the map builder cuts walls only under `door.basic`; no clock trigger on a guard's state change; the director can send post guard Lowell off his leash on a door-left-open search.
 
 ## 3D notes
+
+First level in the 3D game (3D steps 1-4, 2026-12-17; fix rounds and loop 1, 2026-12-18): drawn from the forge set `records-vault-full`. Details in 2d-to-3d.md "Built in the game". The van is now its own unmerged node (cut to a 0.9 m stub while the player stands in its screen shadow; its drive-off moves the node). Map asks from the 3D critics, not yet done: the van slot is still 4x3 tiles against the forge van's 5x2 footprint; spawn about (7,22) instead of right against the van so the first move does not bump it; main corridors at least 2 tiles wide. (The stale demo.ts comment about the vault and the count was fixed; README #20.)
+
+**Map pass (owner, 2026-12-18: yes, right after critic round 4, before new features; not started).** Scope: fair first-time routes: the ramp no longer opens face-on into Lowell's cone, and the lit desk room is not the only way through (loop 2 free play: 4 of 5 tries caught by sight in Lowell's lit room once contact was fixed); the 5x2 van slot; 2-tile corridors; spawn at about (7,22). Weigh the guard grab wind-up with a tell at the same time (a frozen player has 0.85 s; open-questions-3d.md). Then the 3D critic scores are re-checked.
+
+Loop 2 effects on this level: the stacks' passage door counts as the click target when the open way round (30 tiles through Lowell's room) is over 8 tiles and 2.5x the way through it; a click past it stops at the door with "Locked: opens 03:55". Lowell's suspicious bark "Who's there? I can see you. I can't see you." was rewritten to "Who's there? Come out where I can see you." (story, characters.md).
+
 
 New kits: basement record stacks and vault (archive shelving, mesh cage office, vault door with dial, override console, security desk, vending machines, locker room) and a half-outdoor loading dock yard (canopy, ramp with roll shutter, chained gate, floodlight, crates, the van). The van is a hide, a spawn and an exit with a cab; in 3D it needs an interior the player can crouch in and a drive-off animation. The time-lock dial, the shutter, the tube lights striking on and the van leaving are the clock's in-world tells and must read clearly. Hero scene for c1-l3 (packs/art/feel/hero.json): the vault opening at 04:00 with Sable at the dial.

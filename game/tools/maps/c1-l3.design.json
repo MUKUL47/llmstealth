@@ -126,22 +126,22 @@
             "targets": [
               "cabinet-nook"
             ],
-            "seconds": 40,
+            "seconds": 20,
             "note": "he takes his late-round torch from the nook: the early hiding place stops being one"
           }
         ]
       },
       {
         "id": "passage-check",
-        "at": "03:57:40",
+        "at": "03:58:15",
         "do": "check",
         "guard": "guard-teague",
         "targets": [
           "cabinet-passage"
         ],
-        "seconds": 50,
+        "seconds": 43,
         "label": "clock.check",
-        "note": "before the vault opens Teague walks the passage and opens its cabinet (he is there by about 03:59:30): the passage holds you from 03:55 to about 03:59 only"
+        "note": "before the vault opens Teague walks the passage and opens its cabinet (he is there by about 03:59:30): the passage holds you from 03:55 to about 03:59 only. Speed set B (2026-12-18): guards walk 0.94 m/s, so the check starts at 03:58:15 (was 03:58:30) and lasts 43 s (the seconds count from the step, walk included); his late loop now starts at the nook and finishes just before it to keep his arrival and his 04:00:30 walk back on the old beats."
       },
       {
         "id": "sable-watch",
@@ -163,7 +163,6 @@
       {
         "id": "lock",
         "at": "04:00",
-        "holdOnAlert": true,
         "do": "open",
         "target": "door-vault",
         "lights": "circuit-vault",
@@ -176,11 +175,11 @@
             "note": "the time lock is open: the override has nothing left to do"
           }
         ],
-        "note": "open, not unlock: a vault the override opened and Sable shut again still swings open at four"
+        "note": "open, not unlock: a vault the override opened and Sable shut again still swings open at four. No holdOnAlert (owner call 2026-12-18): the time lock is a machine and opens at 04:00 whatever the alert, a missing Teague included; the alert holds only the guards' sign and sign-out steps"
       },
       {
         "id": "sable-sign",
-        "at": "04:00:06",
+        "at": "04:00:08",
         "holdOnAlert": true,
         "do": "guard_post",
         "guard": "guard-sable",
@@ -206,7 +205,8 @@
             "y": 7,
             "face": 90
           }
-        ]
+        ],
+        "note": "Speed set B (2026-12-18): Sable signs at one of three spots per night (seeded): the dial wall (32,5), the ledger shelf end (33,4), or the south shelf (31,7) facing away. The far two keep him in the vault past the moment a careless player walks in; 04:00:08 for 10 s puts his walk out on the 04:00:45 sign-out beat. At 04:00:06 / 13 s and a single spot every careless run met him at the ledger (normal 0%); one second either side of 04:00:08 swings ghost 52.5% to 97.5%, so the timing is sharp."
       },
       {
         "id": "sign-out",
@@ -404,7 +404,7 @@
       "character": "g-sable",
       "role": "supervisor (cage loop)",
       "route": "r-sable",
-      "note": "cage (radio, 19 s), desk, cage, anteroom check facing the vault door; the same route early and late. 03:59:30 he posts at the vault door watching the dial, at 04:00:06 he signs inside the vault for 13 s and walks back to his loop about 04:00:45."
+      "note": "cage (radio, 7.5 s; was 19 s, cut for speed set B so his loop keeps its old rhythm at 0.94 m/s), desk, cage, anteroom check facing the vault door; the same route early and late. 03:59:30 he posts at the vault door watching the dial, at 04:00:08 he signs inside the vault for 10 s at one of three spots (seeded) and walks back to his loop about 04:00:45."
     },
     {
       "id": "guard-teague",
@@ -418,7 +418,7 @@
       "character": "g-lowell",
       "role": "desk (post, leash 3)",
       "route": "r-lowell-desk",
-      "note": "early: the ramp end of the desk, facing the ramp then the vending corner; the stacks breaker is his job before 03:55. Late: the anteroom chair facing the corridor; if the anteroom goes dark he walks back to the lit desk until the lights return (darkRetreat). 04:00:15: sent back to the desk."
+      "note": "early: the ramp end of the desk, facing the ramp then the vending corner; the stacks breaker is his job before 03:55. Late: the anteroom chair, 20 s facing the corridor then 20 s facing the vault door (was 30 s / 10 s, speed set B retune); if the anteroom goes dark he walks back to the lit desk until the lights return (darkRetreat). 04:00:15: sent back to the desk."
     },
     {
       "id": "civ-driver",
@@ -495,7 +495,7 @@
         "note": "Lowell's desk: seen from the van's doors and the stacks keyhole"
       }
     ],
-    "note": "soak bots hide by the vault until the lock opens and 30 s after it (Sable signs inside until about 04:00:50 and walks back past the anteroom), as a player who read the time-lock note would; and they know the desk is manned; the lever style (soak) holds the console, then cuts the breaker, before the ledger",
+    "note": "soak bots hide by the vault until the lock opens and 30 s after it (Sable signs inside until about 04:00:38 and walks back past the anteroom by about 04:01), as a player who read the time-lock note would; and they know the desk is manned; the lever style (soak) holds the console, then cuts the breaker, before the ledger",
     "levers": [
       {
         "target": "console-vault",
@@ -561,7 +561,8 @@
   ],
   "keyHints": [],
   "notes": {
-    "breaker-stacks": "Stacks breaker. Cross-aisle, vault corridor, anteroom."
+    "breaker-stacks": "Stacks breaker. Cross-aisle, vault corridor, anteroom.",
+    "speedSetB": "2026-12-18 slice 2 (speed set B, guards 0.94 m/s): Teague's late loop starts at the nook (60-tick stop there) and ends with his passage pass, so it is done before the 03:58:15 passage check (was 03:57:40, 50 s; now 43 s); the shift's nook check is 20 s (was 40). The loud route cannot win as scripted: a subdued guard who is reported missing holds the alert (critic round 4 G4-3), and the alert holds the 04:00 vault lock, so Sable never walks to the vault. It needs a design call (team/handoff/speed-set-b-retune.md)."
   },
   "routes": [
     {
@@ -1287,7 +1288,7 @@
       "entry": "cabinet-nook",
       "needs": [],
       "lures": [],
-      "about": "the stair and the stacks to the nook cabinet before the shift change; when Teague's late sweep stops in front of it, knock him out from inside and stow him there; the next roll call misses him (guard_missing, the dock shutter drops), the stacks are empty; the passage cabinet through the 04:00 lock; the ledger; out by the stacks, the lockers and the stair to the van",
+      "about": "the stair and the stacks to the nook cabinet; when Teague is back on the stacks' south row, follow him to the vending corner and, while he stands his 12,11 post facing south and Lowell at the desk faces south too, knock him out from behind; drag him along the dark north row (out of the desk's sight through the glass) and stow him in the nook cabinet; the passage once the shift opens it, its cabinet; the next roll call misses Teague (guard_missing: the stair locks, Lowell is posted at the vault, nobody checks the cabinets). The 04:00 time lock opens through the alert (owner call 2026-12-18), but Sable does not sign while the count is short; when Lowell turns to the vault and Sable stands in his cage, take Lowell from behind and stow him in the anteroom cabinet; the ledger; wait behind the vault's south wall while Sable looks in and goes back; out by the passage, the stacks and, once Sable is at the vault end and the van has gone (04:10), the lit ramp past the empty desk to the yard gate",
       "waypoints": [
         {
           "x": 8,
@@ -1318,8 +1319,24 @@
           "y": 4
         },
         {
-          "x": 12,
+          "x": 11,
           "y": 4
+        },
+        {
+          "x": 11,
+          "y": 8
+        },
+        {
+          "x": 12,
+          "y": 10
+        },
+        {
+          "x": 6,
+          "y": 8
+        },
+        {
+          "x": 6,
+          "y": 1
         },
         {
           "x": 12,
@@ -1334,16 +1351,48 @@
           "y": 2
         },
         {
-          "x": 26,
-          "y": 4
+          "x": 27,
+          "y": 6
         },
         {
-          "x": 29,
-          "y": 5
+          "x": 28,
+          "y": 3
         },
         {
           "x": 33,
           "y": 2
+        },
+        {
+          "x": 33,
+          "y": 7
+        },
+        {
+          "x": 25,
+          "y": 4
+        },
+        {
+          "x": 24,
+          "y": 0
+        },
+        {
+          "x": 12,
+          "y": 1
+        },
+        {
+          "x": 12,
+          "y": 10
+        },
+        {
+          "x": 16,
+          "y": 13
+        },
+        {
+          "x": 16,
+          "y": 15
+        },
+        {
+          "x": 25,
+          "y": 20
         }
       ],
       "plan": [
@@ -1414,21 +1463,104 @@
             "until": {
               "npc": "guard-teague",
               "in": [
-                6,
-                1,
-                6,
-                1
+                7,
+                8,
+                7,
+                8
               ]
             },
-            "max": 3000,
+            "max": 1500,
             "mode": "crouch"
           }
         },
         {
           "raw": {
-            "wait": 20,
+            "use": "cabinet-nook"
+          }
+        },
+        {
+          "tile": [
+            6,
+            4
+          ],
+          "mode": "sneak"
+        },
+        {
+          "tile": [
+            11,
+            4
+          ],
+          "mode": "sneak"
+        },
+        {
+          "tile": [
+            11,
+            8
+          ],
+          "mode": "sneak"
+        },
+        {
+          "raw": {
+            "until": {
+              "npc": "guard-teague",
+              "in": [
+                12,
+                11,
+                12,
+                11
+              ]
+            },
+            "max": 600,
             "mode": "crouch"
           }
+        },
+        {
+          "tile": [
+            11,
+            9
+          ],
+          "mode": "crouch"
+        },
+        {
+          "tile": [
+            12,
+            9
+          ],
+          "mode": "crouch"
+        },
+        {
+          "raw": {
+            "until": {
+              "npc": "guard-lowell",
+              "in": [
+                16,
+                10,
+                16,
+                10
+              ],
+              "face": 90,
+              "and": [
+                {
+                  "npc": "guard-teague",
+                  "in": [
+                    12,
+                    11,
+                    12,
+                    11
+                  ]
+                }
+              ]
+            },
+            "max": 400,
+            "mode": "crouch"
+          }
+        },
+        {
+          "tile": [
+            12,
+            10
+          ],
+          "mode": "crouch"
         },
         {
           "raw": {
@@ -1444,6 +1576,29 @@
         },
         {
           "tile": [
+            12,
+            9
+          ],
+          "mode": "crouch"
+        },
+        {
+          "raw": {
+            "go": [
+              11.5,
+              8.5
+            ],
+            "mode": "crouch"
+          }
+        },
+        {
+          "tile": [
+            6,
+            8
+          ],
+          "mode": "crouch"
+        },
+        {
+          "tile": [
             6,
             1
           ],
@@ -1456,31 +1611,26 @@
         },
         {
           "tile": [
-            6,
-            4
-          ],
-          "mode": "sneak"
-        },
-        {
-          "tile": [
-            12,
-            4
-          ],
-          "mode": "sneak"
-        },
-        {
-          "tile": [
             12,
             1
           ],
           "mode": "sneak"
         },
         {
+          "raw": {
+            "wait": 500,
+            "mode": "crouch"
+          }
+        },
+        {
           "tile": [
             14,
             0
           ],
-          "mode": "sneak"
+          "mode": "sneak",
+          "keys": [
+            ""
+          ]
         },
         {
           "tile": [
@@ -1496,37 +1646,34 @@
         },
         {
           "raw": {
+            "wait": 1400,
+            "mode": "crouch"
+          }
+        },
+        {
+          "raw": {
             "until": {
-              "npc": "guard-sable",
+              "npc": "guard-lowell",
               "in": [
-                31,
-                4,
-                33,
+                28,
+                6,
+                28,
                 6
+              ],
+              "face": 0,
+              "and": [
+                {
+                  "npc": "guard-sable",
+                  "in": [
+                    22,
+                    10,
+                    22,
+                    10
+                  ]
+                }
               ]
             },
             "max": 5000,
-            "mode": "crouch"
-          }
-        },
-        {
-          "raw": {
-            "until": {
-              "npc": "guard-sable",
-              "in": [
-                22,
-                10,
-                22,
-                10
-              ]
-            },
-            "max": 1200,
-            "mode": "crouch"
-          }
-        },
-        {
-          "raw": {
-            "wait": 40,
             "mode": "crouch"
           }
         },
@@ -1544,17 +1691,82 @@
         },
         {
           "tile": [
-            29,
-            5
+            27,
+            6
           ],
-          "mode": "sneak",
-          "keys": [
-            ""
-          ]
+          "mode": "sneak"
+        },
+        {
+          "raw": {
+            "act": "subdue",
+            "target": "guard-lowell"
+          }
+        },
+        {
+          "raw": {
+            "act": "drag",
+            "target": "guard-lowell"
+          }
+        },
+        {
+          "tile": [
+            27,
+            3
+          ],
+          "mode": "crouch"
+        },
+        {
+          "tile": [
+            28,
+            3
+          ],
+          "mode": "crouch"
+        },
+        {
+          "raw": {
+            "act": "drop"
+          }
         },
         {
           "to": "ledger",
           "mode": "sneak"
+        },
+        {
+          "tile": [
+            33,
+            7
+          ],
+          "mode": "sneak"
+        },
+        {
+          "raw": {
+            "until": {
+              "npc": "guard-sable",
+              "in": [
+                27,
+                4,
+                28,
+                6
+              ]
+            },
+            "max": 1500,
+            "mode": "crouch"
+          }
+        },
+        {
+          "raw": {
+            "until": {
+              "npc": "guard-sable",
+              "in": [
+                21,
+                9,
+                23,
+                10
+              ]
+            },
+            "max": 1500,
+            "mode": "crouch"
+          }
         },
         {
           "tile": [
@@ -1599,41 +1811,54 @@
         },
         {
           "tile": [
-            1,
-            8
+            12,
+            10
+          ],
+          "mode": "sneak"
+        },
+        {
+          "raw": {
+            "until": {
+              "npc": "guard-sable",
+              "in": [
+                24,
+                4,
+                29,
+                8
+              ],
+              "and": [
+                {
+                  "gone": "van"
+                }
+              ]
+            },
+            "max": 4000,
+            "mode": "crouch"
+          }
+        },
+        {
+          "tile": [
+            15,
+            11
           ],
           "mode": "sneak"
         },
         {
           "tile": [
-            1,
-            9
+            16,
+            13
           ],
           "mode": "sneak"
         },
         {
           "tile": [
-            4,
-            12
-          ],
-          "mode": "sneak"
-        },
-        {
-          "tile": [
-            5,
+            16,
             15
           ],
           "mode": "sneak"
         },
         {
-          "tile": [
-            6,
-            20
-          ],
-          "mode": "sneak"
-        },
-        {
-          "to": "exit-van",
+          "to": "exit-gate",
           "mode": "sneak"
         }
       ]
@@ -1848,16 +2073,18 @@
   "soak": {
     "runs": 40,
     "difficulty": "normal",
-    "ghost": "60.0%",
-    "normal": "30.0%",
-    "reckless": "10.0%",
-    "ghostMedianWinSeconds": 306,
+    "ghost": "75.0%",
+    "normal": "25.0%",
+    "reckless": "5.0%",
+    "ghostMedianWinSeconds": 279.9,
     "tool": "node tools/maps/c1-soak.mjs c1-l3 40 --write",
-    "date": "2026-12-17"
+    "date": "2026-12-18",
+    "lever": "27.5%",
+    "leverMedianWinSeconds": 350.85
   },
   "par": {
-    "seconds": 370,
-    "note": "median ghost win 306 s x 1.2 (soak 2026-12-17)"
+    "seconds": 340,
+    "note": "median ghost win 279.9 s x 1.2 (soak 2026-12-18)"
   },
   "band": {
     "ghost": [
@@ -1873,7 +2100,7 @@
       10
     ]
   },
-  "bandNote": "Bible bands for chapter 1 at 40 runs: ghost 60-75, normal 25-40, reckless under 8. At 40 runs (2026-12-17): ghost 60, normal 30, reckless 10 (over the aim: the few reckless bots that slip past Lowell at the ramp top outrun him to the van). The 10-seed test band is wider: ghost 50-90 (bible 50-85; seeds 1-10 give 90), normal 15-50, reckless 0-10.",
+  "bandNote": "Bible bands for chapter 1 at 40 runs: ghost 60-75, normal 25-40, reckless under 8. At 40 runs after speed set B and the loud-route replan (2026-12-18): ghost 75, normal 22.5, reckless 2.5 (the 2026-12-17 soak gave 60/30/10 before the retune). The 10-seed test band is wider: ghost 50-90 (bible 50-85; seeds 1-10 give 90), normal 15-50, reckless 0-10.",
   "checkpoints": {
     "enabled": true,
     "steps": [

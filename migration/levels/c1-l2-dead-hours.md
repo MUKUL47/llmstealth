@@ -68,7 +68,13 @@ The sidecar's route texts still describe leaving "through the ops room and the n
 
 ## Soak and par
 
-Sidecar soak after round 3 (40 runs, Normal): ghost 72.5%, normal 37.5%, reckless 2.5% (before: critic measured 85 / 60 / 65). In the bible band 60-75 / 25-40 / under 10. Band test (10 seeds, one seed of slack): ghost 50-85, normal 15-50, reckless 0-10. Ghost median win 90.15 s, par 110 s (was 50 s). The bible's ramp wants about 112 s of ghost win time here.
+Speed set B soak after the loop 2 sim fix (40 runs, Normal, 2026-12-18; `speed-set-b-retune.md` §10.3): ghost 82.5%, normal 17.5%, reckless 2.5%, lever 92.5% (median 103.8 s). Before the sim fix (§8.1): 82.5 / 20 / 5. Ghost median win 109.45 s; par 125 s (the sidecar computes it from the lever median x1.2). Band test (10 seeds): ghost 50-85, normal 15-50, reckless 0-10. Bible aim 60-75 / 25-40 / 0-10: ghost is over and normal under the aim (2.5 points above the test band's floor), inside the test band; the soak tool's verdict is "normal too hard"; the next lever is a ghost-only pressure point near the ops cabinet.
+
+- **Pike's start moved to (16,16)** (was (12,16)): reckless fell from 50% to 5%, normal rose from 5% to 20%. Tried and reverted: shorter onObjective posts (Pike 30 s, Marrow 35 s).
+- Re-timed route: route-quiet's Marrow watch box is [12,6,13,8] (was [12,6,14,8]).
+- The forge scene c1-l2-full needs a rebuild for the new start.
+
+Before set B (round 3): 72.5 / 37.5 / 2.5, ghost median 90.15 s, par 110 s.
 
 ## Stars and fee
 

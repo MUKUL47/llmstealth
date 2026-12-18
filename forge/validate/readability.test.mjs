@@ -29,12 +29,13 @@ test('palette: floors stand off the night background and differ from each other'
   }
 });
 
-// Round 4 (VI4-3, owner default walls-down): the coping is one step darker than the face, so the level no longer
-// reads as a light wire outline; the low walls' cut line is that coping.
-test('palette: walls are dark faces with a darker coping', () => {
+// Loop 1 (art #6) reverses round 4's darker coping: the tops are a step lighter than the faces, so walls and cut
+// stubs read as form with a lit top instead of one flat slate value; a step, not a light wire outline.
+test('palette: walls are dark faces with a coping one step lighter', () => {
   assert.ok(luminance(S['wall.face'].color) <= 0.08, 'wall.face must be dark');
-  assert.ok(luminance(S['wall.cap'].color) < luminance(S['wall.face'].color), 'wall.cap must be darker than wall.face');
-  assert.ok(contrast(S['wall.cap'].color, S['wall.face'].color) >= 1.5, 'wall.cap must be at least 1.5:1 under wall.face');
+  const c = contrast(S['wall.cap'].color, S['wall.face'].color);
+  assert.ok(luminance(S['wall.cap'].color) > luminance(S['wall.face'].color), 'wall.cap must be lighter than wall.face');
+  assert.ok(c >= 1.25 && c <= 1.8, `wall.cap is ${c.toFixed(2)}:1 over wall.face, outside 1.25-1.8`);
   assert.ok(luminance(S['cut.cap'].color) < Math.min(...floors.map((f) => luminance(S[f].color))), 'cut.cap (poché) must be darker than every floor');
 });
 
@@ -96,7 +97,8 @@ const assets = manifest.assets;
 // Identity cues that must survive the cut (A1-12, A2-4): the taped locker's X and number.
 const KEEP = { 'locker.taped': ['paper'] };
 // Stairs stay whole: their treads are the floor the player walks on.
-const isTall = (a) => a.bounds.max[1] > 1.6 && ['kit', 'structure', 'prop'].includes(a.class) && !a.tags.some((t) => ['floor', 'stairs'].includes(t));
+// A piece hung high (the iso lamp stub, min 2.4 m) covers no one from the floor up; scene-cli blocks only below 1 m too.
+const isTall = (a) => a.bounds.max[1] > 1.6 && a.bounds.min[1] < 1 && ['kit', 'structure', 'prop'].includes(a.class) && !a.tags.some((t) => ['floor', 'stairs'].includes(t));
 
 for (const a of assets) {
   test(`${a.id}: readability`, () => {

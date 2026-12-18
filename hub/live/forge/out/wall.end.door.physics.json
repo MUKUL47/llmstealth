@@ -1,0 +1,67 @@
+{
+ "id": "wall.end.door",
+ "units": "metres",
+ "vocabulary": "OMI_physics_shape",
+ "shapes": [
+  {
+   "node": "root",
+   "shape": "box",
+   "size": [
+    0.502,
+    0.3,
+    0.175
+   ],
+   "translation": [
+    0.249,
+    0.15,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "upper",
+   "shape": "box",
+   "size": [
+    0.502,
+    0.6,
+    0.169
+   ],
+   "translation": [
+    0.249,
+    0.6,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "node": "upper_low",
+   "shape": "box",
+   "size": [
+    0.502,
+    1.9,
+    0.195
+   ],
+   "translation": [
+    0.249,
+    1.85,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ ]
+}

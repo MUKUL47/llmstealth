@@ -54,7 +54,7 @@ const entities = [
   A("stairs.basic", 0, 14, 0, "exit-main"),
   // guards
   A("guard.basic", 17, 7, 180, "guard-marrow", { "routine.route": "r-marrow", "traits.vigilance": 70, "traits.discipline": 85 }),
-  A("guard.basic", 12, 16, 180, "guard-pike", { "routine.route": "r-pike", "traits.vigilance": 65, "traits.discipline": 35 }),
+  A("guard.basic", 16, 16, 180, "guard-pike", { "routine.route": "r-pike", "traits.vigilance": 65, "traits.discipline": 35 }),
   // doors
   A("door.basic", 6, 3, 90, "door-lockers"),
   A("door.basic", 6, 8, 90, "door-electrical"),

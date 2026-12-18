@@ -70,6 +70,7 @@ export function slackSuite(c: LevelCase): void {
           if (wins < NEED) weak.push(`${v.name} ${wins}/${SEEDS}`);
         }
         expect(weak).toEqual([]);
-      }, 300_000);
+        // Speed set B doubles a route's ticks; c1-l3 golden (14 variants x 20 seeds) took 464 s in a full parallel run.
+      }, 900_000);
   });
 }

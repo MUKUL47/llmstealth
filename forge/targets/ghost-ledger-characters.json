@@ -87,25 +87,11 @@
    },
    "note": "Play these imported clips with these overlays for this role; validate/pose.test.mjs checks the civilian satchel over them."
   },
-  "proposed": {
-   "player.walk": {
-    "speed": 2,
-    "clip": "walk_player",
-    "rate": 1,
-    "turnRate": 120,
-    "cornerRadius": 0.95,
-    "stop": {
-     "left": "walk_player_stop_L",
-     "right": "walk_player_stop_R"
-    }
-   },
-   "note": "OPEN OWNER QUESTION (loco polish 2026-12-17): the game walk is 2.81 m/s, above the human walk-run transition (about 2.0 m/s, Froude 0.5), so gaits[player.walk] plays the jog and walk and run read alike. walk_player is a real walk authored at 2.0 m/s (always one foot down, straight arms swinging wide). The viewer walk mode plays this entry; the game keeps gaits[player.walk] until the owner sets the walk speed (about 2.0 m/s recommended), then make-targets maps player.walk to walk_player."
-  },
   "gaits": {
    "player.crouch": {
     "speed": 0.7813,
     "clip": "crouch_walk",
-    "rate": 0.868,
+    "rate": 0.977,
     "turnRate": 120,
     "cornerRadius": 0.4,
     "stop": {
@@ -114,21 +100,21 @@
     }
    },
    "player.sneak": {
-    "speed": 2.3438,
+    "speed": 1.4063,
     "clip": "sneak_fast",
-    "rate": 1.002,
+    "rate": 1,
     "turnRate": 120,
-    "cornerRadius": 1.12
+    "cornerRadius": 0.67
    },
    "player.walk": {
-    "speed": 2.8125,
-    "clip": "jog",
-    "rate": 0.928,
+    "speed": 1.7188,
+    "clip": "walk_player",
+    "rate": 1,
     "turnRate": 120,
-    "cornerRadius": 1.34,
+    "cornerRadius": 0.82,
     "stop": {
-     "left": "jog_stop_L",
-     "right": "jog_stop_R"
+     "left": "walk_player_stop_L",
+     "right": "walk_player_stop_R"
     }
    },
    "player.run": {
@@ -143,11 +129,11 @@
     }
    },
    "guard.walk": {
-    "speed": 1.875,
+    "speed": 0.9375,
     "clip": "walk_guard",
     "rate": 1,
     "turnRate": 120,
-    "cornerRadius": 0.9,
+    "cornerRadius": 0.45,
     "overlays": [
      "hold_torch_R",
      "hand_belt_L"
@@ -158,9 +144,9 @@
     }
    },
    "guard.cautious": {
-    "speed": 0.9375,
+    "speed": 0.4688,
     "clip": "walk_cautious",
-    "rate": 0.999,
+    "rate": 1,
     "turnRate": 180,
     "cornerRadius": 0.4,
     "overlays": [
@@ -188,7 +174,7 @@
    "civilian.walk": {
     "speed": 1.5625,
     "clip": "walk",
-    "rate": 1.157,
+    "rate": 1,
     "turnRate": 120,
     "cornerRadius": 0.75,
     "overlays": [
@@ -202,7 +188,7 @@
    "civilian.run": {
     "speed": 3.125,
     "clip": "jog",
-    "rate": 1.031,
+    "rate": 1.096,
     "turnRate": 180,
     "cornerRadius": 0.99,
     "stop": {
@@ -223,69 +209,69 @@
     "left": {
      "clip": "crouch_walk_stop_L",
      "fromFrame": 0,
-     "distance": 0.2564,
+     "distance": 0.22794,
      "duration": 1.0667
     },
     "right": {
      "clip": "crouch_walk_stop_R",
      "fromFrame": 18,
-     "distance": 0.4564,
+     "distance": 0.40574,
      "duration": 1.1
     }
    },
-   "jog": {
+   "walk_player": {
     "left": {
-     "clip": "jog_stop_L",
-     "fromFrame": 21,
-     "distance": 0.67648,
+     "clip": "walk_player_stop_L",
+     "fromFrame": 0,
+     "distance": 0.388973,
      "duration": 0.8667
     },
     "right": {
-     "clip": "jog_stop_R",
-     "fromFrame": 9,
-     "distance": 0.74241,
-     "duration": 0.9333
+     "clip": "walk_player_stop_R",
+     "fromFrame": 13,
+     "distance": 0.308964,
+     "duration": 0.7333
     }
    },
    "run": {
     "left": {
      "clip": "run_stop_L",
-     "fromFrame": 21,
-     "distance": 0.703881,
-     "duration": 0.8
+     "fromFrame": 20,
+     "distance": 0.645149,
+     "duration": 0.7667
     },
     "right": {
      "clip": "run_stop_R",
      "fromFrame": 9,
-     "distance": 0.824824,
-     "duration": 0.9333
+     "distance": 0.708175,
+     "duration": 0.8333
     }
    },
    "walk_guard": {
     "left": {
      "clip": "walk_guard_stop_L",
      "fromFrame": 0,
-     "distance": 0.506251,
-     "duration": 1
+     "distance": 0.339065,
+     "duration": 1.1
     },
     "right": {
      "clip": "walk_guard_stop_R",
-     "fromFrame": 14,
-     "distance": 0.385002,
-     "duration": 0.8
+     "fromFrame": 18,
+     "distance": 0.24343,
+     "duration": 0.9667
     }
    },
    "walk_cautious": {
     "left": {
      "clip": "walk_cautious_stop_L",
-     "fromFrame": 34,
-     "distance": 0.317042,
+     "fromFrame": 37,
+     "distance": 0.208709,
      "duration": 1.1
     },
     "right": {
      "clip": "walk_cautious_stop_R",
-     "fromFrame": 15,
-     "distance": 0.402612,
+     "fromFrame": 16,
+     "distance": 0.268323,
      "duration": 1.1
     }
    },
@@ -293,28 +279,28 @@
     "left": {
      "clip": "walk_stop_L",
      "fromFrame": 0,
-     "distance": 0.402001,
-     "duration": 1.1
+     "distance": 0.410832,
+     "duration": 1
     },
     "right": {
      "clip": "walk_stop_R",
-     "fromFrame": 16,
-     "distance": 0.312001,
-     "duration": 0.9
+     "fromFrame": 14,
+     "distance": 0.330822,
+     "duration": 0.8333
     }
    },
-   "walk_player": {
+   "jog": {
     "left": {
-     "clip": "walk_player_stop_L",
-     "fromFrame": 0,
-     "distance": 0.454002,
-     "duration": 0.8667
+     "clip": "jog_stop_L",
+     "fromFrame": 21,
+     "distance": 0.617499,
+     "duration": 0.8333
     },
     "right": {
-     "clip": "walk_player_stop_R",
-     "fromFrame": 13,
-     "distance": 0.364003,
-     "duration": 0.7333
+     "clip": "jog_stop_R",
+     "fromFrame": 9,
+     "distance": 0.674902,
+     "duration": 0.9
     }
    },
    "note": "Stop clips (critic round 4, N4-2): when a gait ends, play the stop of the foot whose heel strike comes next (manifest `contacts`) from that gait frame (its `from` event), at rate 1, and move the entity by the clip root (rootMotion delta; the root carries the stopping distance and the feet stay planted). Then idle. No speed blend into idle is needed."
@@ -342,7 +328,7 @@
     "left": [
      [
       0,
-      12
+      15
      ]
     ],
     "right": [
@@ -351,8 +337,102 @@
       1
      ],
      [
-      11,
-      21
+      14,
+      27
+     ]
+    ]
+   },
+   "walk_player": {
+    "left": [
+     [
+      0,
+      15
+     ]
+    ],
+    "right": [
+     [
+      0,
+      2
+     ],
+     [
+      13,
+      25
+     ]
+    ]
+   },
+   "run": {
+    "left": [
+     [
+      0,
+      4
+     ],
+     [
+      20,
+      20
+     ]
+    ],
+    "right": [
+     [
+      9,
+      14
+     ]
+    ]
+   },
+   "walk_guard": {
+    "left": [
+     [
+      0,
+      22
+     ]
+    ],
+    "right": [
+     [
+      0,
+      4
+     ],
+     [
+      17,
+      34
+     ]
+    ]
+   },
+   "walk_cautious": {
+    "left": [
+     [
+      0,
+      17
+     ],
+     [
+      37,
+      39
+     ]
+    ],
+    "right": [
+     [
+      0,
+      4
+     ],
+     [
+      16,
+      39
+     ]
+    ]
+   },
+   "walk": {
+    "left": [
+     [
+      0,
+      17
+     ]
+    ],
+    "right": [
+     [
+      0,
+      3
+     ],
+     [
+      14,
+      27
      ]
     ]
    },
@@ -371,86 +451,6 @@
      [
       9,
       17
-     ]
-    ]
-   },
-   "run": {
-    "left": [
-     [
-      0,
-      5
-     ],
-     [
-      21,
-      21
-     ]
-    ],
-    "right": [
-     [
-      9,
-      15
-     ]
-    ]
-   },
-   "walk_guard": {
-    "left": [
-     [
-      0,
-      16
-     ]
-    ],
-    "right": [
-     [
-      0,
-      3
-     ],
-     [
-      14,
-      26
-     ]
-    ]
-   },
-   "walk_cautious": {
-    "left": [
-     [
-      0,
-      15
-     ],
-     [
-      34,
-      35
-     ]
-    ],
-    "right": [
-     [
-      0,
-      3
-     ],
-     [
-      15,
-      31
-     ],
-     [
-      33,
-      35
-     ]
-    ]
-   },
-   "walk": {
-    "left": [
-     [
-      0,
-      19
-     ]
-    ],
-    "right": [
-     [
-      0,
-      3
-     ],
-     [
-      16,
-      31
      ]
     ]
    },
@@ -473,24 +473,6 @@
      [
       23,
       28
-     ]
-    ]
-   },
-   "walk_player": {
-    "left": [
-     [
-      0,
-      15
-     ]
-    ],
-    "right": [
-     [
-      0,
-      2
-     ],
-     [
-      13,
-      25
      ]
     ]
    },
@@ -625,7 +607,7 @@
       2
      ],
      [
-      15,
+      14,
       23
      ],
      [
@@ -669,7 +651,7 @@
       2
      ],
      [
-      15,
+      14,
       23
      ],
      [
@@ -686,67 +668,67 @@
    "unitsPerTick": 10,
    "speed": 0.7813,
    "clip": "crouch_walk",
-   "clipSpeed": 0.9,
-   "rate": 0.868,
+   "clipSpeed": 0.8001,
+   "rate": 0.977,
    "kind": "crouch",
    "turnRate": 120,
    "cornerRadius": 0.4,
    "quiet": true
   },
   "player.sneak": {
-   "unitsPerTick": 30,
-   "speed": 2.3438,
+   "unitsPerTick": 18,
+   "speed": 1.4063,
    "clip": "sneak_fast",
-   "clipSpeed": 2.34,
-   "rate": 1.002,
-   "kind": "run",
+   "clipSpeed": 1.40625,
+   "rate": 1,
+   "kind": "walk",
    "turnRate": 120,
-   "cornerRadius": 1.12,
+   "cornerRadius": 0.67,
    "quiet": true,
-   "note": "Grounded quiet run at the game speed (owner, 2026-12-17): low, no flight phase, always one foot down."
+   "note": "Grounded quiet stride at the game speed (owner, 2026-12-17): low, no flight phase, always one foot down. Speed set B (1.41 m/s) puts its cadence in the walk band."
   },
   "player.walk": {
-   "unitsPerTick": 36,
-   "speed": 2.8125,
-   "clip": "jog",
-   "clipSpeed": 3.031,
-   "rate": 0.928,
-   "kind": "jog",
+   "unitsPerTick": 22,
+   "speed": 1.7188,
+   "clip": "walk_player",
+   "clipSpeed": 1.71875,
+   "rate": 1,
+   "kind": "walk",
    "turnRate": 120,
-   "cornerRadius": 1.34,
-   "note": "At 1.0 m per tile the game walk is 2.81 m/s, above the human walk-run transition (about 2.0 m/s), so it plays the CMU jog slowed down. Game tuning, not a forge scale question."
+   "cornerRadius": 0.82,
+   "note": "Speed set B (owner, 2026-12-17): the game walk is 22 u/t = 1.72 m/s, a real walk under the human walk-run transition (about 2.0 m/s), so it plays walk_player, authored at 1.72 m/s for the 1.70 m body (scale fix 2026-12-18), at rate 1.0; run stays 3.44 m/s, 2x walk."
   },
   "player.run": {
    "unitsPerTick": 44,
    "speed": 3.4375,
    "clip": "run",
-   "clipSpeed": 3.438,
+   "clipSpeed": 3.4375,
    "rate": 1,
    "kind": "run",
    "turnRate": 180,
    "cornerRadius": 1.09
   },
   "guard.walk": {
-   "unitsPerTick": 24,
-   "speed": 1.875,
+   "unitsPerTick": 12,
+   "speed": 0.9375,
    "clip": "walk_guard",
-   "clipSpeed": 1.875,
+   "clipSpeed": 0.9375,
    "rate": 1,
    "kind": "walk",
    "turnRate": 120,
-   "cornerRadius": 0.9,
+   "cornerRadius": 0.45,
    "overlays": [
     "hold_torch_R",
     "hand_belt_L"
    ],
-   "note": "Guard-only patrol walk (owner, 2026-12-17)."
+   "note": "Guard-only patrol walk (owner, 2026-12-17); speed set B patrols at 12 u/t = 0.94 m/s, a night stroll."
   },
   "guard.cautious": {
-   "unitsPerTick": 12,
-   "speed": 0.9375,
+   "unitsPerTick": 6,
+   "speed": 0.4688,
    "clip": "walk_cautious",
-   "clipSpeed": 0.938,
-   "rate": 0.999,
+   "clipSpeed": 0.46875,
+   "rate": 1,
    "kind": "walk",
    "turnRate": 180,
    "cornerRadius": 0.4,
@@ -759,7 +741,7 @@
    "unitsPerTick": 44,
    "speed": 3.4375,
    "clip": "run",
-   "clipSpeed": 3.438,
+   "clipSpeed": 3.4375,
    "rate": 1,
    "kind": "run",
    "turnRate": 180,
@@ -772,8 +754,8 @@
    "unitsPerTick": 20,
    "speed": 1.5625,
    "clip": "walk",
-   "clipSpeed": 1.35,
-   "rate": 1.157,
+   "clipSpeed": 1.5625,
+   "rate": 1,
    "kind": "walk",
    "turnRate": 120,
    "cornerRadius": 0.75,
@@ -785,8 +767,8 @@
    "unitsPerTick": 40,
    "speed": 3.125,
    "clip": "jog",
-   "clipSpeed": 3.031,
-   "rate": 1.031,
+   "clipSpeed": 2.85,
+   "rate": 1.096,
    "kind": "jog",
    "turnRate": 180,
    "cornerRadius": 0.99

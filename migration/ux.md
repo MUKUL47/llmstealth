@@ -31,9 +31,9 @@ Flow: Title, Setup (first time), Briefing, play, then Caught (rewind or restart)
 | Detection state | HUD | highest stage across observers seeing or latched on the player: icon, word, 3 pips; noise-raised meters show as "N guards investigating" |
 | Light meter | HUD | DARK / DIM / LIT |
 | Prompt card | next to the faced target | name in class colour, state word, keycap glyph, verb, HOLD tag or time, a hold ring filling over the verb's time; greyed rows with a lock and reason; corner brackets on the target |
-| Captions | top centre | sound captions with direction (on by default); bark subtitles (off) |
+| Captions | top centre | sound captions with direction (off by default in the 3D client since loop 2; the packages' default is still on); bark subtitles (off) |
 | Toasts | top right | pickups, objective done |
-| Keys | bottom right | round 3: no always-on keys list; 4 basics at the start, the rest via tips and the pause Controls tab |
+| Keys | bottom right | round 3: no always-on keys list; since loop 2 (3D) a static first-minute strip "Click move · Shift run · C crouch (toggle) · E use" for 60 s, the rest in F1 and the pause Controls tab |
 | First-time tips | near the action, dodging the player's screen position | one line per action the first time (peek, sneak, crouch, takedown, throw, hide), stored once per save; shown only when calm (nobody above curious, no alarm, no overlay, Tab not held, the player moved in the last 2 s); a Tips page in pause |
 | Speech bubbles | over the speaker | thoughts dashed italic, speech solid |
 | Off-screen meters | screen edge | fullest 4 observers |
@@ -42,8 +42,29 @@ Flow: Title, Setup (first time), Briefing, play, then Caught (rewind or restart)
 | Lantern strip | own strip | prologue radio cards (tips as story) |
 | Toast "Not yet: <objective>" | top right | an exit used too early (`objective_blocked`) |
 | Room chip | | 1.5 s on entering a room, queued under a shown caption |
-| Clock time card (c1-l3, only in levels with a clock) | top centre | the facility time, then the next labelled steps with times ("Roll call 03:51:30 · Shift change 03:55"); a step inside its warning gets an accent underline and a pulsing time; at most the time plus 3 steps; one of the 4 text groups, ranked after the alarm strip and before captions; hidden during the catch replay |
+| Clock time card (c1-l3, only in levels with a clock) | top centre | the facility time, then the next labelled steps with times ("Roll call 03:52:15 · Shift change 03:55"); a step inside its warning gets an accent underline and a pulsing time; at most the time plus 3 steps; one of the 4 text groups, ranked after the alarm strip and before captions; hidden during the catch replay |
 | Map pins from leads | in world and on the Tab view | reading an opportunity note pins its device with a label (e.g. "Machine 2", "Stacks breaker") |
+
+**Iso view HUD rules (loop 1, 2026-12-18; `game/apps/web/src/iso/overlay-rules.ts`):**
+
+- Overlay priority, most important first: threat (stage icon and cone, never covered), player, prompt, last-seen label, route label, ghost tag, badge, room name. One floating text label at a time.
+- Badges within 3 tiles or all on Tab; none on what the player stands on.
+- Room names 0.36 m at alpha 0.26; the player's own room hidden; the objective's room 0.5.
+- Alarm chip: the detection stage words (CURIOUS, SUSPICIOUS, ALERTING; SPOTTED on a chase), hidden when calm and unaware; facility tiers keep ALERT and LOCKDOWN. One alert vocabulary with the light meter.
+- The prompt card avoids the player and every guard with a stage icon.
+- Spotted beat: slow-down, nudge, edge "!" toward off-screen spotters, a bigger "!" (2d-to-3d.md).
+- Fps and stats box only with `?isostats` or `?perf`.
+
+**Iso view HUD rules (loop 2, 2026-12-18; `team/handoff/loop2-fixC.md`):**
+
+- **No Subdue on a guard who has noticed:** the Subdue prompt is not offered on an alerted, spotting or chasing guard.
+- **Click feedback:** an amber "near" ring for a partial route; the "Can't reach" cross only when nothing is reachable; short text notes at the player ("Guard in the way", "Locked: opens 03:55").
+- **Lock tags:** a door that the facility clock opens carries a tag "opens HH:MM".
+- **Objective arrow:** follows the danger-weighted route's exit from the screen (not the straight line), labelled with the route length.
+- **Noise ring and near miss:** a faint floor ring per player step at the sim's hearing reach; a "Close call" cue when a guard's meter rose to 34% or more and drained without a spot (systems/hearing.md).
+- **Clock timeline:** one row (262 x 32 px), was 2.
+- **Sneak hint:** only after the first SUSPICIOUS (was CURIOUS).
+- **Captions:** off by default on first boot in the client.
 
 Style: paper-and-ink panels (the briefing's dossier look); high contrast mode uses solid black panels. HUD safe area: the camera can pull map edges past HUD bands. At most 4 text items on screen at once, in priority order (round 3). The prompt card sits on the far side of the target from the player; identical bubbles within 1 m merge.
 
@@ -58,8 +79,8 @@ Primary verb on interact (E, pad bottom), secondary on R (pad right/left), kill 
 | Action | Keyboard and mouse | Pad (standard layout) |
 |---|---|---|
 | Move | WASD or arrows | left stick (half tilt sneaks), d-pad |
-| Aim and face | mouse | right stick |
-| Walk to cursor | Space or right mouse | |
+| Aim and face | mouse (2D only; in the iso game the mouse never sets facing: the body faces travel; no aim row in the 3D F1 list) | right stick (standing still) |
+| Walk to cursor (2D debug view only since loop 2) | Space or right mouse | |
 | Crouch | C (toggle) | left bumper, left stick press |
 | Sneak | Alt or V | stick half tilt |
 | Run | Shift | right bumper or right trigger |
@@ -71,9 +92,39 @@ Primary verb on interact (E, pad bottom), secondary on R (pad right/left), kill 
 | Pause | Esc or P | start (right menu) |
 | Rewind (caught card) | Backspace | right face (UX round 3) |
 | Restart | Enter | left trigger |
-| Cancel | Q | right face |
+| Wait it out, hidden (hold; clocked levels) | T | right stick press |
+| Cancel / stop | Q; right mouse in the iso view (loop 2) | right face |
 | Controls help | F1 | |
+| Route ghost (hold; iso view only; time 0.3x) | Z | none yet (to do) |
+| Move to the clicked floor (iso view; A* path, ring and dotted path) | left mouse; double-click runs | |
+| Zoom (iso view, 0.7-2.6x) | mouse wheel | |
+| Graphics tier (low / native) | Shift+F3 (saved); `?gfx=` | |
+| Toggle the 2D debug view and the iso view | F3 | |
 | Mute | M | (pause menu) |
+
+Z, left click and wheel were added in 3D step 4 in the web client only and are still not in the input package's bindings (they live in the client table). Loop 1 history: on-screen hints for them for the first 60 s and a 2-row start strip; both replaced in loop 2 by the first-minute strip below. Crouch defaults to toggle since fix round 1 (old saves keep hold). No pad button for Z yet; no shell Settings entry for the graphics tier yet.
+
+**One binding table (loop 2, 2026-12-18; `game/apps/web/src/controls-table.ts`).** The F1 list, the shell's controls table and the first-minute strip all come from one table built from the live bindings (the input package's bindings plus the client's own for click, Z, Tab, wheel and the like), so they cannot drift. 3D view, in order:
+
+| Section | Row | Keys |
+|---|---|---|
+| basic | Move (double-click runs) | left mouse |
+| basic | Move | WASD; pad stick |
+| basic | Run | Shift |
+| basic | Crouch | C |
+| basic | Use (hold: peek, subdue) | E |
+| basic | Where to go (hold) | Tab |
+| More | Stop | Q, right mouse (3D only) |
+| More | Sneak (quick, quiet) | Alt or V; pad stick half tilt |
+| More | Kill from behind (hold) | R |
+| More | Throw coin or can | F or G |
+| More | Guard routes (hold) | Z (3D only) |
+| More | Zoom | wheel (3D only) |
+| More | Wait it out, hidden (hold) | T; pad right stick press |
+| More | Pause; Rewind when caught; Mute; Photo mode; This list | Esc or P; Backspace; M; F2; F1 |
+| 2D only | Walk to cursor | Space, right mouse |
+
+First-minute strip: the rows walkTo, run, crouch, interact, shown static for the first 60 s as "Click move · Shift run · C crouch (toggle) · E use" (it replaced a rotating strip that never showed click or run). Sneak stays a separate gait (merging it into crouch would need a sim change; not done), moved under "More". The mouse never aims, so there is no aim row.
 
 Keys bind by physical position (works on AZERTY and Dvorak). One input maps to one action; rebinding moves it. Gamepad prompts use neutral shapes. The controls table is generated from the live bindings, so settings, pause, keys strip and demo never drift.
 
@@ -90,7 +141,7 @@ Keys bind by physical position (works on AZERTY and Dvorak). One input maps to o
 
 ## Accessibility rules
 
-Text at least 14 px; HUD text contrast at least 4.5:1; state never by colour alone (icon, word, pips; shapes for interactable classes); reduced motion honoured; captions on by default; colour-blind palette validated under protan, deutan and tritan; hiding is fair with sound off (footstep pulses are visual).
+Text at least 14 px; HUD text contrast at least 4.5:1; state never by colour alone (icon, word, pips; shapes for interactable classes); reduced motion honoured; captions on by default in the packages (the 3D client starts with them off since loop 2); colour-blind palette validated under protan, deutan and tritan; hiding is fair with sound off (footstep pulses are visual).
 
 ## 3D translation
 
@@ -107,7 +158,7 @@ Text at least 14 px; HUD text contrast at least 4.5:1; state never by colour alo
 | Tab as a full-screen zoomed-out level | Map screen; the in-world labels become map labels. |
 | Photo mode | Free camera with HUD hidden; standard in 3D games. |
 | Speech bubbles over heads | Third person: keep. First person: subtitles with speaker name and direction. |
-| Walk to cursor | Third person only, optional. |
+| Walk to cursor | Iso and third person: click-to-move on an A* path with a marker (systems/movement-stances.md). |
 | Off-screen meters at the edge | Around the crosshair (first person) or screen edge (third person). |
 | Light meter | Keep (core HUD in every 3D stealth game). |
 | Settings | Add field of view, camera sensitivity, invert Y, motion blur, head bob, camera shake strength, subtitles size; first person adds a crosshair option. |

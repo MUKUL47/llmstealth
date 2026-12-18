@@ -1,0 +1,28 @@
+{
+ "id": "radio.portable",
+ "units": "metres",
+ "vocabulary": "OMI_physics_shape",
+ "shapes": [
+  {
+   "node": "root",
+   "name": "body",
+   "shape": "box",
+   "size": [
+    0.34,
+    0.2,
+    0.12
+   ],
+   "translation": [
+    0,
+    0.1,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ ]
+}

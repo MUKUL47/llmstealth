@@ -71,7 +71,15 @@ Both scripted routes pass the route-slack test (17/20 seeds at +-0.5 s).
 
 ## Soak and par
 
-Sidecar soak (40 runs, Normal): ghost 52.5%, normal 10%, reckless 0%; DESIGN.md's round 3 entry reports 67.5 / 7.5 / 0 after the fixes (the sidecar was not re-written; see the disagreement note in README). Critic round 3 measured 47.5 / 82.5 / 0 before the fixes (normal walked through the then-open side door). Band test: ghost 30-90%, reckless 0-40%, normal exempt: the lesson can't be skipped, and the normal bot can't use the lights lure the side door now needs. The owner cleared it 3/3 stars in 1:40 with no spots; the level stays (owner keeper). Par 130 s.
+Speed set B soak after the loop 2 sim fix (40 runs, Normal, 2026-12-18; `speed-set-b-retune.md` §10.3): ghost 70%, normal 45%, reckless 0% (2.5% before the chase change; now at the bible aim of 0). Ghost median win 124.2 s, par 150 s. Band test: ghost 30-90, reckless 0-40, normal "n/a: owner keeper" (the tutorial difficulty stays).
+
+- **Corridor guard start moved to (10,10)** (was (12,10)): at set B, half-speed guards could not close on a runner (reckless 65%); now the guard meets him in the corridor.
+- **Normal wins by skipping the peek.** Today's normal bot takes the keycard, crosses behind the corridor patroller without peeking, goes through the hall door and reaches the stair in about 30 s (65-72.5%). The old recorded 7.5% was wrong.
+- **1.2x ghost-time rule:** the prologue is exempt (owner call 2026-12-18: a tutorial, slow by nature), written as `"ghostTimeRule": "n/a: ..."` in `harbour-4b.design.json`; the chain runs between non-breathers only (c1-l1 is a breather), so it starts at c1-l2.
+- Re-timed scripted routes: route-peek-corridor's storage-room wait is 140 ticks (was 75); the demo walkthrough mirrors it.
+- **Open owner question:** campaign bible 3c says neither lesson (peek, light switch) can be skipped, and a careless player can skip the peek. Should the prologue force it (for example a longer patroller turnaround at the west door)?
+
+Before set B: sidecar 52.5 / 10 / 0; DESIGN.md round 3 reported 67.5 / 7.5 / 0; par 130 s. The owner cleared it 3/3 stars in 1:40 with no spots; the level stays (owner keeper).
 
 ## Teaching (UX and story round 3)
 
